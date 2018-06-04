@@ -19,69 +19,189 @@ package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.support.v7.widget.LinearLayoutManager;
+import android.support.v7.widget.RecyclerView;
+import android.view.ViewGroup;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
+import com.github.lzyzsd.circleprogress.ArcProgress;
+import com.github.lzyzsd.circleprogress.CircleProgress;
+
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.adapters.DeviceInfoRecycleViewAdapter;
 import org.wso2.iot.agent.api.DeviceInfo;
+import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.beans.DeviceInfoHolder;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Activity which displays device information.
  */
 public class DisplayDeviceInfoActivity extends Activity {
 
+	private RecyclerView recyclerView;
+	private List<DeviceInfoHolder> itemList;
+	private DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter;
+	private DeviceInfo deviceInfo;
+	private DeviceState deviceState;
+
+
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_display_device_info);
-		DeviceInfo deviceInfo = new DeviceInfo(this.getApplicationContext());
-		TextView deviceId = (TextView) findViewById(R.id.txtId);
-		TextView deviceName = (TextView) findViewById(R.id.txtDevice);
-		TextView model = (TextView) findViewById(R.id.txtModel);
-		TextView operator = (TextView) findViewById(R.id.txtOperator);
-		TextView sdk = (TextView) findViewById(R.id.txtSDK);
-		TextView os = (TextView) findViewById(R.id.txtOS);
-		TextView root = (TextView) findViewById(R.id.txtRoot);
+		//set focus scrollbar to up on Create
+		ScrollView scrollView = (ScrollView) findViewById(R.id.deviceInfoScrollView);
+		scrollView.setFocusableInTouchMode(true);
+		scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
+		initializeItems();
+		initializeComponents();
+	}
 
-		deviceId.setText(getResources().getString(R.string.info_label_imei) +
-		                 getResources().getString(R.string.intent_extra_space) +
-		                 deviceInfo.getDeviceId());
-		
-		deviceName.setText(getResources().getString(R.string.info_label_device) +
-		                   getResources().getString(R.string.intent_extra_space) +
-		                   deviceInfo.getDeviceName());
-		
-		model.setText(getResources().getString(R.string.info_label_model) +
-		              getResources().getString(R.string.intent_extra_space) +
-		              deviceInfo.getDeviceModel());
+	/**
+	 * initialize device general information to fetch on the recycle view
+	 * */
+	private void initializeItems(){
+		itemList=new ArrayList<>();
+		deviceInfo = new DeviceInfo(this.getApplicationContext());
+		deviceState=new DeviceState(this.getApplicationContext());
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.mobile_icon_96
+				,"IMEI"
+				,deviceInfo.getDeviceId()
+
+		));
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.device_icon
+				,"Device"
+				,deviceInfo.getDeviceName()
+
+		));
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.network_card_100
+				,"MAC Address"
+				,deviceInfo.getMACAddress()
+
+		));
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.module_icon_96
+				,"Model"
+				,deviceInfo.getDeviceModel()
+		));
 
 		String operators;
-		
+
 		if (deviceInfo.getNetworkOperatorName() != null) {
 			operators = deviceInfo.getNetworkOperatorName();
 		}else{
 			operators = getResources().getString(R.string.info_label_no_sim);
 		}
-		
-		operator.setText(getResources().getString(R.string.info_label_operator) +
-		                 getResources().getString(R.string.intent_extra_space) + operators);
-		
-		if (deviceInfo.getIMSINumber() != null) {
-			sdk.setText(getResources().getString(R.string.info_label_imsi) +
-			            getResources().getString(R.string.intent_extra_space) +
-			            deviceInfo.getIMSINumber());
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.engineering_jcon_96
+				,"Operator"
+				,operators
+		));
+
+        if (deviceInfo.getIMSINumber() != null) {
+            itemList.add(new DeviceInfoHolder(
+                    R.drawable.imsi_icon
+                    ,"IMSI"
+                    ,deviceInfo.getIMSINumber()
+
+            ));
 		} else {
-			sdk.setText(getResources().getString(R.string.info_label_imsi) +
-			            getResources().getString(R.string.intent_extra_space) + operators);
+            itemList.add(new DeviceInfoHolder(
+                    R.drawable.imsi_icon
+                    ,"IMSI"
+                    ,operators
+
+            ));
 		}
-		
-		os.setText(getResources().getString(R.string.info_label_os) +
-		           getResources().getString(R.string.intent_extra_space) +
-		           deviceInfo.getOsVersion());
-		
-		root.setText(getResources().getString(R.string.info_label_rooted) +
-		             getResources().getString(R.string.intent_extra_space) +
-		             (deviceInfo.isRooted() ? getResources().getString(R.string.yes)
-		                                    : getResources().getString(R.string.no)));
+
+
+		itemList.add(new DeviceInfoHolder(
+			R.drawable.versions_icon_100
+			,"OS"
+			,deviceInfo.getOsVersion()
+		));
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.access_icon_96
+				,"Root"
+				,""+(deviceInfo.isRooted() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no))
+		));
+
+		itemList.add(new DeviceInfoHolder(
+				R.drawable.data_encryption_96
+				,"Encryption Enable"
+				,""+(deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no))
+		));
+	}
+
+	/**
+	 * initialize all the components on the layout
+	 * **/
+	private void initializeComponents() {
+		recyclerView=(RecyclerView) findViewById(R.id.deviceInfoRecycleView);
+		deviceInfoRecycleViewAdapter=new DeviceInfoRecycleViewAdapter(this,itemList);
+		LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
+		linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
+		recyclerView.setNestedScrollingEnabled(false);
+		recyclerView.setLayoutManager(linearLayoutManager);
+		recyclerView.setAdapter(deviceInfoRecycleViewAdapter);
+
+		//battery section initialize
+		CircleProgress batteryProgress=(CircleProgress) findViewById(R.id.batteryProgress);
+		TextView batteryHealth=(TextView)findViewById(R.id.batteryHealthText);
+		TextView batteryStatus=(TextView)findViewById(R.id.batteryStatusText);
+
+		batteryProgress.setProgress(deviceState.getBatteryDetails().getLevel());
+		batteryHealth.setText(deviceState.getBatteryDetails().getHealth());
+		batteryStatus.setText(deviceState.getBatteryDetails().getPlugged());
+
+		//device memory section
+		ArcProgress ramProgress=(ArcProgress)findViewById(R.id.ramPercentage);
+		TextView ramTotal=(TextView)findViewById(R.id.ramTotalText);
+		TextView ramAvailable=(TextView)findViewById(R.id.ramAvailableText);
+
+		ramAvailable.setText(String.valueOf(deviceState.getAvailableRAMMemorySize())+" GB");
+		ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize())+" GB");
+		//calculate ram percentage %
+		double ramPercentageValue=(deviceState.getAvailableRAMMemorySize()/deviceState.getTotalRAMMemorySize())*100;
+		String ramPercentage = String.format("%.0f", ramPercentageValue);
+		ramProgress.setProgress(Integer.parseInt(ramPercentage));
+
+		ArcProgress internalProgress=(ArcProgress)findViewById(R.id.internalMemoryPercentage);
+		TextView internalTotal=(TextView)findViewById(R.id.internalMemoryTotalText);
+		TextView internalAvailable=(TextView)findViewById(R.id.internalAvailableSizeText);
+
+		internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize())+" GB");
+		internalTotal.setText(""+deviceState.getTotalInternalMemorySize()+" GB");
+		//calculate ram percentage %
+		double inernalPercentageValue=(deviceState.getAvailableInternalMemorySize()/deviceState.getTotalInternalMemorySize())*100;
+		String inernalPercentage = String.format("%.0f", inernalPercentageValue);
+		internalProgress.setProgress(Integer.parseInt(inernalPercentage));
+
+		ArcProgress externalProgress=(ArcProgress)findViewById(R.id.externalMemoryPercentage);
+		TextView externalTotal=(TextView)findViewById(R.id.externalTotalMemorySizeText);
+		TextView externalAvailable=(TextView)findViewById(R.id.externalAvailableMemorySizeText);
+
+		externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize())+" GB");
+		externalTotal.setText(""+deviceState.getTotalExternalMemorySize()+" GB");
+		//calculate ram percentage %
+		double externalPercentageValue=deviceState.getAvailableExternalMemorySize()/deviceState.getTotalExternalMemorySize()*100;
+		String externalPercentage = String.format("%.0f", externalPercentageValue);
+		externalProgress.setProgress(Integer.parseInt(externalPercentage));
+
+
+
 	}
 
 }
