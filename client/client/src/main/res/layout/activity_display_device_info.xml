@@ -29,15 +29,6 @@
         layout="@layout/top_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
-
-    <!--<LinearLayout-->
-    <!--android:layout_below="@+id/top_banner"-->
-    <!--android:layout_width="match_parent"-->
-    <!--android:layout_height="150dp"-->
-    <!--android:background="@drawable/themed_background">-->
-
-    <!--</LinearLayout>-->
-
     <ScrollView
         android:id="@+id/deviceInfoScrollView"
         android:layout_width="match_parent"
@@ -69,7 +60,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="1GB"
+                        android:text="0 GB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -98,9 +89,9 @@
                         android:layout_margin="10dp"
                         app:arc_bottom_text="RAM"
                         app:arc_finished_color="@color/colorPrimary"
-                        app:arc_progress="50"
+                        app:arc_progress="0"
                         app:arc_text_color="@color/white"
-                        app:arc_unfinished_color="#e7e7e7" />
+                        app:arc_unfinished_color="@color/unfinished_color" />
 
                 </LinearLayout>
 
@@ -115,7 +106,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="700MB"
+                        android:text="0 GB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -149,7 +140,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="1GB"
+                        android:text="0 GB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -177,9 +168,9 @@
                         android:layout_margin="10dp"
                         app:arc_bottom_text="Internal Memory"
                         app:arc_finished_color="@color/colorPrimary"
-                        app:arc_progress="35"
+                        app:arc_progress="0"
                         app:arc_text_color="@color/white"
-                        app:arc_unfinished_color="#e7e7e7" />
+                        app:arc_unfinished_color="@color/unfinished_color" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -193,7 +184,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="500MB"
+                        android:text="0 MB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -227,7 +218,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="4GB"
+                        android:text="0 GB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -255,9 +246,9 @@
                         android:layout_margin="10dp"
                         app:arc_bottom_text="External Memory"
                         app:arc_finished_color="@color/colorPrimary"
-                        app:arc_progress="75"
+                        app:arc_progress="0"
                         app:arc_text_color="@color/white"
-                        app:arc_unfinished_color="#e7e7e7" />
+                        app:arc_unfinished_color="@color/unfinished_color" />
 
                 </LinearLayout>
 
@@ -272,7 +263,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="250MB"
+                        android:text="0 GB"
                         android:textColor="@color/white"
                         android:textSize="20dp" />
 
@@ -351,7 +342,7 @@
                             android:layout_width="80dp"
                             android:layout_height="80dp"
                             app:circle_finished_color="@color/colorPrimary"
-                            app:circle_progress="20" />
+                            app:circle_progress="0" />
 
                     </LinearLayout>
 
@@ -379,7 +370,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:text="Good"
+                        android:text="N/A"
                         android:textSize="17dp" />
 
                 </LinearLayout>
@@ -405,7 +396,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:text="Charging..."
+                        android:text="N/A"
                         android:textSize="17dp" />
 
                 </LinearLayout>
