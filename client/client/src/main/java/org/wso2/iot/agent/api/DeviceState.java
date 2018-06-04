@@ -17,12 +17,14 @@
  */
 package org.wso2.iot.agent.api;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.support.v4.content.ContextCompat;
+
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.utils.Response;
 
@@ -143,6 +145,29 @@ public class DeviceState {
             return MEMORY_NOT_AVAILABLE;
         }
     }
+    /**
+     * Returns the available RAM memory size.
+     *
+     * @return - available RAM memory size.
+     */
+    public double getAvailableRAMMemorySize() {
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        ActivityManager activityManager = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
+        activityManager.getMemoryInfo(mi);
+        return  formatSizeInGb(mi.availMem   );
+    }
+    /**
+     * Returns the total RAM memory size.
+     *
+     * @return - Total RAM memory size.
+     */
+    public double getTotalRAMMemorySize() {
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        ActivityManager activityManager = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
+        activityManager.getMemoryInfo(mi);
+        return formatSizeInGb(mi.totalMem);
+    }
+
 
     /**
      * Returns the string formatted value for the size.
