@@ -4,18 +4,20 @@
     android:layout_width="match_parent"
     android:layout_height="100dp"
     android:background="@color/white"
-    android:layout_margin="10dp">
+    android:foreground="?android:selectableItemBackground"
+    android:clickable="true">
 
     <LinearLayout
         android:id="@+id/iconContainer"
         android:layout_width="80dp"
         android:layout_height="match_parent"
-        android:layout_margin="10dp">
+        android:layout_margin="10dp"
+        android:gravity="center">
 
         <ImageView
             android:id="@+id/iconImage"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
             android:src="@drawable/module_icon_96"
             android:scaleType="centerInside"/>
 
