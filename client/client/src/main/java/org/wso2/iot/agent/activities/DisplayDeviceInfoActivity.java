@@ -70,7 +70,7 @@ public class DisplayDeviceInfoActivity extends Activity {
 		deviceState=new DeviceState(this.getApplicationContext());
 
 		itemList.add(new DeviceInfoHolder(
-				R.drawable.mobile_icon_96
+				R.drawable.circuit_icon
 				,"IMEI"
 				,deviceInfo.getDeviceId()
 

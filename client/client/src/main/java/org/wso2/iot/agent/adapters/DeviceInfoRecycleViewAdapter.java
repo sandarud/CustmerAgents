@@ -17,6 +17,8 @@
 package org.wso2.iot.agent.adapters;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.RecyclerView;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -38,10 +40,12 @@ public class DeviceInfoRecycleViewAdapter extends RecyclerView.Adapter<DeviceInf
     private List<DeviceInfoHolder> mData;
     private LayoutInflater mInflater;
     private ItemClickListener mClickListener;
+    private Context context;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
         this.mInflater = LayoutInflater.from(context);
         this.mData = data;
+        this.context=context;
     }
 
     @Override
@@ -72,6 +76,9 @@ public class DeviceInfoRecycleViewAdapter extends RecyclerView.Adapter<DeviceInf
         ViewHolder(View itemView) {
             super(itemView);
             iconImage = (ImageView) itemView.findViewById(R.id.iconImage);
+            //change the icon color
+            int color = Color.parseColor("#"+Integer.toHexString(ContextCompat.getColor(context, R.color.icon_color)));
+            iconImage.setColorFilter(color);
             titleText= (TextView) itemView.findViewById(R.id.titleText);
             descriptionText=(TextView)itemView.findViewById(R.id.descriptionText);
             itemView.setOnClickListener(this);
