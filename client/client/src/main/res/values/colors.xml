@@ -31,5 +31,6 @@
     <color name="topBannerText">#ffffffff</color>
     <color name="unfinished_color">#e7e7e7</color>
     <color name="icon_color">#ef6c00</color>
+    <color name="current_cycle_usage_text_color">#007bff</color>
 
 </resources>
