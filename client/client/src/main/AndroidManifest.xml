@@ -187,6 +187,9 @@
         <service
             android:name=".services.NetworkInfoService"
             android:enabled="true" />
+        <service
+            android:name=".services.NetworkSateInfoService"
+            android:enabled="true" />
         <service android:name=".services.kiosk.KioskLockDownService" />
         <service android:name=".services.kiosk.KioskUnlockService" />
         <service
