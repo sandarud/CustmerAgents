@@ -704,6 +704,6 @@ public class Constants {
 	public static final String OPERATION_VALUE_ERROR = "ERROR";
 
 	//Data Usage Reset Time
-	public static String RESET_TIME="00.21";
+	public static String RESET_TIME="00:00";
 
 }

@@ -52,7 +52,7 @@ import java.util.concurrent.TimeUnit;
 public class NetworkSateInfoService extends Service {
 
     private static final String TAG = NetworkSateInfoService.class.getSimpleName();
-    private static String RESET_TIME = Constants.RESET_TIME;
+    private static String RESET_TIME =Constants.RESET_TIME;
     private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm");
     private static NetworkInfo activeNetwork;
     private static NetworkSateInfoService thisInstance;
@@ -157,7 +157,7 @@ public class NetworkSateInfoService extends Service {
         TOTAL_DATA_USAGE_FOR_DAY=END_TOTAL_DATA_USAGE-START_TOTAL_DATA_USAGE;
         TOTAL_DATA_MOBILE_USAGE_FOR_DAY=END_TOTAL_MOBILE_DATA_USAGE-START_TOTAL_MOBILE_DATA_USAGE;
         TOTAL_DATA_WIFI_USAGE_FOR_DAY=END_TOTAL_WIFI_DATA_USAGE-START_TOTAL_WIFI_DATA_USAGE;
-        if(deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE)==deviceState.formatSizeInGb(END_TOTAL_DATA_USAGE)){
+        if(deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE)==deviceState.formatSizeInGb(END_TOTAL_DATA_USAGE) || TOTAL_DATA_WIFI_USAGE_FOR_DAY<0){
             TOTAL_DATA_WIFI_USAGE_FOR_DAY=0;
         }
         SPENT_TIME_FOR_WIFI_DATA = formatSecondsToTimeString(wifiTimeCount);
@@ -181,8 +181,8 @@ public class NetworkSateInfoService extends Service {
         String jsonString = gson.toJson(networkStateInfo);
         String[] key = getCurrentDateAndTime().split(" ");
         Preference.putString(thisInstance.getApplicationContext(),key[0],jsonString);
-//        String networkStateInfoPref = Preference.getString(thisInstance.getApplicationContext(), key[0]);
-//        Log.i(TAG,networkStateInfoPref);
+        String networkStateInfoPref = Preference.getString(thisInstance.getApplicationContext(), key[0]);
+        Log.i(TAG,networkStateInfoPref);
     }
 
     /**
