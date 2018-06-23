@@ -132,12 +132,9 @@ public class NetworkSateInfoService extends Service {
     private void initConfig(){
         TrafficStats trafficStats=new TrafficStats();
         START_TOTAL_DATA_USAGE=trafficStats.getTotalRxBytes()+trafficStats.getTotalTxBytes();
-        Log.i(TAG+1, "START_TOTAL_DATA_USAGE:"+deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE));
         START_TOTAL_MOBILE_DATA_USAGE=trafficStats.getMobileRxBytes()+trafficStats.getMobileTxBytes();
-        Log.i(TAG+1, "START_TOTAL_MOBILE_DATA_USAGE:"+deviceState.formatSizeInGb(START_TOTAL_MOBILE_DATA_USAGE));
         START_TOTAL_WIFI_DATA_USAGE=(trafficStats.getTotalRxBytes()-trafficStats.getMobileRxBytes())
                 +(trafficStats.getTotalTxBytes()-trafficStats.getMobileTxBytes());
-        Log.i(TAG+1, "START_TOTAL_WIFI_DATA_USAGE:"+deviceState.formatSizeInGb(START_TOTAL_WIFI_DATA_USAGE));
     }
 
     /**
@@ -153,7 +150,6 @@ public class NetworkSateInfoService extends Service {
     private void extractNetworkInfo(){
         TrafficStats trafficStats=new TrafficStats();
         END_TOTAL_DATA_USAGE=trafficStats.getTotalRxBytes()+trafficStats.getTotalTxBytes();
-        Log.i(TAG+1, "END_TOTAL_DATA_USAGE:"+deviceState.formatSizeInGb(END_TOTAL_DATA_USAGE));
         END_TOTAL_MOBILE_DATA_USAGE=trafficStats.getMobileRxBytes()+trafficStats.getMobileTxBytes();
         END_TOTAL_WIFI_DATA_USAGE=(trafficStats.getTotalRxBytes()-trafficStats.getMobileRxBytes())
                 +(trafficStats.getTotalTxBytes()-trafficStats.getMobileTxBytes());
@@ -165,10 +161,7 @@ public class NetworkSateInfoService extends Service {
             TOTAL_DATA_WIFI_USAGE_FOR_DAY=0;
         }
         SPENT_TIME_FOR_WIFI_DATA = formatSecondsToTimeString(wifiTimeCount);
-        Log.i(TAG+1, "TOTAL_DATA_WIFI_USAGE_FOR_DAY:"+deviceState.formatSizeInGb(TOTAL_DATA_WIFI_USAGE_FOR_DAY));
         SPENT_TIME_FOR_MOBILE_DATA = formatSecondsToTimeString(mobileDataTimeCount);
-        Log.i(TAG+1, "TOTAL_DATA_MOBILE_USAGE_FOR_DAY:"+deviceState.formatSizeInGb(TOTAL_DATA_MOBILE_USAGE_FOR_DAY));
-        Log.i(TAG+1, "TOTAL_DATA_USAGE_FOR_DAY:"+deviceState.formatSizeInGb(TOTAL_DATA_USAGE_FOR_DAY));
     }
 
     /**
@@ -188,8 +181,8 @@ public class NetworkSateInfoService extends Service {
         String jsonString = gson.toJson(networkStateInfo);
         String[] key = getCurrentDateAndTime().split(" ");
         Preference.putString(thisInstance.getApplicationContext(),key[0],jsonString);
-        String string = Preference.getString(thisInstance.getApplicationContext(), key[0]);
-        Log.i(TAG+2,string);
+//        String networkStateInfoPref = Preference.getString(thisInstance.getApplicationContext(), key[0]);
+//        Log.i(TAG,networkStateInfoPref);
     }
 
     /**
@@ -219,7 +212,6 @@ public class NetworkSateInfoService extends Service {
         int days = (int) (milliseconds / (1000 * 60 * 60 * 24));
         int hours = (int) ((milliseconds - (1000 * 60 * 60 * 24 * days)) / (1000 * 60 * 60));
         int min = (int) (milliseconds - (1000 * 60 * 60 * 24 * days) - (1000 * 60 * 60 * hours)) / (1000 * 60);
-        Log.i(TAG+1, "DAYS:"+days+" ,HOURS: " + hours + ", MINS: " + min);
         return String.valueOf(days+":"+hours+":"+min);
     }
 
@@ -236,7 +228,7 @@ public class NetworkSateInfoService extends Service {
             public void run() {
                 if(!IDEAL) {
                     Calendar calendar = Calendar.getInstance();
-                    Log.d(TAG + 1, "started at "
+                    Log.d(TAG + 1, "Started at "
                             + calendar.get(Calendar.HOUR_OF_DAY) + " "
                             + calendar.get(Calendar.MINUTE) + " "
                             + calendar.get(Calendar.SECOND)
@@ -274,13 +266,13 @@ public class NetworkSateInfoService extends Service {
         NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
         if (null != activeNetwork) {
             if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
-                Log.i(TAG, "WIFI");
+//                Log.i(TAG, "WIFI");
                 if (!WIFI_ENABLE) {
                     WIFI_ENABLE = true;
                     MOBILE_DATA_ENABLE = false;
                 }
             } else if (activeNetwork.getType() == ConnectivityManager.TYPE_MOBILE) {
-                Log.i(TAG, "MOBILE_DATA");
+//                Log.i(TAG, "MOBILE_DATA");
                 if (!MOBILE_DATA_ENABLE) {
                     MOBILE_DATA_ENABLE = true;
                     WIFI_ENABLE = false;
@@ -290,7 +282,7 @@ public class NetworkSateInfoService extends Service {
         } else {
             MOBILE_DATA_ENABLE = false;
             WIFI_ENABLE = false;
-            Log.i(TAG, "NOT_CONNECTED");
+//            Log.i(TAG, "NOT_CONNECTED");
         }
     }
 
@@ -307,7 +299,8 @@ public class NetworkSateInfoService extends Service {
                     @Override
                     public void run() {
                         if (WIFI_ENABLE) {
-                            Log.i(TAG, "WIFI Timer:" + wifiTimeCount++);
+                            //count up thw wifi timer
+                            wifiTimeCount++;
                         }
                     }
                 });
@@ -329,7 +322,8 @@ public class NetworkSateInfoService extends Service {
                     @Override
                     public void run() {
                         if (MOBILE_DATA_ENABLE) {
-                            Log.i(TAG, "MOBILE DATA Timer:" + mobileDataTimeCount++);
+                            //count up thw Mobile Data Timer
+                            mobileDataTimeCount++;
                         }
                     }
                 });
@@ -365,7 +359,6 @@ public class NetworkSateInfoService extends Service {
             int days = (int) (difference / (1000 * 60 * 60 * 24));
             int hours = (int) ((difference - (1000 * 60 * 60 * 24 * days)) / (1000 * 60 * 60));
             int min = (int) (difference - (1000 * 60 * 60 * 24 * days) - (1000 * 60 * 60 * hours)) / (1000 * 60);
-            Log.i(TAG, "Hours: " + hours + ", Mins: " + min);
             return difference;
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
