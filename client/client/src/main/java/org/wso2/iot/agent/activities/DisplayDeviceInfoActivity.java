@@ -326,21 +326,28 @@ public class DisplayDeviceInfoActivity extends Activity {
 	private void updateSDUsages() {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM  dd"); //Date and time
 		datePicker.setText(sdf.format(myCalendar.getTime()));
-
 		DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
 		Date date = new Date();
-		Log.i(TAG,dateFormat.format(myCalendar.getTime()));
+//		Log.i(TAG,dateFormat.format(myCalendar.getTime()));
 		String sdNetworkInfo = Preference.getString(this.getApplicationContext(), dateFormat.format(myCalendar.getTime()));
-		Log.i(TAG,sdNetworkInfo);
-		Gson gson=new Gson();
-		NetworkStateInfo networkStateInfo = gson.fromJson(sdNetworkInfo, NetworkStateInfo.class);
-
-		sdTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getTotalDataConsumption()))+" GB");
-		sdMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getMobileDataConsumption()))+" GB");
-		sdWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getWifiConsumption()))+" GB");
-		sdTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getTotalDataConsumption()))+" GB");
-		sdMobileDataTime.setText(String.valueOf(networkStateInfo.getTimeSpentOnMobileData()));
-		sdWifiTime.setText(String.valueOf(networkStateInfo.getTimeSpentOnWifi()));
+//		Log.i(TAG,sdNetworkInfo);
+		if(sdNetworkInfo!=null) {
+			Gson gson = new Gson();
+			NetworkStateInfo networkStateInfo = gson.fromJson(sdNetworkInfo, NetworkStateInfo.class);
+			sdTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getTotalDataConsumption())) + " GB");
+			sdMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getMobileDataConsumption())) + " GB");
+			sdWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getWifiConsumption())) + " GB");
+			sdTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(networkStateInfo.getTotalDataConsumption())) + " GB");
+			sdMobileDataTime.setText(String.valueOf(networkStateInfo.getTimeSpentOnMobileData()));
+			sdWifiTime.setText(String.valueOf(networkStateInfo.getTimeSpentOnWifi()));
+		}else{
+			sdTotalDataUsage.setText( "0.00 GB");
+			sdMobileDataUsage.setText("0.00 GB");
+			sdWifiDataUsage.setText( "0.00 GB");
+			sdTotalDataUsage.setText( "0.00 GB");
+			sdMobileDataTime.setText("0:0:0");
+			sdWifiTime.setText("0:0:0");
+		}
 
 	}
 
