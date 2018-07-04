@@ -57,7 +57,6 @@
                 android:textColor="@android:color/black" />
 
             <android.support.design.widget.TextInputLayout
-                android:id="@+id/inputLayoutEditTextDomain"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:theme="@style/InputText">
@@ -76,7 +75,6 @@
             </android.support.design.widget.TextInputLayout>
 
             <android.support.design.widget.TextInputLayout
-                android:id="@+id/inputLayoutEditTextUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:theme="@style/InputText">
@@ -95,7 +93,6 @@
             </android.support.design.widget.TextInputLayout>
 
             <android.support.design.widget.TextInputLayout
-                android:id="@+id/inputLayoutEditTextPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:theme="@style/InputText"
