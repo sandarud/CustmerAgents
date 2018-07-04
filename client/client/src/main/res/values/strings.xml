@@ -126,7 +126,6 @@
     <string name="intent_extra_ssid">ssid</string>
     <string name="intent_extra_server">serverAddress</string>
     <string name="intent_extra_schedule">schedule</string>
-    <string name="pref_key_schedule">firmware_upgrade_schedule</string>
     <string name="intent_extra_server_port">serverPort</string>
     <string name="intent_extra_shared_secret">sharedSecret</string>
     <string name="intent_extra_dns">dnsServer</string>
@@ -184,43 +183,6 @@
     <string name="policy_violation_apps">\n</string>
     <string name="policy_violation_apps_tail">\nFollowing apps are blacklisted by your EMM Admin, please remove them \n\n</string>
     <string name="policy_violation_apps_number">. </string>
-
-    <!-- SHARED PREF KEYS -->
-    <string name="shared_pref_policy">policy</string>
-    <string name="shared_pref_configuration">configuration</string>
-    <string name="shared_pref_notifier">notifierType</string>
-    <string name="shared_pref_frequency">notifierFrequency</string>
-    <string name="shared_pref_gcm">gcmSenderId</string>
-    <string name="shared_pref_config_key">name</string>
-    <string name="shared_pref_config_value">value</string>
-    <string name="shared_pref_registered">registered</string>
-    <string name="shared_pref_ip">ip</string>
-    <string name="shared_pref_eula">eula</string>
-    <string name="shared_pref_regId">regId</string>
-    <string name="shared_pref_username">username</string>
-    <string name="shared_pref_pin">pin</string>
-    <string name="shared_pref_command">command</string>
-    <string name="shared_pref_reg_success">1</string>
-    <string name="shared_pref_reg_fail">0</string>
-    <string name="shared_pref_reg_type">deviceType</string>
-    <string name="shared_pref_sender_id">senderID</string>
-    <string name="shared_pref_message_mode">mode</string>
-    <string name="shared_pref_interval">interval</string>
-    <string name="username">username</string>
-    <string name="shared_pref_device_active">deviceActive</string>
-    <string name="shared_pref_client_id">clientId</string>
-    <string name="shared_pref_client_secret">clientSecret</string>
-    <string name="shared_pref_client_credentials">clientCredentials</string>
-    <string name="shared_pref_operators">operators</string>
-    <string name="shared_pref_default_array">[]</string>
-    <string name="shared_pref_default_string"></string>
-    <string name="shared_pref_default_status">true</string>
-    <string name="shared_pref_false_status">false</string>
-    <string name="shared_pref_os_build_date">firmwareBuildDate</string>
-    <string name="shared_pref_reboot_op_id">rebootOpId</string>
-    <string name="shared_pref_reboot_done">rebootDone</string>
-    <string name="shared_pref_reboot_status">rebootStatus</string>
-    <string name="shared_pref_reboot_result">rebootResult</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Passcode clearing is not supported in the BYOD enrollment for Android Nougat upwards</string>
@@ -379,8 +341,6 @@
     <string name="download_mgr_download_file_name">update.apk</string>
     <string name="application_mgr_mime">application/vnd.android.package-archive</string>
     <string name="application_package_prefix">package:</string>
-    <string name="shared_pref_installed_app">appPackageName</string>
-    <string name="shared_pref_installed_file">appFileName</string>
     <string name="application_package_launcher_install_action">com.android.launcher.action.INSTALL_SHORTCUT</string>
     <string name="application_package_launcher_uninstall_action">com.android.launcher.action.UNINSTALL_SHORTCUT</string>
     <string name="android_download_manager_ui_resolver">com.android.providers.downloads.ui</string>
