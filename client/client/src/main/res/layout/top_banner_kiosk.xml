@@ -44,8 +44,8 @@
 
     <ImageView
         android:id="@+id/imageViewLogo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="@dimen/top_banner_logo_width"
+        android:layout_height="80dp"
         android:contentDescription="@string/app_name"
         android:src="@drawable/wso2"
         android:layout_marginStart="29dp"
