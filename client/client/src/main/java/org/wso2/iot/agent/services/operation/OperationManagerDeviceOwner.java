@@ -101,7 +101,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
                 DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
         getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-        getDevicePolicyManager().resetPassword(getContextResources().getString(R.string.shared_pref_default_string),
+        getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.shared_pref_default_string,
                 DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
         getDevicePolicyManager().lockNow();
         getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
@@ -239,11 +239,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
             String status;
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
                     DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
-                status = getContextResources().getString(R.string.shared_pref_default_status);
+                status = Constants.PreferenceFlag.shared_pref_default_status;
                 result.put(getContextResources().getString(R.string.operation_status), status);
 
             } else {
-                status = getContextResources().getString(R.string.shared_pref_false_status);
+                status = Constants.PreferenceFlag.shared_pref_false_status;
                 result.put(getContextResources().getString(R.string.operation_status), status);
             }
         } catch (JSONException e) {

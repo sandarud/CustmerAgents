@@ -130,10 +130,10 @@ public class ApplicationManager {
                                                                     getString(R.string.download_mgr_download_file_name),
                                                                 PackageManager.GET_ACTIVITIES);
                     if (info != null && info.packageName != null) {
-                        Preference.putString(context, context.getResources().getString(R.string.shared_pref_installed_app),
+                        Preference.putString(context, Constants.PreferenceFlag.shared_pref_installed_app,
                                 info.packageName);
                     }
-                    Preference.putString(context, context.getResources().getString(R.string.shared_pref_installed_file),
+                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_installed_file,
                             resources.getString(R.string.download_mgr_download_file_name));
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {

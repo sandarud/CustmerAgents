@@ -511,7 +511,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
 
 			if (clientId == null || clientSecret == null) {
-				String clientCredentials = Preference.getString(context, getResources().getString(R.string.shared_pref_client_credentials));
+				String clientCredentials = Preference.getString(context, Constants.PreferenceFlag.shared_pref_client_credentials);
 				if (clientCredentials != null) {
 					try {
 						JSONObject payload = new JSONObject(clientCredentials);
@@ -877,7 +877,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			if (Constants.Status.CREATED.equals(responseStatus)) {
 				String dynamicClientResponse = result.get(Constants.RESPONSE);
 				if (dynamicClientResponse != null) {
-					Preference.putString(context, getResources().getString(R.string.shared_pref_client_credentials),
+					Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
 							dynamicClientResponse);
 					startAuthentication();
 				}
@@ -913,14 +913,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				if (configurationResponse != null) {
 					try {
 						JSONObject config = new JSONObject(configurationResponse);
-						if (!config.isNull(context.getString(R.string.shared_pref_configuration))) {
-							JSONArray configList = new JSONArray(config.getString(context.getString(R.string.
-									shared_pref_configuration)));
+						if (!config.isNull(Constants.PreferenceFlag.shared_pref_configuration)) {
+							JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.shared_pref_configuration));
 							for (int i = 0; i < configList.length(); i++) {
 								JSONObject param = new JSONObject(configList.get(i).toString());
-								if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().equals(
+								if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().equals(
 										Constants.PreferenceFlag.NOTIFIER_TYPE)){
-									String type = param.getString(context.getString(R.string.shared_pref_config_value)).trim();
+									String type = param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim();
 									if (type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_FCM);
@@ -937,15 +936,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_LOCAL);
 									}
-								} else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-										equals(context.getString(R.string.shared_pref_frequency)) && !param.getString(
-										context.getString(R.string.shared_pref_config_value)).trim().isEmpty()){
-									Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
-											Integer.valueOf(param.getString(context.getString(R.string.shared_pref_config_value)).trim()));
-								} else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-										equals(context.getString(R.string.shared_pref_gcm))){
-									Preference.putString(context, getResources().getString(R.string.shared_pref_sender_id),
-											param.getString(context.getString(R.string.shared_pref_config_value)).trim());
+								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+										equals(Constants.PreferenceFlag.shared_pref_frequency)&& !param.getString(
+										Constants.PreferenceFlag.shared_pref_config_value).trim().isEmpty()){
+									Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
+											Integer.valueOf(param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim()));
+								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+										equals(Constants.PreferenceFlag.shared_pref_gcm)){
+									Preference.putString(context,Constants.PreferenceFlag.shared_pref_sender_id,
+											param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim());
 								}
 							}
 							String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -990,7 +989,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	private void setDefaultNotifier(){
 		Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-		Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
+		Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
 				Constants.DEFAULT_INTERVAL);
 	}
 
@@ -1010,7 +1009,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				String licenseAgreement = result.get(Constants.RESPONSE);
 
 				if (licenseAgreement != null) {
-					Preference.putString(context, getResources().getString(R.string.shared_pref_eula), licenseAgreement);
+					Preference.putString(context, Constants.PreferenceFlag.shared_pref_eula, licenseAgreement);
 					showAgreement(licenseAgreement, Constants.EULA_TITLE);
 				} else {
 					CommonUtils.clearClientCredentials(context);

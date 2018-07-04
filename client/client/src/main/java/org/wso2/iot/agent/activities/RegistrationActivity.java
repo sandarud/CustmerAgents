@@ -109,9 +109,9 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		Preference.putString(context, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
 
 		String type = Preference.getString(context,
-		                                   context.getResources().getString(R.string.shared_pref_reg_type));
+		                                   Constants.PreferenceFlag.shared_pref_reg_type);
 		String username = Preference.getString(context,
-		                                       context.getResources().getString(R.string.username));
+		                                       Constants.PreferenceFlag.username);
 		try {
 			deviceInfoBuilder.build(type, username);
 		} catch (AndroidAgentException e) {

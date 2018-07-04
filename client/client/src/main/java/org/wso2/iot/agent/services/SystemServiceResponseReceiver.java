@@ -45,7 +45,7 @@ public class SystemServiceResponseReceiver extends BroadcastReceiver {
                 case Constants.Operation.GET_FIRMWARE_BUILD_DATE:
                     result = new JSONObject(intent.getStringExtra("payload"));
                     if (Constants.Code.SUCCESS.equals(code) && result.has("buildDate")) {
-                        Preference.putString(context, context.getResources().getString(R.string.shared_pref_os_build_date),
+                        Preference.putString(context, Constants.PreferenceFlag.shared_pref_os_build_date,
                                              result.getString("buildDate"));
                         Log.i(TAG, "Firmware operation " + operation + "status " + status + ": " + intent.getStringExtra("payload"));
                     }

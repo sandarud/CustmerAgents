@@ -232,14 +232,13 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 if (configurationResponse != null) {
                     try {
                         JSONObject config = new JSONObject(configurationResponse);
-                        if (!config.isNull(context.getString(R.string.shared_pref_configuration))) {
-                            JSONArray configList = new JSONArray(config.getString(context.getString(R.string.
-                                                                                            shared_pref_configuration)));
+                        if (!config.isNull(Constants.PreferenceFlag.shared_pref_configuration)) {
+                            JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.shared_pref_configuration));
                             for (int i = 0; i < configList.length(); i++) {
                                 JSONObject param = new JSONObject(configList.get(i).toString());
-                                if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().equals(
+                                if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().equals(
                                         Constants.PreferenceFlag.NOTIFIER_TYPE)){
-                                    String type = param.getString(context.getString(R.string.shared_pref_config_value)).trim();
+                                    String type = param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim();
                                     if(type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
                                         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_FCM);
@@ -247,16 +246,16 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_LOCAL);
                                     }
-                                } else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-                                        equals(context.getString(R.string.shared_pref_frequency)) && !param.getString(
-                                        context.getString(R.string.shared_pref_config_value)).trim().isEmpty()){
-                                    Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
-                                                      Integer.valueOf(param.getString(context.getString(
-                                                              R.string.shared_pref_config_value)).trim()));
-                                } else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-                                        equals(context.getString(R.string.shared_pref_gcm))){
-                                    Preference.putString(context, getResources().getString(R.string.shared_pref_sender_id),
-                                                         param.getString(context.getString(R.string.shared_pref_config_value)).trim());
+                                } else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+                                        equals(Constants.PreferenceFlag.shared_pref_frequency) && !param.getString(
+                                        Constants.PreferenceFlag.shared_pref_config_value).trim().isEmpty()){
+                                    Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
+                                                      Integer.valueOf(param.getString(Constants.PreferenceFlag.shared_pref_config_value)
+                                                              .trim()));
+                                } else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+                                        equals(Constants.PreferenceFlag.shared_pref_gcm)){
+                                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_sender_id,
+                                                         param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim());
                                 }
                             }
                             String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -297,16 +296,16 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     private void setDefaultNotifier(){
         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-        Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
+        Preference.putInt(context,Constants.PreferenceFlag.shared_pref_frequency,
                           Constants.DEFAULT_INTERVAL);
     }
 
     private void registerDevice() {
         Log.i(TAG, "EMM auto enrollment, registration started.");
         String type = Preference.getString(context,
-                                           context.getResources().getString(R.string.shared_pref_reg_type));
+                Constants.PreferenceFlag.shared_pref_reg_type);
         String username = Preference.getString(context,
-                                               context.getResources().getString(R.string.username));
+                Constants.PreferenceFlag.username);
         try {
             deviceInfoBuilder.build(type, username);
         } catch (AndroidAgentException e) {
