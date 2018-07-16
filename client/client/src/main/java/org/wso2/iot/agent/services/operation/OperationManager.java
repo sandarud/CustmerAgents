@@ -600,9 +600,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             String error = "App store is not installed. Cannot install the app";
             // Handling the exception when the market place is missing in the device
             Log.e(TAG, error, e);
-            Preference.putString(context, context.getResources().getString(R.string.app_install_status),
+            Preference.putString(context,Constants.PreferenceFlag.app_install_status,
                     context.getResources().getString(R.string.app_status_value_download_failed));
-            Preference.putString(context, context.getResources().getString(R.string.app_install_failed_message), error);
+            Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, error);
         }
     }
 

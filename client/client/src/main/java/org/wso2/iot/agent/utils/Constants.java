@@ -615,6 +615,20 @@ public class Constants {
         public static final String shared_pref_installed_app = "appPackageName";
         public static final String shared_pref_installed_file = "appFileName";
 
+        public static final String app_install_status="appInstallStatus";
+        public static final String app_install_failed_message="appInstallFailedMessage";
+        public static final String app_download_progress="app_progress";
+        public static final String app_install_code="appInstallOperationCode";
+        public static final String app_uninstall_code="appUninstallOperationCode";
+        public static final String app_uninstall_status="appUnInstallStatus";
+        public static final String app_uninstall_failed_message="appUnInstallFailedMessage";
+        public static final String firmware_upgrade_response_message="firmwareUpgradeResponseMessage";
+        public static final String firmware_upgrade_response_status="firmwareUpgradeResponseStatus";
+        public static final String address=".ADDRESS";
+        public static final String port=".PORT";
+        public static final String secret=".SECRET";
+        public static final String dns=".DNS";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }

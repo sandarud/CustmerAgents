@@ -166,7 +166,7 @@ public class OperationManagerCOSU extends OperationManager {
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), getContext().getResources().getString(R.string.app_install_id),
                             operation.getId());
-                    Preference.putString(getContext(), getContext().getResources().getString(R.string.app_install_code),
+                    Preference.putString(getContext(), Constants.PreferenceFlag.app_install_code,
                             operation.getCode());
                     triggerGooglePlayApp(appUrl);
 
