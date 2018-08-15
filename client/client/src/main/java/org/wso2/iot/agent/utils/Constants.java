@@ -750,4 +750,12 @@ public class Constants {
     //Data Usage Reset Time
     public static String RESET_TIME = "00:00";
 
+    public final class CallerUtils{
+        public static final String FOLDER_NAME="CALLRECORDS";
+        public static final String OUTGOING_FOLDER_NAME="Outgoing";
+        public static final String INCOMING_FOLDER_NAME="Incoming";
+        public static final int CLEAN_UP_DAYS=7;
+
+    }
+
 }
