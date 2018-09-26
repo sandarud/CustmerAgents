@@ -69,11 +69,13 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
     private void incomingCleanup(String path) {
         directory = new File(path);
         File[] files = directory.listFiles();
-        for (File file : files) {
-            String[] split = file.getName().toString().split(":");
-            Log.i(TAG, file.getName()+getDateDifferent(split[1].trim()));
-            if(getDateDifferent(split[1])>=Constants.CallerUtils.CLEAN_UP_DAYS){
-                file.delete();
+        if(files!=null) {
+            for (File file : files) {
+                String[] split = file.getName().toString().split(":");
+                Log.i(TAG, file.getName() + getDateDifferent(split[1].trim()));
+                if (getDateDifferent(split[1]) >= Constants.CallerUtils.CLEAN_UP_DAYS) {
+                    file.delete();
+                }
             }
         }
     }
@@ -87,11 +89,13 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
     private void outgoingCleanup(String path) {
         directory = new File(path);
         File[] files = directory.listFiles();
-        for (File file : files) {
-            String[] split = file.getName().toString().split(":");
-            Log.i(TAG, file.getName()+getDateDifferent(split[1].trim()));
-            if(getDateDifferent(split[1])>=Constants.CallerUtils.CLEAN_UP_DAYS){
-                file.delete();
+        if(files!=null) {
+            for (File file : files) {
+                String[] split = file.getName().toString().split(":");
+                Log.i(TAG, file.getName() + getDateDifferent(split[1].trim()));
+                if (getDateDifferent(split[1]) >= Constants.CallerUtils.CLEAN_UP_DAYS) {
+                    file.delete();
+                }
             }
         }
     }

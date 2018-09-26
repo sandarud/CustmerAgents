@@ -481,6 +481,8 @@ public class Constants {
         public static final String PID = "PID";
         public static final String SHARED_DIRTY = "SHARED_DIRTY";
         public static final String PHONE_NUMBER = "PHONE_NUMBER";
+        public static final String MOBILE_DATA_USAGE = "MOBILE_DATA_USAGE";
+        public static final String WIFI_DATA_USAGE = "WIFI_DATA_USAGE";
 
         private Device() {
             throw new AssertionError();
