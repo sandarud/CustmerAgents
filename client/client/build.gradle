@@ -35,6 +35,7 @@ android {
         minSdkVersion 17
         targetSdkVersion 25
         multiDexEnabled true
+
         versionCode 3030000
         versionName "3.3.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
@@ -176,6 +177,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
+            //Is user consent required for file upload from device to server
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
         }
         staging {
             // DEBUG_MODE_ENABLED: Make the agent print the debug logs.
@@ -305,6 +308,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
+            //Is user consent required for file upload from device to server
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
             debuggable true
         }
         debugCope {
@@ -437,6 +442,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "true"
+            //Is user consent required for file upload from device to server
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
             debuggable true
             signingConfig signingConfigs.debug
         }
@@ -570,6 +577,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
+            //Is user consent required for file upload from device to server
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
         }
         debug {
             // DEBUG_MODE_ENABLED: Make the agent print the debug logs.
@@ -701,6 +710,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
+            //Is user consent required for file upload from device to server
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
         }
     }
     compileOptions {
@@ -772,7 +783,7 @@ dependencies {
     compile 'com.android.support.constraint:constraint-layout:1.0.2'
     compile 'com.jcraft:jsch:0.1.54'
     compile 'commons-net:commons-net:3.3'
-    compile "org.java-websocket:Java-WebSocket:1.3.0"
+    compile 'org.java-websocket:Java-WebSocket:1.3.0'
     compile 'com.android.support:multidex:1.0.1'
     compile "org.apache.commons:commons-lang3:3.6"
     compile 'com.android.support:multidex:1.0.1'

@@ -77,6 +77,8 @@ public class Constants {
 	public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
 	//Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
 	public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
+	//Is user consent required for file upload from device to server
+	public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
 
 	// This is used to skip the license
 	public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
@@ -157,6 +159,7 @@ public class Constants {
 	public static final int SIGN_IN_NOTIFICATION_ID = 0;
 	public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
 	public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
+	public static final String NOTIFIRE_FREQUENCY_VALUE_KEY = "value";
 	/**
 	 * Device certificates.
 	 */
@@ -386,6 +389,7 @@ public class Constants {
 		public static final String COSU_PROFILE_POLICY = "COSU_PROFILE";
 		public static final String ENABLE_LOCK ="ENABLE_LOCK";
         public static final String TRIGGER_HEARTBEAT = "TRIGGER_HEARTBEAT";
+		public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
