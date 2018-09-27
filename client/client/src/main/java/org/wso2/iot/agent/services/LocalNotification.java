@@ -40,7 +40,7 @@ public class LocalNotification {
     private static final int DEFAULT_INT_VALUE = 0;
 
     public static void startPolling(Context context) {
-        int interval = Preference.getInt(context, context.getResources().getString(R.string.shared_pref_frequency));
+        int interval = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_frequency);
         if (interval == DEFAULT_INT_VALUE) {
             interval = Constants.DEFAULT_INTERVAL;
         }

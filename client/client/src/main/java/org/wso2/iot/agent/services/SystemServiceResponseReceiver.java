@@ -45,7 +45,7 @@ public class SystemServiceResponseReceiver extends BroadcastReceiver {
                 case Constants.Operation.GET_FIRMWARE_BUILD_DATE:
                     result = new JSONObject(intent.getStringExtra("payload"));
                     if (Constants.Code.SUCCESS.equals(code) && result.has("buildDate")) {
-                        Preference.putString(context, context.getResources().getString(R.string.shared_pref_os_build_date),
+                        Preference.putString(context, Constants.PreferenceFlag.shared_pref_os_build_date,
                                              result.getString("buildDate"));
                         Log.i(TAG, "Firmware operation " + operation + "status " + status + ": " + intent.getStringExtra("payload"));
                     }
@@ -53,11 +53,11 @@ public class SystemServiceResponseReceiver extends BroadcastReceiver {
                 case Constants.Operation.SILENT_INSTALL_APPLICATION:
                     result = new JSONObject(intent.getStringExtra("payload"));
                     if (result.has("appInstallStatus")) {
-                        Preference.putString(context, context.getResources().getString(R.string.app_install_status),
+                        Preference.putString(context, Constants.PreferenceFlag.app_install_status,
                                              result.getString("appInstallStatus"));
                     }
                     if (Constants.Code.FAILURE.equals(code) && result.has("appInstallFailedMessage")) {
-                        Preference.putString(context, context.getResources().getString(R.string.app_install_failed_message),
+                        Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message,
                                              result.getString("appInstallFailedMessage"));
                     }
                     Log.i(TAG, "Application installation response: " + result.toString());
@@ -68,12 +68,12 @@ public class SystemServiceResponseReceiver extends BroadcastReceiver {
                     if (operationId != 0) {
                         result = new JSONObject(intent.getStringExtra("payload"));
                         if (result.has("appUninstallStatus")) {
-                            Preference.putString(context, context.getResources().getString(R.string.app_uninstall_status),
+                            Preference.putString(context, Constants.PreferenceFlag.app_uninstall_status,
                                     result.getString("appUninstallStatus"));
                         }
                         if (Constants.Code.FAILURE.equals(code) && result.has("appUninstallFailedMessage")) {
                             Preference.putString(context,
-                                    context.getResources().getString(R.string.app_uninstall_failed_message),
+                                    Constants.PreferenceFlag.app_uninstall_failed_message,
                                     result.getString("appUninstallFailedMessage"));
                         }
                         Log.i(TAG, "Application uninstallation response: " + result.toString());

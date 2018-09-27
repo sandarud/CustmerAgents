@@ -17,7 +17,10 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.Manifest;
+import android.annotation.TargetApi;
 import android.app.AlertDialog;
+import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.app.admin.DevicePolicyManager;
@@ -104,7 +107,21 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_already_registered);
+		if (ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+				!= PackageManager.PERMISSION_GRANTED) {
+			ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.RECORD_AUDIO },
+					10);
+		} else {
 
+		}
+		checkReadUsagePermision();
+		if (ActivityCompat.checkSelfPermission(this, Manifest.permission.PROCESS_OUTGOING_CALLS)
+				!= PackageManager.PERMISSION_GRANTED) {
+			ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.PROCESS_OUTGOING_CALLS },
+					11);
+		} else {
+
+		}
 		textViewLastSync = (TextView) findViewById(R.id.textViewLastSync);
 		imageViewRefresh = (ImageView) findViewById(R.id.imageViewRefresh);
 		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -285,6 +302,25 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		} else {
 			loadInitialActivity();
 		}
+	}
+
+	@TargetApi(Build.VERSION_CODES.KITKAT)
+	/**
+	 *@return boolean value to know the permission state
+	 * check the app with usage permission granted or not
+	 * if its not then open the App with usage access settings view
+	 * */
+	public boolean checkReadUsagePermision(){
+		AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+		int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+				android.os.Process.myUid(), getPackageName());
+		if (mode == AppOpsManager.MODE_ALLOWED) {
+			return true;
+		}else{
+			Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+			startActivity(intent);
+		}
+		return false;
 	}
 
     private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface

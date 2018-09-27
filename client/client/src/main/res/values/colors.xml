@@ -23,14 +23,14 @@
     <color name="kioskBackground">#212121</color>
 
     <color name="black_overlay">#66000000</color>
-    <color name="colorPrimary">#ef6c00</color>
-    <color name="colorPrimaryDark">#bf360c</color>
+    <color name="colorPrimary">#25bed5</color>//#ef6c00
+    <color name="colorPrimaryDark">#008ba6</color>//#bf360c
     <color name="colorButton">#EF6C00</color>
     <color name="colorButtonPressed">#e78535</color>
     <color name="colorButtonBorder">#C77627</color>
     <color name="topBannerText">#ffffffff</color>
     <color name="unfinished_color">#e7e7e7</color>
-    <color name="icon_color">#ef6c00</color>
+    <color name="icon_color">#25bed5</color>
     <color name="current_cycle_usage_text_color">#007bff</color>
 
 </resources>

@@ -17,10 +17,13 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.annotation.TargetApi;
 import android.app.ActivityManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.NetworkStats;
+import android.app.usage.NetworkStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -33,7 +36,9 @@ import android.location.Location;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
+import android.os.RemoteException;
 import android.provider.Settings;
+import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.app.TaskStackBuilder;
 import android.util.Base64;
@@ -753,6 +758,23 @@ public class CommonUtils {
 				Log.i(TAG, "Enable unknown sources: " + String.valueOf(isEnabled));
 			}
 		}
+	}
+
+	@TargetApi(Build.VERSION_CODES.M)
+	@RequiresApi(api = Build.VERSION_CODES.M)
+	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end){
+		NetworkStatsManager networkStatsManager = (NetworkStatsManager) context.getSystemService(Context.NETWORK_STATS_SERVICE);
+		try {
+			NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
+					networkType,
+					subscriberId,
+					start,
+					end);
+			return bucket.getRxBytes()+bucket.getTxBytes();
+		} catch (RemoteException e) {
+			e.printStackTrace();
+		}
+		return 0;
 	}
 
 }

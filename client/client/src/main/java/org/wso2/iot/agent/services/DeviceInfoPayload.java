@@ -19,12 +19,16 @@ package org.wso2.iot.agent.services;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
+import android.app.usage.NetworkStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.net.ConnectivityManager;
 import android.os.Build;
 import android.support.v4.app.ActivityCompat;
+import android.support.v7.app.AppCompatActivity;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -32,6 +36,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.activities.DisplayDeviceInfoActivity;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RuntimeInfo;
@@ -41,7 +46,12 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -55,6 +65,8 @@ public class DeviceInfoPayload {
     private ObjectMapper mapper;
     private DeviceState phoneState;
     private String registrationId;
+    private long mobileDataUsage = 0;
+    private long wifiDataUsage = 0;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
@@ -96,14 +108,43 @@ public class DeviceInfoPayload {
      *
      * @throws AndroidAgentException on error
      */
+    @TargetApi(Build.VERSION_CODES.M)
     @SuppressLint("HardwareIds")
     private void getInfo() throws AndroidAgentException {
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-
         if (!CommonUtils.isServiceRunning(context, NetworkInfoService.class)) {
             Intent serviceIntent = new Intent(context, NetworkInfoService.class);
             context.startService(serviceIntent);
+        }
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(new Date().getTime());
+        c.add(Calendar.DATE, -30);// get Past 30 Day
+        @SuppressLint("MissingPermission") String subscriberId = telephonyManager.getSubscriberId();
+        if (subscriberId != null) {
+            mobileDataUsage = CommonUtils.getDataUsageSummery(
+                    context,
+                    ConnectivityManager.TYPE_MOBILE,
+                    subscriberId,
+                    c.getTime().getTime(),//Past 30 days
+                    new Date().getTime()// Current Date
+            );
+
+            wifiDataUsage = CommonUtils.getDataUsageSummery(
+                    context,
+                    ConnectivityManager.TYPE_WIFI,
+                    "",
+                    c.getTime().getTime(),//Past 30 days
+                    new Date().getTime()// Current Date
+            );
+        } else {
+            wifiDataUsage = CommonUtils.getDataUsageSummery(
+                    context,
+                    ConnectivityManager.TYPE_WIFI,
+                    "",
+                    c.getTime().getTime(),//Past 30 days
+                    new Date().getTime()// Current Date
+            );
         }
 
         Location deviceLocation = CommonUtils.getLocation(context);
@@ -118,7 +159,17 @@ public class DeviceInfoPayload {
 
         List<Device.Property> properties = new ArrayList<>();
 
+        //Mobile Data Usage
         Device.Property property = new Device.Property();
+        property.setName(Constants.Device.MOBILE_DATA_USAGE);
+        property.setValue(String.valueOf(mobileDataUsage));
+        properties.add(property);
+
+        //WIFI Data Usage
+        property.setName(Constants.Device.WIFI_DATA_USAGE);
+        property.setValue(String.valueOf(wifiDataUsage));
+        properties.add(property);
+
         property.setName(Constants.Device.SERIAL);
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
@@ -371,6 +422,17 @@ public class DeviceInfoPayload {
             Log.e(TAG, "Error occurred while building device info payload", e);
         }
         return null;
+    }
+
+    /**
+     * Get the Current Date and Time
+     *
+     * @return - Send the Date and Time yyyy/MM/dd HH:mm:ss format.
+     */
+    private String getCurrentDate() {
+        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
+        Date date = new Date();
+        return dateFormat.format(date);
     }
 
 }

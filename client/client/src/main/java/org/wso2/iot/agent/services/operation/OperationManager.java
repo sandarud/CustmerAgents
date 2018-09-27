@@ -315,7 +315,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     @Override
     public void wipeDevice(Operation operation) throws AndroidAgentException {
         String inputPin = null;
-        String savedPin = Preference.getString(getContext(), getContextResources().getString(R.string.shared_pref_pin));
+        String savedPin = Preference.getString(getContext(), Constants.PreferenceFlag.shared_pref_pin);
         JSONObject result = new JSONObject();
         String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
         if (Constants.DEFAULT_OWNERSHIP != null) {
@@ -326,25 +326,25 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             String status;
             if (operation.getPayLoad() != null) {
                 wipeKey = new JSONObject(operation.getPayLoad().toString());
-                if (!wipeKey.isNull(getContextResources().getString(R.string.shared_pref_pin))) {
-                    inputPin = (String) wipeKey.get(getContextResources().getString(R.string.shared_pref_pin));
+                if (!wipeKey.isNull(Constants.PreferenceFlag.shared_pref_pin)) {
+                    inputPin = (String) wipeKey.get(Constants.PreferenceFlag.shared_pref_pin);
                 }
             }
 
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
-                status = getContextResources().getString(R.string.shared_pref_default_status);
+                status = Constants.PreferenceFlag.shared_pref_default_status;
                 result.put(getContextResources().getString(R.string.operation_status), status);
             } else if (inputPin != null && savedPin != null && inputPin.trim().equals(savedPin.trim())) {
-                status = getContextResources().getString(R.string.shared_pref_default_status);
+                status = Constants.PreferenceFlag.shared_pref_default_status;
                 result.put(getContextResources().getString(R.string.operation_status), status);
             } else {
-                status = getContextResources().getString(R.string.shared_pref_false_status);
+                status = Constants.PreferenceFlag.shared_pref_false_status;
                 result.put(getContextResources().getString(R.string.operation_status), status);
             }
 
             operation.setPayLoad(result.toString());
 
-            if (status.equals(getContextResources().getString(R.string.shared_pref_default_status))) {
+            if (status.equals(Constants.PreferenceFlag.shared_pref_default_status)) {
                 operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
                 getResultBuilder().build(operation);
                 if (Constants.DEBUG_MODE_ENABLED) {
@@ -487,10 +487,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 try {
                     String status;
                     if (isSavedWifi) {
-                        status = resources.getString(R.string.shared_pref_default_status);
+                        status = Constants.PreferenceFlag.shared_pref_default_status;
                         result.put(resources.getString(R.string.operation_status), status);
                     } else {
-                        status = resources.getString(R.string.shared_pref_false_status);
+                        status = Constants.PreferenceFlag.shared_pref_false_status;
                         result.put(resources.getString(R.string.operation_status), status);
                     }
                 } catch (JSONException e) {
@@ -600,9 +600,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             String error = "App store is not installed. Cannot install the app";
             // Handling the exception when the market place is missing in the device
             Log.e(TAG, error, e);
-            Preference.putString(context, context.getResources().getString(R.string.app_install_status),
+            Preference.putString(context,Constants.PreferenceFlag.app_install_status,
                     context.getResources().getString(R.string.app_status_value_download_failed));
-            Preference.putString(context, context.getResources().getString(R.string.app_install_failed_message), error);
+            Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, error);
         }
     }
 
@@ -746,14 +746,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setPayLoad(result.toString());
 
             if (isRebootPossible) {
-                int lastRebootOperationId = Preference.getInt(context, resources.getString(R.string.shared_pref_reboot_op_id));
+                int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_reboot_op_id);
                 if (lastRebootOperationId == operation.getId()) {
                     Log.i(TAG, "Ignoring duplicated reboot operation");
                     return; //Ignoring duplicate reboot operation
                 } else {
-                    Preference.removePreference(context, resources.getString(R.string.shared_pref_reboot_status));
-                    Preference.removePreference(context, resources.getString(R.string.shared_pref_reboot_result));
-                    Preference.putInt(context, resources.getString(R.string.shared_pref_reboot_op_id), operation.getId());
+                    Preference.removePreference(context, Constants.PreferenceFlag.shared_pref_reboot_status);
+                    Preference.removePreference(context, Constants.PreferenceFlag.shared_pref_reboot_result);
+                    Preference.putInt(context, Constants.PreferenceFlag.shared_pref_reboot_op_id, operation.getId());
                 }
                 operation.setStatus(resources.getString(R.string.operation_value_pending));
                 resultBuilder.build(operation);
@@ -782,14 +782,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public void upgradeFirmware(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         JSONObject result = new JSONObject();
-        Preference.putString(context, resources.getString(R.string.pref_key_schedule), operation.getPayLoad().toString());
+        Preference.putString(context, Constants.PreferenceFlag.pref_key_schedule, operation.getPayLoad().toString());
         try {
-            String status = resources.getString(R.string.shared_pref_default_status);
+            String status = Constants.PreferenceFlag.shared_pref_default_status;
             result.put(resources.getString(R.string.operation_status), status);
 
             operation.setPayLoad(result.toString());
 
-            if (status.equals(resources.getString(R.string.shared_pref_default_status))) {
+            if (status.equals(Constants.PreferenceFlag.shared_pref_default_status)) {
                 operation.setStatus(resources.getString(R.string.operation_value_progress));
                 resultBuilder.build(operation);
 
@@ -818,12 +818,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONObject result = new JSONObject();
 
         try {
-            String status = resources.getString(R.string.shared_pref_default_status);
+            String status = Constants.PreferenceFlag.shared_pref_default_status;
             result.put(resources.getString(R.string.operation_status), status);
 
             operation.setPayLoad(result.toString());
 
-            if (status.equals(resources.getString(R.string.shared_pref_default_status))) {
+            if (status.equals(Constants.PreferenceFlag.shared_pref_default_status)) {
                 operation.setStatus(resources.getString(R.string.operation_value_completed));
                 resultBuilder.build(operation);
 

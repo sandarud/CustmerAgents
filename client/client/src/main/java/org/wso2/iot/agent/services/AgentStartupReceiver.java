@@ -71,11 +71,11 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         this.resources = context.getApplicationContext().getResources();
-        int lastRebootOperationId = Preference.getInt(context, resources.getString(R.string.shared_pref_reboot_op_id));
+        int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_reboot_op_id);
         if (lastRebootOperationId != 0) {
-            Preference.putString(context, resources.getString(R.string.shared_pref_reboot_status),
+            Preference.putString(context, Constants.PreferenceFlag.shared_pref_reboot_status,
                     context.getResources().getString(R.string.operation_value_completed));
-            Preference.putString(context, resources.getString(R.string.shared_pref_reboot_result),
+            Preference.putString(context, Constants.PreferenceFlag.shared_pref_reboot_result,
                     context.getResources().getString(R.string.operation_value_completed));
         }
 

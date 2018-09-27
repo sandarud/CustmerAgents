@@ -88,8 +88,7 @@ public class DeviceInfo {
 	public String getOSBuildDate() {
 		if (Constants.SYSTEM_APP_ENABLED) {
 			CommonUtils.callSystemApp(context, Constants.Operation.GET_FIRMWARE_BUILD_DATE, null, null);
-			String buildDate = Preference.getString(context, context.getResources().getString(
-					R.string.shared_pref_os_build_date));
+			String buildDate = Preference.getString(context, Constants.PreferenceFlag.shared_pref_os_build_date);
 			if (buildDate != null) {
 				return buildDate;
 			} else {
@@ -167,7 +166,7 @@ public class DeviceInfo {
 	 */
 	public String getEmail() {
 		return Preference.getString(context,
-		                            resources.getString(R.string.shared_pref_username));
+		                            Constants.PreferenceFlag.shared_pref_username);
 	}
 
 	/**
