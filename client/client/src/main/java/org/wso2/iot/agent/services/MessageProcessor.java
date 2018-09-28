@@ -510,6 +510,9 @@ public class MessageProcessor implements APIResultCallBack {
                 fileUpload.setOperationResponse(prefs.getString(resources.getString(R.string.
                         FILE_UPLOAD_RESPONSE), resources.getString(R.string.operation_value_error)));
                 fileUpload.setEnabled(true);
+                if (replyPayload == null) {
+                    replyPayload = new ArrayList<>();
+                }
                 replyPayload.add(fileUpload);
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.remove(resources.getString(R.string.FILE_UPLOAD_ID));
@@ -526,6 +529,9 @@ public class MessageProcessor implements APIResultCallBack {
                 fileDownload.setOperationResponse(prefs.getString(resources.getString(R.string.
                         FILE_DOWNLOAD_RESPONSE), resources.getString(R.string.operation_value_error)));
                 fileDownload.setEnabled(true);
+                if (replyPayload == null) {
+                    replyPayload = new ArrayList<>();
+                }
                 replyPayload.add(fileDownload);
                 SharedPreferences
                         .Editor editor = prefs.edit();
@@ -535,12 +541,16 @@ public class MessageProcessor implements APIResultCallBack {
 
             requestParams = mapper.writeValueAsString(replyPayload);
         } catch (JsonMappingException e) {
+            isInCriticalPath = false;
             throw new AndroidAgentException("Issue in json mapping", e);
         } catch (JsonGenerationException e) {
+            isInCriticalPath = false;
             throw new AndroidAgentException("Issue in json generation", e);
         } catch (IOException e) {
+            isInCriticalPath = false;
             throw new AndroidAgentException("Issue in parsing stream", e);
         } catch (JSONException e) {
+            isInCriticalPath = false;
             throw new AndroidAgentException("Issue in adding value to JSON", e);
         }
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -558,6 +568,7 @@ public class MessageProcessor implements APIResultCallBack {
                     Constants.NOTIFICATION_REQUEST_CODE
             );
         } else {
+            isInCriticalPath = false;
             Log.e(TAG, "There is no valid IP to contact the server");
         }
 
@@ -721,6 +732,7 @@ public class MessageProcessor implements APIResultCallBack {
                             Constants.SIGN_IN_NOTIFICATION_ID);
                 }
             }
+            isInCriticalPath = false;
         }
     }
 

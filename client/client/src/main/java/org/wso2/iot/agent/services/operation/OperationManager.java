@@ -70,6 +70,7 @@ import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
+import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
@@ -1161,12 +1162,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (operation.getPayLoad() != null) {
                 JSONObject payload = new JSONObject(operation.getPayLoad().toString());
                 Object serverUrl = payload.get("serverUrl");
+                Object uuidToValidateDevice = payload.get("uuidToValidateDevice");
                 if (serverUrl != null) {
-                    // Initialize web socket session
-                    WebSocketSessionHandler.getInstance(context).initializeSession(serverUrl.toString(),
-                            operation.getId());
-                    operation.setStatus(resources.getString(R.string.operation_value_completed));
-
+                    if(uuidToValidateDevice != null) {
+                        // Initialize web socket session
+                        WebSocketSessionHandler.getInstance(context).initializeSession(serverUrl.toString(),
+                                operation.getId(), uuidToValidateDevice.toString());
+                        operation.setStatus(resources.getString(R.string.operation_value_completed));
+                    } else {
+                        operation.setStatus(resources.getString(R.string.operation_value_error));
+                        operation.setOperationResponse("UUID cannot be found in the operation " +
+                                "payload");
+                    }
                 } else {
                     operation.setStatus(resources.getString(R.string.operation_value_error));
                     operation.setOperationResponse("Server url cannot be found");
@@ -1615,6 +1622,36 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Error in parsing PASSWORD_POLICY payload.");
             getResultBuilder().build(operation);
             Log.e(TAG, e.getMessage());
+        }
+    }
+
+    /**
+     * Change the poling interval.
+     *
+     * @param operation - Operation object
+     * @throws AndroidAgentException
+     */
+    public void setNotifierFrequency(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        try {
+            if (operation.getPayLoad() != null) {
+                JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
+                int notifierFrequencyValue = inputData.getInt(Constants.NOTIFIRE_FREQUENCY_VALUE_KEY);
+                Preference.putInt(context, context.getString(R.string.shared_pref_frequency),
+                        notifierFrequencyValue);
+                operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+                operation.setOperationResponse("Notification frequency updated successfully.");
+                getResultBuilder().build(operation);
+                LocalNotification.startPolling(context);
+            } else {
+                operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                operation.setOperationResponse("invalid NOTIFICATION payload.");
+                getResultBuilder().build(operation);
+            }
+        } catch (JSONException e) {
+            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setOperationResponse("Error in parsing NOTIFICATION payload.");
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
 

@@ -27,6 +27,7 @@ import org.wso2.iot.agent.utils.Constants;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.util.Log;
 
 /**
@@ -53,10 +54,11 @@ public class AlarmReceiver extends BroadcastReceiver {
 			if(operationCode != null && operationCode.trim().equals(Constants.Operation.INSTALL_APPLICATION)) {
 				String appUrl = intent.getStringExtra(context.getResources().getString(R.string.app_url));
 				Operation operation = null;
-				if (intent.hasExtra(context.getResources()
-						.getString(R.string.alarm_scheduled_operation_payload))) {
-                    operation = (Operation) intent.getSerializableExtra(context.getResources()
-							.getString(R.string.alarm_scheduled_operation_payload));
+                if (intent.hasExtra(context.getResources().getString(R.string.alarm_scheduled_operation_payload)))				{
+                    Bundle bundle = intent.getBundleExtra(context.getResources()
+                            .getString(R.string.alarm_scheduled_operation_payload));
+                    operation = (Operation) bundle.getSerializable(context.getResources()
+                            .getString(R.string.alarm_scheduled_operation_payload));
                 }
 				try {
 					applicationManager.installApp(appUrl, null, operation);
