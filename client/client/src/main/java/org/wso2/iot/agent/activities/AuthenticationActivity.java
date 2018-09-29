@@ -722,14 +722,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 AuthenticationActivity.this.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-					    Log.i("AgreementProgressDialog","Run##");
+					    if(progressDialog!=null){
+					        CommonDialogUtils.stopProgressDialog(progressDialog);
+                        }
                         progressDialog = CommonDialogUtils.showProgressDialog(context,
                                 getResources().getString(
                                         R.string.dialog_license_agreement),
                                 getResources().getString(
                                         R.string.dialog_please_wait),
                                 cancelListener);
-
                     }
                 });
 
