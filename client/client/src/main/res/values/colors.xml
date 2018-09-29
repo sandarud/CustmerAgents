@@ -25,9 +25,9 @@
     <color name="black_overlay">#66000000</color>
     <color name="colorPrimary">#25bed5</color>//#ef6c00
     <color name="colorPrimaryDark">#008ba6</color>//#bf360c
-    <color name="colorButton">#EF6C00</color>
-    <color name="colorButtonPressed">#e78535</color>
-    <color name="colorButtonBorder">#C77627</color>
+    <color name="colorButton">#007e97</color>
+    <color name="colorButtonPressed">#00b5d9</color>
+    <color name="colorButtonBorder">#cc00b5d9</color>
     <color name="topBannerText">#ffffffff</color>
     <color name="unfinished_color">#e7e7e7</color>
     <color name="icon_color">#25bed5</color>
