@@ -134,8 +134,9 @@
     <string name="dialog_do_not_distrub_message">Some operations such as mute, requires agent
         application to be able to control do not disturb mode, please enable it from
         the next screen. After ticking, please press back and return to the agent</string>
-    <string name="dialog_read_network_usage_message">Some operations need to read the device network usage, please enable it from
-        the next screen. After ticking, please press back and return to the agent</string>
+    <string name="dialog_read_network_usage_message">Some operations needs to read the Network Usage Access on the device,
+        select the Entgra Device Management Agent and please enable the permit usage access.
+        After ticking, please press back and return to the agent</string>
 
     <!-- REGISTRATION -->
 
