@@ -197,6 +197,7 @@ public class Constants {
     public static final int DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE = 314;
     public static final int SCEP_REQUEST_CODE = 300;
     public static final int DO_NOT_DISTURB_REQUEST_CODE = 315;
+    public static final int READ_NETWORK_USAGE_REQUEST_CODE = 311;
     /**
      * Tag used on log messages.
      */
