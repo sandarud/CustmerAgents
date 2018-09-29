@@ -107,21 +107,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_already_registered);
-		if (ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-				!= PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.RECORD_AUDIO },
-					10);
-		} else {
-
-		}
-		checkReadUsagePermision();
-		if (ActivityCompat.checkSelfPermission(this, Manifest.permission.PROCESS_OUTGOING_CALLS)
-				!= PackageManager.PERMISSION_GRANTED) {
-			ActivityCompat.requestPermissions(this, new String[] { Manifest.permission.PROCESS_OUTGOING_CALLS },
-					11);
-		} else {
-
-		}
 		textViewLastSync = (TextView) findViewById(R.id.textViewLastSync);
 		imageViewRefresh = (ImageView) findViewById(R.id.imageViewRefresh);
 		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -222,8 +207,15 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
 				missingPermissions.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
 			}
+			if (ActivityCompat.checkSelfPermission(this, Manifest.permission.PROCESS_OUTGOING_CALLS) != PackageManager.PERMISSION_GRANTED) {
+				missingPermissions.add(android.Manifest.permission.PROCESS_OUTGOING_CALLS);
+			}
+			if (ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+				missingPermissions.add(android.Manifest.permission.RECORD_AUDIO);
+			}
 
-            NotificationManager notificationManager = (NotificationManager) context
+            checkReadUsagePermision();
+			NotificationManager notificationManager = (NotificationManager) context
                     .getSystemService(Context.NOTIFICATION_SERVICE);
             // This is to handle permission obtaining for Android N devices where operations such
             // as mute that can cause a device to go into "do not disturb" will need additional

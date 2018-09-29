@@ -128,7 +128,6 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     @TargetApi(Build.VERSION_CODES.M)
     private long getNetworkStateInfo(Type type) {
-        TrafficStats trafficStats = new TrafficStats();
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(new Date().getTime());
