@@ -120,7 +120,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             try {
                 audiofile = File.createTempFile(file_name, ".amr", directory);
             } catch (IOException e) {
-                e.printStackTrace();
+                Log.i(TAG,e.getMessage());
             }
             recorder = new MediaRecorder();
             recorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
@@ -131,10 +131,10 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                 recorder.prepare();
                 recorder.start();
             } catch (IllegalStateException e) {
-                Log.i(TAG, "Illegal State Exception-----------------");
-                e.printStackTrace();
+                Log.i(TAG, e.getMessage());
+
             } catch (IOException e) {
-                e.printStackTrace();
+                Log.i(TAG, e.getMessage());
             }
         } else {
             //Check the seed type Incoming or Outgoing
@@ -149,7 +149,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             try {
                 audiofile = File.createTempFile(file_name, ".amr", directory);
             } catch (IOException e) {
-                e.printStackTrace();
+                Log.i(TAG, e.getMessage());
             }
             recorder = new MediaRecorder();
             recorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
@@ -161,10 +161,9 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                 recorder.start();
                 recordstarted = true;
             } catch (IllegalStateException e) {
-                Log.i(TAG, "Illegal State Exception-----------------");
-                e.printStackTrace();
+                Log.i(TAG, e.getMessage());
             } catch (IOException e) {
-                e.printStackTrace();
+                Log.i(TAG, e.getMessage());
             }
         }
 
