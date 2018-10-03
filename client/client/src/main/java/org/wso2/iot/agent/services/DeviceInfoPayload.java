@@ -429,10 +429,10 @@ public class DeviceInfoPayload {
      *
      * @return - Send the Date and Time yyyy/MM/dd HH:mm:ss format.
      */
-    private String getCurrentDate() {
-        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
-        Date date = new Date();
-        return dateFormat.format(date);
-    }
+//    private String getCurrentDate() {
+//        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd");
+//        Date date = new Date();
+//        return dateFormat.format(date);
+//    }
 
 }

@@ -95,6 +95,8 @@ import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -775,6 +777,17 @@ public class CommonUtils {
 			e.printStackTrace();
 		}
 		return 0;
+	}
+
+	/**
+	 * Get the Current Date and Time
+	 * @param pattern get the format pattern
+	 * @return - Send the Date and Time dd-MM-yyyy:hh-mm-ss format.
+	 */
+	public static String getCurrentDateAndTime(String pattern) {
+		DateFormat dateFormat = new SimpleDateFormat(pattern);
+		Date date = Calendar.getInstance().getTime();
+		return dateFormat.format(date);
 	}
 
 }

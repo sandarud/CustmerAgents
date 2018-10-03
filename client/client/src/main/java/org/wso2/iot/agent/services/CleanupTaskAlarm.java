@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Environment;
 import android.util.Log;
 
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.io.File;
@@ -105,11 +106,11 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
      * Get the Current Date and Time
      * @return - Send the Date and Time dd-MM-yyyy:hh-mm-ss format.
      */
-    private String getCurrentDateAndTime() {
-        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        Date date = Calendar.getInstance().getTime();
-        return dateFormat.format(date);
-    }
+//    private String getCurrentDateAndTime() {
+//        DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
+//        Date date = Calendar.getInstance().getTime();
+//        return dateFormat.format(date);
+//    }
 
     /**
      * Compare with the file created date and
@@ -121,7 +122,7 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
         SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
         try {
             Date fileDate = formatter.parse(date);
-            Date currentDate = formatter.parse(getCurrentDateAndTime());
+            Date currentDate = formatter.parse(CommonUtils.getCurrentDateAndTime("dd-MM-yyyy"));
             long difference = currentDate.getTime() - fileDate.getTime();
             if (difference < 0) {
                 difference = currentDate.getTime() - fileDate.getTime();
