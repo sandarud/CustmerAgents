@@ -71,7 +71,8 @@ public class IncomingOutgoingCallRecorderService extends Service {
         filter.addAction(ACTION_IN);
         this.br_call = new CallBroadcastReceiver();
         this.registerReceiver(this.br_call, filter);
-        Log.d(TAG, "onStartCommand");
+        Log.d(TAG, "onStartCommand : register receiver CallBroadcastReceiver for trigger incoming and" +
+                "outgoing calls");
         return START_NOT_STICKY;
     }
 }
