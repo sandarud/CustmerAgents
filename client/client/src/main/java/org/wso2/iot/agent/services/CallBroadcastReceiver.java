@@ -55,7 +55,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                     wasRinging = true;
                 } else if (state.equals(TelephonyManager.EXTRA_STATE_OFFHOOK)) {
                     if (wasRinging == true) {
-                        startRecord("IN");
+                        startRecord(Constants.CallerUtils.IN);
                     }
                 } else if (state.equals(TelephonyManager.EXTRA_STATE_IDLE)) {
                     wasRinging = false;
@@ -73,7 +73,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                 isOutgoing = true;
                 if (!isRecording && recorder!=null) {
                     isRecording = true;
-                    startRecord("OUT");
+                    startRecord(Constants.CallerUtils.OUT);
                 }
                 if ((bundle = intent.getExtras()) != null) {
                     state = bundle.getString(TelephonyManager.EXTRA_STATE);
@@ -108,7 +108,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
         //Checking the SD CARD availability
         if (isSDPresent && isSDSupportedDevice) {
             //Check the seed type Incoming or Outgoing
-            if (seed.equals("OUT")) {
+            if (seed.equals(Constants.CallerUtils.OUT)) {
                 directory = new File("/sdcard/" + Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.OUTGOING_FOLDER_NAME);
             } else {
                 directory = new File("/sdcard/" + Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME);
@@ -138,7 +138,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             }
         } else {
             //Check the seed type Incoming or Outgoing
-            if (seed.equals("OUT")) {
+            if (seed.equals(Constants.CallerUtils.OUT)) {
                 directory = new File(Environment.getExternalStorageDirectory(),Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.OUTGOING_FOLDER_NAME);
             } else {
                 directory = new File(Environment.getExternalStorageDirectory(),Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME);

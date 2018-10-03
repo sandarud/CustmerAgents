@@ -762,6 +762,8 @@ public class Constants {
         public static final String OUTGOING_FOLDER_NAME="Outgoing";
         public static final String INCOMING_FOLDER_NAME="Incoming";
         public static final int CLEAN_UP_DAYS=7;
+        public static final String IN="IN";
+        public static final String OUT="OUT";
 
     }
 
