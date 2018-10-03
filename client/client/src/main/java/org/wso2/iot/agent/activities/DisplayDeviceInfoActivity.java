@@ -301,8 +301,8 @@ public class DisplayDeviceInfoActivity extends Activity {
         ramAvailable.setText(String.valueOf(deviceState.getAvailableRAMMemorySize()) + " GB");
         ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize()) + " GB");
         //calculate ram percentage %
-        double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
-        String ramPercentage = String.format("%.0f", ramPercentageValue);
+        Double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
+        String ramPercentage = String.valueOf( ramPercentageValue.intValue());
         ramProgress.setProgress(Integer.parseInt(ramPercentage));
 
         ArcProgress internalProgress = (ArcProgress) findViewById(R.id.internalMemoryPercentage);
@@ -310,10 +310,10 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView internalAvailable = (TextView) findViewById(R.id.internalAvailableSizeText);
 
         internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize()) + " GB");
-        internalTotal.setText("" + deviceState.getTotalInternalMemorySize() + " GB");
+        internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
         //calculate ram percentage %
-        double inernalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
-        String inernalPercentage = String.format("%.0f", inernalPercentageValue);
+        Double inernalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
+        String inernalPercentage = String.valueOf(inernalPercentageValue.intValue());
         internalProgress.setProgress(Integer.parseInt(inernalPercentage));
 
         ArcProgress externalProgress = (ArcProgress) findViewById(R.id.externalMemoryPercentage);
@@ -321,10 +321,10 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView externalAvailable = (TextView) findViewById(R.id.externalAvailableMemorySizeText);
 
         externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize()) + " GB");
-        externalTotal.setText("" + deviceState.getTotalExternalMemorySize() + " GB");
+        externalTotal.setText(String.valueOf( deviceState.getTotalExternalMemorySize() + " GB"));
         //calculate ram percentage %
-        double externalPercentageValue = deviceState.getAvailableExternalMemorySize() / deviceState.getTotalExternalMemorySize() * 100;
-        String externalPercentage = String.format("%.0f", externalPercentageValue);
+        Double externalPercentageValue = deviceState.getAvailableExternalMemorySize() / deviceState.getTotalExternalMemorySize() * 100;
+        String externalPercentage = String.valueOf(externalPercentageValue.intValue());
         externalProgress.setProgress(Integer.parseInt(externalPercentage));
     }
 
