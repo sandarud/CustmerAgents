@@ -12,6 +12,7 @@ import java.io.File;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 
 /**
@@ -106,7 +107,7 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
      */
     private String getCurrentDateAndTime() {
         DateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
-        Date date = new Date();
+        Date date = Calendar.getInstance().getTime();
         return dateFormat.format(date);
     }
 
