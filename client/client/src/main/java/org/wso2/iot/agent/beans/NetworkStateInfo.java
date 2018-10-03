@@ -1,5 +1,9 @@
 package org.wso2.iot.agent.beans;
-
+/**
+ * This class hold the data consumption values on
+ * mobile data and wifi
+ * and also date time spent on mobile data and wifi
+ */
 public class NetworkStateInfo {
 
     private String date;
