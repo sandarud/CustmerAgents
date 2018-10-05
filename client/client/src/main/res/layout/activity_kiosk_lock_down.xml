@@ -46,7 +46,7 @@
         android:layout_height="wrap_content"
         android:layout_centerHorizontal="true"
         android:layout_centerVertical="true"
-        android:text="@string/entgra"
+        android:text="@string/app_name"
         android:textColor="?android:attr/colorFocusedHighlight"
         android:textSize="40sp" />
 

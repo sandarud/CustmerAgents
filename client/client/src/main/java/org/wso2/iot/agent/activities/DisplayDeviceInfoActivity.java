@@ -302,8 +302,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize()) + " GB");
         //calculate ram percentage %
         Double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
-        String ramPercentage = String.valueOf( ramPercentageValue.intValue());
-        ramProgress.setProgress(Integer.parseInt(ramPercentage));
+        ramProgress.setProgress(ramPercentageValue.intValue());
 
         ArcProgress internalProgress = (ArcProgress) findViewById(R.id.internalMemoryPercentage);
         TextView internalTotal = (TextView) findViewById(R.id.internalMemoryTotalText);
@@ -313,8 +312,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
         //calculate ram percentage %
         Double inernalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
-        String inernalPercentage = String.valueOf(inernalPercentageValue.intValue());
-        internalProgress.setProgress(Integer.parseInt(inernalPercentage));
+        internalProgress.setProgress(inernalPercentageValue.intValue());
 
         ArcProgress externalProgress = (ArcProgress) findViewById(R.id.externalMemoryPercentage);
         TextView externalTotal = (TextView) findViewById(R.id.externalTotalMemorySizeText);
@@ -324,8 +322,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         externalTotal.setText(String.valueOf( deviceState.getTotalExternalMemorySize() + " GB"));
         //calculate ram percentage %
         Double externalPercentageValue = deviceState.getAvailableExternalMemorySize() / deviceState.getTotalExternalMemorySize() * 100;
-        String externalPercentage = String.valueOf(externalPercentageValue.intValue());
-        externalProgress.setProgress(Integer.parseInt(externalPercentage));
+        externalProgress.setProgress(externalPercentageValue.intValue());
     }
 
     /**

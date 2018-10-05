@@ -259,7 +259,6 @@
     <string name="disconnected">VPN is disconnected</string>
     <string name="split_delimiter">,</string>
     <!-- Android For Work User Restrictions -->
-    <string name="entgra">Entgra</string>
     <string name="wipe_the_device">Wipe the device</string>
     <string name="wipe_confirmation">Do you want to wipe the device?</string>
 
