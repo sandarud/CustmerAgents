@@ -19,7 +19,6 @@ package org.wso2.iot.agent.services;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -100,7 +99,6 @@ public class DeviceInfoPayload {
      *
      * @throws AndroidAgentException on error
      */
-    @TargetApi(Build.VERSION_CODES.M)
     @SuppressLint("HardwareIds")
     private void getInfo() throws AndroidAgentException {
 
@@ -154,10 +152,12 @@ public class DeviceInfoPayload {
         properties.add(property);
 
         //WIFI Data Usage
+        property = new Device.Property();
         property.setName(Constants.Device.WIFI_DATA_USAGE);
         property.setValue(String.valueOf(wifiDataUsage));
         properties.add(property);
 
+        property = new Device.Property();
         property.setName(Constants.Device.SERIAL);
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);

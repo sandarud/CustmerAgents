@@ -17,8 +17,6 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.Manifest;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
@@ -404,9 +402,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	private void proceedToAuthentication() {
 		if (etDomain.getText() != null && !etDomain.getText().toString().trim().isEmpty()) {
-			usernameVal +=
-					getResources().getString(R.string.intent_extra_at) +
-							etDomain.getText().toString().trim();
+			usernameVal += getResources().getString(R.string.intent_extra_at) + etDomain.getText().toString().trim();
 		}
 		if (Constants.OWNERSHIP_COPE.equals(deviceType) &&
 				!CommonUtils.isSystemAppInstalled(context)) {
@@ -619,35 +615,17 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				startDeviceAdminPrompt();
 			}
 		}
-        if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
-            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                    getResources().getString(R.string.dialog_read_network_usage_title),
-                    getResources().getString(R.string.dialog_read_network_usage_message),
-                    getResources().getString(R.string.ok), readNetworkUsageClickListener);
-        }
 
-        if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
-            getConfigurationsFromServer();
-        }
-    }
+		if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+			// Once we returned form read network usage settings, we need to request permissions for do not disturb.
+			requestDoNotDisturbPermission();
+		}
 
-    @TargetApi(Build.VERSION_CODES.KITKAT)
-    /**
-     *@return boolean value to know the permission state
-     * check the app with usage permission granted or not
-     * if its not then open the App with usage access settings view
-     * */
-    public boolean checkReadUsagePermision() {
-        AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
-        int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-                android.os.Process.myUid(), getPackageName());
-        if (mode == AppOpsManager.MODE_ALLOWED) {
-            return true;
-        } else {
-            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
-        }
-        return false;
+		if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+			// Once we enabled the do not disturb for agent, we are proceeding with pulling
+			// configuration from the server.
+			getConfigurationsFromServer();
+		}
     }
 
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -775,25 +753,31 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		}
 	}
 
-
-
 	/**
 	 * Retriever configurations from the server.
 	 */
 	private void checkManifestPermissions() {
-		if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, android.Manifest.permission.READ_PHONE_STATE)
-				!= PackageManager.PERMISSION_GRANTED) {
+		String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
+				android.Manifest.permission.ACCESS_COARSE_LOCATION,
+				android.Manifest.permission.ACCESS_FINE_LOCATION,
+				android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+				android.Manifest.permission.RECORD_AUDIO,
+				android.Manifest.permission.PROCESS_OUTGOING_CALLS};
 
-			ActivityCompat.requestPermissions(AuthenticationActivity.this,
-					new String[]{android.Manifest.permission.READ_PHONE_STATE,
-							android.Manifest.permission.ACCESS_COARSE_LOCATION,
-							android.Manifest.permission.ACCESS_FINE_LOCATION,
-							android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-							Manifest.permission.RECORD_AUDIO,
-							Manifest.permission.PROCESS_OUTGOING_CALLS},
-                    PERMISSION_REQUEST);
+		List<String> permissionsNotGranted = new ArrayList<>();
+		for (String permission: requiredPermissions) {
+			if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
+					!= PackageManager.PERMISSION_GRANTED) {
+				permissionsNotGranted.add(permission);
+			}
+		}
+
+		if (permissionsNotGranted.isEmpty()) {
+			requestDataUsagePermission();
 		} else {
-			getConfigurationsFromServer();
+			ActivityCompat.requestPermissions(AuthenticationActivity.this,
+					permissionsNotGranted.toArray(new String[permissionsNotGranted.size()]),
+                    PERMISSION_REQUEST);
 		}
 		//Since the agent in Work Profile already granted the Device Admin Permissions,
 		// the relevant preference flag is changed to True.
@@ -807,29 +791,60 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	}
 
+	private void requestDataUsagePermission() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+			if (appOps != null) {
+				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+						android.os.Process.myUid(), getPackageName());
+				if (mode != AppOpsManager.MODE_ALLOWED) {
+					// Seems device is compatible with usage reporting, but its not enabled for the agent.
+					// Requesting to enable it.
+					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+							getResources().getString(R.string.dialog_read_network_usage_title),
+							getResources().getString(R.string.dialog_read_network_usage_message),
+							getResources().getString(R.string.ok), readNetworkUsageClickListener);
+					return;
+				} else {
+					if (Constants.DEBUG_MODE_ENABLED) {
+						Log.d(TAG, "Data usage monitoring permissions granted already");
+					}
+				}
+			} else {
+				Log.w(TAG, "AppOpsManager unavailable.");
+			}
+		}
+		requestDoNotDisturbPermission();
+	}
+
+	private void requestDoNotDisturbPermission() {
+		NotificationManager notificationManager = (NotificationManager) context
+				.getSystemService(Context.NOTIFICATION_SERVICE);
+		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+				&& notificationManager != null
+				&& !notificationManager.isNotificationPolicyAccessGranted()) {
+			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+					getResources().getString(R.string.dialog_do_not_distrub_title),
+					getResources().getString(R.string.dialog_do_not_distrub_message),
+					getResources().getString(R.string.ok), doNotDisturbClickListener);
+		} else {
+			getConfigurationsFromServer();
+		}
+	}
+
 	@Override
 	public void onRequestPermissionsResult(int requestCode,
 										   @NonNull String[] permissions,
 										   @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
-            NotificationManager notificationManager = (NotificationManager) context
-                    .getSystemService(Context.NOTIFICATION_SERVICE);
-			if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
-					&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& notificationManager != null
-					&& !notificationManager.isNotificationPolicyAccessGranted()) {
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                        getResources().getString(R.string.dialog_do_not_distrub_title),
-                        getResources().getString(R.string.dialog_do_not_distrub_message),
-                        getResources().getString(R.string.ok), doNotDisturbClickListener);
-            } else {
-                getConfigurationsFromServer();
-            }
+			requestDataUsagePermission();
         }
     }
 
     private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
-        @Override
+        @RequiresApi(api = Build.VERSION_CODES.M)
+		@Override
         public void onClick(DialogInterface dialog, int which) {
             // This is to handle permission obtaining for Android N devices where operations such
             // as mute that can cause a device to go into "do not disturb" will need additional
@@ -841,12 +856,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     };
 
     private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
-        @Override
+        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+		@Override
         public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android N devices where operations such
-            // as mute that can cause a device to go into "do not disturb" will need additional
-            // permission.
-            checkReadUsagePermision();
+			// This is to handle permission obtaining for Android Lollipop devices in order to grant network
+			// usage monitoring.
+			Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+			startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
         }
     };
 

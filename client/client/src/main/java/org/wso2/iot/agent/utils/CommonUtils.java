@@ -19,6 +19,7 @@ package org.wso2.iot.agent.utils;
 
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
+import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -763,20 +764,32 @@ public class CommonUtils {
 		}
 	}
 
-	@TargetApi(Build.VERSION_CODES.M)
-	@RequiresApi(api = Build.VERSION_CODES.M)
 	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end) {
-		NetworkStatsManager networkStatsManager = (NetworkStatsManager) context.getSystemService(Context.NETWORK_STATS_SERVICE);
-		if (networkStatsManager != null) {
-			try {
-				NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
-						networkType,
-						subscriberId,
-						start,
-						end);
-				return bucket.getRxBytes() + bucket.getTxBytes();
-			} catch (RemoteException e) {
-				Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+			NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+					context.getSystemService(Context.NETWORK_STATS_SERVICE);
+			if (networkStatsManager != null) {
+				AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
+				if (appOps != null) {
+					int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+							android.os.Process.myUid(), context.getPackageName());
+					if (mode == AppOpsManager.MODE_ALLOWED) {
+						try {
+							NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
+									networkType,
+									subscriberId,
+									start,
+									end);
+							return bucket.getRxBytes() + bucket.getTxBytes();
+						} catch (RemoteException e) {
+							Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
+						}
+					} else {
+						Log.w(TAG, "Data usage monitoring does not enabled for Agent.");
+					}
+				} else {
+					Log.w(TAG, "AppOpsManager unavailable.");
+				}
 			}
 		}
 		return 0;
