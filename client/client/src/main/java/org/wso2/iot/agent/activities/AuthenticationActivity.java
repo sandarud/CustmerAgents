@@ -17,8 +17,11 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.Manifest;
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.AppOpsManager;
 import android.app.Dialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
@@ -33,6 +36,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.RequiresApi;
 import android.support.v4.app.ActivityCompat;
@@ -233,7 +237,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 										devicePolicyManager.
 												wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE);
 									}
-								}})
+								}
+							})
 							.setNegativeButton(android.R.string.no, null)
 							.show();
 				}
@@ -614,11 +619,36 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				startDeviceAdminPrompt();
 			}
 		}
+        if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                    getResources().getString(R.string.dialog_read_network_usage_title),
+                    getResources().getString(R.string.dialog_read_network_usage_message),
+                    getResources().getString(R.string.ok), readNetworkUsageClickListener);
+        }
+
         if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             getConfigurationsFromServer();
         }
     }
 
+    @TargetApi(Build.VERSION_CODES.KITKAT)
+    /**
+     *@return boolean value to know the permission state
+     * check the app with usage permission granted or not
+     * if its not then open the App with usage access settings view
+     * */
+    public boolean checkReadUsagePermision() {
+        AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+        int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                android.os.Process.myUid(), getPackageName());
+        if (mode == AppOpsManager.MODE_ALLOWED) {
+            return true;
+        } else {
+            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+        return false;
+    }
 
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 	@Override
@@ -693,6 +723,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				AuthenticationActivity.this.runOnUiThread(new Runnable() {
 					@Override
 					public void run() {
+						if(progressDialog!=null){
+							CommonDialogUtils.stopProgressDialog(progressDialog);
+						}
 						progressDialog = CommonDialogUtils.showProgressDialog(context,
 								getResources().getString(
 										R.string.dialog_license_agreement),
@@ -755,7 +788,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 					new String[]{android.Manifest.permission.READ_PHONE_STATE,
 							android.Manifest.permission.ACCESS_COARSE_LOCATION,
 							android.Manifest.permission.ACCESS_FINE_LOCATION,
-							android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
+							android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+							Manifest.permission.RECORD_AUDIO,
+							Manifest.permission.PROCESS_OUTGOING_CALLS},
                     PERMISSION_REQUEST);
 		} else {
 			getConfigurationsFromServer();
@@ -805,8 +840,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
     };
 
-
-
+    private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android N devices where operations such
+            // as mute that can cause a device to go into "do not disturb" will need additional
+            // permission.
+            checkReadUsagePermision();
+        }
+    };
 
 	/**
 	 * Retriever configurations from the server.

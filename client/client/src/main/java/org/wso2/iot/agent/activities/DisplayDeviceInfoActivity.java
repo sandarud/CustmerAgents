@@ -1,7 +1,9 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (c) 2018, Entgra (pvt) Ltd. (http://entgra.io)
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
+ * All Rights Reserved.
+ *
+ * Entgra (pvt) Ltd. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,48 +23,38 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
-import android.app.DatePickerDialog;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
-import android.net.TrafficStats;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
+import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.telephony.TelephonyManager;
 import android.util.Log;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.DatePicker;
-import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.github.lzyzsd.circleprogress.ArcProgress;
 import com.github.lzyzsd.circleprogress.CircleProgress;
-import com.google.gson.Gson;
-
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.DeviceInfoRecycleViewAdapter;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
-import org.wso2.iot.agent.beans.NetworkStateInfo;
 import org.wso2.iot.agent.utils.CommonUtils;
-import org.wso2.iot.agent.utils.Preference;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.Locale;
 
 /**
  * Activity which displays device information.
@@ -70,18 +62,9 @@ import java.util.TimerTask;
 public class DisplayDeviceInfoActivity extends Activity {
 
     private static String TAG = DisplayDeviceInfoActivity.class.getName();
-    private RecyclerView recyclerView;
     private List<DeviceInfoHolder> itemList;
-    private DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter;
-    private TextView currentDate;
-    private TextView currentTotalDataUsage;
-    private TextView currentWifiDataUsage;
-    private TextView currentMobileDatausage;
-    private DeviceInfo deviceInfo;
     private DeviceState deviceState;
-    private static int DELAY = 1000;//1 sec
-    private static int PERIOD = 1000;//1 sec
-    private static final int REQUEST_READ_PHONE_STATE = 112;
+    private String subscriberId;
 
     /**
      * Enum for Usage type
@@ -108,16 +91,50 @@ public class DisplayDeviceInfoActivity extends Activity {
     /**
      * Initialize all the components relative to device network usage
      */
+    @SuppressLint({"HardwareIds", "SetTextI18n"})
     private void initializeNetworkStateInfoComponents() {
-        currentDate = (TextView) findViewById(R.id.currentDateTextView);
-        currentTotalDataUsage = (TextView) findViewById(R.id.totalCurrentUsageTextView);
-        currentMobileDatausage = (TextView) findViewById(R.id.currentMobileDataUsageTextView);
-        currentWifiDataUsage = (TextView) findViewById(R.id.currentWifiUsageTextView);
-
+        TextView currentDate = (TextView) findViewById(R.id.currentDateTextView);
+        TextView currentTotalDataUsage = (TextView) findViewById(R.id.totalCurrentUsageTextView);
+        TextView currentMobileDataUsage = (TextView) findViewById(R.id.currentMobileDataUsageTextView);
+        TextView currentWifiDataUsage = (TextView) findViewById(R.id.currentWifiUsageTextView);
         currentDate.setText(getCurrentDate());
+
+        TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager == null) {
+            String message = "Telephony Manager is not available";
+            Log.w(TAG, message);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (ActivityCompat.checkSelfPermission(this,
+                Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+            Log.w(TAG, Manifest.permission.READ_PHONE_STATE + " is not granted. Requesting permission.");
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.READ_PHONE_STATE},
+                    110);
+            return;
+        }
+        subscriberId = telephonyManager.getSubscriberId();
         currentTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
         currentWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
-        currentMobileDatausage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");
+        currentMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == 110) {
+            List<String> missingPermissions = new ArrayList<>();
+            for (int i = 0; i < permissions.length; i++) {
+                if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
+                    missingPermissions.add(permissions[i]);
+                }
+            }
+            if (missingPermissions.isEmpty()) {
+                initializeNetworkStateInfoComponents();
+            } else {
+                Log.w(TAG, "Permissions not granted: " + missingPermissions.toString());
+            }
+        }
     }
 
     /**
@@ -128,11 +145,9 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     @TargetApi(Build.VERSION_CODES.M)
     private long getNetworkStateInfo(Type type) {
-        TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(new Date().getTime());
         c.add(Calendar.DATE, -30);// get Past 30 Day
-        @SuppressLint("MissingPermission") String subscriberId = telephonyManager.getSubscriberId();
         switch (type) {
             case WIFI:
                 return CommonUtils.getDataUsageSummery(
@@ -156,7 +171,7 @@ public class DisplayDeviceInfoActivity extends Activity {
                 }
             case TOTAL:
                 long mobileDataUsage = 0;
-                long wifiDataUsage = 0;
+                long wifiDataUsage;
                 if (subscriberId != null) {
                     mobileDataUsage = CommonUtils.getDataUsageSummery(
                             DisplayDeviceInfoActivity.this,
@@ -193,91 +208,41 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     private void initializeItems() {
         itemList = new ArrayList<>();
-        deviceInfo = new DeviceInfo(this.getApplicationContext());
+        DeviceInfo deviceInfo = new DeviceInfo(this.getApplicationContext());
         deviceState = new DeviceState(this.getApplicationContext());
 
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.circuit_icon
-                , "IMEI"
-                , deviceInfo.getDeviceId()
-
-        ));
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.device_icon
-                , "Device"
-                , deviceInfo.getDeviceName()
-
-        ));
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.network_card_100
-                , "MAC Address"
-                , deviceInfo.getMACAddress()
-
-        ));
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.module_icon_96
-                , "Model"
-                , deviceInfo.getDeviceModel()
-        ));
+        itemList.add(new DeviceInfoHolder(R.drawable.circuit_icon, "IMEI", deviceInfo.getDeviceId()));
+        itemList.add(new DeviceInfoHolder(R.drawable.device_icon, "Device", deviceInfo.getDeviceName()));
+        itemList.add(new DeviceInfoHolder(R.drawable.network_card_100, "MAC Address", deviceInfo.getMACAddress()));
+        itemList.add(new DeviceInfoHolder(R.drawable.module_icon_96, "Model", deviceInfo.getDeviceModel()));
 
         String operators;
-
         if (deviceInfo.getNetworkOperatorName() != null) {
             operators = deviceInfo.getNetworkOperatorName();
         } else {
             operators = getResources().getString(R.string.info_label_no_sim);
         }
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.engineering_jcon_96
-                , "Operator"
-                , operators
-        ));
+        itemList.add(new DeviceInfoHolder(R.drawable.engineering_jcon_96, "Operator", operators));
 
         if (deviceInfo.getIMSINumber() != null) {
-            itemList.add(new DeviceInfoHolder(
-                    R.drawable.imsi_icon
-                    , "IMSI"
-                    , deviceInfo.getIMSINumber()
-
-            ));
+            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", deviceInfo.getIMSINumber()));
         } else {
-            itemList.add(new DeviceInfoHolder(
-                    R.drawable.imsi_icon
-                    , "IMSI"
-                    , operators
-
-            ));
+            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", operators));
         }
 
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.versions_icon_100
-                , "OS"
-                , deviceInfo.getOsVersion()
-        ));
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.access_icon_96
-                , "Root"
-                , "" + (deviceInfo.isRooted() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no))
-        ));
-
-        itemList.add(new DeviceInfoHolder(
-                R.drawable.data_encryption_96
-                , "Encryption Enable"
-                , "" + (deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no))
-        ));
+        itemList.add(new DeviceInfoHolder(R.drawable.versions_icon_100, "OS", deviceInfo.getOsVersion()));
+        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
+        itemList.add(new DeviceInfoHolder(R.drawable.data_encryption_96, "Encryption Enable",
+                deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
     }
 
     /**
      * initialize all the components on the layout
      **/
+    @SuppressLint("SetTextI18n")
     private void initializeComponents() {
-        recyclerView = (RecyclerView) findViewById(R.id.deviceInfoRecycleView);
-        deviceInfoRecycleViewAdapter = new DeviceInfoRecycleViewAdapter(this, itemList);
+        RecyclerView recyclerView = (RecyclerView) findViewById(R.id.deviceInfoRecycleView);
+        DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter = new DeviceInfoRecycleViewAdapter(this, itemList);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
         linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
         recyclerView.setNestedScrollingEnabled(false);
@@ -311,15 +276,15 @@ public class DisplayDeviceInfoActivity extends Activity {
         internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize()) + " GB");
         internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
         //calculate ram percentage %
-        Double inernalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
-        internalProgress.setProgress(inernalPercentageValue.intValue());
+        Double internalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
+        internalProgress.setProgress(internalPercentageValue.intValue());
 
         ArcProgress externalProgress = (ArcProgress) findViewById(R.id.externalMemoryPercentage);
         TextView externalTotal = (TextView) findViewById(R.id.externalTotalMemorySizeText);
         TextView externalAvailable = (TextView) findViewById(R.id.externalAvailableMemorySizeText);
 
         externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize()) + " GB");
-        externalTotal.setText(String.valueOf( deviceState.getTotalExternalMemorySize() + " GB"));
+        externalTotal.setText(String.valueOf(deviceState.getTotalExternalMemorySize() + " GB"));
         //calculate ram percentage %
         Double externalPercentageValue = deviceState.getAvailableExternalMemorySize() / deviceState.getTotalExternalMemorySize() * 100;
         externalProgress.setProgress(externalPercentageValue.intValue());
@@ -332,9 +297,8 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     private String getCurrentDate() {
         Calendar calendar = Calendar.getInstance();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM  dd"); //Date and time
-        String currentDate = sdf.format(calendar.getTime());
-        return currentDate;
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy MMM  dd", Locale.getDefault()); //Date and time
+        return sdf.format(calendar.getTime());
     }
 
 }

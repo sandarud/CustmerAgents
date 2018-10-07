@@ -101,6 +101,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.security.auth.x500.X500Principal;
@@ -764,17 +765,19 @@ public class CommonUtils {
 
 	@TargetApi(Build.VERSION_CODES.M)
 	@RequiresApi(api = Build.VERSION_CODES.M)
-	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end){
+	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end) {
 		NetworkStatsManager networkStatsManager = (NetworkStatsManager) context.getSystemService(Context.NETWORK_STATS_SERVICE);
-		try {
-			NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
-					networkType,
-					subscriberId,
-					start,
-					end);
-			return bucket.getRxBytes()+bucket.getTxBytes();
-		} catch (RemoteException e) {
-			e.printStackTrace();
+		if (networkStatsManager != null) {
+			try {
+				NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
+						networkType,
+						subscriberId,
+						start,
+						end);
+				return bucket.getRxBytes() + bucket.getTxBytes();
+			} catch (RemoteException e) {
+				Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
+			}
 		}
 		return 0;
 	}
@@ -782,10 +785,10 @@ public class CommonUtils {
 	/**
 	 * Get the Current Date and Time
 	 * @param pattern get the format pattern
-	 * @return - Send the Date and Time dd-MM-yyyy:hh-mm-ss format.
+	 * @return - Send the Date and Time with given pattern.
 	 */
 	public static String getCurrentDateAndTime(String pattern) {
-		DateFormat dateFormat = new SimpleDateFormat(pattern);
+		DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
 		Date date = Calendar.getInstance().getTime();
 		return dateFormat.format(date);
 	}

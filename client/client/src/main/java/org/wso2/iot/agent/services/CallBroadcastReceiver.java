@@ -1,3 +1,23 @@
+/*
+ * Copyright (c) 2018, Entgra (pvt) Ltd. (http://entgra.io)
+ *
+ * All Rights Reserved.
+ *
+ * Entgra (pvt) Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
 package org.wso2.iot.agent.services;
 
 import android.content.BroadcastReceiver;
@@ -9,12 +29,11 @@ import android.os.Environment;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 
 /**
  * This is the Broadcast Listener and its Record
@@ -25,44 +44,34 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
     public static final String TAG = CallBroadcastReceiver.class.getName();
     private static final String ACTION_IN = "android.intent.action.PHONE_STATE";
     private static final String ACTION_OUT = "android.intent.action.NEW_OUTGOING_CALL";
-    MediaRecorder recorder;
-    File audiofile;
-    Context context;
+    private MediaRecorder recorder;
+    private File audiofile;
     private boolean recordstarted = false;
-    Bundle bundle;
-    String state;
-    String inCall;
-    String outCall;
     public boolean wasRinging = false;
-    public boolean incoming = false;
     public boolean isOutgoing = false;
     public boolean isRecording = false;
-
 
     /**
      * Filter the Incoming and Outgoing Calls and start recording and
      * check the calls statuses
-     *
-     * @param intent
-     * @param context
      */
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent.getAction().equals(ACTION_IN)) {
+        Bundle bundle = intent.getExtras();
+        String state;
+        if (ACTION_IN.equals(intent.getAction())) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "INCOMING");
             }
-            if ((bundle = intent.getExtras()) != null) {
+            if (bundle != null) {
                 state = bundle.getString(TelephonyManager.EXTRA_STATE);
-                inCall = bundle.getString(TelephonyManager.EXTRA_INCOMING_NUMBER);
-                if (state.equals(TelephonyManager.EXTRA_STATE_RINGING)) {
-                    inCall = bundle.getString(TelephonyManager.EXTRA_INCOMING_NUMBER);
+                if (TelephonyManager.EXTRA_STATE_RINGING.equals(state)) {
                     wasRinging = true;
-                } else if (state.equals(TelephonyManager.EXTRA_STATE_OFFHOOK)) {
-                    if (wasRinging == true) {
+                } else if (TelephonyManager.EXTRA_STATE_OFFHOOK.equals(state)) {
+                    if (wasRinging) {
                         startRecord(Constants.CallerUtils.IN);
                     }
-                } else if (state.equals(TelephonyManager.EXTRA_STATE_IDLE)) {
+                } else if (TelephonyManager.EXTRA_STATE_IDLE.equals(state)) {
                     wasRinging = false;
                     if (Constants.DEBUG_MODE_ENABLED) {
                         Log.d(TAG, "IN : REJECT || DISCO");
@@ -73,36 +82,32 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                     }
                 }
             }
-        } else if (intent.getAction().equals(ACTION_OUT)) {
+        } else if (ACTION_OUT.equals(intent.getAction())) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "OUTGOING");
             }
-            if ((bundle = intent.getExtras()) != null) {
-                outCall = intent.getStringExtra(Intent.EXTRA_PHONE_NUMBER);
+            if (bundle != null) {
                 isOutgoing = true;
                 if (!isRecording && recorder != null) {
                     isRecording = true;
                     startRecord(Constants.CallerUtils.OUT);
                 }
-                if ((bundle = intent.getExtras()) != null) {
-                    state = bundle.getString(TelephonyManager.EXTRA_STATE);
-                    if (state != null) {
-                        if (state.equals(TelephonyManager.EXTRA_STATE_IDLE)) {
-                            wasRinging = false;
-                            if (Constants.DEBUG_MODE_ENABLED) {
-                                Log.i(TAG, "OUT : REJECT || DISCO");
-                            }
-                            if (recordstarted && recorder != null) {
-                                recorder.stop();
-                                recordstarted = false;
-                            }
+                state = bundle.getString(TelephonyManager.EXTRA_STATE);
+                if (state != null) {
+                    if (state.equals(TelephonyManager.EXTRA_STATE_IDLE)) {
+                        wasRinging = false;
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.i(TAG, "OUT : REJECT || DISCO");
+                        }
+                        if (recordstarted && recorder != null) {
+                            recorder.stop();
+                            recordstarted = false;
                         }
                     }
                 }
             }
         }
     }
-
 
     /**
      * Start Recording and save it
@@ -113,13 +118,14 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
      */
     private void startRecord(String seed) {
         File directory;
-        String out = new SimpleDateFormat("dd-MM-yyyy:hh-mm-ss").format(new Date());
-        String file_name = seed + ":" + out;
+        String file_name = seed + ":" + CommonUtils.getCurrentDateAndTime("dd-MM-yyyy:hh-mm-ss");
         //Check the seed type Incoming or Outgoing
         if (seed.equals(Constants.CallerUtils.OUT)) {
-            directory = new File(Environment.getExternalStorageDirectory(), Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.OUTGOING_FOLDER_NAME);
+            directory = new File(Environment.getExternalStorageDirectory(), Constants.CallerUtils.FOLDER_NAME +
+                    "/" + Constants.CallerUtils.OUTGOING_FOLDER_NAME);
         } else {
-            directory = new File(Environment.getExternalStorageDirectory(), Constants.CallerUtils.FOLDER_NAME + "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME);
+            directory = new File(Environment.getExternalStorageDirectory(), Constants.CallerUtils.FOLDER_NAME +
+                    "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME);
         }
         if (!directory.exists()) {
             directory.mkdirs();
@@ -144,4 +150,5 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             Log.i(TAG, e.getMessage());
         }
     }
+
 }
