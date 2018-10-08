@@ -67,7 +67,6 @@ public class NetworkInfoService extends Service {
     private static final String CHANNEL = "channel";
     private static final String SNR = "signalToNoiseRatio";
     private final IBinder mBinder = new NetworkInfoService.LocalBinder();
-
     private PhoneStateListener deviceNetworkStatusListener = new PhoneStateListener() {
         @Override
         public void onSignalStrengthsChanged(SignalStrength signalStrength) {

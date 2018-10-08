@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.AlertDialog;
+import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.app.admin.DevicePolicyManager;
@@ -78,6 +79,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 
 	private static final String TAG = AlreadyRegisteredActivity.class.getSimpleName();
 	private static final int ACTIVATION_REQUEST = 47;
+	private static final int PERMISSION_REQUEST = 48;
 	private static final int DELAY_TIME = 0;
 	private static final int PERIOD_TIME = 60 * 1000;
 	private String regId;
@@ -104,7 +106,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_already_registered);
-
 		textViewLastSync = (TextView) findViewById(R.id.textViewLastSync);
 		imageViewRefresh = (ImageView) findViewById(R.id.imageViewRefresh);
 		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -190,57 +191,30 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
 		textViewAgentVersion.setText(versionText);
 
-		if (Build.VERSION.SDK_INT >= 23) {
-			List<String> missingPermissions = new ArrayList<>();
+		if (Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+			String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
+					android.Manifest.permission.ACCESS_COARSE_LOCATION,
+					android.Manifest.permission.ACCESS_FINE_LOCATION,
+					android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    android.Manifest.permission.RECORD_AUDIO,
+                    android.Manifest.permission.PROCESS_OUTGOING_CALLS};
 
-			if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-				missingPermissions.add(android.Manifest.permission.READ_PHONE_STATE);
-			}
-			if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-				missingPermissions.add(android.Manifest.permission.ACCESS_COARSE_LOCATION);
-			}
-			if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-				missingPermissions.add(android.Manifest.permission.ACCESS_FINE_LOCATION);
-			}
-			if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-				missingPermissions.add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+			List<String> permissionsNotGranted = new ArrayList<>();
+			for (String permission: requiredPermissions) {
+				if (ActivityCompat.checkSelfPermission(this, permission)
+						!= PackageManager.PERMISSION_GRANTED) {
+					permissionsNotGranted.add(permission);
+				}
 			}
 
-            NotificationManager notificationManager = (NotificationManager) context
-                    .getSystemService(Context.NOTIFICATION_SERVICE);
-            // This is to handle permission obtaining for Android N devices where operations such
-            // as mute that can cause a device to go into "do not disturb" will need additional
-            // permission. Added here as well to support already enrolled devices to optain the
-            // permission without reenrolling.
-            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
-					&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& notificationManager != null
-					&& !notificationManager.isNotificationPolicyAccessGranted()) {
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                        getResources().getString(R.string.dialog_do_not_distrub_title),
-                        getResources().getString(R.string.dialog_do_not_distrub_message),
-                        getResources().getString(R.string.ok), doNotDisturbClickListener);
-            }
-
-			if (missingPermissions.isEmpty()) {
+			if (permissionsNotGranted.isEmpty()) {
 				NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
 				mNotificationManager.cancel(Constants.PERMISSION_MISSING, Constants.PERMISSION_MISSING_NOTIFICATION_ID);
+				requestDataUsagePermission();
 			} else {
 				ActivityCompat.requestPermissions(AlreadyRegisteredActivity.this,
-						missingPermissions.toArray(new String[missingPermissions.size()]),
-						110);
-			}
-		}
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-			try {
-				int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
-				if (locationSetting == 0) {
-					Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-					startActivity(enableLocationIntent);
-					Toast.makeText(context, R.string.msg_need_location, Toast.LENGTH_LONG).show();
-				}
-			} catch (Settings.SettingNotFoundException e) {
-				Log.w(TAG, "Location setting is not available on this device");
+						permissionsNotGranted.toArray(new String[permissionsNotGranted.size()]),
+						PERMISSION_REQUEST);
 			}
 		}
 
@@ -287,16 +261,97 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		}
 	}
 
-    private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface
-            .OnClickListener() {
+	private void requestDataUsagePermission() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+			if (appOps != null) {
+				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+						android.os.Process.myUid(), getPackageName());
+				if (mode != AppOpsManager.MODE_ALLOWED) {
+					// Seems device is compatible with usage reporting, but its not enabled for the agent.
+					// Requesting to enable it.
+					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+							getResources().getString(R.string.dialog_read_network_usage_title),
+							getResources().getString(R.string.dialog_read_network_usage_message),
+							getResources().getString(R.string.ok), readNetworkUsageClickListener);
+					return;
+				} else {
+					if (Constants.DEBUG_MODE_ENABLED) {
+						Log.d(TAG, "Data usage monitoring permissions granted already");
+					}
+				}
+			} else {
+				Log.w(TAG, "AppOpsManager unavailable.");
+			}
+		}
+		requestDoNotDisturbPermission();
+	}
+
+	private void requestDoNotDisturbPermission() {
+		NotificationManager notificationManager = (NotificationManager) context
+				.getSystemService(Context.NOTIFICATION_SERVICE);
+		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+				&& notificationManager != null
+				&& !notificationManager.isNotificationPolicyAccessGranted()) {
+			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+					getResources().getString(R.string.dialog_do_not_distrub_title),
+					getResources().getString(R.string.dialog_do_not_distrub_message),
+					getResources().getString(R.string.ok), doNotDisturbClickListener);
+		} else {
+            requestLocationAccess();
+        }
+	}
+
+	private void requestLocationAccess() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+			try {
+				int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
+				if (locationSetting == 0) {
+					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+							getResources().getString(R.string.title_need_location),
+							getResources().getString(R.string.msg_need_location),
+							getResources().getString(R.string.ok), locationAccessClickListener);
+				}
+			} catch (Settings.SettingNotFoundException e) {
+				Log.w(TAG, "Location setting is not available on this device");
+			}
+		}
+	}
+
+    private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.M)
         @Override
         public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android N devices where operations such
+            // as mute that can cause a device to go into "do not disturb" will need additional
+            // permission.
             Intent intent = new Intent(
                     android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
-            dialog.dismiss();
         }
     };
+
+	private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+		@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+		@Override
+		public void onClick(DialogInterface dialog, int which) {
+			// This is to handle permission obtaining for Android Lollipop devices in order to grant network
+			// usage monitoring.
+			Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+			startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+		}
+	};
+
+	private DialogInterface.OnClickListener locationAccessClickListener = new DialogInterface.OnClickListener() {
+		@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+		@Override
+		public void onClick(DialogInterface dialog, int which) {
+			// This is to enable location services for better location reporting.
+			Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+			startActivity(enableLocationIntent);
+		}
+	};
 
 	@Override
 	protected void onDestroy(){
@@ -310,7 +365,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 
 	@Override
 	public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-		if (requestCode == 110) {
+		if (requestCode == PERMISSION_REQUEST) {
 			List<String> missingPermissions = new ArrayList<>();
 			for (int i =0;  i < permissions.length; i++) {
 				if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
@@ -653,7 +708,19 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 				Log.i("onActivityResult", "Administration enable FAILED!");
 			}
 		}
-	}
+
+        if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+            // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+            requestDoNotDisturbPermission();
+        }
+
+        if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+            // Once we enabled the do not disturb for agent, we are proceeding with pulling
+            // configuration from the server.
+            requestLocationAccess();
+        }
+    }
+
     private void syncWithServer() {
         Animation rotate = AnimationUtils.loadAnimation(context, R.anim.clockwise_refresh);
         imageViewRefresh.startAnimation(rotate);

@@ -27,6 +27,7 @@ import android.util.Log;
 import android.widget.Toast;
 import org.wso2.iot.agent.AlertActivity;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.FileInputStream;
@@ -77,21 +78,21 @@ public class VPNService extends VpnService implements Handler.Callback, Runnable
         // Extract information from the intent.
         String prefix = getPackageName();
         serverAddress = intent.getStringExtra(prefix + getResources().getString(R.string.address));
-        Preference.putString(this, getResources().getString(R.string.address), serverAddress);
+        Preference.putString(this, Constants.PreferenceFlag.address, serverAddress);
 
         if (intent.hasExtra(prefix + getResources().getString(R.string.port))) {
             serverPort = intent.getStringExtra(prefix + getResources().getString(R.string.port));
-            Preference.putString(this, getResources().getString(R.string.port), serverPort);
+            Preference.putString(this, Constants.PreferenceFlag.port, serverPort);
         }
 
         if (intent.hasExtra(prefix + getResources().getString(R.string.secret))) {
             sharedSecret = intent.getStringExtra(prefix + getResources().getString(R.string.secret)).getBytes();
-            Preference.putString(this, getResources().getString(R.string.secret), intent.getStringExtra(prefix + getResources().getString(R.string.secret)));
+            Preference.putString(this, Constants.PreferenceFlag.secret, intent.getStringExtra(prefix + getResources().getString(R.string.secret)));
         }
 
         if (intent.hasExtra(prefix + getResources().getString(R.string.dns))) {
             dnsServer = intent.getStringExtra(prefix + getResources().getString(R.string.dns));
-            Preference.putString(this, getResources().getString(R.string.dns), dnsServer);
+            Preference.putString(this, Constants.PreferenceFlag.dns, dnsServer);
         }
 
         Intent pendingIntent = new Intent(this, AlertActivity.class);

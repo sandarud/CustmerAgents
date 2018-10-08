@@ -31,9 +31,26 @@ public class NetworkConnectedReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.i(TAG, "Network change event triggered.");
+        if (!CommonUtils.isServiceRunning(context, NetworkSateInfoService.class)) {
+            Intent serviceIntent = new Intent(context, NetworkSateInfoService.class);
+            context.startService(serviceIntent);
+            try {
+                NetworkSateInfoService.notifyService(context);
+            }catch (Exception e){
+                Log.i(TAG,e.getMessage());
+            }
+        }else{
+            try {
+                NetworkSateInfoService.notifyService(context);
+            }catch (Exception e){
+                Log.i(TAG,e.getMessage());
+            }
+        }
+
         if(!Preference.getBoolean(context, FRESH_BOOTUP_FLAG))	{
             if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED) && CommonUtils.
                     isNetworkAvailable(context)) {
+
                 if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
                     Preference.putBoolean(context, FRESH_BOOTUP_FLAG, true);
                     Intent autoEnrollIntent = new Intent(context, EnrollmentService.class);

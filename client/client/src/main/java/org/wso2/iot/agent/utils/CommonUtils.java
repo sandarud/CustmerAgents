@@ -17,10 +17,14 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.annotation.TargetApi;
 import android.app.ActivityManager;
+import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.NetworkStats;
+import android.app.usage.NetworkStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -33,7 +37,9 @@ import android.location.Location;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
+import android.os.RemoteException;
 import android.provider.Settings;
+import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.app.TaskStackBuilder;
 import android.util.Base64;
@@ -90,10 +96,13 @@ import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.security.auth.x500.X500Principal;
@@ -753,6 +762,48 @@ public class CommonUtils {
 				Log.i(TAG, "Enable unknown sources: " + String.valueOf(isEnabled));
 			}
 		}
+	}
+
+	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end) {
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+			NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+					context.getSystemService(Context.NETWORK_STATS_SERVICE);
+			if (networkStatsManager != null) {
+				AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
+				if (appOps != null) {
+					int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+							android.os.Process.myUid(), context.getPackageName());
+					if (mode == AppOpsManager.MODE_ALLOWED) {
+						try {
+							NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
+									networkType,
+									subscriberId,
+									start,
+									end);
+							return bucket.getRxBytes() + bucket.getTxBytes();
+						} catch (RemoteException e) {
+							Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
+						}
+					} else {
+						Log.w(TAG, "Data usage monitoring does not enabled for Agent.");
+					}
+				} else {
+					Log.w(TAG, "AppOpsManager unavailable.");
+				}
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * Get the Current Date and Time
+	 * @param pattern get the format pattern
+	 * @return - Send the Date and Time with given pattern.
+	 */
+	public static String getCurrentDateAndTime(String pattern) {
+		DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
+		Date date = Calendar.getInstance().getTime();
+		return dateFormat.format(date);
 	}
 
 }

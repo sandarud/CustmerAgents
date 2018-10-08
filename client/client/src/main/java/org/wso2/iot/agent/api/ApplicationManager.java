@@ -123,17 +123,16 @@ public class ApplicationManager {
                         DIRECTORY_DOWNLOADS).getPath();
                 File file = new File(downloadDirectoryPath, resources.getString(R.string.download_mgr_download_file_name));
                 if (file.exists()) {
-                    Preference.putString(context, context.getResources().getString(
-                            R.string.app_install_status), Constants.AppState.DOWNLOAD_COMPLETED);
+                    Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_COMPLETED);
                     PackageManager pm = context.getPackageManager();
                     PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + resources.
                                                                     getString(R.string.download_mgr_download_file_name),
                                                                 PackageManager.GET_ACTIVITIES);
                     if (info != null && info.packageName != null) {
-                        Preference.putString(context, context.getResources().getString(R.string.shared_pref_installed_app),
+                        Preference.putString(context, Constants.PreferenceFlag.shared_pref_installed_app,
                                 info.packageName);
                     }
-                    Preference.putString(context, context.getResources().getString(R.string.shared_pref_installed_file),
+                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_installed_file,
                             resources.getString(R.string.download_mgr_download_file_name));
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -150,10 +149,8 @@ public class ApplicationManager {
                     }
 
                 } else {
-                    Preference.putString(context, context.getResources().getString(
-                            R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                    Preference.putString(context, context.getResources().getString(
-                            R.string.app_install_failed_message), "App file creation failed on the device.");
+                    Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                    Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, "App file creation failed on the device.");
                 }
             }
         }
@@ -302,8 +299,7 @@ public class ApplicationManager {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_INSTALL_APPLICATION, "",
                     fileUri.toString());
         } else {
-            Preference.putString(context, context.getResources().getString(
-                    R.string.app_install_status), Constants.AppState.INSTALLED);
+            Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.INSTALLED);
             startInstallerIntent(fileUri);
         }
     }
@@ -509,8 +505,7 @@ public class ApplicationManager {
     public void setupAppDownload(String url, int operationId, String operationCode) {
         Preference.putInt(context, context.getResources().getString(
                 R.string.app_install_id), operationId);
-        Preference.putString(context, context.getResources().getString(
-                R.string.app_install_code), operationCode);
+        Preference.putString(context, Constants.PreferenceFlag.app_install_code, operationCode);
 
         if (url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
             url = url.substring(url.lastIndexOf("/"), url.length());
@@ -528,10 +523,8 @@ public class ApplicationManager {
                 this.appUrl = utils.getAPIServerURL(context) + Constants.APP_DOWNLOAD_ENDPOINT + url;
             } else {
                 String errorText = "There is no valid IP to contact the server";
-                Preference.putString(context, context.getResources().getString(
-                        R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                Preference.putString(context, context.getResources().getString(
-                        R.string.app_install_failed_message), errorText);
+                Preference.putString(context,Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, errorText);
                 Log.e(TAG, errorText);
                 return;
             }
@@ -541,8 +534,7 @@ public class ApplicationManager {
 
         Preference.putLong(context, Constants.PreferenceFlag.DOWNLOAD_INITIATED_AT,
                 Calendar.getInstance().getTimeInMillis());
-        Preference.putString(context, context.getResources().getString(
-                R.string.app_install_status), Constants.AppState.DOWNLOAD_STARTED);
+        Preference.putString(context,Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_STARTED);
         if (isDownloadManagerAvailable(context)) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Using download manager to download the application");
@@ -613,7 +605,7 @@ public class ApplicationManager {
             Preference.putInt(context,
                     context.getResources().getString(R.string.app_uninstall_id), operationId);
             Preference.putString(context,
-                    context.getResources().getString(R.string.app_uninstall_code), operationCode);
+                    Constants.PreferenceFlag.app_uninstall_code, operationCode);
             Preference.putLong(context, Constants.PreferenceFlag.UNINSTALLATION_INITIATED_AT,
                     Calendar.getInstance().getTimeInMillis());
         }
@@ -630,13 +622,13 @@ public class ApplicationManager {
                         context.getResources().getString(R.string.app_uninstall_id),
                         operation.getId());
                 Preference.putString(context,
-                        context.getResources().getString(R.string.app_uninstall_code),
+                        Constants.PreferenceFlag.app_uninstall_code,
                         operation.getCode());
                 Preference.putString(context,
-                        context.getResources().getString(R.string.app_uninstall_status),
+                        Constants.PreferenceFlag.app_uninstall_status,
                         Constants.AppState.UNINSTALL_FAILED);
                 Preference.putString(context,
-                        context.getResources().getString(R.string.app_uninstall_failed_message),
+                       Constants.PreferenceFlag.app_uninstall_failed_message,
                         message);
             }
             throw new AndroidAgentException("Package '" + packageName + "' is not installed in the device");
@@ -649,19 +641,19 @@ public class ApplicationManager {
             boolean isUninstalled = silentlyUninstallApplication(packageName);
             if (operation != null) {
                 if (isUninstalled) {
-                    Preference.putString(context, context.getResources().getString(R.string.app_uninstall_status),
+                    Preference.putString(context,Constants.PreferenceFlag.app_uninstall_status,
                             Constants.AppState.UNINSTALLED);
                 } else {
-                    Preference.putString(context, context.getResources().getString(R.string.app_uninstall_status),
+                    Preference.putString(context, Constants.PreferenceFlag.app_uninstall_status,
                             Constants.AppState.UNINSTALL_FAILED);
                 }
-                Preference.putString(context, context.getResources().getString(R.string.app_uninstall_failed_message), null);
+                Preference.putString(context, Constants.PreferenceFlag.app_uninstall_failed_message, null);
             }
         } else {
             if (operation != null) {
-                Preference.putString(context, context.getResources().getString(R.string.app_uninstall_status),
+                Preference.putString(context,Constants.PreferenceFlag.app_uninstall_status,
                         Constants.AppState.UNINSTALLED);
-                Preference.putString(context, context.getResources().getString(R.string.app_uninstall_failed_message),
+                Preference.putString(context,Constants.PreferenceFlag.app_uninstall_failed_message,
                         null);
             }
             Uri packageURI = Uri.parse(packageName);
@@ -847,17 +839,15 @@ public class ApplicationManager {
                     if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
                             STATUS_FAILED) {
                         downloading = false;
-                        Preference.putString(context, context.getResources().getString(
-                                R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                        Preference.putString(context, context.getResources().getString(
-                                R.string.app_install_failed_message), "App download failed due to a connection issue.");
+                        Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                        Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, "App download failed due to a connection issue.");
                     }
                     int downloadProgress = 0;
                     if (bytesTotal > 0) {
                         downloadProgress = (int) ((bytesDownloaded * 100l) / bytesTotal);
                     }
                     Preference.putString(context,
-                            context.getResources().getString(R.string.app_download_progress),
+                            Constants.PreferenceFlag.app_download_progress,
                             String.valueOf(downloadProgress));
                     cursor.close();
                     try {
@@ -867,9 +857,8 @@ public class ApplicationManager {
                     }
                 }
                 Preference.putString(context,
-                        context.getResources().getString(R.string.app_download_progress), "100");
-                Preference.putString(context, context.getResources().getString(
-                        R.string.app_install_status), Constants.AppState.DOWNLOAD_COMPLETED);
+                        Constants.PreferenceFlag.app_download_progress, "100");
+                Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_COMPLETED);
             }
         }).start();
     }
@@ -915,34 +904,26 @@ public class ApplicationManager {
                             while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
                                 outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                             }
-
                             String filePath = directory + resources.getString(R.string.application_mgr_download_file_name);
-                            Preference.putString(context, context.getResources().getString(
-                                    R.string.app_install_status), Constants.AppState.DOWNLOAD_COMPLETED);
+                            Preference.putString(context,Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_COMPLETED);
                             triggerInstallation(Uri.fromFile(new File(filePath)));
                         } catch (IOException e) {
                             String error = "File download/save failure in App download.";
                             Log.e(TAG, error, e);
-                            Preference.putString(context, context.getResources().getString(
-                                    R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                            Preference.putString(context, context.getResources().getString(
-                                    R.string.app_install_failed_message), error);
+                            Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                            Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, error);
                         } catch (IllegalArgumentException e) {
                             String error = "Error occurred while sending 'Get' request due to empty host name";
                             Log.e(TAG, error);
-                            Preference.putString(context, context.getResources().getString(
-                                    R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                            Preference.putString(context, context.getResources().getString(
-                                    R.string.app_install_failed_message), error);
+                            Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                            Preference.putString(context, Constants.PreferenceFlag.app_install_failed_message, error);
                         } finally {
                             StreamHandler.closeOutputStream(outStream, TAG);
                             StreamHandler.closeInputStream(inStream, TAG);
                         }
                     } else {
-                        Preference.putString(context, context.getResources().getString(
-                                R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                        Preference.putString(context, context.getResources().getString(
-                                R.string.app_install_failed_message), "File download failed.");
+                        Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                        Preference.putString(context,Constants.PreferenceFlag.app_install_failed_message, "File download failed.");
                     }
                     volleyDownloadRequest = null;
                 }
@@ -951,10 +932,8 @@ public class ApplicationManager {
                 @Override
                 public void onErrorResponse(VolleyError error) {
                     Log.e(TAG, error.toString());
-                    Preference.putString(context, context.getResources().getString(
-                            R.string.app_install_status), Constants.AppState.DOWNLOAD_FAILED);
-                    Preference.putString(context, context.getResources().getString(
-                            R.string.app_install_failed_message), error.toString());
+                    Preference.putString(context, Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_FAILED);
+                    Preference.putString(context,Constants.PreferenceFlag.app_install_failed_message, error.toString());
                     volleyDownloadRequest = null;
                 }
             }, null)
@@ -987,10 +966,8 @@ public class ApplicationManager {
                 String message = "Download failed due to '" + error.toString() +
                         "'. Retrying to download again. Attempt: " + getCurrentRetryCount();
                 Log.w(TAG, message);
-                Preference.putString(context, context.getResources().getString(
-                        R.string.app_install_status), Constants.AppState.DOWNLOAD_RETRY);
-                Preference.putString(context, context.getResources().getString(
-                        R.string.app_install_failed_message), message);
+                Preference.putString(context,Constants.PreferenceFlag.app_install_status, Constants.AppState.DOWNLOAD_RETRY);
+                Preference.putString(context,Constants.PreferenceFlag.app_install_failed_message, message);
                 super.retry(error);
             }
         });

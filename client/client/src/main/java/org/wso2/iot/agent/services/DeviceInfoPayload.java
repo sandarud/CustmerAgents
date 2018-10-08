@@ -23,6 +23,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
+import android.net.ConnectivityManager;
 import android.os.Build;
 import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
@@ -42,6 +43,8 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -100,11 +103,35 @@ public class DeviceInfoPayload {
     private void getInfo() throws AndroidAgentException {
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-
         if (!CommonUtils.isServiceRunning(context, NetworkInfoService.class)) {
             Intent serviceIntent = new Intent(context, NetworkInfoService.class);
             context.startService(serviceIntent);
         }
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(new Date().getTime());
+        c.add(Calendar.DATE, -30);// get Past 30 Day
+
+        long mobileDataUsage = 0;
+        if (telephonyManager != null
+                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
+                == PackageManager.PERMISSION_GRANTED) {
+            String subscriberId = telephonyManager.getSubscriberId();
+            mobileDataUsage = CommonUtils.getDataUsageSummery(
+                    context,
+                    ConnectivityManager.TYPE_MOBILE,
+                    subscriberId,
+                    c.getTime().getTime(),//Past 30 days
+                    new Date().getTime()// Current Date
+            );
+        }
+
+        long wifiDataUsage = CommonUtils.getDataUsageSummery(
+                context,
+                ConnectivityManager.TYPE_WIFI,
+                "",
+                c.getTime().getTime(),//Past 30 days
+                new Date().getTime()// Current Date
+        );
 
         Location deviceLocation = CommonUtils.getLocation(context);
         if (device == null) {
@@ -118,13 +145,26 @@ public class DeviceInfoPayload {
 
         List<Device.Property> properties = new ArrayList<>();
 
+        //Mobile Data Usage
         Device.Property property = new Device.Property();
+        property.setName(Constants.Device.MOBILE_DATA_USAGE);
+        property.setValue(String.valueOf(mobileDataUsage));
+        properties.add(property);
+
+        //WIFI Data Usage
+        property = new Device.Property();
+        property.setName(Constants.Device.WIFI_DATA_USAGE);
+        property.setValue(String.valueOf(wifiDataUsage));
+        properties.add(property);
+
+        property = new Device.Property();
         property.setName(Constants.Device.SERIAL);
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
         if (telephonyManager != null
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
+                == PackageManager.PERMISSION_GRANTED) {
             property = new Device.Property();
             property.setName(Constants.Device.IMEI);
             property.setValue(telephonyManager.getDeviceId());

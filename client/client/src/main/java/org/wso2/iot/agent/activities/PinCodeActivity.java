@@ -173,7 +173,7 @@ public class PinCodeActivity extends AppCompatActivity {
 
 	private void savePin() {
 		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {
-			String pin = Preference.getString(context, getResources().getString(R.string.shared_pref_pin));
+			String pin = Preference.getString(context, Constants.PreferenceFlag.shared_pref_pin);
 			if (!evOldPin.getText().toString().trim().equals(pin.trim())) {
 				evOldPin.requestFocus();
 				evOldPin.setText("");
@@ -196,7 +196,7 @@ public class PinCodeActivity extends AppCompatActivity {
 			intent.putExtra(getResources().getString(R.string.intent_extra_username), username);
 			startActivity(intent);
 		}
-		Preference.putString(context, getResources().getString(R.string.shared_pref_pin),
+		Preference.putString(context, Constants.PreferenceFlag.shared_pref_pin,
 				evPin.getText().toString().trim());
 		finish();
 	}

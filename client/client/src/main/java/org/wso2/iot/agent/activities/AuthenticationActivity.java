@@ -19,6 +19,7 @@ package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.AppOpsManager;
 import android.app.Dialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
@@ -33,6 +34,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.RequiresApi;
 import android.support.v4.app.ActivityCompat;
@@ -233,7 +235,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 										devicePolicyManager.
 												wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE);
 									}
-								}})
+								}
+							})
 							.setNegativeButton(android.R.string.no, null)
 							.show();
 				}
@@ -399,9 +402,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	private void proceedToAuthentication() {
 		if (etDomain.getText() != null && !etDomain.getText().toString().trim().isEmpty()) {
-			usernameVal +=
-					getResources().getString(R.string.intent_extra_at) +
-							etDomain.getText().toString().trim();
+			usernameVal += getResources().getString(R.string.intent_extra_at) + etDomain.getText().toString().trim();
 		}
 		if (Constants.OWNERSHIP_COPE.equals(deviceType) &&
 				!CommonUtils.isSystemAppInstalled(context)) {
@@ -511,7 +512,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
 
 			if (clientId == null || clientSecret == null) {
-				String clientCredentials = Preference.getString(context, getResources().getString(R.string.shared_pref_client_credentials));
+				String clientCredentials = Preference.getString(context, Constants.PreferenceFlag.shared_pref_client_credentials);
 				if (clientCredentials != null) {
 					try {
 						JSONObject payload = new JSONObject(clientCredentials);
@@ -614,11 +615,18 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				startDeviceAdminPrompt();
 			}
 		}
-        if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
-            getConfigurationsFromServer();
-        }
-    }
 
+		if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+			// Once we returned form read network usage settings, we need to request permissions for do not disturb.
+			requestDoNotDisturbPermission();
+		}
+
+		if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+			// Once we enabled the do not disturb for agent, we are proceeding with pulling
+			// configuration from the server.
+			getConfigurationsFromServer();
+		}
+    }
 
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 	@Override
@@ -693,6 +701,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				AuthenticationActivity.this.runOnUiThread(new Runnable() {
 					@Override
 					public void run() {
+						if(progressDialog!=null){
+							CommonDialogUtils.stopProgressDialog(progressDialog);
+						}
 						progressDialog = CommonDialogUtils.showProgressDialog(context,
 								getResources().getString(
 										R.string.dialog_license_agreement),
@@ -742,23 +753,31 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		}
 	}
 
-
-
 	/**
 	 * Retriever configurations from the server.
 	 */
 	private void checkManifestPermissions() {
-		if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, android.Manifest.permission.READ_PHONE_STATE)
-				!= PackageManager.PERMISSION_GRANTED) {
+		String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
+				android.Manifest.permission.ACCESS_COARSE_LOCATION,
+				android.Manifest.permission.ACCESS_FINE_LOCATION,
+				android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+				android.Manifest.permission.RECORD_AUDIO,
+				android.Manifest.permission.PROCESS_OUTGOING_CALLS};
 
-			ActivityCompat.requestPermissions(AuthenticationActivity.this,
-					new String[]{android.Manifest.permission.READ_PHONE_STATE,
-							android.Manifest.permission.ACCESS_COARSE_LOCATION,
-							android.Manifest.permission.ACCESS_FINE_LOCATION,
-							android.Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    PERMISSION_REQUEST);
+		List<String> permissionsNotGranted = new ArrayList<>();
+		for (String permission: requiredPermissions) {
+			if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
+					!= PackageManager.PERMISSION_GRANTED) {
+				permissionsNotGranted.add(permission);
+			}
+		}
+
+		if (permissionsNotGranted.isEmpty()) {
+			requestDataUsagePermission();
 		} else {
-			getConfigurationsFromServer();
+			ActivityCompat.requestPermissions(AuthenticationActivity.this,
+					permissionsNotGranted.toArray(new String[permissionsNotGranted.size()]),
+                    PERMISSION_REQUEST);
 		}
 		//Since the agent in Work Profile already granted the Device Admin Permissions,
 		// the relevant preference flag is changed to True.
@@ -772,29 +791,60 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	}
 
+	private void requestDataUsagePermission() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+			if (appOps != null) {
+				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+						android.os.Process.myUid(), getPackageName());
+				if (mode != AppOpsManager.MODE_ALLOWED) {
+					// Seems device is compatible with usage reporting, but its not enabled for the agent.
+					// Requesting to enable it.
+					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+							getResources().getString(R.string.dialog_read_network_usage_title),
+							getResources().getString(R.string.dialog_read_network_usage_message),
+							getResources().getString(R.string.ok), readNetworkUsageClickListener);
+					return;
+				} else {
+					if (Constants.DEBUG_MODE_ENABLED) {
+						Log.d(TAG, "Data usage monitoring permissions granted already");
+					}
+				}
+			} else {
+				Log.w(TAG, "AppOpsManager unavailable.");
+			}
+		}
+		requestDoNotDisturbPermission();
+	}
+
+	private void requestDoNotDisturbPermission() {
+		NotificationManager notificationManager = (NotificationManager) context
+				.getSystemService(Context.NOTIFICATION_SERVICE);
+		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+				&& notificationManager != null
+				&& !notificationManager.isNotificationPolicyAccessGranted()) {
+			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+					getResources().getString(R.string.dialog_do_not_distrub_title),
+					getResources().getString(R.string.dialog_do_not_distrub_message),
+					getResources().getString(R.string.ok), doNotDisturbClickListener);
+		} else {
+			getConfigurationsFromServer();
+		}
+	}
+
 	@Override
 	public void onRequestPermissionsResult(int requestCode,
 										   @NonNull String[] permissions,
 										   @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
-            NotificationManager notificationManager = (NotificationManager) context
-                    .getSystemService(Context.NOTIFICATION_SERVICE);
-			if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
-					&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& notificationManager != null
-					&& !notificationManager.isNotificationPolicyAccessGranted()) {
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                        getResources().getString(R.string.dialog_do_not_distrub_title),
-                        getResources().getString(R.string.dialog_do_not_distrub_message),
-                        getResources().getString(R.string.ok), doNotDisturbClickListener);
-            } else {
-                getConfigurationsFromServer();
-            }
+			requestDataUsagePermission();
         }
     }
 
     private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
-        @Override
+        @RequiresApi(api = Build.VERSION_CODES.M)
+		@Override
         public void onClick(DialogInterface dialog, int which) {
             // This is to handle permission obtaining for Android N devices where operations such
             // as mute that can cause a device to go into "do not disturb" will need additional
@@ -805,8 +855,16 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
     };
 
-
-
+    private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+		@Override
+        public void onClick(DialogInterface dialog, int which) {
+			// This is to handle permission obtaining for Android Lollipop devices in order to grant network
+			// usage monitoring.
+			Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+			startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+    };
 
 	/**
 	 * Retriever configurations from the server.
@@ -877,7 +935,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			if (Constants.Status.CREATED.equals(responseStatus)) {
 				String dynamicClientResponse = result.get(Constants.RESPONSE);
 				if (dynamicClientResponse != null) {
-					Preference.putString(context, getResources().getString(R.string.shared_pref_client_credentials),
+					Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
 							dynamicClientResponse);
 					startAuthentication();
 				}
@@ -913,14 +971,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				if (configurationResponse != null) {
 					try {
 						JSONObject config = new JSONObject(configurationResponse);
-						if (!config.isNull(context.getString(R.string.shared_pref_configuration))) {
-							JSONArray configList = new JSONArray(config.getString(context.getString(R.string.
-									shared_pref_configuration)));
+						if (!config.isNull(Constants.PreferenceFlag.shared_pref_configuration)) {
+							JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.shared_pref_configuration));
 							for (int i = 0; i < configList.length(); i++) {
 								JSONObject param = new JSONObject(configList.get(i).toString());
-								if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().equals(
+								if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().equals(
 										Constants.PreferenceFlag.NOTIFIER_TYPE)){
-									String type = param.getString(context.getString(R.string.shared_pref_config_value)).trim();
+									String type = param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim();
 									if (type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_FCM);
@@ -937,15 +994,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_LOCAL);
 									}
-								} else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-										equals(context.getString(R.string.shared_pref_frequency)) && !param.getString(
-										context.getString(R.string.shared_pref_config_value)).trim().isEmpty()){
-									Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
-											Integer.valueOf(param.getString(context.getString(R.string.shared_pref_config_value)).trim()));
-								} else if(param.getString(context.getString(R.string.shared_pref_config_key)).trim().
-										equals(context.getString(R.string.shared_pref_gcm))){
-									Preference.putString(context, getResources().getString(R.string.shared_pref_sender_id),
-											param.getString(context.getString(R.string.shared_pref_config_value)).trim());
+								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+										equals(Constants.PreferenceFlag.shared_pref_frequency)&& !param.getString(
+										Constants.PreferenceFlag.shared_pref_config_value).trim().isEmpty()){
+									Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
+											Integer.valueOf(param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim()));
+								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
+										equals(Constants.PreferenceFlag.shared_pref_gcm)){
+									Preference.putString(context,Constants.PreferenceFlag.shared_pref_sender_id,
+											param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim());
 								}
 							}
 							String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -990,7 +1047,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	private void setDefaultNotifier(){
 		Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-		Preference.putInt(context, getResources().getString(R.string.shared_pref_frequency),
+		Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
 				Constants.DEFAULT_INTERVAL);
 	}
 
@@ -1010,7 +1067,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				String licenseAgreement = result.get(Constants.RESPONSE);
 
 				if (licenseAgreement != null) {
-					Preference.putString(context, getResources().getString(R.string.shared_pref_eula), licenseAgreement);
+					Preference.putString(context, Constants.PreferenceFlag.shared_pref_eula, licenseAgreement);
 					showAgreement(licenseAgreement, Constants.EULA_TITLE);
 				} else {
 					CommonUtils.clearClientCredentials(context);

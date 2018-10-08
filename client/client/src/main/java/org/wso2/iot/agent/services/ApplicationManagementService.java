@@ -177,10 +177,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
             case Constants.Operation.FIRMWARE_IMAGE_DOWNLOADING:
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_message), message);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_status), context.getResources().getString(
+                Preference.putString(context,Constants.PreferenceFlag.firmware_upgrade_response_message, message);
+                Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_status, context.getResources().getString(
                         R.string.operation_value_progress));
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_response_id), id);
@@ -191,10 +189,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
             case Constants.Operation.FIRMWARE_INSTALLATION_CANCELED:
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_message), message);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_status), context.getResources().getString(
+                Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_message, message);
+                Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_status, context.getResources().getString(
                         R.string.operation_value_completed));
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_response_id), id);
@@ -204,10 +200,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
             case Constants.Operation.FIRMWARE_UPGRADE_FAILURE:
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_message), message);
-                Preference.putString(context, context.getResources().
-                        getString(R.string.firmware_upgrade_response_status), context.getResources().getString(
+                Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_message, message);
+                Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_status, context.getResources().getString(
                         R.string.operation_value_error));
                 Preference.putInt(context, context.getResources().
                         getString(R.string.firmware_upgrade_response_id), id);
@@ -224,10 +218,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
                             getString(R.string.firmware_upgrade_retries), ++retryCount);
                     Preference.putBoolean(context, context.getResources().
                             getString(R.string.firmware_upgrade_retry_pending), true);
-                    Preference.putString(context, context.getResources().
-                            getString(R.string.firmware_upgrade_response_message), message);
-                    Preference.putString(context, context.getResources().
-                            getString(R.string.firmware_upgrade_response_status), context.getResources().getString(
+                    Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_message, message);
+                    Preference.putString(context, Constants.PreferenceFlag.firmware_upgrade_response_status, context.getResources().getString(
                             R.string.operation_value_progress));
                     Preference.putInt(context, context.getResources().
                             getString(R.string.firmware_upgrade_response_id), id);
@@ -236,10 +228,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
                             getString(R.string.firmware_upgrade_retries), 0);
                     Preference.putBoolean(context, context.getResources().
                             getString(R.string.firmware_upgrade_retry_pending), false);
-                    Preference.putString(context, context.getResources().
-                            getString(R.string.firmware_upgrade_response_message), message);
-                    Preference.putString(context, context.getResources().
-                            getString(R.string.firmware_upgrade_response_status), context.getResources().getString(
+                    Preference.putString(context,Constants.PreferenceFlag.firmware_upgrade_response_message, message);
+                    Preference.putString(context,Constants.PreferenceFlag.firmware_upgrade_response_status, context.getResources().getString(
                             R.string.operation_value_error));
                     Preference.putInt(context, context.getResources().
                             getString(R.string.firmware_upgrade_response_id), id);

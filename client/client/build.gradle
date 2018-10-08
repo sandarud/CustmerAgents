@@ -31,13 +31,13 @@ android {
     compileSdkVersion 25
     buildToolsVersion "25.0.3"
     defaultConfig {
-        applicationId "org.wso2.iot.agent"
+        applicationId "io.entgra.iot.agent"
         minSdkVersion 17
         targetSdkVersion 25
         multiDexEnabled true
 
-        versionCode 3030000
-        versionName "3.3.0"
+        versionCode 3040000
+        versionName "3.4.0"
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
 
@@ -79,7 +79,7 @@ android {
             buildConfigField "String", "SIGN_UP_URL", "\"http://wso2.com/iot/cloud/\""
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
             // fails.
             buildConfigField "int", "FIRMWARE_UPGRADE_RETRY_COUNT", "0"
@@ -210,7 +210,7 @@ android {
             buildConfigField "String", "SIGN_UP_URL", "\"http://wso2.com/iot/cloud/\""
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
             // fails.
             buildConfigField "int", "FIRMWARE_UPGRADE_RETRY_COUNT", "0"
@@ -343,7 +343,7 @@ android {
             buildConfigField "String", "SIGN_UP_URL", "null"
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
             // fails.
             buildConfigField "int", "FIRMWARE_UPGRADE_RETRY_COUNT", "0"
@@ -478,7 +478,7 @@ android {
             buildConfigField "String", "SIGN_UP_URL", "null"
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
             // fails.
             buildConfigField "int", "FIRMWARE_UPGRADE_RETRY_COUNT", "0"
@@ -611,7 +611,7 @@ android {
             buildConfigField "String", "SIGN_UP_URL", "null"
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
             // fails.
             buildConfigField "int", "FIRMWARE_UPGRADE_RETRY_COUNT", "0"
@@ -787,6 +787,9 @@ dependencies {
     compile 'com.android.support:multidex:1.0.1'
     compile "org.apache.commons:commons-lang3:3.6"
     compile 'com.android.support:multidex:1.0.1'
+    compile 'com.github.lzyzsd:circleprogress:1.2.1'
+    compile 'com.android.support:recyclerview-v7:25.4.0'
+    compile 'com.android.support:cardview-v7:25.4.0'
 }
 
 apply plugin: 'com.google.gms.google-services'
