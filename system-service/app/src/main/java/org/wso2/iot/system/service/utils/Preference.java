@@ -3,7 +3,6 @@ package org.wso2.iot.system.service.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
-import org.wso2.iot.system.service.R;
 
 /**
  * This class handles all the functionality related to data retrieval and saving to 
@@ -13,37 +12,6 @@ public class Preference {
 	private static final int DEFAULT_INDEX = 0;
 
 	/**
-	 * Put float data to shared preferences in private mode.
-	 * @param context - The context of activity which is requesting to put data.
-	 * @param key     - Used to identify the value.
-	 * @param value   - The actual value to be saved.
-	 */
-	public static void putLong(Context context, String key, long value) {
-		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
-		Editor editor = mainPref.edit();
-		editor.putLong(key, value);
-		editor.commit();
-	}
-
-	/**
-	 * Retrieve float data from shared preferences in private mode.
-	 * @param context - The context of activity which is requesting to put data.
-	 * @param key     - Used to identify the value to to be retrieved.
-	 */
-	public static long getLong(Context context, String key) {
-		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
-		return mainPref.getLong(key, DEFAULT_INDEX);
-	}
-
-	/**
 	 * Put string data to shared preferences in private mode.
 	 * @param context - The context of activity which is requesting to put data.
 	 * @param key     - Used to identify the value.
@@ -51,13 +19,10 @@ public class Preference {
 	 */
 	public static void putString(Context context, String key, String value) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		Editor editor = mainPref.edit();
 		editor.putString(key, value);
-		editor.commit();
+		editor.apply();
 	}
 
 	/**
@@ -67,10 +32,7 @@ public class Preference {
 	 */
 	public static String getString(Context context, String key) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		return mainPref.getString(key, null);
 	}
 
@@ -82,13 +44,10 @@ public class Preference {
 	 */
 	public static void putFloat(Context context, String key, float value) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		Editor editor = mainPref.edit();
 		editor.putFloat(key, value);
-		editor.commit();
+		editor.apply();
 	}
 
 	/**
@@ -98,10 +57,7 @@ public class Preference {
 	 */
 	public static float getFloat(Context context, String key) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		return mainPref.getFloat(key, DEFAULT_INDEX);
 	}
 
@@ -113,13 +69,10 @@ public class Preference {
 	 */
 	public static void putInt(Context context, String key, int value) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		Editor editor = mainPref.edit();
 		editor.putInt(key, value);
-		editor.commit();
+		editor.apply();
 	}
 
 	/**
@@ -129,11 +82,33 @@ public class Preference {
 	 */
 	public static int getInt(Context context, String key) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		return mainPref.getInt(key, DEFAULT_INDEX);
+	}
+
+	/**
+	 * Put long data to shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value.
+	 * @param value   - The actual value to be saved.
+	 */
+	public static void putLong(Context context, String key, long value) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
+		Editor editor = mainPref.edit();
+		editor.putLong(key, value);
+		editor.apply();
+	}
+
+	/**
+	 * Retrieve long data from shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value to to be retrieved.
+	 */
+	public static long getLong(Context context, String key) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
+		return mainPref.getLong(key, DEFAULT_INDEX);
 	}
 
 	/**
@@ -144,13 +119,10 @@ public class Preference {
 	 */
 	public static void putBoolean(Context context, String key, boolean value) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		Editor editor = mainPref.edit();
 		editor.putBoolean(key, value);
-		editor.commit();
+		editor.apply();
 	}
 
 	/**
@@ -160,10 +132,7 @@ public class Preference {
 	 */
 	public static boolean getBoolean(Context context, String key) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		return mainPref.getBoolean(key, false);
 	}
 
@@ -173,19 +142,13 @@ public class Preference {
 	 */
 	public static void clearPreferences(Context context) {
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
-		mainPref.edit().clear().commit();
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
+		mainPref.edit().clear().apply();
 	}
 
 	public static boolean hasPreferenceKey(Context context, String key){
 		SharedPreferences mainPref =
-				context.getSharedPreferences(context.getResources()
-								.getString(R.string.shared_pref_package),
-						Context.MODE_PRIVATE
-				);
+				context.getSharedPreferences(Constants.PACKAGE_NAME, Context.MODE_PRIVATE);
 		return mainPref.contains(key);
 	}
 

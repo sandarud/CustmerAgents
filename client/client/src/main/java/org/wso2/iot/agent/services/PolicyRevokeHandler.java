@@ -448,7 +448,7 @@ public class PolicyRevokeHandler {
     }
 
     private String getPermissionConstantValue(String key) {
-        return context.getString(resources.getIdentifier(key,"string",context.getPackageName()));
+        return context.getString(resources.getIdentifier(key,"string", Constants.AGENT_PACKAGE));
     }
 
     private void revokeDeviceOwnerRestrictionPolicy(Operation operation) throws AndroidAgentException {

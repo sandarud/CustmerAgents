@@ -76,7 +76,7 @@ public class VPNService extends VpnService implements Handler.Callback, Runnable
             vpnThread.interrupt();
         }
         // Extract information from the intent.
-        String prefix = getPackageName();
+        String prefix = Constants.AGENT_PACKAGE;
         serverAddress = intent.getStringExtra(prefix + getResources().getString(R.string.address));
         Preference.putString(this, Constants.PreferenceFlag.address, serverAddress);
 

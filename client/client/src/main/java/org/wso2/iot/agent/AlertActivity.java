@@ -187,7 +187,7 @@ public class AlertActivity extends Activity {
 	@Override
 	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 		if (resultCode == RESULT_OK) {
-			String prefix = getPackageName();
+			String prefix = Constants.AGENT_PACKAGE;
 			Intent intent = new Intent(this, VPNService.class);
 			intent.putExtra(prefix + getResources().getString(R.string.address), serverAddress);
 

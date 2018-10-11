@@ -768,7 +768,7 @@ public class OperationManagerCOSU extends OperationManager {
 
     private String getPermissionConstantValue(String key) {
         return getContext().getString(getContextResources().getIdentifier(
-                key.toString(), "string", getContext().getPackageName()));
+                key.toString(), "string", Constants.AGENT_PACKAGE));
     }
 
 }

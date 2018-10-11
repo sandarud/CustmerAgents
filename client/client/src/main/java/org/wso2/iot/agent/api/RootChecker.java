@@ -46,7 +46,9 @@ public class RootChecker {
 	 * @return - Device root status by build tags.
 	 */
 	private static boolean checkRootByBuildTags() {
-
+		if (Constants.ALLOW_BUILD_TAGS) {
+			return false;
+		}
 		String buildTags = android.os.Build.TAGS;
 		if (buildTags != null && buildTags.contains(SU_TAG)) {
 			if (Constants.DEBUG_MODE_ENABLED) {

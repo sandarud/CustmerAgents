@@ -22,6 +22,8 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnCancelListener;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
@@ -78,7 +80,7 @@ public abstract class CommonDialogUtils {
 	 * @param context - The Activity where checking the network availability.
 	 */
 	public static void showNetworkUnavailableMessage(Context context) {
-		AlertDialog.Builder builder =
+		final AlertDialog.Builder builder =
 				CommonDialogUtils.getAlertDialogWithOneButton(context,
                                   context.getResources()
                                          .getString(
@@ -87,7 +89,12 @@ public abstract class CommonDialogUtils {
                                          .getString(R.string.button_ok),
                                   null
 				);
-		builder.show();
+		new Handler(Looper.getMainLooper()).post(new Runnable() {
+			@Override
+			public void run() {
+				builder.show();
+			}
+		});
 	}
 
 	/**
@@ -132,10 +139,15 @@ public abstract class CommonDialogUtils {
                                       String positiveBtnLabel,
                                       DialogInterface.OnClickListener positiveClickListener) {
 
-		AlertDialog.Builder builder = new AlertDialog.Builder(context);
+		final AlertDialog.Builder builder = new AlertDialog.Builder(context);
 		builder.setTitle(title);
 		builder.setMessage(message).setPositiveButton(positiveBtnLabel, positiveClickListener);
-		builder.show();
+		new Handler(Looper.getMainLooper()).post(new Runnable() {
+			@Override
+			public void run() {
+				builder.show();
+			}
+		});
 		return builder;
 	}
 

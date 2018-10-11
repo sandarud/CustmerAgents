@@ -76,7 +76,7 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
 
     @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void manageAndroidForWorkReception() {
-        if (manager.isProfileOwnerApp(getApplicationContext().getPackageName())) {
+        if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             /* If the managed profile is already set up, we show the enrollment screen. */
             skipToEnrollment();
             finish();

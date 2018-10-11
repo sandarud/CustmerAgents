@@ -481,7 +481,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	 */
 	private void startDeviceAdminPrompt() {
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP &&
-				devicePolicyManager.isProfileOwnerApp(getPackageName())) {
+				devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 			checkManifestPermissions();
 			CommonUtils.callSystemApp(context, null, null, null);
 			Log.i("onActivityResult", "Administration enabled!");
@@ -782,7 +782,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		//Since the agent in Work Profile already granted the Device Admin Permissions,
 		// the relevant preference flag is changed to True.
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-			if (devicePolicyManager.isProfileOwnerApp(getApplicationContext().getPackageName())) {
+			if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 				Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
 			}
 		} else {
@@ -796,8 +796,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
 			if (appOps != null) {
 				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-						android.os.Process.myUid(), getPackageName());
-				if (mode != AppOpsManager.MODE_ALLOWED) {
+						android.os.Process.myUid(), Constants.AGENT_PACKAGE);
+                if (mode != AppOpsManager.MODE_ALLOWED && mode != AppOpsManager.MODE_DEFAULT) {
 					// Seems device is compatible with usage reporting, but its not enabled for the agent.
 					// Requesting to enable it.
 					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,

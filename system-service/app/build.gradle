@@ -22,11 +22,20 @@ android {
     buildToolsVersion "25.0.3"
 
     defaultConfig {
-        applicationId "org.wso2.iot.system.service"
+        applicationId "io.entgra.iot.system.service"
         minSdkVersion 17
         targetSdkVersion 25
         versionCode 1
         versionName "1.0"
+    }
+
+    signingConfigs {
+        config {
+            keyAlias 'platform'
+            keyPassword 'android'
+            storeFile file('../../android.keystore')
+            storePassword 'android'
+        }
     }
 
     buildTypes {
@@ -37,10 +46,10 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "false"
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // SYSTEM_APP_PACKAGE: If a modification of the system app's package name is done, this
             // must be altered
-            buildConfigField "String", "SYSTEM_APP_PACKAGE", "\"org.wso2.iot.system.service\""
+            buildConfigField "String", "SYSTEM_APP_PACKAGE", "\"io.entgra.iot.system.service\""
             // AGENT_APP_LAUNCH_ACTIVITY: Default launcher activity class name relative to
             // agent package name
             buildConfigField "String", "AGENT_APP_LAUNCH_ACTIVITY", "\"activities.SplashActivity\""
@@ -69,15 +78,16 @@ android {
             buildConfigField "int", "FIRMWARE_UPGRADE_READ_TIMEOUT", "60000"
         }
         debug {
+            signingConfig signingConfigs.config
             // DEBUG_MODE_ENABLED: Make the agent print the debug logs.
             // Make this false in production.
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // AGENT_PACKAGE: If a modification of the agent's package name is done, this must be
             // altered
-            buildConfigField "String", "AGENT_PACKAGE", "\"org.wso2.iot.agent\""
+            buildConfigField "String", "AGENT_PACKAGE", "\"io.entgra.iot.agent\""
             // SYSTEM_APP_PACKAGE: If a modification of the system app's package name is done, this
             // must be altered
-            buildConfigField "String", "SYSTEM_APP_PACKAGE", "\"org.wso2.iot.system.service\""
+            buildConfigField "String", "SYSTEM_APP_PACKAGE", "\"io.entgra.iot.system.service\""
             // AGENT_APP_LAUNCH_ACTIVITY: Default launcher activity class name relative to
             // agent package name
             buildConfigField "String", "AGENT_APP_LAUNCH_ACTIVITY", "\"activities.SplashActivity\""

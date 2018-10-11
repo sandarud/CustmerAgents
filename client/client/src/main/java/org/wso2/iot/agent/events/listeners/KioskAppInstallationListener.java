@@ -54,8 +54,7 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
         if (!Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
             Preference.putString(context.getApplicationContext(),
                     Constants.KIOSK_APP_PACKAGE_NAME, packageName);
-            lockTaskPackages =
-                    context.getApplicationContext().getPackageName()
+            lockTaskPackages = Constants.AGENT_PACKAGE
                             + context.getString(R.string.kiosk_application_package_split_regex)
                             + packageName;
         } else {
@@ -63,8 +62,7 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
             if (currentList == null) {
                 Preference.putString(context.getApplicationContext(),
                         Constants.KIOSK_APP_PACKAGE_NAME, packageName);
-                lockTaskPackages =
-                        context.getApplicationContext().getPackageName()
+                lockTaskPackages = Constants.AGENT_PACKAGE
                                 + context.getString(R.string.kiosk_application_package_split_regex)
                                 + packageName;
             } else {
@@ -74,8 +72,7 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
                                     + context.getString(R.string.kiosk_application_package_split_regex)
                                     + packageName);
 
-                    lockTaskPackages =
-                            context.getApplicationContext().getPackageName()
+                    lockTaskPackages = Constants.AGENT_PACKAGE
                                     + context.getString(R.string.kiosk_application_package_split_regex)
                                     + currentList
                                     + context.getString(R.string.kiosk_application_package_split_regex)
@@ -94,7 +91,7 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
                     newPackageList += packageName;
                     Preference.putString(context.getApplicationContext(),
                             Constants.KIOSK_APP_PACKAGE_NAME, newPackageList);
-                    lockTaskPackages = context.getApplicationContext().getPackageName() +
+                    lockTaskPackages = Constants.AGENT_PACKAGE +
                             context.getString(R.string.kiosk_application_package_split_regex) +
                             newPackageList;
                 }

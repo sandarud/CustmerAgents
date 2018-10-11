@@ -266,8 +266,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
 			if (appOps != null) {
 				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-						android.os.Process.myUid(), getPackageName());
-				if (mode != AppOpsManager.MODE_ALLOWED) {
+						android.os.Process.myUid(), Constants.AGENT_PACKAGE);
+				if (mode != AppOpsManager.MODE_ALLOWED && mode != AppOpsManager.MODE_DEFAULT) {
 					// Seems device is compatible with usage reporting, but its not enabled for the agent.
 					// Requesting to enable it.
 					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
@@ -594,7 +594,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 	private void loadHomeScreen() {
-		if(!devicePolicyManager.isProfileOwnerApp(getPackageName())) {
+		if(!devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 			finish();
 			Intent i = new Intent();
 			i.setAction(Intent.ACTION_MAIN);

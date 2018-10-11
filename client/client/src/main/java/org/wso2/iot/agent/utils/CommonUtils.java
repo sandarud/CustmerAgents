@@ -754,8 +754,7 @@ public class CommonUtils {
 		if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 			final DevicePolicyManager manager = (DevicePolicyManager) context
 					.getSystemService(Context.DEVICE_POLICY_SERVICE);
-			if (manager != null && manager.isProfileOwnerApp(context.getApplicationContext()
-					.getPackageName())) {
+			if (manager != null && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 				final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
 				manager.setSecureSetting(cdmAdmin, Settings.Secure.INSTALL_NON_MARKET_APPS,
 						isEnabled ? "1" : "0");
@@ -772,7 +771,7 @@ public class CommonUtils {
 				AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
 				if (appOps != null) {
 					int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-							android.os.Process.myUid(), context.getPackageName());
+							android.os.Process.myUid(), Constants.AGENT_PACKAGE);
 					if (mode == AppOpsManager.MODE_ALLOWED) {
 						try {
 							NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(

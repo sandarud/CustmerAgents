@@ -133,8 +133,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         this.cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
         this.appList = new ApplicationManager(context.getApplicationContext());
         this.resultBuilder = new ResultPayload();
-        AGENT_PACKAGE_NAME = context.getPackageName();
-        AUTHORIZED_PINNING_APPS = new String[]{AGENT_PACKAGE_NAME};
+        AUTHORIZED_PINNING_APPS = new String[]{Constants.AGENT_PACKAGE};
         applicationManager = new ApplicationManager(context);
         notificationService = NotificationService.getInstance(context.getApplicationContext());
         if (Constants.DEBUG_MODE_ENABLED) {

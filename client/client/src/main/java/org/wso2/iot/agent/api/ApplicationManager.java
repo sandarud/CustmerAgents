@@ -136,10 +136,9 @@ public class ApplicationManager {
                             resources.getString(R.string.download_mgr_download_file_name));
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        Uri apkURI = FileProvider.getUriForFile(
-                                context,
-                                context.getApplicationContext()
-                                        .getPackageName() + ".provider", new File(downloadDirectoryPath + File.separator +
+                        Uri apkURI = FileProvider.getUriForFile(context,
+                                Constants.AGENT_PACKAGE + ".provider",
+                                new File(downloadDirectoryPath + File.separator +
                                         resources.getString(R.string.download_mgr_download_file_name)));
                         triggerInstallation(apkURI);
 

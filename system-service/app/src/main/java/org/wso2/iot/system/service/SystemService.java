@@ -131,8 +131,7 @@ public class SystemService extends IntentService {
         devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         mUserManager = (UserManager) getSystemService(Context.USER_SERVICE);
         wmgr = (WindowManager) getSystemService(WINDOW_SERVICE);
-        AGENT_PACKAGE_NAME = context.getPackageName();
-        AUTHORIZED_PINNING_APPS = new String[]{AGENT_PACKAGE_NAME, Constants.AGENT_APP_PACKAGE_NAME};
+        AUTHORIZED_PINNING_APPS = new String[]{Constants.PACKAGE_NAME, Constants.AGENT_APP_PACKAGE_NAME};
         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
             startAdmin();
         } else {

@@ -173,7 +173,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             // Setting Agent App to Lock Task mode
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin,
-                        new String[]{context.getApplicationContext().getPackageName()});
+                        new String[]{Constants.AGENT_PACKAGE});
             }
 
             // Disallowing Safe Boot
@@ -183,7 +183,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 for(String permission: Constants.ANDROID_COSU_PERMISSIONS){
                     devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                            context.getApplicationContext().getPackageName(), permission,
+                            Constants.AGENT_PACKAGE, permission,
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
                 }
             }
