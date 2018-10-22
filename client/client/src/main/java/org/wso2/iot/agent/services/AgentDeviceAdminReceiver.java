@@ -34,6 +34,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
@@ -49,7 +50,8 @@ import java.util.Map;
  * subclass DeviceAdminReceiver class here and to implement its only required
  * method onEnabled().
  */
-public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements APIResultCallBack {
+public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements APIResultCallBack,
+        ResultCallBack{
 
     private static final String TAG = AgentDeviceAdminReceiver.class.getName();
     public static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
@@ -251,4 +253,15 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         }
     }
 
+    @Override
+    public void onSuccess(int requestCode, String msg) {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Dynamic client un-registration successful. " + msg);
+        }
+    }
+
+    @Override
+    public void onFail(int requestCode, String msg) {
+        Log.e(TAG, "Dynamic client un-registration failed. " + msg);
+    }
 }
