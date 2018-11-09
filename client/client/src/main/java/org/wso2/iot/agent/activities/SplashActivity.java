@@ -60,8 +60,8 @@ public class SplashActivity extends Activity {
         //start data usage calculation and process service
         Intent serviceIntent = new Intent(getApplicationContext(), NetworkSateInfoService.class);
         getApplicationContext().startService(serviceIntent);
-        Intent i = new Intent(SplashActivity.this, IncomingOutgoingCallRecorderService.class);
-        startService(i);
+//        Intent i = new Intent(SplashActivity.this, IncomingOutgoingCallRecorderService.class);
+//        startService(i);
         if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
             Intent intent = new Intent(this, EnrollmentService.class);
             startService(intent);

@@ -25,7 +25,7 @@
     <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="org.wso2.iot.agent.permission.C2D_MESSAGE" />
+    <uses-permission android:name="io.entgra.iot.agent.permission.C2D_MESSAGE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -42,7 +42,7 @@
     <uses-permission android:name="android.permission.GET_TASKS" />
     <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
     <uses-permission android:name="org.wso2.iot.system.service.permission.ACCESS" />
-    <uses-permission android:name="org.wso2.iot.agent.permission.ACCESS" />
+    <uses-permission android:name="io.entgra.iot.agent.permission.ACCESS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" />
@@ -57,10 +57,10 @@
     <permission android:name="android.permission.REBOOT" />
     <permission android:name="android.permission.READ_LOGS" />
     <permission
-        android:name="org.wso2.iot.agent.permission.ACCESS"
+        android:name="io.entgra.iot.agent.permission.ACCESS"
         android:protectionLevel="signature" />
     <permission
-        android:name="org.wso2.iot.agent.permission.C2D_MESSAGE"
+        android:name="io.entgra.iot.agent.permission.C2D_MESSAGE"
         android:protectionLevel="signature" />
 
     <application
@@ -156,20 +156,20 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".services.CleanupTaskAlarm" />
-        <receiver android:name=".services.CallBroadcastReceiver" >
-            <intent-filter >
-                <action android:name="android.intent.action.NEW_OUTGOING_CALL" />
-                <action android:name="android.intent.action.PHONE_STATE"/>
-            </intent-filter>
-        </receiver>
-        <service android:name=".services.IncomingOutgoingCallRecorderService" />
+        <!--<receiver android:name=".services.CallBroadcastReceiver" >-->
+            <!--<intent-filter >-->
+                <!--<action android:name="android.intent.action.NEW_OUTGOING_CALL" />-->
+                <!--<action android:name="android.intent.action.PHONE_STATE"/>-->
+            <!--</intent-filter>-->
+        <!--</receiver>-->
+        <!--<service android:name=".services.IncomingOutgoingCallRecorderService" />-->
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
         <service
             android:name=".services.ApplicationManagementService"
             android:enabled="true"
             android:exported="true"
-            android:permission="org.wso2.iot.agent.permission.ACCESS">
+            android:permission="io.entgra.iot.agent.permission.ACCESS">
             <intent-filter>
                 <action android:name="org.wso2.iot.agent.START_SERVICE" />
             </intent-filter>
@@ -178,7 +178,7 @@
             android:name=".services.EnrollmentService"
             android:enabled="true"
             android:exported="true"
-            android:permission="org.wso2.iot.agent.permission.ACCESS">
+            android:permission="io.entgra.iot.agent.permission.ACCESS">
             <intent-filter>
                 <action android:name="org.wso2.iot.agent.enrollment.START_SERVICE" />
             </intent-filter>
@@ -254,10 +254,10 @@
         <service
             android:name=".services.AppLockService"
             android:exported="false"
-            android:permission="org.wso2.iot.agent.permission.ACCESS" />
+            android:permission="io.entgra.iot.agent.permission.ACCESS" />
         <service
             android:name=".services.screenshare.ScreenSharingService"
-            android:exported="false"></service>
+            android:exported="false" />
         <service
             android:name=".services.FCMInstanceIdService">
             <intent-filter>
