@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
@@ -34,6 +35,7 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Process;
 import android.provider.Settings;
 import android.support.annotation.NonNull;
 import android.support.annotation.RequiresApi;
@@ -266,8 +268,17 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
 			if (appOps != null) {
 				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-						android.os.Process.myUid(), Constants.AGENT_PACKAGE);
-				if (mode != AppOpsManager.MODE_ALLOWED && mode != AppOpsManager.MODE_DEFAULT) {
+						Process.myUid(), Constants.AGENT_PACKAGE);
+				boolean granted = false;
+				if (mode == AppOpsManager.MODE_DEFAULT) {
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+						granted = (context.checkCallingOrSelfPermission(
+								Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
+					}
+				} else {
+					granted = (mode == AppOpsManager.MODE_ALLOWED);
+				}
+				if (!granted) {
 					// Seems device is compatible with usage reporting, but its not enabled for the agent.
 					// Requesting to enable it.
 					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,

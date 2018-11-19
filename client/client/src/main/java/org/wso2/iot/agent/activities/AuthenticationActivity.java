@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
@@ -797,7 +798,16 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			if (appOps != null) {
 				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
 						android.os.Process.myUid(), Constants.AGENT_PACKAGE);
-                if (mode != AppOpsManager.MODE_ALLOWED && mode != AppOpsManager.MODE_DEFAULT) {
+				boolean granted = false;
+				if (mode == AppOpsManager.MODE_DEFAULT) {
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+						granted = (context.checkCallingOrSelfPermission(
+								Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
+					}
+				} else {
+					granted = (mode == AppOpsManager.MODE_ALLOWED);
+				}
+				if (!granted) {
 					// Seems device is compatible with usage reporting, but its not enabled for the agent.
 					// Requesting to enable it.
 					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
