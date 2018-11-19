@@ -303,8 +303,6 @@
 
     <string name="date_util_suffix">ago</string>
 
-    <!-- AfW User Restrictions -->
-
     <!--File Transfer-->
     <string name="intent_extra_operation_object">operation</string>
     <string name="FILE_UPLOAD_ID">FILE_UPLOAD_ID</string>
