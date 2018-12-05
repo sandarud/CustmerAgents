@@ -137,13 +137,15 @@ public class DeviceInfo {
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
 			if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
 				deviceId = telephonyManager.getDeviceId();
+			}else {
+				deviceId = telephonyManager.getImei();
 			}
 
 		}
 
-		if (deviceId == null || deviceId.isEmpty()) {
-			deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
-		}
+		//if (deviceId == null || deviceId.isEmpty()) {
+		//	deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
+		//}
 
 		return deviceId;
 	}
