@@ -139,13 +139,13 @@ public class DeviceInfo {
 				deviceId = telephonyManager.getDeviceId();
 			}else {
 				deviceId = telephonyManager.getImei();
+				if(deviceId == null){
+					deviceId = "Not detected!"
+				}
 			}
 
 		}
 
-		//if (deviceId == null || deviceId.isEmpty()) {
-		//	deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
-		//}
 
 		return deviceId;
 	}
