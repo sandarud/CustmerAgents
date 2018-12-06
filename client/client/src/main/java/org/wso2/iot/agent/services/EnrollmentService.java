@@ -23,6 +23,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.util.Log;
 
 import com.google.firebase.iid.FirebaseInstanceId;
@@ -32,12 +33,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.EnableDeviceAdminActivity;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.ServerConfig;
+import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
-import org.wso2.iot.agent.proxy.authenticators.AuthenticatorFactory;
-import org.wso2.iot.agent.proxy.authenticators.ClientAuthenticator;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
 import org.wso2.iot.agent.services.location.LocationService;
@@ -53,11 +52,13 @@ import java.util.Map;
  * Please refer product documentation for more information on Auto Enrollment process.
  */
 public class EnrollmentService extends IntentService implements APIResultCallBack, AuthenticationCallback {
-    private static final String TAG = EnrollmentService.class.getName();
+    private static final String TAG = EnrollmentService.class.getSimpleName();
     private Context context;
     private DeviceInfoPayload deviceInfoBuilder;
     private DeviceInfo info;
     private ComponentName cdmDeviceAdmin;
+
+    private AuthenticationService authenticationService;
 
     public EnrollmentService() {
         super(TAG);
@@ -67,9 +68,24 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     protected void onHandleIntent(Intent intent) {
         context = this.getApplicationContext();
         info = new DeviceInfo(context);
+        Bundle bundle = intent.getExtras();
+        String username = null;
+        String password = null;
+        String tenantDomain = null;
+        if (bundle != null) {
+            username = bundle.getString("ENTGRA_USERNAME");
+            password = bundle.getString("ENTGRA_PASSWORD");
+            tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
+        }
         cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
         if (Constants.DEFAULT_HOST != null) {
-            startEnrollment();
+            if (tenantDomain == null) {
+                startEnrollment(username, password, null);
+            } else {
+                Tenant t = new Tenant();
+                t.setTenantDomain(tenantDomain);
+                startEnrollment(username, password, t);
+            }
         } else {
             Log.e(TAG, "Auto enrollment failed, default host not set.");
         }
@@ -77,17 +93,19 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     }
 
     private void startEnrollment() {
+        startEnrollment(null, null, null);
+    }
+
+    private void startEnrollment(String username, String password, Tenant tenant) {
         Log.i(TAG, "EMM auto enrollment initiated.");
+        authenticationService = new AuthenticationService(tenant, username, password, context);
         if (CommonUtils.
                 isNetworkAvailable(context)) {
             CommonUtils.saveHostDeatils(context, Constants.DEFAULT_HOST);
+
             //Setting default ownership to COPE
             Preference.putString(context, Constants.DEVICE_TYPE, Constants.OWNERSHIP_COPE);
-            AuthenticatorFactory authenticatorFactory = new AuthenticatorFactory();
-            ClientAuthenticator authenticator = authenticatorFactory.getClient(
-                    org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE,
-                    EnrollmentService.this, Constants.AUTHENTICATION_REQUEST_CODE);
-            authenticator.doAuthenticate();
+            authenticationService.doAuthenticate(this);
         } else {
             Log.e(TAG, "Auto enrollment failed due to network issues.");
         }
@@ -191,7 +209,8 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 Log.i(TAG, "EMM auto enrollment, authentication successful.");
                 getConfigurationsFromServer();
             } else {
-                Log.e(TAG, "EMM auto enrollment authentication failed, please check your certificates and try again.");
+                Log.e(TAG, "EMM auto enrollment authentication failed, " +
+                        "please check your certificates/credentials and try again.");
             }
         }
     }

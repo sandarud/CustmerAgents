@@ -63,9 +63,14 @@ public class SplashActivity extends Activity {
 //        Intent i = new Intent(SplashActivity.this, IncomingOutgoingCallRecorderService.class);
 //        startService(i);
         if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-            Intent intent = new Intent(this, EnrollmentService.class);
-            startService(intent);
-            Log.i(TAG, "Enrollment service started");
+            if (!Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
+                Intent intent = new Intent(this, EnrollmentService.class);
+                startService(intent);
+                Log.i(TAG, "Enrollment service started");
+            } else {
+                Log.i(TAG, "Device is already enrolled");
+            }
+
         } else if (instantiatedActivityClass != null) {
             startActivity();
         } else {

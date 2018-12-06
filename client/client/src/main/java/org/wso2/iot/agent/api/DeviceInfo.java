@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -17,10 +17,12 @@
  */
 package org.wso2.iot.agent.api;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
@@ -28,6 +30,7 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.provider.Settings.Secure;
+import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
 
 import org.wso2.iot.agent.R;
@@ -69,7 +72,7 @@ public class DeviceInfo {
 	 * Returns the device model.
 	 * @return - Device model.
 	 */
-	public String getDeviceModel() {	
+	public String getDeviceModel() {
 		return android.os.Build.MODEL;
 	}
 
@@ -132,13 +135,16 @@ public class DeviceInfo {
 		String deviceId = null;
 
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-			deviceId = telephonyManager.getDeviceId();
+			if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+				deviceId = telephonyManager.getDeviceId();
+			}
+
 		}
 
 		if (deviceId == null || deviceId.isEmpty()) {
 			deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
 		}
-		
+
 		return deviceId;
 	}
 
@@ -147,7 +153,10 @@ public class DeviceInfo {
 	 * @return - Device IMSI number.
 	 */
 	public String getIMSINumber() {
-		return telephonyManager.getSubscriberId();
+		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return telephonyManager.getSubscriberId();
+		}
+		return null;
 	}
 
 	/**
@@ -182,7 +191,10 @@ public class DeviceInfo {
 	 * @return - Device SIM serial number.
 	 */
 	public String getSimSerialNumber() {
-		return telephonyManager.getSimSerialNumber();
+		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return telephonyManager.getSimSerialNumber();
+		}
+		return null;
 	}
 
 	/**
@@ -237,6 +249,13 @@ public class DeviceInfo {
 
 	private boolean isDeviceAdminActive() {
 		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+	}
+
+	private boolean hasPermission(String permission) {
+		if (ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
+			return true;
+		}
+		return false;
 	}
 
 }
