@@ -130,21 +130,21 @@ public class DeviceInfo {
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.
 	 */
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
 	public String getDeviceId() {
+		String deviceId;
+		if (!hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return "Not permitted";
+		}
 
-		String deviceId = null;
-
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-			if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
-				deviceId = telephonyManager.getDeviceId();
+		if (Build.VERSION.SDK_INT < 26) {
+			deviceId = telephonyManager.getDeviceId();
+		} else {
+			deviceId = telephonyManager.getImei();
+			if (deviceId == null) {
+				deviceId = "Not detected";
 			}
-
 		}
-
-		if (deviceId == null || deviceId.isEmpty()) {
-			deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
-		}
-
 		return deviceId;
 	}
 
@@ -152,6 +152,7 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
 	public String getIMSINumber() {
 		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
 			return telephonyManager.getSubscriberId();
@@ -190,6 +191,7 @@ public class DeviceInfo {
 	 * Returns the SIM serial number.
 	 * @return - Device SIM serial number.
 	 */
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
 	public String getSimSerialNumber() {
 		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
 			return telephonyManager.getSimSerialNumber();
@@ -252,10 +254,7 @@ public class DeviceInfo {
 	}
 
 	private boolean hasPermission(String permission) {
-		if (ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED) {
-			return true;
-		}
-		return false;
+		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
 	}
 
 }
