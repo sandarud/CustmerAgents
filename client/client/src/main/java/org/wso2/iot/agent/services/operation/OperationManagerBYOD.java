@@ -354,9 +354,17 @@ public class OperationManagerBYOD extends OperationManager {
             getResultBuilder().build(operation);
 
             if (password != null && !password.isEmpty()) {
-                getDevicePolicyManager().resetPassword(password,
-                        DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                getDevicePolicyManager().lockNow();
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || getDevicePolicyManager()
+                        .isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                    getDevicePolicyManager().resetPassword(password,
+                            DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                    getDevicePolicyManager().lockNow();
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Operation not supported.");
+                    getResultBuilder().build(operation);
+                    Log.d(TAG, "Operation not supported.");
+                }
             }
 
             if (Constants.DEBUG_MODE_ENABLED) {
