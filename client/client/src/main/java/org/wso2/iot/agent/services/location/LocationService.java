@@ -323,18 +323,18 @@ public class LocationService extends Service implements LocationListener {
      * @param location location details
      */
     private void publishLocationInfo(Location location) {
-        if (!Constants.LOCATION_PUBLISHING_ENABLED) {
-            return;
-        }
         String locationPayload = getLocationPayload(location);
         if (lastPublishedLocationTime < location.getTime()) {
             broadcastLocation(location);
+            lastPublishedLocationTime = location.getTime();
+            if (!Constants.LOCATION_PUBLISHING_ENABLED) {
+                return;
+            }
             EventPayload eventPayload = new EventPayload();
             eventPayload.setPayload(locationPayload);
             eventPayload.setType(Constants.EventListeners.LOCATION_EVENT_TYPE);
             HttpDataPublisher httpDataPublisher = new HttpDataPublisher(this);
             httpDataPublisher.publish(eventPayload);
-            lastPublishedLocationTime = location.getTime();
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Location Event is published.");
             }
