@@ -1053,11 +1053,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public static String getOperationResponseFromLogcat(Context context, String logcat) throws IOException {
         File logcatFile = new File(logcat);
         if (logcatFile.exists() && logcatFile.canRead()) {
-            DeviceInfo deviceInfo = new DeviceInfo(context);
             EventPayload eventPayload = new EventPayload();
             eventPayload.setPayload(logcat);
             eventPayload.setType("LOGCAT");
-            eventPayload.setDeviceIdentifier(deviceInfo.getDeviceId());
+            eventPayload.setDeviceIdentifier(CommonUtils.getAndroidId(context));
 
             StringBuilder emmBuilder = new StringBuilder();
             StringBuilder publisherBuilder = new StringBuilder();

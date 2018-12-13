@@ -35,6 +35,7 @@ import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -97,7 +98,6 @@ public class WebSocketSessionHandler {
             Log.w(TAG, "operation id : " + operationId + " is already connected");
             return;
         }
-        DeviceInfo deviceInfo = new DeviceInfo(context);
         if (serverURL.contains("localhost")) {
             ServerConfig serverConfig = new ServerConfig();
             serverURL = serverURL.replace("localhost", serverConfig.getHostFromPreferences(context));
@@ -111,7 +111,7 @@ public class WebSocketSessionHandler {
         }
         URI uri;
         String remoteEndpoint = serverURL + Constants.REMOTE_SESSION_DEVICE_ENDPOINT_CONTEXT + "/" +
-                deviceInfo.getDeviceId() + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
+                CommonUtils.getAndroidId(context) + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
         try {
             uri = new URI(remoteEndpoint);
             Log.i(TAG, "web socket session connected for operation id:" + operationId);

@@ -55,10 +55,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     private static final String TAG = EnrollmentService.class.getSimpleName();
     private Context context;
     private DeviceInfoPayload deviceInfoBuilder;
-    private DeviceInfo info;
     private ComponentName cdmDeviceAdmin;
-
-    private AuthenticationService authenticationService;
 
     public EnrollmentService() {
         super(TAG);
@@ -67,7 +64,6 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     @Override
     protected void onHandleIntent(Intent intent) {
         context = this.getApplicationContext();
-        info = new DeviceInfo(context);
         Bundle bundle = intent.getExtras();
         String username = null;
         String password = null;
@@ -98,7 +94,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     private void startEnrollment(String username, String password, Tenant tenant) {
         Log.i(TAG, "EMM auto enrollment initiated.");
-        authenticationService = new AuthenticationService(tenant, username, password, context);
+        AuthenticationService authenticationService = new AuthenticationService(tenant, username, password, context);
         if (CommonUtils.
                 isNetworkAvailable(context)) {
             CommonUtils.saveHostDeatils(context, Constants.DEFAULT_HOST);
@@ -121,7 +117,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             String responseStatus;
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS);
-                Preference.putString(context, Constants.PreferenceFlag.REG_ID, info.getDeviceId());
+                Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
                     if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
@@ -154,7 +150,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
         String registrationId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
-            registrationId = info.getDeviceId();
+            registrationId = CommonUtils.getAndroidId(context);
             Preference.putString(context, Constants.PreferenceFlag.REG_ID, registrationId);
         }
         Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
@@ -307,8 +303,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             setDefaultNotifier();
         }
         deviceInfoBuilder = new DeviceInfoPayload(context);
-        DeviceInfo deviceInfo = new DeviceInfo(context);
-        String deviceIdentifier = deviceInfo.getDeviceId();
+        String deviceIdentifier = CommonUtils.getAndroidId(context);
         Preference.putString(context, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
         registerDevice();
     }
@@ -394,7 +389,6 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      */
     public void sendRegistrationId() throws AndroidAgentException {
         Log.i(TAG, "IoT Agent auto enrollment, FCM ID retrieval successful, updating enrollment");
-        DeviceInfo deviceInfo = new DeviceInfo(context);
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build();
 
@@ -408,7 +402,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(ipSaved);
 
-            String url = utils.getAPIServerURL(context) + Constants.DEVICE_ENDPOINT + deviceInfo.getDeviceId();
+            String url = utils.getAPIServerURL(context) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(context);
 
             CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
                                        replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);

@@ -43,7 +43,6 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
@@ -76,7 +75,6 @@ public class MessageProcessor implements APIResultCallBack {
     private static volatile boolean isInCriticalPath = true;
     private static volatile long lastSyncAt = 0L;
     private Context context;
-    private String deviceId;
     private OperationProcessor operationProcessor;
     private ObjectMapper mapper;
     private boolean isWipeTriggered = false;
@@ -95,18 +93,10 @@ public class MessageProcessor implements APIResultCallBack {
      */
     public MessageProcessor(Context context) {
         this.context = context;
-
-        deviceId = Preference.getString(context, Constants.PreferenceFlag.DEVICE_ID_PREFERENCE_KEY);
         operationProcessor = new OperationProcessor(context.getApplicationContext());
         mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-
-        if (deviceId == null) {
-            DeviceInfo deviceInfo = new DeviceInfo(context.getApplicationContext());
-            deviceId = deviceInfo.getDeviceId();
-            Preference.putString(context, Constants.PreferenceFlag.DEVICE_ID_PREFERENCE_KEY, deviceId);
-        }
         invokedTimestamp = Calendar.getInstance().getTimeInMillis();
     }
 
@@ -181,7 +171,7 @@ public class MessageProcessor implements APIResultCallBack {
         }
         ServerConfig utils = new ServerConfig();
         utils.setServerIP(ipSaved);
-        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + deviceId + Constants.NOTIFICATION_ENDPOINT;
+        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + CommonUtils.getAndroidId(context) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
 

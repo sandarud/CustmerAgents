@@ -138,8 +138,7 @@ public class DeviceInfoPayload {
             device = new Device();
         }
         deviceInfo = new DeviceInfo(context);
-        Power power = phoneState.getBatteryDetails();
-        device.setDeviceIdentifier(deviceInfo.getDeviceId());
+        device.setDeviceIdentifier(CommonUtils.getAndroidId(context));
         device.setDescription(deviceInfo.getDeviceName());
         device.setName(deviceInfo.getDeviceName());
 
@@ -162,19 +161,33 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
-        if (telephonyManager != null
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
-                == PackageManager.PERMISSION_GRANTED) {
+        String imeiString = null;
+        try{
+            imeiString = deviceInfo.getIMEI();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get IMEI", e);
+        }
+
+        if (imeiString != null) {
             property = new Device.Property();
             property.setName(Constants.Device.IMEI);
-            property.setValue(telephonyManager.getDeviceId());
+            property.setValue(imeiString);
             properties.add(property);
         }
 
-        property = new Device.Property();
-        property.setName(Constants.Device.IMSI);
-        property.setValue(deviceInfo.getIMSINumber());
-        properties.add(property);
+        String imsiString = null;
+        try{
+            imsiString = deviceInfo.getIMSINumber();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get IMSI", e);
+        }
+
+        if (imsiString != null) {
+            property = new Device.Property();
+            property.setName(Constants.Device.IMSI);
+            property.setValue(imsiString);
+            properties.add(property);
+        }
 
         property = new Device.Property();
         property.setName(Constants.Device.MAC);
@@ -245,12 +258,6 @@ public class DeviceInfoPayload {
         }
 
         property = new Device.Property();
-        property.setName(Constants.Device.BATTERY_LEVEL);
-        int batteryLevel = Math.round(power.getLevel());
-        property.setValue(String.valueOf(batteryLevel));
-        deviceInfoProperties.add(property);
-
-        property = new Device.Property();
         property.setName(Constants.Device.MEMORY_INFO_INTERNAL_TOTAL);
         property.setValue(String.valueOf(phoneState.getTotalInternalMemorySize()));
         deviceInfoProperties.add(property);
@@ -275,15 +282,17 @@ public class DeviceInfoPayload {
         property.setValue(String.valueOf(deviceInfo.getNetworkOperatorName()));
         deviceInfoProperties.add(property);
 
-        if (telephonyManager != null
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
-            String mPhoneNumber = telephonyManager.getLine1Number();
-            if (mPhoneNumber != null) {
-                property = new Device.Property();
-                property.setName(Constants.Device.PHONE_NUMBER);
-                property.setValue(mPhoneNumber);
-                deviceInfoProperties.add(property);
-            }
+        String mPhoneNumber = null;
+        try {
+            mPhoneNumber = deviceInfo.getPhoneNumber();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get Phone Number", e);
+        }
+        if (mPhoneNumber != null) {
+            property = new Device.Property();
+            property.setName(Constants.Device.PHONE_NUMBER);
+            property.setValue(mPhoneNumber);
+            deviceInfoProperties.add(property);
         }
 
         try {
@@ -333,6 +342,14 @@ public class DeviceInfoPayload {
         property.setName(Constants.Device.RAM_INFO);
         property.setValue(ramInfoPayload);
         properties.add(property);
+
+        Power power = phoneState.getBatteryDetails();
+
+        property = new Device.Property();
+        property.setName(Constants.Device.BATTERY_LEVEL);
+        int batteryLevel = Math.round(power.getLevel());
+        property.setValue(String.valueOf(batteryLevel));
+        deviceInfoProperties.add(property);
 
         List<Device.Property> batteryProperties = new ArrayList<>();
         property = new Device.Property();

@@ -25,7 +25,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.beans.ServerConfig;
@@ -52,8 +51,6 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
     private String password;
     private Tenant currentTenant;
     private Context context;
-    //private ProgressDialog progressDialog;
-    private DeviceInfo deviceInfo;
     private String adminAccessToken;
     private AuthenticationCallback authenticationCallback;
 
@@ -65,7 +62,6 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
         this.password = password;
         this.currentTenant = tenant;
         this.context = context;
-        deviceInfo = new DeviceInfo(context);
     }
 
     public void doAuthenticate(AuthenticationCallback callback) {
@@ -109,7 +105,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(ipSaved);
             String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-                    deviceInfo.getDeviceId();
+                    CommonUtils.getAndroidId(context);
             ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
             apiRegistrationProfile.setApplicationName(applicationName);
             apiRegistrationProfile.setIsAllowedToAllDomains(false);
@@ -197,7 +193,6 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             if (isValidTenant()) {
                 username = username.trim() + context.getResources().getString(R.string.intent_extra_at) +
                         currentTenant.getTenantDomain().trim();
-
             }
 
             Preference.putString(context, Constants.CLIENT_ID, clientKey);
@@ -216,7 +211,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             }
 
             //adding device-specific scope
-            String deviceScope = "device_" + deviceInfo.getDeviceId();
+            String deviceScope = "device_" + CommonUtils.getAndroidId(context);
             info.setScopes(deviceScope);
 
             if (isValidTenant()) {

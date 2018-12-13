@@ -106,9 +106,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				null);
 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
-		DeviceInfo deviceInfo = new DeviceInfo(context);
-		String deviceIdentifier = deviceInfo.getDeviceId();
-		Preference.putString(context, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
+		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
 
 		String type = Preference.getString(context,
 		                                   Constants.PreferenceFlag.shared_pref_reg_type);
@@ -245,12 +243,11 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 
 	@Override
 	public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-		DeviceInfo info = new DeviceInfo(context);
 		if (Constants.REGISTER_REQUEST_CODE == requestCode) {
 			String responseStatus;
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
-				Preference.putString(context, Constants.PreferenceFlag.REG_ID, info.getDeviceId());
+				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 					CommonDialogUtils.stopProgressDialog(progressDialog);
 					if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {

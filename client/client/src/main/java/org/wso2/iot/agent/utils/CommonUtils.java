@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
@@ -910,6 +911,11 @@ public class CommonUtils {
 				break;
 		}
 		return key;
+	}
+
+	@SuppressLint("HardwareIds") //We need to identify device profile uniquely
+	public static String getAndroidId(Context context) {
+		return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
 	}
 
 }

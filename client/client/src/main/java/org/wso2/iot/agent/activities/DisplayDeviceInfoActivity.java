@@ -42,6 +42,7 @@ import android.widget.Toast;
 import com.github.lzyzsd.circleprogress.ArcProgress;
 import com.github.lzyzsd.circleprogress.CircleProgress;
 
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.DeviceInfoRecycleViewAdapter;
 import org.wso2.iot.agent.api.DeviceInfo;
@@ -211,7 +212,18 @@ public class DisplayDeviceInfoActivity extends Activity {
         DeviceInfo deviceInfo = new DeviceInfo(this.getApplicationContext());
         deviceState = new DeviceState(this.getApplicationContext());
 
-        itemList.add(new DeviceInfoHolder(R.drawable.circuit_icon, "IMEI", deviceInfo.getDeviceId()));
+        String imeiString = null;
+        try{
+            imeiString = deviceInfo.getIMEI();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get IMEI", e);
+        }
+
+        if (imeiString == null) {
+            imeiString = "N/A";
+        }
+
+        itemList.add(new DeviceInfoHolder(R.drawable.circuit_icon, "IMEI", imeiString));
         itemList.add(new DeviceInfoHolder(R.drawable.device_icon, "Device", deviceInfo.getDeviceName()));
         itemList.add(new DeviceInfoHolder(R.drawable.network_card_100, "MAC Address", deviceInfo.getMACAddress()));
         itemList.add(new DeviceInfoHolder(R.drawable.module_icon_96, "Model", deviceInfo.getDeviceModel()));
@@ -224,10 +236,24 @@ public class DisplayDeviceInfoActivity extends Activity {
         }
         itemList.add(new DeviceInfoHolder(R.drawable.engineering_jcon_96, "Operator", operators));
 
-        if (deviceInfo.getIMSINumber() != null) {
-            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", deviceInfo.getIMSINumber()));
-        } else {
-            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", operators));
+        String imsiString = null;
+        try{
+            imsiString = deviceInfo.getIMSINumber();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get IMSI", e);
+        }
+        if (imsiString != null) {
+            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", imsiString));
+        }
+
+        String mPhoneNumber = null;
+        try {
+            mPhoneNumber = deviceInfo.getPhoneNumber();
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get Phone Number", e);
+        }
+        if (mPhoneNumber != null) {
+            itemList.add(new DeviceInfoHolder(R.drawable.device_icon, "Phone Number", mPhoneNumber));
         }
 
         itemList.add(new DeviceInfoHolder(R.drawable.versions_icon_100, "OS", deviceInfo.getOsVersion()));

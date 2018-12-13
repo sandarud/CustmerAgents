@@ -592,7 +592,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			}
 
 			//adding device-specific scope
-			String deviceScope = "device_" + deviceInfo.getDeviceId();
+			String deviceScope = "device_" + CommonUtils.getAndroidId(context);
 			info.setScopes(deviceScope);
 
 			if (tenantDomain != null && !tenantDomain.toString().trim().isEmpty()) {
@@ -1378,7 +1378,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			ServerConfig utils = new ServerConfig();
 			utils.setServerIP(ipSaved);
 			String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-					deviceInfo.getDeviceId();
+					CommonUtils.getAndroidId(context);
 			ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
 			apiRegistrationProfile.setApplicationName(applicationName);
 			apiRegistrationProfile.setIsAllowedToAllDomains(false);
