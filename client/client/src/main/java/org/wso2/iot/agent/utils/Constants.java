@@ -770,4 +770,6 @@ public class Constants {
 
     }
 
+    public static final String NOTIFICATION_CHANNEL = "org.wso2.iot.agent.communication.id";
+
 }

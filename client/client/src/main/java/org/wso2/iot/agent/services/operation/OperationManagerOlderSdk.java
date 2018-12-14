@@ -23,13 +23,11 @@ import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.wso2.iot.agent.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -39,7 +37,6 @@ import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AppLockService;
 import org.wso2.iot.agent.services.NotificationService;
-import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.FileUploadCancelReceiver;
@@ -54,9 +51,6 @@ import java.util.Map;
 public class OperationManagerOlderSdk extends OperationManager {
 
     private static final String TAG = OperationManagerOlderSdk.class.getSimpleName();
-    private Context context=super.getContext();
-    private Resources resources = context.getResources();
-    private ResultPayload resultBuilder=super.getResultBuilder();
     private NotificationService notificationService;
     private static final String STATUS = "status";
 

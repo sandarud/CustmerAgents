@@ -64,7 +64,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.api.TenantResolverCallback;
 import org.wso2.iot.agent.api.TenantResolverHandler;
@@ -115,7 +114,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	private boolean isCloudLogin = false;
 	private int kioskExit;
 
-	private DeviceInfo deviceInfo;
 	private static final String TAG = AuthenticationActivity.class.getSimpleName();
 	private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
@@ -140,7 +138,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
 			relativeLayout.setVisibility(RelativeLayout.GONE);
 		}
-		deviceInfo = new DeviceInfo(context);
 		etDomain = (EditText) findViewById(R.id.etDomain);
 		etUsername = (EditText) findViewById(R.id.etUsername);
 		etPassword = (EditText) findViewById(R.id.etPassword);

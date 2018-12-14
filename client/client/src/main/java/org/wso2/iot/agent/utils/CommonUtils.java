@@ -21,6 +21,7 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -58,6 +59,7 @@ import org.bouncycastle.jce.provider.asymmetric.ec.KeyPairGenerator;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -74,6 +76,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
+import org.wso2.iot.agent.services.NotificationReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.PolicyRevokeHandler;
 import org.wso2.iot.agent.services.ResultPayload;
@@ -698,6 +701,59 @@ public class CommonUtils {
 			Log.w(TAG, "Unable to retrieve notification manager.");
 		}
 	}
+
+//	public static void displayNotification(Context context, int icon, String messageTitle, String messageText,  String tag, int id) {
+//		NotificationManager notifyManager = (NotificationManager)context
+//				.getSystemService(Context.NOTIFICATION_SERVICE);
+//
+//		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+//			int importance = NotificationManager.IMPORTANCE_HIGH;
+//			NotificationChannel mChannel = notifyManager
+//					.getNotificationChannel(Constants.NOTIFICATION_CHANNEL);
+//			if (mChannel == null) {
+//				mChannel = new NotificationChannel(Constants
+//						.NOTIFICATION_CHANNEL, messageTitle, importance);
+//				mChannel.enableVibration(true);
+//				mChannel.setVibrationPattern(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
+//				notifyManager.createNotificationChannel(mChannel);
+//			}
+//			NotificationCompat.Builder builder = new NotificationCompat
+//					.Builder(context, Constants.NOTIFICATION_CHANNEL);
+//			builder.setContentTitle(messageTitle)
+//					.setSmallIcon(icon)   // required
+//					.setContentText(context.getString(R.string.app_name)) // required
+//					.setDefaults(android.app.Notification.DEFAULT_ALL)
+//					.setAutoCancel(true)
+//					.setTicker(messageText)
+//					.setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
+//			notifyManager.notify(tag, id, builder.build());
+//		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//			NotificationCompat.Builder builder =
+//					new NotificationCompat.Builder(context)
+//							.setSmallIcon(icon)
+//							.setContentTitle(messageTitle)
+//							.setContentText(messageText)
+//							.setPriority(android.app.Notification.PRIORITY_MAX)
+//							.setDefaults(android.app.Notification.DEFAULT_VIBRATE)
+//							.setDefaults(android.app.Notification.DEFAULT_SOUND)
+//							.setCategory(android.app.Notification.CATEGORY_CALL)
+//							.setOngoing(true)
+//							.setOnlyAlertOnce(true)
+//							.setTicker(context.getResources().getString(R.string.txt_notification));
+//
+//			notifyManager.notify(tag, id, builder.build());
+//
+//		} else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+//			Intent intent = new Intent(context, AlertActivity.class);
+//			intent.putExtra(context.getResources().getString(R.string.intent_extra_message_title), messageTitle);
+//			intent.putExtra(context.getResources().getString(R.string.intent_extra_message_text), messageText);
+//			intent.putExtra(context.getResources().getString(R.string.intent_extra_type),
+//					context.getResources().getString(R.string.intent_extra_alert));
+//			intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
+//					Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+//			context.startActivity(intent);
+//		}
+//	}
 
 	public static Date currentDate() {
 		Calendar calendar = Calendar.getInstance();

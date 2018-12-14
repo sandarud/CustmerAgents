@@ -18,12 +18,19 @@ package org.wso2.iot.agent.utils;
 import org.wso2.iot.agent.R;
 
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnCancelListener;
+import android.content.Intent;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.support.v4.app.NotificationCompat;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 
@@ -31,6 +38,7 @@ import android.widget.LinearLayout;
  * The CommonDialogUtils class contains the all dialog templates.
  */
 public abstract class CommonDialogUtils {
+	private static NotificationManager notifyManager;
 
 	/**
 	 * Return an Alert Dialog with one button.
