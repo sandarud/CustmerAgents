@@ -49,8 +49,7 @@ public class HttpDataPublisher implements APIResultCallBack, DataPublisher {
     }
 
     public void publish(EventPayload eventPayload) {
-        DeviceInfo deviceInfo = new DeviceInfo(context);
-        String deviceIdentifier = deviceInfo.getDeviceId();
+        String deviceIdentifier = CommonUtils.getAndroidId(context);
         eventPayload.setDeviceIdentifier(deviceIdentifier);
         try {
             String responsePayload = CommonUtils.toJSON(eventPayload);

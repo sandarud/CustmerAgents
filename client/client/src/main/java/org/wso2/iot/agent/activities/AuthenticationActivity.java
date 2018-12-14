@@ -65,6 +65,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceInfo;
+import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.api.TenantResolverCallback;
 import org.wso2.iot.agent.api.TenantResolverHandler;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
@@ -98,8 +99,7 @@ import java.util.regex.Pattern;
  * and handles authentication.
  */
 public class AuthenticationActivity extends AppCompatActivity implements APIAccessCallBack,
-		APIResultCallBack,
-		AuthenticationCallback{
+		APIResultCallBack, AuthenticationCallback, ResultCallBack {
 	private Button btnSignIn;
 	private EditText etUsername;
 	private EditText etDomain;
@@ -592,7 +592,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			}
 
 			//adding device-specific scope
-			String deviceScope = "device_" + deviceInfo.getDeviceId();
+			String deviceScope = "device_" + CommonUtils.getAndroidId(context);
 			info.setScopes(deviceScope);
 
 			if (tenantDomain != null && !tenantDomain.toString().trim().isEmpty()) {
@@ -928,9 +928,10 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			manipulateLicenseResponse(result);
 		} else if (requestCode == Constants.CONFIGURATION_REQUEST_CODE){
 			manipulateConfigurationResponse(result);
-		} else if (requestCode == Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE) {
-			manipulateDynamicClientResponse(result);
 		}
+//		else if (requestCode == Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE) {
+//			manipulateDynamicClientResponse(result);
+//		}
 	}
 
 	/**
@@ -1377,20 +1378,20 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			ServerConfig utils = new ServerConfig();
 			utils.setServerIP(ipSaved);
 			String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-					deviceInfo.getDeviceId();
+					CommonUtils.getAndroidId(context);
 			ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
 			apiRegistrationProfile.setApplicationName(applicationName);
 			apiRegistrationProfile.setIsAllowedToAllDomains(false);
 			apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
 			apiRegistrationProfile.setTags(SUBSCRIBED_API);
-			DynamicClientManager dynamicClientManager = new DynamicClientManager();
+			DynamicClientManager dynamicClientManager = new DynamicClientManager(context, this);
 			try {
 				if (adminAccessToken != null) {
-					dynamicClientManager.getClientCredentials(adminAccessToken, utils, context,
-							AuthenticationActivity.this, apiRegistrationProfile);
+					dynamicClientManager.getClientCredentials(adminAccessToken, utils,
+							apiRegistrationProfile);
 				} else {
-					dynamicClientManager.getClientCredentials(usernameVal, passwordVal, utils, context,
-							AuthenticationActivity.this, apiRegistrationProfile);
+					dynamicClientManager.getClientCredentials(usernameVal, passwordVal, utils,
+							apiRegistrationProfile);
 				}
 				Preference.putString(context, Constants.CLIENT_NAME, applicationName);
 			} catch (AndroidAgentException e) {
@@ -1435,4 +1436,16 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	}
 
 
+	@Override
+	public void onSuccess(int requestCode, String msg) {
+		if (Constants.DEBUG_MODE_ENABLED) {
+			Log.d(TAG, msg);
+		}
+		startAuthentication();
+	}
+
+	@Override
+	public void onFail(int requestCode, String msg) {
+		showEnrollmentFailedErrorMessage(msg);
+	}
 }

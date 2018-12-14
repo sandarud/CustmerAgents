@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -17,20 +17,21 @@
  */
 package org.wso2.iot.agent.api;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.res.Resources;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
-import android.provider.Settings.Secure;
+import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
 
-import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -44,14 +45,12 @@ import java.util.List;
 @SuppressLint("HardwareIds")
 public class DeviceInfo {
 	private Context context;
-	private Resources resources;
 	private TelephonyManager telephonyManager;
 	private DevicePolicyManager devicePolicyManager;
 	private ComponentName cdmDeviceAdmin;
 
 	public DeviceInfo(Context context) {
 		this.context = context;
-		this.resources = context.getResources();
 		this.telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
 		this.devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
 		cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
@@ -69,7 +68,7 @@ public class DeviceInfo {
 	 * Returns the device model.
 	 * @return - Device model.
 	 */
-	public String getDeviceModel() {	
+	public String getDeviceModel() {
 		return android.os.Build.MODEL;
 	}
 
@@ -127,18 +126,21 @@ public class DeviceInfo {
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.
 	 */
-	public String getDeviceId() {
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	public String getIMEI() throws AndroidAgentException {
+		if (telephonyManager == null) {
+			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+		}
+		String deviceId;
+		if (!hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
+		}
 
-		String deviceId = null;
-
-		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+		if (Build.VERSION.SDK_INT < 26) {
 			deviceId = telephonyManager.getDeviceId();
+		} else {
+			deviceId = telephonyManager.getImei();
 		}
-
-		if (deviceId == null || deviceId.isEmpty()) {
-			deviceId = Secure.getString(context.getContentResolver(), Secure.ANDROID_ID);
-		}
-		
 		return deviceId;
 	}
 
@@ -146,8 +148,15 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	public String getIMSINumber() {
-		return telephonyManager.getSubscriberId();
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	public String getIMSINumber() throws AndroidAgentException {
+		if (telephonyManager == null) {
+			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+		}
+		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return telephonyManager.getSubscriberId();
+		}
+		return null;
 	}
 
 	/**
@@ -155,18 +164,13 @@ public class DeviceInfo {
 	 * @return - Device WiFi MAC.
 	 */
 	public String getMACAddress() {
-		WifiManager wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
-		WifiInfo wInfo = wifiManager.getConnectionInfo();
-		return wInfo.getMacAddress();
-	}
-
-	/**
-	 * Returns the Email address of the device owner.
-	 * @return - Device owner email address.
-	 */
-	public String getEmail() {
-		return Preference.getString(context,
-		                            Constants.PreferenceFlag.shared_pref_username);
+		WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+		if (wifiManager != null) {
+			WifiInfo wInfo = wifiManager.getConnectionInfo();
+			return wInfo.getMacAddress();
+		} else {
+			return null;
+		}
 	}
 
 	/**
@@ -181,8 +185,30 @@ public class DeviceInfo {
 	 * Returns the SIM serial number.
 	 * @return - Device SIM serial number.
 	 */
-	public String getSimSerialNumber() {
-		return telephonyManager.getSimSerialNumber();
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	public String getSimSerialNumber() throws AndroidAgentException {
+		if (telephonyManager == null) {
+			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+		}
+		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return telephonyManager.getSimSerialNumber();
+		}
+		return null;
+	}
+
+	/**
+	 * Returns the phone number.
+	 * @return - Device SIM serial number.
+	 */
+	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	public String getPhoneNumber() throws AndroidAgentException {
+		if (telephonyManager == null) {
+			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+		}
+		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+			return telephonyManager.getLine1Number();
+		}
+		return null;
 	}
 
 	/**
@@ -200,8 +226,12 @@ public class DeviceInfo {
 	public List<Sensor> getAllSensors() {
 		SensorManager sensorManager =
                               (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-		
-		return sensorManager.getSensorList(Sensor.TYPE_ALL);
+
+		if (sensorManager != null) {
+			return sensorManager.getSensorList(Sensor.TYPE_ALL);
+		} else {
+			return null;
+		}
 	}
 
 	/**
@@ -237,6 +267,10 @@ public class DeviceInfo {
 
 	private boolean isDeviceAdminActive() {
 		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+	}
+
+	private boolean hasPermission(String permission) {
+		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
 	}
 
 }

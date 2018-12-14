@@ -55,7 +55,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.AuthenticationErrorActivity;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -113,7 +112,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
 		cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
 		context = this;
-		DeviceInfo info = new DeviceInfo(context);
 		Bundle extras = getIntent().getExtras();
 
 		if (extras != null) {
@@ -126,7 +124,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		if (registrationId != null && !registrationId.isEmpty()) {
 			regId = registrationId;
 		} else{
-			regId = info.getDeviceId();
+			regId = CommonUtils.getAndroidId(context);
 		}
 
 		if (isFreshRegistration) {

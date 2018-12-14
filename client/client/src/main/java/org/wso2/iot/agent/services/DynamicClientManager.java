@@ -22,17 +22,17 @@ import android.util.Log;
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
-import com.android.volley.NoConnectionError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 
-import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.net.util.Base64;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
@@ -43,9 +43,12 @@ import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.util.HashMap;
 import java.util.Map;
+
+import static org.wso2.iot.agent.utils.Constants.DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE;
 
 /**
  * This class is used to register and unregister oauth application.
@@ -57,6 +60,13 @@ public class DynamicClientManager implements APIResultCallBack {
     private static final String CONSUMER_KEY = "consumerKey";
     private static final String APPLICATION_NAME = "applicationName";
     private static final int MAX_RETRIES = 3;
+    private Context context;
+    ResultCallBack callback;
+
+    public DynamicClientManager(Context context, ResultCallBack callback) {
+        this.context = context;
+        this.callback = callback;
+    }
 
     /**
      * This method is used to register an oauth application in the backend.
@@ -69,7 +79,6 @@ public class DynamicClientManager implements APIResultCallBack {
      * @throws AndroidAgentException
      */
     public void getClientCredentials(String username, String password, ServerConfig utils,
-                                     Context context, APIResultCallBack apiResultCallback,
                                      ApiRegistrationProfile apiRegistrationProfile)
             throws AndroidAgentException {
         IdentityProxy.getInstance().setContext(context);
@@ -79,7 +88,7 @@ public class DynamicClientManager implements APIResultCallBack {
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
         endPointInfo.setRequestParams(apiRegistrationProfile.toJSON());
-        sendRequest(endPointInfo, apiResultCallback, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+        sendRequest(endPointInfo, this, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
                 username, password);
     }
 
@@ -95,7 +104,6 @@ public class DynamicClientManager implements APIResultCallBack {
      * @throws AndroidAgentException
      */
     public void getClientCredentials(String adminAccessToken, ServerConfig utils,
-                                     Context context, APIResultCallBack apiResultCallback,
                                      ApiRegistrationProfile apiRegistrationProfile)
             throws AndroidAgentException {
         IdentityProxy.getInstance().setContext(context);
@@ -105,7 +113,7 @@ public class DynamicClientManager implements APIResultCallBack {
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
         endPointInfo.setRequestParams(apiRegistrationProfile.toJSON());
-        sendRequest(endPointInfo, apiResultCallback, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+        sendRequest(endPointInfo, this, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
                 adminAccessToken);
     }
 
@@ -119,8 +127,7 @@ public class DynamicClientManager implements APIResultCallBack {
      * @return true if unregistration success, else false.
      * @throws AndroidAgentException
      */
-    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils, Context context,
-                                 APIResultCallBack apiResultCallback)
+    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils)
             throws AndroidAgentException {
         StringBuilder endPoint = new StringBuilder();
         endPoint.append(utils.getAPIServerURL(context));
@@ -128,7 +135,7 @@ public class DynamicClientManager implements APIResultCallBack {
         endPoint.append("?" + APPLICATION_NAME + "=" + profile.getApplicationName());
         CommonUtils.callSecuredAPI(context, endPoint.toString(),
                 org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.DELETE,
-                null, DynamicClientManager.this, Constants.UNREGISTER_REQUEST_CODE);
+                null, this, DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE);
         return true;
     }
 
@@ -351,5 +358,57 @@ public class DynamicClientManager implements APIResultCallBack {
     }
 
     @Override
-    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {}
+    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        if (requestCode == Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE) {
+            manipulateDynamicClientResponse(result);
+        } else if (requestCode == DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE) {
+            if (result != null) {
+                if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
+                    callback.onSuccess(DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE,
+                            "DC un-registration successful. status code: " + result.get(Constants.STATUS));
+                } else {
+                    callback.onFail(DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE,
+                            "DC un-registration failed. status code: " + result.get(Constants.STATUS));
+                }
+            } else {
+                callback.onFail(DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE,
+                        "DC un-registration failed");
+            }
+        }
+    }
+
+    /**
+     * Manipulates the dynamic client registration response received from server.
+     *
+     * @param result the result of the dynamic client request
+     */
+    private void manipulateDynamicClientResponse(Map<String, String> result) {
+        String responseStatus;
+        if (result != null) {
+            responseStatus = result.get(Constants.STATUS);
+            if (Constants.Status.CREATED.equals(responseStatus)) {
+                String dynamicClientResponse = result.get(Constants.RESPONSE);
+                if (dynamicClientResponse != null) {
+                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
+                            dynamicClientResponse);
+                    callback.onSuccess(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+                            "Dynamic client credential stored");
+                }
+            } else if (Constants.Status.UNAUTHORIZED.equals(responseStatus)) {
+                callback.onFail(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+                        "Request unauthorized");
+            } else if (!Constants.Status.SUCCESSFUL.equals(responseStatus)){
+                if (result.containsKey(Constants.RESPONSE)) {
+                    callback.onFail(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+                            "Code: " + responseStatus + "\nError: " + result.get(Constants.RESPONSE));
+                } else {
+                    callback.onFail(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+                            "Code: " + responseStatus);
+                }
+            }
+        } else {
+            callback.onFail(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
+                    "Did not receive response from DCR endpoint");
+        }
+    }
 }

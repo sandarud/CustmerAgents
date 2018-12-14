@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
@@ -60,6 +61,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.ServerConfig;
@@ -284,7 +286,7 @@ public class CommonUtils {
 	 * @param context Application context
 	 * @throws AndroidAgentException
 	 */
-	public static void unRegisterClientApp(Context context, APIResultCallBack apiCallBack) throws AndroidAgentException {
+	public static void unRegisterClientApp(Context context, ResultCallBack callback) throws AndroidAgentException {
 		String serverIP = Constants.DEFAULT_HOST;
 		String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
 		if (prefIP != null) {
@@ -307,8 +309,8 @@ public class CommonUtils {
 				ServerConfig utils = new ServerConfig();
 				utils.setServerIP(serverIP);
 
-				DynamicClientManager dynamicClientManager = new DynamicClientManager();
-				boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils, context, apiCallBack);
+				DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
+				boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils);
 
 				if (!isUnregistered) {
 					Log.e(TAG, "Error occurred while removing the OAuth client app");
@@ -909,6 +911,11 @@ public class CommonUtils {
 				break;
 		}
 		return key;
+	}
+
+	@SuppressLint("HardwareIds") //We need to identify device profile uniquely
+	public static String getAndroidId(Context context) {
+		return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
 	}
 
 }

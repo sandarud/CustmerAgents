@@ -18,10 +18,13 @@
 package org.wso2.iot.agent.events.publisher;
 
 import android.content.Context;
+import android.util.Log;
+
 import com.splunk.mint.Mint;
 import com.splunk.mint.MintLogLevel;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.Constants;
 
 import java.util.HashMap;
 
@@ -30,18 +33,20 @@ import java.util.HashMap;
  */
 public class SplunkLogPublisher implements DataPublisher {
     private static final String TAG = SplunkLogPublisher.class.getName();
-    private static String deviceIdentifier;
+    private Context context;
 
     public SplunkLogPublisher(Context context) {
-        DeviceInfo deviceInfo = new DeviceInfo(context);
-        deviceIdentifier = deviceInfo.getDeviceId();
+        this.context = context;
     }
 
     @Override
     public void publish(EventPayload eventPayload) {
         HashMap<String, Object> payload = new HashMap<>();
-        payload.put("deviceId", deviceIdentifier);
+        payload.put("deviceId", CommonUtils.getAndroidId(context));
         payload.put("log", eventPayload.getPayload());
         Mint.logEvent("EMM Logs", MintLogLevel.Info, payload);
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Event published");
+        }
     }
 }
