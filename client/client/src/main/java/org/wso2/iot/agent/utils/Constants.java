@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ *
+ * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  */
 
 package org.wso2.iot.agent.utils;
@@ -56,7 +73,7 @@ public class Constants {
     public static final String CATALOG_APP_PACKAGE_NAME = BuildConfig.CATALOG_APP_PACKAGE_NAME;
     public static final int FIRMWARE_UPGRADE_RETRY_COUNT = BuildConfig.FIRMWARE_UPGRADE_RETRY_COUNT;
     public static final float SERVER_API_VERSION = BuildConfig.SERVER_API_VERSION;
-    public static final String DATE_FORMAT = "MM-dd-yyyy hh:mm a";
+    public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String SYSTEM_APP_SERVICE_START_ACTION = "org.wso2.iot.system.service.START_SERVICE";
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.ws2.iot.agent.LOCATION_UPDATE";
@@ -396,6 +413,7 @@ public class Constants {
         public static final String ENABLE_LOCK = "ENABLE_LOCK";
         public static final String TRIGGER_HEARTBEAT = "TRIGGER_HEARTBEAT";
 		public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
+		public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -433,6 +451,16 @@ public class Constants {
         public static final String PERMISSION_TYPE = "permissionType";
         public static final String ALL_PERMISSIONS = "*";
         public static final String PERMITTED_APP_DATA = "permittedAppData";
+
+    }
+
+    /**
+     * Enrollment Application Install Policy specific constants
+     */
+    public final class EnrollmentApplicationInstallPolicy {
+        public static final String CODE = "enrollmentAppInstall";
+        public static final String PACKAGE_NAME = "packageName";
+        public static final String APP_NAME = "appName";
 
     }
 

@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ *
+ * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  */
 package org.wso2.iot.agent.services.operation;
 
@@ -40,6 +57,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.json.JSONArray;
@@ -1367,6 +1387,31 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } catch (JSONException e) {
             policy.setCompliance(false);
             throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        return policy;
+    }
+
+    public ComplianceFeature checkEnrollmentAppInstallPolicy(Operation operation, ComplianceFeature policy) {
+        boolean compliance = true;
+        List<String> appNames = new ArrayList<>();
+        JsonElement appListElement = new JsonParser().parse(operation.getPayLoad().toString());
+        JsonArray appListArray = appListElement.getAsJsonObject()
+                .get(Constants.EnrollmentApplicationInstallPolicy.CODE).getAsJsonArray();
+        for (JsonElement appElement : appListArray) {
+            String packageName = appElement.getAsJsonObject()
+                    .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
+            if (!isAppInstalled(packageName)) {
+                appNames.add(appElement.getAsJsonObject()
+                        .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
+                compliance = false;
+            }
+        }
+        if (compliance) {
+            policy.setCompliance(true);
+        } else {
+            policy.setCompliance(false);
+            policy.setMessage(getContextResources().getString(R.string.error_app_install_policy) +
+                    appNames.toString());
         }
         return policy;
     }
