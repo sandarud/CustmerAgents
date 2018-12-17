@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ *
+ * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  */
 package org.wso2.iot.agent.services.operation;
 
@@ -278,23 +295,27 @@ public class OperationProcessor {
                                 constructCollectionType(List.class, org.wso2.iot.agent.beans.Operation.class));
 
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
+                    if (Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
+                        op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        continue;
+                    }
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
                 }
-                operation.setStatus(context.getResources().getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
 
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Policy applied");
                 }
             } catch (IOException e) {
-                operation.setStatus(context.getResources().getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error occurred while parsing policy bundle stream.");
                 operationManager.setPolicyBundle(operation);
                 throw new AndroidAgentException("Error occurred while parsing stream", e);
             }
         } else {
-            operation.setStatus(context.getResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Device administrator is not activated, hence cannot execute policies.");
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");

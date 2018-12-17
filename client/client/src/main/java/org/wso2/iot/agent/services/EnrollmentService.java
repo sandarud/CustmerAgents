@@ -186,6 +186,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      * Start device admin activation request.
      */
     private void startDeviceAdminPrompt() {
+        if (Constants.SKIP_DEVICE_ADMIN) {
+            Log.w(TAG, "Device admin functionalities are disabled.");
+            return;
+        }
         Intent intent = new Intent(EnrollmentService.this, EnableDeviceAdminActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
@@ -263,13 +267,13 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 if (configurationResponse != null) {
                     try {
                         JSONObject config = new JSONObject(configurationResponse);
-                        if (!config.isNull(Constants.PreferenceFlag.shared_pref_configuration)) {
-                            JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.shared_pref_configuration));
+                        if (!config.isNull(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION)) {
+                            JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
                             for (int i = 0; i < configList.length(); i++) {
                                 JSONObject param = new JSONObject(configList.get(i).toString());
-                                if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().equals(
+                                if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
                                         Constants.PreferenceFlag.NOTIFIER_TYPE)){
-                                    String type = param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim();
+                                    String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim();
                                     if(type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
                                         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_FCM);
@@ -277,16 +281,16 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_LOCAL);
                                     }
-                                } else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
-                                        equals(Constants.PreferenceFlag.shared_pref_frequency) && !param.getString(
-                                        Constants.PreferenceFlag.shared_pref_config_value).trim().isEmpty()){
-                                    Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
-                                                      Integer.valueOf(param.getString(Constants.PreferenceFlag.shared_pref_config_value)
+                                } else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
+                                        equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
+                                        Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()){
+                                    Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
+                                                      Integer.valueOf(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
                                                               .trim()));
-                                } else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
-                                        equals(Constants.PreferenceFlag.shared_pref_gcm)){
-                                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_sender_id,
-                                                         param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim());
+                                } else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
+                                        equals(Constants.PreferenceFlag.SHARED_PREF_GCM)){
+                                    Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
+                                                         param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
                                 }
                             }
                             String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -326,16 +330,16 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     private void setDefaultNotifier(){
         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-        Preference.putInt(context,Constants.PreferenceFlag.shared_pref_frequency,
+        Preference.putInt(context,Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
                           Constants.DEFAULT_INTERVAL);
     }
 
     private void registerDevice() {
         Log.i(TAG, "EMM auto enrollment, registration started.");
         String type = Preference.getString(context,
-                Constants.PreferenceFlag.shared_pref_reg_type);
+                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
         String username = Preference.getString(context,
-                Constants.PreferenceFlag.username);
+                Constants.PreferenceFlag.SHARED_PREF_USERNAME);
         try {
             deviceInfoBuilder.build(type, username);
         } catch (AndroidAgentException e) {

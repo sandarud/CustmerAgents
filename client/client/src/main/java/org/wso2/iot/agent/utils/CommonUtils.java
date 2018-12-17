@@ -16,21 +16,21 @@
  * under the License.
  *
  *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
  *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
  *
- *  http://www.apache.org/licenses/LICENSE-2.0
+ *    http://www.apache.org/licenses/LICENSE-2.0
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  */
 package org.wso2.iot.agent.utils;
 
@@ -58,6 +58,7 @@ import android.os.Build;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.app.TaskStackBuilder;
 import android.util.Base64;
@@ -372,8 +373,10 @@ public class CommonUtils {
 						mapper.getTypeFactory().constructCollectionType(List.class,
 						                                                org.wso2.iot.agent.beans.Operation.class));
 				for (org.wso2.iot.agent.beans.Operation op : operations) {
-					op = operationsMapper.getOperation(op);
-					revokeHandler.revokeExistingPolicy(op);
+					if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
+						op = operationsMapper.getOperation(op);
+						revokeHandler.revokeExistingPolicy(op);
+					}
 				}
 				Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, null);
 			}
@@ -561,7 +564,7 @@ public class CommonUtils {
 			}
 		} catch (JSONException e) {
 			if (resources != null && resultBuilder != null) {
-				operation.setStatus(resources.getString(R.string.operation_value_error));
+				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 				resultBuilder.build(operation);
 			}
 			throw new AndroidAgentException("Invalid JSON format.", e);
@@ -576,7 +579,7 @@ public class CommonUtils {
 							.get(Constants.AppRuntimePermission.PACKAGE_NAME));
 				} catch (JSONException e) {
 					if (resources != null && resultBuilder != null) {
-						operation.setStatus(resources.getString(R.string.operation_value_error));
+						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 						resultBuilder.build(operation);
 					}
 					throw new AndroidAgentException("Invalid JSON format", e);
@@ -603,7 +606,7 @@ public class CommonUtils {
 			}
 		} catch (JSONException e) {
 			if (resources != null && resultBuilder != null) {
-				operation.setStatus(resources.getString(R.string.operation_value_error));
+				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 				resultBuilder.build(operation);
 			}
 			throw new AndroidAgentException("Invalid JSON format.", e);
@@ -618,7 +621,7 @@ public class CommonUtils {
 							.get(Constants.AppRestriction.PACKAGE_NAME));
 				} catch (JSONException e) {
 					if (resources != null && resultBuilder != null) {
-						operation.setStatus(resources.getString(R.string.operation_value_error));
+						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 						resultBuilder.build(operation);
 					}
 					throw new AndroidAgentException("Invalid JSON format", e);
@@ -636,19 +639,19 @@ public class CommonUtils {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(hostWithPort));
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
 		} else if (host.contains(PROTOCOL_HTTPS)) {
 			String hostWithPort = host.substring(PROTOCOL_HTTPS.length(), host.length());
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(hostWithPort));
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
 		} else if (host.contains(COLON)) {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(host));
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(host, PROTOCOL_HTTP));
 		} else {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
@@ -715,59 +718,6 @@ public class CommonUtils {
 			Log.w(TAG, "Unable to retrieve notification manager.");
 		}
 	}
-
-//	public static void displayNotification(Context context, int icon, String messageTitle, String messageText,  String tag, int id) {
-//		NotificationManager notifyManager = (NotificationManager)context
-//				.getSystemService(Context.NOTIFICATION_SERVICE);
-//
-//		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-//			int importance = NotificationManager.IMPORTANCE_HIGH;
-//			NotificationChannel mChannel = notifyManager
-//					.getNotificationChannel(Constants.NOTIFICATION_CHANNEL);
-//			if (mChannel == null) {
-//				mChannel = new NotificationChannel(Constants
-//						.NOTIFICATION_CHANNEL, messageTitle, importance);
-//				mChannel.enableVibration(true);
-//				mChannel.setVibrationPattern(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
-//				notifyManager.createNotificationChannel(mChannel);
-//			}
-//			NotificationCompat.Builder builder = new NotificationCompat
-//					.Builder(context, Constants.NOTIFICATION_CHANNEL);
-//			builder.setContentTitle(messageTitle)
-//					.setSmallIcon(icon)   // required
-//					.setContentText(context.getString(R.string.app_name)) // required
-//					.setDefaults(android.app.Notification.DEFAULT_ALL)
-//					.setAutoCancel(true)
-//					.setTicker(messageText)
-//					.setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
-//			notifyManager.notify(tag, id, builder.build());
-//		} else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-//			NotificationCompat.Builder builder =
-//					new NotificationCompat.Builder(context)
-//							.setSmallIcon(icon)
-//							.setContentTitle(messageTitle)
-//							.setContentText(messageText)
-//							.setPriority(android.app.Notification.PRIORITY_MAX)
-//							.setDefaults(android.app.Notification.DEFAULT_VIBRATE)
-//							.setDefaults(android.app.Notification.DEFAULT_SOUND)
-//							.setCategory(android.app.Notification.CATEGORY_CALL)
-//							.setOngoing(true)
-//							.setOnlyAlertOnce(true)
-//							.setTicker(context.getResources().getString(R.string.txt_notification));
-//
-//			notifyManager.notify(tag, id, builder.build());
-//
-//		} else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-//			Intent intent = new Intent(context, AlertActivity.class);
-//			intent.putExtra(context.getResources().getString(R.string.intent_extra_message_title), messageTitle);
-//			intent.putExtra(context.getResources().getString(R.string.intent_extra_message_text), messageText);
-//			intent.putExtra(context.getResources().getString(R.string.intent_extra_type),
-//					context.getResources().getString(R.string.intent_extra_alert));
-//			intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
-//					Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-//			context.startActivity(intent);
-//		}
-//	}
 
 	public static Date currentDate() {
 		Calendar calendar = Calendar.getInstance();
@@ -986,6 +936,10 @@ public class CommonUtils {
 	@SuppressLint("HardwareIds") //We need to identify device profile uniquely
 	public static String getAndroidId(Context context) {
 		return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+	}
+
+	public static boolean hasPermission(Context context, String permission) {
+		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
 	}
 
 }

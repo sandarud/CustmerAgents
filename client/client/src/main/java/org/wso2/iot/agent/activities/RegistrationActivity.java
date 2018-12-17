@@ -124,10 +124,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
 		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
 
-		String type = Preference.getString(context,
-		                                   Constants.PreferenceFlag.shared_pref_reg_type);
-		String username = Preference.getString(context,
-		                                       Constants.PreferenceFlag.username);
+		String type = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
+		String username = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_USERNAME);
 		try {
 			deviceInfoBuilder.build(type, username);
 		} catch (AndroidAgentException e) {

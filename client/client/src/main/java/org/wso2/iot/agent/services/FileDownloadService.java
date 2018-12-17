@@ -190,7 +190,7 @@ public class FileDownloadService extends IntentService {
         } else if (operation.getPayLoad() == null) {
             String response = "Operation payload null.";
             operation.setOperationResponse(response);
-            operation.setStatus(resources.getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             setResponse(operation);
             throw new AndroidAgentException(response);
         }
@@ -198,7 +198,7 @@ public class FileDownloadService extends IntentService {
 
     public void handleOperationError(Operation operation, String message, Exception exception)
             throws AndroidAgentException {
-        operation.setStatus(resources.getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse(message);
         if (exception != null) {
             throw new AndroidAgentException(message, exception);
@@ -244,7 +244,7 @@ public class FileDownloadService extends IntentService {
             while ((length = dataInputStream.read(buffer)) > 0) {
                 fileOutputStream.write(buffer, 0, length);
             }
-            operation.setStatus(resources.getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setOperationResponse("File uploaded to the device successfully ( " + fileName + " ).");
         } catch (IOException e) {
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
@@ -326,7 +326,7 @@ public class FileDownloadService extends IntentService {
             while ((readCount = bufferedInputStream.read(buffer)) > 0) {
                 bufferedOutputStream.write(buffer, 0, readCount);
             }
-            operation.setStatus(resources.getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setOperationResponse("File uploaded to the device successfully ( " + fileName + " ).");
         } catch (IOException | JSchException | SftpException e) {
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
@@ -372,10 +372,10 @@ public class FileDownloadService extends IntentService {
                 ftpClient.changeWorkingDirectory(fileDirectory);
                 if (ftpClient.retrieveFile(fileName, outputStream)) {
                     response = "File uploaded to the device successfully ( " + fileName + " ).";
-                    operation.setStatus(resources.getString(R.string.operation_value_completed));
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 } else {
                     response = "File uploaded to the device not completed ( " + fileName + " ).";
-                    operation.setStatus(resources.getString(R.string.operation_value_error));
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 }
                 operation.setOperationResponse(response);
             } else {
@@ -430,14 +430,14 @@ public class FileDownloadService extends IntentService {
                 ftpsClient.changeWorkingDirectory(fileDirectory);
                 if (ftpsClient.retrieveFile(fileName, outputStream)) {
                     response = "File uploaded to the device successfully ( " + fileName + " ).";
-                    operation.setStatus(resources.getString(R.string.operation_value_completed));
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 } else {
                     response = "File uploaded to the device not completed ( " + fileName + " ).";
-                    operation.setStatus(resources.getString(R.string.operation_value_error));
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 }
             } else {
                 response = ftpUserName + " - FTP login failed.";
-                operation.setStatus(resources.getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
             operation.setOperationResponse(response);
         } catch (IOException e) {

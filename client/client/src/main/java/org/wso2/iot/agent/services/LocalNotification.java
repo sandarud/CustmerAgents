@@ -67,7 +67,7 @@ public class LocalNotification {
             notifierType = Constants.NOTIFIER_LOCAL;
         }
         if (Constants.NOTIFIER_LOCAL.equals(notifierType.trim().toUpperCase(Locale.ENGLISH))) {
-            interval = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_frequency);
+            interval = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY);
             if (interval <= 0) {
                  interval = Constants.DEFAULT_INTERVAL;
             }

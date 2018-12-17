@@ -88,12 +88,12 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         this.resources = context.getApplicationContext().getResources();
-        int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_reboot_op_id);
+        int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
         if (lastRebootOperationId != 0) {
-            Preference.putString(context, Constants.PreferenceFlag.shared_pref_reboot_status,
-                    context.getResources().getString(R.string.operation_value_completed));
-            Preference.putString(context, Constants.PreferenceFlag.shared_pref_reboot_result,
-                    context.getResources().getString(R.string.operation_value_completed));
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                    Constants.OPERATION_VALUE_COMPLETED);
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
+                    Constants.OPERATION_VALUE_COMPLETED);
         }
 
         setDeviceLock(context.getApplicationContext());
@@ -135,6 +135,10 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                                     constructCollectionType(List.class, Operation.class));
                     OperationProcessor operationProcessor = new OperationProcessor(context);
                     for (org.wso2.iot.agent.beans.Operation op : operations) {
+                        if (Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
+                            op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                            continue;
+                        }
                         op = operationsMapper.getOperation(op);
                         operationProcessor.doTask(op);
                     }

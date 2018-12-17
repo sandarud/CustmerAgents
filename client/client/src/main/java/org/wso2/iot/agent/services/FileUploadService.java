@@ -166,7 +166,7 @@ public class FileUploadService extends IntentService {
         } else if (operation.getPayLoad() == null) {
             String response = "Operation payload null.";
             operation.setOperationResponse(response);
-            operation.setStatus(resources.getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             setResponse(operation);
             throw new AndroidAgentException(response);
         }
@@ -251,7 +251,7 @@ public class FileUploadService extends IntentService {
                 Log.d(TAG, "Server Response is: " + connection.getResponseMessage() + ": " + serverResponseCode);
             }
             if (serverResponseCode == 200) {
-                operation.setStatus(resources.getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse("File uploaded from the device completed ( " +
                         fileName + " ).");
             }
@@ -338,10 +338,10 @@ public class FileUploadService extends IntentService {
             ftpClient.changeWorkingDirectory(uploadDirectory);
             if (ftpClient.storeFile(file.getName(), inputStream)) {
                 response = "File uploaded from the device completed ( " + fileName + " ).";
-                operation.setStatus(resources.getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             } else {
                 response = "File uploaded from the device not completed ( " + fileName + " ).";
-                operation.setStatus(resources.getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
             operation.setOperationResponse(response);
         } catch (FTPConnectionClosedException e) {
@@ -398,10 +398,10 @@ public class FileUploadService extends IntentService {
             ftpsClient.changeWorkingDirectory(uploadDirectory);
             if (ftpsClient.storeFile(fileName, inputStream)) {
                 response = "File uploaded from the device completed ( " + fileName + " ).";
-                operation.setStatus(resources.getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             } else {
                 response = "File uploaded from the device not completed ( " + fileName + " ).";
-                operation.setStatus(resources.getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
             operation.setOperationResponse(response);
         } catch (IOException e) {
@@ -460,7 +460,7 @@ public class FileUploadService extends IntentService {
             fileName = file.getName();
             fileInputStream = new FileInputStream(file);
             channelSftp.put(fileInputStream, fileName);
-            operation.setStatus(resources.getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setOperationResponse("File uploaded from the device successfully ( " + fileName + " ).");
         } catch (JSchException | FileNotFoundException | SftpException e) {
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e, resources);

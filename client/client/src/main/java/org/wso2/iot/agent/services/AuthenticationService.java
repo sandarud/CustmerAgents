@@ -161,7 +161,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
 
             if (clientId == null || clientSecret == null) {
                 String clientCredentials = Preference.getString(context,
-                        Constants.PreferenceFlag.shared_pref_client_credentials);
+                        Constants.PreferenceFlag.SHARED_PREF_CLIENT_CREDENTIALS);
                 if (clientCredentials != null) {
                     try {
                         JSONObject payload = new JSONObject(clientCredentials);

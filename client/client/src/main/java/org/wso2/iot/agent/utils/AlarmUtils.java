@@ -18,7 +18,7 @@
  *
  *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
  *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
  *  Version 2.0 (the "License"); you may not use this file except
  *  in compliance with the License.
  *  You may obtain a copy of the License at
@@ -67,7 +67,8 @@ public class AlarmUtils {
     public static void setOneTimeAlarm(Context context, String time, String operationCode,
                                        Operation operation, String appUrl, String packageUri) throws ParseException {
         Log.d(TAG, "Setting one time alarm: " + time);
-        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT, Locale.ENGLISH);
+        SimpleDateFormat formatter = new SimpleDateFormat
+                (Constants.DEFAULT_DATE_FORMAT, Locale.ENGLISH);
         Date date = formatter.parse(time);
         long startTime = date.getTime();
         Intent alarmIntent = new Intent(context, AlarmReceiver.class);
