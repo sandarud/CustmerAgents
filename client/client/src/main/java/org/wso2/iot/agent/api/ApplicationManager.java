@@ -770,7 +770,11 @@ public class ApplicationManager {
                 }
                 Preference.putString(context,
                         Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "100");
-                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_COMPLETED);
+                if (Constants.AppState.DOWNLOAD_STARTED.equals(Preference.getString(
+                        context, Constants.PreferenceFlag.APP_INSTALL_STATUS))) {
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.DOWNLOAD_COMPLETED);
+                }
             }
         }).start();
     }
