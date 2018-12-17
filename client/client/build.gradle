@@ -485,21 +485,6 @@ android {
     }
 }
 
-task checkAPIVersion(dependsOn: build) {
-    android.buildTypes.all { buildType ->
-        if (buildType.buildConfigFields["SERVER_API_VERSION"] != null) {
-            def minServerAPIVersion = buildType.buildConfigFields["MIN_SERVER_API_VERSION"].value.toFloat()
-            def maxServerAPIVersion = buildType.buildConfigFields["MAX_SERVER_API_VERSION"].value.toFloat()
-            def serverAPIVersion = buildType.buildConfigFields["SERVER_API_VERSION"].value.toFloat()
-            if (minServerAPIVersion > serverAPIVersion ||
-                    maxServerAPIVersion < serverAPIVersion) {
-                throw new GradleException("Server API version should be between " + minServerAPIVersion +
-                        " and " + maxServerAPIVersion)
-            }
-        }
-    }
-}
-
 dependencies {
     testCompile 'junit:junit:4.12'
     androidTestCompile 'org.apache.ftpserver:ftpserver-core:1.1.1'

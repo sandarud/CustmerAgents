@@ -22,13 +22,11 @@ import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
-import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
 
 import org.wso2.iot.agent.AndroidAgentException;
@@ -87,7 +85,7 @@ public class DeviceInfo {
 	public String getOSBuildDate() {
 		if (Constants.SYSTEM_APP_ENABLED) {
 			CommonUtils.callSystemApp(context, Constants.Operation.GET_FIRMWARE_BUILD_DATE, null, null);
-			String buildDate = Preference.getString(context, Constants.PreferenceFlag.shared_pref_os_build_date);
+			String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
 			if (buildDate != null) {
 				return buildDate;
 			} else {
@@ -132,7 +130,7 @@ public class DeviceInfo {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
 		String deviceId;
-		if (!hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
@@ -153,7 +151,7 @@ public class DeviceInfo {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
-		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			return telephonyManager.getSubscriberId();
 		}
 		return null;
@@ -190,7 +188,7 @@ public class DeviceInfo {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
-		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			return telephonyManager.getSimSerialNumber();
 		}
 		return null;
@@ -205,7 +203,7 @@ public class DeviceInfo {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
-		if (hasPermission(Manifest.permission.READ_PHONE_STATE)) {
+		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			return telephonyManager.getLine1Number();
 		}
 		return null;
@@ -267,10 +265,6 @@ public class DeviceInfo {
 
 	private boolean isDeviceAdminActive() {
 		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
-	}
-
-	private boolean hasPermission(String permission) {
-		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
 	}
 
 }

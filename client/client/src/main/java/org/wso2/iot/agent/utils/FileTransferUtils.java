@@ -89,7 +89,7 @@ public class FileTransferUtils {
 
     public static void handleOperationError(Operation operation, String message, Exception exception,Resources resources)
             throws AndroidAgentException {
-        operation.setStatus(resources.getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse(message);
         if (exception != null) {
             throw new AndroidAgentException(message, exception);

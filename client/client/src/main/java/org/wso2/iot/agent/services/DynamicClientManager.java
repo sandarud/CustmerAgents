@@ -389,7 +389,7 @@ public class DynamicClientManager implements APIResultCallBack {
             if (Constants.Status.CREATED.equals(responseStatus)) {
                 String dynamicClientResponse = result.get(Constants.RESPONSE);
                 if (dynamicClientResponse != null) {
-                    Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_CLIENT_CREDENTIALS,
                             dynamicClientResponse);
                     callback.onSuccess(Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
                             "Dynamic client credential stored");

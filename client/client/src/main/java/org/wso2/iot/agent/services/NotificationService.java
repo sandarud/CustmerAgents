@@ -173,7 +173,7 @@ public class NotificationService extends BroadcastReceiver {
                 operation = new org.wso2.iot.agent.beans.Operation();
                 operation.setId(notification.getId());
                 operation.setCode(Constants.Operation.NOTIFICATION);
-                operation.setStatus(context.getResources().getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse(buildResponse(Notification.Status.DISMISSED));
                 notificationOperations.add(operation);
                 notificationDAO.updateNotification(notification.getId(), Notification.Status.SENT);

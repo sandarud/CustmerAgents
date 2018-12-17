@@ -18,7 +18,6 @@
 package org.wso2.iot.agent.beans;
 
 import android.content.Context;
-import android.util.Log;
 
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -73,8 +72,8 @@ public class ServerConfig {
 	}
 
 	public String getPortFromPreferences (Context context) {
-		if (Preference.getString(context, Constants.PreferenceFlag.PORT) != null) {
-			return Preference.getString(context, Constants.PreferenceFlag.PORT);
+		if (Preference.getString(context, Constants.PreferenceFlag.SERVER_PORT) != null) {
+			return Preference.getString(context, Constants.PreferenceFlag.SERVER_PORT);
 		} else {
 			return Constants.API_SERVER_PORT;
 		}

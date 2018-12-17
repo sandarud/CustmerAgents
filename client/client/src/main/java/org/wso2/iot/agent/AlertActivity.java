@@ -189,18 +189,18 @@ public class AlertActivity extends Activity {
 		if (resultCode == RESULT_OK) {
 			String prefix = Constants.AGENT_PACKAGE;
 			Intent intent = new Intent(this, VPNService.class);
-			intent.putExtra(prefix + getResources().getString(R.string.address), serverAddress);
+			intent.putExtra(prefix + Constants.PreferenceFlag.ADDRESS, serverAddress);
 
 			if(serverPort != null) {
-				intent.putExtra(prefix + getResources().getString(R.string.port), serverPort);
+				intent.putExtra(prefix + Constants.PreferenceFlag.PORT, serverPort);
 			}
 
 			if(sharedSecret != null) {
-				intent.putExtra(prefix + getResources().getString(R.string.secret), sharedSecret);
+				intent.putExtra(prefix + Constants.PreferenceFlag.SECRET, sharedSecret);
 			}
 
 			if(dnsServer != null) {
-				intent.putExtra(prefix + getResources().getString(R.string.dns), dnsServer);
+				intent.putExtra(prefix + Constants.PreferenceFlag.DNS, dnsServer);
 			}
 
 			startService(intent);

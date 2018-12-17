@@ -77,22 +77,25 @@ public class VPNService extends VpnService implements Handler.Callback, Runnable
         }
         // Extract information from the intent.
         String prefix = Constants.AGENT_PACKAGE;
-        serverAddress = intent.getStringExtra(prefix + getResources().getString(R.string.address));
-        Preference.putString(this, Constants.PreferenceFlag.address, serverAddress);
+        serverAddress = intent.getStringExtra(prefix + Constants.PreferenceFlag.ADDRESS);
+        Preference.putString(this, Constants.PreferenceFlag.ADDRESS, serverAddress);
 
-        if (intent.hasExtra(prefix + getResources().getString(R.string.port))) {
-            serverPort = intent.getStringExtra(prefix + getResources().getString(R.string.port));
-            Preference.putString(this, Constants.PreferenceFlag.port, serverPort);
+        String portKey = prefix + Constants.PreferenceFlag.PORT;
+        if (intent.hasExtra(portKey)) {
+            serverPort = intent.getStringExtra(portKey);
+            Preference.putString(this, Constants.PreferenceFlag.PORT, serverPort);
         }
 
-        if (intent.hasExtra(prefix + getResources().getString(R.string.secret))) {
-            sharedSecret = intent.getStringExtra(prefix + getResources().getString(R.string.secret)).getBytes();
-            Preference.putString(this, Constants.PreferenceFlag.secret, intent.getStringExtra(prefix + getResources().getString(R.string.secret)));
+        String secretKey = prefix + Constants.PreferenceFlag.SECRET;
+        if (intent.hasExtra(secretKey)) {
+            sharedSecret = intent.getStringExtra(secretKey).getBytes();
+            Preference.putString(this, Constants.PreferenceFlag.SECRET, intent.getStringExtra(secretKey));
         }
 
-        if (intent.hasExtra(prefix + getResources().getString(R.string.dns))) {
-            dnsServer = intent.getStringExtra(prefix + getResources().getString(R.string.dns));
-            Preference.putString(this, Constants.PreferenceFlag.dns, dnsServer);
+        String dnsKey = prefix + Constants.PreferenceFlag.DNS;
+        if (intent.hasExtra(dnsKey)) {
+            dnsServer = intent.getStringExtra(dnsKey);
+            Preference.putString(this, Constants.PreferenceFlag.DNS, dnsServer);
         }
 
         Intent pendingIntent = new Intent(this, AlertActivity.class);

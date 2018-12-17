@@ -43,7 +43,7 @@ public class FileUploadCancelReceiver extends BroadcastReceiver {
         if (operation != null) {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             manager.cancel(operation.getId());
-            operation.setStatus(resources.getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Request rejected by the device user.");
             operation.setEnabled(true);
             editor.putInt(resources.getString(R.string.FILE_UPLOAD_ID), operation.getId());

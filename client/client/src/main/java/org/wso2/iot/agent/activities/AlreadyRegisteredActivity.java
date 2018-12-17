@@ -129,7 +129,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 
 		if (isFreshRegistration) {
 			Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
-			if (!isDeviceAdminActive()) {
+			if (isDeviceAdminActive()) {
 				startEvents();
 			}
 			// In FCM, for fresh registrations, the initial FCM notification has been ignored
@@ -562,7 +562,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		if (requestCode == Constants.UNREGISTER_REQUEST_CODE) {
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
-				if (responseStatus != null && Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+				if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
 					stopPolling();
 					initiateUnregistration();
 				} else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {

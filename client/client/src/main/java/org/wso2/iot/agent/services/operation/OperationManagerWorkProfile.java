@@ -55,7 +55,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void wipeDevice(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -64,7 +64,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     @Override
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_progress));
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
@@ -77,7 +77,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 notificationService.addNotification(operation.getId(), messageTitle, messageText, Notification.Status.RECEIVED);
                 notificationService.showNotification(operation.getId(), messageTitle, messageText);
             } else {
-                operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Message title/text is empty. Please retry with valid inputs";
                 JSONObject errorResult = new JSONObject();
                 errorResult.put(STATUS, errorMessage);
@@ -89,7 +89,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 Log.d(TAG, "Notification received");
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing NOTIFICATION payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -98,7 +98,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void clearPassword(Operation operation) {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -124,7 +124,7 @@ public class OperationManagerWorkProfile extends OperationManager {
             }
 
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing APPLICATION payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -149,18 +149,18 @@ public class OperationManagerWorkProfile extends OperationManager {
                         schedule = data.getString(getContextResources().getString(R.string.app_schedule));
                         operation.setOperationResponse("Scheduling to execute at " + schedule);
                     }
-                    operation.setStatus(getContextResources().getString(R.string.operation_value_progress));
+                    operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     try {
                         getAppList().installApp(appUrl, schedule, operation);
                     } catch (AndroidAgentException e) {
-                        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                         operation.setOperationResponse(e.getMessage());
                         getResultBuilder().build(operation);
                     }
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
-                    operation.setStatus(getContextResources().getString(R.string.operation_value_progress));
+                    operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     triggerGooglePlayApp(appUrl);
 
@@ -176,7 +176,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     manageWebClip(operation);
 
                 } else {
-                    operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse("Invalid application details provided.");
                     getResultBuilder().build(operation);
                     throw new AndroidAgentException("Invalid application details");
@@ -187,7 +187,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 }
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing APPLICATION payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -196,7 +196,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -204,7 +204,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void encryptStorage(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         operation.setOperationResponse("Device already encrypted.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Already encrypted.");
@@ -212,7 +212,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void changeLockCode(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -220,14 +220,14 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void enterpriseWipe(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
         getDevicePolicyManager().wipeData(0);
     }
 
     @Override
     public void disenrollDevice(Operation operation) {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getDevicePolicyManager().wipeData(0);
     }
 
@@ -241,7 +241,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
             }
 
-            operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
 
             if (packageName != null && !packageName.isEmpty()) {
@@ -252,7 +252,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 Log.d(TAG, "App-Hide successful.");
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing APP_HIDE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -269,7 +269,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
             }
 
-            operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
 
             if (packageName != null && !packageName.isEmpty()) {
@@ -280,7 +280,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 Log.d(TAG, "App-unhide successful.");
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing APP_UN_HIDE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -297,7 +297,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
             }
 
-            operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
 
             if (packageName != null && !packageName.isEmpty()) {
@@ -308,7 +308,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 Log.d(TAG, "App-Uninstall-Block successful.");
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing APP_BLOCK payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -326,7 +326,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                         R.string.intent_extra_profile_name));
             }
 
-            operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
 
             if (profileName != null && !profileName.isEmpty()) {
@@ -337,7 +337,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 Log.d(TAG, "Profile Name is set");
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing PROFILE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -349,7 +349,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     public void handleOwnersRestriction(Operation operation) {
         boolean isEnable = operation.isEnabled();
         String key = operation.getCode();
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
         if (Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES.equals(key)) {
             Preference.putBoolean(getContext(),
@@ -371,7 +371,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -435,7 +435,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                 }
             }
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing WORK_PROFILE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -444,7 +444,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -474,7 +474,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     app.put(Constants.AppRestriction.RESTRICTION_TYPE, Constants.AppRestriction.WHITE_LIST);
                     whiteListApps.put(app);
                 } catch (JSONException e) {
-                    operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse("Error in parsing app white-list payload.");
                     getResultBuilder().build(operation);
                     throw new AndroidAgentException("Invalid JSON format for app white-list bundle.", e);
@@ -484,7 +484,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     Constants.AppRestriction.WHITE_LIST_APPS, whiteListApps.toString());
             validateInstalledApps();
         }
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
     }
 
@@ -579,7 +579,7 @@ public class OperationManagerWorkProfile extends OperationManager {
             }
 
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing PROFILE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -602,7 +602,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -612,7 +612,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     @Override
     public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
         boolean isEnable = operation.isEnabled();
-        operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
         if (isEnable) {
             getDevicePolicyManager().setScreenCaptureDisabled(getCdmDeviceAdmin(), true);
@@ -623,7 +623,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");
@@ -631,7 +631,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
-        operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
         Log.d(TAG, "Operation not supported.");

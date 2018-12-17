@@ -64,7 +64,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.api.TenantResolverCallback;
 import org.wso2.iot.agent.api.TenantResolverHandler;
@@ -115,7 +114,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	private boolean isCloudLogin = false;
 	private int kioskExit;
 
-	private DeviceInfo deviceInfo;
 	private static final String TAG = AuthenticationActivity.class.getSimpleName();
 	private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
@@ -140,7 +138,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
 			relativeLayout.setVisibility(RelativeLayout.GONE);
 		}
-		deviceInfo = new DeviceInfo(context);
 		etDomain = (EditText) findViewById(R.id.etDomain);
 		etUsername = (EditText) findViewById(R.id.etUsername);
 		etPassword = (EditText) findViewById(R.id.etPassword);
@@ -485,7 +482,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 			checkManifestPermissions();
 			CommonUtils.callSystemApp(context, null, null, null);
-			Log.i("onActivityResult", "Administration enabled!");
+			Log.i(TAG, "Administration enabled!");
 		} else {
 			DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
 					getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -513,7 +510,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
 
 			if (clientId == null || clientSecret == null) {
-				String clientCredentials = Preference.getString(context, Constants.PreferenceFlag.shared_pref_client_credentials);
+				String clientCredentials = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_CLIENT_CREDENTIALS);
 				if (clientCredentials != null) {
 					try {
 						JSONObject payload = new JSONObject(clientCredentials);
@@ -677,17 +674,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	 */
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 	private void getLicense() {
-		boolean isAgreed = Preference.getBoolean(context, Constants.PreferenceFlag.IS_AGREED);
 		deviceType = Preference.getString(context, Constants.DEVICE_TYPE);
 
 		if(deviceType == null) {
 			deviceType = Constants.DEFAULT_OWNERSHIP;
-			Preference.putString(context, Constants.DEVICE_TYPE,
-					deviceType);
+			Preference.putString(context, Constants.DEVICE_TYPE, deviceType);
 		}
 
 		if (deviceType != null && Constants.OWNERSHIP_BYOD.equals(deviceType.trim())) {
-
+			boolean isAgreed = Preference.getBoolean(context, Constants.PreferenceFlag.IS_AGREED);
 			if (!isAgreed) {
 				final OnCancelListener cancelListener = new OnCancelListener() {
 					@Override
@@ -946,7 +941,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			if (Constants.Status.CREATED.equals(responseStatus)) {
 				String dynamicClientResponse = result.get(Constants.RESPONSE);
 				if (dynamicClientResponse != null) {
-					Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
+					Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_CLIENT_CREDENTIALS,
 							dynamicClientResponse);
 					startAuthentication();
 				}
@@ -982,13 +977,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				if (configurationResponse != null) {
 					try {
 						JSONObject config = new JSONObject(configurationResponse);
-						if (!config.isNull(Constants.PreferenceFlag.shared_pref_configuration)) {
-							JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.shared_pref_configuration));
+						if (!config.isNull(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION)) {
+							JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
 							for (int i = 0; i < configList.length(); i++) {
 								JSONObject param = new JSONObject(configList.get(i).toString());
-								if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().equals(
+								if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
 										Constants.PreferenceFlag.NOTIFIER_TYPE)){
-									String type = param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim();
+									String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim();
 									if (type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_FCM);
@@ -1005,15 +1000,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 										Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
 												Constants.NOTIFIER_LOCAL);
 									}
-								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
-										equals(Constants.PreferenceFlag.shared_pref_frequency)&& !param.getString(
-										Constants.PreferenceFlag.shared_pref_config_value).trim().isEmpty()){
-									Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
-											Integer.valueOf(param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim()));
-								} else if(param.getString(Constants.PreferenceFlag.shared_pref_config_key).trim().
-										equals(Constants.PreferenceFlag.shared_pref_gcm)){
-									Preference.putString(context,Constants.PreferenceFlag.shared_pref_sender_id,
-											param.getString(Constants.PreferenceFlag.shared_pref_config_value).trim());
+								} else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
+										equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY)&& !param.getString(
+										Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()){
+									Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
+											Integer.valueOf(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim()));
+								} else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
+										equals(Constants.PreferenceFlag.SHARED_PREF_GCM)){
+									Preference.putString(context,Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
+											param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
 								}
 							}
 							String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -1058,7 +1053,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
 	private void setDefaultNotifier(){
 		Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-		Preference.putInt(context, Constants.PreferenceFlag.shared_pref_frequency,
+		Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
 				Constants.DEFAULT_INTERVAL);
 	}
 
@@ -1078,7 +1073,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				String licenseAgreement = result.get(Constants.RESPONSE);
 
 				if (licenseAgreement != null) {
-					Preference.putString(context, Constants.PreferenceFlag.shared_pref_eula, licenseAgreement);
+					Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_EULA, licenseAgreement);
 					showAgreement(licenseAgreement, Constants.EULA_TITLE);
 				} else {
 					CommonUtils.clearClientCredentials(context);
