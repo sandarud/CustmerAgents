@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -107,8 +124,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_already_registered);
-		textViewLastSync = (TextView) findViewById(R.id.textViewLastSync);
-		imageViewRefresh = (ImageView) findViewById(R.id.imageViewRefresh);
+		textViewLastSync = findViewById(R.id.textViewLastSync);
+		imageViewRefresh = findViewById(R.id.imageViewRefresh);
 		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
 		cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
 		context = this;
@@ -148,7 +165,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			isFreshRegistration = false;
 		}
 
-		RelativeLayout relativeLayoutSync = (RelativeLayout) findViewById(R.id.layoutSync);
+		RelativeLayout relativeLayoutSync = findViewById(R.id.layoutSync);
 		relativeLayoutSync.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
@@ -159,7 +176,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			}
 		});
 
-		RelativeLayout relativeLayoutDeviceInfo = (RelativeLayout) findViewById(R.id.layoutDeviceInfo);
+		RelativeLayout relativeLayoutDeviceInfo = findViewById(R.id.layoutDeviceInfo);
 		relativeLayoutDeviceInfo.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
@@ -167,7 +184,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			}
 		});
 
-		RelativeLayout relativeLayoutChangePIN = (RelativeLayout) findViewById(R.id.layoutChangePIN);
+		RelativeLayout relativeLayoutChangePIN = findViewById(R.id.layoutChangePIN);
 		relativeLayoutChangePIN.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
@@ -175,7 +192,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			}
 		});
 
-		RelativeLayout relativeLayoutRegistration = (RelativeLayout) findViewById(R.id.layoutRegistration);
+		RelativeLayout relativeLayoutRegistration = findViewById(R.id.layoutRegistration);
 		if (Constants.HIDE_UNREGISTER_BUTTON) {
 			relativeLayoutRegistration.setVisibility(View.GONE);
 		} else {
@@ -187,7 +204,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 			});
 		}
 
-		TextView textViewAgentVersion = (TextView) findViewById(R.id.textViewVersion);
+		TextView textViewAgentVersion = findViewById(R.id.textViewVersion);
 		String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
 		textViewAgentVersion.setText(versionText);
 

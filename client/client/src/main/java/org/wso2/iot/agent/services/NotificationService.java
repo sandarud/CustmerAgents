@@ -14,12 +14,28 @@
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
 
-import android.app.NotificationManager;
-import android.app.PendingIntent;
+import android.app.*;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -33,7 +49,7 @@ import org.wso2.iot.agent.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.*;
-import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.dao.NotificationDAO;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -125,7 +141,33 @@ public class NotificationService extends BroadcastReceiver {
      */
     public void showNotification(int operationId, String messageTitle, String messageText) {
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            int importance = NotificationManager.IMPORTANCE_HIGH;
+            NotificationChannel mChannel = notifyManager
+                    .getNotificationChannel(Constants.NOTIFICATION_CHANNEL);
+            if (mChannel == null) {
+                mChannel = new NotificationChannel(Constants
+                        .NOTIFICATION_CHANNEL, messageTitle, importance);
+                mChannel.enableVibration(true);
+                mChannel.setVibrationPattern(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
+                notifyManager.createNotificationChannel(mChannel);
+            }
+            NotificationCompat.Builder builder = new NotificationCompat
+                    .Builder(context, Constants.NOTIFICATION_CHANNEL);
+            Intent notification = new Intent(context, NotificationReceiver.class);
+            notification.putExtra(Constants.OPERATION_ID, operationId);
+            PendingIntent pendingIntent = PendingIntent
+                    .getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+            builder.setContentTitle(messageTitle)
+                    .setSmallIcon(R.drawable.ic_notifications_white_24dp)   // required
+                    .setContentText(context.getString(R.string.app_name)) // required
+                    .setDefaults(android.app.Notification.DEFAULT_ALL)
+                    .setAutoCancel(true)
+                    .setContentIntent(pendingIntent)
+                    .setTicker(messageText)
+                    .setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
+            notifyManager.notify(operationId, builder.build());
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             Intent notification = new Intent(context, NotificationReceiver.class);
             notification.putExtra(Constants.OPERATION_ID, operationId);
             PendingIntent dismiss = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
@@ -145,7 +187,7 @@ public class NotificationService extends BroadcastReceiver {
 
             notifyManager.notify(operationId, mBuilder.build());
 
-        } else {
+        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             Intent intent = new Intent(context, AlertActivity.class);
             intent.putExtra(context.getResources().getString(R.string.intent_extra_message_title), messageTitle);
             intent.putExtra(context.getResources().getString(R.string.intent_extra_message_text), messageText);

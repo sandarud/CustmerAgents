@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.services.operation;
 
@@ -51,7 +68,6 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
@@ -1215,47 +1231,51 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
             if (inputData.get("action") != null) {
                 action = inputData.get("action").toString();
-                if (action.equals("start")) {
-                    try {
-                        // Read screen height and weight from payload
-                        if (inputData.get("height") != null) {
-                            maxHeight = Integer.parseInt(inputData.get("height").toString());
+                switch (action) {
+                    case "start":
+                        try {
+                            // Read screen height and weight from payload
+                            if (inputData.get("height") != null) {
+                                maxHeight = Integer.parseInt(inputData.get("height").toString());
+                            }
+                            if (inputData.get("width") != null) {
+                                maxWidth = Integer.parseInt(inputData.get("width").toString());
+                            }
+                        } catch (NumberFormatException e) {
+                            Log.e(TAG, "Cannot parse the screen capture height and width");
                         }
-                        if (inputData.get("width") != null) {
-                            maxWidth = Integer.parseInt(inputData.get("width").toString());
+                        // We need to unlock device to start the screen sharing
+                        if (!powerManager.isScreenOn()) {
+                            PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK
+                                    | PowerManager.ACQUIRE_CAUSES_WAKEUP, "ScreenLock");
+                            TempWakeLock.acquire();
+                            TempWakeLock.release();
                         }
-                    } catch (NumberFormatException e) {
-                        Log.e(TAG, "Cannot parse the screen capture height and width");
-                    }
-                    // We need to unlock device to start the screen sharing
-                    if (!powerManager.isScreenOn()) {
-                        PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK
-                                | PowerManager.ACQUIRE_CAUSES_WAKEUP, "ScreenLock");
-                        TempWakeLock.acquire();
-                        TempWakeLock.release();
-                    }
-                    if (Constants.SYSTEM_APP_ENABLED) {
-                        Intent i =
-                                new Intent(context, ScreenSharingService.class)
-                                        .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
-                                        .putExtra(Constants.MAX_WIDTH, maxWidth)
-                                        .putExtra(Constants.MAX_HEIGHT, maxHeight);
-                        context.startService(i);
-                    } else {
-                        Intent intent = new Intent(context, ScreenShareActivity.class)
-                                .putExtra(Constants.MAX_WIDTH, maxWidth)
-                                .putExtra(Constants.MAX_HEIGHT, maxHeight);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                                Intent.FLAG_ACTIVITY_NEW_TASK);
-                        context.startActivity(intent);
-                    }
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Screen capture is activated on the device");
-                    }
-                } else if (action.equals("stop")) {
-                    context.stopService(new Intent(context, ScreenSharingService.class));
-                } else {
-                    Log.e(TAG, "Screen capture operation does not support action : " + action);
+                        if (Constants.SYSTEM_APP_ENABLED) {
+                            Intent i =
+                                    new Intent(context, ScreenSharingService.class)
+                                            .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
+                                            .putExtra(Constants.MAX_WIDTH, maxWidth)
+                                            .putExtra(Constants.MAX_HEIGHT, maxHeight);
+                            context.startService(i);
+                        } else {
+                            Intent intent = new Intent(context, ScreenShareActivity.class)
+                                    .putExtra(Constants.MAX_WIDTH, maxWidth)
+                                    .putExtra(Constants.MAX_HEIGHT, maxHeight);
+                            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                    Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(intent);
+                        }
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Screen capture is activated on the device");
+                        }
+                        break;
+                    case "stop":
+                        context.stopService(new Intent(context, ScreenSharingService.class));
+                        break;
+                    default:
+                        Log.e(TAG, "Screen capture operation does not support action : " + action);
+                        break;
                 }
             } else {
                 Log.e(TAG, "Screen capture operation does not have action value in the payload");

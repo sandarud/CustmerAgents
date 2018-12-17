@@ -53,7 +53,7 @@ public class WorkProfileManager extends Activity {
         try {
             applicationManager.uninstallApplication(Constants.AGENT_PACKAGE, null, null);
         } catch (AndroidAgentException e) {
-            Log.e(TAG,"App uninstallation failed");
+            Log.e(TAG,"App uninstalling failed.");
         }
 
         if (intent.resolveActivity(activity.getPackageManager()) != null) {

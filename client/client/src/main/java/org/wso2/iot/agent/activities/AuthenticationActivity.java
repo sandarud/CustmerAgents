@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -64,7 +81,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.api.TenantResolverCallback;
 import org.wso2.iot.agent.api.TenantResolverHandler;
@@ -115,7 +131,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	private boolean isCloudLogin = false;
 	private int kioskExit;
 
-	private DeviceInfo deviceInfo;
 	private static final String TAG = AuthenticationActivity.class.getSimpleName();
 	private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
@@ -135,26 +150,25 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		}
 
 		setContentView(R.layout.activity_authentication);
-		RelativeLayout relativeLayout=(RelativeLayout)this.findViewById(R.id.relavtiveLayoutAuthentication);
+		RelativeLayout relativeLayout= this.findViewById(R.id.relavtiveLayoutAuthentication);
 
 		if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
 			relativeLayout.setVisibility(RelativeLayout.GONE);
 		}
-		deviceInfo = new DeviceInfo(context);
-		etDomain = (EditText) findViewById(R.id.etDomain);
-		etUsername = (EditText) findViewById(R.id.etUsername);
-		etPassword = (EditText) findViewById(R.id.etPassword);
+		etDomain = findViewById(R.id.etDomain);
+		etUsername = findViewById(R.id.etUsername);
+		etPassword = findViewById(R.id.etPassword);
 		etDomain.setFocusable(true);
 		etDomain.requestFocus();
-		btnSignIn = (Button) findViewById(R.id.btnSignIn);
+		btnSignIn = findViewById(R.id.btnSignIn);
 		btnSignIn.setOnClickListener(onClickAuthenticate);
 		btnSignIn.setEnabled(false);
 
 		// change button color background till user enters a valid input
 		btnSignIn.setBackgroundResource(R.drawable.btn_grey);
 		btnSignIn.setTextColor(ContextCompat.getColor(this, R.color.black));
-		TextView textViewSignIn = (TextView) findViewById(R.id.textViewSignIn);
-		LinearLayout loginLayout = (LinearLayout) findViewById(R.id.loginLayout);
+		TextView textViewSignIn = findViewById(R.id.textViewSignIn);
+		LinearLayout loginLayout = findViewById(R.id.loginLayout);
 
 		if (Preference.hasPreferenceKey(context, Constants.TOKEN_EXPIRED)) {
 			etDomain.setEnabled(false);
@@ -191,7 +205,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			return;
 		}
 
-		TextView textViewSignUp = (TextView) findViewById(R.id.textViewSignUp);
+		TextView textViewSignUp = findViewById(R.id.textViewSignUp);
 		if (!isReLogin && Constants.SIGN_UP_URL != null) {
 			Linkify.TransformFilter transformFilter = new Linkify.TransformFilter() {
 				@Override
@@ -215,7 +229,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			}
 		}
 
-		TextView textViewWipeData = (TextView) this.findViewById(R.id.textViewWipeData);
+		TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
 		if(Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
 			textViewWipeData.setVisibility(View.VISIBLE);
 			textViewWipeData.setOnClickListener(new OnClickListener() {
@@ -244,7 +258,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 			});
 		}
 
-		ImageView logo = (ImageView) findViewById(R.id.imageViewLogo);
+		ImageView logo = findViewById(R.id.imageViewLogo);
 		if (Constants.COSU_SECRET_EXIT) {
 			logo.setOnClickListener(new View.OnClickListener() {
 				@Override
@@ -929,39 +943,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 		} else if (requestCode == Constants.CONFIGURATION_REQUEST_CODE){
 			manipulateConfigurationResponse(result);
 		}
-//		else if (requestCode == Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE) {
-//			manipulateDynamicClientResponse(result);
-//		}
-	}
-
-	/**
-	 * Manipulates the dynamic client registration response received from server.
-	 *
-	 * @param result the result of the dynamic client request
-	 */
-	private void manipulateDynamicClientResponse(Map<String, String> result) {
-		String responseStatus;
-		if (result != null) {
-			responseStatus = result.get(Constants.STATUS);
-			if (Constants.Status.CREATED.equals(responseStatus)) {
-				String dynamicClientResponse = result.get(Constants.RESPONSE);
-				if (dynamicClientResponse != null) {
-					Preference.putString(context, Constants.PreferenceFlag.shared_pref_client_credentials,
-							dynamicClientResponse);
-					startAuthentication();
-				}
-			} else if (Constants.Status.UNAUTHORIZED.equals(responseStatus)) {
-				showAuthenticationError();
-			} else if (!Constants.Status.SUCCESSFUL.equals(responseStatus)){
-				if (result.containsKey(Constants.RESPONSE)) {
-					showEnrollmentFailedErrorMessage("Code: " + responseStatus + "\nError: " + result.get(Constants.RESPONSE));
-				} else {
-					showEnrollmentFailedErrorMessage("Code: " + responseStatus);
-				}
-			}
-		} else {
-			showEnrollmentFailedErrorMessage(null);
-		}
 	}
 
 	/**
@@ -1146,15 +1127,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				dialog.setContentView(R.layout.dialog_license);
 				dialog.setCancelable(false);
 
-				WebView webView = (WebView) dialog.findViewById(R.id.webViewLicense);
+				WebView webView = dialog.findViewById(R.id.webViewLicense);
 				webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE,
 						Constants.ENCODING_METHOD, null);
 
-				TextView textViewTitle = (TextView) dialog.findViewById(R.id.textViewDeviceNameTitle);
+				TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
 				textViewTitle.setText(title);
 
-				Button btnAgree = (Button) dialog.findViewById(R.id.dialogButtonOK);
-				Button btnCancel = (Button) dialog.findViewById(R.id.dialogButtonCancel);
+				Button btnAgree = dialog.findViewById(R.id.dialogButtonOK);
+				Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
 
 				btnAgree.setOnClickListener(new OnClickListener() {
 					@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)

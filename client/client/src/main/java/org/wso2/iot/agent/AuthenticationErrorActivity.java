@@ -61,9 +61,9 @@ public class AuthenticationErrorActivity extends Activity {
 			}
 		}
 		
-		txtMessage = (TextView) findViewById(R.id.error);
+		txtMessage = findViewById(R.id.error);
 
-		btnTryAgain = (Button) findViewById(R.id.btnTryAgain);
+		btnTryAgain = findViewById(R.id.btnTryAgain);
 		btnTryAgain.setTag(TAG_BTN_TRY_AGAIN);
 		btnTryAgain.setOnClickListener(onClickListener_BUTTON_CLICKED);
 
