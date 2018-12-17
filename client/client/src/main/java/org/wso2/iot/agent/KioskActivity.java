@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent;
 
@@ -96,16 +113,16 @@ public class KioskActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Preference.putBoolean(getApplicationContext(),
                 Constants.PreferenceFlag.DEVICE_ACTIVE, true);
-        TextView textViewKiosk = (TextView) findViewById(R.id.textViewKiosk);
-        textViewTime = (TextView) findViewById(R.id.textTime);
-        textViewDate = (TextView) findViewById(R.id.textViewDate);
-        textViewBattery = (TextView) findViewById(R.id.textViewBattery);
-        textViewInitializingMsg = (TextView) findViewById(R.id.textViewInitializingMsg);
-        imageViewBatteryPlugged = (ImageView) findViewById(R.id.imageViewBattryPlugged);
+        TextView textViewKiosk = findViewById(R.id.textViewKiosk);
+        textViewTime = findViewById(R.id.textTime);
+        textViewDate = findViewById(R.id.textViewDate);
+        textViewBattery = findViewById(R.id.textViewBattery);
+        textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
+        imageViewBatteryPlugged = findViewById(R.id.imageViewBattryPlugged);
         audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         progressBarDeviceInitializing =
-                (ProgressBar) findViewById(R.id.progressBarDeviceInitializing);
-        seekBarBrightness = (SeekBar) findViewById(R.id.seekBarBrightness);
+                findViewById(R.id.progressBarDeviceInitializing);
+        seekBarBrightness = findViewById(R.id.seekBarBrightness);
         seekBarBrightness.setMax(255);
         if (Constants.COSU_SECRET_EXIT) {
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
@@ -172,7 +189,7 @@ public class KioskActivity extends Activity {
             }
         }
 
-        TextView textViewWipeData = (TextView) this.findViewById(R.id.textViewWipeData);
+        TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
         if (Constants.DEFAULT_OWNERSHIP.
                 equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
@@ -201,8 +218,8 @@ public class KioskActivity extends Activity {
             });
         }
 
-        gridView = (GridView) findViewById(R.id.gridview);
-        textViewNoApps = (TextView) findViewById(R.id.textViewNoApps);
+        gridView = findViewById(R.id.gridview);
+        textViewNoApps = findViewById(R.id.textViewNoApps);
         appDrawerAdapter = new AppDrawerAdapter(context);
         gridView.setAdapter(appDrawerAdapter);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -254,11 +271,11 @@ public class KioskActivity extends Activity {
         dialog.setContentView(R.layout.dialog_kiosk);
         dialog.setTitle("New Notification");
         // set the custom dialog components - text, image and button
-        TextView text = (TextView) dialog.findViewById(R.id.textViewDialog);
+        TextView text = dialog.findViewById(R.id.textViewDialog);
         text.setText(message);
-        TextView text2 = (TextView) dialog.findViewById(R.id.KioskNotificationTitle);
+        TextView text2 = dialog.findViewById(R.id.KioskNotificationTitle);
         text2.setText(title);
-        Button dialogButton = (Button) dialog.findViewById(R.id.buttonDialog);
+        Button dialogButton = dialog.findViewById(R.id.buttonDialog);
         dialogButton.setText(buttonText);
         // if button is clicked, close the custom dialog
         dialogButton.setOnClickListener(new View.OnClickListener() {
@@ -274,7 +291,7 @@ public class KioskActivity extends Activity {
         final Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.device_ring_kiosk);
         dialog.setTitle("Device Ring");
-        Button dialogButton = (Button) dialog.findViewById(R.id.deviceRingKioskButton);
+        Button dialogButton = dialog.findViewById(R.id.deviceRingKioskButton);
         dialogButton.setText("Dismiss");
         // if button is clicked, close the custom dialog
         dialogButton.setOnClickListener(new View.OnClickListener() {

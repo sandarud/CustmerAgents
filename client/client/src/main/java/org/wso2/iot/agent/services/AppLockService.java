@@ -53,24 +53,25 @@ public class AppLockService extends IntentService {
 		lockIntent.putExtra("message", "this application is restricted by administration");
 		lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
 		                    Intent.FLAG_ACTIVITY_NEW_TASK);
-
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			String[] activePackages = am.getRunningAppProcesses().get(0).pkgList;
-			for (int i = 0; i < activePackages.length ; i++) {
-				for (String app : appList) {
-					if (app.equals(activePackages[i])) {
-						startActivity(lockIntent);
+		if (am != null) {
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+				String[] activePackages = am.getRunningAppProcesses().get(0).pkgList;
+				for (int i = 0; i < activePackages.length; i++) {
+					for (String app : appList) {
+						if (app.equals(activePackages[i])) {
+							startActivity(lockIntent);
+						}
 					}
 				}
-			}
-		}
-		else {
-			// The first in the list of RunningTasks is always the foreground task.
-			ActivityManager.RunningTaskInfo foregroundTaskInfo = am.getRunningTasks(1).get(0);
-			String foregroundTaskPackageName = foregroundTaskInfo.topActivity.getPackageName();
-			for (String app : appList) {
-				if (app.equals(foregroundTaskPackageName)) {
-					startActivity(lockIntent);
+			} else {
+				// The first in the list of RunningTasks is always the foreground task.
+				ActivityManager.RunningTaskInfo foregroundTaskInfo =
+						am.getRunningTasks(1).get(0);
+				String foregroundTaskPackageName = foregroundTaskInfo.topActivity.getPackageName();
+				for (String app : appList) {
+					if (app.equals(foregroundTaskPackageName)) {
+						startActivity(lockIntent);
+					}
 				}
 			}
 		}

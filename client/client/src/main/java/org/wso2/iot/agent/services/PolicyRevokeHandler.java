@@ -13,6 +13,23 @@
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -227,7 +244,7 @@ public class PolicyRevokeHandler {
     private void revokeWorkProfile(Operation operation) throws AndroidAgentException {
         String enableSystemAppsData;
         String hideSystemAppsData;
-        String unhideSystemAppsData;
+        String showSystemAppsData;
         String googlePlayAppsData;
         try {
             JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
@@ -250,9 +267,9 @@ public class PolicyRevokeHandler {
                 }
             }
             if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
-                unhideSystemAppsData = (String) profileData.get(resources.getString(
+                showSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_unhide_system_apps));
-                List<String> systemAppList = Arrays.asList(unhideSystemAppsData.split(resources.getString(
+                List<String> systemAppList = Arrays.asList(showSystemAppsData.split(resources.getString(
                         R.string.split_delimiter)));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, true);
@@ -416,17 +433,17 @@ public class PolicyRevokeHandler {
      * @param operation - Operation object.
      */
     private void revokeWifiPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        String ssid = null;
+        String SSID = null;
 
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
             if (!wifiData.isNull(resources.getString(R.string.intent_extra_ssid))) {
-                ssid = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
+                SSID = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
             }
 
             WiFiConfig config = new WiFiConfig(context.getApplicationContext());
-            if (config.findWifiConfigurationBySsid(ssid)) {
-                config.removeWifiConfigurationBySsid(ssid);
+            if (config.findWifiConfigurationBySsid(SSID)) {
+                config.removeWifiConfigurationBySsid(SSID);
             }
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);

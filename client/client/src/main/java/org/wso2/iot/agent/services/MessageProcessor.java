@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -171,7 +188,8 @@ public class MessageProcessor implements APIResultCallBack {
         }
         ServerConfig utils = new ServerConfig();
         utils.setServerIP(ipSaved);
-        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + CommonUtils.getAndroidId(context) + Constants.NOTIFICATION_ENDPOINT;
+        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT
+                + CommonUtils.getAndroidId(context) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
 
@@ -184,7 +202,8 @@ public class MessageProcessor implements APIResultCallBack {
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
-                int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.shared_pref_reboot_op_id);
+                int lastRebootOperationId = Preference.getInt(context, Constants
+                        .PreferenceFlag.shared_pref_reboot_op_id);
                 for (Operation operation : replyPayload) {
                     if (lastRebootOperationId == operation.getId()) {
                         replyPayload.remove(operation);
@@ -632,7 +651,8 @@ public class MessageProcessor implements APIResultCallBack {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(context, Constants.Operation.WIPE_DATA, null, null);
                 } else {
-                    DevicePolicyManager devicePolicyManager = operationProcessor.getOperationManager().getDevicePolicyManager();
+                    DevicePolicyManager devicePolicyManager = operationProcessor
+                            .getOperationManager().getDevicePolicyManager();
                     if (devicePolicyManager != null) {
                         devicePolicyManager.wipeData(0);
                     } else {
@@ -710,7 +730,8 @@ public class MessageProcessor implements APIResultCallBack {
                         performOperation(response);
                     }
                     if (Preference.getBoolean(context, Constants.TOKEN_EXPIRED)) {
-                        NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                        NotificationManager mNotificationManager = (NotificationManager) context
+                                .getSystemService(Context.NOTIFICATION_SERVICE);
                         if (mNotificationManager != null) {
                             mNotificationManager.cancel(Constants.TOKEN_EXPIRED, Constants.SIGN_IN_NOTIFICATION_ID);
                         }

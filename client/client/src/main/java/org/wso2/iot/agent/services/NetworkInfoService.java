@@ -120,7 +120,9 @@ public class NetworkInfoService extends Service {
         mapper = new ObjectMapper();
         info = getNetworkInfo();
         telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
-        telephonyManager.listen(deviceNetworkStatusListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+        if (telephonyManager != null) {
+            telephonyManager.listen(deviceNetworkStatusListener, PhoneStateListener.LISTEN_SIGNAL_STRENGTHS);
+        }
         wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         if (Constants.WIFI_SCANNING_ENABLED) {
             // Register broadcast receiver
@@ -152,7 +154,7 @@ public class NetworkInfoService extends Service {
      * Network data such as  connection type and signal details can be fetched with this method.
      *
      * @return String representing network details.
-     * @throws AndroidAgentException
+     * @throws AndroidAgentException Error caused while parsing JSON in network status.
      */
     public static String getNetworkStatus() throws AndroidAgentException {
         if (thisInstance == null) {

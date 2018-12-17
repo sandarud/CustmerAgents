@@ -81,7 +81,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
         //set focus scrollbar to up on Create
-        ScrollView scrollView = (ScrollView) findViewById(R.id.deviceInfoScrollView);
+        ScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
         scrollView.setFocusableInTouchMode(true);
         scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         initializeItems();
@@ -94,10 +94,10 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     @SuppressLint({"HardwareIds", "SetTextI18n"})
     private void initializeNetworkStateInfoComponents() {
-        TextView currentDate = (TextView) findViewById(R.id.currentDateTextView);
-        TextView currentTotalDataUsage = (TextView) findViewById(R.id.totalCurrentUsageTextView);
-        TextView currentMobileDataUsage = (TextView) findViewById(R.id.currentMobileDataUsageTextView);
-        TextView currentWifiDataUsage = (TextView) findViewById(R.id.currentWifiUsageTextView);
+        TextView currentDate = findViewById(R.id.currentDateTextView);
+        TextView currentTotalDataUsage = findViewById(R.id.totalCurrentUsageTextView);
+        TextView currentMobileDataUsage = findViewById(R.id.currentMobileDataUsageTextView);
+        TextView currentWifiDataUsage = findViewById(R.id.currentWifiUsageTextView);
         currentDate.setText(getCurrentDate());
 
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
@@ -267,7 +267,7 @@ public class DisplayDeviceInfoActivity extends Activity {
      **/
     @SuppressLint("SetTextI18n")
     private void initializeComponents() {
-        RecyclerView recyclerView = (RecyclerView) findViewById(R.id.deviceInfoRecycleView);
+        RecyclerView recyclerView = findViewById(R.id.deviceInfoRecycleView);
         DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter = new DeviceInfoRecycleViewAdapter(this, itemList);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
         linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
@@ -276,18 +276,18 @@ public class DisplayDeviceInfoActivity extends Activity {
         recyclerView.setAdapter(deviceInfoRecycleViewAdapter);
 
         //battery section initialize
-        CircleProgress batteryProgress = (CircleProgress) findViewById(R.id.batteryProgress);
-        TextView batteryHealth = (TextView) findViewById(R.id.batteryHealthText);
-        TextView batteryStatus = (TextView) findViewById(R.id.batteryStatusText);
+        CircleProgress batteryProgress = findViewById(R.id.batteryProgress);
+        TextView batteryHealth = findViewById(R.id.batteryHealthText);
+        TextView batteryStatus = findViewById(R.id.batteryStatusText);
 
         batteryProgress.setProgress(deviceState.getBatteryDetails().getLevel());
         batteryHealth.setText(deviceState.getBatteryDetails().getHealth());
         batteryStatus.setText(deviceState.getBatteryDetails().getPlugged());
 
         //device memory section
-        ArcProgress ramProgress = (ArcProgress) findViewById(R.id.ramPercentage);
-        TextView ramTotal = (TextView) findViewById(R.id.ramTotalText);
-        TextView ramAvailable = (TextView) findViewById(R.id.ramAvailableText);
+        ArcProgress ramProgress = findViewById(R.id.ramPercentage);
+        TextView ramTotal = findViewById(R.id.ramTotalText);
+        TextView ramAvailable = findViewById(R.id.ramAvailableText);
 
         ramAvailable.setText(String.valueOf(deviceState.getAvailableRAMMemorySize()) + " GB");
         ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize()) + " GB");
@@ -295,9 +295,9 @@ public class DisplayDeviceInfoActivity extends Activity {
         Double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
         ramProgress.setProgress(ramPercentageValue.intValue());
 
-        ArcProgress internalProgress = (ArcProgress) findViewById(R.id.internalMemoryPercentage);
-        TextView internalTotal = (TextView) findViewById(R.id.internalMemoryTotalText);
-        TextView internalAvailable = (TextView) findViewById(R.id.internalAvailableSizeText);
+        ArcProgress internalProgress = findViewById(R.id.internalMemoryPercentage);
+        TextView internalTotal = findViewById(R.id.internalMemoryTotalText);
+        TextView internalAvailable = findViewById(R.id.internalAvailableSizeText);
 
         internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize()) + " GB");
         internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
@@ -305,9 +305,9 @@ public class DisplayDeviceInfoActivity extends Activity {
         Double internalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
         internalProgress.setProgress(internalPercentageValue.intValue());
 
-        ArcProgress externalProgress = (ArcProgress) findViewById(R.id.externalMemoryPercentage);
-        TextView externalTotal = (TextView) findViewById(R.id.externalTotalMemorySizeText);
-        TextView externalAvailable = (TextView) findViewById(R.id.externalAvailableMemorySizeText);
+        ArcProgress externalProgress = findViewById(R.id.externalMemoryPercentage);
+        TextView externalTotal = findViewById(R.id.externalTotalMemorySizeText);
+        TextView externalAvailable = findViewById(R.id.externalAvailableMemorySizeText);
 
         externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize()) + " GB");
         externalTotal.setText(String.valueOf(deviceState.getTotalExternalMemorySize() + " GB"));
