@@ -169,6 +169,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      * Start device admin activation request.
      */
     private void startDeviceAdminPrompt() {
+        if (Constants.SKIP_DEVICE_ADMIN) {
+            Log.w(TAG, "Device admin functionalities are disabled.");
+            return;
+        }
         Intent intent = new Intent(EnrollmentService.this, EnableDeviceAdminActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);

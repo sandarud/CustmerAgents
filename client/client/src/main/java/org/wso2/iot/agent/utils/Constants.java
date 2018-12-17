@@ -31,6 +31,7 @@ import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_
 public class Constants {
 
     public static final boolean IS_CLOUD = false;
+    public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;

@@ -478,7 +478,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 	 *
 	 */
 	private void startDeviceAdminPrompt() {
-		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP &&
+		if (Constants.SKIP_DEVICE_ADMIN) {
+			Log.w(TAG, "Device admin functionalities are disabled.");
+			Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
+			checkManifestPermissions();
+			return;
+		}
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
 				devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 			checkManifestPermissions();
 			CommonUtils.callSystemApp(context, null, null, null);
@@ -488,12 +494,20 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 					getSystemService(Context.DEVICE_POLICY_SERVICE);
 			ComponentName cdmDeviceAdmin =
 					new ComponentName(AuthenticationActivity.this, AgentDeviceAdminReceiver.class);
+			if (devicePolicyManager == null){
+				Log.e(TAG, "Device policy manager does not available in this device.");
+				return;
+			}
 			if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
 				Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
 				deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
 				deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
 						getResources().getString(R.string.device_admin_enable_alert));
 				startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+			} else {
+				Log.i(TAG, "Device Admin already enabled");
+				checkManifestPermissions();
+				CommonUtils.callSystemApp(context, null, null, null);
 			}
 		}
 	}
@@ -829,6 +843,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
 				&& notificationManager != null
 				&& !notificationManager.isNotificationPolicyAccessGranted()) {
+			Intent intent = new Intent(
+					android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+			if (intent.resolveActivity(getPackageManager()) == null) {
+				Log.i(TAG, "Do not disturb permission does not support for this device.");
+				getConfigurationsFromServer();
+				return;
+			}
 			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
 					getResources().getString(R.string.dialog_do_not_distrub_title),
 					getResources().getString(R.string.dialog_do_not_distrub_message),

@@ -276,7 +276,8 @@ public class ApplicationManager {
      */
     private void startInstallerIntent(Uri fileUri) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES))) {
             installPackage(fileUri);
         } else {
             boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
@@ -558,15 +559,11 @@ public class ApplicationManager {
             throw new AndroidAgentException(message);
         }
 
-        if (packageName != null &&
-                !packageName.contains(Constants.APPLICATION_PACKAGE_PREFIX)) {
-            packageName = Constants.APPLICATION_PACKAGE_PREFIX + packageName;
-        }
-
         if (Constants.SYSTEM_APP_ENABLED) {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES))) {
             boolean isUninstalled = silentlyUninstallApplication(packageName);
             if (operation != null) {
                 if (isUninstalled) {
@@ -584,6 +581,10 @@ public class ApplicationManager {
                         Constants.AppState.UNINSTALLED);
                 Preference.putString(context,Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE,
                         null);
+            }
+            if (packageName != null &&
+                    !packageName.contains(Constants.APPLICATION_PACKAGE_PREFIX)) {
+                packageName = Constants.APPLICATION_PACKAGE_PREFIX + packageName;
             }
             Uri packageURI = Uri.parse(packageName);
             Intent uninstallIntent = new Intent(Intent.ACTION_DELETE, packageURI);
