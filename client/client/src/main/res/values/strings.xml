@@ -200,16 +200,7 @@
     </string>
     <string name="hint_retype_pin">Retype PIN Code</string>
     <!-- APPLICATION MANAGER -->
-    <string name="application_mgr_download_location">/Download/</string>
-    <string name="application_mgr_download_file_name">update.apk</string>
-    <string name="download_mgr_download_file_name">update.apk</string>
-    <string name="application_mgr_mime">application/vnd.android.package-archive</string>
-    <string name="application_package_prefix">package:</string>
-    <string name="application_package_launcher_install_action">com.android.launcher.action.INSTALL_SHORTCUT</string>
-    <string name="application_package_launcher_uninstall_action">com.android.launcher.action.UNINSTALL_SHORTCUT</string>
-    <string name="android_download_manager_ui_resolver">com.android.providers.downloads.ui</string>
-    <string name="android_download_manager_list_resolver">com.android.providers.downloads.ui.DownloadList</string>
-    <string name="downloader_message_title">EMM Agent is downloading an application</string>
+    <string name="downloader_message_title">Entgra Agent is downloading an application</string>
 
     <!-- SERVER UTILITIES -->
 
@@ -239,10 +230,6 @@
     <string name="app_install_status">appInstallStatus</string>
     <string name="app_uninstall_status">appUnInstallStatus</string>
     <string name="operation_value_null">null</string>
-    <string name="operation_value_completed">COMPLETED</string>
-    <string name="operation_value_pending">PENDING</string>
-    <string name="operation_value_error">ERROR</string>
-    <string name="operation_value_progress">IN_PROGRESS</string>
     <string name="app_status_value_download_failed">DOWNLOAD_FAILED</string>
     <string name="operation_install">install</string>
     <string name="operation_uninstall">uninstall</string>
@@ -250,10 +237,6 @@
     <string name="title_activity_lock">LockActivity</string>
     <string name="txt_lock_activity">Device is locked. Please contact administrator</string>
 
-    <string name="address">.ADDRESS</string>
-    <string name="port">.PORT</string>
-    <string name="secret">.SECRET</string>
-    <string name="dns">.DNS</string>
     <string name="connecting">VPN is connecting...</string>
     <string name="connected">VPN is connected</string>
     <string name="disconnected">VPN is disconnected</string>

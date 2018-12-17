@@ -129,7 +129,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 
 		if (isFreshRegistration) {
 			Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
-			if (!isDeviceAdminActive()) {
+			if (isDeviceAdminActive()) {
 				startEvents();
 			}
 			// In FCM, for fresh registrations, the initial FCM notification has been ignored
@@ -303,6 +303,12 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
 				&& notificationManager != null
 				&& !notificationManager.isNotificationPolicyAccessGranted()) {
+			Intent intent = new Intent(
+					android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+			if (intent.resolveActivity(getPackageManager()) == null) {
+				Log.i(TAG, "Do not disturb permission does not support for this device.");
+				return;
+			}
 			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
 					getResources().getString(R.string.dialog_do_not_distrub_title),
 					getResources().getString(R.string.dialog_do_not_distrub_message),
@@ -562,7 +568,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
 		if (requestCode == Constants.UNREGISTER_REQUEST_CODE) {
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
-				if (responseStatus != null && Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+				if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
 					stopPolling();
 					initiateUnregistration();
 				} else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
@@ -743,8 +749,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         }
     }
 
+	@SuppressWarnings("ConstantConditions") //SKIP_DEVICE_ADMIN constant configured though build props
 	private boolean isDeviceAdminActive() {
-		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+		return Constants.SKIP_DEVICE_ADMIN || devicePolicyManager.isAdminActive(cdmDeviceAdmin);
 	}
 
 }

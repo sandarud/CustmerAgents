@@ -41,6 +41,7 @@ import android.os.Build;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.app.TaskStackBuilder;
 import android.util.Base64;
@@ -544,7 +545,7 @@ public class CommonUtils {
 			}
 		} catch (JSONException e) {
 			if (resources != null && resultBuilder != null) {
-				operation.setStatus(resources.getString(R.string.operation_value_error));
+				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 				resultBuilder.build(operation);
 			}
 			throw new AndroidAgentException("Invalid JSON format.", e);
@@ -559,7 +560,7 @@ public class CommonUtils {
 							.get(Constants.AppRuntimePermission.PACKAGE_NAME));
 				} catch (JSONException e) {
 					if (resources != null && resultBuilder != null) {
-						operation.setStatus(resources.getString(R.string.operation_value_error));
+						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 						resultBuilder.build(operation);
 					}
 					throw new AndroidAgentException("Invalid JSON format", e);
@@ -586,7 +587,7 @@ public class CommonUtils {
 			}
 		} catch (JSONException e) {
 			if (resources != null && resultBuilder != null) {
-				operation.setStatus(resources.getString(R.string.operation_value_error));
+				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 				resultBuilder.build(operation);
 			}
 			throw new AndroidAgentException("Invalid JSON format.", e);
@@ -601,7 +602,7 @@ public class CommonUtils {
 							.get(Constants.AppRestriction.PACKAGE_NAME));
 				} catch (JSONException e) {
 					if (resources != null && resultBuilder != null) {
-						operation.setStatus(resources.getString(R.string.operation_value_error));
+						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 						resultBuilder.build(operation);
 					}
 					throw new AndroidAgentException("Invalid JSON format", e);
@@ -619,19 +620,19 @@ public class CommonUtils {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(hostWithPort));
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
 		} else if (host.contains(PROTOCOL_HTTPS)) {
 			String hostWithPort = host.substring(PROTOCOL_HTTPS.length(), host.length());
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(hostWithPort));
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
 		} else if (host.contains(COLON)) {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
 			                     getHostFromUrl(host));
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PORT,
+			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
 			                     getPortFromUrl(host, PROTOCOL_HTTP));
 		} else {
 			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
@@ -916,6 +917,10 @@ public class CommonUtils {
 	@SuppressLint("HardwareIds") //We need to identify device profile uniquely
 	public static String getAndroidId(Context context) {
 		return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+	}
+
+	public static boolean hasPermission(Context context, String permission) {
+		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
 	}
 
 }

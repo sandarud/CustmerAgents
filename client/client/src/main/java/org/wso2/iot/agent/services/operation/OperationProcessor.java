@@ -281,20 +281,20 @@ public class OperationProcessor {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
                 }
-                operation.setStatus(context.getResources().getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
 
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Policy applied");
                 }
             } catch (IOException e) {
-                operation.setStatus(context.getResources().getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error occurred while parsing policy bundle stream.");
                 operationManager.setPolicyBundle(operation);
                 throw new AndroidAgentException("Error occurred while parsing stream", e);
             }
         } else {
-            operation.setStatus(context.getResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Device administrator is not activated, hence cannot execute policies.");
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");

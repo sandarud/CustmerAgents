@@ -31,6 +31,7 @@ import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_
 public class Constants {
 
     public static final boolean IS_CLOUD = false;
+    public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
@@ -582,7 +583,7 @@ public class Constants {
         public static final String REGISTERED = "registered";
         public static final String IP = "ip";
         public static final String DEVICE_ACTIVE = "deviceActive";
-        public static final String PORT = "serverPort";
+        public static final String SERVER_PORT = "serverPort";
         public static final String PROTOCOL = "serverProtocol";
         public static final String APPLIED_POLICY = "appliedPolicy";
         public static final String IS_AGREED = "isAgreed";
@@ -599,45 +600,44 @@ public class Constants {
         public static final String DEVICE_INITIALIZED = "false";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
 
-        public static final String shared_pref_configuration = "configuration";
-        public static final String shared_pref_frequency = "notifierFrequency";
-        public static final String shared_pref_gcm = "gcmSenderId";
-        public static final String shared_pref_config_key = "name";
-        public static final String shared_pref_config_value = "value";
-        public static final String shared_pref_eula = "eula";
-        public static final String shared_pref_username = "username";
-        public static final String shared_pref_pin = "pin";
-        public static final String shared_pref_command = "command";
-        public static final String shared_pref_reg_type = "deviceType";
-        public static final String shared_pref_sender_id = "senderID";
-        public static final String username = "username";
-        public static final String shared_pref_client_credentials = "clientCredentials";
-        public static final String shared_pref_default_string = "";
-        public static final String shared_pref_default_status = "true";
-        public static final String shared_pref_false_status = "false";
-        public static final String shared_pref_os_build_date = "firmwareBuildDate";
-        public static final String shared_pref_reboot_op_id = "rebootOpId";
-        public static final String shared_pref_reboot_done = "rebootDone";
-        public static final String shared_pref_reboot_status = "rebootStatus";
-        public static final String shared_pref_reboot_result = "rebootResult";
+        public static final String SHARED_PREF_CONFIGURATION = "configuration";
+        public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
+        public static final String SHARED_PREF_GCM = "gcmSenderId";
+        public static final String SHARED_PREF_CONFIG_KEY = "name";
+        public static final String SHARED_PREF_CONFIG_VALUE = "value";
+        public static final String SHARED_PREF_EULA = "eula";
+        public static final String SHARED_PREF_USERNAME = "username";
+        public static final String SHARED_PREF_PIN = "pin";
+        public static final String SHARED_PREF_COMMAND = "command";
+        public static final String SHARED_PREF_REG_TYPE = "deviceType";
+        public static final String SHARED_PREF_SENDER_ID = "senderID";
+        public static final String SHARED_PREF_CLIENT_CREDENTIALS = "clientCredentials";
+        public static final String SHARED_PREF_DEFAULT_STRING = "";
+        public static final String SHARED_PREF_DEFAULT_STATUS = "true";
+        public static final String SHARED_PREF_FALSE_STATUS = "false";
+        public static final String SHARED_PREF_OS_BUILD_DATE = "firmwareBuildDate";
+        public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
+        public static final String SHARED_PREF_REBOOT_DONE = "rebootDone";
+        public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
+        public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
 
-        public static final String pref_key_schedule = "firmware_upgrade_schedule";
-        public static final String shared_pref_installed_app = "appPackageName";
-        public static final String shared_pref_installed_file = "appFileName";
+        public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
+        public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
+        public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
-        public static final String app_install_status="appInstallStatus";
-        public static final String app_install_failed_message="appInstallFailedMessage";
-        public static final String app_download_progress="app_progress";
-        public static final String app_install_code="appInstallOperationCode";
-        public static final String app_uninstall_code="appUninstallOperationCode";
-        public static final String app_uninstall_status="appUnInstallStatus";
-        public static final String app_uninstall_failed_message="appUnInstallFailedMessage";
-        public static final String firmware_upgrade_response_message="firmwareUpgradeResponseMessage";
-        public static final String firmware_upgrade_response_status="firmwareUpgradeResponseStatus";
-        public static final String address=".ADDRESS";
-        public static final String port=".PORT";
-        public static final String secret=".SECRET";
-        public static final String dns=".DNS";
+        public static final String APP_INSTALL_STATUS ="appInstallStatus";
+        public static final String APP_INSTALL_FAILED_MESSAGE ="appInstallFailedMessage";
+        public static final String APP_DOWNLOAD_PROGRESS ="app_progress";
+        public static final String APP_INSTALL_CODE ="appInstallOperationCode";
+        public static final String APP_UNINSTALL_CODE ="appUninstallOperationCode";
+        public static final String APP_UNINSTALL_STATUS ="appUnInstallStatus";
+        public static final String APP_UNINSTALL_FAILED_MESSAGE ="appUnInstallFailedMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE ="firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS ="firmwareUpgradeResponseStatus";
+        public static final String ADDRESS =".ADDRESS";
+        public static final String PORT =".PORT";
+        public static final String SECRET =".SECRET";
+        public static final String DNS =".DNS";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -754,19 +754,30 @@ public class Constants {
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
 
     //Operation Values
+    public static final String OPERATION_VALUE_PENDING = "PENDING";
+    public static final String OPERATION_VALUE_PROGRESS = "IN_PROGRESS";
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
+
+    //APPLICATION MANAGER
+    public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
+    public static final String APPLICATION_MGR_DOWNLOAD_FILE_NAME = "update.apk";
+    public static final String DOWNLOAD_MGR_DOWNLOAD_FILE_NAME = "update.apk";
+    public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
+    public static final String APPLICATION_PACKAGE_PREFIX = "package:";
+    public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
+    public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
 
     //Data Usage Reset Time
     public static String RESET_TIME = "00:00";
 
-    public final class CallerUtils{
-        public static final String FOLDER_NAME="CALLRECORDS";
-        public static final String OUTGOING_FOLDER_NAME="Outgoing";
-        public static final String INCOMING_FOLDER_NAME="Incoming";
-        public static final int CLEAN_UP_DAYS=7;
-        public static final String IN="IN";
-        public static final String OUT="OUT";
+    public final class CallerUtils {
+        public static final String FOLDER_NAME = "CALLRECORDS";
+        public static final String OUTGOING_FOLDER_NAME = "Outgoing";
+        public static final String INCOMING_FOLDER_NAME = "Incoming";
+        public static final int CLEAN_UP_DAYS = 7;
+        public static final String IN = "IN";
+        public static final String OUT = "OUT";
 
     }
 
