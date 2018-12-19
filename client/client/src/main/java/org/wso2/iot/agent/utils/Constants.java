@@ -35,8 +35,6 @@
 
 package org.wso2.iot.agent.utils;
 
-import com.android.volley.DefaultRetryPolicy;
-
 import org.wso2.iot.agent.BuildConfig;
 
 import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE;
@@ -79,7 +77,6 @@ public class Constants {
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.ws2.iot.agent.LOCATION_UPDATE";
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
-    public static final String FCM_TOKEN_REFRESHED_BROADCAST_ACTION = "org.ws2.iot.agent.FCM_TOKEN_REFRESHED";
     public static final String HTTPS_PROTOCOL = "https://";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -98,7 +95,7 @@ public class Constants {
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
-	public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
+    public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
 
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
@@ -175,7 +172,7 @@ public class Constants {
     public static final String EMM_DB = "emm_db";
     public static final String TOKEN_EXPIRED = "token_expired";
     public static final String TOKEN_FAILURE_ATTEMPTS = "token_failures";
-	public static final String PERMISSION_MISSING = "permission_missing";
+    public static final String PERMISSION_MISSING = "permission_missing";
     public static final String LOCATION_DISABLED = "location_disabled";
     public static final int SIGN_IN_NOTIFICATION_ID = 0;
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
@@ -237,19 +234,6 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final int DEFAULT_START_INTERVAL = BuildConfig.DEFAULT_START_TIME;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
-
-    /**
-     * HTTP clients
-     */
-    public final class RetryPolicy {
-        private RetryPolicy() {
-            throw new AssertionError();
-        }
-
-        public static final int DEFAULT_TIME_OUT = 10000;
-        public static final int DEFAULT_MAX_RETRIES = 5;
-        public static final float DEFAULT_BACKOFF_MULT = DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
-    }
 
     /**
      * Log publishers
@@ -411,8 +395,8 @@ public class Constants {
         public static final String COSU_PROFILE_POLICY = "COSU_PROFILE";
         public static final String ENABLE_LOCK = "ENABLE_LOCK";
         public static final String TRIGGER_HEARTBEAT = "TRIGGER_HEARTBEAT";
-		public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
-		public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
+        public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
+        public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -437,6 +421,17 @@ public class Constants {
         public static final String FTP = "ftp";
         public static final String SFTP = "sftp";
         public static final String HTTP = "http";
+        public static final String intent_extra_operation_object = "operation";
+        public static final String FILE_UPLOAD_ID = "FILE_UPLOAD_ID";
+        public static final String FILE_UPLOAD_STATUS = "FILE_UPLOAD_STATUS";
+        public static final String FILE_UPLOAD_RESPONSE = "FILE_UPLOAD_RESPONSE";
+        public static final String FILE_DOWNLOAD_ID = "FILE_DOWNLOAD_ID";
+        public static final String FILE_DOWNLOAD_STATUS = "FILE_DOWNLOAD_STATUS";
+        public static final String FILE_DOWNLOAD_RESPONSE = "FILE_DOWNLOAD_RESPONSE";
+
+        private FileTransfer() {
+            throw new AssertionError();
+        }
     }
 
     /**
@@ -504,18 +499,10 @@ public class Constants {
         public static final String BATTERY_INFO = "BATTERY_INFO";
         public static final String SCALE = "SCALE";
         public static final String BATTERY_VOLTAGE = "BATTERY_VOLTAGE";
-        public static final String TEMPERATURE = "TEMPERATURE";
-        public static final String CURRENT_AVERAGE = "CURRENT_AVERAGE";
-        public static final String TECHNOLOGY = "TECHNOLOGY";
         public static final String HEALTH = "HEALTH";
         public static final String STATUS = "STATUS";
         public static final String PLUGGED = "PLUGGED";
-        public static final String APP_MEMORY_INFO = "APP_MEMORY_INFO";
         public static final String USS = "USS";
-        public static final String PSS = "PSS";
-        public static final String PACKAGE = "PACKAGE";
-        public static final String PID = "PID";
-        public static final String SHARED_DIRTY = "SHARED_DIRTY";
         public static final String PHONE_NUMBER = "PHONE_NUMBER";
         public static final String MOBILE_DATA_USAGE = "MOBILE_DATA_USAGE";
         public static final String WIFI_DATA_USAGE = "WIFI_DATA_USAGE";
@@ -652,19 +639,19 @@ public class Constants {
         public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
         public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
-        public static final String APP_INSTALL_STATUS ="appInstallStatus";
-        public static final String APP_INSTALL_FAILED_MESSAGE ="appInstallFailedMessage";
-        public static final String APP_DOWNLOAD_PROGRESS ="app_progress";
-        public static final String APP_INSTALL_CODE ="appInstallOperationCode";
-        public static final String APP_UNINSTALL_CODE ="appUninstallOperationCode";
-        public static final String APP_UNINSTALL_STATUS ="appUnInstallStatus";
-        public static final String APP_UNINSTALL_FAILED_MESSAGE ="appUnInstallFailedMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE ="firmwareUpgradeResponseMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS ="firmwareUpgradeResponseStatus";
-        public static final String ADDRESS =".ADDRESS";
-        public static final String PORT =".PORT";
-        public static final String SECRET =".SECRET";
-        public static final String DNS =".DNS";
+        public static final String APP_INSTALL_STATUS = "appInstallStatus";
+        public static final String APP_INSTALL_FAILED_MESSAGE = "appInstallFailedMessage";
+        public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+        public static final String APP_INSTALL_CODE = "appInstallOperationCode";
+        public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
+        public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
+        public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+        public static final String ADDRESS = ".ADDRESS";
+        public static final String PORT = ".PORT";
+        public static final String SECRET = ".SECRET";
+        public static final String DNS = ".DNS";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -756,6 +743,12 @@ public class Constants {
     public static final int MAX_IMAGE_SIZE_BYTES = 20000;
     public static final int MAX_QUALITY = 60;
 
+    // Input Inject related constants
+    public static final int INPUT_THRESHOLD = 20;
+    public static final int MIN_DURATION = 10;
+    public static final float X_COORDINATE_OFFSET= 0;
+    public static final float Y_COORDINATE_OFFSET= 0.063f;
+
     // Remote shell
     public static final int MESSAGE_RATE_MILLISECONDS = 2000;
     public static final int MAX_MESSAGES_PER_OPERATION = 10;
@@ -808,6 +801,6 @@ public class Constants {
 
     }
 
-    public static final String NOTIFICATION_CHANNEL = "org.wso2.iot.agent.communication.id";
+    public static final String NOTIFICATION_CHANNEL_ID = AGENT_PACKAGE + ".notification.channel.id";
 
 }

@@ -17,7 +17,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
 import android.support.annotation.RequiresApi;
@@ -232,7 +231,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void hideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
         try {
@@ -260,7 +258,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void unhideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
         try {
@@ -288,7 +285,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void blockUninstallByPackageName(Operation operation) throws AndroidAgentException {
         String packageName = null;
         try {
@@ -316,7 +312,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void setProfileName(Operation operation) throws AndroidAgentException {
         String profileName = null;
         try {
@@ -345,28 +340,32 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     public void handleOwnersRestriction(Operation operation) {
         boolean isEnable = operation.isEnabled();
         String key = operation.getCode();
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
         if (Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES.equals(key)) {
             Preference.putBoolean(getContext(),
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, isEnable);
             CommonUtils.allowUnknownSourcesForProfile(getContext(), !isEnable);
         }
-        if (isEnable) {
-            getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction added: " + key);
+        try {
+            if (isEnable) {
+                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction added: " + key);
+                }
+            } else {
+                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction cleared: " + key);
+                }
             }
-        } else {
-            getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction cleared: " + key);
-            }
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } catch (AndroidAgentException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(e.getMessage());
         }
+        getResultBuilder().build(operation);
     }
 
     @Override
@@ -450,18 +449,17 @@ public class OperationManagerWorkProfile extends OperationManager {
         Log.d(TAG, "Operation not supported.");
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
         if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
-            String disallowedApps = "";
+            StringBuilder disallowedApps = new StringBuilder();
             for (String packageName : appRestriction.getRestrictedList()) {
                 setApplicationHidden(packageName, true);
-                disallowedApps = disallowedApps + getContext().getString(R.string.whitelist_package_split_regex) + packageName;
+                disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
             }
             Preference.putString(getContext(),
-                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps);
+                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
             Preference.putString(getContext(),
                     Constants.AppRestriction.BLACK_LIST_APPS, appRestriction.toString());
         } else if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
@@ -488,7 +486,6 @@ public class OperationManagerWorkProfile extends OperationManager {
         getResultBuilder().build(operation);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void validateInstalledApps() {
         List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
         JSONObject permittedApp;
@@ -498,7 +495,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         JSONArray whiteListApps;
         try {
             whiteListApps = new JSONArray(Preference.getString(getContext(), Constants.AppRestriction.WHITE_LIST_APPS));
-            String disallowedApps = "";
+            StringBuilder disallowedApps = new StringBuilder();
             for (String packageName : alreadyInstalledApps) {
                 if (!packageName.equals(getCdmDeviceAdmin().getPackageName())) {     //Skip agent app.
                     for (int i = 0; i < whiteListApps.length(); i++) {
@@ -513,24 +510,22 @@ public class OperationManagerWorkProfile extends OperationManager {
                         }
                     }
                     if (!isAllowed) {
-                        disallowedApps = disallowedApps + getContext().getString(R.string.whitelist_package_split_regex) + packageName;
+                        disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
                         setApplicationHidden(packageName, true);
                     }
                     isAllowed = false;
                 }
             }
-            Preference.putString(getContext(), Constants.AppRestriction.DISALLOWED_APPS, disallowedApps);
+            Preference.putString(getContext(), Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
         } catch (JSONException e) {
             Log.e(TAG, "Invalid JSON format..");
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void changeProfileName(String name) {
         getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void enableSystemApp(String packageName) {
         try {
             getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
@@ -608,7 +603,6 @@ public class OperationManagerWorkProfile extends OperationManager {
         Log.d(TAG, "Operation not supported.");
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
         boolean isEnable = operation.isEnabled();
@@ -685,7 +679,6 @@ public class OperationManagerWorkProfile extends OperationManager {
         return policy;
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void setApplicationHidden(String packageName, boolean isHidden) {
         getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
     }

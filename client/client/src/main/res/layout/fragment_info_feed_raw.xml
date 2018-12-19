@@ -5,7 +5,8 @@
     android:layout_height="100dp"
     android:background="@color/white"
     android:foreground="?android:selectableItemBackground"
-    android:clickable="true">
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:id="@+id/iconContainer"
@@ -19,7 +20,8 @@
             android:layout_width="50dp"
             android:layout_height="50dp"
             android:src="@drawable/module_icon_96"
-            android:scaleType="centerInside"/>
+            android:scaleType="centerInside"
+            android:contentDescription="@string/app_name" />
 
     </LinearLayout>
 
@@ -35,16 +37,16 @@
             android:layout_weight="1"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:text="Model"
+            android:text="@string/app_name"
             android:textColor="@color/non_prominent_button_text"
-            android:textSize="22dp"/>
+            android:textSize="22sp"/>
         <TextView
             android:id="@+id/descriptionText"
             android:layout_weight="1"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:textSize="15dp"
-            android:text="Android SDK built for x86"/>
+            android:textSize="15sp"
+            android:text="@string/app_name"/>
 
     </LinearLayout>
 

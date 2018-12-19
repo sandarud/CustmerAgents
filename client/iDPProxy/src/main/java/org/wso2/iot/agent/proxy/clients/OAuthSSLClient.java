@@ -65,6 +65,7 @@ public class OAuthSSLClient implements CommunicationClient {
                 Log.e(TAG, message);
                 throw new IDPTokenManagerException(message);
             }
+            //noinspection ConstantConditions
             if (Constants.SERVER_PROTOCOL.equalsIgnoreCase("https://")) {
                 KeyStore localTrustStore = KeyStore.getInstance("BKS");
                 if (Constants.TRUSTSTORE_LOCATION != null) {
@@ -127,7 +128,7 @@ public class OAuthSSLClient implements CommunicationClient {
             Log.e(TAG, errorMsg);
             throw new IDPTokenManagerException(errorMsg, e);
         } catch (KeyManagementException e) {
-            String errorMsg = "Error occurred while accessing keystore.";
+            String errorMsg = "Key ManagementError occurred while accessing keystore.";
             Log.e(TAG, errorMsg);
             throw new IDPTokenManagerException(errorMsg, e);
         } catch (IOException e) {

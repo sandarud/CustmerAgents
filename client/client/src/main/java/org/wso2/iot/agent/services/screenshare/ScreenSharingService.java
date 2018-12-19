@@ -14,6 +14,23 @@
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services.screenshare;
@@ -29,7 +46,6 @@ import android.media.projection.IMediaProjection;
 import android.media.projection.IMediaProjectionManager;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
-import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
@@ -37,7 +53,6 @@ import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
 import android.support.annotation.Nullable;
-import android.support.annotation.RequiresApi;
 import android.util.Log;
 import android.view.WindowManager;
 
@@ -47,7 +62,6 @@ import org.wso2.iot.agent.utils.Constants;
 /**
  * Class for service which used to share the android screen
  */
-@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenSharingService extends Service {
 
     private static final String TAG = ScreenSharingService.class.getSimpleName();
@@ -58,7 +72,7 @@ public class ScreenSharingService extends Service {
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC;
     private MediaProjection projection;
     private VirtualDisplay vdisplay;
-    final private HandlerThread handlerThread = new HandlerThread(getClass().getSimpleName(),
+    private final HandlerThread handlerThread = new HandlerThread(getClass().getSimpleName(),
             android.os.Process.THREAD_PRIORITY_BACKGROUND);
     private Handler handler;
     private MediaProjectionManager mgr;
@@ -69,7 +83,6 @@ public class ScreenSharingService extends Service {
     private IMediaProjectionManager mService;
     public static boolean isScreenShared = false;
     private int screenAllowance = Constants.SCREEN_SHARING_RATE_IMAGES;
-    private double screenSharingRate = (double) Constants.SCREEN_SHARING_RATE_IMAGES / Constants.SCREEN_SHARING_RATE_MILLISECONDS;
     private static long screenLastCheck = SystemClock.uptimeMillis();
     private static long sizeLastCheck = SystemClock.uptimeMillis();
     private byte[] lastImage = new byte[0];
@@ -96,13 +109,12 @@ public class ScreenSharingService extends Service {
                 aInfo = packageManager.getApplicationInfo(getBaseContext().getBasePackageName(), 0);
                 iMediaProjection = mService.createProjection(aInfo.uid, getBaseContext().getBasePackageName(),
                         MediaProjectionManager.TYPE_SCREEN_CAPTURE, true);
+                //noinspection deprecation as there is no any alternative way to do this.
                 Intent intent = new Intent().putExtra(MediaProjectionManager.EXTRA_MEDIA_PROJECTION,
                         iMediaProjection.asBinder());
-                projection =
-                        mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1), intent);
+                projection = mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1), intent);
             } else {
-                projection =
-                        mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1),
+                projection = mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1),
                                 (Intent) i.getParcelableExtra(EXTRA_RESULT_INTENT));
             }
             this.maxWidth = i.getIntExtra(Constants.MAX_WIDTH, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_WIDTH);
@@ -170,6 +182,7 @@ public class ScreenSharingService extends Service {
     void updateImage(byte[] image, int sizeDiff) {
 
         long currentTime = SystemClock.uptimeMillis();
+        double screenSharingRate = (double) Constants.SCREEN_SHARING_RATE_IMAGES / Constants.SCREEN_SHARING_RATE_MILLISECONDS;
         screenAllowance += (currentTime - screenLastCheck) * screenSharingRate;
         if (screenAllowance > Constants.SCREEN_SHARING_RATE_IMAGES) {
             screenAllowance = Constants.SCREEN_SHARING_RATE_IMAGES;

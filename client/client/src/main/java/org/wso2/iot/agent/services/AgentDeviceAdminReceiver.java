@@ -34,7 +34,6 @@
  */
 package org.wso2.iot.agent.services;
 
-import android.annotation.TargetApi;
 import android.app.admin.DeviceAdminReceiver;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -42,7 +41,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.PersistableBundle;
-import android.support.annotation.RequiresApi;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -76,11 +74,11 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     /**
      * Called when this application is approved to be a device administrator.
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void onEnabled(final Context context, Intent intent) {
         super.onEnabled(context, intent);
 
+        //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
         }
@@ -94,6 +92,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         super.onDisabled(context, intent);
 
         Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, false);
+        //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             Toast.makeText(context, R.string.device_admin_disabled,
                     Toast.LENGTH_LONG).show();
@@ -113,6 +112,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
      * @param context - Application context.
      */
     public void startUnRegistration(Context context) {
+        //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
@@ -175,12 +175,12 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        //noinspection ConstantConditions
         if (devicePolicyManager != null &&
                 Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
@@ -190,10 +190,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             }
 
             // Setting Agent App to Lock Task mode
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin,
-                        new String[]{Constants.AGENT_PACKAGE});
-            }
+            devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
 
             // Disallowing Safe Boot
             setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
@@ -207,23 +204,21 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 }
             }
             Intent launch = new Intent(context, SplashActivity.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                PersistableBundle persistableBundle = intent.getParcelableExtra(
-                        DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
-                if (persistableBundle != null) {
-                    if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                            equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                        String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
-                        if (token != null && !token.equals("")) {
-                            launch = new Intent(context, AuthenticationActivity.class);
-                            launch.putExtra(Constants.KIOSK_NFC_TOKEN, token);
-                        }
+            PersistableBundle persistableBundle = intent.getParcelableExtra(
+                    DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
+            if (persistableBundle != null) {
+                if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                        equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
+                    String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
+                    if (token != null && !token.equals("")) {
+                        launch = new Intent(context, AuthenticationActivity.class);
+                        launch.putExtra(Constants.KIOSK_NFC_TOKEN, token);
                     }
+                }
 
-                    String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
-                    if (kioskAppURL != null && !kioskAppURL.equals("")) {
-                        Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
-                    }
+                String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
+                if (kioskAppURL != null && !kioskAppURL.equals("")) {
+                    Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
                 }
             }
             Preference.putBoolean(context,Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
@@ -261,7 +256,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         Toast.makeText(context, "Device is unlocked", Toast.LENGTH_SHORT).show();
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void setUserRestriction(DevicePolicyManager devicePolicyManager,
                                     ComponentName adminComponentName, String restriction, boolean disallow) {
         if (disallow) {

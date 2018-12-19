@@ -49,7 +49,8 @@
                 android:layout_margin="5dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:clickable="true"
-                android:padding="5dp">
+                android:padding="5dp"
+                android:focusable="true">
 
                 <TextView
                     android:id="@+id/textViewLastSyncTitle"
@@ -99,7 +100,8 @@
                 android:layout_margin="5dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:clickable="true"
-                android:padding="5dp">
+                android:padding="5dp"
+                android:focusable="true">
 
                 <TextView
                     android:id="@+id/textViewDeviceNameTitle"
@@ -136,7 +138,8 @@
                 android:layout_margin="5dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:clickable="true"
-                android:padding="5dp">
+                android:padding="5dp"
+                android:focusable="true">
 
                 <TextView
                     android:id="@+id/textViewChangePINTitle"
@@ -173,7 +176,8 @@
                 android:layout_margin="5dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:clickable="true"
-                android:padding="5dp">
+                android:padding="5dp"
+                android:focusable="true">
 
                 <TextView
                     android:id="@+id/textViewRegistrationTitle"

@@ -15,7 +15,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.wso2.iot.agent;
+package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -27,9 +27,7 @@ import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.TextView;
 
-import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
-import org.wso2.iot.agent.activities.AuthenticationActivity;
-import org.wso2.iot.agent.activities.RegistrationActivity;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
 /**
@@ -37,11 +35,9 @@ import org.wso2.iot.agent.utils.Constants;
  */
 public class AuthenticationErrorActivity extends Activity {
 	private String registrationId;
-	private Button btnTryAgain;
 	private static final int TAG_BTN_TRY_AGAIN = 0;
 	private static final int TAG_BTN_UNREGISTER = 1;
 	private String fromActivity;
-	private TextView txtMessage;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -60,10 +56,10 @@ public class AuthenticationErrorActivity extends Activity {
 								getResources().getString(R.string.intent_extra_from_activity));
 			}
 		}
-		
-		txtMessage = findViewById(R.id.error);
 
-		btnTryAgain = findViewById(R.id.btnTryAgain);
+		TextView txtMessage = findViewById(R.id.error);
+
+		Button btnTryAgain = findViewById(R.id.btnTryAgain);
 		btnTryAgain.setTag(TAG_BTN_TRY_AGAIN);
 		btnTryAgain.setOnClickListener(onClickListener_BUTTON_CLICKED);
 
@@ -102,6 +98,7 @@ public class AuthenticationErrorActivity extends Activity {
 	 * Retry authentication.
 	 */
 	private void tryAgain() {
+		//noinspection PointlessBooleanExpression
 		if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED == false) {
 			Intent intent = new Intent(AuthenticationErrorActivity.this, AuthenticationActivity.class);
 			intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),

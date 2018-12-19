@@ -7,7 +7,7 @@
     android:keepScreenOn="true"
     android:launchMode="singleTask"
     android:background="@color/white"
-    tools:context="org.wso2.iot.agent.KioskActivity">
+    tools:context="org.wso2.iot.agent.activities.KioskActivity">
     <include
         android:id="@+id/top_banner"
         layout="@layout/top_banner_kiosk"

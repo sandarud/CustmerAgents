@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="org.wso2.iot.agent.LockActivity"
+    tools:context="org.wso2.iot.agent.activities.LockActivity"
     android:background="#000000">
 
     <!-- The primary full-screen view. This can be replaced with whatever view
@@ -31,7 +31,8 @@
             android:layout_height="wrap_content"
             android:layout_margin="100dp"
             android:src="@drawable/ic_logo_dark"
-            android:layout_gravity="bottom|center_horizontal" />
+            android:layout_gravity="bottom|center_horizontal"
+            android:contentDescription="@string/app_name" />
     </LinearLayout>
 
 </FrameLayout>

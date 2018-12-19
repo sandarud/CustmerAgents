@@ -41,7 +41,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.ConnectivityManager;
-import android.os.Build;
 import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
 import android.util.Log;
@@ -120,7 +119,7 @@ public class DeviceInfoPayload {
     private void getInfo() throws AndroidAgentException {
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (!CommonUtils.isServiceRunning(context, NetworkInfoService.class)) {
+        if (CommonUtils.isServiceNotRunning(context, NetworkInfoService.class)) {
             Intent serviceIntent = new Intent(context, NetworkInfoService.class);
             context.startService(serviceIntent);
         }
@@ -267,12 +266,10 @@ public class DeviceInfoPayload {
         property.setValue(String.valueOf(deviceInfo.isEncryptionEnabled()));
         deviceInfoProperties.add(property);
 
-        if ((deviceInfo.getSdkVersion() >= Build.VERSION_CODES.LOLLIPOP)) {
-            property = new Device.Property();
-            property.setName(Constants.Device.PASSCODE_STATUS);
-            property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
-            deviceInfoProperties.add(property);
-        }
+        property = new Device.Property();
+        property.setName(Constants.Device.PASSCODE_STATUS);
+        property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
+        deviceInfoProperties.add(property);
 
         property = new Device.Property();
         property.setName(Constants.Device.MEMORY_INFO_INTERNAL_TOTAL);

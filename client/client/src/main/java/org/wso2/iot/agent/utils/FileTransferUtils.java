@@ -20,7 +20,6 @@ package org.wso2.iot.agent.utils;
 import android.content.res.Resources;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Operation;
 
 import java.io.BufferedInputStream;

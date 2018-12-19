@@ -51,8 +51,9 @@ import java.net.URI;
  */
 public class AndroidWebSocketClient extends WebSocketClient {
 
+    private static final String TAG = AndroidWebSocketClient.class.getSimpleName();
+
     private Context context;
-    private String TAG = "wsClient";
     private int operationId;
 
     /**
@@ -62,7 +63,7 @@ public class AndroidWebSocketClient extends WebSocketClient {
      * @param draft draft
      * @param operationId operation id for remote session request
      */
-    public AndroidWebSocketClient(Context context, URI serverUri, Draft draft, int operationId) {
+    AndroidWebSocketClient(Context context, URI serverUri, Draft draft, int operationId) {
         super(serverUri, draft);
         this.context = context;
         this.operationId = operationId;

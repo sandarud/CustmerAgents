@@ -37,7 +37,6 @@ package org.wso2.iot.agent.api;
 
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -143,7 +142,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            protected Map<String, String> getParams() throws AuthFailureError {
+            protected Map<String, String> getParams() {
                 Map<String, String> requestParams = new HashMap<>();
                 requestParams.put(ACTION_LABEL, ACTION);
                 requestParams.put(USERNAME_LABEL, userName);
@@ -152,7 +151,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put(CONTENT_TYPE_HEADER, CONTENT_TYPE_FORM_URL_ENCODED);
                 return headers;
@@ -210,7 +209,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put(COOKIE_KEY, cookie);
                 return headers;

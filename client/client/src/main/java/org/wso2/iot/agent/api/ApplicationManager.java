@@ -48,19 +48,13 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.database.Cursor;
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.Browser;
-import android.support.annotation.RequiresApi;
 import android.support.v4.content.FileProvider;
-import android.util.Base64;
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -86,7 +80,6 @@ import org.wso2.iot.agent.utils.StreamHandler;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -113,7 +106,6 @@ public class ApplicationManager {
 
     private static final int SYSTEM_APPS_DISABLED_FLAG = 0;
     private static final int MAX_URL_HASH = 32;
-    private static final int COMPRESSION_LEVEL = 100;
     private static final int BUFFER_SIZE = 1024;
     private static final int READ_FAILED = -1;
     private static final int BUFFER_OFFSET = 0;
@@ -124,7 +116,6 @@ public class ApplicationManager {
     private PackageManager packageManager;
     private DevicePolicyManager policyManager;
     private static long downloadReference = -1;
-    private String appUrl;
     private static InputStreamVolleyRequest volleyDownloadRequest;
 
     private BroadcastReceiver downloadReceiver = new BroadcastReceiver() {
@@ -148,8 +139,13 @@ public class ApplicationManager {
                     }
                     Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_FILE,
                             Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
-                    triggerInstallation(Uri.fromFile(new File(downloadDirectoryPath + File.separator +
-                            Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME)));
+                    try {
+                        triggerInstallation(Uri.fromFile(new File(downloadDirectoryPath + File.separator +
+                                Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME)));
+                    } catch (AndroidAgentException e) {
+                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
+                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, e.getMessage());
+                    }
                 } else {
                     Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_FAILED);
                     Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, "App file creation failed on the device.");
@@ -201,14 +197,14 @@ public class ApplicationManager {
         return appList;
     }
 
-    public boolean isAppRunning(String packageName) {
+    private boolean isAppRunning(String packageName) {
         boolean isRunning = false;
         try {
             Process process = Runtime.getRuntime().exec("ps");
             BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()));
             int read;
             char[] buffer = new char[4096];
-            StringBuffer output = new StringBuffer();
+            StringBuilder output = new StringBuilder();
             while ((read = in.read(buffer)) > 0) {
                 output.append(buffer, 0, read);
                 if (output.toString().contains(packageName)) {
@@ -221,9 +217,8 @@ public class ApplicationManager {
             }
         } catch (IOException e) {
             Log.e(TAG, "Running processes shell command failed execution." + e);
-        } finally {
-            return isRunning;
         }
+        return isRunning;
     }
 
     /**
@@ -243,24 +238,6 @@ public class ApplicationManager {
         return packagesInstalledByUser;
     }
 
-    /**
-     * Return the list of the package names of the apps(hidden and visible) that are user owned
-     *
-     * @return - list of package names of the apps that are not system apps
-     */
-    public List<String> getAppsOfUser() {
-        List<String> packagesInstalledByUser = new ArrayList<>();
-        int flags = PackageManager.GET_META_DATA | PackageManager.GET_SHARED_LIBRARY_FILES
-                | PackageManager.GET_UNINSTALLED_PACKAGES;
-        List<ApplicationInfo> applications = packageManager.getInstalledApplications(flags);
-        for (ApplicationInfo appInfo : applications) {
-            if (!((appInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 1)) {
-                packagesInstalledByUser.add(appInfo.packageName);
-            }
-        }
-        return packagesInstalledByUser;
-    }
-
     public boolean isPackageInstalled(String packagename) {
         try {
             PackageInfo packageInfo = packageManager.getPackageInfo(packagename, 0);
@@ -273,14 +250,13 @@ public class ApplicationManager {
         return false;
     }
 
-    private void triggerInstallation(Uri fileUri) {
+    private void triggerInstallation(Uri fileUri) throws AndroidAgentException {
         if (Constants.SYSTEM_APP_ENABLED) {
             Preference.putLong(context, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT,
                     Calendar.getInstance().getTimeInMillis());
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_INSTALL_APPLICATION, "",
                     fileUri.toString());
         } else {
-            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALLED);
             startInstallerIntent(fileUri);
         }
     }
@@ -290,11 +266,17 @@ public class ApplicationManager {
      *
      * @param fileUri - File URI should be passed in as a String.
      */
-    private void startInstallerIntent(Uri fileUri) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES))) {
-            installPackage(fileUri);
+    private void startInstallerIntent(Uri fileUri) throws AndroidAgentException {
+        if (fileUri == null || fileUri.getPath() == null) {
+            throw new AndroidAgentException("App installation request received with null fileUri");
+        }
+        if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES)) {
+            if (installPackage(fileUri)){
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALLED);
+            } else {
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
+            }
         } else {
             boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
@@ -315,13 +297,12 @@ public class ApplicationManager {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private boolean installPackage(Uri fileUri) {
-
         InputStream in;
         OutputStream out;
         String packageName = Preference.getString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         try {
+            //noinspection ConstantConditions
             File application = new File(fileUri.getPath());
             in = new FileInputStream(application);
             PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
@@ -368,23 +349,6 @@ public class ApplicationManager {
      */
     private boolean isSystemPackage(PackageInfo packageInfo) {
         return ((packageInfo.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0);
-    }
-
-    /**
-     * Returns a base64 encoded string for a particular image.
-     *
-     * @param drawable - Image as a Drawable object.
-     * @return - Base64 encoded value of the drawable.
-     */
-    public String encodeImage(Drawable drawable) {
-        Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
-        ByteArrayOutputStream outStream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.PNG, COMPRESSION_LEVEL, outStream);
-        byte[] bitmapContent = outStream.toByteArray();
-        String encodedImage = Base64.encodeToString(bitmapContent, Base64.NO_WRAP);
-        StreamHandler.closeOutputStream(outStream, TAG);
-
-        return encodedImage;
     }
 
     /**
@@ -465,21 +429,23 @@ public class ApplicationManager {
      * @param operationId   - Id of the operation.
      * @param operationCode - Requested operation code.
      */
-    public void setupAppDownload(String url, int operationId, String operationCode) {
+    private void setupAppDownload(String url, int operationId, String operationCode) {
         Preference.putInt(context, context.getResources().getString(
                 R.string.app_install_id), operationId);
         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, operationCode);
 
+        String appUrl;
         if (url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
             url = url.substring(url.lastIndexOf("/"), url.length());
-            this.appUrl = Constants.APP_MANAGER_HOST + Constants.APP_DOWNLOAD_ENDPOINT + url;
+            appUrl = Constants.APP_MANAGER_HOST + Constants.APP_DOWNLOAD_ENDPOINT + url;
         } else {
-            this.appUrl = url;
+            appUrl = url;
         }
 
         Preference.putLong(context, Constants.PreferenceFlag.DOWNLOAD_INITIATED_AT,
                 Calendar.getInstance().getTimeInMillis());
         Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_STARTED);
+        removeExistingFile();
         DownloadManager downloadManager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
         if (downloadManager != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
@@ -487,13 +453,12 @@ public class ApplicationManager {
             }
             IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
             context.registerReceiver(downloadReceiver, filter);
-            removeExistingFile();
-            downloadViaDownloadManager(this.appUrl, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
+            downloadViaDownloadManager(appUrl, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
         } else {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Using local downloader to download the application");
             }
-            downloadApp(this.appUrl);
+            downloadApp(appUrl);
         }
     }
 
@@ -577,9 +542,8 @@ public class ApplicationManager {
 
         if (Constants.SYSTEM_APP_ENABLED) {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                        CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES))) {
+        } else if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES)) {
             boolean isUninstalled = silentlyUninstallApplication(packageName);
             if (operation != null) {
                 if (isUninstalled) {
@@ -614,7 +578,6 @@ public class ApplicationManager {
      *
      * @param packageName - Application package name should be passed in as a String.
      */
-    @RequiresApi(Build.VERSION_CODES.LOLLIPOP)
     private boolean silentlyUninstallApplication(String packageName) {
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -714,9 +677,12 @@ public class ApplicationManager {
         String directory = Environment.getExternalStorageDirectory().getPath() +
                 Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
         File file = new File(directory);
-        file.mkdirs();
+        if (file.mkdirs()) {
+            Log.i(TAG, "Created directory path for download apks");
+        }
         File outputFile = new File(file, Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME);
         if (outputFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
             outputFile.delete();
         }
     }
@@ -727,7 +693,7 @@ public class ApplicationManager {
      * @param url     - File URL.
      * @param appName - Name of the application to be downloaded.
      */
-    private void downloadViaDownloadManager(String url, String appName) {
+    private void downloadViaDownloadManager(String url, @SuppressWarnings("SameParameterValue") String appName) {
         final DownloadManager downloadManager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
         Uri downloadUri = Uri.parse(url);
         DownloadManager.Request request = new DownloadManager.Request(downloadUri);
@@ -747,7 +713,12 @@ public class ApplicationManager {
         // within the application's external files directory
         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, appName);
         // Enqueue a new download and same the referenceId
-        downloadReference = downloadManager.enqueue(request);
+        if (downloadManager != null) {
+            downloadReference = downloadManager.enqueue(request);
+        } else {
+            Log.e(TAG, "Download manager unavailable");
+            return;
+        }
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -818,14 +789,8 @@ public class ApplicationManager {
                         try {
                             String directory = Environment.getExternalStorageDirectory().getPath() +
                                     Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
-                            File file = new File(directory);
-                            file.mkdirs();
-                            File outputFile = new File(file, Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME);
-
-                            if (outputFile.exists()) {
-                                outputFile.delete();
-                            }
-
+                            File outputDirectory = new File(directory);
+                            File outputFile = new File(outputDirectory, Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME);
                             outStream = new FileOutputStream(outputFile);
                             inStream = new ByteArrayInputStream(response);
 
@@ -848,6 +813,9 @@ public class ApplicationManager {
                             Log.e(TAG, error);
                             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_FAILED);
                             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
+                        } catch (AndroidAgentException e) {
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, e.getMessage());
                         } finally {
                             StreamHandler.closeOutputStream(outStream, TAG);
                             StreamHandler.closeInputStream(inStream, TAG);
@@ -870,7 +838,7 @@ public class ApplicationManager {
             }, null)
         {
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put("Content-Type", "application/json");
                 headers.put("Accept", "*/*");
@@ -903,7 +871,13 @@ public class ApplicationManager {
             }
         });
 
-        queue.add(volleyDownloadRequest);
+        if (queue != null) {
+            queue.add(volleyDownloadRequest);
+        } else {
+            Log.e(TAG, "Volly queue unavailable");
+            Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_FAILED);
+            Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, "Unable to connect with downloading queue.");
+        }
     }
 
 }

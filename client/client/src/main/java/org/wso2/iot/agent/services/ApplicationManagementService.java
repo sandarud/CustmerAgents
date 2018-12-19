@@ -79,6 +79,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
     private int id;
     private Context context;
     private ServerConfig utils;
+
     public ApplicationManagementService() {
         super(TAG);
     }

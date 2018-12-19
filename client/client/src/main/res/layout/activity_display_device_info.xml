@@ -62,7 +62,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 GB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -70,7 +70,7 @@
                         android:gravity="center_horizontal"
                         android:text="Total"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
 
                 </LinearLayout>
@@ -108,7 +108,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 GB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -116,7 +116,7 @@
                         android:gravity="center_horizontal"
                         android:text="Available"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
                 </LinearLayout>
 
@@ -142,7 +142,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 GB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -150,7 +150,7 @@
                         android:gravity="center_horizontal"
                         android:text="Total"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
 
                 </LinearLayout>
@@ -186,7 +186,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 MB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -194,7 +194,7 @@
                         android:gravity="center_horizontal"
                         android:text="Available"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
                 </LinearLayout>
 
@@ -220,7 +220,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 GB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -228,7 +228,7 @@
                         android:gravity="center_horizontal"
                         android:text="Total"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
                 </LinearLayout>
 
@@ -265,7 +265,7 @@
                         android:gravity="center_horizontal"
                         android:text="0 GB"
                         android:textColor="@color/white"
-                        android:textSize="20dp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="100dp"
@@ -273,7 +273,7 @@
                         android:gravity="center_horizontal"
                         android:text="Available"
                         android:textColor="@color/white"
-                        android:textSize="15dp" />
+                        android:textSize="15sp" />
 
                 </LinearLayout>
 
@@ -363,7 +363,7 @@
                         android:layout_weight="2"
                         android:text="Battery Health"
                         android:textColor="@color/non_prominent_button_text"
-                        android:textSize="17dp" />
+                        android:textSize="17sp" />
 
                     <TextView
                         android:id="@+id/batteryHealthText"
@@ -371,7 +371,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:text="N/A"
-                        android:textSize="17dp" />
+                        android:textSize="17sp" />
 
                 </LinearLayout>
 
@@ -381,7 +381,7 @@
                     android:layout_below="@+id/batterySection1"
                     android:layout_toEndOf="@+id/iconContainer"
                     android:orientation="horizontal"
-                    android:paddingLeft="10dp">
+                    android:paddingStart="10dp">
 
                     <TextView
                         android:layout_width="match_parent"
@@ -389,7 +389,7 @@
                         android:layout_weight="2  "
                         android:text="Status"
                         android:textColor="@color/non_prominent_button_text"
-                        android:textSize="17dp" />
+                        android:textSize="17sp" />
 
                     <TextView
                         android:id="@+id/batteryStatusText"
@@ -397,7 +397,7 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:text="N/A"
-                        android:textSize="17dp" />
+                        android:textSize="17sp" />
 
                 </LinearLayout>
 
@@ -420,7 +420,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:textSize="22dp"
+                    android:textSize="22sp"
                     android:gravity="center"
                     android:fontFamily="sans-serif-thin"
                     android:text="Current Cycle"/>
@@ -448,7 +448,7 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:textColor="@color/current_cycle_usage_text_color"
-                    android:textSize="45dp"
+                    android:textSize="45sp"
                     android:fontFamily="sans-serif-thin"
                     android:text="00.0 GB"/>
                 <LinearLayout
@@ -492,7 +492,7 @@
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:fontFamily="sans-serif-thin"
-                        android:textSize="30dp"
+                        android:textSize="30sp"
                         android:text="0.0 GB"/>
                     <TextView
                         android:id="@+id/currentWifiUsageTextView"
@@ -502,7 +502,7 @@
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-thin"
                         android:gravity="center"
-                        android:textSize="30dp"
+                        android:textSize="30sp"
                         android:text="0.0 GB"/>
 
                 </LinearLayout>

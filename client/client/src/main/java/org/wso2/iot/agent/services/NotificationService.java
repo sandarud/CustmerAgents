@@ -35,7 +35,9 @@
 
 package org.wso2.iot.agent.services;
 
-import android.app.*;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -43,13 +45,13 @@ import android.content.IntentFilter;
 import android.os.Build;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
+
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.wso2.iot.agent.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.beans.*;
 import org.wso2.iot.agent.beans.Notification;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.dao.NotificationDAO;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -144,16 +146,15 @@ public class NotificationService extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             int importance = NotificationManager.IMPORTANCE_HIGH;
             NotificationChannel mChannel = notifyManager
-                    .getNotificationChannel(Constants.NOTIFICATION_CHANNEL);
+                    .getNotificationChannel(Constants.NOTIFICATION_CHANNEL_ID);
             if (mChannel == null) {
-                mChannel = new NotificationChannel(Constants
-                        .NOTIFICATION_CHANNEL, messageTitle, importance);
+                mChannel = new NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, messageTitle, importance);
                 mChannel.enableVibration(true);
                 mChannel.setVibrationPattern(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
                 notifyManager.createNotificationChannel(mChannel);
             }
             NotificationCompat.Builder builder = new NotificationCompat
-                    .Builder(context, Constants.NOTIFICATION_CHANNEL);
+                    .Builder(context, Constants.NOTIFICATION_CHANNEL_ID);
             Intent notification = new Intent(context, NotificationReceiver.class);
             notification.putExtra(Constants.OPERATION_ID, operationId);
             PendingIntent pendingIntent = PendingIntent
@@ -167,12 +168,12 @@ public class NotificationService extends BroadcastReceiver {
                     .setTicker(messageText)
                     .setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
             notifyManager.notify(operationId, builder.build());
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        } else {
             Intent notification = new Intent(context, NotificationReceiver.class);
             notification.putExtra(Constants.OPERATION_ID, operationId);
             PendingIntent dismiss = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
             NotificationCompat.Builder mBuilder =
-                    new NotificationCompat.Builder(context)
+                    new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
                             .setSmallIcon(R.drawable.ic_notifications_white_24dp)
                             .setContentTitle(messageTitle)
                             .setContentText(messageText)
@@ -186,17 +187,6 @@ public class NotificationService extends BroadcastReceiver {
                             .addAction(R.drawable.dismiss, "Dismiss", dismiss);
 
             notifyManager.notify(operationId, mBuilder.build());
-
-        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            Intent intent = new Intent(context, AlertActivity.class);
-            intent.putExtra(context.getResources().getString(R.string.intent_extra_message_title), messageTitle);
-            intent.putExtra(context.getResources().getString(R.string.intent_extra_message_text), messageText);
-            intent.putExtra(context.getResources().getString(R.string.intent_extra_operation_id), operationId);
-            intent.putExtra(context.getResources().getString(R.string.intent_extra_type),
-                            context.getResources().getString(R.string.intent_extra_alert));
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
-                            Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            context.startActivity(intent);
         }
     }
 

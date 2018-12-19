@@ -55,12 +55,9 @@ import java.util.Arrays;
 
 public class AppDrawerAdapter extends BaseAdapter {
 
-    private String TAG = AppDrawerAdapter.class.getSimpleName();
-    private static final String ACTION_INSTALL_COMPLETE = "INSTALL_COMPLETED";
+    private static final String TAG = AppDrawerAdapter.class.getSimpleName();
     private static final String APP_STATE_DOWNLOAD_STARTED = "DOWNLOAD_STARTED";
     private static final String APP_STATE_DOWNLOAD_COMPLETED = "DOWNLOAD_COMPLETED";
-    private static final String APP_STATE_DOWNLOAD_FAILED = "DOWNLOAD_FAILED";
-    private static final String APP_STATE_INSTALL_FAILED = "INSTALL_FAILED";
     private static final String APP_STATE_INSTALLED = "INSTALLED";
     private static final String NEW_APP = "New App";
 
@@ -95,7 +92,7 @@ public class AppDrawerAdapter extends BaseAdapter {
             View view;
             if (convertView == null) {
                 // inflating a new view only when necessary
-                view = inflater.inflate(R.layout.kiosk_app_drawer, null);
+                view = inflater.inflate(R.layout.kiosk_app_drawer, parent);
             } else {
                 view = convertView;
             }
@@ -137,12 +134,12 @@ public class AppDrawerAdapter extends BaseAdapter {
     public void setAppList() {
         String appList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
         String temp = Preference.getString(context, context.getResources().getString(R.string.app_install_status));
-        if (temp != null && temp != "") {
+        if (temp != null && !temp.equals("")) {
             switch (temp) {
                 case APP_STATE_DOWNLOAD_STARTED:
                 case APP_STATE_DOWNLOAD_COMPLETED:
                 case APP_STATE_INSTALLED:
-                    if (appList != null && appList != "") {
+                    if (appList != null && !appList.equals("")) {
                         appList += "_" + NEW_APP;
                     } else {
                         appList = NEW_APP;

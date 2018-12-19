@@ -35,13 +35,10 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.media.projection.MediaProjectionManager;
-import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import android.util.Log;
 
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.utils.Constants;
@@ -49,13 +46,10 @@ import org.wso2.iot.agent.utils.Constants;
 /**
  * Activity which is used to show alerts throughout the application.
  */
-@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenShareActivity extends Activity {
 
-    private Context context;
-    private Resources resources;
     private static final String TAG = ScreenShareActivity.class.getSimpleName();
-    private MediaProjectionManager mgr;
+
     private static final int REQUEST_SCREENSHOT = 59706;
     private int maxWidth = 0;
     private int maxHeight = 0;
@@ -63,17 +57,18 @@ public class ScreenShareActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        context = ScreenShareActivity.this.getApplicationContext();
-        this.resources = context.getResources();
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
             this.maxWidth = extras.getInt(Constants.MAX_WIDTH, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_WIDTH);
             this.maxHeight = extras.getInt(Constants.MAX_HEIGHT, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT);
         }
-        mgr = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-        startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_SCREENSHOT);
+        MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        if (mgr != null) {
+            startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_SCREENSHOT);
+        } else {
+            Log.e(TAG, "Medial Projection Manager unavailable");
+        }
     }
-
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode,

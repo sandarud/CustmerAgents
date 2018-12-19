@@ -18,11 +18,9 @@
 
 package org.wso2.iot.agent.services.operation;
 
-import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
-import android.os.Build;
-import org.wso2.iot.agent.api.DeviceInfo;
+
 import org.wso2.iot.agent.utils.Constants;
 
 /**
@@ -30,28 +28,17 @@ import org.wso2.iot.agent.utils.Constants;
  */
 public class OperationManagerFactory {
 
-    private DeviceInfo info;
     private Context context;
     private DevicePolicyManager manager;
 
     public OperationManagerFactory(Context context) {
         this.context = context;
-        this.info = new DeviceInfo(context);
         this.manager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
     }
 
     public OperationManager getOperationManager() {
-        if ((info.getSdkVersion() >= Build.VERSION_CODES.JELLY_BEAN) &&
-                (info.getSdkVersion() < Build.VERSION_CODES.LOLLIPOP)) {
-            return new OperationManagerOlderSdk(context);
-        } else {
-            return getLollipopUpwardsOperationManager();
-        }
-    }
-
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
-    private OperationManager getLollipopUpwardsOperationManager() {
-        if(Constants.DEFAULT_OWNERSHIP == Constants.OWNERSHIP_COSU){
+        //noinspection ConstantConditions
+        if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)){
           return new OperationManagerCOSU(context);
         }
         else if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {

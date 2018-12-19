@@ -81,7 +81,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
         this.context = context;
     }
 
-    private void doAuthenticate(AuthenticationCallback callback) {
+    public void doAuthenticate(AuthenticationCallback callback) {
         this.authenticationCallback = callback;
 
         /* commenting temporally
@@ -93,11 +93,10 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             authenticator.doAuthenticate();
         */
 
-        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE ==
-                MUTUAL_SSL_AUTHENTICATOR) {
+        //noinspection ConstantConditions
+        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.equals(MUTUAL_SSL_AUTHENTICATOR)) {
             Log.i(TAG, "EMM auto enrollment using Mutual SSL");
-            ClientAuthenticator authenticator = new MutualSSLAuthenticator(
-                    IdentityProxy.getInstance().getContext(), authenticationCallback,
+            ClientAuthenticator authenticator = new MutualSSLAuthenticator(authenticationCallback,
                     Constants.AUTHENTICATION_REQUEST_CODE);
             authenticator.doAuthenticate();
         } else {

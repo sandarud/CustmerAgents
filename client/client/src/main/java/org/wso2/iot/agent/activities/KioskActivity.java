@@ -32,9 +32,8 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-package org.wso2.iot.agent;
+package org.wso2.iot.agent.activities;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -64,9 +63,10 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
-import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
@@ -96,20 +96,15 @@ public class KioskActivity extends Activity {
     private AudioManager audio;
     private int ringerMode;
     private int ringerVolume;
-    private Uri defaultRingtoneUri;
     private Ringtone defaultRingtone;
-    private DeviceInfo deviceInfo;
-    private SeekBar seekBarBrightness;
     private int brightness = 0;
     private static final int DEFAULT_FLAG = 0;
-    private ResponseReceiver receiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk);
         context = this.getApplicationContext();
-        deviceInfo = new DeviceInfo(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Preference.putBoolean(getApplicationContext(),
                 Constants.PreferenceFlag.DEVICE_ACTIVE, true);
@@ -118,11 +113,11 @@ public class KioskActivity extends Activity {
         textViewDate = findViewById(R.id.textViewDate);
         textViewBattery = findViewById(R.id.textViewBattery);
         textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
-        imageViewBatteryPlugged = findViewById(R.id.imageViewBattryPlugged);
+        imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
         audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         progressBarDeviceInitializing =
                 findViewById(R.id.progressBarDeviceInitializing);
-        seekBarBrightness = findViewById(R.id.seekBarBrightness);
+        SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
         seekBarBrightness.setMax(255);
         if (Constants.COSU_SECRET_EXIT) {
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
@@ -130,9 +125,7 @@ public class KioskActivity extends Activity {
                 public void onClick(View v) {
                     kioskExit++;
                     if (kioskExit == 6) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
+                        stopLockTask();
                         finish();
                     }
                 }
@@ -142,7 +135,7 @@ public class KioskActivity extends Activity {
         //broadcast intent receiver
         IntentFilter filter = new IntentFilter(ResponseReceiver.ACTION_RESP);
         filter.addCategory(Intent.CATEGORY_DEFAULT);
-        receiver = new ResponseReceiver();
+        ResponseReceiver receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
         //Brightness seekbar operation
@@ -181,17 +174,15 @@ public class KioskActivity extends Activity {
                         PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                         PackageManager.DONT_KILL_APP);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            try {
-                startLockTask();
-            } catch (Exception e) {
-                Log.e(TAG, e.getMessage());
-            }
+        try {
+            startLockTask();
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage());
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if (Constants.DEFAULT_OWNERSHIP.
-                equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+        //noinspection ConstantConditions
+        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -245,7 +236,7 @@ public class KioskActivity extends Activity {
 
     //Broadcast receiver for Ring and message operations
     public class ResponseReceiver extends BroadcastReceiver {
-        public static final String ACTION_RESP = "org.wso2.iot.agent.KioskActivity.MESSAGE_PROCESSED";
+        public static final String ACTION_RESP = "org.wso2.iot.agent.activities.KioskActivity.MESSAGE_PROCESSED";
 
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -266,7 +257,7 @@ public class KioskActivity extends Activity {
         }
     }
 
-    private void showDialog(String title, String message, String buttonText) {
+    private void showDialog(String title, String message, @SuppressWarnings("SameParameterValue") String buttonText) {
         final Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_kiosk);
         dialog.setTitle("New Notification");
@@ -397,9 +388,11 @@ public class KioskActivity extends Activity {
             String[] packageName = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 getApplicationContext().startActivity(launchIntent);
+            } else {
+                Log.e(TAG, "Launch intent is null");
             }
         }
     }
@@ -410,11 +403,6 @@ public class KioskActivity extends Activity {
         refreshAppDrawer();
         startEvents();
         startPolling();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
     }
 
     private void installKioskApp() {
@@ -436,9 +424,11 @@ public class KioskActivity extends Activity {
         if (packageName != null && !packageName.equals("")) {
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName);
-            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (launchIntent != null) {
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 getApplicationContext().startActivity(launchIntent);
+            } else {
+                Log.e(TAG, "Launch intent is null");
             }
         }
     }
@@ -458,7 +448,6 @@ public class KioskActivity extends Activity {
         }
     }
 
-    @TargetApi(21)
     private void startRing() {
 
         if (audio != null) {
@@ -467,20 +456,16 @@ public class KioskActivity extends Activity {
             audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
             audio.setStreamVolume(AudioManager.STREAM_RING, audio.getStreamMaxVolume
                     (AudioManager.STREAM_RING), AudioManager.FLAG_PLAY_SOUND);
-            defaultRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(this,
+            Uri defaultRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(this,
                     RingtoneManager.TYPE_RINGTONE);
             if (defaultRingtoneUri != null) {
                 defaultRingtone = RingtoneManager.getRingtone(this, defaultRingtoneUri);
                 if (defaultRingtone != null) {
-                    if (deviceInfo.getSdkVersion() >= Build.VERSION_CODES.LOLLIPOP) {
-                        AudioAttributes attributes = new AudioAttributes.Builder().
-                                setUsage(AudioAttributes.USAGE_NOTIFICATION).
-                                setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).
-                                build();
-                        defaultRingtone.setAudioAttributes(attributes);
-                    } else {
-                        defaultRingtone.setStreamType(AudioManager.STREAM_NOTIFICATION);
-                    }
+                    AudioAttributes attributes = new AudioAttributes.Builder().
+                            setUsage(AudioAttributes.USAGE_NOTIFICATION).
+                            setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).
+                            build();
+                    defaultRingtone.setAudioAttributes(attributes);
                     defaultRingtone.play();
                 }
             }

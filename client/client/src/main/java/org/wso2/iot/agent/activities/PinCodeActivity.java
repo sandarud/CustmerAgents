@@ -36,7 +36,6 @@ package org.wso2.iot.agent.activities;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.support.design.widget.TextInputLayout;
 import android.support.v4.content.ContextCompat;
@@ -107,10 +106,9 @@ public class PinCodeActivity extends AppCompatActivity {
 		btnPin.setTextColor(ContextCompat.getColor(this, R.color.black));
 		inputLayoutOldPinCode = findViewById(R.id.inputLayoutOldPinCode);
 
+		//noinspection ConstantConditions
 		if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-				startLockTask();
-			}
+			startLockTask();
 		}
 
 		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {

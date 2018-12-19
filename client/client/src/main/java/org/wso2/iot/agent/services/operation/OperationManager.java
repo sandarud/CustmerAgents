@@ -41,17 +41,18 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.res.Resources;
+import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
-import android.preference.PreferenceManager;
-import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
+import android.view.Display;
+import android.view.MotionEvent;
+import android.view.WindowManager;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,12 +66,13 @@ import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.wso2.iot.agent.AlertActivity;
+import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.InputEventHandler;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
@@ -111,6 +113,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
+
+import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
@@ -162,12 +166,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
 
     /* Retrieve context resources. */
-    public Resources getContextResources() {
+    Resources getContextResources() {
         return resources;
     }
 
     /* Retrieve resultBuilder. */
-    public ResultPayload getResultBuilder() {
+    ResultPayload getResultBuilder() {
         return resultBuilder;
     }
 
@@ -177,27 +181,27 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve cdmDeviceAdmin */
-    public ComponentName getCdmDeviceAdmin() {
+    ComponentName getCdmDeviceAdmin() {
         return cdmDeviceAdmin;
     }
 
     /* Retrieve default password length */
-    public int getDefaultPasswordLength() {
+    int getDefaultPasswordLength() {
         return DEFAULT_PASSWORD_LENGTH;
     }
 
     /* Retrieve appList */
-    public ApplicationManager getAppList() {
+    ApplicationManager getAppList() {
         return appList;
     }
 
     /* Retrieve Default Password Minimum Length */
-    public int getDefaultPasswordMinLength() {
+    int getDefaultPasswordMinLength() {
         return DEFAULT_PASSWORD_MIN_LENGTH;
     }
 
     /* Retrieve Day Milliseconds Multiplier */
-    public long getDayMillisecondsMultiplier() {
+    private long getDayMillisecondsMultiplier() {
         return DAY_MILLISECONDS_MULTIPLIER;
     }
 
@@ -207,12 +211,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve applicationManager */
-    public ApplicationManager getApplicationManager() {
+    ApplicationManager getApplicationManager() {
         return applicationManager;
     }
 
     /* Retrieve notification service instance*/
-    public NotificationService getNotificationService() {
+    NotificationService getNotificationService() {
         return notificationService;
     }
     /* End of methods used by child classes to access private variables in Parent Class */
@@ -222,7 +226,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void getDeviceInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getDeviceInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build();
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
@@ -239,7 +243,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceLocation deviceLocation = new DeviceLocation(context);
         Location currentLocation = deviceLocation.getCurrentLocation();
         Address currentAddress = deviceLocation.getCurrentAddress();
@@ -294,7 +298,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         ArrayList<DeviceAppInfo> apps = new ArrayList<>(appList.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
@@ -334,6 +338,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String savedPin = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_PIN);
         JSONObject result = new JSONObject();
         String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
+        //noinspection ConstantConditions
         if (Constants.DEFAULT_OWNERSHIP != null) {
             ownershipType = Constants.DEFAULT_OWNERSHIP;
         }
@@ -406,12 +411,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Upload file to server by calling fileUpload service.
      *
      * @param operation - operation object
-     * @throws AndroidAgentException - AndroidAgentException.
      */
-    public void uploadFile(Operation operation) throws AndroidAgentException {
+    public void uploadFile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
         Intent upload = new Intent(context, FileUploadService.class);
-        upload.putExtra(resources.getString(R.string.intent_extra_operation_object), operation);
+        upload.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
         context.startService(upload);
     }
 
@@ -419,12 +423,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Download file from server by calling file download service
      *
      * @param operation - operation object
-     * @throws AndroidAgentException - AndroidAgentException.
      */
-    public void downloadFile(Operation operation) throws AndroidAgentException {
+    void downloadFile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
         Intent upload = new Intent(context, FileDownloadService.class);
-        upload.putExtra(resources.getString(R.string.intent_extra_operation_object), operation);
+        upload.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
         context.startService(upload);
     }
 
@@ -434,11 +437,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - operation object
      */
     public void setResponse(Operation operation) {
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
-        editor.putInt(resources.getString(R.string.FILE_UPLOAD_ID), operation.getId());
-        editor.putString(resources.getString(R.string.FILE_UPLOAD_STATUS), operation.getStatus());
-        editor.putString(resources.getString(R.string.FILE_UPLOAD_RESPONSE), operation.getOperationResponse());
-        editor.apply();
+        Preference.putInt(context, Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
+        Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
+        Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
     }
 
     /**
@@ -446,11 +447,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void configureWifi(final org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        boolean wifiStatus;
-        String ssid = null;
-        String password = null;
-        WifiProfile wifiProfile = null;
+    void configureWifi(final org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        WifiProfile wifiProfile;
         final JSONObject result = new JSONObject();
 
         try {
@@ -535,7 +533,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void disableCamera(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void disableCamera(org.wso2.iot.agent.beans.Operation operation) {
         boolean camFunc = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
@@ -550,14 +548,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void muteDevice(org.wso2.iot.agent.beans.Operation operation) {
+    void muteDevice(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
 
         AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        audioManager.setStreamVolume(AudioManager.STREAM_RING, DEFAULT_VOLUME, DEFAULT_FLAG);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Device muted");
+        if (audioManager != null) {
+            audioManager.setStreamVolume(AudioManager.STREAM_RING, DEFAULT_VOLUME, DEFAULT_FLAG);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Device muted");
+            }
+        } else {
+            Log.e(TAG, "Audio manage unavailable on this device.");
         }
     }
 
@@ -566,7 +568,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void manageWebClip(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void manageWebClip(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         String appUrl;
         String title;
         String operationType;
@@ -599,7 +601,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param packageName - Application package name.
      */
-    public void triggerGooglePlayApp(String packageName) {
+    void triggerGooglePlayApp(String packageName) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "triggerGooglePlayApp started.");
         }
@@ -616,7 +618,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             String error = "App store is not installed. Cannot install the app";
             // Handling the exception when the market place is missing in the device
             Log.e(TAG, error, e);
-            Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS,
+            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                     context.getResources().getString(R.string.app_status_value_download_failed));
             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
         }
@@ -627,7 +629,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
@@ -670,7 +672,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void revokePolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void revokePolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "revokePolicy started.");
         }
@@ -696,7 +698,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void uninstallApplication(Operation operation) throws AndroidAgentException {
+    void uninstallApplication(Operation operation) throws AndroidAgentException {
         String packageName;
         String type;
         String schedule = null;
@@ -802,20 +804,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
             result.put(resources.getString(R.string.operation_status), status);
-
             operation.setPayLoad(result.toString());
-
-            if (status.equals(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS)) {
-                operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                resultBuilder.build(operation);
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Firmware upgrade started.");
-                }
-            } else {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Firmware upgrade failed due to download failure.");
-                resultBuilder.build(operation);
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            resultBuilder.build(operation);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Firmware upgrade started.");
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -836,20 +829,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
             result.put(resources.getString(R.string.operation_status), status);
-
             operation.setPayLoad(result.toString());
-
-            if (status.equals(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS)) {
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                resultBuilder.build(operation);
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Shell command received.");
-                }
-            } else {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Device reboot failed due to insufficient privileges.");
-                resultBuilder.build(operation);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Shell command received.");
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -864,7 +848,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @return operation list
      */
-    public List<org.wso2.iot.agent.beans.Operation> getResultPayload() {
+    List<org.wso2.iot.agent.beans.Operation> getResultPayload() {
         return resultBuilder.getResultPayload();
     }
 
@@ -873,7 +857,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void lockDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void lockDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         JSONObject inputData;
@@ -906,12 +890,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             NotificationManager notificationManager = (NotificationManager)
                     context.getSystemService(Context.NOTIFICATION_SERVICE);
             Intent intent = new Intent(context, AlreadyRegisteredActivity.class);
-            NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context)
-                    .setSmallIcon(R.drawable.ic_lock_white_24dp)
-                    .setContentTitle(context.getString(R.string.alert_message))
-                    .setContentText(message)
-                    .setAutoCancel(true)
-                    .setContentIntent(PendingIntent.getActivity(context, 0, intent, 0));
+            NotificationCompat.Builder mBuilder =
+                    new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
+                            .setSmallIcon(R.drawable.ic_lock_white_24dp)
+                            .setContentTitle(context.getString(R.string.alert_message))
+                            .setContentText(message)
+                            .setAutoCancel(true)
+                            .setContentIntent(PendingIntent.getActivity(context, 0, intent, 0));
             if (notificationManager != null) {
                 notificationManager.notify(0, mBuilder.build());
             } else {
@@ -925,7 +910,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public void enableHardLock(String message, Operation operation) {
+    private void enableHardLock(String message, Operation operation) {
         String payload = "false";
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -943,7 +928,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operabtion object.
      */
-    public void unlockDevice(org.wso2.iot.agent.beans.Operation operation) {
+    void unlockDevice(org.wso2.iot.agent.beans.Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             boolean isLocked = Preference.getBoolean(context, Constants.IS_LOCKED);
             if (isLocked) {
@@ -967,7 +952,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void installGooglePlayApp(Operation operation) throws AndroidAgentException {
+    void installGooglePlayApp(Operation operation) throws AndroidAgentException {
         String packageName;
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
@@ -995,7 +980,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         String serverAddress = null;
         JSONObject result = new JSONObject();
 
@@ -1037,7 +1022,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void getLogcat(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getLogcat(org.wso2.iot.agent.beans.Operation operation) {
         String logLevel = Constants.LogPublisher.LOG_LEVEL;
         if (Constants.SYSTEM_APP_ENABLED) {
             try {
@@ -1102,7 +1087,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
             eventPayload.setPayload(emmBuilder.toString());
             Gson logcatResponse = new Gson();
-            logcatFile.delete();
+            if (!logcatFile.delete()) {
+                Log.w(TAG, "Logcat not deleted");
+            }
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Logcat payload size: " + eventPayload.getPayload().length());
             }
@@ -1170,7 +1157,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation Operation received to start session
      * @throws AndroidAgentException Throws when error occur while connecting to session
      */
-    public void connectToRemoteSession(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void connectToRemoteSession(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             if (operation.getPayLoad() != null) {
@@ -1178,7 +1165,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Object serverUrl = payload.get("serverUrl");
                 Object uuidToValidateDevice = payload.get("uuidToValidateDevice");
                 if (serverUrl != null) {
-                    if(uuidToValidateDevice != null) {
+                    if (uuidToValidateDevice != null) {
                         // Initialize web socket session
                         WebSocketSessionHandler.getInstance(context).initializeSession(serverUrl.toString(),
                                 operation.getId(), uuidToValidateDevice.toString());
@@ -1198,7 +1185,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
             getResultBuilder().build(operation);
         } catch (Exception e) {
-            operation.setOperationResponse("Error connecting to websocket session.");
+            operation.setOperationResponse("Error connecting to web socket session.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Connection Error.", e);
         }
@@ -1208,21 +1195,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Process shell command
      *
      * @param operation - Device Operation
-     * @throws TransportHandlerException - Throws when session connection has an error
      */
-    public void processRemoteShell(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
-        RemoteShellExecutor.getInstance(context).executeCommand(operation);
+    public void processRemoteShell(org.wso2.iot.agent.beans.Operation operation) {
+        new RemoteShellExecutor().executeCommand(context, operation);
     }
 
     /**
      * Manage screen sharing operations
      *
      * @param operation - Device Operation
-     * @throws TransportHandlerException - Throws when session connection has an error
-     * @throws JSONException             - Throws when error occurs while parsing the payload
+     * @throws JSONException - Throws when error occurs while parsing the payload
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void screenCapture(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException,
+    public void screenCapture(org.wso2.iot.agent.beans.Operation operation) throws
             JSONException {
         String action;
         int maxHeight = Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT;
@@ -1245,11 +1229,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             Log.e(TAG, "Cannot parse the screen capture height and width");
                         }
                         // We need to unlock device to start the screen sharing
-                        if (!powerManager.isScreenOn()) {
-                            PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK
-                                    | PowerManager.ACQUIRE_CAUSES_WAKEUP, "ScreenLock");
-                            TempWakeLock.acquire();
-                            TempWakeLock.release();
+                        if (!powerManager.isInteractive()) {
+                            PowerManager.WakeLock tempWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK
+                                    | PowerManager.ACQUIRE_CAUSES_WAKEUP, Constants.AGENT_PACKAGE + ":ScreenLock");
+                            tempWakeLock.acquire(1000);
+                            tempWakeLock.release();
                         }
                         if (Constants.SYSTEM_APP_ENABLED) {
                             Intent i =
@@ -1290,20 +1274,86 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Device Operation
      * @throws TransportHandlerException - Throws when session connection has an error
-     * @throws JSONException             - Throws when error occurs while parsing the payload
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException,
-            JSONException {
-        if (Constants.SYSTEM_APP_ENABLED && ScreenSharingService.isScreenShared) {
+    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
+        if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
-                CommonUtils.callSystemApp(context, Constants.Operation.REMOTE_INPUT, operation.getPayLoad().toString(),
-                        null);
+                if (CommonUtils.hasPermission(context, android.Manifest.permission.INJECT_EVENTS)) {
+                    injectInput(operation.getPayLoad().toString());
+                } else if (Constants.SYSTEM_APP_ENABLED) {
+                    CommonUtils.callSystemApp(context, Constants.Operation.REMOTE_INPUT, operation.getPayLoad().toString(),
+                            null);
+                }
+                return;
             }
-        } else {
-            operation.setStatus("ERROR");
-            operation.setOperationResponse("Remote Input does not support");
-            WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+        }
+        operation.setStatus("ERROR");
+        operation.setOperationResponse("Remote Input does not support");
+        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+    }
+
+    /**
+     * Inject input to device
+     */
+    private void injectInput(String command) {
+        float x, y;
+        int duration = -1, motionAction = -1;
+        String action = null;
+        try {
+            JSONObject inputData = new JSONObject(command);
+            if (!inputData.has("x") || !inputData.has("y")) {
+                Log.e(TAG, "Incorrect input for x : " + inputData.get("x") + " y:" + inputData.get("y"));
+                return;
+            }
+
+            WindowManager wmgr = (WindowManager) context.getSystemService(WINDOW_SERVICE);
+            Display display;
+            if (wmgr != null) {
+                display = wmgr.getDefaultDisplay();
+            } else {
+                Log.e(TAG, "Window manager unavailable");
+                return;
+            }
+            Point size = new Point();
+            display.getSize(size);
+            x = Float.parseFloat(inputData.get("x").toString()) * (size.x + (size.x * Constants.X_COORDINATE_OFFSET));
+            y = Float.parseFloat(inputData.get("y").toString()) * (size.y + (size.y * Constants.Y_COORDINATE_OFFSET));
+
+            if (inputData.has("duration")) {
+                duration = Integer.valueOf(inputData.get("duration").toString());
+            }
+            if (inputData.has("action")) {
+                action = inputData.get("action").toString();
+            }
+            if (action != null) {
+                switch (action) {
+                    case "move":
+                        motionAction = MotionEvent.ACTION_MOVE;
+                        break;
+                    case "up":
+                        motionAction = MotionEvent.ACTION_UP;
+                        break;
+                    case "down":
+                        motionAction = MotionEvent.ACTION_DOWN;
+                        break;
+                    case "cancel":
+                        motionAction = MotionEvent.ACTION_CANCEL;
+                        break;
+                    default:
+                        Log.w(TAG, "Input manager does not support action: " + action);
+                        break;
+                }
+                if (motionAction != -1) {
+                    InputEventHandler.getInstance(context).injectTouchEvent(x, y, motionAction, duration);
+                }
+
+            }
+        } catch (JSONException e) {
+            Log.e(TAG, "Unable to parse command string", e);
+        } catch (NumberFormatException e) {
+            Log.e(TAG, "Unable to parse coordinated", e);
+        } catch (Exception e) {
+            Log.e(TAG, "Unable to inject the event", e);
         }
     }
 
@@ -1444,9 +1494,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkEncryptPolicy(Operation operation, ComplianceFeature policy) {
-        boolean encryptStatus = (getDevicePolicyManager().getStorageEncryptionStatus() != getDevicePolicyManager().
+        boolean encryptStatus = (getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.
                 ENCRYPTION_STATUS_UNSUPPORTED && getDevicePolicyManager().
-                getStorageEncryptionStatus() != getDevicePolicyManager().ENCRYPTION_STATUS_INACTIVE);
+                getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE);
 
         if ((operation.isEnabled() && encryptStatus) || (!operation.isEnabled() && !encryptStatus)) {
             policy.setCompliance(true);
@@ -1506,9 +1556,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object
      * @return - Compliance feature object
-     * @throws AndroidAgentException
+     * @throws AndroidAgentException - On invalid operation payload
      */
-    public ComplianceFeature checkAppRestrictionPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkAppRestrictionPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
 
         AppRestriction appRestriction =
                 CommonUtils.getAppRestrictionTypeAndList(operation, null, null);
@@ -1672,9 +1723,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Change the poling interval.
      *
      * @param operation - Operation object
-     * @throws AndroidAgentException
+     * @throws AndroidAgentException - On invalid operation format.
      */
-    public void setNotifierFrequency(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void setNotifierFrequency(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         try {
             if (operation.getPayLoad() != null) {
                 JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
@@ -1708,15 +1759,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
         String responseStatus;
         String response;
-        if (requestCode == Constants.DEVICE_INFO_REQUEST_CODE) {
-            if (result != null) {
-                responseStatus = result.get(Constants.STATUS_KEY);
-                if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
-                    response = result.get(Constants.RESPONSE);
-                    if (response != null && !response.isEmpty()) {
-                        if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, "onReceiveAPIResult." + response);
-                            Log.d(TAG, "Device information sent");
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "onReceiveAPIResult Request Code:" + requestCode);
+            if (requestCode == Constants.DEVICE_INFO_REQUEST_CODE) {
+                if (result != null) {
+                    responseStatus = result.get(Constants.STATUS_KEY);
+                    if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+                        response = result.get(Constants.RESPONSE);
+                        if (response != null && !response.isEmpty()) {
+                            Log.d(TAG, "onReceiveAPIResult: " + response);
+                            Log.d(TAG, "Device information sent.");
                         }
                     }
                 }

@@ -57,7 +57,7 @@ public class NotificationDAO {
     private DatabaseHelper dbHelper;
 
     public NotificationDAO(Context context) {
-        dbHelper = DatabaseHelper.getInstance(context);
+        dbHelper = new DatabaseHelper(context);
     }
 
     public synchronized void open() throws SQLException {
@@ -94,24 +94,11 @@ public class NotificationDAO {
         return null;
     }
 
-    public boolean updateNotification(int id, Notification.Status status) {
+    public void updateNotification(int id, Notification.Status status) {
         ContentValues args = new ContentValues();
         args.put(Constants.NotificationTable.STATUS, status.toString());
         args.put(Constants.NotificationTable.RESPONSE_TIME, Calendar.getInstance().getTime().toString());
-        return db.update(Constants.NotificationTable.NAME, args, "id" + "=" + id, null) > 0;
-    }
-
-    public List<Notification> getAllNotifications() {
-        List<Notification> notifications = new ArrayList<>();
-        Cursor result = db.rawQuery("SELECT * FROM " + Constants.NotificationTable.NAME, null);
-        result.moveToFirst();
-        while (!result.isAfterLast()) {
-            Notification comment = cursorToNotification(result);
-            notifications.add(comment);
-            result.moveToNext();
-        }
-        result.close();
-        return notifications;
+        db.update(Constants.NotificationTable.NAME, args, "id" + "=" + id, null);
     }
 
     public List<Notification> getAllDismissedNotifications() {

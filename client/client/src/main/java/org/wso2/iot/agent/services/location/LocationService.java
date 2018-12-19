@@ -102,25 +102,20 @@ public class LocationService extends Service implements LocationListener {
             Log.d(TAG, "Starting service with ID: " + startId);
         }
         if (Constants.ASK_TO_ENABLE_LOCATION) {
-            if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                try {
-                    int locationSetting = Settings.Secure.getInt(this.getContentResolver(),
-                            Settings.Secure.LOCATION_MODE);
-                    if (locationSetting == 0) {
-                        CommonUtils.displayNotification(this,
-                                R.drawable.ic_warning_white_24dp,
-                                this.getResources().getString(R.string.title_need_location),
-                                this.getResources().getString(R.string.msg_need_location),
-                                AlreadyRegisteredActivity.class,
-                                Constants.LOCATION_DISABLED,
-                                Constants.LOCATION_DISABLED_NOTIFICATION_ID);
-                    }
-                } catch (Settings.SettingNotFoundException e) {
-                    Log.w(TAG, "Location setting is not available on this device");
+            try {
+                int locationSetting = Settings.Secure.getInt(this.getContentResolver(),
+                        Settings.Secure.LOCATION_MODE);
+                if (locationSetting == 0) {
+                    CommonUtils.displayNotification(this,
+                            R.drawable.ic_warning_white_24dp,
+                            this.getResources().getString(R.string.title_need_location),
+                            this.getResources().getString(R.string.msg_need_location),
+                            AlreadyRegisteredActivity.class,
+                            Constants.LOCATION_DISABLED,
+                            Constants.LOCATION_DISABLED_NOTIFICATION_ID);
                 }
-            } else {
-                Log.w(TAG, "Location setting retrieval is not supported by API level "
-                        + android.os.Build.VERSION.SDK_INT);
+            } catch (Settings.SettingNotFoundException e) {
+                Log.w(TAG, "Location setting is not available on this device");
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M

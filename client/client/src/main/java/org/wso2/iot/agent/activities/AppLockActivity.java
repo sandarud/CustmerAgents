@@ -14,7 +14,7 @@
  *  specific language governing permissions and limitations
  *  under the License.
  */
-package org.wso2.iot.agent;
+package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -24,12 +24,11 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.R;
 
 public class AppLockActivity extends Activity {
 
     private String message;
-    private Button btnOK;
-    private TextView txtMessage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,8 +36,8 @@ public class AppLockActivity extends Activity {
 
         setContentView(R.layout.activity_app_lock);
 
-        btnOK = findViewById(R.id.btnOK);
-        txtMessage = findViewById(R.id.txtMessage);
+        Button btnOK = findViewById(R.id.btnOK);
+        TextView txtMessage = findViewById(R.id.txtMessage);
 
         Bundle extras = getIntent().getExtras();
         if (extras != null) {

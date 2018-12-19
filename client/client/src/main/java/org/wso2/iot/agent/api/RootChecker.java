@@ -41,7 +41,6 @@ import java.io.File;
 /**
  * This class represents all the APIs to check if the device is Rooted or not.
  */
-@SuppressWarnings("WeakerAccess")
 public class RootChecker {
 	private static final String TAG = RootChecker.class.getSimpleName();
 

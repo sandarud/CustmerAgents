@@ -46,7 +46,6 @@ import android.view.View;
 import android.widget.TextView;
 
 import org.wso2.iot.agent.BuildConfig;
-import org.wso2.iot.agent.KioskActivity;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.services.EnrollmentService;
@@ -132,6 +131,7 @@ public class SplashActivity extends Activity {
     }
 
     private void startActivity() {
+        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             instantiatedActivityClass = KioskActivity.class;
         } else if (Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_ACTIVE)) {

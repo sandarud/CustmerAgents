@@ -103,7 +103,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             registerEvent.register();
         }
 
-        if (!CommonUtils.isServiceRunning(context, LocationService.class)) {
+        if (CommonUtils.isServiceNotRunning(context, LocationService.class)) {
             Intent serviceIntent = new Intent(context, LocationService.class);
             context.startService(serviceIntent);
         }
@@ -113,6 +113,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
+            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
                 Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, true);
                 Intent i = new Intent(context, SplashActivity.class);

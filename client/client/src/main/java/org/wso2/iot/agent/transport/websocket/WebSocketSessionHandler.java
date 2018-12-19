@@ -35,8 +35,6 @@ package org.wso2.iot.agent.transport.websocket;
 
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
-import android.support.annotation.RequiresApi;
 import android.util.Log;
 
 import org.java_websocket.drafts.Draft_17;
@@ -59,13 +57,13 @@ import java.net.URISyntaxException;
  */
 public class WebSocketSessionHandler {
 
+    private static final String TAG = WebSocketSessionHandler.class.getSimpleName();
+
     private static WebSocketSessionHandler wsInstance;
     private Context context;
-    private String serverUrl;
     private int operationId;
     private AndroidWebSocketClient androidWebSocketClient;
-    private static final String TAG = WebSocketSessionHandler.class.getSimpleName();
-    private static Object instance_lock = new Object();
+    private static final Object instance_lock = new Object();
     private OperationManager operationManager;
     private final Object writeLockObject = new Object();
 
@@ -112,7 +110,6 @@ public class WebSocketSessionHandler {
             ServerConfig serverConfig = new ServerConfig();
             serverURL = serverURL.replace("localhost", serverConfig.getHostFromPreferences(context));
         }
-        this.serverUrl = serverURL;
         this.operationId = operationId;
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null) {
             if (androidWebSocketClient.getConnection().isConnecting() || androidWebSocketClient.getConnection().isOpen()) {
@@ -136,11 +133,10 @@ public class WebSocketSessionHandler {
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     /*
      * Use to handle web socket message
      */
-    public void handleSessionMessage(String message) throws TransportHandlerException {
+    void handleSessionMessage(String message) throws TransportHandlerException {
         Operation operation = new Operation();
         try {
             JSONObject request = new JSONObject(message);
@@ -182,30 +178,13 @@ public class WebSocketSessionHandler {
     /**
      * Close the web socket session
      */
-    public void endSession() {
+    void endSession() {
         context.stopService(new Intent(context, ScreenSharingService.class));
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null &&
                 androidWebSocketClient.getConnection().isOpen()) {
             androidWebSocketClient.close();
         }
         context.stopService(new Intent(context, ScreenSharingService.class));
-    }
-
-    /**
-     * Send String message to remote client using web socket session
-     *
-     * @param message String message
-     */
-    public void sendMessage(String message) {
-        if (message != null && androidWebSocketClient != null && androidWebSocketClient.getConnection().isOpen()) {
-            synchronized (writeLockObject) {
-                androidWebSocketClient.send(message);
-            }
-        } else if (message == null) {
-            Log.w(TAG, "Message cannot be null for operation id " + operationId);
-        } else {
-            Log.w(TAG, "android web service client already closed for operation id " + operationId);
-        }
     }
 
     /**
@@ -229,7 +208,6 @@ public class WebSocketSessionHandler {
      * Send message to remote client using web socket session
      *
      * @param operation Operation info for given message
-     * @throws TransportHandlerException
      */
     public void sendMessage(Operation operation) throws TransportHandlerException {
         try {
@@ -259,11 +237,8 @@ public class WebSocketSessionHandler {
      *
      * @return operation id
      */
-    public int getOperationId() {
+    int getOperationId() {
         return operationId;
     }
 
-    public void setOperationId(int operationId) {
-        this.operationId = operationId;
-    }
 }

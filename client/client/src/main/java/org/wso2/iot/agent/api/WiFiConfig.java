@@ -34,15 +34,12 @@
  */
 package org.wso2.iot.agent.api;
 
-
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiEnterpriseConfig;
 import android.net.wifi.WifiManager;
-import android.os.Build;
 import android.util.Base64;
 import android.util.Log;
 
@@ -86,7 +83,7 @@ public class WiFiConfig {
         wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         connectivityManager =
                 (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        if (!isConnected(context, ConnectivityManager.TYPE_WIFI)) {
+        if (!isConnected(ConnectivityManager.TYPE_WIFI)) {
             wifiManager.setWifiEnabled(true);
         }
     }
@@ -94,15 +91,14 @@ public class WiFiConfig {
     /**
      * Checks whether the WIFI is switched on.
      *
-     * @param context     - Application context.
      * @param networkType - Network type (WIFI/Data).
      */
-    private boolean isConnected(Context context, int networkType) {
+    private boolean isConnected(@SuppressWarnings("SameParameterValue") int networkType) {
         NetworkInfo networkInfo = null;
         if (connectivityManager != null) {
             networkInfo = connectivityManager.getNetworkInfo(networkType);
         }
-        return networkInfo == null ? false : networkInfo.isConnected();
+        return networkInfo != null && networkInfo.isConnected();
     }
 
 
@@ -113,9 +109,9 @@ public class WiFiConfig {
      */
     public void setWifiConfig(final WifiProfile profile, final WifiConfigCreationListener listener) {
         final WifiConfiguration wifiConfig = new WifiConfiguration();
-        boolean isSaveSuccessful = false;
-        boolean isNetworkEnabled = false;
-        int result = 0;
+        boolean isSaveSuccessful;
+        boolean isNetworkEnabled;
+        int result;
 
         if (profile != null && profile.getType() != null) {
             wifiConfig.SSID = "\"" + profile.getSsid() + "\"";
@@ -134,7 +130,7 @@ public class WiFiConfig {
                     wifiConfig.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.WEP40);
                     wifiConfig.allowedGroupCiphers.set(WifiConfiguration.GroupCipher.WEP104);
 
-                    if(profile.getPassword() != null){
+                    if (profile.getPassword() != null) {
                         wifiConfig.wepKeys[WIFI_CONFIG_DEFAULT_INDEX] = "\"" + profile.getPassword() + "\"";
                     }
 
@@ -150,154 +146,140 @@ public class WiFiConfig {
                     wifiConfig.allowedPairwiseCiphers.set(WifiConfiguration.PairwiseCipher.CCMP);
                     wifiConfig.allowedProtocols.set(WifiConfiguration.Protocol.RSN);
                     wifiConfig.allowedProtocols.set(WifiConfiguration.Protocol.WPA);
-                    if(profile.getPassword() != null){
+                    if (profile.getPassword() != null) {
                         wifiConfig.preSharedKey = "\"" + profile.getPassword() + "\"";
                     }
                     break;
                 case EAP:
                     //If profile identity equals the pattern pick the username from the agent
-                    if(profile.getIdentity() != null && profile.getIdentity().equals(Constants.USERNAME_PATTERN)) {
+                    if (profile.getIdentity() != null && profile.getIdentity().equals(Constants.USERNAME_PATTERN)) {
                         profile.setIdentity(Preference.getString(context, Constants.USERNAME));
                     }
 
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-                        wifiConfig.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_EAP);
-                        wifiConfig.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.IEEE8021X);
+                    wifiConfig.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.WPA_EAP);
+                    wifiConfig.allowedKeyManagement.set(WifiConfiguration.KeyMgmt.IEEE8021X);
 
-                        switch (profile.getEapMethod()) {
-                            case PEAP:
-                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PEAP);
-                                if(profile.getIdentity() != null){
-                                    wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
-                                }
-                                if(profile.getAnonymousIdentity() != null){
-                                    wifiConfig. enterpriseConfig.setAnonymousIdentity(profile.getAnonymousIdentity());
-                                }
-                                if(profile.getPassword() != null){
-                                    wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
-                                }
-                                switch (profile.getPhase2()) {
-                                    case GTC:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.GTC);
-                                        break;
-                                    case MCHAPV2:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
-                                        break;
-                                    default:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
-                                }
-                                if(profile.getCaCert() != null){
-                                    wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
-                                }
-                                break;
-                            case TLS:
-                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.TLS);
-                                if(profile.getIdentity() != null){
-                                    wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
-                                }
-                                if(profile.getCaCert() != null){
-                                    wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
-                                }
-                                wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
-                                wifiConfig.enterpriseConfig.setAnonymousIdentity(WIFI_ANONYMOUS_ID);
-                                if(Constants.ENABLE_DEVICE_CERTIFICATE_GENERATION){
-
-                                    try {
-                                        CommonUtils.generateDeviceCertificate(context, new DeviceCertCreationListener() {
-                                            @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR2)
-                                            @Override
-                                            public void onDeviceCertCreated(InputStream inputStream) {
-                                                try {
-                                                    KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
-                                                    keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                                    Enumeration<String> aliases = keyStore.aliases();
-                                                    while (aliases.hasMoreElements()) {
-                                                        String alias = aliases.nextElement();
-                                                        Log.d(TAG, "alias: " + alias);
-                                                        X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
-                                                        Log.d(TAG, cert.toString());
-                                                        PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                                        Log.d(TAG, key.toString());
-                                                        wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
-                                                    }
-                                                    wifiManager.setWifiEnabled(true);
-                                                    int result = wifiManager.addNetwork(wifiConfig);
-                                                    boolean isSaveSuccessful = wifiManager.saveConfiguration();
-                                                    boolean isNetworkEnabled = wifiManager.enableNetwork(result, true);
-                                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                                        Log.d(TAG, "add Network returned." + result);
-                                                        Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful);
-                                                        Log.d(TAG, "enableNetwork returned." + isNetworkEnabled);
-                                                    }
-                                                    listener.onCreateWifiConfig(isSaveSuccessful);
-                                                } catch (IOException e) {
-                                                   Log.d(TAG, e.getMessage());
-                                                } catch (CertificateException e) {
-                                                    Log.d(TAG, e.getMessage());
-                                                } catch (UnrecoverableKeyException e) {
-                                                    Log.d(TAG, e.getMessage());
-                                                } catch (NoSuchAlgorithmException e) {
-                                                    Log.d(TAG, e.getMessage());
-                                                } catch (KeyStoreException e) {
-                                                    Log.d(TAG, e.getMessage());
-                                                }
-                                            }
-                                        });
-
-                                    } catch (AndroidAgentException e) {
-                                        e.printStackTrace();
-                                    }
-                                }
-                                return;
-                            case TTLS:
-                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.TTLS);
-                                if(profile.getIdentity() != null){
-                                    wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
-                                }
-                                if(profile.getAnonymousIdentity() != null){
-                                    wifiConfig. enterpriseConfig.setAnonymousIdentity(profile.getAnonymousIdentity());
-                                }
-                                if(profile.getPassword() != null){
-                                    wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
-                                }
-                                switch (profile.getPhase2()) {
-                                    case PAP:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.PAP);
-                                        break;
-                                    case GTC:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.GTC);
-                                        break;
-                                    case MCHAP:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAP);
-                                        break;
-                                    case MCHAPV2:
-                                        wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
-                                        break;
-                                    default:
-                                        wifiConfig. enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
-                                }
-                                if(profile.getCaCert() != null){
-                                    wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
-                                }
-                                break;
-                            case PWD:
-                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PWD);
+                    switch (profile.getEapMethod()) {
+                        case PEAP:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PEAP);
+                            if (profile.getIdentity() != null) {
                                 wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
-                                if(profile.getPassword() != null){
-                                    wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
+                            }
+                            if (profile.getAnonymousIdentity() != null) {
+                                wifiConfig.enterpriseConfig.setAnonymousIdentity(profile.getAnonymousIdentity());
+                            }
+                            if (profile.getPassword() != null) {
+                                wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
+                            }
+                            switch (profile.getPhase2()) {
+                                case GTC:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.GTC);
+                                    break;
+                                case MCHAPV2:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
+                                    break;
+                                default:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
+                            }
+                            if (profile.getCaCert() != null) {
+                                wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
+                            }
+                            break;
+                        case TLS:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.TLS);
+                            if (profile.getIdentity() != null) {
+                                wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
+                            }
+                            if (profile.getCaCert() != null) {
+                                wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
+                            }
+                            wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
+                            wifiConfig.enterpriseConfig.setAnonymousIdentity(WIFI_ANONYMOUS_ID);
+                            if (Constants.ENABLE_DEVICE_CERTIFICATE_GENERATION) {
+
+                                try {
+                                    CommonUtils.generateDeviceCertificate(context, new DeviceCertCreationListener() {
+                                        @Override
+                                        public void onDeviceCertCreated(InputStream inputStream) {
+                                            try {
+                                                KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
+                                                keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                                Enumeration<String> aliases = keyStore.aliases();
+                                                while (aliases.hasMoreElements()) {
+                                                    String alias = aliases.nextElement();
+                                                    Log.d(TAG, "alias: " + alias);
+                                                    X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
+                                                    Log.d(TAG, cert.toString());
+                                                    PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                                    Log.d(TAG, key.toString());
+                                                    wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
+                                                }
+                                                wifiManager.setWifiEnabled(true);
+                                                int result = wifiManager.addNetwork(wifiConfig);
+                                                boolean isSaveSuccessful = wifiManager.saveConfiguration();
+                                                boolean isNetworkEnabled = wifiManager.enableNetwork(result, true);
+                                                if (Constants.DEBUG_MODE_ENABLED) {
+                                                    Log.d(TAG, "add Network returned." + result);
+                                                    Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful);
+                                                    Log.d(TAG, "enableNetwork returned." + isNetworkEnabled);
+                                                }
+                                                listener.onCreateWifiConfig(isSaveSuccessful);
+                                            } catch (IOException | CertificateException | UnrecoverableKeyException
+                                                    | NoSuchAlgorithmException | KeyStoreException e) {
+                                                Log.d(TAG, e.getMessage());
+                                            }
+                                        }
+                                    });
+
+                                } catch (AndroidAgentException e) {
+                                    e.printStackTrace();
                                 }
-                                break;
-                            case SIM:
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                    wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.SIM);
-                                }
-                                break;
-                            case AKA:
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                    wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.AKA);
-                                }
-                                break;
-                        }
+                            }
+                            return;
+                        case TTLS:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.TTLS);
+                            if (profile.getIdentity() != null) {
+                                wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
+                            }
+                            if (profile.getAnonymousIdentity() != null) {
+                                wifiConfig.enterpriseConfig.setAnonymousIdentity(profile.getAnonymousIdentity());
+                            }
+                            if (profile.getPassword() != null) {
+                                wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
+                            }
+                            switch (profile.getPhase2()) {
+                                case PAP:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.PAP);
+                                    break;
+                                case GTC:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.GTC);
+                                    break;
+                                case MCHAP:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAP);
+                                    break;
+                                case MCHAPV2:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.MSCHAPV2);
+                                    break;
+                                default:
+                                    wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
+                            }
+                            if (profile.getCaCert() != null) {
+                                wifiConfig.enterpriseConfig.setCaCertificate(getCertifcate(profile));
+                            }
+                            break;
+                        case PWD:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.PWD);
+                            wifiConfig.enterpriseConfig.setIdentity(profile.getIdentity());
+                            if (profile.getPassword() != null) {
+                                wifiConfig.enterpriseConfig.setPassword(profile.getPassword());
+                            }
+                            break;
+                        case SIM:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.SIM);
+                            break;
+                        case AKA:
+                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.AKA);
+                            break;
                     }
                     break;
                 default:
@@ -382,19 +364,15 @@ public class WiFiConfig {
      *
      * @param ssid - SSID of the WIFI profile which needs to be removed.
      */
-    public boolean removeWifiConfigurationBySsid(String ssid) {
+    public void removeWifiConfigurationBySsid(String ssid) {
         List<WifiConfiguration> configuredNetworks = wifiManager.getConfiguredNetworks();
-        boolean isRemoved = false;
         for (WifiConfiguration configuration : configuredNetworks) {
             if (configuration.SSID != null && configuration.SSID.equals(ssid)) {
                 wifiManager.removeNetwork(configuration.networkId);
                 wifiManager.saveConfiguration();
-                isRemoved = true;
                 break;
             }
         }
-
-        return isRemoved;
     }
 
     /**

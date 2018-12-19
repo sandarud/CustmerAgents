@@ -17,23 +17,18 @@
  */
 buildscript {
     repositories {
-        jcenter()
         google()
-        maven {
-            url 'https://maven.google.com/'
-            name 'Google'
-        }
+        jcenter()
     }
 
-
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.1.1'
-        classpath 'com.google.gms:google-services:3.1.0'
+        classpath 'com.android.tools.build:gradle:3.1.4'
+        classpath 'com.google.gms:google-services:4.2.0'
     }
 }
 
 task wrapper(type: Wrapper) {
-    gradleVersion = '3.1.1'
+    gradleVersion = '3.1.4'
 }
 
 allprojects {
@@ -41,8 +36,5 @@ allprojects {
         google()
         jcenter()
         maven { url "https://jitpack.io" }
-        maven {
-            url "https://maven.google.com"
-        }
     }
 }

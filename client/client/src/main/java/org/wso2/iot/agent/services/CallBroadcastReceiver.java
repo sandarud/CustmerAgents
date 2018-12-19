@@ -133,7 +133,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
         try {
             audioFile = File.createTempFile(file_name, ".amr", directory);
         } catch (IOException e) {
-            Log.i(TAG, e.getMessage());
+            Log.e(TAG, e.getMessage());
         }
         recorder = new MediaRecorder();
         recorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
@@ -144,10 +144,8 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             recorder.prepare();
             recorder.start();
             recordStarted = true;
-        } catch (IllegalStateException e) {
-            Log.i(TAG, e.getMessage());
-        } catch (IOException e) {
-            Log.i(TAG, e.getMessage());
+        } catch (IllegalStateException | IOException e) {
+            Log.e(TAG, e.getMessage());
         }
     }
 

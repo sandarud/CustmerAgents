@@ -15,18 +15,17 @@
  *  under the License.
  */
 
-package org.wso2.iot.agent;
-
-import android.annotation.TargetApi;
-import android.os.Build;
-import android.util.Log;
-import android.view.Window;
-import android.view.WindowManager;
+package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
 /**
@@ -51,17 +50,11 @@ public class LockActivity extends Activity {
         enablePinnedActivity();
 
         TextView adminMessage = findViewById(R.id.admin_message);
-        if (extras.getString(Constants.ADMIN_MESSAGE) != null) {
+        if (extras != null && extras.getString(Constants.ADMIN_MESSAGE) != null) {
             adminMessage.setText(extras.getString(Constants.ADMIN_MESSAGE));
         }
     }
 
-    @Override
-    protected void onPostCreate(Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-    }
-
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void enablePinnedActivity() {
         startLockTask();
         if (Constants.DEBUG_MODE_ENABLED) {

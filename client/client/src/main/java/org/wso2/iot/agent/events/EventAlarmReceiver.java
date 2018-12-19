@@ -43,6 +43,8 @@ import android.util.Log;
 import org.wso2.iot.agent.events.listeners.RuntimeStateListener;
 import org.wso2.iot.agent.utils.Constants;
 
+import java.lang.ref.WeakReference;
+
 /**
  * This class is a broadcast receiver which triggers events. This is like a callback of a
  * scheduled task.
@@ -60,22 +62,32 @@ public class EventAlarmReceiver extends BroadcastReceiver {
             final int requestCode = intent.getExtras().getInt(Constants.EventListeners.REQUEST_CODE);
             // If the default listener is used, all event initialisation can be done in the bellow if
             // block.
+            new RuntimeListnerTask(context, requestCode).execute();
+        }
+    }
 
-            new AsyncTask<Void, Void, Integer>() {
+    private static class RuntimeListnerTask extends AsyncTask<Void, Void, Integer> {
 
-                @Override
-                protected Integer doInBackground(Void... params) {
-                    if (requestCode == Constants.EventListeners.DEFAULT_LISTENER_CODE) {
-                        RuntimeStateListener runtimeStateListener = new RuntimeStateListener();
-                        runtimeStateListener.startListening();
-                    }
-                    return requestCode;
-                }
+        private WeakReference<Context> contextReference;
+        private int requestCode;
 
-                @Override
-                protected void onPostExecute(Integer reqCode) {
-                }
-            }.execute();
+        // only retain a weak reference to the activity
+        RuntimeListnerTask(Context context, int requestCode) {
+            this.contextReference = new WeakReference<>(context);
+            this.requestCode = requestCode;
+        }
+
+        @Override
+        protected Integer doInBackground(Void... params) {
+            if (requestCode == Constants.EventListeners.DEFAULT_LISTENER_CODE) {
+                RuntimeStateListener runtimeStateListener = new RuntimeStateListener(contextReference.get());
+                runtimeStateListener.startListening();
+            }
+            return requestCode;
+        }
+
+        @Override
+        protected void onPostExecute(Integer reqCode) {
         }
     }
 

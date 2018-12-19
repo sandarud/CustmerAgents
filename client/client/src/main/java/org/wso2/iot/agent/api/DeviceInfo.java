@@ -39,8 +39,6 @@ import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -52,12 +50,9 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.List;
-
 /**
  * This class represents all the device information related APIs.
  */
-@SuppressLint("HardwareIds")
 public class DeviceInfo {
 	private Context context;
 	private TelephonyManager telephonyManager;
@@ -122,14 +117,6 @@ public class DeviceInfo {
 	}
 
 	/**
-	 * Returns the SDK Version number.
-	 * @return - Device android SDK version number.
-	 */
-	public int getSdkVersion() {
-		return android.os.Build.VERSION.SDK_INT;
-	}
-
-	/**
 	 * Returns the device name.
 	 * @return - Device name.
 	 */
@@ -141,7 +128,7 @@ public class DeviceInfo {
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
 	public String getIMEI() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
@@ -151,7 +138,7 @@ public class DeviceInfo {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
-		if (Build.VERSION.SDK_INT < 26) {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
 			deviceId = telephonyManager.getDeviceId();
 		} else {
 			deviceId = telephonyManager.getImei();
@@ -163,7 +150,7 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
 	public String getIMSINumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
@@ -178,6 +165,7 @@ public class DeviceInfo {
 	 * Returns the device WiFi MAC.
 	 * @return - Device WiFi MAC.
 	 */
+	@SuppressLint("HardwareIds")
 	public String getMACAddress() {
 		WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
 		if (wifiManager != null) {
@@ -197,25 +185,10 @@ public class DeviceInfo {
 	}
 
 	/**
-	 * Returns the SIM serial number.
-	 * @return - Device SIM serial number.
-	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
-	public String getSimSerialNumber() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		}
-		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getSimSerialNumber();
-		}
-		return null;
-	}
-
-	/**
 	 * Returns the phone number.
 	 * @return - Device SIM serial number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
 	public String getPhoneNumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
@@ -230,23 +203,9 @@ public class DeviceInfo {
 	 * Returns the hardware serial number.
 	 * @return - Hardware serial number.
 	 */
+	@SuppressLint("HardwareIds")
 	public String getDeviceSerialNumber() {
 		return Build.SERIAL;
-	}
-
-	/**
-	 * Returns all the sensors available on the device as a List.
-	 * @return - List of all the sensors available on the device.
-	 */
-	public List<Sensor> getAllSensors() {
-		SensorManager sensorManager =
-                              (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-
-		if (sensorManager != null) {
-			return sensorManager.getSensorList(Sensor.TYPE_ALL);
-		} else {
-			return null;
-		}
 	}
 
 	/**

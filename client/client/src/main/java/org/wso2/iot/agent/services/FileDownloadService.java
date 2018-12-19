@@ -36,10 +36,7 @@ package org.wso2.iot.agent.services;
 
 import android.app.IntentService;
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.res.Resources;
 import android.os.Environment;
-import android.preference.PreferenceManager;
 import android.support.annotation.Nullable;
 import android.util.Log;
 
@@ -56,10 +53,10 @@ import org.apache.commons.net.ftp.FTPSClient;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.HTTPAuthenticator;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
@@ -83,8 +80,6 @@ import static org.wso2.iot.agent.utils.FileTransferUtils.cleanupStreams;
 public class FileDownloadService extends IntentService {
 
     private static final String TAG = FileDownloadService.class.getSimpleName();
-    private Resources resources;
-    private SharedPreferences.Editor editor;
 
     public FileDownloadService() {
         super(TAG);
@@ -95,11 +90,9 @@ public class FileDownloadService extends IntentService {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Starting File upload service");
         }
-        resources = getResources();
-        editor = PreferenceManager.getDefaultSharedPreferences(this).edit();
         if (intent != null && intent.getExtras() != null) {
-            Operation operation = (Operation) intent.getExtras().getSerializable(resources.
-                    getString(R.string.intent_extra_operation_object));
+            Operation operation = (Operation) intent.getExtras()
+                    .getSerializable(Constants.FileTransfer.intent_extra_operation_object);
             try {
                 downloadFile(operation);
             } catch (AndroidAgentException e) {
@@ -160,10 +153,9 @@ public class FileDownloadService extends IntentService {
     }
 
     private void setResponse(Operation operation) {
-        editor.putInt(resources.getString(R.string.FILE_DOWNLOAD_ID), operation.getId());
-        editor.putString(resources.getString(R.string.FILE_DOWNLOAD_STATUS), operation.getStatus());
-        editor.putString(resources.getString(R.string.FILE_DOWNLOAD_RESPONSE), operation.getOperationResponse());
-        editor.apply();
+        Preference.putInt(this, Constants.FileTransfer.FILE_DOWNLOAD_ID, operation.getId());
+        Preference.putString(this, Constants.FileTransfer.FILE_DOWNLOAD_STATUS, operation.getStatus());
+        Preference.putString(this, Constants.FileTransfer.FILE_DOWNLOAD_RESPONSE, operation.getOperationResponse());
     }
 
     private void selectDownloadClient(String protocol, Operation operation, String host, String ftpUserName,

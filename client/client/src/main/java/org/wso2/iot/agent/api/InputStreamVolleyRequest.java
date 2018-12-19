@@ -51,10 +51,10 @@ public class InputStreamVolleyRequest extends Request<byte[]> {
     private Map<String, String> mParams;
 
     //create a static map for directly accessing headers.
-    public Map<String, String> responseHeaders ;
+    Map<String, String> responseHeaders ;
 
-    public InputStreamVolleyRequest(int method, String mUrl ,Response.Listener<byte[]> listener,
-                                    Response.ErrorListener errorListener, HashMap<String, String> params) {
+    InputStreamVolleyRequest(int method, String mUrl, Response.Listener<byte[]> listener,
+                             Response.ErrorListener errorListener, HashMap<String, String> params) {
         super(method, mUrl, errorListener);
         setShouldCache(false);
         mListener = listener;
@@ -62,8 +62,7 @@ public class InputStreamVolleyRequest extends Request<byte[]> {
     }
 
     @Override
-    protected Map<String, String> getParams()
-            throws com.android.volley.AuthFailureError {
+    protected Map<String, String> getParams() {
         return mParams;
     }
 

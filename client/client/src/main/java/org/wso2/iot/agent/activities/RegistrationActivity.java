@@ -36,22 +36,22 @@ package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.app.ProgressDialog;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
-import android.os.Handler;
+import android.support.annotation.NonNull;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.firebase.iid.InstanceIdResult;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.KioskActivity;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -70,21 +70,9 @@ import java.util.Map;
 public class RegistrationActivity extends Activity implements APIResultCallBack {
 
 	private static final String TAG = RegistrationActivity.class.getSimpleName();
-	private static final int FCM_TOKEN_WAIT_MILLIS = 60000;
 
 	private Context context;
 	private ProgressDialog progressDialog;
-	private boolean isFCMTokenReceiverRegistered = false;
-
-	private BroadcastReceiver fcmTokenReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(Context context, Intent intent) {
-			unregisterReceiver(fcmTokenReceiver);
-			isFCMTokenReceiverRegistered = true;
-			CommonDialogUtils.stopProgressDialog(progressDialog);
-			registerDevice();
-		}
-	};
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -110,9 +98,6 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	protected void onPause(){
 		super.onPause();
 		CommonDialogUtils.stopProgressDialog(progressDialog);
-		if (isFCMTokenReceiverRegistered) {
-			unregisterReceiver(fcmTokenReceiver);
-		}
 	}
 
 	private void registerDevice() {
@@ -264,6 +249,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 					CommonDialogUtils.stopProgressDialog(progressDialog);
+					//noinspection ConstantConditions //Ignore as this is set by build.prop
 					if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 						loadKioskActivity();
 					} else {
@@ -278,6 +264,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			}
 		} else if (Constants.POLICY_REQUEST_CODE == requestCode) {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
+			//noinspection ConstantConditions //Ignore as this is set by build.prop
 			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 				loadKioskActivity();
 			} else {
@@ -289,6 +276,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				displayConnectionError();
 			} else {
 				CommonDialogUtils.stopProgressDialog(progressDialog);
+				//noinspection ConstantConditions //Ignore as this is set by build.prop
 				if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 					loadKioskActivity();
 				} else {
@@ -320,51 +308,23 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					getResources().getString(R.string.dialog_enrolling),
 					getResources().getString(R.string.dialog_configuring_fcm),
 					null);
-			isFCMTokenReceiverRegistered = true;
-			registerReceiver(fcmTokenReceiver,
-					new IntentFilter(Constants.FCM_TOKEN_REFRESHED_BROADCAST_ACTION));
-			new Thread(new Runnable() {
+			Log.i(TAG, "FCM registration initiated.");
+			FirebaseInstanceId.getInstance().getInstanceId()
+					.addOnSuccessListener(RegistrationActivity.this, new OnSuccessListener<InstanceIdResult>() {
 				@Override
-				public void run() {
-					int attempts = FCM_TOKEN_WAIT_MILLIS / 5000;
-					String token;
-					while (--attempts > 0) {
-						try {
-							Thread.sleep(5000);
-						} catch (InterruptedException e) {
-							break;
-						}
-						token = FirebaseInstanceId.getInstance().getToken();
-						if (token == null) {
-							token = Preference.getString(context, Constants.FCM_REG_ID);
-						}
-						if (token != null) {
-							if (Constants.DEBUG_MODE_ENABLED){
-								Log.d(TAG, "FCM Token: " + token);
-							}
-							Preference.putString(context, Constants.FCM_REG_ID, token);
-							new Handler().post(new Runnable() {
-								@Override
-								public void run() {
-									unregisterReceiver(fcmTokenReceiver);
-									isFCMTokenReceiverRegistered = true;
-									CommonDialogUtils.stopProgressDialog(progressDialog);
-									registerDevice();
-								}
-							});
-							return;
-						}
-					}
-					new Handler().post(new Runnable() {
-						@Override
-						public void run() {
-							unregisterReceiver(fcmTokenReceiver);
-							isFCMTokenReceiverRegistered = false;
-							displayFCMServicesError();
-						}
-					});
+				public void onSuccess(InstanceIdResult instanceIdResult) {
+					String token = instanceIdResult.getToken();
+					Preference.putString(context, Constants.FCM_REG_ID, token);
+					CommonDialogUtils.stopProgressDialog(progressDialog);
+					registerDevice();
 				}
-			}).start();
+			}).addOnFailureListener(RegistrationActivity.this, new OnFailureListener() {
+				@Override
+				public void onFailure(@NonNull Exception e) {
+					Log.e(TAG, "Registration Id is not available during enrollment.", e);
+					displayFCMServicesError();
+				}
+			});
 		}
 	}
 

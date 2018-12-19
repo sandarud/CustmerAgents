@@ -39,6 +39,7 @@ package org.wso2.iot.agent.adapters;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
@@ -60,7 +61,6 @@ public class DeviceInfoRecycleViewAdapter
         extends RecyclerView.Adapter<DeviceInfoRecycleViewAdapter.ViewHolder> {
     private List<DeviceInfoHolder> mData;
     private LayoutInflater mInflater;
-    private ItemClickListener mClickListener;
     private Context context;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
@@ -69,14 +69,15 @@ public class DeviceInfoRecycleViewAdapter
         this.context = context;
     }
 
+    @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = mInflater.inflate(R.layout.fragment_info_feed_raw, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         DeviceInfoHolder deviceInfoHolder = mData.get(position);
         holder.iconImage.setImageResource(deviceInfoHolder.getIconId());
         holder.titleText.setText(deviceInfoHolder.getTitle());
@@ -108,25 +109,7 @@ public class DeviceInfoRecycleViewAdapter
 
         @Override
         public void onClick(View view) {
-            if (mClickListener != null) mClickListener.onItemClick(view, getAdapterPosition());
         }
-    }
-
-    public DeviceInfoHolder getItem(int id) {
-        return mData.get(id);
-    }
-
-    public void setClickListener(ItemClickListener itemClickListener) {
-        this.mClickListener = itemClickListener;
-    }
-
-    public interface ItemClickListener {
-        void onItemClick(View view, int position);
-    }
-
-    @Override
-    public void onAttachedToRecyclerView(RecyclerView recyclerView) {
-        super.onAttachedToRecyclerView(recyclerView);
     }
 
 }

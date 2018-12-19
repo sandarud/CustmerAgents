@@ -363,7 +363,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void hideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -391,7 +390,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void unhideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -419,7 +417,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void blockUninstallByPackageName(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -447,7 +444,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setProfileName(Operation operation) throws AndroidAgentException {
         //sets the name of the user since the agent is the device owner.
@@ -477,7 +473,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void handleOwnersRestriction(Operation operation) throws AndroidAgentException {
         boolean isEnable = operation.isEnabled();
@@ -635,7 +630,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
         boolean isEnable = operation.isEnabled();
@@ -648,7 +642,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
         boolean isEnable = operation.isEnabled();
@@ -661,7 +654,6 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
         int releaseTime;

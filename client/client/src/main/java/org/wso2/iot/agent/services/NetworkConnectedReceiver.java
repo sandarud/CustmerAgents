@@ -43,13 +43,22 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 public class NetworkConnectedReceiver extends BroadcastReceiver {
+
     private static final String FRESH_BOOTUP_FLAG = "fresh_bootup";
     private static final String TAG = NetworkConnectedReceiver.class.getName();
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        if (intent != null) {
+            String action = intent.getAction();
+            if (!"android.net.wifi.STATE_CHANGE".equals(action) &&
+                    !"android.net.conn.CONNECTIVITY_CHANGE".equals(action)) {
+                Log.e(TAG, "Received broadcast with spoofed action: " + action);
+                return;
+            }
+        }
         Log.i(TAG, "Network change event triggered.");
-        if (!CommonUtils.isServiceRunning(context, NetworkSateInfoService.class)) {
+        if (CommonUtils.isServiceNotRunning(context, NetworkSateInfoService.class)) {
             Intent serviceIntent = new Intent(context, NetworkSateInfoService.class);
             context.startService(serviceIntent);
             try {

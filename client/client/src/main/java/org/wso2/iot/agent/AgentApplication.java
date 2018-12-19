@@ -88,6 +88,7 @@ public class AgentApplication extends MultiDexApplication {
     public void onCreate() {
         super.onCreate();
 
+        //noinspection ConstantConditions
         if (Constants.LogPublisher.LOG_PUBLISHER_IN_USE.equals(Constants.LogPublisher.SPLUNK_PUBLISHER)) {
             if (Constants.SplunkConfigs.TYPE_MINT.equals(Constants.SplunkConfigs.DATA_COLLECTOR_TYPE)) {
                 Mint.initAndStartSession(getApplicationContext(), Constants.SplunkConfigs.API_KEY);

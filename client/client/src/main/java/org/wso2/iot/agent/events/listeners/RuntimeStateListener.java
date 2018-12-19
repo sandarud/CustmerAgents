@@ -35,11 +35,12 @@
 
 package org.wso2.iot.agent.events.listeners;
 
+import android.content.Context;
 import android.util.Log;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Application;
-import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -49,14 +50,19 @@ import org.wso2.iot.agent.utils.Constants;
  * This is to listen to Runtime information such as CPU anf publish those events.
  */
 public class RuntimeStateListener implements AlertEventListener {
-    private static final int CPU_THRESHOLD = 75;
+
     private static final String TAG = RuntimeStateListener.class.getName();
+
+    private static final int CPU_THRESHOLD = 75;
+    private Context context;
+
+    public RuntimeStateListener(Context context) {
+        this.context = context;
+    }
 
     @Override
     public void startListening() {
-        RuntimeInfo runtimeInfo = new RuntimeInfo(EventRegistry.context,
-                                                  new String[]{"top", "-n", "1",
-                                                               "-m", "1", "-s", "cpu"});
+        RuntimeInfo runtimeInfo = new RuntimeInfo(context, new String[]{"top", "-n", "1", "-m", "1", "-s", "cpu"});
         Application application = runtimeInfo.getHighestCPU();
         if (application.getCpu() > CPU_THRESHOLD) {
             try {
@@ -80,8 +86,8 @@ public class RuntimeStateListener implements AlertEventListener {
         EventPayload eventPayload = new EventPayload();
         eventPayload.setPayload(payload);
         eventPayload.setType(type);
-        if (EventRegistry.context != null) {
-            HttpDataPublisher httpDataPublisher = new HttpDataPublisher(EventRegistry.context);
+        if (context != null) {
+            HttpDataPublisher httpDataPublisher = new HttpDataPublisher(context);
             httpDataPublisher.publish(eventPayload);
         } else {
             Log.w(TAG, "Event registry context not available.");

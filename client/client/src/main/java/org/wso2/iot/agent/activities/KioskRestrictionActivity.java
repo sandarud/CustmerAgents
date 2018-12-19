@@ -41,7 +41,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -53,11 +52,10 @@ import org.wso2.iot.agent.utils.Constants;
  * This class handles device lock-down functionality.
  */
 public class KioskRestrictionActivity extends Activity {
-    private TextView textViewWipeData;
     TextView textViewKiosk;
     TextView textViewLaunch;
     int kioskExit;
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,21 +70,18 @@ public class KioskRestrictionActivity extends Activity {
                     kioskExit++;
                     Toast.makeText(getApplicationContext(),Constants.DEVICE_LOCK_NOTICE,Toast.LENGTH_LONG).show();
                     if(kioskExit == 6){
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
+                        stopLockTask();
                         finish();
                     }
                 }
             });
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            startLockTask();
-        }
+        startLockTask();
 
-        textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if(Constants.DEFAULT_OWNERSHIP == Constants.OWNERSHIP_COSU && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
+        TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
+        //noinspection ConstantConditions
+        if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -110,8 +105,9 @@ public class KioskRestrictionActivity extends Activity {
             });
         }
     }
+
     @Override
     public void onBackPressed() {
-
+        //To avoid handling back press
     }
 }

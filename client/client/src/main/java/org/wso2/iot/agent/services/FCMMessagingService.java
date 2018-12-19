@@ -59,6 +59,15 @@ public class FCMMessagingService extends FirebaseMessagingService {
     private static volatile boolean hasPending = false;
 
     @Override
+    public void onNewToken(String mToken) {
+        super.onNewToken(mToken);
+        if (Constants.DEBUG_MODE_ENABLED){
+            Log.d(TAG, "FCM Token: " + mToken);
+        }
+        Preference.putString(this, Constants.FCM_REG_ID, mToken);
+    }
+
+    @Override
     public void onMessageReceived(RemoteMessage message) {
         Log.i(TAG, "New FCM notification. Message id: " + message.getMessageId());
         syncMessages();

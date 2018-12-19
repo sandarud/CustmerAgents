@@ -142,15 +142,12 @@ public class DynamicClientManager implements APIResultCallBack {
      * @param utils Server configurations
      *
      * @return true if unregistration success, else false.
-     * @throws AndroidAgentException
      */
-    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils)
-            throws AndroidAgentException {
-        StringBuilder endPoint = new StringBuilder();
-        endPoint.append(utils.getAPIServerURL(context));
-        endPoint.append(Constants.API_APPLICATION_UNREGISTRATION_CONTEXT);
-        endPoint.append("?" + APPLICATION_NAME + "=").append(profile.getApplicationName());
-        CommonUtils.callSecuredAPI(context, endPoint.toString(),
+    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils) {
+        String endPoint = utils.getAPIServerURL(context) +
+                Constants.API_APPLICATION_UNREGISTRATION_CONTEXT +
+                "?" + APPLICATION_NAME + "=" + profile.getApplicationName();
+        CommonUtils.callSecuredAPI(context, endPoint,
                 org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.DELETE,
                 null, this, DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE);
         return true;
@@ -246,7 +243,7 @@ public class DynamicClientManager implements APIResultCallBack {
                     headers.put("Accept", "application/json");
                     headers.put("User-Agent", Constants.USER_AGENT);
                     if (username != null && password != null) {
-                        String basicAuthValue = basicAuthValue = "Basic " +
+                        String basicAuthValue = "Basic " +
                                 new String(Base64.encodeBase64((username + ":" + password)
                                         .getBytes()));
                         headers.put("Authorization", basicAuthValue);

@@ -55,16 +55,29 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.Objects;
 
 public class KioskAppInstallationListener extends BroadcastReceiver {
+
     private static final String TAG = OperationManagerCOSU.class.getSimpleName();
+
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmfDeviceAdmin;
 
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public void onReceive(Context context, Intent intent) {
-        devicePolicyManager =
-                (DevicePolicyManager) context.getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (intent != null) {
+            String action = intent.getAction();
+            if (!"android.intent.action.PACKAGE_ADDED".equals(action)) {
+                Log.e(TAG, "Received broadcast with spoofed action: " + action);
+                return;
+            }
+        }
+        devicePolicyManager = (DevicePolicyManager) context.getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmfDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context.getApplicationContext());
+
+        if (intent == null || intent.getData() == null) {
+            return;
+        }
 
         String lockTaskPackages;
         String packageName = intent.getData().getEncodedSchemeSpecificPart();
@@ -72,16 +85,16 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
             Preference.putString(context.getApplicationContext(),
                     Constants.KIOSK_APP_PACKAGE_NAME, packageName);
             lockTaskPackages = Constants.AGENT_PACKAGE
-                            + context.getString(R.string.kiosk_application_package_split_regex)
-                            + packageName;
+                    + context.getString(R.string.kiosk_application_package_split_regex)
+                    + packageName;
         } else {
             String currentList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
             if (currentList == null) {
                 Preference.putString(context.getApplicationContext(),
                         Constants.KIOSK_APP_PACKAGE_NAME, packageName);
                 lockTaskPackages = Constants.AGENT_PACKAGE
-                                + context.getString(R.string.kiosk_application_package_split_regex)
-                                + packageName;
+                        + context.getString(R.string.kiosk_application_package_split_regex)
+                        + packageName;
             } else {
                 if (!currentList.contains(packageName)) {
                     Preference.putString(context.getApplicationContext(),
@@ -90,24 +103,23 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
                                     + packageName);
 
                     lockTaskPackages = Constants.AGENT_PACKAGE
-                                    + context.getString(R.string.kiosk_application_package_split_regex)
-                                    + currentList
-                                    + context.getString(R.string.kiosk_application_package_split_regex)
-                                    + packageName;
+                            + context.getString(R.string.kiosk_application_package_split_regex)
+                            + currentList
+                            + context.getString(R.string.kiosk_application_package_split_regex)
+                            + packageName;
 
                 } else {
-                    String newPackageList = "";
+                    StringBuilder newPackageList = new StringBuilder();
                     String[] currentListArr =
                             currentList.split(context.getString(R.string.kiosk_application_package_split_regex));
                     for (String appPN : currentListArr) {
                         if (!appPN.equals(packageName)) {
-                            newPackageList += appPN
-                                    + context.getString(R.string.kiosk_application_package_split_regex);
+                            newPackageList.append(appPN).append(context.getString(R.string.kiosk_application_package_split_regex));
                         }
                     }
-                    newPackageList += packageName;
+                    newPackageList.append(packageName);
                     Preference.putString(context.getApplicationContext(),
-                            Constants.KIOSK_APP_PACKAGE_NAME, newPackageList);
+                            Constants.KIOSK_APP_PACKAGE_NAME, newPackageList.toString());
                     lockTaskPackages = Constants.AGENT_PACKAGE +
                             context.getString(R.string.kiosk_application_package_split_regex) +
                             newPackageList;
@@ -130,31 +142,29 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
         Log.d(TAG, "addIfPremissionEnforcementExist triggered.");
         try {
             String permittedAppData = Preference.getString(context, Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA);
-            if (permittedAppData != null && permittedAppData != "") {
+            if (permittedAppData != null && !permittedAppData.equals("")) {
                 JSONArray permittedAppsData = new JSONArray(permittedAppData);
-                if (!permittedAppsData.equals(null)) {
-                    for (int i = 0; i < permittedAppsData.length(); i++) {
-                        permittedApp = new JSONObject(permittedAppsData.getString(i));
-                        permittedPackageName = permittedApp.getString(Constants.RuntimePermissionPolicy.PACKAGE_NAME);
+                for (int i = 0; i < permittedAppsData.length(); i++) {
+                    permittedApp = new JSONObject(permittedAppsData.getString(i));
+                    permittedPackageName = permittedApp.getString(Constants.RuntimePermissionPolicy.PACKAGE_NAME);
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, permittedPackageName + " <-> " + installedPackageName);
+                    }
+                    if (Objects.equals(permittedPackageName, installedPackageName)) {
                         if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, permittedPackageName + " <-> " + installedPackageName);
+                            Log.d(TAG, "packageName found of payload.");
                         }
-                        if (Objects.equals(permittedPackageName, installedPackageName)) {
-                            if (Constants.DEBUG_MODE_ENABLED) {
-                                Log.d(TAG, "packageName found of payload.");
-                            }
-                            permissionName = permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_NAME);
-                            permissionType = Integer.parseInt(permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_TYPE));
+                        permissionName = permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_NAME);
+                        permissionType = Integer.parseInt(permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_TYPE));
 
-                            if (permissionName.equals(Constants.RuntimePermissionPolicy.ALL_PERMISSIONS)) {
-                                String[] permissionList = context.getResources().getStringArray(R.array.runtime_permission_list_array);
-                                for (String permission : permissionList) {
-                                    devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permission, permissionType);
-                                }
+                        if (permissionName.equals(Constants.RuntimePermissionPolicy.ALL_PERMISSIONS)) {
+                            String[] permissionList = context.getResources().getStringArray(R.array.runtime_permission_list_array);
+                            for (String permission : permissionList) {
+                                devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permission, permissionType);
                             }
-                            devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permissionName, permissionType);
-                            break;
                         }
+                        devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permissionName, permissionType);
+                        break;
                     }
                 }
             }

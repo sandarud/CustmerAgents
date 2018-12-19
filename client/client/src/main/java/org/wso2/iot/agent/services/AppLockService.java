@@ -21,10 +21,9 @@ import android.app.ActivityManager;
 import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.util.Log;
 
-import org.wso2.iot.agent.AppLockActivity;
+import org.wso2.iot.agent.activities.AppLockActivity;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.util.List;
@@ -54,22 +53,10 @@ public class AppLockService extends IntentService {
 		lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
 		                    Intent.FLAG_ACTIVITY_NEW_TASK);
 		if (am != null) {
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-				String[] activePackages = am.getRunningAppProcesses().get(0).pkgList;
-				for (int i = 0; i < activePackages.length; i++) {
-					for (String app : appList) {
-						if (app.equals(activePackages[i])) {
-							startActivity(lockIntent);
-						}
-					}
-				}
-			} else {
-				// The first in the list of RunningTasks is always the foreground task.
-				ActivityManager.RunningTaskInfo foregroundTaskInfo =
-						am.getRunningTasks(1).get(0);
-				String foregroundTaskPackageName = foregroundTaskInfo.topActivity.getPackageName();
+			String[] activePackages = am.getRunningAppProcesses().get(0).pkgList;
+			for (String activePackage : activePackages) {
 				for (String app : appList) {
-					if (app.equals(foregroundTaskPackageName)) {
+					if (app.equals(activePackage)) {
 						startActivity(lockIntent);
 					}
 				}

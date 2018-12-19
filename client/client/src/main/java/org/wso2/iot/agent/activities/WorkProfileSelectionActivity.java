@@ -35,11 +35,9 @@
 
 package org.wso2.iot.agent.activities;
 
-import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.os.Bundle;
 import android.support.v7.app.AppCompatActivity;
 import android.view.View;
@@ -77,6 +75,7 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
             if (isDeviceActive || Constants.SKIP_WORK_PROFILE_CREATION) {
                 skipToEnrollment();
             }
+            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
                 skipToEnrollment();
             } else if (androidForWorkCompatibility.getCode()) {
@@ -91,7 +90,6 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void manageAndroidForWorkReception() {
         if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             /* If the managed profile is already set up, we show the enrollment screen. */
