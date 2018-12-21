@@ -229,9 +229,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             startLockTask();
         }
 
-        TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
         //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+            TextView textViewWipeData = findViewById(R.id.textViewWipeData);
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new OnClickListener() {
                 @Override
@@ -496,25 +496,23 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * Start device admin activation request.
      */
     private void startDeviceAdminPrompt() {
-        if (Constants.SKIP_DEVICE_ADMIN) {
-            Log.w(TAG, "Device admin functionalities are disabled.");
-            Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
-            checkManifestPermissions();
-            return;
-        }
         if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             checkManifestPermissions();
             CommonUtils.callSystemApp(context, null, null, null);
             Log.i(TAG, "Administration enabled!");
+        } else if (Constants.SKIP_DEVICE_ADMIN) {
+            Log.w(TAG, "Device admin functionalities are disabled.");
+            Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
+            checkManifestPermissions();
         } else {
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
                     getSystemService(Context.DEVICE_POLICY_SERVICE);
-            ComponentName cdmDeviceAdmin =
-                    new ComponentName(AuthenticationActivity.this, AgentDeviceAdminReceiver.class);
             if (devicePolicyManager == null) {
                 Log.e(TAG, "Device policy manager does not available in this device.");
                 return;
             }
+            ComponentName cdmDeviceAdmin =
+                    new ComponentName(AuthenticationActivity.this, AgentDeviceAdminReceiver.class);
             if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                 Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
                 deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
@@ -720,6 +718,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (deviceType != null && Constants.OWNERSHIP_BYOD.equals(deviceType.trim())) {
+            if (Constants.SKIP_LICENSE) {
+                Preference.putBoolean(context, Constants.PreferenceFlag.IS_AGREED, true);
+            }
             boolean isAgreed = Preference.getBoolean(context, Constants.PreferenceFlag.IS_AGREED);
             if (!isAgreed) {
                 final OnCancelListener cancelListener = new OnCancelListener() {
@@ -1411,11 +1412,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                             equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
                                     MUTUAL_SSL_AUTHENTICATOR)) {
-                if (Constants.SKIP_LICENSE) {
-                    startDeviceAdminPrompt();
-                } else {
-                    getLicense();
-                }
+                getLicense();
             }
         }
     }

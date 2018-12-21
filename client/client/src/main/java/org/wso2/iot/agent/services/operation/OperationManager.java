@@ -47,6 +47,7 @@ import android.location.Location;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.FileUtils;
 import android.os.PowerManager;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
@@ -66,9 +67,9 @@ import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -1059,19 +1060,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             eventPayload.setType("LOGCAT");
             eventPayload.setDeviceIdentifier(CommonUtils.getAndroidId(context));
 
-            StringBuilder emmBuilder = new StringBuilder();
-            StringBuilder publisherBuilder = new StringBuilder();
+            StringBuilder logcatStringBuilder = new StringBuilder();
             int index = 0;
             String line;
             ReversedLinesFileReader reversedLinesFileReader = new ReversedLinesFileReader(logcatFile, Charset.forName("US-ASCII"));
             while ((line = reversedLinesFileReader.readLine()) != null) {
-                publisherBuilder.insert(0, "\n");
-                publisherBuilder.insert(0, line);
                 //OPERATION_RESPONSE filed in the DM_DEVICE_OPERATION_RESPONSE is declared as a blob and hence can only hold 64Kb.
                 //So we don't want to throw exceptions in the server. Limiting the response in here to limit the server traffic also.
-                if (emmBuilder.length() < Character.MAX_VALUE - 8192) { //Keeping 8kB for rest of the response payload.
-                    emmBuilder.insert(0, "\n");
-                    emmBuilder.insert(0, line);
+                if (logcatStringBuilder.length() < Character.MAX_VALUE - 8192) { //Keeping 8kB for rest of the response payload.
+                    logcatStringBuilder.insert(0, System.lineSeparator() + line);
                 }
                 if (++index >= Constants.LogPublisher.NUMBER_OF_LOG_LINES) {
                     break;
@@ -1079,13 +1076,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
             LogPublisherFactory publisher = new LogPublisherFactory(context);
             if (publisher.getLogPublisher() != null) {
-                eventPayload.setPayload(publisherBuilder.toString());
+                eventPayload.setPayload(FileUtils.readTextFile(logcatFile, 0, null));
                 publisher.getLogPublisher().publish(eventPayload);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Logcat published size: " + eventPayload.getPayload().length());
                 }
             }
-            eventPayload.setPayload(emmBuilder.toString());
+            eventPayload.setPayload(logcatStringBuilder.toString());
             Gson logcatResponse = new Gson();
             if (!logcatFile.delete()) {
                 Log.w(TAG, "Logcat not deleted");
@@ -1235,20 +1232,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             tempWakeLock.acquire(1000);
                             tempWakeLock.release();
                         }
-                        if (Constants.SYSTEM_APP_ENABLED) {
-                            Intent i =
-                                    new Intent(context, ScreenSharingService.class)
-                                            .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
-                                            .putExtra(Constants.MAX_WIDTH, maxWidth)
-                                            .putExtra(Constants.MAX_HEIGHT, maxHeight);
-                            context.startService(i);
-                        } else {
+                        if (Constants.REQUIRE_CONSENT_FOR_SCREEN_SHARE) {
                             Intent intent = new Intent(context, ScreenShareActivity.class)
                                     .putExtra(Constants.MAX_WIDTH, maxWidth)
                                     .putExtra(Constants.MAX_HEIGHT, maxHeight);
                             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
                                     Intent.FLAG_ACTIVITY_NEW_TASK);
                             context.startActivity(intent);
+                        } else {
+                            Intent i = new Intent(context, ScreenSharingService.class)
+                                            .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
+                                            .putExtra(Constants.MAX_WIDTH, maxWidth)
+                                            .putExtra(Constants.MAX_HEIGHT, maxHeight);
+                            context.startService(i);
                         }
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Screen capture is activated on the device");

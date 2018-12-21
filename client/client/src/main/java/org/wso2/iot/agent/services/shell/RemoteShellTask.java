@@ -55,15 +55,11 @@ public class RemoteShellTask extends Thread {
 
     public void run() {
         try {
-            if (operation.getCode().equals(Constants.Operation.REMOTE_LOGCAT)) {
-                command = new String[]{"logcat", "-v", "time", "-t", Constants.DEFAULT_LOGCAT_LINES};
+            if (operation.getPayLoad() != null) {
+                command = new String[]{"sh", "-c", operation.getPayLoad().toString()};
             } else {
-                if (operation.getPayLoad() != null) {
-                    command = new String[]{"sh", "-c", operation.getPayLoad().toString()};
-                } else {
-                    operation.setOperationResponse("Message payload is missing");
-                    WebSocketSessionHandler.getInstance(context).sendMessage(operation);
-                }
+                operation.setOperationResponse("Message payload is missing");
+                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
             }
             if (command != null) {
                 process = Runtime.getRuntime().exec(command);

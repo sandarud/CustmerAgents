@@ -180,6 +180,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
+            //Is user consent required for screen share
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_SCREEN_SHARE", "true"
             //Is user consent required for file upload from device to server
             buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
             //Is support to sign with build tags
@@ -321,6 +323,8 @@ android {
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "true"
+            //Is user consent required for screen share
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_SCREEN_SHARE", "false"
             //Is user consent required for file upload from device to server
             buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "false"
             //Is support to sign with build tags
@@ -464,6 +468,8 @@ android {
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
             //Is user consent required for file upload from device to server
             buildConfigField "boolean", "REQUIRE_CONSENT_FOR_FILE_UPLOAD", "true"
+            //Is user consent required for screen share
+            buildConfigField "boolean", "REQUIRE_CONSENT_FOR_SCREEN_SHARE", "true"
             //Is support to sign with build tags
             buildConfigField "boolean", "ALLOW_BUILD_TAGS", "true"
             //Disable device enabling admin. So agent can install without device admin capabilities

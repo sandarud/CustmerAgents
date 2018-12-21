@@ -40,6 +40,7 @@ import android.util.Log;
 import org.java_websocket.drafts.Draft_17;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.services.operation.OperationManager;
@@ -49,6 +50,7 @@ import org.wso2.iot.agent.transport.exception.TransportHandlerException;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 
@@ -155,7 +157,16 @@ public class WebSocketSessionHandler {
                         operationManager.processRemoteShell(operation);
                         break;
                     case Constants.Operation.REMOTE_LOGCAT:
-                        operationManager.processRemoteShell(operation);
+                        RuntimeInfo info = new RuntimeInfo(context);
+                        try {
+                            operation.setOperationResponse(OperationManager.getOperationResponseFromLogcat(context,
+                                    info.getLogCat(Constants.LogPublisher.LOG_LEVEL)));
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        } catch (IOException e) {
+                            operation.setOperationResponse("Unable to get logs. " + e.getMessage());
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.REMOTE_SCREEN:
                         operationManager.screenCapture(operation);

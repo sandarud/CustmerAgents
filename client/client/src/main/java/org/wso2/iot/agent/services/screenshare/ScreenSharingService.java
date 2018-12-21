@@ -102,7 +102,7 @@ public class ScreenSharingService extends Service {
     public int onStartCommand(Intent i, int flags, int startId) {
 
         try {
-            if (Constants.SYSTEM_APP_ENABLED) {
+            if (Constants.SYSTEM_APP_ENABLED || !Constants.REQUIRE_CONSENT_FOR_SCREEN_SHARE) {
                 PackageManager packageManager = getBaseContext().getPackageManager();
                 ApplicationInfo aInfo;
                 IMediaProjection iMediaProjection;
