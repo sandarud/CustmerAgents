@@ -31,6 +31,8 @@
     <color name="topBannerText">#ffffffff</color>
     <color name="unfinished_color">#e7e7e7</color>
     <color name="icon_color">#25bed5</color>
+    <color name="message_background_yellow">#ffdb80</color>
+    <color name="message_yellow">#fe8118</color>
     <color name="current_cycle_usage_text_color">#007bff</color>
 
 </resources>

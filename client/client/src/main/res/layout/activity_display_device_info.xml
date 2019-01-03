@@ -409,14 +409,37 @@
                 android:layout_width="match_parent"
                 android:minHeight="1000dp"
                 android:layout_height="match_parent" />
+            <!--***SDR-->
+            <LinearLayout
+                android:id="@+id/usageNotSupportMessageLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="0dp"
+                android:background="@color/message_background_yellow"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/currentCycleHeadlineTextView2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:textSize="18sp"
+                    android:textColor="@color/message_yellow"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif-thin"
+                    />
+            </LinearLayout>
+            <!--***SDR-->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:layout_marginBottom="50dp"
+                android:layout_marginTop="0dp"
+                android:layout_marginBottom="40dp"
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/currentCycleTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
@@ -433,6 +456,7 @@
                     android:fontFamily="sans-serif-thin"
                     android:text="2018 January 01"/>
                 <TextView
+                    android:id="@+id/usage30DaysTextView"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
@@ -460,6 +484,7 @@
                     android:gravity="center">
 
                     <TextView
+                        android:id="@+id/mobileDataTextView"
                         android:layout_weight="1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -467,6 +492,7 @@
                         android:gravity="center"
                         android:text="Mobile Data"/>
                     <TextView
+                        android:id="@+id/wifiTextView"
                         android:layout_weight="1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"

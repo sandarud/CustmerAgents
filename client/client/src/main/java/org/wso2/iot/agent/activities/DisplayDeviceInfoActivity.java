@@ -42,6 +42,7 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -51,7 +52,9 @@ import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -115,7 +118,14 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView currentTotalDataUsage = findViewById(R.id.totalCurrentUsageTextView);
         TextView currentMobileDataUsage = findViewById(R.id.currentMobileDataUsageTextView);
         TextView currentWifiDataUsage = findViewById(R.id.currentWifiUsageTextView);
+        TextView currentCycleHeadline = findViewById(R.id.currentCycleHeadlineTextView2);
+        TextView usage30Days=findViewById(R.id.usage30DaysTextView);
+        TextView mobileDataText=findViewById(R.id.mobileDataTextView);
+        TextView wifiText=findViewById(R.id.wifiTextView);
+        TextView currentCycleText=findViewById(R.id.currentCycleTextView);
+        LinearLayout usageNotSupportMessageLayout=findViewById(R.id.usageNotSupportMessageLayout);
         currentDate.setText(getCurrentDate());
+        usageNotSupportMessageLayout.setVisibility(View.INVISIBLE);
 
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager == null) {
@@ -132,10 +142,23 @@ public class DisplayDeviceInfoActivity extends Activity {
                     110);
             return;
         }
-        subscriberId = telephonyManager.getSubscriberId();
-        currentTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
-        currentWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
-        currentMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");
+        if (android.os.Build.VERSION.SDK_INT<23){
+            currentCycleHeadline.setText("Data Usage is not supported for this Android version.");
+            usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
+            currentDate.setTextColor(Color.parseColor("#b4b4b1"));
+            currentTotalDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
+            currentMobileDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
+            currentWifiDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
+            usage30Days.setTextColor(Color.parseColor("#b4b4b1"));
+            mobileDataText.setTextColor(Color.parseColor("#b4b4b1"));
+            wifiText.setTextColor(Color.parseColor("#b4b4b1"));
+            currentCycleText.setTextColor(Color.parseColor("#b4b4b1"));
+        }
+        else{
+            subscriberId = telephonyManager.getSubscriberId();
+            currentTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
+            currentWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
+            currentMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");}
     }
 
     @Override
