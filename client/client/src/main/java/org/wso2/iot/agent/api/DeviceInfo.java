@@ -186,21 +186,33 @@ public class DeviceInfo {
 
 	/**
 	 * Returns the phone number.
+	 *
 	 * @return - Device SIM serial number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"})
+	// We are checking the permission with hasPermission()
 	public String getPhoneNumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
+
 		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getLine1Number();
+			if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+				if (telephonyManager.getLine1Number() == null || telephonyManager.getLine1Number().equals("")) {
+					return "Phone number is not provided by SIM card";
+				} else {
+					return telephonyManager.getLine1Number();
+				}
+			} else {
+				return "Sim Card not detected";
+			}
 		}
 		return null;
 	}
 
 	/**
 	 * Returns the hardware serial number.
+	 *
 	 * @return - Hardware serial number.
 	 */
 	@SuppressLint("HardwareIds")

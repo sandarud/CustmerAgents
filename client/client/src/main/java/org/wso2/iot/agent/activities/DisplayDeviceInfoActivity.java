@@ -143,7 +143,7 @@ public class DisplayDeviceInfoActivity extends Activity {
             return;
         }
         if (android.os.Build.VERSION.SDK_INT<23){
-            currentCycleHeadline.setText("Data Usage is not supported for this Android version.");
+            currentCycleHeadline.setText("Data Usage is not supported for this Android version!");
             usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
             currentDate.setTextColor(Color.parseColor("#b4b4b1"));
             currentTotalDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
