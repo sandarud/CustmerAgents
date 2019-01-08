@@ -71,7 +71,11 @@ public class DeviceInfo {
 	 * @return - Network operator name.
 	 */
 	public String getNetworkOperatorName() {
-		return telephonyManager.getSimOperatorName();
+		if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+			return telephonyManager.getSimOperatorName();
+		} else {
+			return "Sim Card not detected";
+		}
 	}
 
 	/**
@@ -134,7 +138,7 @@ public class DeviceInfo {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
 		String deviceId;
-		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+	 	if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
