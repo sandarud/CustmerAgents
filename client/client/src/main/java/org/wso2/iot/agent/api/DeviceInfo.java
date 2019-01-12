@@ -43,6 +43,7 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -190,7 +191,6 @@ public class DeviceInfo {
 
 	/**
 	 * Returns the phone number.
-	 *
 	 * @return - Device SIM serial number.
 	 */
 	@SuppressLint({"MissingPermission", "HardwareIds"})
@@ -202,7 +202,7 @@ public class DeviceInfo {
 
 		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
-				if (telephonyManager.getLine1Number() == null || telephonyManager.getLine1Number().equals("")) {
+				if (TextUtils.isEmpty(telephonyManager.getLine1Number())) {
 					return "Phone number is not provided by SIM card";
 				} else {
 					return telephonyManager.getLine1Number();
@@ -216,7 +216,6 @@ public class DeviceInfo {
 
 	/**
 	 * Returns the hardware serial number.
-	 *
 	 * @return - Hardware serial number.
 	 */
 	@SuppressLint("HardwareIds")

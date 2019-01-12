@@ -142,23 +142,26 @@ public class DisplayDeviceInfoActivity extends Activity {
                     110);
             return;
         }
-        if (android.os.Build.VERSION.SDK_INT<23){
+        if (android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
             currentCycleHeadline.setText("Data Usage is not supported for this Android version!");
             usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
-            currentDate.setTextColor(Color.parseColor("#b4b4b1"));
-            currentTotalDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
-            currentMobileDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
-            currentWifiDataUsage.setTextColor(Color.parseColor("#b4b4b1"));
-            usage30Days.setTextColor(Color.parseColor("#b4b4b1"));
-            mobileDataText.setTextColor(Color.parseColor("#b4b4b1"));
-            wifiText.setTextColor(Color.parseColor("#b4b4b1"));
-            currentCycleText.setTextColor(Color.parseColor("#b4b4b1"));
+            currentDate.setTextColor(Color.GRAY);
+            currentTotalDataUsage.setTextColor(Color.GRAY);
+            currentMobileDataUsage.setTextColor(Color.GRAY);
+            currentWifiDataUsage.setTextColor(Color.GRAY);
+            usage30Days.setTextColor(Color.GRAY);
+            mobileDataText.setTextColor(Color.GRAY);
+            wifiText.setTextColor(Color.GRAY);
+            currentCycleText.setTextColor(Color.GRAY);
         }
         else{
             subscriberId = telephonyManager.getSubscriberId();
-            currentTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
-            currentWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
-            currentMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");}
+            currentTotalDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
+            currentWifiDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
+            currentMobileDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");}
     }
 
     @Override
