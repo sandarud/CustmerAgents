@@ -119,11 +119,11 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView currentMobileDataUsage = findViewById(R.id.currentMobileDataUsageTextView);
         TextView currentWifiDataUsage = findViewById(R.id.currentWifiUsageTextView);
         TextView currentCycleHeadline = findViewById(R.id.currentCycleHeadlineTextView2);
-        TextView usage30Days=findViewById(R.id.usage30DaysTextView);
-        TextView mobileDataText=findViewById(R.id.mobileDataTextView);
-        TextView wifiText=findViewById(R.id.wifiTextView);
-        TextView currentCycleText=findViewById(R.id.currentCycleTextView);
-        LinearLayout usageNotSupportMessageLayout=findViewById(R.id.usageNotSupportMessageLayout);
+        TextView usage30Days = findViewById(R.id.usage30DaysTextView);
+        TextView mobileDataText = findViewById(R.id.mobileDataTextView);
+        TextView wifiText = findViewById(R.id.wifiTextView);
+        TextView currentCycleText = findViewById(R.id.currentCycleTextView);
+        LinearLayout usageNotSupportMessageLayout = findViewById(R.id.usageNotSupportMessageLayout);
         currentDate.setText(getCurrentDate());
         usageNotSupportMessageLayout.setVisibility(View.INVISIBLE);
 
