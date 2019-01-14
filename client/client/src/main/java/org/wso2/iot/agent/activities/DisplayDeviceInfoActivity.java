@@ -118,7 +118,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView currentTotalDataUsage = findViewById(R.id.totalCurrentUsageTextView);
         TextView currentMobileDataUsage = findViewById(R.id.currentMobileDataUsageTextView);
         TextView currentWifiDataUsage = findViewById(R.id.currentWifiUsageTextView);
-        TextView currentCycleHeadline = findViewById(R.id.currentCycleHeadlineTextView2);
+        TextView notSupportMessage = findViewById(R.id.usageNotSupportMessageTextView);
         TextView usage30Days = findViewById(R.id.usage30DaysTextView);
         TextView mobileDataText = findViewById(R.id.mobileDataTextView);
         TextView wifiText = findViewById(R.id.wifiTextView);
@@ -143,7 +143,7 @@ public class DisplayDeviceInfoActivity extends Activity {
             return;
         }
         if (android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            currentCycleHeadline.setText("Data Usage is not supported for this Android version!");
+            notSupportMessage.setText("Data Usage is not supported for this Android version!");
             usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
             currentDate.setTextColor(Color.GRAY);
             currentTotalDataUsage.setTextColor(Color.GRAY);
