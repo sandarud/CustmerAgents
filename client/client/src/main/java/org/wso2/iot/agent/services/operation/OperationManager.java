@@ -45,11 +45,13 @@ import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
+import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
 import android.support.v4.app.NotificationCompat;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
@@ -526,6 +528,72 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "configureWifi executed.");
+        }
+    }
+
+    /**
+     * Configure global http proxy recommendation.
+     *
+     * @param operation operation object which contains proxy information
+     * @throws AndroidAgentException if unable to configure proxy
+     */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+        ProxyInfo proxyInfo;
+        try {
+            JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
+            StringBuilder proxyHost = new StringBuilder(
+                    proxyInfoPayload.getString(Constants.PROXY_HOST));
+            int proxyPort = proxyInfoPayload.getInt(Constants.PROXY_PORT);
+            JSONArray proxyExclListArray = proxyInfoPayload.getJSONArray(Constants.PROXY_EXCL_LIST);
+
+            if (TextUtils.isEmpty(proxyHost.toString()) ||
+                    Constants.HTTP_PROTOCOL.equals(proxyHost.toString().trim())) {
+                throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
+                        "operation");
+            }
+
+            if (!proxyInfoPayload.isNull(Constants.PROXY_USERNAME) &&
+                    !proxyInfoPayload.isNull(Constants.PROXY_PASSWORD)) {
+                StringBuilder credentials = new StringBuilder(
+                        proxyInfoPayload.getString(Constants.PROXY_USERNAME))
+                        .append(Constants.CREDENTIALS_COMBINE_CHAR)
+                        .append(proxyInfoPayload.getString(Constants.PROXY_PASSWORD))
+                        .append(Constants.CREDENTIALS_COMBINE_PREFIX);
+
+                if (proxyHost.indexOf(Constants.HTTP_PROTOCOL) == 0) {
+                    proxyHost.insert(proxyHost.indexOf(Constants.HTTP_PROTOCOL) +
+                            Constants.HTTP_PROTOCOL.length(), credentials);
+                } else {
+                    proxyHost.insert(0, credentials);
+                }
+            }
+
+            List<String> exclList = null;
+            if (proxyExclListArray != null && proxyExclListArray.length() > 0) {
+                exclList = new ArrayList<>();
+                for (int i = 0; i < proxyExclListArray.length(); ++i) {
+                    exclList.add((String) proxyExclListArray.get(i));
+                }
+            }
+
+            if (exclList != null) {
+                proxyInfo = ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort, exclList);
+            } else {
+                proxyInfo = ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort);
+            }
+
+            devicePolicyManager.setRecommendedGlobalProxy(cdmDeviceAdmin, proxyInfo);
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
+            resultBuilder.build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        } catch (SecurityException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Admin should be device owner to set global proxy.");
+            resultBuilder.build(operation);
+            throw new AndroidAgentException("Admin is not the device owner.", e);
         }
     }
 
