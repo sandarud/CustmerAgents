@@ -39,6 +39,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.res.Resources;
 import android.os.Build;
+import android.support.annotation.RequiresApi;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -169,6 +170,11 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
+                    break;
+                case Constants.Operation.GLOBAL_PROXY:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeGlobalProxyPolicy();
+                    }
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
@@ -444,6 +450,14 @@ public class PolicyRevokeHandler {
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
+    }
+
+    /**
+     * Revokes global proxy policy on the device
+     */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void revokeGlobalProxyPolicy() {
+        devicePolicyManager.setRecommendedGlobalProxy(deviceAdmin, null);
     }
 
     /**
