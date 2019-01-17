@@ -48,6 +48,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
+import android.support.v7.widget.DividerItemDecoration;
+import android.support.v7.widget.LinearLayoutCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.telephony.TelephonyManager;
@@ -55,6 +57,8 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -125,7 +129,9 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView currentCycleText = findViewById(R.id.currentCycleTextView);
         LinearLayout usageNotSupportMessageLayout = findViewById(R.id.usageNotSupportMessageLayout);
         currentDate.setText(getCurrentDate());
-        usageNotSupportMessageLayout.setVisibility(View.INVISIBLE);
+        LinearLayout usageTitle = findViewById(R.id.usageTitle);
+        LinearLayout usageData = findViewById(R.id.usageValues);
+        usageNotSupportMessageLayout.setVisibility(View.GONE);
 
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager == null) {
@@ -143,16 +149,18 @@ public class DisplayDeviceInfoActivity extends Activity {
             return;
         }
         if (android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            notSupportMessage.setText("Data Usage is not supported for this Android version!");
+            notSupportMessage.setText(getString(R.string.message_api_level_not_support));
             usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
-            currentDate.setTextColor(Color.GRAY);
-            currentTotalDataUsage.setTextColor(Color.GRAY);
-            currentMobileDataUsage.setTextColor(Color.GRAY);
-            currentWifiDataUsage.setTextColor(Color.GRAY);
-            usage30Days.setTextColor(Color.GRAY);
-            mobileDataText.setTextColor(Color.GRAY);
-            wifiText.setTextColor(Color.GRAY);
-            currentCycleText.setTextColor(Color.GRAY);
+            usageTitle.setVisibility(View.GONE);
+            usageData.setVisibility(View.GONE);
+            currentDate.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentTotalDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentMobileDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentWifiDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            usage30Days.setTextColor(getResources().getColor(R.color.disable_gray));
+            mobileDataText.setTextColor(getResources().getColor(R.color.disable_gray));
+            wifiText.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
         }
         else{
             subscriberId = telephonyManager.getSubscriberId();
@@ -300,7 +308,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         }
 
         itemList.add(new DeviceInfoHolder(R.drawable.versions_icon_100, "OS", deviceInfo.getOsVersion()));
-        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
+        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.rooted) : getResources().getString(R.string.not_rooted)));
         itemList.add(new DeviceInfoHolder(R.drawable.data_encryption_96, "Encryption Enable",
                 deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
     }
@@ -317,15 +325,21 @@ public class DisplayDeviceInfoActivity extends Activity {
         recyclerView.setNestedScrollingEnabled(false);
         recyclerView.setLayoutManager(linearLayoutManager);
         recyclerView.setAdapter(deviceInfoRecycleViewAdapter);
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
+                linearLayoutManager.getOrientation());
+        recyclerView.addItemDecoration(dividerItemDecoration);
+
 
         //battery section initialize
-        CircleProgress batteryProgress = findViewById(R.id.batteryProgress);
         TextView batteryHealth = findViewById(R.id.batteryHealthText);
         TextView batteryStatus = findViewById(R.id.batteryStatusText);
+        ProgressBar batteryProgressBar=findViewById(R.id.progressbar_horizontal);
+        TextView textProgressbar = findViewById(R.id.text_progress_horizontal);
 
-        batteryProgress.setProgress(deviceState.getBatteryDetails().getLevel());
         batteryHealth.setText(deviceState.getBatteryDetails().getHealth());
         batteryStatus.setText(deviceState.getBatteryDetails().getPlugged());
+        batteryProgressBar.setProgress(deviceState.getBatteryDetails().getLevel());
+        textProgressbar.setText(deviceState.getBatteryDetails().getLevel() + "%");
 
         //device memory section
         ArcProgress ramProgress = findViewById(R.id.ramPercentage);

@@ -60,13 +60,13 @@ public class DeviceState {
 
     private static final String TAG = DeviceState.class.getSimpleName();
 
-    private static final String GOOD_CONDITION = "GOOD_CONDITION";
-    private static final String DEAD = "DEAD";
-    private static final String OVER_VOLTAGE = "OVER_VOLTAGE";
-    private static final String OVER_HEAT = "OVER_HEAT";
-    private static final String FAILURE = "FAILURE";
-    private static final String UNKNOWN = "UNKNOWN";
-    private static final String WIRELESS = "WIRELESS";
+    private static final String GOOD_CONDITION = "Good Condition";
+    private static final String DEAD = "Dead";
+    private static final String OVER_VOLTAGE = "Over Voltage";
+    private static final String OVER_HEAT = "Over Heated";
+    private static final String FAILURE = "Failure";
+    private static final String UNKNOWN = "Unknown";
+    private static final String WIRELESS = "Wireless";
     private static final String USB = "USB";
     private static final String COLD = "COLD";
 

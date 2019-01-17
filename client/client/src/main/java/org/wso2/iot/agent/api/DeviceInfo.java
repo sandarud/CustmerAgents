@@ -46,10 +46,13 @@ import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.lang.reflect.Field;
 
 /**
  * This class represents all the device information related APIs.
@@ -75,7 +78,7 @@ public class DeviceInfo {
 		if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
 			return telephonyManager.getSimOperatorName();
 		} else {
-			return "Sim Card not detected";
+			return context.getResources().getString(R.string.message_sim_card_not_detected);
 		}
 	}
 
@@ -118,7 +121,8 @@ public class DeviceInfo {
 	 * @return - Device OS version.
 	 */
 	public String getOsVersion() {
-		return android.os.Build.VERSION.RELEASE;
+		Field[] fields = Build.VERSION_CODES.class.getFields();
+		return Build.VERSION.RELEASE + " ( " + fields[Build.VERSION.SDK_INT + 1].getName() + " ) ";
 	}
 
 	/**
@@ -185,8 +189,7 @@ public class DeviceInfo {
 	 * Returns true if the device is a Rooted device.
 	 * @return - Device rooted status.
 	 */
-	public boolean isRooted() {
-		return RootChecker.isDeviceRooted();
+	public boolean isRooted() { return RootChecker.isDeviceRooted();
 	}
 
 	/**
@@ -203,12 +206,12 @@ public class DeviceInfo {
 		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
 				if (TextUtils.isEmpty(telephonyManager.getLine1Number())) {
-					return "Phone number is not provided by SIM card";
+					return context.getResources().getString(R.string.message_phone_number_not_provided);
 				} else {
 					return telephonyManager.getLine1Number();
 				}
 			} else {
-				return "Sim Card not detected";
+				return context.getResources().getString(R.string.message_sim_card_not_detected);
 			}
 		}
 		return null;
