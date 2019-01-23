@@ -113,9 +113,11 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static android.content.Context.WINDOW_SERVICE;
 
@@ -538,51 +540,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException if unable to configure proxy
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
-        ProxyInfo proxyInfo;
+    void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
         try {
             JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
-            StringBuilder proxyHost = new StringBuilder(
-                    proxyInfoPayload.getString(Constants.PROXY_HOST));
-            int proxyPort = proxyInfoPayload.getInt(Constants.PROXY_PORT);
-            JSONArray proxyExclListArray = proxyInfoPayload.getJSONArray(Constants.PROXY_EXCL_LIST);
-
-            if (TextUtils.isEmpty(proxyHost.toString()) ||
-                    Constants.HTTP_PROTOCOL.equals(proxyHost.toString().trim())) {
-                throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
-                        "operation");
-            }
-
-            if (!proxyInfoPayload.isNull(Constants.PROXY_USERNAME) &&
-                    !proxyInfoPayload.isNull(Constants.PROXY_PASSWORD)) {
-                StringBuilder credentials = new StringBuilder(
-                        proxyInfoPayload.getString(Constants.PROXY_USERNAME))
-                        .append(Constants.CREDENTIALS_COMBINE_CHAR)
-                        .append(proxyInfoPayload.getString(Constants.PROXY_PASSWORD))
-                        .append(Constants.CREDENTIALS_COMBINE_PREFIX);
-
-                if (proxyHost.indexOf(Constants.HTTP_PROTOCOL) == 0) {
-                    proxyHost.insert(proxyHost.indexOf(Constants.HTTP_PROTOCOL) +
-                            Constants.HTTP_PROTOCOL.length(), credentials);
-                } else {
-                    proxyHost.insert(0, credentials);
-                }
-            }
-
-            List<String> exclList = null;
-            if (proxyExclListArray != null && proxyExclListArray.length() > 0) {
-                exclList = new ArrayList<>();
-                for (int i = 0; i < proxyExclListArray.length(); ++i) {
-                    exclList.add((String) proxyExclListArray.get(i));
-                }
-            }
-
-            if (exclList != null) {
-                proxyInfo = ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort, exclList);
-            } else {
-                proxyInfo = ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort);
-            }
-
+            boolean isAutoConfig = Constants.PROXY_CONFIG_TYPE_AUTO.equals(
+                    proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
+            ProxyInfo proxyInfo = buildProxyInfo(proxyInfoPayload, isAutoConfig);
             devicePolicyManager.setRecommendedGlobalProxy(cdmDeviceAdmin, proxyInfo);
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -595,6 +558,55 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             resultBuilder.build(operation);
             throw new AndroidAgentException("Admin is not the device owner.", e);
         }
+    }
+
+    /**
+     * Build {@link ProxyInfo} based on the given payload.
+     *
+     * @param proxyInfoPayload proxy config information
+     * @param isAutoConfig {@code true} if the proxy is configured automatically using a PAC file.
+     * @return {@link ProxyInfo} object
+     * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
+     * @throws JSONException If unable to parse {@param proxyInfoPayload}
+     */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, boolean isAutoConfig)
+            throws AndroidAgentException, JSONException {
+        if (isAutoConfig) {
+            String pacFileUrl = proxyInfoPayload.getString(Constants.PROXY_PAC_FILE_URL);
+            if (!TextUtils.isEmpty(pacFileUrl)) {
+                Uri pacUri = Uri.parse(pacFileUrl);
+                return ProxyInfo.buildPacProxy(pacUri);
+            }
+        }
+
+        StringBuilder proxyHost = new StringBuilder(
+                proxyInfoPayload.getString(Constants.PROXY_HOST));
+        int proxyPort = proxyInfoPayload.getInt(Constants.PROXY_PORT);
+
+        if (TextUtils.isEmpty(proxyHost.toString().trim())) {
+            throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
+                    "operation");
+        }
+
+        if (!proxyInfoPayload.isNull(Constants.PROXY_USERNAME) &&
+                !proxyInfoPayload.isNull(Constants.PROXY_PASSWORD)) {
+            StringBuilder credentials = new StringBuilder(
+                    proxyInfoPayload.getString(Constants.PROXY_USERNAME))
+                    .append(Constants.USERNAME_PASSWORD_COMBINE_CHAR)
+                    .append(proxyInfoPayload.getString(Constants.PROXY_PASSWORD))
+                    .append(Constants.CREDENTIALS_COMBINE_PREFIX);
+            proxyHost.insert(0, credentials);
+        }
+
+        if (!proxyInfoPayload.isNull(Constants.PROXY_EXCL_LIST)) {
+            String proxyExclusionList = proxyInfoPayload.getString(Constants.PROXY_EXCL_LIST);
+            if (!TextUtils.isEmpty(proxyExclusionList)) {
+                List<String> exclList = Arrays.asList(proxyExclusionList.trim().split("\\s*,\\s*"));
+                return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort, exclList);
+            }
+        }
+        return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort);
     }
 
     /**

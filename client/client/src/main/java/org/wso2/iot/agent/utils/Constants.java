@@ -79,7 +79,6 @@ public class Constants {
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
     public static final String HTTPS_PROTOCOL = "https://";
-    public static final String HTTP_PROTOCOL = "http://";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
@@ -774,12 +773,15 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
 
     // Global Proxy Keys
+    public static final String PROXY_CONFIG_TYPE= "proxyConfigType";
+    public static final String PROXY_CONFIG_TYPE_AUTO = "auto";
+    public static final String PROXY_PAC_FILE_URL = "proxyPacUrl";
     public static final String PROXY_HOST = "proxyHost";
     public static final String PROXY_PORT = "proxyPort";
     public static final String PROXY_EXCL_LIST = "proxyExclList";
     public static final String PROXY_USERNAME = "proxyUsername";
     public static final String PROXY_PASSWORD = "proxyPassword";
-    public static final String CREDENTIALS_COMBINE_CHAR = ":";
+    public static final String USERNAME_PASSWORD_COMBINE_CHAR = ":";
     public static final String CREDENTIALS_COMBINE_PREFIX = "@";
 
     // Intent Extras
