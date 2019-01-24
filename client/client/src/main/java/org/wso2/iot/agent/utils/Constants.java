@@ -70,6 +70,7 @@ public class Constants {
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
     public static final String AGENT_PACKAGE = BuildConfig.AGENT_PACKAGE;
+    public static final String KIOSK_ITEMS = "KIOSK_ITEMS";
     public static final String CATALOG_APP_PACKAGE_NAME = BuildConfig.CATALOG_APP_PACKAGE_NAME;
     public static final int FIRMWARE_UPGRADE_RETRY_COUNT = BuildConfig.FIRMWARE_UPGRADE_RETRY_COUNT;
     public static final float SERVER_API_VERSION = BuildConfig.SERVER_API_VERSION;
