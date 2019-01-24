@@ -52,7 +52,10 @@ import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 public class KioskAppInstallationListener extends BroadcastReceiver {
 
@@ -75,61 +78,25 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmfDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context.getApplicationContext());
 
-        if (intent == null || intent.getData() == null) {
-            return;
-        }
-
-        String lockTaskPackages;
         String packageName = intent.getData().getEncodedSchemeSpecificPart();
+        Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+        if (existingItems != null && !existingItems.isEmpty() )
         if (!Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
-            Preference.putString(context.getApplicationContext(),
-                    Constants.KIOSK_APP_PACKAGE_NAME, packageName);
-            lockTaskPackages = Constants.AGENT_PACKAGE
-                    + context.getString(R.string.kiosk_application_package_split_regex)
-                    + packageName;
+            updatedItems.add(packageName);
         } else {
-            String currentList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
-            if (currentList == null) {
-                Preference.putString(context.getApplicationContext(),
-                        Constants.KIOSK_APP_PACKAGE_NAME, packageName);
-                lockTaskPackages = Constants.AGENT_PACKAGE
-                        + context.getString(R.string.kiosk_application_package_split_regex)
-                        + packageName;
-            } else {
-                if (!currentList.contains(packageName)) {
-                    Preference.putString(context.getApplicationContext(),
-                            Constants.KIOSK_APP_PACKAGE_NAME, currentList
-                                    + context.getString(R.string.kiosk_application_package_split_regex)
-                                    + packageName);
-
-                    lockTaskPackages = Constants.AGENT_PACKAGE
-                            + context.getString(R.string.kiosk_application_package_split_regex)
-                            + currentList
-                            + context.getString(R.string.kiosk_application_package_split_regex)
-                            + packageName;
-
-                } else {
-                    StringBuilder newPackageList = new StringBuilder();
-                    String[] currentListArr =
-                            currentList.split(context.getString(R.string.kiosk_application_package_split_regex));
-                    for (String appPN : currentListArr) {
-                        if (!appPN.equals(packageName)) {
-                            newPackageList.append(appPN).append(context.getString(R.string.kiosk_application_package_split_regex));
-                        }
-                    }
-                    newPackageList.append(packageName);
-                    Preference.putString(context.getApplicationContext(),
-                            Constants.KIOSK_APP_PACKAGE_NAME, newPackageList.toString());
-                    lockTaskPackages = Constants.AGENT_PACKAGE +
-                            context.getString(R.string.kiosk_application_package_split_regex) +
-                            newPackageList;
-                }
+            if (existingItems != null && !existingItems.isEmpty()) {
+                existingItems.add(packageName);
+                updatedItems = existingItems;
             }
         }
-        devicePolicyManager.setLockTaskPackages(cdmfDeviceAdmin,
-                lockTaskPackages.split(context.getString(R.string.kiosk_application_package_split_regex)));
+        Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+        devicePolicyManager.setLockTaskPackages(cdmfDeviceAdmin, updatedItems
+                .toArray(new String[updatedItems.size()]));
         addIfPermissionEnforcementExist(packageName, context);
-        launchKioskApp(context, packageName);
+        launchKioskApp(context, packageName); // TODO: This has to be decided on a policy
+
     }
 
     @RequiresApi(api = Build.VERSION_CODES.M)
