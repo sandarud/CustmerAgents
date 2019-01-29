@@ -53,45 +53,43 @@ import java.util.Map;
  *  This client provides capability to use mutual authentication.
  */
 public class MutualSSLClient implements CommunicationClient {
+
     private static final String TAG = MutualSSLClient.class.getName();
     private static KeyStore localTrustStore;
 
     static {
-        if (localTrustStore == null) {
-            if (Constants.TRUSTSTORE_LOCATION != null) {
-                try {
-                    localTrustStore = KeyStore.getInstance("BKS");
-                    localTrustStore.load(new FileInputStream(new File(Constants.TRUSTSTORE_LOCATION)),
-                                         Constants.TRUSTSTORE_PASSWORD.toCharArray());
-                } catch (IOException e) {
-                    Log.e(TAG, "Error occurred while loading trust store." + e);
-                } catch (NoSuchAlgorithmException e) {
-                    Log.e(TAG, "Error occurred due to mismatch of defined algorithm." + e);
-                } catch (CertificateException e) {
-                    Log.e(TAG, "Error occurred while loading certificate." + e);
-                } catch (KeyStoreException e) {
-                    Log.e(TAG, "Error occurred while loading trust store." + e);
-                }
-            } else {
-                localTrustStore = Keystore.getKeystore(R.raw.truststore,
-                                                       Constants.TRUSTSTORE_PASSWORD);
+        if (Constants.TRUSTSTORE_LOCATION != null) {
+            try {
+                localTrustStore = KeyStore.getInstance("BKS");
+                localTrustStore.load(new FileInputStream(new File(Constants.TRUSTSTORE_LOCATION)),
+                                     Constants.TRUSTSTORE_PASSWORD.toCharArray());
+            } catch (IOException e) {
+                Log.e(TAG, "Error occurred while loading trust store." + e);
+            } catch (NoSuchAlgorithmException e) {
+                Log.e(TAG, "Error occurred due to mismatch of defined algorithm." + e);
+            } catch (CertificateException e) {
+                Log.e(TAG, "Error occurred while loading certificate." + e);
+            } catch (KeyStoreException e) {
+                Log.e(TAG, "Key store error occurred while loading trust store." + e);
             }
+        } else {
+            localTrustStore = Keystore.getKeystore(R.raw.truststore,
+                                                   Constants.TRUSTSTORE_PASSWORD);
         }
     }
 
     public RequestQueue getHttpClient() throws IDPTokenManagerException {
         RequestQueue client;
         try {
+            //noinspection ConstantConditions
             if (Constants.SERVER_PROTOCOL.equalsIgnoreCase("https://")) {
                 AuthenticatorFactory authenticatorFactory = new AuthenticatorFactory();
                 MutualSSLAuthenticator mutualSSLAuthenticator = (MutualSSLAuthenticator)
-                        authenticatorFactory.getClient(Constants.Authenticator.
-                                                               MUTUAL_SSL_AUTHENTICATOR, null,
+                        authenticatorFactory.getClient(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR, null,
                                                        Constants.ADD_HEADER_CALLBACK);
                 String tmfAlgorithm = TrustManagerFactory.getDefaultAlgorithm();
                 TrustManagerFactory tmf = TrustManagerFactory.getInstance(tmfAlgorithm);
                 tmf.init(localTrustStore);
-
 
                 KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
                 kmf.init(mutualSSLAuthenticator.
@@ -125,11 +123,11 @@ public class MutualSSLClient implements CommunicationClient {
             Log.e(TAG, errorMsg);
             throw new IDPTokenManagerException(errorMsg, e);
         } catch (UnrecoverableKeyException e) {
-            String errorMsg = "Error occurred while accessing keystore.";
+            String errorMsg = "Unrecoverable Key error occurred while accessing keystore.";
             Log.e(TAG, errorMsg);
             throw new IDPTokenManagerException(errorMsg, e);
         } catch (KeyManagementException e) {
-            String errorMsg = "Error occurred while accessing keystore.";
+            String errorMsg = "Key Management Error occurred while accessing keystore.";
             Log.e(TAG, errorMsg);
             throw new IDPTokenManagerException(errorMsg, e);
         }

@@ -22,8 +22,6 @@ import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.media.Image;
 import android.media.ImageReader;
-import android.os.Build;
-import android.support.annotation.RequiresApi;
 import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
@@ -39,7 +37,6 @@ import static android.app.ActivityThread.TAG;
 /**
  * Class for listen to screen images and transform and send via session
  */
-@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
     private final int width;
     private final int height;

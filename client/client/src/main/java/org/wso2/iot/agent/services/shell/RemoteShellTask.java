@@ -29,6 +29,7 @@ import org.wso2.iot.agent.utils.Constants;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 
 /**
  * Class {@link RemoteShellTask} for execute remote shell command.
@@ -40,12 +41,12 @@ public class RemoteShellTask extends Thread {
 
     private InputStream inputStream = null;
     private InputStream errorStream = null;
-    ByteArrayOutputStream arrayInputStream = new ByteArrayOutputStream();
-    ByteArrayOutputStream arrayErrorStream = new ByteArrayOutputStream();
+    private ByteArrayOutputStream arrayInputStream = new ByteArrayOutputStream();
+    private ByteArrayOutputStream arrayErrorStream = new ByteArrayOutputStream();
     private Operation operation;
     private Context context;
     private Process process;
-    String[] command = null;
+    private String[] command = null;
 
     RemoteShellTask(Context context, Operation operation) {
         this.context = context;
@@ -54,15 +55,11 @@ public class RemoteShellTask extends Thread {
 
     public void run() {
         try {
-            if (operation.getCode().equals(Constants.Operation.REMOTE_LOGCAT)) {
-                command = new String[]{"logcat", "-v", "time", "-t", Constants.DEFAULT_LOGCAT_LINES};
+            if (operation.getPayLoad() != null) {
+                command = new String[]{"sh", "-c", operation.getPayLoad().toString()};
             } else {
-                if (operation.getPayLoad() != null) {
-                    command = new String[]{"sh", "-c", operation.getPayLoad().toString()};
-                } else {
-                    operation.setOperationResponse("Message payload is missing");
-                    WebSocketSessionHandler.getInstance(context).sendMessage(operation);
-                }
+                operation.setOperationResponse("Message payload is missing");
+                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
             }
             if (command != null) {
                 process = Runtime.getRuntime().exec(command);
@@ -125,7 +122,7 @@ public class RemoteShellTask extends Thread {
             }
         } catch (IOException e) {
             if (Constants.DEBUG_MODE_ENABLED) {
-                Log.e(TAG, "IO exception occurred while executing the command :" + command);
+                Log.e(TAG, "IO exception occurred while executing the command :" + Arrays.toString(command));
             }
         } catch (TransportHandlerException e) {
             Log.e(TAG, "Error occurred while handling incoming web socket message :" + e);
@@ -154,7 +151,7 @@ public class RemoteShellTask extends Thread {
             try {
                 process.destroy();
             } catch (Exception e) {
-                Log.e(TAG, "Error occurred while destroying the process for command " + command + e.getMessage());
+                Log.e(TAG, "Error occurred while destroying the process for command " + Arrays.toString(command), e);
             }
         }
         if (inputStream != null) {

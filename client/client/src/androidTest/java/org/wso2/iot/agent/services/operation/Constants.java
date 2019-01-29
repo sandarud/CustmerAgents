@@ -17,8 +17,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.os.Environment;
-
 public class Constants {
     static final String STATUS_COMPLETED = "COMPLETED";
     static final String FTP_SCHEME = "ftp://";

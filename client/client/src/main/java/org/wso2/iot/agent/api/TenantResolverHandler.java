@@ -14,13 +14,29 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.api;
 
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -71,7 +87,7 @@ public class TenantResolverHandler {
         try {
             queue = ServerUtilities.getCertifiedHttpClient();
         } catch (IDPTokenManagerException e) {
-            Log.e(TAG, "Failed to retrieve HTTP client", e);
+            Log.e(TAG, "Failed to retrieve HTTP client.", e);
         }
         login(userName, password);
     }
@@ -126,7 +142,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            protected Map<String, String> getParams() throws AuthFailureError {
+            protected Map<String, String> getParams() {
                 Map<String, String> requestParams = new HashMap<>();
                 requestParams.put(ACTION_LABEL, ACTION);
                 requestParams.put(USERNAME_LABEL, userName);
@@ -135,7 +151,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put(CONTENT_TYPE_HEADER, CONTENT_TYPE_FORM_URL_ENCODED);
                 return headers;
@@ -193,7 +209,7 @@ public class TenantResolverHandler {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put(COOKIE_KEY, cookie);
                 return headers;

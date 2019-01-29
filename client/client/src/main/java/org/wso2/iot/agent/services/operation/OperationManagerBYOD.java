@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services.operation;
@@ -24,7 +41,6 @@ import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.os.Build;
 import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
@@ -42,7 +58,6 @@ import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AppLockService;
 import org.wso2.iot.agent.services.NotificationService;
-import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.FileUploadCancelReceiver;
@@ -53,29 +68,20 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
-import java.util.Map;
 
 public class OperationManagerBYOD extends OperationManager {
 
     private static final String TAG = OperationManagerBYOD.class.getSimpleName();
-    private Context context=super.getContext();
-    private Resources resources = context.getResources();
-    private ResultPayload resultBuilder=super.getResultBuilder();
     private NotificationService notificationService;
     private static final String STATUS = "status";
 
-    public OperationManagerBYOD(Context context){
+    OperationManagerBYOD(Context context) {
         super(context);
         notificationService = super.getNotificationService();
     }
 
     @Override
-    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-        super.onReceiveAPIResult(result, requestCode);
-    }
-
-    @Override
-    public void uploadFile(Operation operation) throws AndroidAgentException {
+    public void uploadFile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
         try {
             JSONObject inputData =
@@ -85,32 +91,39 @@ public class OperationManagerBYOD extends OperationManager {
             if (selectedFile.exists()) {
                 Context context = getContext();
                 Intent uploadIntent = new Intent(context, FileUploadReceiver.class);
-                uploadIntent.putExtra(getContextResources().getString(R.string.intent_extra_operation_object), operation);
+                uploadIntent.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
 
                 if (Constants.REQUIRE_CONSENT_FOR_FILE_UPLOAD) {
-                    PendingIntent requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
-                            PendingIntent.FLAG_CANCEL_CURRENT);
-
-                    Intent cancelIntent = new Intent(context, FileUploadCancelReceiver.class);
-                    cancelIntent.putExtra(getContextResources().getString(R.string.intent_extra_operation_object), operation);
-
-                    PendingIntent cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
-                            PendingIntent.FLAG_CANCEL_CURRENT);
-                    NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context);
-                    mBuilder
-                            .setSmallIcon(android.R.drawable.ic_menu_upload)
-                            .setContentTitle(selectedFile.getName() + getContextResources().getString(R.
-                                    string.NOTIFICATION_TITLE))
-                            .setTicker(getContextResources().getString(R.
-                                    string.NOTIFICATION_TICKER))
-                            .setAutoCancel(true)
-                            .addAction(android.R.drawable.ic_menu_upload, getContextResources().getString(R.
-                                    string.NOTIFICATION_ALLOW), requestPermission)
-                            .addAction(android.R.drawable.ic_menu_close_clear_cancel, getContextResources().
-                                    getString(R.string.NOTIFICATION_CANCEL), cancel);
-
                     NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-                    manager.notify(operation.getId(), mBuilder.build());
+                    if (manager != null) {
+                        PendingIntent requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
+                                PendingIntent.FLAG_CANCEL_CURRENT);
+
+                        Intent cancelIntent = new Intent(context, FileUploadCancelReceiver.class);
+                        cancelIntent.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
+
+                        PendingIntent cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
+                                PendingIntent.FLAG_CANCEL_CURRENT);
+                        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context,
+                                Constants.NOTIFICATION_CHANNEL_ID);
+                        mBuilder.setSmallIcon(android.R.drawable.ic_menu_upload)
+                                .setContentTitle(selectedFile.getName() + getContextResources().getString(R.
+                                        string.NOTIFICATION_TITLE))
+                                .setTicker(getContextResources().getString(R.
+                                        string.NOTIFICATION_TICKER))
+                                .setAutoCancel(true)
+                                .addAction(android.R.drawable.ic_menu_upload, getContextResources().getString(R.
+                                        string.NOTIFICATION_ALLOW), requestPermission)
+                                .addAction(android.R.drawable.ic_menu_close_clear_cancel, getContextResources().
+                                        getString(R.string.NOTIFICATION_CANCEL), cancel);
+                        manager.notify(operation.getId(), mBuilder.build());
+                    } else {
+                        String response = "Notification manager unavailable";
+                        Log.e(TAG, response);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(response);
+                        setResponse(operation);
+                    }
                 } else {
                     context.sendBroadcast(uploadIntent);
                 }
@@ -233,7 +246,7 @@ public class OperationManagerBYOD extends OperationManager {
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
                     appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if(data.has(getContextResources().getString(R.string.app_schedule))){
+                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
                         schedule = data.getString(getContextResources().getString(R.string.app_schedule));
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -281,7 +294,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+    public void setSystemUpdatePolicy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -297,7 +310,7 @@ public class OperationManagerBYOD extends OperationManager {
                 getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED &&
                 (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE)) {
 
-            getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), doEncrypt);
+            getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), true);
             Intent intent = new Intent(DevicePolicyManager.ACTION_START_ENCRYPTION);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(intent);
@@ -307,7 +320,7 @@ public class OperationManagerBYOD extends OperationManager {
                 (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
                         getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING)) {
 
-            getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), doEncrypt);
+            getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), false);
         }
 
         try {
@@ -376,7 +389,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void enterpriseWipe(Operation operation) throws AndroidAgentException {
+    public void enterpriseWipe(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
     }
@@ -442,7 +455,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void hideApp(Operation operation) throws AndroidAgentException {
+    public void hideApp(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -450,7 +463,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void unhideApp(Operation operation) throws AndroidAgentException {
+    public void unhideApp(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -458,7 +471,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void blockUninstallByPackageName(Operation operation) throws AndroidAgentException {
+    public void blockUninstallByPackageName(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -466,7 +479,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setProfileName(Operation operation) throws AndroidAgentException {
+    public void setProfileName(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -474,7 +487,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void handleOwnersRestriction(Operation operation) throws AndroidAgentException {
+    public void handleOwnersRestriction(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -482,7 +495,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
+    public void handleDeviceOwnerRestriction(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -490,7 +503,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+    public void configureWorkProfile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -498,9 +511,9 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
-        if(getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
-            CommonUtils.callSystemApp(getContext(),operation.getCode(),
+    public void passOperationToSystemApp(Operation operation) {
+        if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
+            CommonUtils.callSystemApp(getContext(), operation.getCode(),
                     Boolean.toString(operation.isEnabled()), null);
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -517,7 +530,7 @@ public class OperationManagerBYOD extends OperationManager {
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
             //Persisting white-listed app list.
             JSONArray whiteListApps = new JSONArray();
-            ArrayList appList = (ArrayList) appRestriction.getRestrictedList();
+            List<String> appList = appRestriction.getRestrictedList();
             for (Object appObj : appList) {
                 JSONObject app = new JSONObject();
                 try {
@@ -551,11 +564,11 @@ public class OperationManagerBYOD extends OperationManager {
                         (ArrayList<String>) appRestriction.getRestrictedList());
                 PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0,
                         restrictionIntent, PendingIntent.FLAG_UPDATE_CURRENT);
-                AlarmManager alarmManager = (AlarmManager)getContext().getSystemService(Context.ALARM_SERVICE);
+                AlarmManager alarmManager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTimeInMillis(System.currentTimeMillis());
                 calendar.add(Calendar.SECOND, 1); // First time
-                if (alarmManager != null){
+                if (alarmManager != null) {
                     alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(),
                             Constants.APP_MONITOR_FREQUENCY, pendingIntent);
                 }
@@ -571,13 +584,13 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setPolicyBundle(Operation operation) throws AndroidAgentException {
+    public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
-    public void setRuntimePermissionPolicy(Operation operation) throws AndroidAgentException {
+    public void setRuntimePermissionPolicy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -585,7 +598,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
+    public void setStatusBarDisabled(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -593,7 +606,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
+    public void setScreenCaptureDisabled(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -601,7 +614,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
+    public void setAutoTimeRequired(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -609,7 +622,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
+    public void configureCOSUProfile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -617,13 +630,13 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
     }
 
     @Override
-    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
     }

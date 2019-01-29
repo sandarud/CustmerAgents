@@ -16,6 +16,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -25,16 +42,23 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
+import android.support.v7.widget.DividerItemDecoration;
+import android.support.v7.widget.LinearLayoutCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -81,7 +105,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
         //set focus scrollbar to up on Create
-        ScrollView scrollView = (ScrollView) findViewById(R.id.deviceInfoScrollView);
+        ScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
         scrollView.setFocusableInTouchMode(true);
         scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         initializeItems();
@@ -94,11 +118,20 @@ public class DisplayDeviceInfoActivity extends Activity {
      */
     @SuppressLint({"HardwareIds", "SetTextI18n"})
     private void initializeNetworkStateInfoComponents() {
-        TextView currentDate = (TextView) findViewById(R.id.currentDateTextView);
-        TextView currentTotalDataUsage = (TextView) findViewById(R.id.totalCurrentUsageTextView);
-        TextView currentMobileDataUsage = (TextView) findViewById(R.id.currentMobileDataUsageTextView);
-        TextView currentWifiDataUsage = (TextView) findViewById(R.id.currentWifiUsageTextView);
+        TextView currentDate = findViewById(R.id.currentDateTextView);
+        TextView currentTotalDataUsage = findViewById(R.id.totalCurrentUsageTextView);
+        TextView currentMobileDataUsage = findViewById(R.id.currentMobileDataUsageTextView);
+        TextView currentWifiDataUsage = findViewById(R.id.currentWifiUsageTextView);
+        TextView notSupportMessage = findViewById(R.id.usageNotSupportMessageTextView);
+        TextView usage30Days = findViewById(R.id.usage30DaysTextView);
+        TextView mobileDataText = findViewById(R.id.mobileDataTextView);
+        TextView wifiText = findViewById(R.id.wifiTextView);
+        TextView currentCycleText = findViewById(R.id.currentCycleTextView);
+        LinearLayout usageNotSupportMessageLayout = findViewById(R.id.usageNotSupportMessageLayout);
         currentDate.setText(getCurrentDate());
+        LinearLayout usageTitle = findViewById(R.id.usageTitle);
+        LinearLayout usageData = findViewById(R.id.usageValues);
+        usageNotSupportMessageLayout.setVisibility(View.GONE);
 
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager == null) {
@@ -115,10 +148,27 @@ public class DisplayDeviceInfoActivity extends Activity {
                     110);
             return;
         }
-        subscriberId = telephonyManager.getSubscriberId();
-        currentTotalDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
-        currentWifiDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
-        currentMobileDataUsage.setText(String.valueOf(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");
+        if (android.os.Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            notSupportMessage.setText(getString(R.string.message_api_level_not_support));
+            usageNotSupportMessageLayout.setVisibility(View.VISIBLE);
+            usageTitle.setVisibility(View.GONE);
+            usageData.setVisibility(View.GONE);
+            currentDate.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentTotalDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentMobileDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentWifiDataUsage.setTextColor(getResources().getColor(R.color.disable_gray));
+            usage30Days.setTextColor(getResources().getColor(R.color.disable_gray));
+            mobileDataText.setTextColor(getResources().getColor(R.color.disable_gray));
+            wifiText.setTextColor(getResources().getColor(R.color.disable_gray));
+            currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
+        } else {
+            subscriberId = telephonyManager.getSubscriberId();
+            currentTotalDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
+            currentWifiDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
+            currentMobileDataUsage.setText(String.valueOf
+                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");}
     }
 
     @Override
@@ -257,7 +307,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         }
 
         itemList.add(new DeviceInfoHolder(R.drawable.versions_icon_100, "OS", deviceInfo.getOsVersion()));
-        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
+        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.rooted) : getResources().getString(R.string.not_rooted)));
         itemList.add(new DeviceInfoHolder(R.drawable.data_encryption_96, "Encryption Enable",
                 deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
     }
@@ -267,27 +317,33 @@ public class DisplayDeviceInfoActivity extends Activity {
      **/
     @SuppressLint("SetTextI18n")
     private void initializeComponents() {
-        RecyclerView recyclerView = (RecyclerView) findViewById(R.id.deviceInfoRecycleView);
+        RecyclerView recyclerView = findViewById(R.id.deviceInfoRecycleView);
         DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter = new DeviceInfoRecycleViewAdapter(this, itemList);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
         linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
         recyclerView.setNestedScrollingEnabled(false);
         recyclerView.setLayoutManager(linearLayoutManager);
         recyclerView.setAdapter(deviceInfoRecycleViewAdapter);
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
+                linearLayoutManager.getOrientation());
+        recyclerView.addItemDecoration(dividerItemDecoration);
+
 
         //battery section initialize
-        CircleProgress batteryProgress = (CircleProgress) findViewById(R.id.batteryProgress);
-        TextView batteryHealth = (TextView) findViewById(R.id.batteryHealthText);
-        TextView batteryStatus = (TextView) findViewById(R.id.batteryStatusText);
+        TextView batteryHealth = findViewById(R.id.batteryHealthText);
+        TextView batteryStatus = findViewById(R.id.batteryStatusText);
+        ProgressBar batteryProgressBar=findViewById(R.id.progressbar_horizontal);
+        TextView textProgressbar = findViewById(R.id.text_progress_horizontal);
 
-        batteryProgress.setProgress(deviceState.getBatteryDetails().getLevel());
         batteryHealth.setText(deviceState.getBatteryDetails().getHealth());
         batteryStatus.setText(deviceState.getBatteryDetails().getPlugged());
+        batteryProgressBar.setProgress(deviceState.getBatteryDetails().getLevel());
+        textProgressbar.setText(deviceState.getBatteryDetails().getLevel() + "%");
 
         //device memory section
-        ArcProgress ramProgress = (ArcProgress) findViewById(R.id.ramPercentage);
-        TextView ramTotal = (TextView) findViewById(R.id.ramTotalText);
-        TextView ramAvailable = (TextView) findViewById(R.id.ramAvailableText);
+        ArcProgress ramProgress = findViewById(R.id.ramPercentage);
+        TextView ramTotal = findViewById(R.id.ramTotalText);
+        TextView ramAvailable = findViewById(R.id.ramAvailableText);
 
         ramAvailable.setText(String.valueOf(deviceState.getAvailableRAMMemorySize()) + " GB");
         ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize()) + " GB");
@@ -295,9 +351,9 @@ public class DisplayDeviceInfoActivity extends Activity {
         Double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
         ramProgress.setProgress(ramPercentageValue.intValue());
 
-        ArcProgress internalProgress = (ArcProgress) findViewById(R.id.internalMemoryPercentage);
-        TextView internalTotal = (TextView) findViewById(R.id.internalMemoryTotalText);
-        TextView internalAvailable = (TextView) findViewById(R.id.internalAvailableSizeText);
+        ArcProgress internalProgress = findViewById(R.id.internalMemoryPercentage);
+        TextView internalTotal = findViewById(R.id.internalMemoryTotalText);
+        TextView internalAvailable = findViewById(R.id.internalAvailableSizeText);
 
         internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize()) + " GB");
         internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
@@ -305,9 +361,9 @@ public class DisplayDeviceInfoActivity extends Activity {
         Double internalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
         internalProgress.setProgress(internalPercentageValue.intValue());
 
-        ArcProgress externalProgress = (ArcProgress) findViewById(R.id.externalMemoryPercentage);
-        TextView externalTotal = (TextView) findViewById(R.id.externalTotalMemorySizeText);
-        TextView externalAvailable = (TextView) findViewById(R.id.externalAvailableMemorySizeText);
+        ArcProgress externalProgress = findViewById(R.id.externalMemoryPercentage);
+        TextView externalTotal = findViewById(R.id.externalTotalMemorySizeText);
+        TextView externalAvailable = findViewById(R.id.externalAvailableMemorySizeText);
 
         externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize()) + " GB");
         externalTotal.setText(String.valueOf(deviceState.getTotalExternalMemorySize() + " GB"));

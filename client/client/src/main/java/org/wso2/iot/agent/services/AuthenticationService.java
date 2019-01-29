@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -76,11 +93,10 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             authenticator.doAuthenticate();
         */
 
-        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE ==
-                MUTUAL_SSL_AUTHENTICATOR) {
+        //noinspection ConstantConditions
+        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.equals(MUTUAL_SSL_AUTHENTICATOR)) {
             Log.i(TAG, "EMM auto enrollment using Mutual SSL");
-            ClientAuthenticator authenticator = new MutualSSLAuthenticator(
-                    IdentityProxy.getInstance().getContext(), authenticationCallback,
+            ClientAuthenticator authenticator = new MutualSSLAuthenticator(authenticationCallback,
                     Constants.AUTHENTICATION_REQUEST_CODE);
             authenticator.doAuthenticate();
         } else {

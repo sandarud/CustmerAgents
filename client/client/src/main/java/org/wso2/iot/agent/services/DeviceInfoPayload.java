@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.services;
 
@@ -24,7 +41,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.ConnectivityManager;
-import android.os.Build;
 import android.support.v4.app.ActivityCompat;
 import android.telephony.TelephonyManager;
 import android.util.Log;
@@ -103,7 +119,7 @@ public class DeviceInfoPayload {
     private void getInfo() throws AndroidAgentException {
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (!CommonUtils.isServiceRunning(context, NetworkInfoService.class)) {
+        if (CommonUtils.isServiceNotRunning(context, NetworkInfoService.class)) {
             Intent serviceIntent = new Intent(context, NetworkInfoService.class);
             context.startService(serviceIntent);
         }
@@ -250,12 +266,10 @@ public class DeviceInfoPayload {
         property.setValue(String.valueOf(deviceInfo.isEncryptionEnabled()));
         deviceInfoProperties.add(property);
 
-        if ((deviceInfo.getSdkVersion() >= Build.VERSION_CODES.LOLLIPOP)) {
-            property = new Device.Property();
-            property.setName(Constants.Device.PASSCODE_STATUS);
-            property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
-            deviceInfoProperties.add(property);
-        }
+        property = new Device.Property();
+        property.setName(Constants.Device.PASSCODE_STATUS);
+        property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
+        deviceInfoProperties.add(property);
 
         property = new Device.Property();
         property.setName(Constants.Device.MEMORY_INFO_INTERNAL_TOTAL);
@@ -425,7 +439,7 @@ public class DeviceInfoPayload {
             }
             return device.toJSON();
         } catch (AndroidAgentException e) {
-            Log.e(TAG, "Error occurred while building device info payload", e);
+            Log.e(TAG, "Error occurred while building device info payload.", e);
         }
         return null;
     }

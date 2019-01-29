@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -35,7 +35,6 @@
 package org.wso2.iot.agent.utils;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
@@ -106,7 +105,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.InvalidKeyException;
-import java.security.Key;
 import java.security.KeyPair;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -132,814 +130,804 @@ import javax.security.auth.x500.X500Principal;
  */
 public class CommonUtils {
 
-	public static String TAG = CommonUtils.class.getSimpleName();
-	private static final String PROTOCOL_HTTPS = "https://";
-	private static final String PROTOCOL_HTTP = "http://";
-	private static final String COLON = ":";
-	/**
-	 * Calls the secured API.
-	 * @param context           -The Activity which calls an API..
-	 * @param endpoint          -The API endpoint.
-	 * @param methodType        -The method type.
-	 * @param apiResultCallBack -The API result call back object.
-	 * @param requestCode       -The request code.
-	 */
-	public static void callSecuredAPI(Context context, String endpoint, HTTP_METHODS methodType,
-									  String requestParams,
-									  APIResultCallBack apiResultCallBack, int requestCode) {
-
-		EndPointInfo apiUtilities = new EndPointInfo();
-		ServerConfig utils = new ServerConfig();
-		apiUtilities.setEndPoint(endpoint);
-		apiUtilities.setHttpMethod(methodType);
-		if (requestParams != null) {
-			apiUtilities.setRequestParams(requestParams);
-		}
-
-		if (endpoint.contains(Constants.NOTIFICATION_ENDPOINT)) {
-			apiUtilities.setIsJSONArrayRequest(true);
-		}
-
-		APIController apiController;
-
-		if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-				equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
-						       MUTUAL_SSL_AUTHENTICATOR)) {
-			apiController = new APIController();
-			apiController.securedNetworkCall(apiResultCallBack, requestCode, apiUtilities, context);
-		} else {
-			String clientKey = Preference.getString(context, Constants.CLIENT_ID);
-			String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
-			if (utils.getHostFromPreferences(context) != null
-			    && !utils.getHostFromPreferences(context).isEmpty() &&
-			    clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
-				apiController = new APIController(clientKey, clientSecret);
-				apiController.invokeAPI(apiUtilities, apiResultCallBack, requestCode,
-				                        context.getApplicationContext());
-			}
-		}
-
-	}
-
-	/**
-	 * Generates keys, CSR and certificates for the devices.
-	 * @param context - Application context.
-	 * @param listener - DeviceCertCreationListener which provide device .
-	 */
-	public static void generateDeviceCertificate(final Context context, final DeviceCertCreationListener listener) throws AndroidAgentException{
-
-		if(context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()){
-			try {
-				listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
-			} catch (FileNotFoundException e) {
-				Log.e(TAG, e.getMessage());
-			}
-		}else{
-
-			try {
-				ServerConfig utils = new ServerConfig();
-				final KeyPair deviceKeyPair= KeyPairGenerator.getInstance(Constants.DEVICE_KEY_TYPE).generateKeyPair();
-				X500Principal subject = new X500Principal(Constants.DEVICE_CSR_INFO);
-				PKCS10CertificationRequest csr = new PKCS10CertificationRequest
-						(Constants.DEVICE_KEY_ALGO, subject, deviceKeyPair.getPublic(), null, deviceKeyPair.getPrivate()
-						);
-
-
-				EndPointInfo endPointInfo = new EndPointInfo();
-				endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
-				endPointInfo.setEndPoint(utils.getAPIServerURL(context) + Constants.SCEP_ENDPOINT);
-				endPointInfo.setRequestParams(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
-
-				new APIController().invokeAPI(endPointInfo,new APIResultCallBack() {
-					@Override
-					public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-						try {
-							CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
-							InputStream in = new ByteArrayInputStream(Base64.decode(result.get("response"), Base64.DEFAULT));
-							X509Certificate cert = (X509Certificate)certFactory.generateCertificate(in);
-							ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-							KeyStore keyStore = KeyStore.getInstance("PKCS12");
-							keyStore.load(null);
-							keyStore.setKeyEntry(Constants.DEVICE_CERTIFCATE_ALIAS, (Key)deviceKeyPair.getPrivate(),
-									Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray(),
-									new java.security.cert.Certificate[]{cert});
-							keyStore.store(byteArrayOutputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-							FileOutputStream outputStream = context.openFileOutput(Constants.DEVICE_CERTIFCATE_NAME, Context.MODE_PRIVATE);
-							outputStream.write(byteArrayOutputStream.toByteArray());
-							byteArrayOutputStream.close();
-							outputStream.close();
-							try {
-								listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
-							} catch (FileNotFoundException e) {
-								Log.e(TAG, e.getMessage());
-							}
-						} catch (CertificateException | KeyStoreException | NoSuchAlgorithmException | IOException e) {
-							Log.e(TAG, e.getMessage(), e);
-						}
-					}
-				},Constants.SCEP_REQUEST_CODE,context, true);
-
-			} catch (NoSuchAlgorithmException e) {
-				throw new AndroidAgentException("No algorithm for key generation", e);
-			} catch (SignatureException e) {
-				throw new AndroidAgentException("Invalid Signature", e);
-			} catch (NoSuchProviderException e) {
-				throw new AndroidAgentException("Invalid provider", e);
-			} catch (InvalidKeyException e) {
-				throw new AndroidAgentException("Invalid key", e);
-			}
-		}
-	}
-
-	/**
-	 * Clear application data.
-	 * @param context - Application context.
-	 */
-	public static void clearAppData(Context context) throws AndroidAgentException {
-		try {
-			revokePolicy(context);
-		} catch (SecurityException e) {
-			throw new AndroidAgentException("Error occurred while revoking policy", e);
-		} finally {
-			Preference.clearPreferences(context);
-			context.deleteDatabase(Constants.EMM_DB);
-		}
-		Toast.makeText(context, R.string.toast_message_disenroll, Toast.LENGTH_LONG).show();
-	}
-
-	/**
-	 * Returns network availability status.
-	 * @param context - Application context.
-	 * @return - Network availability status.
-	 */
-	public static boolean isNetworkAvailable(Context context) {
-		ConnectivityManager connectivityManager =
-				(ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-		NetworkInfo info = connectivityManager.getActiveNetworkInfo();
-		return (info != null && info.isConnected());
-	}
-
-	/**
-	 * Convert given object to json formatted string.
-	 * @param obj Object to be converted.
-	 * @return Json formatted string.
-	 * @throws AndroidAgentException
-	 */
-	public static String toJSON (Object obj) throws AndroidAgentException {
-		try {
-			ObjectMapper mapper = new ObjectMapper();
-			return mapper.writeValueAsString(obj);
-		} catch (JsonMappingException e) {
-			throw new AndroidAgentException("Error occurred while mapping class to json", e);
-		} catch (JsonGenerationException e) {
-			throw new AndroidAgentException("Error occurred while generating json", e);
-		} catch (IOException e) {
-			throw new AndroidAgentException("Error occurred while reading the stream", e);
-		}
-	}
-
-	/**
-	 * This method is used to initiate the oauth client app unregister process.
-	 *
-	 * @param context Application context
-	 * @throws AndroidAgentException
-	 */
-	public static void unRegisterClientApp(Context context, ResultCallBack callback) throws AndroidAgentException {
-		String serverIP = Constants.DEFAULT_HOST;
-		String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-		if (prefIP != null) {
-			serverIP = prefIP;
-		}
-		if (serverIP != null && !serverIP.isEmpty()) {
-			String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
-			String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
-			String userId = Preference.getString(context, Constants.USERNAME);
-
-			if (applicationName != null && !applicationName.isEmpty() &&
-			    consumerKey != null && !consumerKey.isEmpty() &&
-			    userId != null && !userId.isEmpty()) {
-
-				UnregisterProfile profile = new UnregisterProfile();
-				profile.setApplicationName(applicationName);
-				profile.setConsumerKey(consumerKey);
-				profile.setUserId(userId);
-
-				ServerConfig utils = new ServerConfig();
-				utils.setServerIP(serverIP);
-
-				DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
-				boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils);
-
-				if (!isUnregistered) {
-					Log.e(TAG, "Error occurred while removing the OAuth client app");
-				}
-			} else {
-				Log.e(TAG, "Client credential is not available");
-			}
-		} else {
-			Log.e(TAG, "There is no valid IP to contact the server");
-		}
-	}
-
-	/**
-	 * Disable admin privileges.
-	 * @param context - Application context.
-	 */
-	public static void disableAdmin(Context context) {
-		DevicePolicyManager devicePolicyManager;
-		ComponentName demoDeviceAdmin;
-		devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-		demoDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-		devicePolicyManager.removeActiveAdmin(demoDeviceAdmin);
-	}
-
-	/**
-	 * Revoke currently enforced policy.
-	 * @param context - Application context.
-	 */
-	public static void revokePolicy(Context context) throws AndroidAgentException {
-		String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
-		PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
-		ObjectMapper mapper = new ObjectMapper();
-		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-
-		PolicyRevokeHandler revokeHandler = new PolicyRevokeHandler(context);
-
-		try {
-			if(payload != null) {
-				List<org.wso2.iot.agent.beans.Operation> operations = mapper.readValue(
-						payload,
-						mapper.getTypeFactory().constructCollectionType(List.class,
-						                                                org.wso2.iot.agent.beans.Operation.class));
-				for (org.wso2.iot.agent.beans.Operation op : operations) {
-					if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
-						op = operationsMapper.getOperation(op);
-						revokeHandler.revokeExistingPolicy(op);
-					}
-				}
-				Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, null);
-			}
-		} catch (IOException e) {
-			throw new AndroidAgentException("Error occurred while parsing stream", e);
-		}
-	}
-
-	/**
-	 * Clear client credentials.
-	 * @param context - Application context.
-	 */
-	public static void clearClientCredentials(Context context) {
-		Preference.removePreference(context, Constants.CLIENT_ID);
-		Preference.removePreference(context, Constants.CLIENT_SECRET);
-	}
-
-	/**
-	 * Call EMM system app in COPE mode.
-	 * @param context - Application context.
-	 * @param operation - Operation code.
-	 * @param command - Shell command to be executed.
-	 * @param appUri - App package/APK URI when an app operation executed.
-	 */
-	public static void callSystemApp(Context context, String operation, String command, String appUri) {
-		if(Constants.SYSTEM_APP_ENABLED) {
-			Intent intent =  new Intent(Constants.SYSTEM_APP_SERVICE_START_ACTION);
-			Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
-			if (explicitIntent != null) {
-				intent = explicitIntent;
-			}
-			intent.putExtra(Constants.OPERATION_CODE, operation);
-			intent.setPackage(Constants.AGENT_PACKAGE);
-
-			if (appUri != null) {
-				intent.putExtra("appUri", appUri);
-			}
-
-			if (command != null) {
-				if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
-					try {
-						JSONObject upgradeData = new JSONObject(command);
-						if (upgradeData.isNull(context.getResources()
-								.getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
-								.getResources().getString(R.string.is_automatic_firmware_upgrade))) {
-							boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
-									.getResources().getString(R.string.is_automatic_firmware_upgrade));
-							upgradeData.put(context.getResources()
-									.getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
-							command = upgradeData.toString();
-							Log.d(TAG, "Updated payload: " + command);
-						} else if (!upgradeData.isNull(context.getResources()
-								.getString(R.string.firmware_upgrade_automatic_retry))){
-							Preference.putBoolean(context, context.getResources()
-									.getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
-									.getString(R.string.firmware_upgrade_automatic_retry)));
-						} else {
-							upgradeData.put(context.getResources()
-									.getString(R.string.firmware_upgrade_automatic_retry), false);
-							Preference.putBoolean(context, context.getResources()
-									.getString(R.string.is_automatic_firmware_upgrade), false);
-							Log.d(TAG, "Updated payload: " + command);
-						}
-					} catch (JSONException e) {
-						Log.e(TAG, "Could not parse Firmware upgrade operation", e);
-					}
-					if (Constants.DEBUG_MODE_ENABLED) {
-						Log.d(TAG, "Firmware Upgrade Operation Id that is sent to the system app : " + Preference.getInt
-								(context, "firmwareOperationId"));
-					}
-					intent.putExtra("operationId", Preference.getInt(context, "firmwareOperationId"));
-				}
-				intent.putExtra("command", command);
-			}
-			context.startServiceAsUser(intent, android.os.Process.myUserHandle());
-		} else {
-			Log.e(TAG, "System app not enabled.");
-		}
-	}
-
-	public static void callSystemAppInit(Context context) {
-		if(Constants.SYSTEM_APP_ENABLED) {
-			Intent intent =  new Intent(Constants.SYSTEM_APP_SERVICE_START_ACTION);
-			Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
-			if (explicitIntent != null) {
-				intent = explicitIntent;
-			}
-			context.startServiceAsUser(intent, android.os.Process.myUserHandle());
-		} else {
-			Log.e(TAG, "System app not enabled.");
-		}
-	}
-
-	public static boolean isSystemAppInstalled(Context context) {
-		PackageManager packageManager = context.getPackageManager();
-		boolean systemAppInstalled;
-		try {
-			packageManager.getPackageInfo(Constants.SYSTEM_SERVICE_PACKAGE, PackageManager.GET_ACTIVITIES);
-			systemAppInstalled = true;
-		}
-		catch (PackageManager.NameNotFoundException e) {
-			systemAppInstalled = false;
-		}
-		return systemAppInstalled;
-	}
-
-	public static Intent createExplicitFromImplicitIntent(Context context, Intent implicitIntent) {
-		//Retrieve all services that can match the given intent
-		PackageManager pm = context.getPackageManager();
-		List<ResolveInfo> resolveInfo = pm.queryIntentServices(implicitIntent, 0);
-
-		//Make sure only one match was found
-		if (resolveInfo == null || resolveInfo.size() != 1) {
-			return null;
-		}
-
-		//Get component info and create ComponentName
-		ResolveInfo serviceInfo = resolveInfo.get(0);
-		String packageName = serviceInfo.serviceInfo.packageName;
-		String className = serviceInfo.serviceInfo.name;
-		ComponentName component = new ComponentName(packageName, className);
-
-		//Create a new intent. Use the old one for extras and such reuse
-		Intent explicitIntent = new Intent(implicitIntent);
-
-		//Set the component to be explicit
-		explicitIntent.setComponent(component);
-
-		return explicitIntent;
-	}
-
-	public static void registerSystemAppReceiver(Context context) {
-		IntentFilter filter = new IntentFilter(Constants.SYSTEM_APP_BROADCAST_ACTION);
-		filter.addCategory(Intent.CATEGORY_DEFAULT);
-		SystemServiceResponseReceiver receiver = new SystemServiceResponseReceiver();
-		context.registerReceiver(receiver, filter);
-	}
-
-	/**
-	 *	Get installed package list of applications in device
-	 * @param context Context object
-	 * @return list of installed app packages
-	 */
-	public static List<String> getInstalledAppPackages(Context context) {
-		ApplicationManager applicationManager = new ApplicationManager(context.getApplicationContext());
-		List<ApplicationInfo> installedApplications = applicationManager.getInstalledApplications();
-		List<String> installedAppPackages = new ArrayList<>();
-		for(ApplicationInfo appInfo : installedApplications) {
-			installedAppPackages.add(appInfo.packageName);
-		}
-		return installedAppPackages;
-	}
-
-	/**
-	 *	Get installed package list of applications in device by user
-	 * @param context Context object
-	 * @return list of installed app packages
-	 */
-	public static List<String> getInstalledAppPackagesByUser(Context context) {
-		return new ApplicationManager(context.getApplicationContext()).getInstalledAppsByUser();
-	}
-
-	/**
-	 * Get package list of applications that are not system apps
-	 *
-	 * @param context Context object
-	 * @return list of package list that are not system apps
-	 */
-	public static List<String> getAppsOfUser(Context context) {
-		return new ApplicationManager(context.getApplicationContext()).getAppsOfUser();
-	}
-
-	public static AppRestriction getAppRestrictionTypeAndList(Operation operation,
-	                                                          ResultPayload resultBuilder,
-	                                                          Resources resources)
-			throws AndroidAgentException {
-		AppRestriction appRestriction = new AppRestriction();
-		JSONArray permittedApps = null;
-		try {
-			JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-			appRestriction.setRestrictionType(
-					(String) payload.get(Constants.AppRestriction.RESTRICTION_TYPE));
-			if (!payload.isNull(Constants.AppRestriction.RESTRICTED_APPLICATIONS)) {
-				permittedApps = payload.getJSONArray(Constants.AppRestriction.RESTRICTED_APPLICATIONS);
-			}
-		} catch (JSONException e) {
-			if (resources != null && resultBuilder != null) {
-				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-				resultBuilder.build(operation);
-			}
-			throw new AndroidAgentException("Invalid JSON format.", e);
-		}
-
-		List<String> restrictedPackages = new ArrayList<>();
-
-		if (permittedApps != null) {
-			for (int i = 0; i < permittedApps.length(); i++) {
-				try {
-					restrictedPackages.add((String) ((JSONObject) permittedApps.get(i))
-							.get(Constants.AppRuntimePermission.PACKAGE_NAME));
-				} catch (JSONException e) {
-					if (resources != null && resultBuilder != null) {
-						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-						resultBuilder.build(operation);
-					}
-					throw new AndroidAgentException("Invalid JSON format", e);
-				}
-			}
-		}
-
-		appRestriction.setRestrictedList(restrictedPackages);
-		return appRestriction;
-	}
-
-	public static AppRestriction getAppRuntimePermissionTypeAndList(Operation operation,
-															  ResultPayload resultBuilder,
-															  Resources resources)
-			throws AndroidAgentException {
-		AppRestriction appRestriction = new AppRestriction();
-		JSONArray restrictedApps = null;
-		try {
-			JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-			appRestriction.setRestrictionType(
-					(String) payload.get(Constants.AppRuntimePermission.PERMISSION_TYPE));
-			if (!payload.isNull(Constants.AppRuntimePermission.PERMITTED_APPS)) {
-				restrictedApps = payload.getJSONArray(Constants.AppRuntimePermission.PERMITTED_APPS);
-			}
-		} catch (JSONException e) {
-			if (resources != null && resultBuilder != null) {
-				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-				resultBuilder.build(operation);
-			}
-			throw new AndroidAgentException("Invalid JSON format.", e);
-		}
-
-		List<String> restrictedPackages = new ArrayList<>();
-
-		if (restrictedApps != null) {
-			for (int i = 0; i < restrictedApps.length(); i++) {
-				try {
-					restrictedPackages.add((String) ((JSONObject) restrictedApps.get(i))
-							.get(Constants.AppRestriction.PACKAGE_NAME));
-				} catch (JSONException e) {
-					if (resources != null && resultBuilder != null) {
-						operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-						resultBuilder.build(operation);
-					}
-					throw new AndroidAgentException("Invalid JSON format", e);
-				}
-			}
-		}
-
-		appRestriction.setRestrictedList(restrictedPackages);
-		return appRestriction;
-	}
-
-	public static void saveHostDeatils(Context context, String host){
-		if (host.contains(PROTOCOL_HTTP)) {
-			String hostWithPort = host.substring(PROTOCOL_HTTP.length(), host.length());
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-			                     getHostFromUrl(hostWithPort));
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
-		} else if (host.contains(PROTOCOL_HTTPS)) {
-			String hostWithPort = host.substring(PROTOCOL_HTTPS.length(), host.length());
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-			                     getHostFromUrl(hostWithPort));
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-			                     getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
-		} else if (host.contains(COLON)) {
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-			                     getHostFromUrl(host));
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-			                     getPortFromUrl(host, PROTOCOL_HTTP));
-		} else {
-			Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
-		}
-	}
-
-	public static String getHostFromUrl (String url) {
-		if (url.contains(COLON)) {
-			return url.substring(0, url.indexOf(COLON));
-		} else {
-			return url;
-		}
-	}
-
-	public static String getPortFromUrl (String url, String protocol) {
-		if (url.contains(COLON)) {
-			return url.substring((url.indexOf(COLON) + 1), url.length());
-		} else {
-			if(protocol.equals(PROTOCOL_HTTP)) {
-				return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTP);
-			} else {
-				return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTPS);
-			}
-		}
-	}
-
-	public static boolean isServiceRunning(Context context, Class<?> serviceClass) {
-		ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-		for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
-			if (serviceClass.getName().equals(service.service.getClassName())) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	public static Location getLocation(Context context) {
-		Intent serviceIntent = new Intent(context, LocationService.class);
-		context.startService(serviceIntent);
-		return LocationUpdateReceiver.getLocation();
-	}
-
-	public static void displayNotification(Context context, int icon, String title, String message, Class<?> sourceActivityClass, String tag, int id){
-		NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context);
-		mBuilder.setSmallIcon(icon);
-		mBuilder.setContentTitle(title);
-		mBuilder.setContentText(message);
-		mBuilder.setOngoing(true);
-		mBuilder.setOnlyAlertOnce(true);
-
-		Intent resultIntent = new Intent(context, sourceActivityClass);
-		TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
-		stackBuilder.addParentStack(sourceActivityClass);
-
-		// Adds the Intent that starts the Activity to the top of the stack
-		stackBuilder.addNextIntent(resultIntent);
-		PendingIntent resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
-		mBuilder.setContentIntent(resultPendingIntent);
-
-		NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-		if (mNotificationManager != null) {
-			mNotificationManager.notify(tag, id, mBuilder.build());
-		} else {
-			Log.w(TAG, "Unable to retrieve notification manager.");
-		}
-	}
-
-	public static Date currentDate() {
-		Calendar calendar = Calendar.getInstance();
-		return calendar.getTime();
-	}
-
-	public static String getTimeAgo(long time, Context ctx) {
-
-		Date curDate = currentDate();
-		long now = curDate.getTime();
-		if (time > now || time <= 0) {
-			return null;
-		}
-
-		int dim = getTimeDistanceInMinutes(time);
-
-		String timeAgo;
-
-		if (dim == 0) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_term_less) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_minute);
-		} else if (dim == 1) {
-			timeAgo = dim + ctx.getResources().getString(R.string.date_util_unit_minute);
-		} else if (dim >= 2 && dim <= 44) {
-			timeAgo = dim + " " + ctx.getResources().getString(R.string.date_util_unit_minutes);
-		} else if (dim >= 45 && dim <= 89) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_an) + " " + ctx.getResources().getString(R.string.date_util_unit_hour);
-		} else if (dim >= 90 && dim <= 1439) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 60)) + " " + ctx.getResources().getString(R.string.date_util_unit_hours);
-		} else if (dim >= 1440 && dim <= 2519) {
-			timeAgo = "1 " + ctx.getResources().getString(R.string.date_util_unit_day);
-		} else if (dim >= 2520 && dim <= 43199) {
-			timeAgo = (Math.round(dim / 1440)) + " " + ctx.getResources().getString(R.string.date_util_unit_days);
-		} else if (dim >= 43200 && dim <= 86399) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_month);
-		} else if (dim >= 86400 && dim <= 525599) {
-			timeAgo = (Math.round(dim / 43200)) + " " + ctx.getResources().getString(R.string.date_util_unit_months);
-		} else if (dim >= 525600 && dim <= 655199) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_year);
-		} else if (dim >= 655200 && dim <= 914399) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_over) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_year);
-		} else if (dim >= 914400 && dim <= 1051199) {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_almost) + " 2 " + ctx.getResources().getString(R.string.date_util_unit_years);
-		} else {
-			timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 525600)) + " " + ctx.getResources().getString(R.string.date_util_unit_years);
-		}
-
-		return timeAgo + " " + ctx.getResources().getString(R.string.date_util_suffix);
-	}
-
-	private static int getTimeDistanceInMinutes(long time) {
-		long timeDistance = currentDate().getTime() - time;
-		return Math.round((Math.abs(timeDistance) / 1000) / 60);
-	}
-
-	public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
-		if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			final DevicePolicyManager manager = (DevicePolicyManager) context
-					.getSystemService(Context.DEVICE_POLICY_SERVICE);
-			if (manager != null && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-				final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-				manager.setSecureSetting(cdmAdmin, Settings.Secure.INSTALL_NON_MARKET_APPS,
-						isEnabled ? "1" : "0");
-				Log.i(TAG, "Enable unknown sources: " + String.valueOf(isEnabled));
-			}
-		}
-	}
-
-	public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end) {
-		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-			NetworkStatsManager networkStatsManager = (NetworkStatsManager)
-					context.getSystemService(Context.NETWORK_STATS_SERVICE);
-			if (networkStatsManager != null) {
-				AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
-				if (appOps != null) {
-					int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-							android.os.Process.myUid(), Constants.AGENT_PACKAGE);
-					if (mode == AppOpsManager.MODE_ALLOWED) {
-						try {
-							NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
-									networkType,
-									subscriberId,
-									start,
-									end);
-							return bucket.getRxBytes() + bucket.getTxBytes();
-						} catch (RemoteException e) {
-							Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
-						}
-					} else {
-						Log.w(TAG, "Data usage monitoring does not enabled for Agent.");
-					}
-				} else {
-					Log.w(TAG, "AppOpsManager unavailable.");
-				}
-			}
-		}
-		return 0;
-	}
-
-	/**
-	 * Get the Current Date and Time
-	 * @param pattern get the format pattern
-	 * @return - Send the Date and Time with given pattern.
-	 */
-	public static String getCurrentDateAndTime(String pattern) {
-		DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
-		Date date = Calendar.getInstance().getTime();
-		return dateFormat.format(date);
-	}
-
-	/**
-	 * Get relevant policy key for the operation
-	 * @param code operation code
-	 * @return - relevant policy key for the operation code
-	 */
-	@TargetApi(Build.VERSION_CODES.LOLLIPOP)
-	public static String getPolicyKey(String code) {
-		String key = "";
-		switch (code) {
-			case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-				key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_VPN:
-				key = UserManager.DISALLOW_CONFIG_VPN;
-				break;
-			case Constants.Operation.DISALLOW_INSTALL_APPS:
-				key = UserManager.DISALLOW_INSTALL_APPS;
-				break;
-			case Constants.Operation.DISALLOW_ADJUST_VOLUME:
-				key = UserManager.DISALLOW_ADJUST_VOLUME;
-				break;
-			case Constants.Operation.DISALLOW_SMS:
-				key = UserManager.DISALLOW_SMS;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
-				key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
-				key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
-				key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_TETHERING:
-				key = UserManager.DISALLOW_CONFIG_TETHERING;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_WIFI:
-				key = UserManager.DISALLOW_CONFIG_WIFI;
-				break;
-			case Constants.Operation.DISALLOW_SAFE_BOOT:
-				key = UserManager.DISALLOW_SAFE_BOOT;
-				break;
-			case Constants.Operation.DISALLOW_OUTGOING_CALLS:
-				key = UserManager.DISALLOW_OUTGOING_CALLS;
-				break;
-			case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
-				key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
-				break;
-			case Constants.Operation.DISALLOW_CREATE_WINDOWS:
-				key = UserManager.DISALLOW_CREATE_WINDOWS;
-				break;
-			case Constants.Operation.DISALLOW_FACTORY_RESET:
-				key = UserManager.DISALLOW_FACTORY_RESET;
-				break;
-			case Constants.Operation.DISALLOW_REMOVE_USER:
-				key = UserManager.DISALLOW_REMOVE_USER;
-				break;
-			case Constants.Operation.DISALLOW_ADD_USER:
-				key = UserManager.DISALLOW_ADD_USER;
-				break;
-			case Constants.Operation.DISALLOW_NETWORK_RESET:
-				key = UserManager.DISALLOW_NETWORK_RESET;
-				break;
-			case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-				key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
-				break;
-			case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
-				key = UserManager.DISALLOW_USB_FILE_TRANSFER;
-				break;
-			case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
-				key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
-				break;
-			case Constants.Operation.DISALLOW_APPS_CONTROL:
-				key = UserManager.DISALLOW_APPS_CONTROL;
-				break;
-			case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
-				key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
-				break;
-			case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-				key = UserManager.DISALLOW_DEBUGGING_FEATURES;
-				break;
-			case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-				key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
-				break;
-			case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
-				key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
-				break;
-			case Constants.Operation.DISALLOW_OUTGOING_BEAM:
-				key = UserManager.DISALLOW_OUTGOING_BEAM;
-				break;
-			case Constants.Operation.DISALLOW_SHARE_LOCATION:
-				key = UserManager.DISALLOW_SHARE_LOCATION;
-				break;
-			case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-				key = UserManager.DISALLOW_UNINSTALL_APPS;
-				break;
-			case Constants.Operation.ENSURE_VERIFY_APPS:
-				key = UserManager.ENSURE_VERIFY_APPS;
-				break;
-			default:
-				key = code;
-				break;
-		}
-		return key;
-	}
-
-	@SuppressLint("HardwareIds") //We need to identify device profile uniquely
-	public static String getAndroidId(Context context) {
-		return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
-	}
-
-	public static boolean hasPermission(Context context, String permission) {
-		return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
-	}
+    public static String TAG = CommonUtils.class.getSimpleName();
+    private static final String PROTOCOL_HTTPS = "https://";
+    private static final String PROTOCOL_HTTP = "http://";
+    private static final String COLON = ":";
+
+    /**
+     * Calls the secured API.
+     *
+     * @param context           -The Activity which calls an API..
+     * @param endpoint          -The API endpoint.
+     * @param methodType        -The method type.
+     * @param apiResultCallBack -The API result call back object.
+     * @param requestCode       -The request code.
+     */
+    public static void callSecuredAPI(Context context, String endpoint, HTTP_METHODS methodType,
+                                      String requestParams,
+                                      APIResultCallBack apiResultCallBack, int requestCode) {
+
+        EndPointInfo apiUtilities = new EndPointInfo();
+        ServerConfig utils = new ServerConfig();
+        apiUtilities.setEndPoint(endpoint);
+        apiUtilities.setHttpMethod(methodType);
+        if (requestParams != null) {
+            apiUtilities.setRequestParams(requestParams);
+        }
+
+        if (endpoint.contains(Constants.NOTIFICATION_ENDPOINT)) {
+            apiUtilities.setIsJSONArrayRequest(true);
+        }
+
+        APIController apiController;
+
+        //noinspection ConstantConditions
+        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
+                        MUTUAL_SSL_AUTHENTICATOR)) {
+            apiController = new APIController();
+            apiController.securedNetworkCall(apiResultCallBack, requestCode, apiUtilities, context);
+        } else {
+            String clientKey = Preference.getString(context, Constants.CLIENT_ID);
+            String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
+            if (utils.getHostFromPreferences(context) != null
+                    && !utils.getHostFromPreferences(context).isEmpty() &&
+                    clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
+                apiController = new APIController(clientKey, clientSecret);
+                apiController.invokeAPI(apiUtilities, apiResultCallBack, requestCode,
+                        context.getApplicationContext());
+            }
+        }
+
+    }
+
+    /**
+     * Generates keys, CSR and certificates for the devices.
+     *
+     * @param context  - Application context.
+     * @param listener - DeviceCertCreationListener which provide device .
+     */
+    public static void generateDeviceCertificate(final Context context, final DeviceCertCreationListener listener) throws AndroidAgentException {
+
+        if (context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+            try {
+                listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
+            } catch (FileNotFoundException e) {
+                Log.e(TAG, e.getMessage());
+            }
+        } else {
+
+            try {
+                ServerConfig utils = new ServerConfig();
+                final KeyPair deviceKeyPair = KeyPairGenerator.getInstance(Constants.DEVICE_KEY_TYPE).generateKeyPair();
+                X500Principal subject = new X500Principal(Constants.DEVICE_CSR_INFO);
+                PKCS10CertificationRequest csr = new PKCS10CertificationRequest
+                        (Constants.DEVICE_KEY_ALGO, subject, deviceKeyPair.getPublic(), null, deviceKeyPair.getPrivate()
+                        );
+
+
+                EndPointInfo endPointInfo = new EndPointInfo();
+                endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
+                endPointInfo.setEndPoint(utils.getAPIServerURL(context) + Constants.SCEP_ENDPOINT);
+                endPointInfo.setRequestParams(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
+
+                new APIController().invokeAPI(endPointInfo, new APIResultCallBack() {
+                    @Override
+                    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+                        try {
+                            CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
+                            InputStream in = new ByteArrayInputStream(Base64.decode(result.get("response"), Base64.DEFAULT));
+                            X509Certificate cert = (X509Certificate) certFactory.generateCertificate(in);
+                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                            KeyStore keyStore = KeyStore.getInstance("PKCS12");
+                            keyStore.load(null);
+                            keyStore.setKeyEntry(Constants.DEVICE_CERTIFCATE_ALIAS, deviceKeyPair.getPrivate(),
+                                    Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray(),
+                                    new java.security.cert.Certificate[]{cert});
+                            keyStore.store(byteArrayOutputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                            FileOutputStream outputStream = context.openFileOutput(Constants.DEVICE_CERTIFCATE_NAME, Context.MODE_PRIVATE);
+                            outputStream.write(byteArrayOutputStream.toByteArray());
+                            byteArrayOutputStream.close();
+                            outputStream.close();
+                            try {
+                                listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
+                            } catch (FileNotFoundException e) {
+                                Log.e(TAG, e.getMessage());
+                            }
+                        } catch (CertificateException | KeyStoreException | NoSuchAlgorithmException | IOException e) {
+                            Log.e(TAG, e.getMessage(), e);
+                        }
+                    }
+                }, Constants.SCEP_REQUEST_CODE, context, true);
+
+            } catch (NoSuchAlgorithmException e) {
+                throw new AndroidAgentException("No algorithm for key generation", e);
+            } catch (SignatureException e) {
+                throw new AndroidAgentException("Invalid Signature", e);
+            } catch (NoSuchProviderException e) {
+                throw new AndroidAgentException("Invalid provider", e);
+            } catch (InvalidKeyException e) {
+                throw new AndroidAgentException("Invalid key", e);
+            }
+        }
+    }
+
+    /**
+     * Clear application data.
+     *
+     * @param context - Application context.
+     */
+    public static void clearAppData(Context context) throws AndroidAgentException {
+        try {
+            revokePolicy(context);
+        } catch (SecurityException e) {
+            throw new AndroidAgentException("Error occurred while revoking policy", e);
+        } finally {
+            Preference.clearPreferences(context);
+            context.deleteDatabase(Constants.EMM_DB);
+        }
+        Toast.makeText(context, R.string.toast_message_disenroll, Toast.LENGTH_LONG).show();
+    }
+
+    /**
+     * Returns network availability status.
+     *
+     * @param context - Application context.
+     * @return - Network availability status.
+     */
+    public static boolean isNetworkAvailable(Context context) {
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo info = null;
+        if (connectivityManager != null) {
+            info = connectivityManager.getActiveNetworkInfo();
+        }
+        return (info != null && info.isConnected());
+    }
+
+    /**
+     * Convert given object to json formatted string.
+     *
+     * @param obj Object to be converted.
+     * @return Json formatted string.
+     * @throws AndroidAgentException Error while working with JSON conversion.
+     */
+    public static String toJSON(Object obj) throws AndroidAgentException {
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            return mapper.writeValueAsString(obj);
+        } catch (JsonMappingException e) {
+            throw new AndroidAgentException("Error occurred while mapping class to json", e);
+        } catch (JsonGenerationException e) {
+            throw new AndroidAgentException("Error occurred while generating json", e);
+        } catch (IOException e) {
+            throw new AndroidAgentException("Error occurred while reading the stream", e);
+        }
+    }
+
+    /**
+     * This method is used to initiate the oauth client app unregister process.
+     *
+     * @param context Application context
+     */
+    public static void unRegisterClientApp(Context context, ResultCallBack callback) {
+        String serverIP = Constants.DEFAULT_HOST;
+        String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
+        if (prefIP != null) {
+            serverIP = prefIP;
+        }
+        if (serverIP != null && !serverIP.isEmpty()) {
+            String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
+            String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
+            String userId = Preference.getString(context, Constants.USERNAME);
+
+            if (applicationName != null && !applicationName.isEmpty() &&
+                    consumerKey != null && !consumerKey.isEmpty() &&
+                    userId != null && !userId.isEmpty()) {
+
+                UnregisterProfile profile = new UnregisterProfile();
+                profile.setApplicationName(applicationName);
+                profile.setConsumerKey(consumerKey);
+                profile.setUserId(userId);
+
+                ServerConfig utils = new ServerConfig();
+                utils.setServerIP(serverIP);
+
+                DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
+                boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils);
+
+                if (!isUnregistered) {
+                    Log.e(TAG, "Error occurred while removing the OAuth client app");
+                }
+            } else {
+                Log.e(TAG, "Client credential is not available");
+            }
+        } else {
+            Log.e(TAG, "There is no valid IP to contact the server");
+        }
+    }
+
+    /**
+     * Disable admin privileges.
+     *
+     * @param context - Application context.
+     */
+    public static void disableAdmin(Context context) {
+        DevicePolicyManager devicePolicyManager;
+        ComponentName demoDeviceAdmin;
+        devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        demoDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+        if (devicePolicyManager != null) {
+            devicePolicyManager.removeActiveAdmin(demoDeviceAdmin);
+        } else {
+            Log.e(TAG, "Device policy manager unavailable");
+        }
+    }
+
+    /**
+     * Revoke currently enforced policy.
+     *
+     * @param context - Application context.
+     */
+    public static void revokePolicy(Context context) throws AndroidAgentException {
+        String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+        PolicyRevokeHandler revokeHandler = new PolicyRevokeHandler(context);
+
+        try {
+            if (payload != null) {
+                List<org.wso2.iot.agent.beans.Operation> operations = mapper.readValue(
+                        payload,
+                        mapper.getTypeFactory().constructCollectionType(List.class,
+                                org.wso2.iot.agent.beans.Operation.class));
+                for (org.wso2.iot.agent.beans.Operation op : operations) {
+                    if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
+                        op = operationsMapper.getOperation(op);
+                        revokeHandler.revokeExistingPolicy(op);
+                    }
+                }
+                Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, null);
+            }
+        } catch (IOException e) {
+            throw new AndroidAgentException("Error occurred while parsing stream", e);
+        }
+    }
+
+    /**
+     * Clear client credentials.
+     *
+     * @param context - Application context.
+     */
+    public static void clearClientCredentials(Context context) {
+        Preference.removePreference(context, Constants.CLIENT_ID);
+        Preference.removePreference(context, Constants.CLIENT_SECRET);
+    }
+
+    /**
+     * Call EMM system app in COPE mode.
+     *
+     * @param context   - Application context.
+     * @param operation - Operation code.
+     * @param command   - Shell command to be executed.
+     * @param appUri    - App package/APK URI when an app operation executed.
+     */
+    public static void callSystemApp(Context context, String operation, String command, String appUri) {
+        if (Constants.SYSTEM_APP_ENABLED) {
+            Intent intent = new Intent(Constants.SYSTEM_APP_SERVICE_START_ACTION);
+            Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
+            if (explicitIntent != null) {
+                intent = explicitIntent;
+            }
+            intent.putExtra(Constants.OPERATION_CODE, operation);
+            intent.setPackage(Constants.AGENT_PACKAGE);
+
+            if (appUri != null) {
+                intent.putExtra("appUri", appUri);
+            }
+
+            if (command != null) {
+                if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
+                    try {
+                        JSONObject upgradeData = new JSONObject(command);
+                        if (upgradeData.isNull(context.getResources()
+                                .getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
+                                .getResources().getString(R.string.is_automatic_firmware_upgrade))) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
+                                    .getResources().getString(R.string.is_automatic_firmware_upgrade));
+                            upgradeData.put(context.getResources()
+                                    .getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
+                            command = upgradeData.toString();
+                            Log.d(TAG, "Updated payload: " + command);
+                        } else if (!upgradeData.isNull(context.getResources()
+                                .getString(R.string.firmware_upgrade_automatic_retry))) {
+                            Preference.putBoolean(context, context.getResources()
+                                    .getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
+                                    .getString(R.string.firmware_upgrade_automatic_retry)));
+                        } else {
+                            upgradeData.put(context.getResources()
+                                    .getString(R.string.firmware_upgrade_automatic_retry), false);
+                            Preference.putBoolean(context, context.getResources()
+                                    .getString(R.string.is_automatic_firmware_upgrade), false);
+                            Log.d(TAG, "Updated payload: " + command);
+                        }
+                    } catch (JSONException e) {
+                        Log.e(TAG, "Could not parse Firmware upgrade operation", e);
+                    }
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Firmware Upgrade Operation Id that is sent to the system app : " + Preference.getInt
+                                (context, "firmwareOperationId"));
+                    }
+                    intent.putExtra("operationId", Preference.getInt(context, "firmwareOperationId"));
+                }
+                intent.putExtra("command", command);
+            }
+            context.startServiceAsUser(intent, android.os.Process.myUserHandle());
+        } else {
+            Log.e(TAG, "System app not enabled.");
+        }
+    }
+
+    public static void callSystemAppInit(Context context) {
+        if (Constants.SYSTEM_APP_ENABLED) {
+            Intent intent = new Intent(Constants.SYSTEM_APP_SERVICE_START_ACTION);
+            Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
+            if (explicitIntent != null) {
+                intent = explicitIntent;
+            }
+            context.startServiceAsUser(intent, android.os.Process.myUserHandle());
+        } else {
+            Log.e(TAG, "System app not enabled.");
+        }
+    }
+
+    public static boolean isSystemAppInstalled(Context context) {
+        PackageManager packageManager = context.getPackageManager();
+        boolean systemAppInstalled;
+        try {
+            packageManager.getPackageInfo(Constants.SYSTEM_SERVICE_PACKAGE, PackageManager.GET_ACTIVITIES);
+            systemAppInstalled = true;
+        } catch (PackageManager.NameNotFoundException e) {
+            systemAppInstalled = false;
+        }
+        return systemAppInstalled;
+    }
+
+    private static Intent createExplicitFromImplicitIntent(Context context, Intent implicitIntent) {
+        //Retrieve all services that can match the given intent
+        PackageManager pm = context.getPackageManager();
+        List<ResolveInfo> resolveInfo = pm.queryIntentServices(implicitIntent, 0);
+
+        //Make sure only one match was found
+        if (resolveInfo == null || resolveInfo.size() != 1) {
+            return null;
+        }
+
+        //Get component info and create ComponentName
+        ResolveInfo serviceInfo = resolveInfo.get(0);
+        String packageName = serviceInfo.serviceInfo.packageName;
+        String className = serviceInfo.serviceInfo.name;
+        ComponentName component = new ComponentName(packageName, className);
+
+        //Create a new intent. Use the old one for extras and such reuse
+        Intent explicitIntent = new Intent(implicitIntent);
+
+        //Set the component to be explicit
+        explicitIntent.setComponent(component);
+
+        return explicitIntent;
+    }
+
+    public static void registerSystemAppReceiver(Context context) {
+        IntentFilter filter = new IntentFilter(Constants.SYSTEM_APP_BROADCAST_ACTION);
+        filter.addCategory(Intent.CATEGORY_DEFAULT);
+        SystemServiceResponseReceiver receiver = new SystemServiceResponseReceiver();
+        context.registerReceiver(receiver, filter);
+    }
+
+    /**
+     * Get installed package list of applications in device
+     *
+     * @param context Context object
+     * @return list of installed app packages
+     */
+    public static List<String> getInstalledAppPackages(Context context) {
+        ApplicationManager applicationManager = new ApplicationManager(context.getApplicationContext());
+        List<ApplicationInfo> installedApplications = applicationManager.getInstalledApplications();
+        List<String> installedAppPackages = new ArrayList<>();
+        for (ApplicationInfo appInfo : installedApplications) {
+            installedAppPackages.add(appInfo.packageName);
+        }
+        return installedAppPackages;
+    }
+
+    /**
+     * Get installed package list of applications in device by user
+     *
+     * @param context Context object
+     * @return list of installed app packages
+     */
+    public static List<String> getInstalledAppPackagesByUser(Context context) {
+        return new ApplicationManager(context.getApplicationContext()).getInstalledAppsByUser();
+    }
+
+    public static AppRestriction getAppRestrictionTypeAndList(Operation operation,
+                                                              ResultPayload resultBuilder,
+                                                              Resources resources)
+            throws AndroidAgentException {
+        AppRestriction appRestriction = new AppRestriction();
+        JSONArray permittedApps = null;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            appRestriction.setRestrictionType(
+                    (String) payload.get(Constants.AppRestriction.RESTRICTION_TYPE));
+            if (!payload.isNull(Constants.AppRestriction.RESTRICTED_APPLICATIONS)) {
+                permittedApps = payload.getJSONArray(Constants.AppRestriction.RESTRICTED_APPLICATIONS);
+            }
+        } catch (JSONException e) {
+            if (resources != null && resultBuilder != null) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                resultBuilder.build(operation);
+            }
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+
+        List<String> restrictedPackages = new ArrayList<>();
+
+        if (permittedApps != null) {
+            for (int i = 0; i < permittedApps.length(); i++) {
+                try {
+                    restrictedPackages.add((String) ((JSONObject) permittedApps.get(i))
+                            .get(Constants.AppRuntimePermission.PACKAGE_NAME));
+                } catch (JSONException e) {
+                    if (resources != null && resultBuilder != null) {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        resultBuilder.build(operation);
+                    }
+                    throw new AndroidAgentException("Invalid JSON format", e);
+                }
+            }
+        }
+
+        appRestriction.setRestrictedList(restrictedPackages);
+        return appRestriction;
+    }
+
+    public static void saveHostDetails(Context context, String host) {
+        if (host.contains(PROTOCOL_HTTP)) {
+            String hostWithPort = host.substring(PROTOCOL_HTTP.length(), host.length());
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
+                    getHostFromUrl(hostWithPort));
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
+                    getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
+        } else if (host.contains(PROTOCOL_HTTPS)) {
+            String hostWithPort = host.substring(PROTOCOL_HTTPS.length(), host.length());
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
+                    getHostFromUrl(hostWithPort));
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
+                    getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
+        } else if (host.contains(COLON)) {
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
+                    getHostFromUrl(host));
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
+                    getPortFromUrl(host, PROTOCOL_HTTP));
+        } else {
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
+        }
+    }
+
+    private static String getHostFromUrl(String url) {
+        if (url.contains(COLON)) {
+            return url.substring(0, url.indexOf(COLON));
+        } else {
+            return url;
+        }
+    }
+
+    private static String getPortFromUrl(String url, String protocol) {
+        if (url.contains(COLON)) {
+            return url.substring((url.indexOf(COLON) + 1), url.length());
+        } else {
+            if (protocol.equals(PROTOCOL_HTTP)) {
+                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTP);
+            } else {
+                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTPS);
+            }
+        }
+    }
+
+    public static boolean isServiceNotRunning(Context context, Class<?> serviceClass) {
+        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (manager != null) {
+            for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+                if (serviceClass.getName().equals(service.service.getClassName())) {
+                    return false; //Service is running
+                }
+            }
+        } else {
+            Log.e(TAG, "Activity manager unavailable");
+        }
+        return true;
+    }
+
+    public static Location getLocation(Context context) {
+        Intent serviceIntent = new Intent(context, LocationService.class);
+        context.startService(serviceIntent);
+        return LocationUpdateReceiver.getLocation();
+    }
+
+    public static void displayNotification(Context context, int icon, String title, String message,
+                                           Class<?> sourceActivityClass, String tag, int id) {
+        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID);
+        mBuilder.setSmallIcon(icon);
+        mBuilder.setContentTitle(title);
+        mBuilder.setContentText(message);
+        mBuilder.setOngoing(true);
+        mBuilder.setOnlyAlertOnce(true);
+
+        Intent resultIntent = new Intent(context, sourceActivityClass);
+        TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
+        stackBuilder.addParentStack(sourceActivityClass);
+
+        // Adds the Intent that starts the Activity to the top of the stack
+        stackBuilder.addNextIntent(resultIntent);
+        PendingIntent resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
+        mBuilder.setContentIntent(resultPendingIntent);
+
+        NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (mNotificationManager != null) {
+            mNotificationManager.notify(tag, id, mBuilder.build());
+        } else {
+            Log.w(TAG, "Unable to retrieve notification manager.");
+        }
+    }
+
+    public static Date currentDate() {
+        Calendar calendar = Calendar.getInstance();
+        return calendar.getTime();
+    }
+
+    public static String getTimeAgo(long time, Context ctx) {
+
+        Date curDate = currentDate();
+        long now = curDate.getTime();
+        if (time > now || time <= 0) {
+            return null;
+        }
+
+        int dim = getTimeDistanceInMinutes(time);
+
+        String timeAgo;
+
+        if (dim == 0) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_term_less) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_minute);
+        } else if (dim == 1) {
+            timeAgo = dim + ctx.getResources().getString(R.string.date_util_unit_minute);
+        } else if (dim >= 2 && dim <= 44) {
+            timeAgo = dim + " " + ctx.getResources().getString(R.string.date_util_unit_minutes);
+        } else if (dim >= 45 && dim <= 89) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_an) + " " + ctx.getResources().getString(R.string.date_util_unit_hour);
+        } else if (dim >= 90 && dim <= 1439) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 60)) + " " + ctx.getResources().getString(R.string.date_util_unit_hours);
+        } else if (dim >= 1440 && dim <= 2519) {
+            timeAgo = "1 " + ctx.getResources().getString(R.string.date_util_unit_day);
+        } else if (dim >= 2520 && dim <= 43199) {
+            timeAgo = (Math.round(dim / 1440)) + " " + ctx.getResources().getString(R.string.date_util_unit_days);
+        } else if (dim >= 43200 && dim <= 86399) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_month);
+        } else if (dim >= 86400 && dim <= 525599) {
+            timeAgo = (Math.round(dim / 43200)) + " " + ctx.getResources().getString(R.string.date_util_unit_months);
+        } else if (dim >= 525600 && dim <= 655199) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_year);
+        } else if (dim >= 655200 && dim <= 914399) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_over) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_year);
+        } else if (dim >= 914400 && dim <= 1051199) {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_almost) + " 2 " + ctx.getResources().getString(R.string.date_util_unit_years);
+        } else {
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 525600)) + " " + ctx.getResources().getString(R.string.date_util_unit_years);
+        }
+
+        return timeAgo + " " + ctx.getResources().getString(R.string.date_util_suffix);
+    }
+
+    private static int getTimeDistanceInMinutes(long time) {
+        long timeDistance = currentDate().getTime() - time;
+        return Math.round((Math.abs(timeDistance) / 1000) / 60);
+    }
+
+    public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
+        final DevicePolicyManager manager = (DevicePolicyManager) context
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (manager != null && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+            manager.setSecureSetting(cdmAdmin, Settings.Secure.UNKNOWN_SOURCES_DEFAULT_REVERSED,
+                    isEnabled ? "1" : "0");
+            Log.i(TAG, "Enable unknown sources: " + String.valueOf(isEnabled));
+        }
+    }
+
+    public static long getDataUsageSummery(Context context, int networkType, String subscriberId, long start, long end) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+                    context.getSystemService(Context.NETWORK_STATS_SERVICE);
+            if (networkStatsManager != null) {
+                AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
+                if (appOps != null) {
+                    int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                            android.os.Process.myUid(), Constants.AGENT_PACKAGE);
+                    if (mode == AppOpsManager.MODE_ALLOWED) {
+                        try {
+                            NetworkStats.Bucket bucket = networkStatsManager.querySummaryForDevice(
+                                    networkType,
+                                    subscriberId,
+                                    start,
+                                    end);
+                            return bucket.getRxBytes() + bucket.getTxBytes();
+                        } catch (RemoteException e) {
+                            Log.e(TAG, "Error occurred while retrieving data usage summery for type: " + networkType, e);
+                        }
+                    } else {
+                        Log.w(TAG, "Data usage monitoring does not enabled for Agent.");
+                    }
+                } else {
+                    Log.w(TAG, "AppOpsManager unavailable.");
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Get the Current Date and Time
+     *
+     * @param pattern get the format pattern
+     * @return - Send the Date and Time with given pattern.
+     */
+    public static String getCurrentDateAndTime(String pattern) {
+        DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
+        Date date = Calendar.getInstance().getTime();
+        return dateFormat.format(date);
+    }
+
+    /**
+     * Get relevant policy key for the operation
+     *
+     * @param code operation code
+     * @return - relevant policy key for the operation code
+     */
+    public static String getPolicyKey(String code) throws AndroidAgentException {
+        String key;
+        switch (code) {
+            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
+                } else {
+                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+                            " is not supported for " + code);
+                }
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_VPN:
+                key = UserManager.DISALLOW_CONFIG_VPN;
+                break;
+            case Constants.Operation.DISALLOW_INSTALL_APPS:
+                key = UserManager.DISALLOW_INSTALL_APPS;
+                break;
+            case Constants.Operation.DISALLOW_ADJUST_VOLUME:
+                key = UserManager.DISALLOW_ADJUST_VOLUME;
+                break;
+            case Constants.Operation.DISALLOW_SMS:
+                key = UserManager.DISALLOW_SMS;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
+                key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
+                key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
+                key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_TETHERING:
+                key = UserManager.DISALLOW_CONFIG_TETHERING;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                key = UserManager.DISALLOW_CONFIG_WIFI;
+                break;
+            case Constants.Operation.DISALLOW_SAFE_BOOT:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    key = UserManager.DISALLOW_SAFE_BOOT;
+                } else {
+                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+                            " is not supported for " + code);
+                }
+                break;
+            case Constants.Operation.DISALLOW_OUTGOING_CALLS:
+                key = UserManager.DISALLOW_OUTGOING_CALLS;
+                break;
+            case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
+                key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
+                break;
+            case Constants.Operation.DISALLOW_CREATE_WINDOWS:
+                key = UserManager.DISALLOW_CREATE_WINDOWS;
+                break;
+            case Constants.Operation.DISALLOW_FACTORY_RESET:
+                key = UserManager.DISALLOW_FACTORY_RESET;
+                break;
+            case Constants.Operation.DISALLOW_REMOVE_USER:
+                key = UserManager.DISALLOW_REMOVE_USER;
+                break;
+            case Constants.Operation.DISALLOW_ADD_USER:
+                key = UserManager.DISALLOW_ADD_USER;
+                break;
+            case Constants.Operation.DISALLOW_NETWORK_RESET:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    key = UserManager.DISALLOW_NETWORK_RESET;
+                } else {
+                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+                            " is not supported for " + code);
+                }
+                break;
+            case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
+                key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
+                break;
+            case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
+                key = UserManager.DISALLOW_USB_FILE_TRANSFER;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
+                key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
+                break;
+            case Constants.Operation.DISALLOW_APPS_CONTROL:
+                key = UserManager.DISALLOW_APPS_CONTROL;
+                break;
+            case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
+                key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
+                break;
+            case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
+                key = UserManager.DISALLOW_DEBUGGING_FEATURES;
+                break;
+            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
+                break;
+            case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
+                key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
+                break;
+            case Constants.Operation.DISALLOW_OUTGOING_BEAM:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                    key = UserManager.DISALLOW_OUTGOING_BEAM;
+                } else {
+                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+                            " is not supported for " + code);
+                }
+                break;
+            case Constants.Operation.DISALLOW_SHARE_LOCATION:
+                key = UserManager.DISALLOW_SHARE_LOCATION;
+                break;
+            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+                key = UserManager.DISALLOW_UNINSTALL_APPS;
+                break;
+            case Constants.Operation.ENSURE_VERIFY_APPS:
+                key = UserManager.ENSURE_VERIFY_APPS;
+                break;
+            default:
+                key = code;
+                break;
+        }
+        return key;
+    }
+
+    @SuppressLint("HardwareIds") //We need to identify device profile uniquely
+    public static String getAndroidId(Context context) {
+        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+    }
+
+    public static boolean hasPermission(Context context, String permission) {
+        return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+    }
 
 }

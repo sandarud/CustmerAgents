@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.events.listeners;
 
@@ -41,15 +58,24 @@ import java.util.Objects;
 import java.util.Set;
 
 public class KioskAppInstallationListener extends BroadcastReceiver {
+
     private static final String TAG = OperationManagerCOSU.class.getSimpleName();
+
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmfDeviceAdmin;
 
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public void onReceive(Context context, Intent intent) {
-        devicePolicyManager =
-                (DevicePolicyManager) context.getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (intent != null) {
+            String action = intent.getAction();
+            if (!"android.intent.action.PACKAGE_ADDED".equals(action)) {
+                Log.e(TAG, "Received broadcast with spoofed action: " + action);
+                return;
+            }
+        }
+        devicePolicyManager = (DevicePolicyManager) context.getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmfDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context.getApplicationContext());
 
         String packageName = intent.getData().getEncodedSchemeSpecificPart();
@@ -83,31 +109,29 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
         Log.d(TAG, "addIfPremissionEnforcementExist triggered.");
         try {
             String permittedAppData = Preference.getString(context, Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA);
-            if (permittedAppData != null && permittedAppData != "") {
+            if (permittedAppData != null && !permittedAppData.equals("")) {
                 JSONArray permittedAppsData = new JSONArray(permittedAppData);
-                if (!permittedAppsData.equals(null)) {
-                    for (int i = 0; i < permittedAppsData.length(); i++) {
-                        permittedApp = new JSONObject(permittedAppsData.getString(i));
-                        permittedPackageName = permittedApp.getString(Constants.RuntimePermissionPolicy.PACKAGE_NAME);
+                for (int i = 0; i < permittedAppsData.length(); i++) {
+                    permittedApp = new JSONObject(permittedAppsData.getString(i));
+                    permittedPackageName = permittedApp.getString(Constants.RuntimePermissionPolicy.PACKAGE_NAME);
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, permittedPackageName + " <-> " + installedPackageName);
+                    }
+                    if (Objects.equals(permittedPackageName, installedPackageName)) {
                         if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, permittedPackageName + " <-> " + installedPackageName);
+                            Log.d(TAG, "packageName found of payload.");
                         }
-                        if (Objects.equals(permittedPackageName, installedPackageName)) {
-                            if (Constants.DEBUG_MODE_ENABLED) {
-                                Log.d(TAG, "packageName found of payload.");
-                            }
-                            permissionName = permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_NAME);
-                            permissionType = Integer.parseInt(permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_TYPE));
+                        permissionName = permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_NAME);
+                        permissionType = Integer.parseInt(permittedApp.getString(Constants.RuntimePermissionPolicy.PERMISSION_TYPE));
 
-                            if (permissionName.equals(Constants.RuntimePermissionPolicy.ALL_PERMISSIONS)) {
-                                String[] permissionList = context.getResources().getStringArray(R.array.runtime_permission_list_array);
-                                for (String permission : permissionList) {
-                                    devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permission, permissionType);
-                                }
+                        if (permissionName.equals(Constants.RuntimePermissionPolicy.ALL_PERMISSIONS)) {
+                            String[] permissionList = context.getResources().getStringArray(R.array.runtime_permission_list_array);
+                            for (String permission : permissionList) {
+                                devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permission, permissionType);
                             }
-                            devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permissionName, permissionType);
-                            break;
                         }
+                        devicePolicyManager.setPermissionGrantState(cdmfDeviceAdmin, permittedPackageName, permissionName, permissionType);
+                        break;
                     }
                 }
             }
@@ -119,8 +143,8 @@ public class KioskAppInstallationListener extends BroadcastReceiver {
     private void launchKioskApp(Context context, String packageName) {
         Intent launchIntent = context.getApplicationContext().getPackageManager()
                 .getLaunchIntentForPackage(packageName);
-        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (launchIntent != null) {
+            launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             context.getApplicationContext().startActivity(launchIntent);
         }
     }

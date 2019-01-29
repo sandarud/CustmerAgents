@@ -14,6 +14,22 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.dao;
@@ -41,7 +57,7 @@ public class NotificationDAO {
     private DatabaseHelper dbHelper;
 
     public NotificationDAO(Context context) {
-        dbHelper = DatabaseHelper.getInstance(context);
+        dbHelper = new DatabaseHelper(context);
     }
 
     public synchronized void open() throws SQLException {
@@ -78,28 +94,15 @@ public class NotificationDAO {
         return null;
     }
 
-    public boolean updateNotification(int id, Notification.Status status) {
+    public void updateNotification(int id, Notification.Status status) {
         ContentValues args = new ContentValues();
         args.put(Constants.NotificationTable.STATUS, status.toString());
         args.put(Constants.NotificationTable.RESPONSE_TIME, Calendar.getInstance().getTime().toString());
-        return db.update(Constants.NotificationTable.NAME, args, "id" + "=" + id, null) > 0;
-    }
-
-    public List<Notification> getAllNotifications() {
-        List<Notification> notifications = new ArrayList<Notification>();
-        Cursor result = db.rawQuery("SELECT * FROM " + Constants.NotificationTable.NAME, null);
-        result.moveToFirst();
-        while (!result.isAfterLast()) {
-            Notification comment = cursorToNotification(result);
-            notifications.add(comment);
-            result.moveToNext();
-        }
-        result.close();
-        return notifications;
+        db.update(Constants.NotificationTable.NAME, args, "id" + "=" + id, null);
     }
 
     public List<Notification> getAllDismissedNotifications() {
-        List<Notification> notifications = new ArrayList<Notification>();
+        List<Notification> notifications = new ArrayList<>();
         Cursor result = db.rawQuery("SELECT * FROM " + Constants.NotificationTable.NAME + " WHERE status = 'DISMISSED'", null);
         result.moveToFirst();
         while (!result.isAfterLast()) {

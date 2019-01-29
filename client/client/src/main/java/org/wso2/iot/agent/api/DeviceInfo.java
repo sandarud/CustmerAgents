@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.api;
 
@@ -22,25 +39,24 @@ import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.hardware.Sensor;
-import android.hardware.SensorManager;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.List;
+import java.lang.reflect.Field;
 
 /**
  * This class represents all the device information related APIs.
  */
-@SuppressLint("HardwareIds")
 public class DeviceInfo {
 	private Context context;
 	private TelephonyManager telephonyManager;
@@ -59,7 +75,11 @@ public class DeviceInfo {
 	 * @return - Network operator name.
 	 */
 	public String getNetworkOperatorName() {
-		return telephonyManager.getSimOperatorName();
+		if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+			return telephonyManager.getSimOperatorName();
+		} else {
+			return context.getResources().getString(R.string.message_sim_card_not_detected);
+		}
 	}
 
 	/**
@@ -85,7 +105,7 @@ public class DeviceInfo {
 	public String getOSBuildDate() {
 		if (Constants.SYSTEM_APP_ENABLED) {
 			CommonUtils.callSystemApp(context, Constants.Operation.GET_FIRMWARE_BUILD_DATE, null, null);
-			String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
+            String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
 			if (buildDate != null) {
 				return buildDate;
 			} else {
@@ -101,15 +121,8 @@ public class DeviceInfo {
 	 * @return - Device OS version.
 	 */
 	public String getOsVersion() {
-		return android.os.Build.VERSION.RELEASE;
-	}
-
-	/**
-	 * Returns the SDK Version number.
-	 * @return - Device android SDK version number.
-	 */
-	public int getSdkVersion() {
-		return android.os.Build.VERSION.SDK_INT;
+		Field[] fields = Build.VERSION_CODES.class.getFields();
+		return Build.VERSION.RELEASE + " ( " + fields[Build.VERSION.SDK_INT + 1].getName() + " ) ";
 	}
 
 	/**
@@ -124,17 +137,17 @@ public class DeviceInfo {
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
 	public String getIMEI() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
 		String deviceId;
-		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+	 	if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
-		if (Build.VERSION.SDK_INT < 26) {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
 			deviceId = telephonyManager.getDeviceId();
 		} else {
 			deviceId = telephonyManager.getImei();
@@ -146,7 +159,7 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
 	public String getIMSINumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
@@ -161,6 +174,7 @@ public class DeviceInfo {
 	 * Returns the device WiFi MAC.
 	 * @return - Device WiFi MAC.
 	 */
+	@SuppressLint("HardwareIds")
 	public String getMACAddress() {
 		WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
 		if (wifiManager != null) {
@@ -175,36 +189,30 @@ public class DeviceInfo {
 	 * Returns true if the device is a Rooted device.
 	 * @return - Device rooted status.
 	 */
-	public boolean isRooted() {
-		return RootChecker.isDeviceRooted();
-	}
-
-	/**
-	 * Returns the SIM serial number.
-	 * @return - Device SIM serial number.
-	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
-	public String getSimSerialNumber() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		}
-		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getSimSerialNumber();
-		}
-		return null;
+	public boolean isRooted() { return RootChecker.isDeviceRooted();
 	}
 
 	/**
 	 * Returns the phone number.
 	 * @return - Device SIM serial number.
 	 */
-	@SuppressLint("MissingPermission") // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"})
+	// We are checking the permission with hasPermission()
 	public String getPhoneNumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
+
 		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getLine1Number();
+			if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+				if (TextUtils.isEmpty(telephonyManager.getLine1Number())) {
+					return context.getResources().getString(R.string.message_phone_number_not_provided);
+				} else {
+					return telephonyManager.getLine1Number();
+				}
+			} else {
+				return context.getResources().getString(R.string.message_sim_card_not_detected);
+			}
 		}
 		return null;
 	}
@@ -213,23 +221,9 @@ public class DeviceInfo {
 	 * Returns the hardware serial number.
 	 * @return - Hardware serial number.
 	 */
+	@SuppressLint("HardwareIds")
 	public String getDeviceSerialNumber() {
 		return Build.SERIAL;
-	}
-
-	/**
-	 * Returns all the sensors available on the device as a List.
-	 * @return - List of all the sensors available on the device.
-	 */
-	public List<Sensor> getAllSensors() {
-		SensorManager sensorManager =
-                              (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
-
-		if (sensorManager != null) {
-			return sensorManager.getSensorList(Sensor.TYPE_ALL);
-		} else {
-			return null;
-		}
 	}
 
 	/**
@@ -257,10 +251,7 @@ public class DeviceInfo {
 	 * @return Returns true if sufficient.
 	 */
 	public boolean isPasscodeEnabled() {
-		if (isDeviceAdminActive()) {
-			return devicePolicyManager.isActivePasswordSufficient();
-		}
-		return false;
+		return isDeviceAdminActive() && devicePolicyManager.isActivePasswordSufficient();
 	}
 
 	private boolean isDeviceAdminActive() {

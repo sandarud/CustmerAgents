@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -24,9 +41,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.support.annotation.NonNull;
 import android.util.Log;
 
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.firebase.iid.InstanceIdResult;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -96,7 +117,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         AuthenticationService authenticationService = new AuthenticationService(tenant, username, password, context);
         if (CommonUtils.
                 isNetworkAvailable(context)) {
-            CommonUtils.saveHostDeatils(context, Constants.DEFAULT_HOST);
+            CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
 
             //Setting default ownership to COPE
             Preference.putString(context, Constants.DEVICE_TYPE, Constants.OWNERSHIP_COPE);
@@ -120,7 +141,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
                     if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
-                        registerGCM();
+                        registerFCM();
                     } else {
                         finishEnrollment();
                     }
@@ -157,7 +178,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         if (!isDeviceAdminActive()) {
             startDeviceAdminPrompt();
         }
-        if (!CommonUtils.isServiceRunning(context, LocationService.class)){
+        if (CommonUtils.isServiceNotRunning(context, LocationService.class)){
             Intent serviceIntent = new Intent(context, LocationService.class);
             context.startService(serviceIntent);
         }
@@ -358,29 +379,36 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     }
 
     /**
-     * This will start the GCM flow by registering the device with Google and sending the
-     * registration ID to MDM. This is done in a Async task as a network call may be done, and
+     * This will start the FCM flow by registering the device with Google and sending the
+     * registration ID to IoTS. This is done in a Async task as a network call may be done, and
      * it should be done out side the UI thread. After retrieving the registration Id, it is send
      * to the MDM server so that it can send notifications to the device.
      */
-    private void registerGCM() {
-        Log.i(TAG, "EMM auto enrollment, GCM registration initiated.");
-        String token =  FirebaseInstanceId.getInstance().getToken();
-        if(token != null) {
-            Preference.putString(context, Constants.FCM_REG_ID, token);
-            try {
-                sendRegistrationId();
-            } catch (AndroidAgentException e) {
-                Log.e(TAG, "Error while sending registration Id");
+    private void registerFCM() {
+        Log.i(TAG, "Agent auto enrollment, FCM registration initiated.");
+        FirebaseInstanceId.getInstance()
+                .getInstanceId().addOnSuccessListener(new OnSuccessListener<InstanceIdResult>() {
+            @Override
+            public void onSuccess(InstanceIdResult instanceIdResult) {
+                String token = instanceIdResult.getToken();
+                Preference.putString(context, Constants.FCM_REG_ID, token);
+                try {
+                    sendRegistrationId();
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error while sending registration Id");
+                }
             }
-        } else {
-            Log.e(TAG, "Registration Id is not available during auto enrollment.");
-            try {
-                CommonUtils.clearAppData(context);
-            } catch (AndroidAgentException e) {
-                Log.e(TAG, "Failed to clear app data", e);
+        }).addOnFailureListener(new OnFailureListener() {
+            @Override
+            public void onFailure(@NonNull Exception e) {
+                Log.e(TAG, "Registration Id is not available during auto enrollment.", e);
+                try {
+                    CommonUtils.clearAppData(context);
+                } catch (AndroidAgentException ex) {
+                    Log.e(TAG, "Failed to clear app data", ex);
+                }
             }
-        }
+        });
     }
 
     /**

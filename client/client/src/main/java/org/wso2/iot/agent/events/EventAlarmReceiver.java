@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.events;
@@ -25,6 +42,8 @@ import android.os.AsyncTask;
 import android.util.Log;
 import org.wso2.iot.agent.events.listeners.RuntimeStateListener;
 import org.wso2.iot.agent.utils.Constants;
+
+import java.lang.ref.WeakReference;
 
 /**
  * This class is a broadcast receiver which triggers events. This is like a callback of a
@@ -39,25 +58,37 @@ public class EventAlarmReceiver extends BroadcastReceiver {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Recurring alarm; Event listener");
         }
-        final int requestCode = intent.getExtras().getInt(Constants.EventListeners.REQUEST_CODE);
-        // If the default listener is used, all event initialisation can be done in the bellow if
-        // block.
+        if (intent.getExtras() != null) {
+            final int requestCode = intent.getExtras().getInt(Constants.EventListeners.REQUEST_CODE);
+            // If the default listener is used, all event initialisation can be done in the bellow if
+            // block.
+            new RuntimeListnerTask(context, requestCode).execute();
+        }
+    }
 
-        new AsyncTask<Void, Void, Integer>() {
+    private static class RuntimeListnerTask extends AsyncTask<Void, Void, Integer> {
 
-            @Override
-            protected Integer doInBackground(Void... params) {
-                if (requestCode == Constants.EventListeners.DEFAULT_LISTENER_CODE) {
-                    RuntimeStateListener runtimeStateListener = new RuntimeStateListener();
-                    runtimeStateListener.startListening();
-                }
-                return requestCode;
+        private WeakReference<Context> contextReference;
+        private int requestCode;
+
+        // only retain a weak reference to the activity
+        RuntimeListnerTask(Context context, int requestCode) {
+            this.contextReference = new WeakReference<>(context);
+            this.requestCode = requestCode;
+        }
+
+        @Override
+        protected Integer doInBackground(Void... params) {
+            if (requestCode == Constants.EventListeners.DEFAULT_LISTENER_CODE) {
+                RuntimeStateListener runtimeStateListener = new RuntimeStateListener(contextReference.get());
+                runtimeStateListener.startListening();
             }
+            return requestCode;
+        }
 
-            @Override
-            protected void onPostExecute(Integer reqCode) {
-            }
-        }.execute();
+        @Override
+        protected void onPostExecute(Integer reqCode) {
+        }
     }
 
 }

@@ -1,19 +1,36 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.api;
 
@@ -21,11 +38,15 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Resources;
 import android.os.BatteryManager;
-import android.os.Build;
 import android.support.v4.content.ContextCompat;
+import android.util.Log;
 
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Power;
+import org.wso2.iot.agent.proxy.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 import java.io.File;
@@ -37,28 +58,22 @@ import java.math.RoundingMode;
  * the device state (battery, memory status etc).
  */
 public class DeviceState {
-    private static final String GOOD_CONDITION = "GOOD_CONDITION";
-    public static final String DEAD = "DEAD";
-    public static final String OVER_VOLTAGE = "OVER_VOLTAGE";
-    public static final String OVER_HEAT = "OVER_HEAT";
-    public static final String FAILURE = "FAILURE";
-    public static final String UNKNOWN = "UNKNOWN";
-    public static final String CHARGING = "CHARGING";
-    public static final String DISCHARGING = "DISCHARGING";
-    public static final String FULL = "FULL";
-    public static final String NOT_CHARGING = "NOT_CHARGING";
-    public static final String WIRELESS = "WIRELESS";
-    public static final String USB = "USB";
+
     public static final String AC = "AC";
-    public static final String TECHNOLOGY = "TECHNOLOGY";
-    public static final String VOLTAGE = "BATTERY_VOLTAGE";
-    public static final String TEMPERATURE = "TEMPERATURE";
-    public static final String CURRENT_AVG = "CURRENT_AVG";
-    public static final String HEALTH = "HEALTH";
-    public static final String STATUS = "STATUS";
-    public static final String PLUGGED = "PLUGGED";
-    public static final String PRESENT = "PRESENT";
-    public static final String COLD = "COLD";
+    public static final String CHARGING = "CHARGING";
+
+    private static final String TAG = DeviceState.class.getSimpleName();
+
+    private static String GOOD_CONDITION;
+    private static String DEAD;
+    private static String OVER_VOLTAGE;
+    private static String OVER_HEAT;
+    private static String FAILURE;
+    private static String UNKNOWN;
+    private static String WIRELESS;
+    private static String USB;
+    private static String COLD;
+
     private Context context;
     private DeviceInfo info;
     private File dataDirectory;
@@ -76,6 +91,15 @@ public class DeviceState {
         if (externalMemoryAvailable()) {
             this.externalStorageDirectoryList = ContextCompat.getExternalFilesDirs(context, null);
         }
+        GOOD_CONDITION = context.getString(R.string.device_status_good_condition);
+        DEAD = context.getString(R.string.device_status_dead);
+        OVER_VOLTAGE = context.getString(R.string.device_status_over_voltage);
+        OVER_HEAT = context.getString(R.string.device_status_over_voltage);
+        FAILURE = context.getString(R.string.device_status_failure);
+        UNKNOWN = context.getString(R.string.device_status_unknown);
+        WIRELESS = context.getString(R.string.device_status_wireless);
+        USB = context.getString(R.string.device_status_usb);
+        COLD = context.getString(R.string.device_status_cold);
     }
 
     /**
@@ -83,7 +107,7 @@ public class DeviceState {
      *
      * @return - External memory status.
      */
-    public boolean externalMemoryAvailable() {
+    private boolean externalMemoryAvailable() {
         return android.os.Environment.getExternalStorageState()
                 .equals(android.os.Environment.MEDIA_MOUNTED);
     }
@@ -145,6 +169,7 @@ public class DeviceState {
             return MEMORY_NOT_AVAILABLE;
         }
     }
+
     /**
      * Returns the available RAM memory size.
      *
@@ -152,10 +177,16 @@ public class DeviceState {
      */
     public double getAvailableRAMMemorySize() {
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        ActivityManager activityManager = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
-        activityManager.getMemoryInfo(mi);
-        return  formatSizeInGb(mi.availMem   );
+        ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (activityManager != null) {
+            activityManager.getMemoryInfo(mi);
+            return formatSizeInGb(mi.availMem);
+        } else {
+            Log.e(TAG, "Activity manager unavailable.");
+            return -1;
+        }
     }
+
     /**
      * Returns the total RAM memory size.
      *
@@ -163,9 +194,14 @@ public class DeviceState {
      */
     public double getTotalRAMMemorySize() {
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        ActivityManager activityManager = (ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);
-        activityManager.getMemoryInfo(mi);
-        return formatSizeInGb(mi.totalMem);
+        ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (activityManager != null) {
+            activityManager.getMemoryInfo(mi);
+            return formatSizeInGb(mi.totalMem);
+        } else {
+            Log.e(TAG, "Activity manager unavailable.");
+            return -1;
+        }
     }
 
 
@@ -190,12 +226,7 @@ public class DeviceState {
      */
     public Response evaluateCompatibility() {
         boolean isRooted = info.isRooted();
-        if (!(info.getSdkVersion() >= android.os.Build.VERSION_CODES.ICE_CREAM_SANDWICH_MR1) &&
-                isRooted) {
-            return Response.INCOMPATIBLE;
-        } else if (info.getSdkVersion() < Build.VERSION_CODES.JELLY_BEAN_MR1) {
-            return Response.INCOMPATIBLE_OS;
-        } else if (isRooted) {
+        if (isRooted) {
             return Response.INCOMPATIBLE_ROOT;
         }
         return Response.COMPATIBLE;
@@ -206,11 +237,8 @@ public class DeviceState {
      *
      * @return - Device AndroidForWork-Compatibility status
      */
-    public Response evaluateAndroidForWorkCompatibility(){
-        if (info.getSdkVersion() >= Build.VERSION_CODES.LOLLIPOP){
-            return Response.ANDROID_FOR_WORK_COMPATIBLE;
-        }else
-            return Response.ANDROID_FOR_WORK_INCOMPATIBLE;
+    public Response evaluateAndroidForWorkCompatibility() {
+        return Response.ANDROID_FOR_WORK_COMPATIBLE;
     }
 
     /**
@@ -220,9 +248,7 @@ public class DeviceState {
      */
     public Power getBatteryDetails() {
         Power power = new Power();
-        Intent batteryIntent = context.registerReceiver(null,
-                                                        new IntentFilter(
-                                                                Intent.ACTION_BATTERY_CHANGED));
+        Intent batteryIntent = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         int level = 0;
         int scale = 0;
         int plugState = 0;
@@ -292,30 +318,5 @@ public class DeviceState {
                 break;
         }
         return healthString;
-    }
-
-    /**
-     * Conversion from charging status int to String can be done through this method.
-     *
-     * @param status integer representing the charging status.
-     * @return String representing the charging status.
-     */
-    private String getStatus(int status) {
-        String statusString = UNKNOWN;
-        switch (status) {
-            case BatteryManager.BATTERY_STATUS_CHARGING:
-                statusString = CHARGING;
-                break;
-            case BatteryManager.BATTERY_STATUS_DISCHARGING:
-                statusString = DISCHARGING;
-                break;
-            case BatteryManager.BATTERY_STATUS_FULL:
-                statusString = FULL;
-                break;
-            case BatteryManager.BATTERY_STATUS_NOT_CHARGING:
-                statusString = NOT_CHARGING;
-                break;
-        }
-        return statusString;
     }
 }

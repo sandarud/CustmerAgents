@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -24,7 +41,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -36,18 +52,17 @@ import org.wso2.iot.agent.utils.Constants;
  * This class handles device lock-down functionality.
  */
 public class KioskRestrictionActivity extends Activity {
-    private TextView textViewWipeData;
     TextView textViewKiosk;
     TextView textViewLaunch;
     int kioskExit;
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk_lock_down);
-        textViewLaunch = (TextView) findViewById(R.id.textViewLaunch);
+        textViewLaunch = findViewById(R.id.textViewLaunch);
         textViewLaunch.setText(Constants.DEVICE_LOCK_NOTICE);
-        textViewKiosk = (TextView) findViewById(R.id.textViewKiosk);
+        textViewKiosk = findViewById(R.id.textViewKiosk);
         if(Constants.COSU_SECRET_EXIT){
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -55,21 +70,18 @@ public class KioskRestrictionActivity extends Activity {
                     kioskExit++;
                     Toast.makeText(getApplicationContext(),Constants.DEVICE_LOCK_NOTICE,Toast.LENGTH_LONG).show();
                     if(kioskExit == 6){
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
+                        stopLockTask();
                         finish();
                     }
                 }
             });
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            startLockTask();
-        }
+        startLockTask();
 
-        textViewWipeData = (TextView) this.findViewById(R.id.textViewWipeData);
-        if(Constants.DEFAULT_OWNERSHIP == Constants.OWNERSHIP_COSU && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
+        TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
+        //noinspection ConstantConditions
+        if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -93,8 +105,9 @@ public class KioskRestrictionActivity extends Activity {
             });
         }
     }
+
     @Override
     public void onBackPressed() {
-
+        //To avoid handling back press
     }
 }

@@ -24,6 +24,7 @@ package org.wso2.iot.agent.beans;
  * This class represents the general device information
  * including icon , title and description
  */
+@SuppressWarnings("unused")
 public class DeviceInfoHolder {
 
     private int iconId;

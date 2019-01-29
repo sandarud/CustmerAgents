@@ -15,7 +15,7 @@
  ~ specific language governing permissions and limitations
  ~ under the License.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" >
     <string name="string_content">Image</string>
     <string name="app_name">Entgra Device Management Agent</string>
     <string name="action_settings">Settings</string>
@@ -82,7 +82,6 @@
     <string name="intent_extra_web">webapp</string>
     <string name="intent_extra_at">\/@</string>
     <string name="intent_extra_stop_ringing">Your phone is ringing</string>
-    <string name="intent_extra_alert">alert</string>
     <string name="intent_extra_ring">ring</string>
     <string name="intent_extra_profile_name">profileName</string>
     <string name="intent_extra_enable_system_apps">enableSystemApps</string>
@@ -90,7 +89,6 @@
     <string name="intent_extra_hide_system_apps">hideSystemApps</string>
     <string name="intent_extra_unhide_system_apps">unhideSystemApps</string>
     <!-- POLICY CONFIGURATION FIELDS -->
-
 
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">Your screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
@@ -137,6 +135,10 @@
     <string name="dialog_read_network_usage_message">Some operations needs to read the Network Usage Access on the device,
         select the Entgra Device Management Agent and please enable the permit usage access.
         After ticking, please press back and return to the agent</string>
+    <string name="message_sim_card_not_detected">Sim Card not detected</string>
+    <string name="message_phone_number_not_provided">Phone number is not provided by SIM card</string>
+    <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
+
 
     <!-- REGISTRATION -->
 
@@ -150,7 +152,17 @@
     <string name="info_label_no_sim">No Sim</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
-    <string name="ok">Ok</string>
+    <string name="not_rooted">Device Not Rooted</string>
+    <string name="rooted">Device Rooted</string>
+    <string name="device_status_good_condition">Good Condition</string>
+    <string name="device_status_dead">Dead</string>
+    <string name="device_status_over_voltage">Over Voltage</string>
+    <string name="device_status_failure">Failure</string>
+    <string name="device_status_wireless">Wireless</string>
+    <string name="device_status_over_heat">Over Heated</string>
+    <string name="device_status_unknown">Unknown</string>
+    <string name="device_status_usb">USB</string>
+    <string name="device_status_cold">Cold</string>
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
     <string name="secret_exit">Exit</string>
@@ -240,7 +252,7 @@
     <string name="title_activity_lock">LockActivity</string>
     <string name="txt_lock_activity">Device is locked. Please contact administrator</string>
 
-    <string name="connecting">VPN is connecting...</string>
+    <string name="connecting">VPN is connecting…</string>
     <string name="connected">VPN is connected</string>
     <string name="disconnected">VPN is disconnected</string>
     <string name="split_delimiter">,</string>
@@ -255,7 +267,7 @@
     <string name="msg_need_permissions">Please allow necessary permissions.</string>
     <string name="title_need_location">Location disabled</string>
     <string name="msg_need_location">Please enable location to work agent properly.</string>
-    <string name="footer_text">v%1$s ©%2$d Entgra</string>
+    <string name="footer_text" tools:ignore="PluralsCandidate">v%1$s ©%2$d Entgra</string>
     <string name="txt_last_server_sync">Last server sync</string>
     <string name="txt_device_id">Device Information</string>
     <string name="txt_device_id_message">Show device model, OS version IMEI and other information</string>
@@ -290,17 +302,14 @@
     <string name="date_util_suffix">ago</string>
 
     <!--File Transfer-->
-    <string name="intent_extra_operation_object">operation</string>
-    <string name="FILE_UPLOAD_ID">FILE_UPLOAD_ID</string>
-    <string name="FILE_UPLOAD_STATUS">FILE_UPLOAD_STATUS</string>
-    <string name="FILE_UPLOAD_RESPONSE">FILE_UPLOAD_RESPONSE</string>
-    <string name="FILE_DOWNLOAD_ID">FILE_DOWNLOAD_ID</string>
-    <string name="FILE_DOWNLOAD_STATUS">FILE_DOWNLOAD_STATUS</string>
-    <string name="FILE_DOWNLOAD_RESPONSE">FILE_DOWNLOAD_RESPONSE</string>
-    <string name="NOTIFICATION_TITLE"> is requested by Entgra IOT agent.</string>
-    <string name="NOTIFICATION_TICKER">Entgra IOT agent</string>
+    <string name="NOTIFICATION_TITLE"> is requested by Entgra IoT agent.</string>
+    <string name="NOTIFICATION_TICKER">Entgra IoT agent</string>
     <string name="NOTIFICATION_ALLOW">Allow</string>
     <string name="NOTIFICATION_CANCEL">Cancel</string>
 
-    <!-- Screen sharing-->
+    <string name="txt_time">Time:</string>
+    <string name="txt_battery">Battery:</string>
+    <string name="txt_date">Date:</string>
+    <string name="txt_brightness">Brightness</string>
+
 </resources>

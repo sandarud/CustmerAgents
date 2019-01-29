@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.api;
@@ -26,7 +43,6 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import org.apache.commons.lang3.ArrayUtils;
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.Device;
 import org.wso2.iot.agent.utils.Constants;
@@ -59,12 +75,12 @@ public class RuntimeInfo {
         topCommandRows = resultOfTop.split("\n");
     }
 
-    public List<Device.Property> getCPUInfo() throws AndroidAgentException {
+    public List<Device.Property> getCPUInfo() {
         List<Device.Property> properties = new ArrayList<>();
         Device.Property property;
-        if (Build.VERSION.SDK_INT < 26) {
-            /**
-             * Below code block is for reading CPU info data of devices below Android 26
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            /*
+              Below code block is for reading CPU info data of devices below Android 26
              */
             for (String topCommandRow : topCommandRows) {
                 if (topCommandRow != null && !topCommandRow.isEmpty()) {
@@ -81,9 +97,9 @@ public class RuntimeInfo {
             }
         } else {
             for (String topCommandRow : topCommandRows) {
-                /**
-                 * Below code block is for reading CPU info data of devices above and equal
-                 * Android 26
+                /*
+                  Below code block is for reading CPU info data of devices above and equal
+                  Android 26
                  */
                 if (topCommandRow.contains("%cpu")) {
                     String[] columns = topCommandRow.split(" ");
@@ -99,9 +115,9 @@ public class RuntimeInfo {
                         }
                     }
                     break;
-                /**
-                 * Below code block is for reading CPU info data of specific devices with custom
-                 * format
+                /*
+                  Below code block is for reading CPU info data of specific devices with custom
+                  format
                  */
                 } else if (topCommandRow.contains("sys")) {
                     String[] columns = topCommandRow.split(", ");
@@ -109,7 +125,7 @@ public class RuntimeInfo {
                         String[] keyValue = column.split(" ");
                         for (String value : keyValue) {
                             if (value.contains("[")) {
-                                keyValue = ArrayUtils.removeElement(keyValue,value);
+                                keyValue = ArrayUtils.removeElement(keyValue, value);
                             }
                         }
                         if (keyValue.length > 0) {
@@ -126,7 +142,7 @@ public class RuntimeInfo {
         return properties;
     }
 
-    public Map<String, Application> getAppMemory() throws AndroidAgentException {
+    public Map<String, Application> getAppMemory() {
         Map<String, Application> applications = new HashMap<>();
         Application appData;
 
@@ -135,7 +151,7 @@ public class RuntimeInfo {
 
         for (String topCommandRow : topCommandRows) {
             if (topCommandRow != null && !topCommandRow.isEmpty()
-                && !topCommandRow.contains(" root ")) {
+                    && !topCommandRow.contains(" root ")) {
                 String[] columns = topCommandRow.replaceFirst("^\\s*", "").split(" ");
                 String pidColumnValue = columns[0].trim();
 
@@ -147,16 +163,18 @@ public class RuntimeInfo {
                     int pid = Integer.parseInt(pidColumnValue);
                     appData.setPid(Integer.parseInt(columns[0]));
 
-                    int totalPSS = activityManager.
-                            getProcessMemoryInfo(new int[]{pid})[0].getTotalPss();
+                    int totalPSS = -1;
+                    int totalPrivateDirty = -1;
+                    int totalSharedDirty = -1;
+
+                    if (activityManager != null) {
+                        totalPSS = activityManager.getProcessMemoryInfo(new int[]{pid})[0].getTotalPss();
+                        totalPrivateDirty = activityManager.getProcessMemoryInfo(new int[]{pid})[0].getTotalPrivateDirty();
+                        totalSharedDirty = activityManager.getProcessMemoryInfo(new int[]{pid})[0].getTotalSharedDirty();
+                    }
+
                     appData.setPss(totalPSS);
-
-                    int totalPrivateDirty = activityManager.
-                            getProcessMemoryInfo(new int[]{pid})[0].getTotalPrivateDirty();
                     appData.setUss(totalPrivateDirty);
-
-                    int totalSharedDirty = activityManager.getProcessMemoryInfo(new int[]{pid})[0].
-                            getTotalSharedDirty();
                     appData.setSharedDirty(totalSharedDirty);
 
                     applications.put(appData.getPackageName(), appData);
@@ -168,10 +186,9 @@ public class RuntimeInfo {
 
     public Application getHighestCPU() {
         Application appData = null;
-
         for (String topCommandRow : topCommandRows) {
             if (topCommandRow != null && !topCommandRow.isEmpty()
-                && !topCommandRow.contains(" root ")) {
+                    && !topCommandRow.contains(" root ")) {
                 String[] columns = topCommandRow.replaceFirst("^\\s*", "").split(" ");
                 String pidColumnValue = columns[0].trim();
 
@@ -221,43 +238,42 @@ public class RuntimeInfo {
         return filePath;
     }
 
-    public List<Device.Property> getRAMInfo() throws AndroidAgentException {
+    public List<Device.Property> getRAMInfo() {
         List<Device.Property> properties = new ArrayList<>();
         Device.Property property;
 
-        ActivityManager actManager =
-                (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
-        actManager.getMemoryInfo(memInfo);
-        long totalMemory = memInfo.totalMem;
-        long availableMemory = memInfo.availMem;
-        long threshold = memInfo.threshold;
-        boolean lowMemory = memInfo.lowMemory;
-        // The available memory on the system.
-        property = new Device.Property();
-        property.setName(Constants.Device.TOTAL_MEMORY);
-        property.setValue(String.valueOf(totalMemory));
-        properties.add(property);
-        // The total memory accessible by the kernel.
-        property = new Device.Property();
-        property.setName(Constants.Device.AVAILABLE_MEMORY);
-        property.setValue(String.valueOf(availableMemory));
-        properties.add(property);
-        // The threshold of availMem at which we consider memory to be low and start
-        // killing background services and other non-extraneous processes.
-        property = new Device.Property();
-        property.setName(Constants.Device.THRESHOLD);
-        property.setValue(String.valueOf(threshold));
-        properties.add(property);
-        // Set to true if the system considers itself to currently be in a low memory situation.
-        property = new Device.Property();
-        property.setName(Constants.Device.LOW_MEMORY);
-        property.setValue(String.valueOf(lowMemory));
-        properties.add(property);
-
+        ActivityManager actManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (actManager != null) {
+            ActivityManager.MemoryInfo memInfo = new ActivityManager.MemoryInfo();
+            actManager.getMemoryInfo(memInfo);
+            long totalMemory = memInfo.totalMem;
+            long availableMemory = memInfo.availMem;
+            long threshold = memInfo.threshold;
+            boolean lowMemory = memInfo.lowMemory;
+            // The available memory on the system.
+            property = new Device.Property();
+            property.setName(Constants.Device.TOTAL_MEMORY);
+            property.setValue(String.valueOf(totalMemory));
+            properties.add(property);
+            // The total memory accessible by the kernel.
+            property = new Device.Property();
+            property.setName(Constants.Device.AVAILABLE_MEMORY);
+            property.setValue(String.valueOf(availableMemory));
+            properties.add(property);
+            // The threshold of availMem at which we consider memory to be low and start
+            // killing background services and other non-extraneous processes.
+            property = new Device.Property();
+            property.setName(Constants.Device.THRESHOLD);
+            property.setValue(String.valueOf(threshold));
+            properties.add(property);
+            // Set to true if the system considers itself to currently be in a low memory situation.
+            property = new Device.Property();
+            property.setName(Constants.Device.LOW_MEMORY);
+            property.setValue(String.valueOf(lowMemory));
+            properties.add(property);
+        }
         return properties;
     }
-
 
     private String executeCommand(String[] commands) {
         Process p;
@@ -276,4 +292,5 @@ public class RuntimeInfo {
         }
         return output.toString();
     }
+
 }

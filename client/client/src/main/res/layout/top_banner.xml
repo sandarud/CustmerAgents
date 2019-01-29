@@ -4,7 +4,6 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-
     <ImageView
         android:id="@+id/imageViewBanner"
         android:layout_width="match_parent"
@@ -17,13 +16,13 @@
         android:id="@+id/imageViewLogo"
         android:layout_width="@dimen/top_banner_logo_width"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/textViewDescription"
+        android:layout_above="@+id/textViewSubTitle"
         android:layout_centerHorizontal="true"
         android:contentDescription="@string/app_name"
         android:src="@drawable/wso2" />
 
     <TextView
-        android:id="@+id/textViewDescription"
+        android:id="@+id/textViewSubTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"

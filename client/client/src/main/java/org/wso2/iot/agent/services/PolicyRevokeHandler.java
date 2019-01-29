@@ -13,11 +13,27 @@
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
 
-import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -67,7 +83,6 @@ public class PolicyRevokeHandler {
      * Revokes EMM policy on the device.
      *
      * @param operation - Operation object.
-     *
      */
     public void revokeExistingPolicy(org.wso2.iot.agent.beans.Operation operation)
             throws AndroidAgentException {
@@ -126,9 +141,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.ENABLE_ADMIN:
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
-                     CommonUtils.callSystemApp(context, operation.getCode(),
-                                Boolean.toString(false), null);
-                     break;
+                    CommonUtils.callSystemApp(context, operation.getCode(),
+                            Boolean.toString(false), null);
+                    break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
                     break;
@@ -227,11 +242,11 @@ public class PolicyRevokeHandler {
     private void revokeWorkProfile(Operation operation) throws AndroidAgentException {
         String enableSystemAppsData;
         String hideSystemAppsData;
-        String unhideSystemAppsData;
+        String showSystemAppsData;
         String googlePlayAppsData;
         try {
             JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
-                        if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
+            if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
                 enableSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_enable_system_apps));
                 List<String> systemAppList = Arrays.asList(enableSystemAppsData.split(resources.getString(
@@ -250,9 +265,9 @@ public class PolicyRevokeHandler {
                 }
             }
             if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
-                unhideSystemAppsData = (String) profileData.get(resources.getString(
+                showSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_unhide_system_apps));
-                List<String> systemAppList = Arrays.asList(unhideSystemAppsData.split(resources.getString(
+                List<String> systemAppList = Arrays.asList(showSystemAppsData.split(resources.getString(
                         R.string.split_delimiter)));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, true);
@@ -280,7 +295,6 @@ public class PolicyRevokeHandler {
         }
     }
 
-    @TargetApi(Build.VERSION_CODES.LOLLIPOP)
     private void setApplicationHidden(String packageName, boolean isHidden) {
         if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -315,7 +329,7 @@ public class PolicyRevokeHandler {
                 appIdentifier = appData.getString(resources.getString(R.string.app_identifier));
             }
 
-            if(isAppInstalled(appIdentifier)){
+            if (isAppInstalled(appIdentifier)) {
                 applicationManager.uninstallApplication(appIdentifier, null, null);
             }
 
@@ -341,11 +355,10 @@ public class PolicyRevokeHandler {
                     getString(context, Constants.AppRestriction.DISALLOWED_APPS);
             if (disallowedApps != null) {
                 String[] disallowedAppsArray = disallowedApps.split(context.
-                                getString(R.string.whitelist_package_split_regex));
+                        getString(R.string.whitelist_package_split_regex));
                 //Enabling previously hidden apps due to App white-list restriction.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && (
-                        devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
-                                devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
+                                devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
                     for (String appName : disallowedAppsArray) {
                         devicePolicyManager.setApplicationHidden(deviceAdmin, appName, false);
                     }
@@ -377,7 +390,7 @@ public class PolicyRevokeHandler {
             }
         }
 
-        return  appInstalled;
+        return appInstalled;
     }
 
     /**
@@ -416,17 +429,17 @@ public class PolicyRevokeHandler {
      * @param operation - Operation object.
      */
     private void revokeWifiPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        String ssid = null;
+        String SSID = null;
 
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
             if (!wifiData.isNull(resources.getString(R.string.intent_extra_ssid))) {
-                ssid = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
+                SSID = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
             }
 
             WiFiConfig config = new WiFiConfig(context.getApplicationContext());
-            if (config.findWifiConfigurationBySsid(ssid)) {
-                config.removeWifiConfigurationBySsid(ssid);
+            if (config.findWifiConfigurationBySsid(SSID)) {
+                config.removeWifiConfigurationBySsid(SSID);
             }
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -438,30 +451,24 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
-    private void revokeOwnersRestrictionPolicy(Operation operation) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                    devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
-            }
+    private void revokeOwnersRestrictionPolicy(Operation operation) throws AndroidAgentException {
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }
 
-    private void revokeDeviceOwnerRestrictionPolicy(Operation operation) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-                devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
-            }
+    private void revokeDeviceOwnerRestrictionPolicy(Operation operation) throws AndroidAgentException {
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }
 
     private void revokeScreenCaptureDisabledPolicy() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                    devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                if (devicePolicyManager.getScreenCaptureDisabled(deviceAdmin)) {
-                    devicePolicyManager.setScreenCaptureDisabled(deviceAdmin, false);
-                }
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            if (devicePolicyManager.getScreenCaptureDisabled(deviceAdmin)) {
+                devicePolicyManager.setScreenCaptureDisabled(deviceAdmin, false);
             }
         }
     }
@@ -475,10 +482,8 @@ public class PolicyRevokeHandler {
     }
 
     private void revokeAutoTimeRestrictionPolicy() throws AndroidAgentException {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-                devicePolicyManager.setAutoTimeRequired(deviceAdmin, false);
-            }
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            devicePolicyManager.setAutoTimeRequired(deviceAdmin, false);
         }
     }
 
@@ -491,9 +496,9 @@ public class PolicyRevokeHandler {
                     get(Constants.COSUProfilePolicy.deviceFreezeTime).toString());
             int payloadReleaseTime = Integer.parseInt(COSUProfileData.
                     get(Constants.COSUProfilePolicy.deviceReleaseTime).toString());
-            if((payloadLockTime == lockDownTime) && (payloadReleaseTime== releaseTime) &&
-                        Preference.getBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)){
-                Preference.putBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN,false);
+            if ((payloadLockTime == lockDownTime) && (payloadReleaseTime == releaseTime) &&
+                    Preference.getBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)) {
+                Preference.putBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN, false);
             }
 
         } catch (JSONException e) {
@@ -505,8 +510,8 @@ public class PolicyRevokeHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                     devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                    devicePolicyManager.setPermissionPolicy(deviceAdmin, DevicePolicyManager.PERMISSION_POLICY_PROMPT);
-                    Preference.putString(context,Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA, "");
+                devicePolicyManager.setPermissionPolicy(deviceAdmin, DevicePolicyManager.PERMISSION_POLICY_PROMPT);
+                Preference.putString(context, Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA, "");
             }
         }
     }

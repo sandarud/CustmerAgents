@@ -13,6 +13,23 @@
  *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -125,15 +142,12 @@ public class DynamicClientManager implements APIResultCallBack {
      * @param utils Server configurations
      *
      * @return true if unregistration success, else false.
-     * @throws AndroidAgentException
      */
-    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils)
-            throws AndroidAgentException {
-        StringBuilder endPoint = new StringBuilder();
-        endPoint.append(utils.getAPIServerURL(context));
-        endPoint.append(Constants.API_APPLICATION_UNREGISTRATION_CONTEXT);
-        endPoint.append("?" + APPLICATION_NAME + "=" + profile.getApplicationName());
-        CommonUtils.callSecuredAPI(context, endPoint.toString(),
+    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils) {
+        String endPoint = utils.getAPIServerURL(context) +
+                Constants.API_APPLICATION_UNREGISTRATION_CONTEXT +
+                "?" + APPLICATION_NAME + "=" + profile.getApplicationName();
+        CommonUtils.callSecuredAPI(context, endPoint,
                 org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.DELETE,
                 null, this, DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE);
         return true;
@@ -229,7 +243,7 @@ public class DynamicClientManager implements APIResultCallBack {
                     headers.put("Accept", "application/json");
                     headers.put("User-Agent", Constants.USER_AGENT);
                     if (username != null && password != null) {
-                        String basicAuthValue = basicAuthValue = "Basic " +
+                        String basicAuthValue = "Basic " +
                                 new String(Base64.encodeBase64((username + ":" + password)
                                         .getBytes()));
                         headers.put("Authorization", basicAuthValue);

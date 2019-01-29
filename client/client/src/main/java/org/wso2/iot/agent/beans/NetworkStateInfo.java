@@ -25,6 +25,7 @@ package org.wso2.iot.agent.beans;
  * mobile data and wifi
  * and also date time spent on mobile data and wifi
  */
+@SuppressWarnings("unused")
 public class NetworkStateInfo {
 
     private String date;

@@ -25,7 +25,7 @@ import android.os.Message;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 import android.widget.Toast;
-import org.wso2.iot.agent.AlertActivity;
+import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;

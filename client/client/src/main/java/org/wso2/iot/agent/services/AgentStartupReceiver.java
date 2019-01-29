@@ -16,21 +16,21 @@
  * under the License.
  *
  *
- * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
  *
- * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
  *
- *    http://www.apache.org/licenses/LICENSE-2.0
+ *  http://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations
- * under the License.
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.services;
 
@@ -83,7 +83,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             return;
         }
         if (!Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
-            Log.e(TAG, "Device is not active");
+            Log.e(TAG, "Device is not active.");
             return;
         }
 
@@ -103,7 +103,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             registerEvent.register();
         }
 
-        if (!CommonUtils.isServiceRunning(context, LocationService.class)) {
+        if (CommonUtils.isServiceNotRunning(context, LocationService.class)) {
             Intent serviceIntent = new Intent(context, LocationService.class);
             context.startService(serviceIntent);
         }
@@ -113,6 +113,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
+            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
                 Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, true);
                 Intent i = new Intent(context, SplashActivity.class);

@@ -19,7 +19,6 @@ package org.wso2.iot.agent.proxy;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.preference.Preference;
 import android.util.Log;
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
@@ -230,9 +229,7 @@ public class APIController implements TokenCallBack {
 			protected Response<String> parseNetworkResponse(NetworkResponse response) {
 				String result = new String(response.data);
 				if(Constants.DEBUG_ENABLED) {
-					if(result != null && !result.isEmpty()) {
-						Log.d(TAG, "Result :" + result);
-					}
+					Log.d(TAG, "Result :" + result);
 				}
 				Map<String, String> responseParams = new HashMap<>();
 				responseParams.put(Constants.SERVER_RESPONSE_BODY, result);
@@ -269,7 +266,11 @@ public class APIController implements TokenCallBack {
 				Constants.HttpClient.DEFAULT_TIME_OUT,
 				DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
 				DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-		queue.add(request);
+		if (queue != null) {
+			queue.add(request);
+		} else {
+			Log.e(TAG, "Queue is null.");
+		}
 	}
 
 	private void sendJsonObjectRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,

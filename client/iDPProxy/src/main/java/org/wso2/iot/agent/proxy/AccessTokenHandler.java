@@ -186,7 +186,6 @@ public class AccessTokenHandler {
                     token.setExpiresOn(new Date(expiresOn));
                     token.setRefreshToken(refreshToken);
                     token.setAccessToken(accessToken);
-                    token.setExpired(false);
 
                     SharedPreferences mainPref = IdentityProxy.getInstance().getContext().
                             getSharedPreferences(Constants.APPLICATION_PACKAGE, Context.MODE_PRIVATE);

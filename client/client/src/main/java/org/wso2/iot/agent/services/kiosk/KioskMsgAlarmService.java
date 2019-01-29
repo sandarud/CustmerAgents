@@ -2,7 +2,7 @@ package org.wso2.iot.agent.services.kiosk;
 
 import android.app.IntentService;
 import android.content.Intent;
-import org.wso2.iot.agent.KioskActivity;
+import org.wso2.iot.agent.activities.KioskActivity;
 /*
     IntentService used to update kiosk ui for alarm and message operations
  */

@@ -43,6 +43,7 @@
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintVertical_bias="0.931"
         android:scaleType="fitXY"
-        android:adjustViewBounds="false"/>
+        android:adjustViewBounds="false"
+        android:contentDescription="@string/app_name" />
 
 </android.support.constraint.ConstraintLayout>

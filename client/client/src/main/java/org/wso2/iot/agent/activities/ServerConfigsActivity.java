@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -31,7 +48,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.wso2.iot.agent.KioskActivity;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -52,6 +68,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
+		//noinspection ConstantConditions
 		if(Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 			Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -65,15 +82,15 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		setContentView(R.layout.activity_server_configs);
 
 		context = this.getApplicationContext();
-		editTextServerIP = (EditText) findViewById(R.id.editTextServerIP);
-		btnStartRegistration = (Button) findViewById(R.id.btnStartRegistration);
+		editTextServerIP = findViewById(R.id.editTextServerIP);
+		btnStartRegistration = findViewById(R.id.btnStartRegistration);
 
 		btnStartRegistration.setOnClickListener(new OnClickListener() {
 			@Override
 			public void onClick(View v) {
 				if (!editTextServerIP.getText().toString().trim().isEmpty()) {
 					String host = editTextServerIP.getText().toString().trim();
-					CommonUtils.saveHostDeatils(context, host);
+					CommonUtils.saveHostDetails(context, host);
 					startAuthenticationActivity();
 				} else {
 					Toast.makeText(context.getApplicationContext(),
@@ -86,7 +103,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 
 		DeviceState state = new DeviceState(context);
 		Response deviceCompatibility = state.evaluateCompatibility();
-		TextView textViewDescription = (TextView) findViewById(R.id.textViewDescription);
+		TextView textViewDescription = findViewById(R.id.textViewDetails);
 		if (!deviceCompatibility.getCode()) {
 			textViewDescription.setText(deviceCompatibility.getDescriptionResourceID());
 			btnStartRegistration.setVisibility(View.GONE);
@@ -102,7 +119,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 
 			if (Constants.DEFAULT_HOST != null) {
 				ipSaved = Constants.DEFAULT_HOST;
-				CommonUtils.saveHostDeatils(context, ipSaved);
+				CommonUtils.saveHostDetails(context, ipSaved);
 			}
 
 			// check if we have the IP saved previously.
@@ -116,6 +133,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 			boolean isDeviceActive = Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE);
 
 			if (isDeviceActive) {
+				//noinspection ConstantConditions
 				if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 					Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 					intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

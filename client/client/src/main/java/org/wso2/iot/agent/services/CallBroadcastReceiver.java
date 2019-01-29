@@ -45,8 +45,8 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
     private static final String ACTION_IN = "android.intent.action.PHONE_STATE";
     private static final String ACTION_OUT = "android.intent.action.NEW_OUTGOING_CALL";
     private MediaRecorder recorder;
-    private File audiofile;
-    private boolean recordstarted = false;
+    private File audioFile;
+    private boolean recordStarted = false;
     public boolean wasRinging = false;
     public boolean isOutgoing = false;
     public boolean isRecording = false;
@@ -76,9 +76,9 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                     if (Constants.DEBUG_MODE_ENABLED) {
                         Log.d(TAG, "IN : REJECT || DISCO");
                     }
-                    if (recordstarted) {
+                    if (recordStarted) {
                         recorder.stop();
-                        recordstarted = false;
+                        recordStarted = false;
                     }
                 }
             }
@@ -99,9 +99,9 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.i(TAG, "OUT : REJECT || DISCO");
                         }
-                        if (recordstarted && recorder != null) {
+                        if (recordStarted && recorder != null) {
                             recorder.stop();
-                            recordstarted = false;
+                            recordStarted = false;
                         }
                     }
                 }
@@ -131,23 +131,21 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
             directory.mkdirs();
         }
         try {
-            audiofile = File.createTempFile(file_name, ".amr", directory);
+            audioFile = File.createTempFile(file_name, ".amr", directory);
         } catch (IOException e) {
-            Log.i(TAG, e.getMessage());
+            Log.e(TAG, e.getMessage());
         }
         recorder = new MediaRecorder();
         recorder.setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION);
         recorder.setOutputFormat(MediaRecorder.OutputFormat.AMR_NB);
         recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB);
-        recorder.setOutputFile(audiofile.getAbsolutePath());
+        recorder.setOutputFile(audioFile.getAbsolutePath());
         try {
             recorder.prepare();
             recorder.start();
-            recordstarted = true;
-        } catch (IllegalStateException e) {
-            Log.i(TAG, e.getMessage());
-        } catch (IOException e) {
-            Log.i(TAG, e.getMessage());
+            recordStarted = true;
+        } catch (IllegalStateException | IOException e) {
+            Log.e(TAG, e.getMessage());
         }
     }
 

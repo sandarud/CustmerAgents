@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 package org.wso2.iot.agent.activities;
 
@@ -52,7 +69,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.AuthenticationErrorActivity;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.ServerConfig;
@@ -78,261 +94,258 @@ import java.util.TimerTask;
  */
 public class AlreadyRegisteredActivity extends AppCompatActivity implements APIResultCallBack {
 
-	private static final String TAG = AlreadyRegisteredActivity.class.getSimpleName();
-	private static final int ACTIVATION_REQUEST = 47;
-	private static final int PERMISSION_REQUEST = 48;
-	private static final int DELAY_TIME = 0;
-	private static final int PERIOD_TIME = 60 * 1000;
-	private String regId;
-	private Context context;
-	private ProgressDialog progressDialog;
-	private boolean isFreshRegistration = false;
-	private DevicePolicyManager devicePolicyManager;
-	private ComponentName cdmDeviceAdmin;
-	private long lastSyncMillis = -1;
-	private TextView textViewLastSync;
-	private ImageView imageViewRefresh;
-	private Handler mHandler;
-	private Timer mTimer;
+    private static final String TAG = AlreadyRegisteredActivity.class.getSimpleName();
+    private static final int ACTIVATION_REQUEST = 47;
+    private static final int PERMISSION_REQUEST = 48;
+    private static final int DELAY_TIME = 0;
+    private static final int PERIOD_TIME = 60 * 1000;
+    private String regId;
+    private Context context;
+    private ProgressDialog progressDialog;
+    private boolean isFreshRegistration = false;
+    private DevicePolicyManager devicePolicyManager;
+    private ComponentName cdmDeviceAdmin;
+    private long lastSyncMillis = -1;
+    private TextView textViewLastSync;
+    private ImageView imageViewRefresh;
+    private Handler mHandler;
+    private Timer mTimer;
 
-	private BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
-		@Override
-		public void onReceive(final Context context, Intent intent) {
-			lastSyncMillis = CommonUtils.currentDate().getTime();
-			updateSyncText();
-		}
-	};
+    private BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(final Context context, Intent intent) {
+            lastSyncMillis = CommonUtils.currentDate().getTime();
+            updateSyncText();
+        }
+    };
 
-	@Override
-	protected void onCreate(Bundle savedInstanceState) {
-		super.onCreate(savedInstanceState);
-		setContentView(R.layout.activity_already_registered);
-		textViewLastSync = (TextView) findViewById(R.id.textViewLastSync);
-		imageViewRefresh = (ImageView) findViewById(R.id.imageViewRefresh);
-		devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-		cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
-		context = this;
-		Bundle extras = getIntent().getExtras();
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_already_registered);
+        textViewLastSync = findViewById(R.id.textViewLastSync);
+        imageViewRefresh = findViewById(R.id.imageViewRefresh);
+        devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+        context = this;
+        Bundle extras = getIntent().getExtras();
 
-		if (extras != null) {
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_fresh_reg_flag))) {
-				isFreshRegistration = extras.getBoolean(getResources().getString(R.string.intent_extra_fresh_reg_flag));
-			}
-		}
-		String registrationId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
+        if (extras != null) {
+            if (extras.containsKey(getResources().getString(R.string.intent_extra_fresh_reg_flag))) {
+                isFreshRegistration = extras.getBoolean(getResources().getString(R.string.intent_extra_fresh_reg_flag));
+            }
+        }
+        String registrationId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
 
-		if (registrationId != null && !registrationId.isEmpty()) {
-			regId = registrationId;
-		} else{
-			regId = CommonUtils.getAndroidId(context);
-		}
+        if (registrationId != null && !registrationId.isEmpty()) {
+            regId = registrationId;
+        } else {
+            regId = CommonUtils.getAndroidId(context);
+        }
 
-		if (isFreshRegistration) {
-			Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
-			if (isDeviceAdminActive()) {
-				startEvents();
-			}
-			// In FCM, for fresh registrations, the initial FCM notification has been ignored
-			// purposely to avoid calling the server during enrollment flow and causing threading
-			// issues. Therefore after initial enrollment, pending operations is called manually.
-			if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
-				MessageProcessor messageProcessor = new MessageProcessor(context);
-				try {
-					if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-						messageProcessor.getMessages();
-					}
-				} catch (AndroidAgentException e) {
-					Log.e(TAG, "Failed to perform operation", e);
-				}
-			}
-			isFreshRegistration = false;
-		}
+        if (isFreshRegistration) {
+            Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
+            if (isDeviceAdminActive()) {
+                startEvents();
+            }
+            // In FCM, for fresh registrations, the initial FCM notification has been ignored
+            // purposely to avoid calling the server during enrollment flow and causing threading
+            // issues. Therefore after initial enrollment, pending operations is called manually.
+            if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                MessageProcessor messageProcessor = new MessageProcessor(context);
+                try {
+                    if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
+                        messageProcessor.getMessages();
+                    }
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Failed to perform operation", e);
+                }
+            }
+            isFreshRegistration = false;
+        }
 
-		RelativeLayout relativeLayoutSync = (RelativeLayout) findViewById(R.id.layoutSync);
-		relativeLayoutSync.setOnClickListener(new View.OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
-						&& isDeviceAdminActive()) {
-					syncWithServer();
-				}
-			}
-		});
+        RelativeLayout relativeLayoutSync = findViewById(R.id.layoutSync);
+        relativeLayoutSync.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
+                        && isDeviceAdminActive()) {
+                    syncWithServer();
+                }
+            }
+        });
 
-		RelativeLayout relativeLayoutDeviceInfo = (RelativeLayout) findViewById(R.id.layoutDeviceInfo);
-		relativeLayoutDeviceInfo.setOnClickListener(new View.OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				loadDeviceInfoActivity();
-			}
-		});
+        RelativeLayout relativeLayoutDeviceInfo = findViewById(R.id.layoutDeviceInfo);
+        relativeLayoutDeviceInfo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                loadDeviceInfoActivity();
+            }
+        });
 
-		RelativeLayout relativeLayoutChangePIN = (RelativeLayout) findViewById(R.id.layoutChangePIN);
-		relativeLayoutChangePIN.setOnClickListener(new View.OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				loadPinCodeActivity();
-			}
-		});
+        RelativeLayout relativeLayoutChangePIN = findViewById(R.id.layoutChangePIN);
+        relativeLayoutChangePIN.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                loadPinCodeActivity();
+            }
+        });
 
-		RelativeLayout relativeLayoutRegistration = (RelativeLayout) findViewById(R.id.layoutRegistration);
-		if (Constants.HIDE_UNREGISTER_BUTTON) {
-			relativeLayoutRegistration.setVisibility(View.GONE);
-		} else {
-			relativeLayoutRegistration.setOnClickListener(new View.OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					showUnregisterDialog();
-				}
-			});
-		}
+        RelativeLayout relativeLayoutRegistration = findViewById(R.id.layoutRegistration);
+        if (Constants.HIDE_UNREGISTER_BUTTON) {
+            relativeLayoutRegistration.setVisibility(View.GONE);
+        } else {
+            relativeLayoutRegistration.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showUnregisterDialog();
+                }
+            });
+        }
 
-		TextView textViewAgentVersion = (TextView) findViewById(R.id.textViewVersion);
-		String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
-		textViewAgentVersion.setText(versionText);
+        TextView textViewAgentVersion = findViewById(R.id.textViewVersion);
+        String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
+        textViewAgentVersion.setText(versionText);
 
-		if (Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-			String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
-					android.Manifest.permission.ACCESS_COARSE_LOCATION,
-					android.Manifest.permission.ACCESS_FINE_LOCATION,
-					android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                    android.Manifest.permission.RECORD_AUDIO,
-                    android.Manifest.permission.PROCESS_OUTGOING_CALLS};
+        String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION,
+                android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                android.Manifest.permission.RECORD_AUDIO,
+                android.Manifest.permission.PROCESS_OUTGOING_CALLS};
 
-			List<String> permissionsNotGranted = new ArrayList<>();
-			for (String permission: requiredPermissions) {
-				if (ActivityCompat.checkSelfPermission(this, permission)
-						!= PackageManager.PERMISSION_GRANTED) {
-					permissionsNotGranted.add(permission);
-				}
-			}
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : requiredPermissions) {
+            if (ActivityCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
 
-			if (permissionsNotGranted.isEmpty()) {
-				NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-				mNotificationManager.cancel(Constants.PERMISSION_MISSING, Constants.PERMISSION_MISSING_NOTIFICATION_ID);
-				requestDataUsagePermission();
-			} else {
-				ActivityCompat.requestPermissions(AlreadyRegisteredActivity.this,
-						permissionsNotGranted.toArray(new String[permissionsNotGranted.size()]),
-						PERMISSION_REQUEST);
-			}
-		}
+        if (permissionsNotGranted.isEmpty()) {
+            NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (mNotificationManager != null) {
+                mNotificationManager.cancel(Constants.PERMISSION_MISSING, Constants.PERMISSION_MISSING_NOTIFICATION_ID);
+            } else {
+                Log.e(TAG, "Notification manager unavailable");
+            }
+            requestDataUsagePermission();
+        } else {
+            ActivityCompat.requestPermissions(AlreadyRegisteredActivity.this,
+                    permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
+        }
 
-		boolean isRegistered = Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED);
-		if (isRegistered) {
-			if (CommonUtils.isNetworkAvailable(context)) {
-				String serverIP = Constants.DEFAULT_HOST;
-				String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
-				if (prefIP != null) {
-					serverIP = prefIP;
-				}
-				regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
+        boolean isRegistered = Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED);
+        if (isRegistered) {
+            if (CommonUtils.isNetworkAvailable(context)) {
+                String serverIP = Constants.DEFAULT_HOST;
+                String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
+                if (prefIP != null) {
+                    serverIP = prefIP;
+                }
+                regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
 
-				if (regId != null) {
-					if (serverIP != null && !serverIP.isEmpty()) {
-						ServerConfig utils = new ServerConfig();
-						utils.setServerIP(serverIP);
-						if (utils.getHostFromPreferences(context) != null && !utils.getHostFromPreferences(context).isEmpty()) {
-							CommonUtils.callSecuredAPI(AlreadyRegisteredActivity.this,
-									utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + regId + Constants.IS_REGISTERED_ENDPOINT,
-									HTTP_METHODS.GET,
-									null, AlreadyRegisteredActivity.this,
-									Constants.IS_REGISTERED_REQUEST_CODE);
-						} else {
-							try {
-								CommonUtils.clearAppData(context);
-							} catch (AndroidAgentException e) {
-								String msg = "Device already dis-enrolled.";
-								Log.e(TAG, msg, e);
-							}
-							loadInitialActivity();
-						}
-					} else {
-						Log.e(TAG, "There is no valid IP to contact server");
-					}
-				}
-			} else {
-				if(!Constants.HIDE_ERROR_DIALOG) {
-					CommonDialogUtils.showNetworkUnavailableMessage(AlreadyRegisteredActivity.this);
-				}
-			}
-		} else {
-			loadInitialActivity();
-		}
-	}
+                if (regId != null) {
+                    if (serverIP != null && !serverIP.isEmpty()) {
+                        ServerConfig utils = new ServerConfig();
+                        utils.setServerIP(serverIP);
+                        if (utils.getHostFromPreferences(context) != null && !utils.getHostFromPreferences(context).isEmpty()) {
+                            CommonUtils.callSecuredAPI(AlreadyRegisteredActivity.this,
+                                    utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + regId + Constants.IS_REGISTERED_ENDPOINT,
+                                    HTTP_METHODS.GET,
+                                    null, AlreadyRegisteredActivity.this,
+                                    Constants.IS_REGISTERED_REQUEST_CODE);
+                        } else {
+                            try {
+                                CommonUtils.clearAppData(context);
+                            } catch (AndroidAgentException e) {
+                                String msg = "Device already dis-enrolled.";
+                                Log.e(TAG, msg, e);
+                            }
+                            loadInitialActivity();
+                        }
+                    } else {
+                        Log.e(TAG, "There is no valid IP to contact server");
+                    }
+                }
+            } else {
+                if (!Constants.HIDE_ERROR_DIALOG) {
+                    CommonDialogUtils.showNetworkUnavailableMessage(AlreadyRegisteredActivity.this);
+                }
+            }
+        } else {
+            loadInitialActivity();
+        }
+    }
 
-	private void requestDataUsagePermission() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
-			if (appOps != null) {
-				int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-						Process.myUid(), Constants.AGENT_PACKAGE);
-				boolean granted = false;
-				if (mode == AppOpsManager.MODE_DEFAULT) {
-					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-						granted = (context.checkCallingOrSelfPermission(
-								Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
-					}
-				} else {
-					granted = (mode == AppOpsManager.MODE_ALLOWED);
-				}
-				if (!granted) {
-					// Seems device is compatible with usage reporting, but its not enabled for the agent.
-					// Requesting to enable it.
-					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-							getResources().getString(R.string.dialog_read_network_usage_title),
-							getResources().getString(R.string.dialog_read_network_usage_message),
-							getResources().getString(R.string.ok), readNetworkUsageClickListener);
-					return;
-				} else {
-					if (Constants.DEBUG_MODE_ENABLED) {
-						Log.d(TAG, "Data usage monitoring permissions granted already");
-					}
-				}
-			} else {
-				Log.w(TAG, "AppOpsManager unavailable.");
-			}
-		}
-		requestDoNotDisturbPermission();
-	}
+    private void requestDataUsagePermission() {
+        AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
+        if (appOps != null) {
+            int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(), Constants.AGENT_PACKAGE);
+            boolean granted = false;
+            if (mode == AppOpsManager.MODE_DEFAULT) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    granted = (context.checkCallingOrSelfPermission(
+                            Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
+                }
+            } else {
+                granted = (mode == AppOpsManager.MODE_ALLOWED);
+            }
+            if (!granted) {
+                // Seems device is compatible with usage reporting, but its not enabled for the agent.
+                // Requesting to enable it.
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                        getResources().getString(R.string.dialog_read_network_usage_title),
+                        getResources().getString(R.string.dialog_read_network_usage_message),
+                        getResources().getString(R.string.button_ok), readNetworkUsageClickListener);
+                return;
+            } else {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Data usage monitoring permissions granted already");
+                }
+            }
+        } else {
+            Log.w(TAG, "AppOpsManager unavailable.");
+        }
+        requestDoNotDisturbPermission();
+    }
 
-	private void requestDoNotDisturbPermission() {
-		NotificationManager notificationManager = (NotificationManager) context
-				.getSystemService(Context.NOTIFICATION_SERVICE);
-		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
-				&& !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-				&& notificationManager != null
-				&& !notificationManager.isNotificationPolicyAccessGranted()) {
-			Intent intent = new Intent(
-					android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
-			if (intent.resolveActivity(getPackageManager()) == null) {
-				Log.i(TAG, "Do not disturb permission does not support for this device.");
-				return;
-			}
-			CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-					getResources().getString(R.string.dialog_do_not_distrub_title),
-					getResources().getString(R.string.dialog_do_not_distrub_message),
-					getResources().getString(R.string.ok), doNotDisturbClickListener);
-		} else {
+    private void requestDoNotDisturbPermission() {
+        NotificationManager notificationManager = (NotificationManager) context
+                .getSystemService(Context.NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+                && !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                && notificationManager != null
+                && !notificationManager.isNotificationPolicyAccessGranted()) {
+            Intent intent = new Intent(
+                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            if (intent.resolveActivity(getPackageManager()) == null) {
+                Log.i(TAG, "Do not disturb permission does not support for this device.");
+                return;
+            }
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                    getResources().getString(R.string.dialog_do_not_distrub_title),
+                    getResources().getString(R.string.dialog_do_not_distrub_message),
+                    getResources().getString(R.string.button_ok), doNotDisturbClickListener);
+        } else {
             requestLocationAccess();
         }
-	}
+    }
 
-	private void requestLocationAccess() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-			try {
-				int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
-				if (locationSetting == 0) {
-					CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-							getResources().getString(R.string.title_need_location),
-							getResources().getString(R.string.msg_need_location),
-							getResources().getString(R.string.ok), locationAccessClickListener);
-				}
-			} catch (Settings.SettingNotFoundException e) {
-				Log.w(TAG, "Location setting is not available on this device");
-			}
-		}
-	}
+    private void requestLocationAccess() {
+        try {
+            int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
+            if (locationSetting == 0) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                        getResources().getString(R.string.title_need_location),
+                        getResources().getString(R.string.msg_need_location),
+                        getResources().getString(R.string.button_ok), locationAccessClickListener);
+            }
+        } catch (Settings.SettingNotFoundException e) {
+            Log.w(TAG, "Location setting is not available on this device");
+        }
+    }
 
     private DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
         @RequiresApi(api = Build.VERSION_CODES.M)
@@ -347,382 +360,378 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         }
     };
 
-	private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
-		@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-		@Override
-		public void onClick(DialogInterface dialog, int which) {
-			// This is to handle permission obtaining for Android Lollipop devices in order to grant network
-			// usage monitoring.
-			Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-			startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
-		}
-	};
+    private DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+            // usage monitoring.
+            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+    };
 
-	private DialogInterface.OnClickListener locationAccessClickListener = new DialogInterface.OnClickListener() {
-		@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-		@Override
-		public void onClick(DialogInterface dialog, int which) {
-			// This is to enable location services for better location reporting.
-			Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-			startActivity(enableLocationIntent);
-		}
-	};
+    private DialogInterface.OnClickListener locationAccessClickListener = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to enable location services for better location reporting.
+            Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            startActivity(enableLocationIntent);
+        }
+    };
 
-	@Override
-	protected void onDestroy(){
-		setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-		super.onDestroy();
-		if (progressDialog != null && progressDialog.isShowing()) {
-			progressDialog.dismiss();
-			progressDialog = null;
-		}
-	}
+    @Override
+    protected void onDestroy() {
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        super.onDestroy();
+        if (progressDialog != null && progressDialog.isShowing()) {
+            progressDialog.dismiss();
+            progressDialog = null;
+        }
+    }
 
-	@Override
-	public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-		if (requestCode == PERMISSION_REQUEST) {
-			List<String> missingPermissions = new ArrayList<>();
-			for (int i =0;  i < permissions.length; i++) {
-				if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
-					missingPermissions.add(permissions[i]);
-				}
-			}
-			if (!missingPermissions.isEmpty()) {
-				Log.w(TAG, "Permissions not granted: " + missingPermissions.toString());
-			}
-			NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-			mNotificationManager.cancel(Constants.PERMISSION_MISSING, Constants.PERMISSION_MISSING_NOTIFICATION_ID);
-		}
-	}
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == PERMISSION_REQUEST) {
+            List<String> missingPermissions = new ArrayList<>();
+            for (int i = 0; i < permissions.length; i++) {
+                if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
+                    missingPermissions.add(permissions[i]);
+                }
+            }
+            if (!missingPermissions.isEmpty()) {
+                Log.w(TAG, "Permissions not granted: " + missingPermissions.toString());
+            }
+            NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (mNotificationManager != null) {
+                mNotificationManager.cancel(Constants.PERMISSION_MISSING, Constants.PERMISSION_MISSING_NOTIFICATION_ID);
+            } else {
+                Log.e(TAG, "Notification manager unavailable");
+            }
+        }
+    }
 
-	private void startEvents() {
-		if(!EventRegistry.eventListeningStarted) {
-			EventRegistry registerEvent = new EventRegistry(this);
-			registerEvent.register();
-		}
-	}
+    private void startEvents() {
+        if (!EventRegistry.eventListeningStarted) {
+            EventRegistry registerEvent = new EventRegistry(this);
+            registerEvent.register();
+        }
+    }
 
-	private DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
-		@Override
-		public void onClick(DialogInterface dialog, int which) {
-			switch (which) {
-				case DialogInterface.BUTTON_POSITIVE:
-					startUnRegistration();
-					break;
+    private DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            switch (which) {
+                case DialogInterface.BUTTON_POSITIVE:
+                    startUnRegistration();
+                    break;
 
-				case DialogInterface.BUTTON_NEGATIVE:
-					dialog.dismiss();
-					break;
-				default:
-					break;
-			}
-		}
-	};
+                case DialogInterface.BUTTON_NEGATIVE:
+                    dialog.dismiss();
+                    break;
+                default:
+                    break;
+            }
+        }
+    };
 
-	/**
-	 * Send unregistration request.
-	 */
-	private void startUnRegistration() {
-		progressDialog = ProgressDialog.show(context,
-						getResources().getString(R.string.dialog_message_unregistering),
-						getResources().getString(R.string.dialog_message_please_wait),
-						true);
+    /**
+     * Send unregistration request.
+     */
+    private void startUnRegistration() {
+        progressDialog = ProgressDialog.show(context,
+                getResources().getString(R.string.dialog_message_unregistering),
+                getResources().getString(R.string.dialog_message_please_wait),
+                true);
 
-		if (regId != null && !regId.isEmpty()) {
-			if (CommonUtils.isNetworkAvailable(context)) {
-				String serverIP = Constants.DEFAULT_HOST;
-				String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
-				if (prefIP != null) {
-					serverIP = prefIP;
-				}
-				if (serverIP != null && !serverIP.isEmpty()) {
-					stopPolling();
-					ServerConfig utils = new ServerConfig();
-					utils.setServerIP(serverIP);
+        if (regId != null && !regId.isEmpty()) {
+            if (CommonUtils.isNetworkAvailable(context)) {
+                String serverIP = Constants.DEFAULT_HOST;
+                String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
+                if (prefIP != null) {
+                    serverIP = prefIP;
+                }
+                if (serverIP != null && !serverIP.isEmpty()) {
+                    stopPolling();
+                    ServerConfig utils = new ServerConfig();
+                    utils.setServerIP(serverIP);
 
-					CommonUtils.callSecuredAPI(context,
-					                           utils.getAPIServerURL(context) + Constants.UNREGISTER_ENDPOINT + regId,
-					                           HTTP_METHODS.DELETE,
-					                           null, AlreadyRegisteredActivity.this,
-					                           Constants.UNREGISTER_REQUEST_CODE);
+                    CommonUtils.callSecuredAPI(context,
+                            utils.getAPIServerURL(context) + Constants.UNREGISTER_ENDPOINT + regId,
+                            HTTP_METHODS.DELETE,
+                            null, AlreadyRegisteredActivity.this,
+                            Constants.UNREGISTER_REQUEST_CODE);
 
-					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-						if (devicePolicyManager.isProfileOwnerApp(cdmDeviceAdmin.getPackageName())) {
-							devicePolicyManager.wipeData(0);
-						}
-					}
+                    if (devicePolicyManager.isProfileOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        devicePolicyManager.wipeData(0);
+                    }
+                } else {
+                    Log.e(TAG, "There is no valid IP to contact the server");
+                    CommonDialogUtils.stopProgressDialog(progressDialog);
+                    CommonDialogUtils.showNetworkUnavailableMessage(context);
+                }
+            } else {
+                Log.e(TAG, "Registration ID is not available");
+                CommonDialogUtils.stopProgressDialog(progressDialog);
+                CommonDialogUtils.showNetworkUnavailableMessage(context);
+            }
+        }
+    }
 
-				} else {
-					Log.e(TAG, "There is no valid IP to contact the server");
-					CommonDialogUtils.stopProgressDialog(progressDialog);
-					CommonDialogUtils.showNetworkUnavailableMessage(context);
-				}
-			} else {
-				Log.e(TAG, "Registration ID is not available");
-				CommonDialogUtils.stopProgressDialog(progressDialog);
-				CommonDialogUtils.showNetworkUnavailableMessage(context);
-			}
-		}
-	}
+    @Override
+    public void onBackPressed() {
+        loadHomeScreen();
+    }
 
-	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-	@Override
-	public void onBackPressed() {
-		loadHomeScreen();
-	}
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            loadHomeScreen();
+            return true;
+        } else if (keyCode == KeyEvent.KEYCODE_HOME) {
+            loadHomeScreen();
+            return true;
+        } else {
+            return super.onKeyDown(keyCode, event);
+        }
+    }
 
-	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-	@Override
-	public boolean onKeyDown(int keyCode, KeyEvent event) {
-		if (keyCode == KeyEvent.KEYCODE_BACK) {
-			loadHomeScreen();
-			return true;
-		} else if (keyCode == KeyEvent.KEYCODE_HOME) {
-			loadHomeScreen();
-			return true;
-		} else {
-			return super.onKeyDown(keyCode, event);
-		}
-	}
+    @Override
+    protected void onResume() {
+        super.onResume();
 
-	@Override
-	protected void onResume() {
-		super.onResume();
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Calling onResume");
+        }
 
-		if (Constants.DEBUG_MODE_ENABLED) {
-			Log.d(TAG, "Calling onResume");
-		}
+        try {
+            int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
+            if (locationSetting != 0) {
+                NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (mNotificationManager != null) {
+                    mNotificationManager.cancel(Constants.LOCATION_DISABLED, Constants.LOCATION_DISABLED_NOTIFICATION_ID);
+                } else {
+                    Log.e(TAG, "Notification manager unavailable");
+                }
+            }
+        } catch (Settings.SettingNotFoundException e) {
+            Log.w(TAG, "Location setting is not available on this device");
+        }
+        if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.LAST_SERVER_CALL)) {
+            lastSyncMillis = Preference.getLong(context, Constants.PreferenceFlag.LAST_SERVER_CALL);
+        }
+        updateSyncText();
+        IntentFilter filter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+        registerReceiver(syncUpdateReceiver, filter);
 
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-			try {
-				int locationSetting = Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.LOCATION_MODE);
-				if (locationSetting != 0) {
-					NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-					mNotificationManager.cancel(Constants.LOCATION_DISABLED, Constants.LOCATION_DISABLED_NOTIFICATION_ID);
-				}
-			} catch (Settings.SettingNotFoundException e) {
-				Log.w(TAG, "Location setting is not available on this device");
-			}
-		}
-		if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.LAST_SERVER_CALL)) {
-			lastSyncMillis = Preference.getLong(context, Constants.PreferenceFlag.LAST_SERVER_CALL);
-		}
-		updateSyncText();
-		IntentFilter filter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
-		registerReceiver(syncUpdateReceiver, filter);
+        mHandler = new Handler();
+        mTimer = new Timer();
+        mTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                mHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        updateSyncText();
+                    }
+                });
+            }
+        }, DELAY_TIME, PERIOD_TIME);
+    }
 
-		mHandler = new Handler();
-		mTimer = new Timer();
-		mTimer.schedule(new TimerTask() {
-			@Override
-			public void run() {
-				mHandler.post(new Runnable() {
-					@Override
-					public void run() {
-						updateSyncText();
-					}
-				});
-			}
-		}, DELAY_TIME, PERIOD_TIME);
-	}
+    @Override
+    protected void onPause() {
+        super.onPause();
+        unregisterReceiver(syncUpdateReceiver);
+        mTimer.cancel();
+    }
 
-	@Override
-	protected void onPause() {
-		super.onPause();
-		unregisterReceiver(syncUpdateReceiver);
-		mTimer.cancel();
-	}
+    private void updateSyncText() {
+        String syncText = CommonUtils.getTimeAgo(lastSyncMillis, context);
+        if (syncText == null) {
+            syncText = getResources().getString(R.string.txt_never);
+        }
+        imageViewRefresh.clearAnimation();
+        textViewLastSync.setText(syncText);
+        textViewLastSync.invalidate();
+    }
 
-	private void updateSyncText() {
-		String syncText = CommonUtils.getTimeAgo(lastSyncMillis, context);
-		if (syncText == null) {
-			syncText = getResources().getString(R.string.txt_never);
-		}
-		imageViewRefresh.clearAnimation();
-		textViewLastSync.setText(syncText);
-		textViewLastSync.invalidate();
-	}
+    /**
+     * Displays an internal server error message to the user.
+     */
+    private void displayInternalServerError() {
+        AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                getResources().getString(R.string.title_head_connection_error),
+                getResources().getString(R.string.error_internal_server),
+                getResources().getString(R.string.button_ok),
+                null);
+        alertDialog.show();
+    }
 
-	/**
-	 * Displays an internal server error message to the user.
-	 */
-	private void displayInternalServerError() {
-		AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-				getResources().getString(R.string.title_head_connection_error),
-				getResources().getString(R.string.error_internal_server),
-				getResources().getString(R.string.button_ok),
-				null);
-		alertDialog.show();
-	}
+    @Override
+    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
 
-	@Override
-	public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "onReceiveAPIResult> request code: " + requestCode);
+        }
 
-		if (Constants.DEBUG_MODE_ENABLED) {
-			Log.d(TAG, "onReceiveAPIResult> request code: " + requestCode);
-		}
+        CommonDialogUtils.stopProgressDialog(progressDialog);
 
-		CommonDialogUtils.stopProgressDialog(progressDialog);
+        String responseStatus;
+        if (requestCode == Constants.UNREGISTER_REQUEST_CODE) {
+            if (result != null) {
+                responseStatus = result.get(Constants.STATUS);
+                if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+                    stopPolling();
+                    initiateUnregistration();
+                } else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
+                    startPolling();
+                    displayInternalServerError();
+                } else {
+                    startPolling();
+                    loadAuthenticationErrorActivity();
+                }
+            } else {
+                startPolling();
+                loadAuthenticationErrorActivity();
+            }
+        } else if (requestCode == Constants.IS_REGISTERED_REQUEST_CODE) {
+            if (result != null) {
+                responseStatus = result.get(Constants.STATUS);
+                if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
+                    displayInternalServerError();
+                } else if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.ACCEPT.equals(responseStatus)) {
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Device has already enrolled");
+                    }
+                    if (isDeviceAdminActive()) {
+                        startPolling();
+                    }
+                } else {
+                    stopPolling();
+                    initiateUnregistration();
+                    loadInitialActivity();
+                }
+            }
+        }
+    }
 
-		String responseStatus;
-		if (requestCode == Constants.UNREGISTER_REQUEST_CODE) {
-			if (result != null) {
-				responseStatus = result.get(Constants.STATUS);
-				if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
-					stopPolling();
-					initiateUnregistration();
-				} else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
-					startPolling();
-					displayInternalServerError();
-				} else {
-					startPolling();
-					loadAuthenticationErrorActivity();
-				}
-			} else {
-				startPolling();
-				loadAuthenticationErrorActivity();
-			}
-		} else if (requestCode == Constants.IS_REGISTERED_REQUEST_CODE) {
-			if (result != null) {
-				responseStatus = result.get(Constants.STATUS);
-				if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
-					displayInternalServerError();
-				} else if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.ACCEPT.equals(responseStatus)) {
-					if (Constants.DEBUG_MODE_ENABLED) {
-						Log.d(TAG, "Device has already enrolled");
-					}
-					if (isDeviceAdminActive()) {
-						startPolling();
-					}
-				} else {
-					stopPolling();
-					initiateUnregistration();
-					loadInitialActivity();
-				}
-			}
-		}
-	}
+    /**
+     * Load device home screen.
+     */
+    private void loadHomeScreen() {
+        if (!devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            finish();
+            Intent i = new Intent();
+            i.setAction(Intent.ACTION_MAIN);
+            i.addCategory(Intent.CATEGORY_HOME);
+            this.startActivity(i);
+            super.onBackPressed();
+        } else {
+            Toast.makeText(this, "Press Home Button to exit.", Toast.LENGTH_SHORT).show();
+        }
+    }
 
-	/**
-	 * Load device home screen.
-	 */
+    /**
+     * Initiate unregistration.
+     */
+    private void initiateUnregistration() {
+        CommonUtils.disableAdmin(context);
+        Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
+        loadInitialActivity();
+    }
 
-	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-	private void loadHomeScreen() {
-		if(!devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-			finish();
-			Intent i = new Intent();
-			i.setAction(Intent.ACTION_MAIN);
-			i.addCategory(Intent.CATEGORY_HOME);
-			this.startActivity(i);
-			super.onBackPressed();
-		}
-		else {
-			Toast.makeText(this,"Press Home Button to exit.", Toast.LENGTH_SHORT).show();
-		}
-	}
+    /**
+     * Display unregistration confirmation dialog.
+     */
+    private void showUnregisterDialog() {
+        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        } else {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+        }
+        AlertDialog.Builder alertDialog =
+                CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(context,
+                        null,
+                        getResources().getString(R.string.dialog_unregister),
+                        getResources().getString(R.string.yes),
+                        getResources().getString(R.string.no),
+                        dialogClickListener, dialogClickListener);
+        alertDialog.show();
+    }
 
-	/**
-	 * Initiate unregistration.
-	 */
-	private void initiateUnregistration() {
-		CommonUtils.disableAdmin(context);
-		Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
-		loadInitialActivity();
-	}
+    /**
+     * Load device info activity.
+     */
+    private void loadDeviceInfoActivity() {
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this,
+                        DisplayDeviceInfoActivity.class);
+        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
+                AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
 
-	/**
-	 * Display unregistration confirmation dialog.
-	 */
-	private void showUnregisterDialog() {
-		if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
-			setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-		} else {
-			setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-		}
-		AlertDialog.Builder alertDialog =
-				CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(context,
-						null,
-						getResources().getString(R.string.dialog_unregister),
-						getResources().getString(R.string.yes),
-						getResources().getString(R.string.no),
-						dialogClickListener, dialogClickListener);
-		alertDialog.show();
-	}
+    /**
+     * Load initial activity.
+     */
+    private void loadInitialActivity() {
+        Preference.clearPreferences(this);
+        Intent intent = new Intent(AlreadyRegisteredActivity.this, SplashActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(intent);
+        finish();
+    }
 
-	/**
-	 * Load device info activity.
-	 */
-	private void loadDeviceInfoActivity() {
-		Intent intent =
-				new Intent(AlreadyRegisteredActivity.this,
-						DisplayDeviceInfoActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-				AlreadyRegisteredActivity.class.getSimpleName());
-		startActivity(intent);
-	}
+    /**
+     * Load PIN code activity.
+     */
+    private void loadPinCodeActivity() {
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this, PinCodeActivity.class);
+        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
+                AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
 
-	/**
-	 * Load initial activity.
-	 */
-	private void loadInitialActivity() {
-		Preference.clearPreferences(this);
-		Intent intent = new Intent( AlreadyRegisteredActivity.this, SplashActivity.class);
-		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-		startActivity(intent);
-		finish();
-	}
+    /**
+     * Loads authentication error activity.
+     */
+    private void loadAuthenticationErrorActivity() {
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this,
+                        AuthenticationErrorActivity.class);
+        intent.putExtra(getResources().getString(R.string.intent_extra_regid), regId);
+        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
+                AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
 
-	/**
-	 * Load PIN code activity.
-	 */
-	private void loadPinCodeActivity() {
-		Intent intent =
-				new Intent(AlreadyRegisteredActivity.this, PinCodeActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-		                AlreadyRegisteredActivity.class.getSimpleName());
-		startActivity(intent);
-	}
+    /**
+     * Stops server polling task.
+     */
+    private void stopPolling() {
+        LocalNotification.stopPolling(context);
+    }
 
-	/**
-	 * Loads authentication error activity.
-	 */
-	private void loadAuthenticationErrorActivity() {
-		Intent intent =
-				new Intent(AlreadyRegisteredActivity.this,
-						AuthenticationErrorActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_regid), regId);
-		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-				AlreadyRegisteredActivity.class.getSimpleName());
-		startActivity(intent);
-	}
+    /**
+     * Starts server polling task.
+     */
+    private void startPolling() {
+        LocalNotification.startPolling(context);
+    }
 
-	/**
-	 * Stops server polling task.
-	 */
-	private void stopPolling() {
-		LocalNotification.stopPolling(context);
-	}
-
-	/**
-	 * Starts server polling task.
-	 */
-	private void startPolling() {
-		LocalNotification.startPolling(context);
-	}
-
-	@Override
-	protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-		if (requestCode == ACTIVATION_REQUEST) {
-			if (resultCode == AppCompatActivity.RESULT_OK) {
-				startEvents();
-				syncWithServer();
-				CommonUtils.callSystemApp(context, null, null, null);
-				Log.i("onActivityResult", "Administration enabled!");
-			} else {
-				Log.i("onActivityResult", "Administration enable FAILED!");
-			}
-		}
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == ACTIVATION_REQUEST) {
+            if (resultCode == AppCompatActivity.RESULT_OK) {
+                startEvents();
+                syncWithServer();
+                CommonUtils.callSystemApp(context, null, null, null);
+                Log.i("onActivityResult", "Administration enabled!");
+            } else {
+                Log.i("onActivityResult", "Administration enable FAILED!");
+            }
+        }
 
         if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
@@ -749,9 +758,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         }
     }
 
-	@SuppressWarnings("ConstantConditions") //SKIP_DEVICE_ADMIN constant configured though build props
-	private boolean isDeviceAdminActive() {
-		return Constants.SKIP_DEVICE_ADMIN || devicePolicyManager.isAdminActive(cdmDeviceAdmin);
-	}
+    @SuppressWarnings("ConstantConditions") //SKIP_DEVICE_ADMIN constant configured though build props
+    private boolean isDeviceAdminActive() {
+        return Constants.SKIP_DEVICE_ADMIN || devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+    }
 
 }

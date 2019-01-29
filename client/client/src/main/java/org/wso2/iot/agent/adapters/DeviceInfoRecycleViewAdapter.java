@@ -16,12 +16,30 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.adapters;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.support.annotation.NonNull;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.widget.RecyclerView;
 import android.view.LayoutInflater;
@@ -43,7 +61,6 @@ public class DeviceInfoRecycleViewAdapter
         extends RecyclerView.Adapter<DeviceInfoRecycleViewAdapter.ViewHolder> {
     private List<DeviceInfoHolder> mData;
     private LayoutInflater mInflater;
-    private ItemClickListener mClickListener;
     private Context context;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
@@ -52,14 +69,15 @@ public class DeviceInfoRecycleViewAdapter
         this.context = context;
     }
 
+    @NonNull
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = mInflater.inflate(R.layout.fragment_info_feed_raw, parent, false);
         return new ViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         DeviceInfoHolder deviceInfoHolder = mData.get(position);
         holder.iconImage.setImageResource(deviceInfoHolder.getIconId());
         holder.titleText.setText(deviceInfoHolder.getTitle());
@@ -79,37 +97,19 @@ public class DeviceInfoRecycleViewAdapter
 
         ViewHolder(View itemView) {
             super(itemView);
-            iconImage = (ImageView) itemView.findViewById(R.id.iconImage);
+            iconImage = itemView.findViewById(R.id.iconImage);
             //change the icon color
             int color = Color.parseColor("#" +
                     Integer.toHexString(ContextCompat.getColor(context, R.color.icon_color)));
             iconImage.setColorFilter(color);
-            titleText = (TextView) itemView.findViewById(R.id.titleText);
-            descriptionText = (TextView) itemView.findViewById(R.id.descriptionText);
+            titleText = itemView.findViewById(R.id.titleText);
+            descriptionText = itemView.findViewById(R.id.descriptionText);
             itemView.setOnClickListener(this);
         }
 
         @Override
         public void onClick(View view) {
-            if (mClickListener != null) mClickListener.onItemClick(view, getAdapterPosition());
         }
-    }
-
-    public DeviceInfoHolder getItem(int id) {
-        return mData.get(id);
-    }
-
-    public void setClickListener(ItemClickListener itemClickListener) {
-        this.mClickListener = itemClickListener;
-    }
-
-    public interface ItemClickListener {
-        void onItemClick(View view, int position);
-    }
-
-    @Override
-    public void onAttachedToRecyclerView(RecyclerView recyclerView) {
-        super.onAttachedToRecyclerView(recyclerView);
     }
 
 }

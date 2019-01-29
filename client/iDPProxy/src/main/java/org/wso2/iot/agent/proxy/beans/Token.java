@@ -29,9 +29,6 @@ public final class Token {
 	private String accessToken = null;
 	private Date expiresOn;
 
-	@SuppressWarnings("unused")
-	private boolean expired = false;
-
 	public String getAccessToken() {
 		return accessToken;
 	}
@@ -54,10 +51,6 @@ public final class Token {
 
 	public void setRefreshToken(String refreshToken) {
 		this.refreshToken = refreshToken;
-	}
-
-	public void setExpired(boolean expired) {
-		this.expired = expired;
 	}
 
 	public Date getExpiresOn() {

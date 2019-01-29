@@ -1,19 +1,19 @@
-	/*
- * Copyright (c) 2018, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+/*
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ *  http://www.apache.org/licenses/LICENSE-2.0
  *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations
- * under the License.
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -30,15 +30,19 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
+
 import com.google.gson.Gson;
+
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.NetworkStateInfo;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
@@ -52,22 +56,18 @@ import java.util.concurrent.TimeUnit;
 public class NetworkSateInfoService extends Service {
 
     private static final String TAG = NetworkSateInfoService.class.getSimpleName();
-    private static String RESET_TIME =Constants.RESET_TIME;
-    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm");
-    private static NetworkInfo activeNetwork;
+
+    private static String RESET_TIME = Constants.RESET_TIME;
+    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private static NetworkSateInfoService thisInstance;
     private DeviceState deviceState;
     private final IBinder mBinder = new NetworkSateInfoService.LocalBinder();
     private NetworkConnectedReceiver networkConnectedReceiver;
-    private static Runnable mLaunchTask;
-    private static Handler mLaunchHandler;
+
     private static long START_TOTAL_DATA_USAGE;
     private static long TOTAL_DATA_USAGE_FOR_DAY;
-    private static long END_TOTAL_DATA_USAGE;
     private static long START_TOTAL_WIFI_DATA_USAGE;
     private static long TOTAL_DATA_WIFI_USAGE_FOR_DAY;
-    private static long END_TOTAL_WIFI_DATA_USAGE;
-    private static long END_TOTAL_MOBILE_DATA_USAGE;
     private static long TOTAL_DATA_MOBILE_USAGE_FOR_DAY;
     private static long START_TOTAL_MOBILE_DATA_USAGE;
     private static String SPENT_TIME_FOR_MOBILE_DATA;
@@ -107,8 +107,7 @@ public class NetworkSateInfoService extends Service {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Creating service");
         }
-        activeNetwork = getNetworkInfo();
-        deviceState=new DeviceState(thisInstance.getApplicationContext());
+        deviceState = new DeviceState(thisInstance.getApplicationContext());
         //create the NetworkConnectedReceiver to Broadcast the
         // Network connection state (WIFI/MOBILE_DATA/NOT_CONNECTED)
         networkConnectedReceiver = new NetworkConnectedReceiver();
@@ -125,16 +124,15 @@ public class NetworkSateInfoService extends Service {
     }
 
     /**
-     *Initialize the startup configurations
+     * Initialize the startup configurations
      * Calculate the initial state of TOTAL/WIFI
      * MOBILE_DATA usages.
      */
-    private void initConfig(){
-        TrafficStats trafficStats=new TrafficStats();
-        START_TOTAL_DATA_USAGE=trafficStats.getTotalRxBytes()+trafficStats.getTotalTxBytes();
-        START_TOTAL_MOBILE_DATA_USAGE=trafficStats.getMobileRxBytes()+trafficStats.getMobileTxBytes();
-        START_TOTAL_WIFI_DATA_USAGE=(trafficStats.getTotalRxBytes()-trafficStats.getMobileRxBytes())
-                +(trafficStats.getTotalTxBytes()-trafficStats.getMobileTxBytes());
+    private void initConfig() {
+        START_TOTAL_DATA_USAGE = TrafficStats.getTotalRxBytes() + TrafficStats.getTotalTxBytes();
+        START_TOTAL_MOBILE_DATA_USAGE = TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes();
+        START_TOTAL_WIFI_DATA_USAGE = (TrafficStats.getTotalRxBytes() - TrafficStats.getMobileRxBytes())
+                + (TrafficStats.getTotalTxBytes() - TrafficStats.getMobileTxBytes());
     }
 
     /**
@@ -145,88 +143,88 @@ public class NetworkSateInfoService extends Service {
      * at the END of the day.
      * Calculate the TOTAL WIFI AND MOBILE DATA usage for Day.
      * Calculate the time spent on WIFI and MOBILE_DATA.
-     *
      */
-    private void extractNetworkInfo(){
-        TrafficStats trafficStats=new TrafficStats();
-        END_TOTAL_DATA_USAGE=trafficStats.getTotalRxBytes()+trafficStats.getTotalTxBytes();
-        END_TOTAL_MOBILE_DATA_USAGE=trafficStats.getMobileRxBytes()+trafficStats.getMobileTxBytes();
-        END_TOTAL_WIFI_DATA_USAGE=(trafficStats.getTotalRxBytes()-trafficStats.getMobileRxBytes())
-                +(trafficStats.getTotalTxBytes()-trafficStats.getMobileTxBytes());
+    private void extractNetworkInfo() {
+        long endTotalDataUsage = TrafficStats.getTotalRxBytes() + TrafficStats.getTotalTxBytes();
+        long endTotalMobileDataUsage = TrafficStats.getMobileRxBytes() + TrafficStats.getMobileTxBytes();
+        long endTotalWifiDataUsage = (TrafficStats.getTotalRxBytes() - TrafficStats.getMobileRxBytes())
+                + (TrafficStats.getTotalTxBytes() - TrafficStats.getMobileTxBytes());
 
-        TOTAL_DATA_USAGE_FOR_DAY=END_TOTAL_DATA_USAGE-START_TOTAL_DATA_USAGE;
-        TOTAL_DATA_MOBILE_USAGE_FOR_DAY=END_TOTAL_MOBILE_DATA_USAGE-START_TOTAL_MOBILE_DATA_USAGE;
-        TOTAL_DATA_WIFI_USAGE_FOR_DAY=END_TOTAL_WIFI_DATA_USAGE-START_TOTAL_WIFI_DATA_USAGE;
-        if(deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE)==deviceState.formatSizeInGb(END_TOTAL_DATA_USAGE) || TOTAL_DATA_WIFI_USAGE_FOR_DAY<0){
-            TOTAL_DATA_WIFI_USAGE_FOR_DAY=0;
+        TOTAL_DATA_USAGE_FOR_DAY = endTotalDataUsage - START_TOTAL_DATA_USAGE;
+        TOTAL_DATA_MOBILE_USAGE_FOR_DAY = endTotalMobileDataUsage - START_TOTAL_MOBILE_DATA_USAGE;
+        TOTAL_DATA_WIFI_USAGE_FOR_DAY = endTotalWifiDataUsage - START_TOTAL_WIFI_DATA_USAGE;
+        if (deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE) == deviceState.formatSizeInGb(endTotalDataUsage) ||
+                TOTAL_DATA_WIFI_USAGE_FOR_DAY < 0) {
+            TOTAL_DATA_WIFI_USAGE_FOR_DAY = 0;
         }
         SPENT_TIME_FOR_WIFI_DATA = formatSecondsToTimeString(wifiTimeCount);
         SPENT_TIME_FOR_MOBILE_DATA = formatSecondsToTimeString(mobileDataTimeCount);
     }
 
     /**
-     *Save Network Information to Preferences .
+     * Save Network Information to Preferences .
      * KEY VALUE = CURRENT DATE
      */
-    private void saveNetworkInfo(){
-        Gson gson=new Gson();
-        NetworkStateInfo networkStateInfo=new NetworkStateInfo(
-            getCurrentDateAndTime(),
-            TOTAL_DATA_WIFI_USAGE_FOR_DAY,
-            TOTAL_DATA_MOBILE_USAGE_FOR_DAY,
-            TOTAL_DATA_USAGE_FOR_DAY,
-            SPENT_TIME_FOR_WIFI_DATA,
-            SPENT_TIME_FOR_MOBILE_DATA
+    private void saveNetworkInfo() {
+        Gson gson = new Gson();
+        NetworkStateInfo networkStateInfo = new NetworkStateInfo(
+                getCurrentDateAndTime(),
+                TOTAL_DATA_WIFI_USAGE_FOR_DAY,
+                TOTAL_DATA_MOBILE_USAGE_FOR_DAY,
+                TOTAL_DATA_USAGE_FOR_DAY,
+                SPENT_TIME_FOR_WIFI_DATA,
+                SPENT_TIME_FOR_MOBILE_DATA
         );
         String jsonString = gson.toJson(networkStateInfo);
         String[] key = getCurrentDateAndTime().split(" ");
-        Preference.putString(thisInstance.getApplicationContext(),key[0],jsonString);
+        Preference.putString(thisInstance.getApplicationContext(), key[0], jsonString);
         String networkStateInfoPref = Preference.getString(thisInstance.getApplicationContext(), key[0]);
-        Log.i(TAG,networkStateInfoPref);
+        Log.i(TAG, networkStateInfoPref);
     }
 
     /**
      * Rest all the data when the RESET_TIME is came.
      * Stop the Reset Launcher Handler to IDEAL state for 1 min
      */
-    private void resetData(){
+    private void resetData() {
         initConfig();
-        wifiTimeCount=0;
-        mobileDataTimeCount=0;
-        IDEAL=true;
+        wifiTimeCount = 0;
+        mobileDataTimeCount = 0;
+        IDEAL = true;
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                IDEAL=false;
+                IDEAL = false;
             }
         }, 60000);
     }
 
     /**
      * Format seconds to Human Readable Time Values
+     *
      * @param seconds - long valued that represent the seconds.
      * @return - The Human Readable Time.
      */
-    private String formatSecondsToTimeString(long seconds){
+    private String formatSecondsToTimeString(long seconds) {
         long milliseconds = TimeUnit.SECONDS.toMillis(seconds);
         int days = (int) (milliseconds / (1000 * 60 * 60 * 24));
         int hours = (int) ((milliseconds - (1000 * 60 * 60 * 24 * days)) / (1000 * 60 * 60));
         int min = (int) (milliseconds - (1000 * 60 * 60 * 24 * days) - (1000 * 60 * 60 * hours)) / (1000 * 60);
-        return String.valueOf(days+":"+hours+":"+min);
+        return String.valueOf(days + ":" + hours + ":" + min);
     }
 
     /**
-     *  Trigger the Handler when RESET_TIME came.
-     *  get MilliSeconds to RESET_TIME and Delay Handler .
-     *  Fire extractNetworkInfo()
-     *  Fire saveNetworkInfo()
-     *  Fire resetData()
+     * Trigger the Handler when RESET_TIME came.
+     * get MilliSeconds to RESET_TIME and Delay Handler .
+     * Fire extractNetworkInfo()
+     * Fire saveNetworkInfo()
+     * Fire resetData()
      */
-    private void startResetLauncher(){
-        mLaunchHandler =new Handler();
-        mLaunchTask = new Runnable() {
+    private void startResetLauncher() {
+        Handler mLaunchHandler = new Handler();
+        Runnable mLaunchTask = new Runnable() {
             public void run() {
-                if(!IDEAL) {
+                if (!IDEAL) {
                     Calendar calendar = Calendar.getInstance();
                     Log.d(TAG + 1, "Started at "
                             + calendar.get(Calendar.HOUR_OF_DAY) + " "
@@ -259,30 +257,30 @@ public class NetworkSateInfoService extends Service {
     /**
      * This is method call by the [NetworkConnectedReceiver] to notify the
      * connection state whether its WIFI/MOBILE_DATA or NOT_CONNECTED.
+     *
      * @param context - Context value to pass the broadcast context.
      */
     public static void notifyService(Context context) {
         ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
-        if (null != activeNetwork) {
+        NetworkInfo activeNetwork = null;
+        if (cm != null) {
+            activeNetwork = cm.getActiveNetworkInfo();
+        }
+        if (activeNetwork != null) {
             if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
-//                Log.i(TAG, "WIFI");
                 if (!WIFI_ENABLE) {
                     WIFI_ENABLE = true;
                     MOBILE_DATA_ENABLE = false;
                 }
             } else if (activeNetwork.getType() == ConnectivityManager.TYPE_MOBILE) {
-//                Log.i(TAG, "MOBILE_DATA");
                 if (!MOBILE_DATA_ENABLE) {
                     MOBILE_DATA_ENABLE = true;
                     WIFI_ENABLE = false;
                 }
             }
-
         } else {
             MOBILE_DATA_ENABLE = false;
             WIFI_ENABLE = false;
-//            Log.i(TAG, "NOT_CONNECTED");
         }
     }
 
@@ -333,17 +331,8 @@ public class NetworkSateInfoService extends Service {
     }
 
     /**
-     * Get the NetworkInformation from the connectivity manager
-     * @return - NetworkInformation
-     */
-    private NetworkInfo getNetworkInfo() {
-        ConnectivityManager connectivityManager =
-                (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-        return connectivityManager.getActiveNetworkInfo();
-    }
-
-    /**
      * Calculate the different between current time and RESET_TIME
+     *
      * @return - send the milliseconds to RESET_TIME from current time.
      */
     private long getMilliSecToResetTime() {
@@ -356,9 +345,6 @@ public class NetworkSateInfoService extends Service {
             if (difference < 0) {
                 difference = startTime.getTime() - currentTime.getTime();
             }
-            int days = (int) (difference / (1000 * 60 * 60 * 24));
-            int hours = (int) ((difference - (1000 * 60 * 60 * 24 * days)) / (1000 * 60 * 60));
-            int min = (int) (difference - (1000 * 60 * 60 * 24 * days) - (1000 * 60 * 60 * hours)) / (1000 * 60);
             return difference;
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
@@ -368,10 +354,11 @@ public class NetworkSateInfoService extends Service {
 
     /**
      * Get the Current Date and Time
+     *
      * @return - Send the Date and Time yyyy/MM/dd HH:mm:ss format.
      */
     private String getCurrentDateAndTime() {
-        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+        DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss", Locale.getDefault());
         Date date = new Date();
         return dateFormat.format(date);
     }

@@ -1,19 +1,36 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
  */
 
 package org.wso2.iot.agent.services;
@@ -23,7 +40,6 @@ import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Resources;
 import android.os.Build;
 import android.preference.PreferenceManager;
 import android.util.Log;
@@ -43,6 +59,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
@@ -58,6 +75,7 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
@@ -80,11 +98,7 @@ public class MessageProcessor implements APIResultCallBack {
     private boolean isWipeTriggered = false;
     private boolean isRebootTriggered = false;
     private boolean isUpgradeTriggered = false;
-    private boolean isShellCommandTriggered = false;
     private boolean isEnterpriseWipeTriggered = false;
-    private static final String ERROR_STATE = "ERROR";
-    private static final String IN_PROGRESS_STATE = "IN_PROGRESS";
-    private String shellCommand = null;
 
     /**
      * Local notification message handler.
@@ -115,10 +129,8 @@ public class MessageProcessor implements APIResultCallBack {
         List<Operation> operations = new ArrayList<>();
         try {
             if (response != null) {
-                operations = mapper.readValue(
-                        response,
-                        mapper.getTypeFactory().constructCollectionType(List.class,
-                                Operation.class));
+                operations = mapper.readValue(response, mapper.getTypeFactory()
+                        .constructCollectionType(List.class, Operation.class));
             }
             // check whether if there are any dismissed notifications to be sent
             operationProcessor.checkPreviousNotifications();
@@ -171,7 +183,8 @@ public class MessageProcessor implements APIResultCallBack {
         }
         ServerConfig utils = new ServerConfig();
         utils.setServerIP(ipSaved);
-        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT + CommonUtils.getAndroidId(context) + Constants.NOTIFICATION_ENDPOINT;
+        String url = utils.getAPIServerURL(context) + Constants.DEVICES_ENDPOINT
+                + CommonUtils.getAndroidId(context) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
 
@@ -180,11 +193,12 @@ public class MessageProcessor implements APIResultCallBack {
         int appInstallOperationId;
         int appUninstallOperationId;
         try {
-            if (Preference.getBoolean(context,Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE)) {
+            if (Preference.getBoolean(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE)) {
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
-                int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                int lastRebootOperationId = Preference.getInt(context, Constants
+                        .PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
                 for (Operation operation : replyPayload) {
                     if (lastRebootOperationId == operation.getId()) {
                         replyPayload.remove(operation);
@@ -202,7 +216,7 @@ public class MessageProcessor implements APIResultCallBack {
                 replyPayload.add(rebootOperation);
 
                 Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE);
-                Preference.removePreference(context,Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
             }
 
             int firmwareOperationId = Preference.getInt(context, "firmwareOperationId");
@@ -213,7 +227,7 @@ public class MessageProcessor implements APIResultCallBack {
                 // Set previously staled firmware upgrade status to ERROR.
                 Operation firmwareOperation = new Operation();
                 firmwareOperation.setCode(Constants.Operation.UPGRADE_FIRMWARE);
-                firmwareOperation.setStatus(ERROR_STATE);
+                firmwareOperation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 firmwareOperation.setId(firmwareOperationId);
                 firmwareOperation.setOperationResponse("Operation timed out.");
                 if (replyPayload == null) {
@@ -230,19 +244,25 @@ public class MessageProcessor implements APIResultCallBack {
 
             if (replyPayload != null) {
                 isUpgradeTriggered = false;
+                isEnterpriseWipeTriggered = false;
+                isWipeTriggered = false;
+                isRebootTriggered = false;
                 for (Operation operation : replyPayload) {
                     if (operation == null) {
                         continue;
                     }
-                    if (Constants.Operation.WIPE_DATA.equals(operation.getCode())
-                            && !ERROR_STATE.equals(operation.getStatus())) {
+                    if (Constants.Operation.ENTERPRISE_WIPE.equals(operation.getCode())
+                            && !Constants.OPERATION_VALUE_ERROR.equals(operation.getStatus())) {
+                        isEnterpriseWipeTriggered = true;
+                    } else if (Constants.Operation.WIPE_DATA.equals(operation.getCode())
+                            && !Constants.OPERATION_VALUE_ERROR.equals(operation.getStatus())) {
                         isWipeTriggered = true;
                     } else if (Constants.Operation.REBOOT.equals(operation.getCode()) &&
                             Constants.OPERATION_VALUE_PENDING.equals(operation.getStatus())) {
                         operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                         isRebootTriggered = true;
                     } else if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation.getCode())
-                            && IN_PROGRESS_STATE.equals(operation.getStatus())) {
+                            && Constants.OPERATION_VALUE_PROGRESS.equals(operation.getStatus())) {
                         //All the IN_PROGRESS state firmware operations should will come into this block
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Ongoing Operation Id : " + firmwareOperationId);
@@ -265,14 +285,14 @@ public class MessageProcessor implements APIResultCallBack {
                             if (previousUpgradeInitiatedAt < currentTime && previousUpgradeInitiatedAt
                                     + Constants.FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT > currentTime) {
                                 // Set currently received firmware upgrade status to ERROR.
-                                operation.setStatus(ERROR_STATE);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                                 operation.setOperationResponse("There is an already ongoing firmware " +
                                         "upgrade operation with id " + firmwareOperationId);
                                 Log.e(TAG, "Firmware upgrade operation '" + operation.getId()
                                         + "' failed. " + operation.getOperationResponse());
                             } else {
                                 hasUpgrade = true;
-                                if (Constants.DEBUG_MODE_ENABLED){
+                                if (Constants.DEBUG_MODE_ENABLED) {
                                     Log.d(TAG, "Starting firmware upgrade as previous firmware upgrade time out.");
                                 }
                             }
@@ -287,14 +307,23 @@ public class MessageProcessor implements APIResultCallBack {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "isUpgradeTriggered is set to: " + isUpgradeTriggered);
                         }
-                    } else if (Constants.Operation.EXECUTE_SHELL_COMMAND.equals(operation.getCode()) && !ERROR_STATE
-                            .equals(operation.getStatus())){
-                        isShellCommandTriggered = true;
+                    } else if (Constants.Operation.EXECUTE_SHELL_COMMAND.equals(operation.getCode()) &&
+                            !Constants.OPERATION_VALUE_ERROR.equals(operation.getStatus())) {
                         try {
                             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-                            shellCommand = (String) payload.get(Constants.PreferenceFlag.SHARED_PREF_COMMAND);
+                            String cmdString = (String) payload.get(Constants.PreferenceFlag.SHARED_PREF_COMMAND);
+                            List<String> shellCommand = new ArrayList<>();
+                            shellCommand.add("timeout");
+                            shellCommand.add("5s");
+                            shellCommand.add("bash");
+                            shellCommand.add("-c");
+                            shellCommand.addAll(Arrays.asList(cmdString.split(" ")));
+                            String shellResult = new ShellExecutor().executeCommand(shellCommand.toArray(new String[0]));
+                            operation.setOperationResponse(shellResult);
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         } catch (JSONException e) {
-                            throw new AndroidAgentException("Invalid JSON format.", e);
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            operation.setOperationResponse(e.getMessage());
                         }
                     }
                 }
@@ -326,7 +355,7 @@ public class MessageProcessor implements APIResultCallBack {
                 }
                 replyPayload.add(firmwareOperation);
                 int opId = Preference.getInt(context, "firmwareOperationId");
-                if (firmwareOperationResponseId == opId && !IN_PROGRESS_STATE.equals(firmwareOperation.getStatus())) {
+                if (firmwareOperationResponseId == opId && !Constants.OPERATION_VALUE_PROGRESS.equals(firmwareOperation.getStatus())) {
                     // Only clear firmwareOperationId if operation comes to finite state.
                     Preference.putInt(context, "firmwareOperationId", 0);
                     Preference.putLong(context,
@@ -381,11 +410,11 @@ public class MessageProcessor implements APIResultCallBack {
                 if (Constants.OPERATION_VALUE_ERROR
                         .equals(applicationOperation.getStatus()) ||
                         Constants.OPERATION_VALUE_COMPLETED
-                                .equals(applicationOperation.getStatus())){
+                                .equals(applicationOperation.getStatus())) {
                     appUninstallOperationId = 0;
                     Preference.putInt(context, context.getResources().getString(
                             R.string.app_uninstall_id), 0);
-                    Preference.putString(context,Constants.PreferenceFlag.APP_UNINSTALL_CODE, null);
+                    Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_CODE, null);
                     Preference.putLong(context,
                             Constants.PreferenceFlag.UNINSTALLATION_INITIATED_AT, 0);
                 }
@@ -456,11 +485,11 @@ public class MessageProcessor implements APIResultCallBack {
 
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, null);
                 if (Constants.OPERATION_VALUE_ERROR.equals(applicationOperation.getStatus()) ||
-                        Constants.OPERATION_VALUE_COMPLETED.equals(applicationOperation.getStatus())){
+                        Constants.OPERATION_VALUE_COMPLETED.equals(applicationOperation.getStatus())) {
                     appInstallOperationId = 0;
                     Preference.putInt(context, context.getResources().getString(
                             R.string.app_install_id), 0);
-                    Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_CODE, null);
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, null);
                     Preference.putString(context,
                             Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS, null);
                 } else {
@@ -488,36 +517,33 @@ public class MessageProcessor implements APIResultCallBack {
                 }
             }
 
-            Resources resources = context.getResources();
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            int uploadId = prefs.getInt(resources.getString(R.string.FILE_UPLOAD_ID), -1);
+            int uploadId = prefs.getInt(Constants.FileTransfer.FILE_UPLOAD_ID, -1);
             if (uploadId > 0) {
                 Operation fileUpload = new Operation();
                 fileUpload.setCode(Constants.Operation.FILE_UPLOAD);
                 fileUpload.setId(uploadId);
-                fileUpload.setStatus(prefs.getString(resources.getString(R.string.FILE_UPLOAD_STATUS),
+                fileUpload.setStatus(prefs.getString(Constants.FileTransfer.FILE_UPLOAD_STATUS,
                         Constants.OPERATION_VALUE_ERROR));
-                fileUpload.setOperationResponse(prefs.getString(resources.getString(R.string.
-                        FILE_UPLOAD_RESPONSE), Constants.OPERATION_VALUE_ERROR));
+                fileUpload.setOperationResponse(prefs.getString(Constants.FileTransfer.FILE_UPLOAD_RESPONSE, Constants.OPERATION_VALUE_ERROR));
                 fileUpload.setEnabled(true);
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
                 replyPayload.add(fileUpload);
                 SharedPreferences.Editor editor = prefs.edit();
-                editor.remove(resources.getString(R.string.FILE_UPLOAD_ID));
+                editor.remove(Constants.FileTransfer.FILE_UPLOAD_ID);
                 editor.apply();
             }
 
-            int downloadId = prefs.getInt(resources.getString(R.string.FILE_DOWNLOAD_ID), -1);
+            int downloadId = prefs.getInt(Constants.FileTransfer.FILE_DOWNLOAD_ID, -1);
             if (downloadId > 0) {
                 Operation fileDownload = new Operation();
                 fileDownload.setCode(Constants.Operation.FILE_DOWNLOAD);
                 fileDownload.setId(downloadId);
-                fileDownload.setStatus(prefs.getString(resources.getString(R.string.FILE_DOWNLOAD_STATUS),
+                fileDownload.setStatus(prefs.getString(Constants.FileTransfer.FILE_DOWNLOAD_STATUS,
                         Constants.OPERATION_VALUE_ERROR));
-                fileDownload.setOperationResponse(prefs.getString(resources.getString(R.string.
-                        FILE_DOWNLOAD_RESPONSE), Constants.OPERATION_VALUE_ERROR));
+                fileDownload.setOperationResponse(prefs.getString(Constants.FileTransfer.FILE_DOWNLOAD_RESPONSE, Constants.OPERATION_VALUE_ERROR));
                 fileDownload.setEnabled(true);
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
@@ -525,7 +551,7 @@ public class MessageProcessor implements APIResultCallBack {
                 replyPayload.add(fileDownload);
                 SharedPreferences
                         .Editor editor = prefs.edit();
-                editor.remove(resources.getString(R.string.FILE_DOWNLOAD_ID));
+                editor.remove(Constants.FileTransfer.FILE_DOWNLOAD_ID);
                 editor.apply();
             }
 
@@ -573,7 +599,7 @@ public class MessageProcessor implements APIResultCallBack {
         }
     }
 
-    private void startPendingInstallation(){
+    private void startPendingInstallation() {
         AppInstallRequest appInstallRequest = AppManagementRequestUtil.getPendingInstall(context);
         // Start app installation from queue if app installation request available in the queue
         if (appInstallRequest != null) {
@@ -591,7 +617,7 @@ public class MessageProcessor implements APIResultCallBack {
         }
     }
 
-    private void startPendingUninstallation(){
+    private void startPendingUninstallation() {
         AppUninstallRequest appUninstallRequest = AppManagementRequestUtil.getPendingUninstall(context);
         // Start app uninstall from queue if app uninstall request available in the queue
         if (appUninstallRequest != null) {
@@ -631,7 +657,8 @@ public class MessageProcessor implements APIResultCallBack {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(context, Constants.Operation.WIPE_DATA, null, null);
                 } else {
-                    DevicePolicyManager devicePolicyManager = operationProcessor.getOperationManager().getDevicePolicyManager();
+                    DevicePolicyManager devicePolicyManager = operationProcessor
+                            .getOperationManager().getDevicePolicyManager();
                     if (devicePolicyManager != null) {
                         devicePolicyManager.wipeData(0);
                     } else {
@@ -671,7 +698,7 @@ public class MessageProcessor implements APIResultCallBack {
                         Log.e(TAG, msg, ex);
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
                                 Constants.OPERATION_VALUE_ERROR);
-                        Preference.putString(context,Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
+                        Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
                                 msg + " " + ex.getMessage());
                     }
                 }
@@ -685,10 +712,6 @@ public class MessageProcessor implements APIResultCallBack {
                 CommonUtils.callSystemApp(context, Constants.Operation.UPGRADE_FIRMWARE, schedule, null);
             }
 
-            if (isShellCommandTriggered && shellCommand != null) {
-                CommonUtils.callSystemApp(context, Constants.Operation.EXECUTE_SHELL_COMMAND, shellCommand, null);
-            }
-
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS_KEY);
                 response = result.get(Constants.RESPONSE);
@@ -698,18 +721,17 @@ public class MessageProcessor implements APIResultCallBack {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Pending Operations List: " + response);
                         }
+                        //noinspection ConstantConditions
                         if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
-                            if (!Preference.
-                                    getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                                Preference.
-                                        putBoolean(context,
-                                                Constants.PreferenceFlag.DEVICE_INITIALIZED, true);
+                            if (!Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
+                                Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED, true);
                             }
                         }
                         performOperation(response);
                     }
                     if (Preference.getBoolean(context, Constants.TOKEN_EXPIRED)) {
-                        NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                        NotificationManager mNotificationManager = (NotificationManager) context
+                                .getSystemService(Context.NOTIFICATION_SERVICE);
                         if (mNotificationManager != null) {
                             mNotificationManager.cancel(Constants.TOKEN_EXPIRED, Constants.SIGN_IN_NOTIFICATION_ID);
                         }
