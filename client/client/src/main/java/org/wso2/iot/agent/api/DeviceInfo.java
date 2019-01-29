@@ -43,12 +43,16 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.telephony.TelephonyManager;
+import android.text.TextUtils;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.lang.reflect.Field;
 
 /**
  * This class represents all the device information related APIs.
@@ -71,7 +75,11 @@ public class DeviceInfo {
 	 * @return - Network operator name.
 	 */
 	public String getNetworkOperatorName() {
-		return telephonyManager.getSimOperatorName();
+		if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+			return telephonyManager.getSimOperatorName();
+		} else {
+			return context.getResources().getString(R.string.message_sim_card_not_detected);
+		}
 	}
 
 	/**
@@ -97,7 +105,7 @@ public class DeviceInfo {
 	public String getOSBuildDate() {
 		if (Constants.SYSTEM_APP_ENABLED) {
 			CommonUtils.callSystemApp(context, Constants.Operation.GET_FIRMWARE_BUILD_DATE, null, null);
-			String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
+            String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
 			if (buildDate != null) {
 				return buildDate;
 			} else {
@@ -113,7 +121,8 @@ public class DeviceInfo {
 	 * @return - Device OS version.
 	 */
 	public String getOsVersion() {
-		return android.os.Build.VERSION.RELEASE;
+		Field[] fields = Build.VERSION_CODES.class.getFields();
+		return Build.VERSION.RELEASE + " ( " + fields[Build.VERSION.SDK_INT + 1].getName() + " ) ";
 	}
 
 	/**
@@ -134,7 +143,7 @@ public class DeviceInfo {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
 		String deviceId;
-		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+	 	if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
@@ -180,21 +189,30 @@ public class DeviceInfo {
 	 * Returns true if the device is a Rooted device.
 	 * @return - Device rooted status.
 	 */
-	public boolean isRooted() {
-		return RootChecker.isDeviceRooted();
+	public boolean isRooted() { return RootChecker.isDeviceRooted();
 	}
 
 	/**
 	 * Returns the phone number.
 	 * @return - Device SIM serial number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"})
+	// We are checking the permission with hasPermission()
 	public String getPhoneNumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
+
 		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getLine1Number();
+			if (telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+				if (TextUtils.isEmpty(telephonyManager.getLine1Number())) {
+					return context.getResources().getString(R.string.message_phone_number_not_provided);
+				} else {
+					return telephonyManager.getLine1Number();
+				}
+			} else {
+				return context.getResources().getString(R.string.message_sim_card_not_detected);
+			}
 		}
 		return null;
 	}

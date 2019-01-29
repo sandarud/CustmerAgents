@@ -135,6 +135,10 @@
     <string name="dialog_read_network_usage_message">Some operations needs to read the Network Usage Access on the device,
         select the Entgra Device Management Agent and please enable the permit usage access.
         After ticking, please press back and return to the agent</string>
+    <string name="message_sim_card_not_detected">Sim Card not detected</string>
+    <string name="message_phone_number_not_provided">Phone number is not provided by SIM card</string>
+    <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
+
 
     <!-- REGISTRATION -->
 
@@ -148,6 +152,17 @@
     <string name="info_label_no_sim">No Sim</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="not_rooted">Device Not Rooted</string>
+    <string name="rooted">Device Rooted</string>
+    <string name="device_status_good_condition">Good Condition</string>
+    <string name="device_status_dead">Dead</string>
+    <string name="device_status_over_voltage">Over Voltage</string>
+    <string name="device_status_failure">Failure</string>
+    <string name="device_status_wireless">Wireless</string>
+    <string name="device_status_over_heat">Over Heated</string>
+    <string name="device_status_unknown">Unknown</string>
+    <string name="device_status_usb">USB</string>
+    <string name="device_status_cold">Cold</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>

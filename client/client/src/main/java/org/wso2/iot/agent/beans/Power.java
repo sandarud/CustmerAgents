@@ -67,9 +67,7 @@ public class Power {
         this.technology = technology;
     }
 
-    public String getHealth() {
-        return health;
-    }
+    public String getHealth() { return health; }
 
     public void setHealth(String health) {
         this.health = health;

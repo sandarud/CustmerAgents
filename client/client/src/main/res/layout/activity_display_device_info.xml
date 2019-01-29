@@ -29,6 +29,7 @@
         layout="@layout/top_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
+
     <ScrollView
         android:id="@+id/deviceInfoScrollView"
         android:layout_width="match_parent"
@@ -40,7 +41,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
-
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -71,7 +71,6 @@
                         android:text="Total"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
-
 
                 </LinearLayout>
 
@@ -290,7 +289,6 @@
                     android:layout_gravity="center"
                     android:gravity="center">
 
-
                 </LinearLayout>
 
                 <LinearLayout
@@ -311,7 +309,6 @@
                             android:text="Batter Helath" />
                     </LinearLayout>
 
-
                 </LinearLayout>
 
             </LinearLayout>
@@ -319,8 +316,10 @@
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="100dp"
-                android:layout_marginBottom="10dp"
+                android:layout_marginLeft="4dp"
                 android:layout_marginTop="10dp"
+                android:layout_marginRight="4dp"
+                android:layout_marginBottom="10dp"
                 android:background="@color/white">
 
                 <LinearLayout
@@ -331,18 +330,36 @@
                     android:gravity="center">
 
                     <LinearLayout
-                        android:layout_width="50dp"
+                        android:layout_width="80dp"
                         android:layout_height="match_parent"
                         android:layout_gravity="center"
                         android:gravity="center"
                         android:orientation="horizontal">
 
-                        <com.github.lzyzsd.circleprogress.CircleProgress
-                            android:id="@+id/batteryProgress"
-                            android:layout_width="80dp"
-                            android:layout_height="80dp"
-                            app:circle_finished_color="@color/colorPrimary"
-                            app:circle_progress="0" />
+                        <RelativeLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <ProgressBar
+                                android:id="@+id/progressbar_horizontal"
+                                style="@android:style/Widget.ProgressBar.Horizontal"
+                                android:layout_width="80dp"
+                                android:layout_height="40dp"
+                                android:layout_centerInParent="true"
+                                android:layerType="software"
+                                android:max="100"
+                                android:progressDrawable="@drawable/progress" />
+
+                            <TextView
+                                android:id="@+id/text_progress_horizontal"
+                                android:layout_width="fill_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_alignBottom="@+id/progressbar_horizontal"
+                                android:layout_marginBottom="10dp"
+                                android:background="@android:color/transparent"
+                                android:gravity="center"
+                                android:textColor="@color/disable_gray2" />
+                        </RelativeLayout>
 
                     </LinearLayout>
 
@@ -403,112 +420,166 @@
 
             </RelativeLayout>
 
-
             <android.support.v7.widget.RecyclerView
                 android:id="@+id/deviceInfoRecycleView"
                 android:layout_width="match_parent"
-                android:minHeight="1000dp"
-                android:layout_height="match_parent" />
+                android:layout_height="900dp"
+                android:layout_marginLeft="4dp"
+                android:layout_marginRight="4dp"
+                android:minHeight="1000dp" />
+
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="30dp"
-                android:layout_marginBottom="50dp"
-                android:orientation="vertical">
+                android:layout_height="match_parent"
+                android:layout_margin="5dp"></LinearLayout>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:textSize="22sp"
-                    android:gravity="center"
-                    android:fontFamily="sans-serif-thin"
-                    android:text="Current Cycle"/>
-                <TextView
-                    android:id="@+id/currentDateTextView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:fontFamily="sans-serif-thin"
-                    android:text="2018 January 01"/>
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:fontFamily="sans-serif-thin"
-                    android:text="Usage of Last 30 Days"/>
-
-                <TextView
-                    android:id="@+id/totalCurrentUsageTextView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:textColor="@color/current_cycle_usage_text_color"
-                    android:textSize="45sp"
-                    android:fontFamily="sans-serif-thin"
-                    android:text="00.0 GB"/>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp"
-                    android:layout_gravity="center"
-                    android:gravity="center">
-
-                    <TextView
-                        android:layout_weight="1"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_gravity="center"
-                        android:gravity="center"
-                        android:text="Mobile Data"/>
-                    <TextView
-                        android:layout_weight="1"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:layout_gravity="center"
-                        android:gravity="center"
-                        android:text="WIFI"/>
-
-                </LinearLayout>
+            <RelativeLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp"
-                    android:layout_gravity="center"
-                    android:gravity="center">
+                    android:layout_marginLeft="4dp"
+                    android:layout_marginTop="1dp"
+                    android:layout_marginRight="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/white"
+                    android:orientation="vertical"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="10dp">
 
                     <TextView
-                        android:id="@+id/currentMobileDataUsageTextView"
-                        android:layout_weight="1"
+                        android:id="@+id/currentCycleTextView"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
-                        android:gravity="center"
                         android:fontFamily="sans-serif-thin"
-                        android:textSize="30sp"
-                        android:text="0.0 GB"/>
+                        android:gravity="center"
+                        android:text="Current Cycle"
+                        android:textColor="@color/non_prominent_button_text"
+                        android:textSize="22sp" />
+
                     <TextView
-                        android:id="@+id/currentWifiUsageTextView"
-                        android:layout_weight="1"
+                        android:id="@+id/currentDateTextView"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-thin"
                         android:gravity="center"
-                        android:textSize="30sp"
-                        android:text="0.0 GB"/>
+                        android:text="2018 January 01" />
+
+                    <TextView
+                        android:id="@+id/usage30DaysTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:fontFamily="sans-serif-thin"
+                        android:gravity="center"
+                        android:text="Usage of Last 30 Days" />
+
+                    <TextView
+                        android:id="@+id/totalCurrentUsageTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="5dp"
+                        android:fontFamily="sans-serif-thin"
+                        android:gravity="center"
+                        android:text="00.0 GB"
+                        android:textColor="@color/non_prominent_button_text"
+                        android:textSize="45sp" />
+
+                    <LinearLayout
+                        android:id="@+id/usageTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/mobileDataTextView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="Mobile Data" />
+
+                        <TextView
+                            android:id="@+id/wifiTextView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="WIFI" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/usageValues"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="10dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/currentMobileDataUsageTextView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-thin"
+                            android:gravity="center"
+                            android:text="0.0 GB"
+                            android:textColor="@color/non_prominent_button_text"
+                            android:textSize="30sp" />
+
+                        <TextView
+                            android:id="@+id/currentWifiUsageTextView"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_gravity="center"
+                            android:layout_weight="1"
+                            android:fontFamily="sans-serif-thin"
+                            android:gravity="center"
+                            android:text="0.0 GB"
+                            android:textColor="@color/non_prominent_button_text"
+                            android:textSize="30sp" />
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/usageNotSupportMessageLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginLeft="4dp"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginRight="4dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="@drawable/round_corner"
+                        android:minHeight="0dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/usageNotSupportMessageTextView"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:fontFamily="sans-serif-thin"
+                            android:gravity="center"
+                            android:textColor="@color/message_yellow"
+                            android:textSize="18sp" />
+                    </LinearLayout>
 
                 </LinearLayout>
 
-            </LinearLayout>
-
+            </RelativeLayout>
 
         </LinearLayout>
 

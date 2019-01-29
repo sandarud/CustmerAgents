@@ -38,11 +38,15 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Resources;
 import android.os.BatteryManager;
 import android.support.v4.content.ContextCompat;
 import android.util.Log;
 
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Power;
+import org.wso2.iot.agent.proxy.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 import java.io.File;
@@ -60,15 +64,15 @@ public class DeviceState {
 
     private static final String TAG = DeviceState.class.getSimpleName();
 
-    private static final String GOOD_CONDITION = "GOOD_CONDITION";
-    private static final String DEAD = "DEAD";
-    private static final String OVER_VOLTAGE = "OVER_VOLTAGE";
-    private static final String OVER_HEAT = "OVER_HEAT";
-    private static final String FAILURE = "FAILURE";
-    private static final String UNKNOWN = "UNKNOWN";
-    private static final String WIRELESS = "WIRELESS";
-    private static final String USB = "USB";
-    private static final String COLD = "COLD";
+    private static String GOOD_CONDITION;
+    private static String DEAD;
+    private static String OVER_VOLTAGE;
+    private static String OVER_HEAT;
+    private static String FAILURE;
+    private static String UNKNOWN;
+    private static String WIRELESS;
+    private static String USB;
+    private static String COLD;
 
     private Context context;
     private DeviceInfo info;
@@ -87,6 +91,15 @@ public class DeviceState {
         if (externalMemoryAvailable()) {
             this.externalStorageDirectoryList = ContextCompat.getExternalFilesDirs(context, null);
         }
+        GOOD_CONDITION = context.getString(R.string.device_status_good_condition);
+        DEAD = context.getString(R.string.device_status_dead);
+        OVER_VOLTAGE = context.getString(R.string.device_status_over_voltage);
+        OVER_HEAT = context.getString(R.string.device_status_over_voltage);
+        FAILURE = context.getString(R.string.device_status_failure);
+        UNKNOWN = context.getString(R.string.device_status_unknown);
+        WIRELESS = context.getString(R.string.device_status_wireless);
+        USB = context.getString(R.string.device_status_usb);
+        COLD = context.getString(R.string.device_status_cold);
     }
 
     /**
