@@ -1,8 +1,8 @@
-# Welcome to WSO2 Android Agent for WSO2 IoT Server
+# Welcome to Entgra Android Agent for Entgra IoT Server
 
 <a href='https://opensource.org/licenses/Apache-2.0'><img src='https://img.shields.io/badge/License-Apache%202.0-blue.svg'></a>
 
-The WSO2 Device Management Agent allows you to authenticate and enroll your device in WSO2 IoT Server.
+The Entgra Device Management Agent allows you to authenticate and enroll your device in Entgra IoT Server.
 It also offers a complete and secure enterprise mobility management (EMM/MDM) solution that aims to address mobile computing challenges faced by enterprises today. It helps organizations deal with both corporate owned, personally enabled (COPE) and employee-owned devices with the bring your own device (BYOD) concept.
 
 ### WSO2 Device Management Agent Key Features
@@ -30,12 +30,12 @@ It also offers a complete and secure enterprise mobility management (EMM/MDM) so
 - Improved support for OEMs
 
 Find the online documentation at : 
-https://docs.wso2.com/display/IoTS310/Android+Device.
+https://entgra.atlassian.net/wiki/spaces/IoTS340/overview
 
 ### Contact us
 
-WSO2 Android Agent developers can be contacted via the mailing lists:
+Entgra Android Agent developers can be contacted via the mailing lists:
 
-* WSO2 Developers List : dev@wso2.org
-* WSO2 Architecture List : architecture@wso2.org
+* Developers List : dev@entgra.io
+* Architecture List : architecture@entgra.io
 
