@@ -161,8 +161,7 @@ public class DisplayDeviceInfoActivity extends Activity {
             mobileDataText.setTextColor(getResources().getColor(R.color.disable_gray));
             wifiText.setTextColor(getResources().getColor(R.color.disable_gray));
             currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
-        }
-        else{
+        } else {
             subscriberId = telephonyManager.getSubscriberId();
             currentTotalDataUsage.setText(String.valueOf
                     (deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
