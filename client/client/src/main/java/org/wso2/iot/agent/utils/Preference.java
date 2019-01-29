@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 
+import java.util.Set;
+
 /**
  * This class handles all the functionality related to data retrieval and saving to 
  * shared preferences.
@@ -109,6 +111,31 @@ public class Preference {
 		SharedPreferences mainPref =
 				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
 		return mainPref.getBoolean(key, false);
+	}
+
+	/**
+	 * Put String Set to shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value.
+	 * @param value   - The actual value to be saved.
+	 */
+	public static void putStringSet(Context context, String key, Set<String> value) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		Editor editor = mainPref.edit();
+		editor.putStringSet(key, value);
+		editor.apply();
+	}
+
+	/**
+	 * Retrieve String Set data from shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value to to be retrieved.
+	 */
+	public static Set<String> getStringSet(Context context, String key) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		return mainPref.getStringSet(key, null);
 	}
 
 	/**

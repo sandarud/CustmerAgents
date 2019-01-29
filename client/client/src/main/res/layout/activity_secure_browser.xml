@@ -1,0 +1,41 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools"
+android:layout_width="match_parent"
+android:layout_height="match_parent"
+android:keepScreenOn="true"
+android:launchMode="singleTask"
+android:background="@color/white"
+tools:context=".activities.SecureBrowserActivity">
+<LinearLayout
+    android:id="@+id/llBrowser"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:backgroundTint="@color/colorButton">
+
+        <TextView
+            android:id="@+id/ttSecreatExit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/secret_exit"
+            android:textColor="@color/colorButton"
+            android:visibility="visible" />
+        <ProgressBar
+            android:id="@+id/pbPageLoadProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+    <WebView
+        android:id="@+id/wwBrowser"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    </WebView>
+</LinearLayout>
+
+</RelativeLayout>

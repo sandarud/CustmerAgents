@@ -164,6 +164,9 @@
     <string name="device_status_usb">USB</string>
     <string name="device_status_cold">Cold</string>
 
+    <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
+    <string name="secret_exit">Exit</string>
+
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
     <string name="button_continue">Continue</string>

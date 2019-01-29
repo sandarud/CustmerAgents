@@ -37,7 +37,6 @@ package org.wso2.iot.agent.adapters;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.support.v4.content.ContextCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -51,14 +50,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Set;
 
 public class AppDrawerAdapter extends BaseAdapter {
 
-    private static final String TAG = AppDrawerAdapter.class.getSimpleName();
-    private static final String APP_STATE_DOWNLOAD_STARTED = "DOWNLOAD_STARTED";
-    private static final String APP_STATE_DOWNLOAD_COMPLETED = "DOWNLOAD_COMPLETED";
-    private static final String APP_STATE_INSTALLED = "INSTALLED";
+    private String TAG = AppDrawerAdapter.class.getSimpleName();
     private static final String NEW_APP = "New App";
 
     private Context context;
@@ -103,22 +99,17 @@ public class AppDrawerAdapter extends BaseAdapter {
             PackageManager pm = context.getPackageManager();
 
             String packageName = appList.get(position);
-            if (packageName.equals(NEW_APP)) {
-                holder.appName.setText(NEW_APP);
-                holder.appIcon.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_download));
-            } else {
-                ApplicationInfo applicationInfo = null;
-                try {
-                    applicationInfo = pm.getApplicationInfo(packageName, 0);
-                } catch (PackageManager.NameNotFoundException e) {
-                    Log.e(TAG,"Package name not found", e);
-                }
-                holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
-                try {
-                    holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
-                } catch (PackageManager.NameNotFoundException e) {
-                    Log.e(TAG,"Package name not found", e);
-                }
+            ApplicationInfo applicationInfo = null;
+            try {
+                applicationInfo = pm.getApplicationInfo(packageName, 0);
+            } catch (PackageManager.NameNotFoundException e) {
+                Log.e(TAG,"Package name not found", e);
+            }
+            holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
+            try {
+                holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
+            } catch (PackageManager.NameNotFoundException e) {
+                Log.e(TAG,"Package name not found", e);
             }
             return view;
         } else {
@@ -132,22 +123,7 @@ public class AppDrawerAdapter extends BaseAdapter {
     }
 
     public void setAppList() {
-        String appList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
-        String temp = Preference.getString(context, context.getResources().getString(R.string.app_install_status));
-        if (temp != null && !temp.equals("")) {
-            switch (temp) {
-                case APP_STATE_DOWNLOAD_STARTED:
-                case APP_STATE_DOWNLOAD_COMPLETED:
-                case APP_STATE_INSTALLED:
-                    if (appList != null && !appList.equals("")) {
-                        appList += "_" + NEW_APP;
-                    } else {
-                        appList = NEW_APP;
-                    }
-                    break;
-            }
-        }
-        String[] appArr = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
-        this.appList = new ArrayList<>(Arrays.asList(appArr));
+        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+        this.appList = new ArrayList<>(existingItems);
     }
 }
