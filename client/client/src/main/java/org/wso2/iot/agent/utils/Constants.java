@@ -774,7 +774,8 @@ public class Constants {
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE= "proxyConfigType";
-    public static final String PROXY_CONFIG_TYPE_AUTO = "auto";
+    public static final String PROXY_CONFIG_TYPE_AUTO = "AUTO";
+    public static final String PROXY_CONFIG_TYPE_MANUAL = "MANUAL";
     public static final String PROXY_PAC_FILE_URL = "proxyPacUrl";
     public static final String PROXY_HOST = "proxyHost";
     public static final String PROXY_PORT = "proxyPort";
