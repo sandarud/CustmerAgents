@@ -26,11 +26,13 @@ import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.BrowserProperties;
@@ -60,9 +62,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_secure_browser);
-        secretExit = (TextView) findViewById(R.id.ttSecreatExit);
-        wwBrowser = (WebView) findViewById(R.id.wwBrowser);
-        pbPageLoadProgress = (ProgressBar) findViewById(R.id.pbPageLoadProgress);
+        secretExit =  findViewById(R.id.ttSecreatExit);
+        wwBrowser = findViewById(R.id.wwBrowser);
+        pbPageLoadProgress = findViewById(R.id.pbPageLoadProgress);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         Intent passedData = getIntent();
         browserProperties = (BrowserProperties) passedData
@@ -190,6 +193,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 public void onClick(View v) {
                     kioskExit++;
                     if (kioskExit == 6) {
+                        Toast.makeText(SecureBrowserActivity.this, getString(R.string.secret_exit_warning),
+                                Toast.LENGTH_LONG).show();
+
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                             stopLockTask();
                         }
