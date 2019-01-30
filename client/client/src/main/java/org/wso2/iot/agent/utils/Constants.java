@@ -779,10 +779,6 @@ public class Constants {
     public static final String PROXY_HOST = "proxyHost";
     public static final String PROXY_PORT = "proxyPort";
     public static final String PROXY_EXCL_LIST = "proxyExclList";
-    public static final String PROXY_USERNAME = "proxyUsername";
-    public static final String PROXY_PASSWORD = "proxyPassword";
-    public static final String USERNAME_PASSWORD_COMBINE_CHAR = ":";
-    public static final String CREDENTIALS_COMBINE_PREFIX = "@";
 
     // Intent Extras
     public static final String INTENT_EXTRA_TYPE = "type";

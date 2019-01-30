@@ -50,6 +50,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
@@ -587,16 +588,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (TextUtils.isEmpty(proxyHost.toString().trim())) {
             throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
                     "operation");
-        }
-
-        if (!proxyInfoPayload.isNull(Constants.PROXY_USERNAME) &&
-                !proxyInfoPayload.isNull(Constants.PROXY_PASSWORD)) {
-            StringBuilder credentials = new StringBuilder(
-                    proxyInfoPayload.getString(Constants.PROXY_USERNAME))
-                    .append(Constants.USERNAME_PASSWORD_COMBINE_CHAR)
-                    .append(proxyInfoPayload.getString(Constants.PROXY_PASSWORD))
-                    .append(Constants.CREDENTIALS_COMBINE_PREFIX);
-            proxyHost.insert(0, credentials);
         }
 
         if (!proxyInfoPayload.isNull(Constants.PROXY_EXCL_LIST)) {
