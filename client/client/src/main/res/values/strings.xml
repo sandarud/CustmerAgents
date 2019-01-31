@@ -166,6 +166,7 @@
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
     <string name="secret_exit">Exit</string>
+    <string name="secret_exit_warning">You are about to exit secure browser</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>

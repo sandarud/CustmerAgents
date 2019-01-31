@@ -88,7 +88,7 @@ public class AppDrawerAdapter extends BaseAdapter {
             View view;
             if (convertView == null) {
                 // inflating a new view only when necessary
-                view = inflater.inflate(R.layout.kiosk_app_drawer, parent);
+                view = inflater.inflate(R.layout.kiosk_app_drawer, parent, false);
             } else {
                 view = convertView;
             }
