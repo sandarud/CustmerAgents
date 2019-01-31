@@ -52,6 +52,8 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Message;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -63,11 +65,14 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.beans.BrowserProperties;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.events.listeners.KioskAppInstallationListener;
@@ -77,8 +82,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 public class KioskActivity extends Activity {
     private Context context;
@@ -99,6 +107,7 @@ public class KioskActivity extends Activity {
     private Ringtone defaultRingtone;
     private int brightness = 0;
     private static final int DEFAULT_FLAG = 0;
+    public static Handler webClipNotificationHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -231,6 +240,13 @@ public class KioskActivity extends Activity {
         if (Preference.getBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START)) {
             launchKioskAppIfExists();
         }
+
+        webClipNotificationHandler = new Handler() {
+            @Override
+            public void handleMessage(Message msg) {
+                refreshAppDrawer();
+            }
+        };
 
     }
 

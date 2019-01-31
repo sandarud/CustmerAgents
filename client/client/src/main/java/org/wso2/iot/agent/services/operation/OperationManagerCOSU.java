@@ -42,6 +42,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.Message;
 import android.support.annotation.RequiresApi;
 import android.util.Log;
 
@@ -50,6 +52,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -65,7 +68,10 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 
@@ -76,6 +82,8 @@ public class OperationManagerCOSU extends OperationManager {
     private ResultPayload resultBuilder = super.getResultBuilder();
     private NotificationService notificationService;
     private static final String STATUS = "status";
+    private static final String INSTALL_CODE = "install";
+    private static final String UNINSTALL_CODE = "uninstall";
 
     public OperationManagerCOSU(Context context) {
         super(context);
@@ -195,7 +203,9 @@ public class OperationManagerCOSU extends OperationManager {
                     payload.put(getContextResources().getString(R.string.intent_extra_title), name);
                     payload.put(getContextResources().getString(R.string.operation_type), operationType);
                     operation.setPayLoad(payload.toString());
-                    manageWebClip(operation);
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    resultBuilder.build(operation);
+                    handleWebClip(payload.toString(),operationType);
 
                 } else {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -214,6 +224,91 @@ public class OperationManagerCOSU extends OperationManager {
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
+    }
+
+    /**
+     * Uninstall application.
+     *
+     * @param operation - Operation object.
+     */
+    void uninstallApplication(Operation operation) throws AndroidAgentException {
+        String packageName;
+        String type;
+        String schedule = null;
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "uninstallApplication started. Payload - " +
+                    operation.getPayLoad().toString());
+        }
+        try {
+            JSONObject appData = new JSONObject(operation.getPayLoad().toString());
+            type = appData.getString(getContextResources().getString(R.string.app_type));
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            getResultBuilder().build(operation);
+            if (getContextResources().getString(R.string.intent_extra_web).equalsIgnoreCase(type)) {
+                String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
+                String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                String operationType = getContextResources().getString(R.string.operation_uninstall);
+                JSONObject payload = new JSONObject();
+                payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
+                payload.put(getContextResources().getString(R.string.intent_extra_title), name);
+                payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                operation.setPayLoad(payload.toString());
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+                handleWebClip(payload.toString(),operationType);
+            } else {
+                packageName = appData.getString(getContextResources().getString(R.string.app_identifier));
+                if (appData.has(getContextResources().getString(R.string.app_schedule))) {
+                    schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
+                    operation.setOperationResponse("Scheduling to execute at " + schedule);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                getResultBuilder().build(operation);
+                try {
+                    getAppList().uninstallApplication(packageName, operation, schedule);
+                } catch (AndroidAgentException e) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse(e.getMessage());
+                    getResultBuilder().build(operation);
+                }
+            }
+
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Application started to uninstall");
+            }
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing APPLICATION payload.");
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
+
+    private void handleWebClip(String payload, String operationType) {
+        Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+        if (operationType.equals(INSTALL_CODE)) {
+            if (!Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
+                updatedItems.add(payload);
+            } else {
+                if (existingItems != null && !existingItems.isEmpty()) {
+                    existingItems.add(payload);
+                    updatedItems = existingItems;
+                }
+            }
+        } else {
+            String replacedPayload = payload.replace(UNINSTALL_CODE, INSTALL_CODE);
+            if (existingItems.size() > 1) {
+                existingItems.remove(replacedPayload);
+            }
+            updatedItems = existingItems;
+        }
+        Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+        Message msg = new Message();
+        KioskActivity.webClipNotificationHandler.sendMessage(msg);
+
     }
 
     @TargetApi(Build.VERSION_CODES.M)

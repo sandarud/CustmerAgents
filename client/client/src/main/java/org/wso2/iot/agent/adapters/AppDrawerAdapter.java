@@ -45,6 +45,8 @@ import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -99,15 +101,29 @@ public class AppDrawerAdapter extends BaseAdapter {
             PackageManager pm = context.getPackageManager();
 
             String packageName = appList.get(position);
+            String title = null;
+            try {
+                JSONObject webClipData = new JSONObject(packageName);
+                title = webClipData.getString(context.getResources().getString(R.string.intent_extra_title));
+            } catch (JSONException e) {}
+
             ApplicationInfo applicationInfo = null;
             try {
                 applicationInfo = pm.getApplicationInfo(packageName, 0);
             } catch (PackageManager.NameNotFoundException e) {
                 Log.e(TAG,"Package name not found", e);
             }
-            holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
+            if (title != null) {
+                holder.appName.setText(title);
+            } else {
+                holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
+            }
             try {
-                holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
+                if (title != null) {
+                    holder.appIcon.setImageResource(R.drawable.web_clip);
+                } else {
+                    holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
+                }
             } catch (PackageManager.NameNotFoundException e) {
                 Log.e(TAG,"Package name not found", e);
             }
