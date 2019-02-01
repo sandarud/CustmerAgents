@@ -37,6 +37,7 @@ package org.wso2.iot.agent.services.operation;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 import android.util.Log;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -86,7 +87,7 @@ public class OperationProcessor {
      *
      * @param operation - Operation object.
      */
-    public void doTask(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    public void doTask(Operation operation) throws AndroidAgentException {
         switch (operation.getCode()) {
             case Constants.Operation.DEVICE_INFO:
                 operationManager.getDeviceInfo(operation);
@@ -117,6 +118,9 @@ public class OperationProcessor {
                 break;
             case Constants.Operation.WIFI:
                 operationManager.configureWifi(operation);
+                break;
+            case Constants.Operation.GLOBAL_PROXY:
+                operationManager.setRecommendedGlobalProxy(operation);
                 break;
             case Constants.Operation.CAMERA:
                 operationManager.disableCamera(operation);
