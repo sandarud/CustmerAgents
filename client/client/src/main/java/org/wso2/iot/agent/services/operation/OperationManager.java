@@ -540,7 +540,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object which contains proxy information
      * @throws AndroidAgentException if unable to configure proxy
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
         try {
             JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
@@ -569,7 +568,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
      * @throws JSONException If unable to parse {@param proxyInfoPayload}
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
             throws AndroidAgentException, JSONException {
         if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {

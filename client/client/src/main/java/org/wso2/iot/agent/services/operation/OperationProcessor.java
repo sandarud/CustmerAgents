@@ -120,9 +120,7 @@ public class OperationProcessor {
                 operationManager.configureWifi(operation);
                 break;
             case Constants.Operation.GLOBAL_PROXY:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    operationManager.setRecommendedGlobalProxy(operation);
-                }
+                operationManager.setRecommendedGlobalProxy(operation);
                 break;
             case Constants.Operation.CAMERA:
                 operationManager.disableCamera(operation);
