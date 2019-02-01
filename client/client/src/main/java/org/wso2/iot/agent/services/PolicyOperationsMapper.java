@@ -182,9 +182,9 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildGlobalProxyOperation(Operation operation) {
-	    operation.setId(INVALID_FLAG);
-	    return operation;
-    }
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
 
 	private Operation buildApplicationRestrictionOpearation(Operation operation) {
 		operation.setId(INVALID_FLAG);
