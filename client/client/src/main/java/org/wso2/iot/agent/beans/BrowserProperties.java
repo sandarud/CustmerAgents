@@ -30,7 +30,7 @@ public class BrowserProperties implements Serializable {
     String primaryURL;
     boolean isTopBarEnabled;
     boolean isAddressBarEnabled;
-    boolean showBackController;// TODO
+    boolean showBackController;
     boolean isForwardControllerEnabled;
     boolean isReloadEnabled;
     boolean isHomeButtonEnabled;
@@ -38,6 +38,8 @@ public class BrowserProperties implements Serializable {
     boolean isJavascriptEnabled;
     boolean isTextCopyEnabled;
     boolean isDownloadsEnabled;// TODO
+    boolean isDownloadToSafeFolderEnabled;
+    boolean isDownloadToExternalSDcard;
     boolean isLockedToBrowser;
     boolean isFormAutoFillEnabled;
     //Enables or disables content URL access within WebView.  Content URL

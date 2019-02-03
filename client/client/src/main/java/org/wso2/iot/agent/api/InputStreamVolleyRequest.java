@@ -53,8 +53,8 @@ public class InputStreamVolleyRequest extends Request<byte[]> {
     //create a static map for directly accessing headers.
     Map<String, String> responseHeaders ;
 
-    InputStreamVolleyRequest(int method, String mUrl, Response.Listener<byte[]> listener,
-                             Response.ErrorListener errorListener, HashMap<String, String> params) {
+    protected InputStreamVolleyRequest(int method, String mUrl, Response.Listener<byte[]> listener,
+                                       Response.ErrorListener errorListener, HashMap<String, String> params) {
         super(method, mUrl, errorListener);
         setShouldCache(false);
         mListener = listener;
