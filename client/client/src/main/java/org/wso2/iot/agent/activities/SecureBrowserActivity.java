@@ -125,7 +125,6 @@ public class SecureBrowserActivity extends AppCompatActivity {
                         return true; // no more action is needed. Event is consumed.
                     }
                 });
-                wwBrowser.setLongClickable(false);
             }
             wwBrowser.getSettings().setLoadWithOverviewMode(true);
             wwBrowser.getSettings().setUseWideViewPort(true);
