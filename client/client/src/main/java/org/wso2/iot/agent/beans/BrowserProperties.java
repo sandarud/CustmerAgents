@@ -28,18 +28,65 @@ public class BrowserProperties implements Serializable {
 
     private static final long serialVersionUID = 7927802716452532182L;
     String primaryURL;
-    boolean showAddressBar; // TODO
+    boolean isTopBarEnabled;
+    boolean isAddressBarEnabled;
     boolean showBackController;// TODO
-    boolean showForwardController;// TODO
+    boolean isForwardControllerEnabled;
+    boolean isReloadEnabled;
+    boolean isHomeButtonEnabled;
     boolean lockToPrimaryURL;
-    boolean javascriptEnabled;
-    boolean isTextCopyEnabled;// TODO
+    boolean isJavascriptEnabled;
+    boolean isTextCopyEnabled;
     boolean isDownloadsEnabled;// TODO
-    boolean isReloadButtonEnabled;// TODO
-    boolean isLoockedToBrowser;// TODO this mean the browser will run in single app mode.
+    boolean isLockedToBrowser;
+    boolean isFormAutoFillEnabled;
+    //Enables or disables content URL access within WebView.  Content URL
+    //access allows WebView to load content from a content provider installed
+    //in the system. The default is enabled.
+    boolean isContentAccessEnabled;//TODO
 
     List<String> blacklistedUrls;
     List<String> whiteListedUrls;
+
+    public boolean isReloadEnabled() {
+        return isReloadEnabled;
+    }
+
+    public void setReloadEnabled(boolean reloadEnabled) {
+        isReloadEnabled = reloadEnabled;
+    }
+
+    public boolean isHomeButtonEnabled() {
+        return isHomeButtonEnabled;
+    }
+
+    public void setHomeButtonEnabled(boolean homeButtonEnabled) {
+        isHomeButtonEnabled = homeButtonEnabled;
+    }
+
+    public boolean isTopBarEnabled() {
+        return isTopBarEnabled;
+    }
+
+    public void setTopBarEnabled(boolean topBarEnabled) {
+        isTopBarEnabled = topBarEnabled;
+    }
+
+    public boolean isLockedToBrowser() {
+        return isLockedToBrowser;
+    }
+
+    public void setLockedToBrowser(boolean lockedToBrowser) {
+        isLockedToBrowser = lockedToBrowser;
+    }
+
+    public boolean isFormAutoFillEnabled() {
+        return isFormAutoFillEnabled;
+    }
+
+    public void setFormAutoFillEnabled(boolean formAutoFillEnabled) {
+        isFormAutoFillEnabled = formAutoFillEnabled;
+    }
 
     public boolean isDownloadsEnabled() {
         return isDownloadsEnabled;
@@ -58,11 +105,11 @@ public class BrowserProperties implements Serializable {
     }
 
     public boolean isJavascriptEnabled() {
-        return javascriptEnabled;
+        return isJavascriptEnabled;
     }
 
     public void setJavascriptEnabled(boolean javascriptEnabled) {
-        this.javascriptEnabled = javascriptEnabled;
+        this.isJavascriptEnabled = javascriptEnabled;
     }
 
     public String getPrimaryURL() {
@@ -73,12 +120,12 @@ public class BrowserProperties implements Serializable {
         this.primaryURL = primaryURL;
     }
 
-    public boolean isShowAddressBar() {
-        return showAddressBar;
+    public boolean isAddressBarEnabled() {
+        return isAddressBarEnabled;
     }
 
-    public void setShowAddressBar(boolean showAddressBar) {
-        this.showAddressBar = showAddressBar;
+    public void setAddressBarEnabled(boolean addressBarEnabled) {
+        this.isAddressBarEnabled = addressBarEnabled;
     }
 
     public boolean isShowBackController() {
@@ -89,12 +136,12 @@ public class BrowserProperties implements Serializable {
         this.showBackController = showBackController;
     }
 
-    public boolean isShowForwardController() {
-        return showForwardController;
+    public boolean isForwardControllerEnabled() {
+        return isForwardControllerEnabled;
     }
 
-    public void setShowForwardController(boolean showForwardController) {
-        this.showForwardController = showForwardController;
+    public void setForwardControllerEnabled(boolean forwardControllerEnabled) {
+        this.isForwardControllerEnabled = forwardControllerEnabled;
     }
 
     public boolean isLockToPrimaryURL() {

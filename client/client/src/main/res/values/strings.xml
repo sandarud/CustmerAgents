@@ -54,6 +54,7 @@
     <string name="toast_message_vpn">VPN profile received from the device administrator</string>
     <string name="toast_message_reboot_failed">Device reboot failed due to insufficient privileges</string>
     <string name="toast_message_disenroll">Device disenrolled</string>
+    <string name="toast_message_disabled_reload">Admin has disabled page reload</string>
 
 
     <!-- INTENT EXTRAS -->

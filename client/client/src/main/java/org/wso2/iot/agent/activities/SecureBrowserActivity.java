@@ -18,6 +18,8 @@
 package org.wso2.iot.agent.activities;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -25,12 +27,18 @@ import android.os.Build;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -51,19 +59,27 @@ import java.util.List;
  * TODO: Register the activity to accept URLS,(intent-filter to act as a standalone browser)
  */
 public class SecureBrowserActivity extends AppCompatActivity {
-    TextView secretExit;
+    ImageView secretExit;
     private int kioskExit;
     WebView wwBrowser;
     ProgressBar pbPageLoadProgress;
     BrowserProperties browserProperties;
+    RelativeLayout rlTopBar;
+    ImageView ivHome;
+    EditText etAddress;
+    ImageView ivForward;
     private final String TAG = SecureBrowserActivity.class.getSimpleName();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_secure_browser);
-        secretExit =  findViewById(R.id.ttSecreatExit);
+        secretExit = findViewById(R.id.ivSecreatExit);
         wwBrowser = findViewById(R.id.wwBrowser);
+        rlTopBar = findViewById(R.id.rlTopBar);
+        ivHome = findViewById(R.id.ivHome);
+        etAddress = findViewById(R.id.etAddress);
+        ivForward = findViewById(R.id.ivForward);
         pbPageLoadProgress = findViewById(R.id.pbPageLoadProgress);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
@@ -72,7 +88,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 .getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_DATA);
         initializeWebView((BrowserProperties) passedData
                 .getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_DATA));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && browserProperties.isLockedToBrowser()) {
             startLockTask();
         }
         setSecretExitVisibility();
@@ -85,7 +102,30 @@ public class SecureBrowserActivity extends AppCompatActivity {
      */
     private void initializeWebView(final BrowserProperties browserProperties) {
         if (browserProperties != null) {
+            if (browserProperties.isTopBarEnabled() || Constants.COSU_SECRET_EXIT) {
+                rlTopBar.setVisibility(View.VISIBLE);
+                if (!browserProperties.isHomeButtonEnabled()) {
+                    ivHome.setVisibility(View.GONE);
+                }
+                if (!browserProperties.isAddressBarEnabled()) {
+                    etAddress.setVisibility(View.GONE);
+                }
+                if (!browserProperties.isForwardControllerEnabled()) {
+                    ivForward.setVisibility(View.GONE);
+                }
+            } else {
+                rlTopBar.setVisibility(View.GONE);
+            }
             wwBrowser.getSettings().setJavaScriptEnabled(browserProperties.isJavascriptEnabled());
+            wwBrowser.getSettings().setSaveFormData(browserProperties.isFormAutoFillEnabled());
+            if (!browserProperties.isTextCopyEnabled()) {
+                wwBrowser.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View v) {
+                        return true; // no more action is needed. Event is consumed.
+                    }
+                });
+            }
             wwBrowser.getSettings().setLoadWithOverviewMode(true);
             wwBrowser.getSettings().setUseWideViewPort(true);
             wwBrowser.setWebViewClient(new WebViewClient() {
@@ -149,6 +189,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 @Override
                 public void onPageStarted(WebView view, String url, Bitmap favicon) {
                     pbPageLoadProgress.setVisibility(View.VISIBLE);
+                    etAddress.setText(url);
                     super.onPageStarted(view, url, favicon);
                 }
 
@@ -158,7 +199,80 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     Log.i(TAG, "Loading url :" + url + " is complete!");
                 }
             });
+
+            etAddress.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override
+                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                    if (((event != null && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) ||
+                            (actionId == EditorInfo.IME_ACTION_DONE)) &&
+                            etAddress.getText() != null
+                            && !etAddress.getText().toString().isEmpty()) {
+                        String url = etAddress.getText().toString();
+                        //WebView cannot work without protocol.
+                        if (!url.contains("://")) {
+                            url = "https://" + url;
+                        }
+
+                        if (wwBrowser.getUrl().equalsIgnoreCase(url)) {
+                            // Trying to reload.
+                            if (browserProperties.isReloadEnabled()) {
+
+                                wwBrowser.loadUrl(url);
+                            } else {
+                                Toast.makeText(getApplicationContext(), getApplicationContext()
+                                                .getResources().
+                                                        getString(R.string.toast_message_disabled_reload),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        } else {
+
+                            wwBrowser.loadUrl(url);
+                        }
+                        etAddress.setText(url);
+                        // Hiding keyboard on enter press.
+                        InputMethodManager in = (InputMethodManager) getSystemService(Context
+                                .INPUT_METHOD_SERVICE);
+                        if (v.hasFocus()) {
+                            in.hideSoftInputFromWindow(v.getWindowToken(),
+                                    InputMethodManager.HIDE_NOT_ALWAYS);
+                        }
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            etAddress.setText(browserProperties.getPrimaryURL());
             wwBrowser.loadUrl(browserProperties.getPrimaryURL());
+        }
+
+        ivForward.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (wwBrowser.canGoForward()) {
+                    wwBrowser.goForward();
+                }
+
+            }
+        });
+
+        ivHome.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                wwBrowser.loadUrl(browserProperties.getPrimaryURL());
+            }
+        });
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (browserProperties.isShowBackController()) {
+            if (wwBrowser.canGoBack()) {
+                wwBrowser.goBack();
+            } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
+                super.onBackPressed();
+            }
+        } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
+            super.onBackPressed();
         }
     }
 
@@ -184,7 +298,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
     }
 
     /**
-     *  Under debug mode, user can click on the exit button on top for 6 times to exit the browser.
+     * Under debug mode, user can click on the exit button on top for 6 times to exit the browser.
      */
     private void setSecretExitVisibility() {
         if (Constants.COSU_SECRET_EXIT) {
