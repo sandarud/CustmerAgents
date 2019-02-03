@@ -1,41 +1,85 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-xmlns:app="http://schemas.android.com/apk/res-auto"
-xmlns:tools="http://schemas.android.com/tools"
-android:layout_width="match_parent"
-android:layout_height="match_parent"
-android:keepScreenOn="true"
-android:launchMode="singleTask"
-android:background="@color/white"
-tools:context=".activities.SecureBrowserActivity">
-<LinearLayout
-    android:id="@+id/llBrowser"
-    android:orientation="vertical"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:keepScreenOn="true"
+    android:launchMode="singleTask"
+    tools:context=".activities.SecureBrowserActivity">
 
     <LinearLayout
+        android:id="@+id/llBrowser"
         android:layout_width="match_parent"
-        android:layout_height="20dp"
-        android:backgroundTint="@color/colorButton">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/ttSecreatExit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/secret_exit"
-            android:textColor="@color/colorButton"
-            android:visibility="visible" />
-        <ProgressBar
-            android:id="@+id/pbPageLoadProgress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+        <RelativeLayout
+            android:id="@+id/rlTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@color/light_grey"
+            android:paddingLeft="5dp"
+            android:paddingRight="5dp">
+
+            <ImageView
+                android:id="@+id/ivHome"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true"
+                android:layout_alignParentLeft="true"
+                android:src="@drawable/home" />
+
+            <EditText
+                android:id="@+id/etAddress"
+                android:layout_width="368dp"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_toEndOf="@+id/ivHome"
+                android:layout_toStartOf="@+id/pbPageLoadProgress"
+                android:background="@drawable/rounded_edittext"
+                android:inputType="text|textUri"
+                android:imeOptions="actionGo"
+                android:maxLines="1"
+                tools:layout_editor_absoluteX="8dp"
+                tools:layout_editor_absoluteY="0dp" />
+
+            <ProgressBar
+                android:id="@+id/pbPageLoadProgress"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@color/white"
+                android:layout_centerVertical="true"
+                android:layout_alignTop="@+id/etAddress"
+                android:layout_alignBottom="@+id/etAddress"
+                android:layout_toStartOf="@+id/ivForward" />
+
+            <ImageView
+                android:id="@+id/ivForward"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_alignTop="@+id/etAddress"
+                android:layout_alignBottom="@+id/etAddress"
+                android:src="@drawable/forward"
+                android:layout_toStartOf="@+id/ivSecreatExit" />
+
+            <ImageView
+                android:id="@+id/ivSecreatExit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/cancel"
+                android:visibility="visible" />
+        </RelativeLayout>
+
+        <WebView
+            android:id="@+id/wwBrowser"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+        </WebView>
     </LinearLayout>
-    <WebView
-        android:id="@+id/wwBrowser"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-    </WebView>
-</LinearLayout>
 
 </RelativeLayout>

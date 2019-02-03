@@ -298,7 +298,8 @@
             android:name=".activities.KioskRestrictionActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
-        <activity android:name=".activities.SecureBrowserActivity"></activity>
+        <activity android:name=".activities.SecureBrowserActivity"
+            android:windowSoftInputMode="stateAlwaysHidden"></activity>
 
         <receiver
             android:name=".services.LocationUpdateReceiver"
