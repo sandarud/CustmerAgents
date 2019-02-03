@@ -18,12 +18,14 @@
 package org.wso2.iot.agent.activities;
 
 import android.annotation.TargetApi;
-import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
+import android.nfc.Tag;
 import android.os.Build;
+import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.util.Log;
@@ -32,6 +34,9 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.webkit.CookieManager;
+import android.webkit.DownloadListener;
+import android.webkit.URLUtil;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -42,17 +47,36 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.beans.BrowserProperties;
-import org.wso2.iot.agent.utils.Constants;
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkResponse;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.HttpHeaderParser;
 
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.InputStreamVolleyRequest;
+import org.wso2.iot.agent.beans.BrowserProperties;
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
+import org.wso2.iot.agent.proxy.utils.ServerUtilities;
+import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.StreamHandler;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 /**
  * This activity is used to create a secure browser instance.
@@ -68,12 +92,19 @@ public class SecureBrowserActivity extends AppCompatActivity {
     ImageView ivHome;
     EditText etAddress;
     ImageView ivForward;
+    Context context;
     private final String TAG = SecureBrowserActivity.class.getSimpleName();
+
+    private static final int BUFFER_SIZE = 1024;
+    private static final int READ_FAILED = -1;
+    private static final int BUFFER_OFFSET = 0;
+    private static InputStreamVolleyRequest volleyDownloadRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_secure_browser);
+        context = this.getApplicationContext();
         secretExit = findViewById(R.id.ivSecreatExit);
         wwBrowser = findViewById(R.id.wwBrowser);
         rlTopBar = findViewById(R.id.rlTopBar);
@@ -176,12 +207,6 @@ public class SecureBrowserActivity extends AppCompatActivity {
                         }
                     }
 
-//                TODO: To be used for handling downloads
-//                if(Uri.parse(request.getUrl().toString()).getScheme().equals("file")) {
-//                    //The current WebView handles the url.
-//                    return false;
-//                }
-
                     Log.i(TAG, "Loading url :" + request.getUrl().toString());
                     return false;
                 }
@@ -243,6 +268,16 @@ public class SecureBrowserActivity extends AppCompatActivity {
             });
             etAddress.setText(browserProperties.getPrimaryURL());
             wwBrowser.loadUrl(browserProperties.getPrimaryURL());
+
+            wwBrowser.setDownloadListener(new DownloadListener() {
+                @Override
+                public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
+                    download(url, URLUtil.guessFileName(url, contentDisposition, mimeType), userAgent);
+                    Toast.makeText(getApplicationContext(), "Downloading File",
+                            Toast.LENGTH_SHORT).show();
+                }
+
+            });
         }
 
         ivForward.setOnClickListener(new View.OnClickListener() {
@@ -261,6 +296,129 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 wwBrowser.loadUrl(browserProperties.getPrimaryURL());
             }
         });
+    }
+
+    private void download(final String url, final String fileName, final String userAgent) {
+        // Cannot user download manager as it doesn't allow to save file to app internal storage.
+
+        final String dirPath = getFilesDir().getAbsolutePath() + File.separator + "SecureFolder";
+        File secureFolder = new File(dirPath);
+        if (!secureFolder.exists()) {
+            secureFolder.mkdirs();
+        }
+        final String savePath = dirPath + File.separator + fileName;
+        Log.e(TAG, savePath);
+        RequestQueue queue = null;
+        try {
+            queue = ServerUtilities.getCertifiedHttpClient();
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+        }
+
+        volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
+                new Response.Listener<byte[]>() {
+                    @Override
+                    public void onResponse(byte[] response) {
+                        if (response != null) {
+                            FileOutputStream outStream = null;
+                            InputStream inStream = null;
+                            try {
+                                final File outputFile = new File(savePath);
+                                outStream = new FileOutputStream(outputFile);
+                                inStream = new ByteArrayInputStream(response);
+
+                                byte[] buffer = new byte[BUFFER_SIZE];
+                                int lengthFile;
+
+                                while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                    outStream.write(buffer, BUFFER_OFFSET, lengthFile);
+                                }
+                                Log.i(TAG, "download complete");
+                                //displayFile(savePath);
+                                showFileBrowser(dirPath);
+                            } catch (IOException e) {
+                                Log.e(TAG, "File download/save failure.", e);
+                            } finally {
+                                StreamHandler.closeOutputStream(outStream, TAG);
+                                StreamHandler.closeInputStream(inStream, TAG);
+                            }
+                        } else {
+                            Log.i(TAG, "download failed");
+                        }
+                        volleyDownloadRequest = null;
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e(TAG, error.toString());
+                        volleyDownloadRequest = null;
+                    }
+                }, null)
+        {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Accept", "*/*");
+                String cookies = CookieManager.getInstance().getCookie(url +
+                        File.separator + fileName);
+                headers.put("cookie", cookies);
+                headers.put("User-Agent", userAgent);
+                return headers;
+            }
+
+            @Override
+            protected Response<byte[]> parseNetworkResponse(NetworkResponse response) {
+                //Pass the response data here
+                if (response.statusCode == 200) {
+                    return Response.success(response.data, HttpHeaderParser.parseCacheHeaders(response));
+                } else {
+                    VolleyError error = new VolleyError("Invalid application file URL.");
+                    return Response.error(error);
+                }
+            }
+        };
+
+        volleyDownloadRequest.setRetryPolicy(new DefaultRetryPolicy(10000, 5, DEFAULT_BACKOFF_MULT) {
+            public void retry(VolleyError error) throws VolleyError {
+                String message = "Download failed due to '" + error.toString() +
+                        "'. Retrying to download again. Attempt: " + getCurrentRetryCount();
+                Log.w(TAG, message);
+                super.retry(error);
+            }
+        });
+
+        if (queue != null) {
+            queue.add(volleyDownloadRequest);
+        } else {
+            Log.e(TAG, "Volly queue unavailable");
+        }
+    }
+
+    private void displayFile(File outputFile) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Intent intent = new Intent();
+            intent.setAction(Intent.ACTION_VIEW);
+            Uri apkURI = FileProvider.getUriForFile(context,
+                    Constants.AGENT_PACKAGE + ".provider", outputFile);
+            intent.setData(apkURI);
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            startActivity(intent);
+        } else {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            Uri fileUri = Uri.fromFile(outputFile);
+            intent.setDataAndType(fileUri, "application/pdf");
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+        }
+    }
+
+    private void showFileBrowser(String downloadPath) {
+
+//        Intent i4 = new Intent(getApplicationContext(), FileBrowser.class);
+//        i4.putExtra("INITIAL_DIRECTORY", new File(downloadPath).getAbsolutePath());
+//        startActivity(i4);
     }
 
     @Override
