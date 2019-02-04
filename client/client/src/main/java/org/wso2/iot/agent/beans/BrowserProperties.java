@@ -37,7 +37,7 @@ public class BrowserProperties implements Serializable {
     boolean lockToPrimaryURL;
     boolean isJavascriptEnabled;
     boolean isTextCopyEnabled;
-    boolean isDownloadsEnabled;// TODO
+    boolean isDownloadsEnabled;
     boolean isDownloadToSafeFolderEnabled;
     boolean isDownloadToExternalSDcard;
     boolean isLockedToBrowser;

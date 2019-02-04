@@ -809,4 +809,8 @@ public class Constants {
     public final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
     }
+
+    public final class FILE_BROWSER {
+        public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
+    }
 }

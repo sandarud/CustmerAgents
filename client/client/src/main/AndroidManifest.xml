@@ -301,6 +301,8 @@
         <activity android:name=".activities.SecureBrowserActivity"
             android:windowSoftInputMode="stateAlwaysHidden"></activity>
 
+        <activity android:name=".file.browser.FileBrowserActivity"></activity>
+
         <receiver
             android:name=".services.LocationUpdateReceiver"
             android:enabled="true"

@@ -18,12 +18,10 @@
 package org.wso2.iot.agent.activities;
 
 import android.annotation.TargetApi;
-import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
-import android.nfc.Tag;
 import android.os.Build;
 import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
@@ -58,6 +56,9 @@ import com.android.volley.toolbox.HttpHeaderParser;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
+import org.wso2.iot.agent.file.browser.FileBrowserActivity;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.utils.Constants;
@@ -272,9 +273,11 @@ public class SecureBrowserActivity extends AppCompatActivity {
             wwBrowser.setDownloadListener(new DownloadListener() {
                 @Override
                 public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                    download(url, URLUtil.guessFileName(url, contentDisposition, mimeType), userAgent);
-                    Toast.makeText(getApplicationContext(), "Downloading File",
-                            Toast.LENGTH_SHORT).show();
+                    if (browserProperties.isDownloadsEnabled()) {
+                        download(url, URLUtil.guessFileName(url, contentDisposition, mimeType), userAgent);
+                        Toast.makeText(getApplicationContext(), "Downloading File",
+                                Toast.LENGTH_SHORT).show();
+                    }
                 }
 
             });
@@ -301,11 +304,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
     private void download(final String url, final String fileName, final String userAgent) {
         // Cannot user download manager as it doesn't allow to save file to app internal storage.
 
-        final String dirPath = getFilesDir().getAbsolutePath() + File.separator + "SecureFolder";
-        File secureFolder = new File(dirPath);
-        if (!secureFolder.exists()) {
-            secureFolder.mkdirs();
-        }
+        final String dirPath = FileBrowserUtils.getBaseSecureFolderPath(this);
+
         final String savePath = dirPath + File.separator + fileName;
         Log.e(TAG, savePath);
         RequestQueue queue = null;
@@ -334,8 +334,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
                                     outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                                 }
                                 Log.i(TAG, "download complete");
-                                //displayFile(savePath);
-                                showFileBrowser(dirPath);
+//                                showFileBrowser();
                             } catch (IOException e) {
                                 Log.e(TAG, "File download/save failure.", e);
                             } finally {
@@ -414,11 +413,15 @@ public class SecureBrowserActivity extends AppCompatActivity {
         }
     }
 
-    private void showFileBrowser(String downloadPath) {
-
-//        Intent i4 = new Intent(getApplicationContext(), FileBrowser.class);
-//        i4.putExtra("INITIAL_DIRECTORY", new File(downloadPath).getAbsolutePath());
-//        startActivity(i4);
+    private void showFileBrowser() {
+        Intent intent = new Intent(this, FileBrowserActivity.class);
+        FileBrowserRules fileBrowserRules = new FileBrowserRules();
+        Map<String,String> fileExtensionOpeningPackages = new HashMap<>();
+        fileExtensionOpeningPackages.put("pdf", "com.google.android.apps.docs");
+        fileBrowserRules.setFileExtensionOpeningPackages(fileExtensionOpeningPackages);
+        fileBrowserRules.setFileExtensionOpeningPackages(fileExtensionOpeningPackages);
+        intent.putExtra(Constants.FILE_BROWSER.FILE_BROWSER_DATA, fileBrowserRules);
+        startActivity(intent);
     }
 
     @Override
