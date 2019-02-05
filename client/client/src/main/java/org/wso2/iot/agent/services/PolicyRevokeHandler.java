@@ -172,9 +172,7 @@ public class PolicyRevokeHandler {
                     revokeWifiPolicy(operation);
                     break;
                 case Constants.Operation.GLOBAL_PROXY:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        revokeGlobalProxyPolicy();
-                    }
+                    revokeGlobalProxyPolicy();
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
@@ -455,7 +453,6 @@ public class PolicyRevokeHandler {
     /**
      * Revokes global proxy policy on the device
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeGlobalProxyPolicy() {
         devicePolicyManager.setRecommendedGlobalProxy(deviceAdmin, null);
     }
