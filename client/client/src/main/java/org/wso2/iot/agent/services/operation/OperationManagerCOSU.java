@@ -41,10 +41,13 @@ import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
+import android.net.ProxyInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.support.annotation.RequiresApi;
+import android.text.TextUtils;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -783,6 +786,27 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+        try {
+            JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
+            ProxyInfo proxyInfo = this.buildProxyInfo(proxyInfoPayload,
+                    proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
+            this.getDevicePolicyManager().setRecommendedGlobalProxy(this.getCdmDeviceAdmin(),
+                    proxyInfo);
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
+            this.getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        } catch (SecurityException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Admin should be device owner to set global proxy.");
+            this.getResultBuilder().build(operation);
+            throw new AndroidAgentException("Admin is not the device owner.", e);
+        }
+    }
+
+    @Override
     public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy)
             throws AndroidAgentException {
         policy.setCompliance(true);
@@ -869,4 +893,47 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
+
+    /**
+     * Build {@link ProxyInfo} based on the given payload.
+     *
+     * @param proxyInfoPayload proxy config information
+     * @param proxyType proxy type either manual or auto.
+     * @return {@link ProxyInfo} object
+     * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
+     * @throws JSONException If unable to parse {@param proxyInfoPayload}
+     */
+    private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
+            throws AndroidAgentException, JSONException {
+        if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {
+            String pacFileUrl = proxyInfoPayload.getString(Constants.PROXY_PAC_FILE_URL);
+            if (!TextUtils.isEmpty(pacFileUrl)) {
+                Uri pacUri = Uri.parse(pacFileUrl);
+                return ProxyInfo.buildPacProxy(pacUri);
+            }
+            throw new AndroidAgentException("Proxy type is 'auto' and the proxy pac file is " +
+                    "empty.");
+        } else if (Constants.PROXY_CONFIG_TYPE_MANUAL.equals(proxyType)) {
+            StringBuilder proxyHost = new StringBuilder(
+                    proxyInfoPayload.getString(Constants.PROXY_HOST));
+            int proxyPort = proxyInfoPayload.getInt(Constants.PROXY_PORT);
+
+            if (TextUtils.isEmpty(proxyHost.toString().trim())) {
+                throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
+                        "operation");
+            }
+
+            if (!proxyInfoPayload.isNull(Constants.PROXY_EXCL_LIST)) {
+                String proxyExclusionList = proxyInfoPayload.getString(Constants.PROXY_EXCL_LIST);
+                if (!TextUtils.isEmpty(proxyExclusionList)) {
+                    List<String> exclList = Arrays.asList(proxyExclusionList.trim()
+                            .split("\\s*,\\s*"));
+                    return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort, exclList);
+                }
+            }
+            return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort);
+        } else {
+            throw new AndroidAgentException("Proxy type is incorrect");
+        }
+    }
 }
