@@ -632,6 +632,14 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.d(TAG, "Operation not supported.");
+    }
+
+    @Override
     public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
         String profileName;
         String systemAppsData;
