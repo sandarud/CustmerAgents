@@ -36,8 +36,10 @@ import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebViewDatabase;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -134,6 +136,81 @@ public class SecureBrowserActivity extends AppCompatActivity {
      */
     private void initializeWebView(final BrowserProperties browserProperties) {
         if (browserProperties != null) {
+            wwBrowser.getSettings().setAllowContentAccess(browserProperties.isContentAccessEnabled());
+            wwBrowser.getSettings().setAllowFileAccess(browserProperties.isFileAccessAllowed());
+            wwBrowser.getSettings().setAllowFileAccessFromFileURLs(browserProperties.
+                    isAllowedFileAccessFromFileURLs());
+            wwBrowser.getSettings().setAppCacheEnabled(browserProperties.isAppCacheEnabled());
+            if (browserProperties.isAppCacheEnabled()) {
+                if (browserProperties.getAppCachePath() == null
+                        || browserProperties.getAppCachePath().isEmpty()) {
+                    Log.e(TAG, "App cache is enabled but the cache path is not defined.");
+                } else {
+                    wwBrowser.getSettings().setAppCachePath(browserProperties.getAppCachePath());
+                }
+            }
+
+            if (browserProperties.getCacheMode() == -1 || (browserProperties.getCacheMode() > 0
+                    && browserProperties.getCacheMode() < 4)) {
+                wwBrowser.getSettings().setCacheMode(browserProperties.getCacheMode());
+            }
+
+            wwBrowser.getSettings().setLoadsImagesAutomatically(browserProperties
+                    .isLoadsImagesAutomatically());
+            if (browserProperties.isLoadsImagesAutomatically()) {
+                wwBrowser.getSettings().setBlockNetworkImage(browserProperties.isBlockNetworkImage());
+            }
+            wwBrowser.getSettings().setBlockNetworkLoads(browserProperties.isBlockNetworkLoads());
+            wwBrowser.getSettings().setSupportZoom(browserProperties.isSupportZoomEnabled());
+
+            if (browserProperties.isSupportZoomEnabled()) {
+                wwBrowser.getSettings().setDisplayZoomControls(browserProperties
+                        .isDisplayZoomControls());
+                if (browserProperties.isDisplayZoomControls()) {
+                    wwBrowser.getSettings().setBuiltInZoomControls(browserProperties
+                            .isBuiltInZoomControlsEnabled());
+                }
+            }
+
+            if (browserProperties.getTextZoom() == 0) {
+                browserProperties.setTextZoom(100); //default is 100
+            }
+            wwBrowser.getSettings().setTextZoom(browserProperties.getTextZoom());
+
+            if (browserProperties.getDefaultFontSize() < 1
+                    || browserProperties.getDefaultFontSize() > 72) {
+                browserProperties.setDefaultFontSize(16);
+            }
+            wwBrowser.getSettings().setDefaultFontSize(browserProperties.getDefaultFontSize());
+
+            if (browserProperties.getDefaultTextEncodingName() != null
+                    && !browserProperties.getDefaultTextEncodingName().isEmpty()) {
+                wwBrowser.getSettings().setDefaultTextEncodingName(browserProperties
+                        .getDefaultTextEncodingName());
+            }
+
+            wwBrowser.getSettings().setDatabaseEnabled(browserProperties.isDatabaseEnabled());
+            wwBrowser.getSettings().setDomStorageEnabled(browserProperties.isDomStorageEnabled());
+            wwBrowser.getSettings().setGeolocationEnabled(browserProperties.isGeolocationEnabled());
+            wwBrowser.getSettings().setJavaScriptCanOpenWindowsAutomatically(browserProperties
+                    .isJavaScriptCanOpenWindowsAutomatically());
+            wwBrowser.getSettings().setMediaPlaybackRequiresUserGesture(browserProperties
+                    .isMediaPlaybackRequiresUserGesture());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                wwBrowser.getSettings().setSafeBrowsingEnabled(browserProperties.isSafeBrowsingEnabled());
+            }
+            wwBrowser.getSettings().setUseWideViewPort(browserProperties.isUseWideViewPort());
+
+            if ((browserProperties.getUserAgentString() != null
+                    && !browserProperties.getUserAgentString().isEmpty())) {
+                wwBrowser.getSettings().setUserAgentString(browserProperties.getUserAgentString());
+            }
+
+            // Valid 0,1,2
+            if(browserProperties.getMixedContentMode() >= 0 && browserProperties.getMixedContentMode() < 3) {
+                wwBrowser.getSettings().setMixedContentMode(browserProperties.getMixedContentMode());
+            }
+
             if (browserProperties.isTopBarEnabled() || Constants.COSU_SECRET_EXIT) {
                 rlTopBar.setVisibility(View.VISIBLE);
                 if (!browserProperties.isHomeButtonEnabled()) {
@@ -478,6 +555,21 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     }
                 }
             });
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        if (browserProperties.isPrivateBrowsingEnabled()) {
+            wwBrowser.clearCache(true);
+            wwBrowser.clearFormData();
+            wwBrowser.clearHistory();
+            wwBrowser.clearSslPreferences();
+            CookieManager.getInstance().removeAllCookies(null);
+            WebViewDatabase.getInstance(context).clearFormData();
+            WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword();
+            WebStorage.getInstance().deleteAllData();
         }
     }
 }
