@@ -308,6 +308,7 @@ public class Constants {
         public static final String DEVICE_UNLOCK = "DEVICE_UNLOCK";
         public static final String DEVICE_LOCATION = "DEVICE_LOCATION";
         public static final String WIFI = "WIFI";
+        public static final String GLOBAL_PROXY = "GLOBAL_PROXY";
         public static final String CAMERA = "CAMERA";
         public static final String DEVICE_MUTE = "DEVICE_MUTE";
         public static final String PASSWORD_POLICY = "PASSCODE_POLICY";
@@ -770,6 +771,15 @@ public class Constants {
     public static final String POLICY_PASSWORD_REQUIRE_ALPHANUMERIC = "requireAlphanumeric";
     public static final String POLICY_PASSWORD_ALLOW_SIMPLE = "allowSimple";
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
+
+    // Global Proxy Keys
+    public static final String PROXY_CONFIG_TYPE= "proxyConfigType";
+    public static final String PROXY_CONFIG_TYPE_AUTO = "AUTO";
+    public static final String PROXY_CONFIG_TYPE_MANUAL = "MANUAL";
+    public static final String PROXY_PAC_FILE_URL = "proxyPacUrl";
+    public static final String PROXY_HOST = "proxyHost";
+    public static final String PROXY_PORT = "proxyPort";
+    public static final String PROXY_EXCL_LIST = "proxyExclList";
 
     // Intent Extras
     public static final String INTENT_EXTRA_TYPE = "type";

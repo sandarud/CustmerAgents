@@ -65,6 +65,8 @@ public class PolicyOperationsMapper {
 				return buildPasswordPolicyOperation(operation);
 			case Constants.Operation.WIFI:
 				return buildWifiOperation(operation);
+            case Constants.Operation.GLOBAL_PROXY:
+                return buildGlobalProxyOperation(operation);
 			case Constants.Operation.APP_RESTRICTION:
 				return buildApplicationRestrictionOpearation(operation);
 			case Constants.Operation.WORK_PROFILE:
@@ -175,6 +177,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildWifiOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildGlobalProxyOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

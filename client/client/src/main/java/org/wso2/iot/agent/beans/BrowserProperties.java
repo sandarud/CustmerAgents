@@ -31,7 +31,7 @@ public class BrowserProperties implements Serializable {
     String primaryURL;
     boolean isTopBarEnabled;
     boolean isAddressBarEnabled;
-    boolean showBackController;
+    boolean showBackController;// TODO
     boolean isForwardControllerEnabled;
     boolean isReloadEnabled;
     boolean isHomeButtonEnabled;
