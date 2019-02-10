@@ -47,6 +47,8 @@ import android.os.Message;
 import android.support.annotation.RequiresApi;
 import android.util.Log;
 
+import com.google.gson.Gson;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -56,6 +58,7 @@ import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
+import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -751,15 +754,13 @@ public class OperationManagerCOSU extends OperationManager {
 
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
-        int releaseTime;
-        int freezeTime;
-        try {
-            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            releaseTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime));
-            freezeTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime));
+        Gson operationPayload = new Gson();
+        KioskProfile kioskProfile = operationPayload.fromJson(operation.getPayLoad().toString(),
+                KioskProfile.class);
+        int freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
+        int releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
 
+        if (freezeTime != 0 && releaseTime != 0) {
             Preference.putInt(getContext(),
                     Constants.PreferenceCOSUProfile.FREEZE_TIME, freezeTime);
             Preference.putInt(getContext(),
@@ -772,14 +773,9 @@ public class OperationManagerCOSU extends OperationManager {
                 KioskAlarmReceiver kioskAlarmReceiver = new KioskAlarmReceiver();
                 kioskAlarmReceiver.startAlarm(getContext());
             }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing PROFILE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
         }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
     }
 
     @Override
