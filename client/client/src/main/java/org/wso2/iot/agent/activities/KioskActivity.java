@@ -35,6 +35,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.admin.DevicePolicyManager;
@@ -50,6 +51,7 @@ import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.nfc.Tag;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -343,7 +345,7 @@ public class KioskActivity extends Activity {
             public void run() {
                 try {
                     while (!isInterrupted()) {
-                        Thread.sleep(1000);
+                        Thread.sleep(15000);
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -437,21 +439,42 @@ public class KioskActivity extends Activity {
     }
 
     private void launchKioskApp(String packageName) {
-        if (packageName != null && !packageName.equals("")) {
-            Intent launchIntent = getApplicationContext().getPackageManager()
-                    .getLaunchIntentForPackage(packageName);
-            if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getApplicationContext().startActivity(launchIntent);
+        String appUrl = null;
+        if ((packageName != null && !packageName.equals(""))) {
+
+            try {
+                JSONObject webClipData = new JSONObject(packageName);
+                appUrl = webClipData.getString(context.getResources().getString(R.string.intent_extra_identity));
+            } catch (JSONException e) {
+            }
+            if (appUrl != null) {
+                //stopLockTask(); //TODO: pass browser properties
+                BrowserProperties browserProperties = BrowserProperties.getDefaultBrowserProperties();
+                browserProperties.setLockedToBrowser(true);
+                if ((browserProperties.isLockedToBrowser())) {
+                    stopLockTask();
+                    finish();
+                }
+                browserProperties.setPrimaryURL(appUrl);
+                Intent intent = new Intent(this, SecureBrowserActivity.class);
+                intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                startActivity(intent);
             } else {
-                Log.e(TAG, "Launch intent is null");
+                Intent launchIntent = getApplicationContext().getPackageManager()
+                        .getLaunchIntentForPackage(packageName);
+                if (launchIntent != null) {
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getApplicationContext().startActivity(launchIntent);
+                } else {
+                    Log.e(TAG, "Launch intent is null");
+                }
             }
         }
     }
 
     private void refreshAppDrawer() {
-        String appList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
-        if (appList == null) {
+        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+        if (existingItems == null || existingItems.size() <= 1) {
             if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                 gridView.setVisibility(View.INVISIBLE);
                 textViewNoApps.setVisibility(View.VISIBLE);

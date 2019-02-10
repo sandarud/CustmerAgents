@@ -547,13 +547,13 @@ public class BrowserProperties implements Serializable {
         this.whiteListedUrls = whiteListedUrls;
     }
 
-    private BrowserProperties createBrowserPropertiesDefault() {
+    public static BrowserProperties getDefaultBrowserProperties() {
         BrowserProperties browserProperties = new BrowserProperties();
-        browserProperties.setPrimaryURL("https://www.google.com");
+        //browserProperties.setPrimaryURL("https://www.google.com");
         browserProperties.setLockToPrimaryURL(true);
         browserProperties.setJavascriptEnabled(true);
 
-        //everything is listed under topbar
+        //everything is listed under top bar
         browserProperties.setTopBarEnabled(false);
         browserProperties.setAddressBarEnabled(false);
         browserProperties.setShowBackController(true);
@@ -604,7 +604,7 @@ public class BrowserProperties implements Serializable {
          * MIXED_CONTENT_COMPATIBILITY_MODE = 2
          */
         browserProperties.setMixedContentMode(1);
-        browserProperties.setBlacklistedUrls(Arrays.asList("facebook.com"));
+        //browserProperties.setBlacklistedUrls(Arrays.asList("facebook.com"));
         //Only one of the 2 is allowed. setBlacklistedUrls or setWhitelistedUrls
         //browserProperties.setWhitelistedUrls(Arrays.asList("facebook.com"));
 

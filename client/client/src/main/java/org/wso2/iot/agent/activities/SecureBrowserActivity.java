@@ -123,10 +123,6 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 .getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_DATA);
         initializeWebView((BrowserProperties) passedData
                 .getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_DATA));
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
-                && browserProperties.isLockedToBrowser()) {
-            startLockTask();
-        }
         setSecretExitVisibility();
     }
 
@@ -507,11 +503,21 @@ public class SecureBrowserActivity extends AppCompatActivity {
         if (browserProperties.isShowBackController()) {
             if (wwBrowser.canGoBack()) {
                 wwBrowser.goBack();
-            } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
+            } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE
+                    || !browserProperties.isLockedToBrowser()) {
                 super.onBackPressed();
             }
         } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
             super.onBackPressed();
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && browserProperties.isLockedToBrowser()) {
+            startLockTask();
         }
     }
 
