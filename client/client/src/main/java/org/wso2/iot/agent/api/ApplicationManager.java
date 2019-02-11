@@ -719,6 +719,12 @@ public class ApplicationManager {
             Log.e(TAG, "Download manager unavailable");
             return;
         }
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Downloading app: " + appName);
+            Log.d(TAG, "Downloading app from: " + url);
+        }
+
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -745,6 +751,11 @@ public class ApplicationManager {
                     if (bytesTotal > 0) {
                         downloadProgress = (int) ((bytesDownloaded * 100L) / bytesTotal);
                     }
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Downloaded: " + bytesDownloaded + " bytes");
+                        Log.d(TAG, "Downloading progress: " + downloadProgress + " %");
+                    }
+
                     Preference.putString(context,
                             Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
                             String.valueOf(downloadProgress));

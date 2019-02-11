@@ -186,6 +186,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	}
 
 	private void loadKioskActivity(){
+		Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
 		Intent intent =
 				new Intent(RegistrationActivity.this, KioskActivity.class);
 		intent.putExtra(getResources().getString(R.string.intent_extra_fresh_reg_flag), true);

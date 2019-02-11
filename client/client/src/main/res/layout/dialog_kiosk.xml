@@ -36,6 +36,7 @@
         android:layout_marginTop="16dp"
         android:background="@color/colorButton"
         android:fontFamily="sans-serif"
+        android:textColor="@color/white"
         android:text="Button"
         android:textSize="18sp"
         android:textStyle="bold"

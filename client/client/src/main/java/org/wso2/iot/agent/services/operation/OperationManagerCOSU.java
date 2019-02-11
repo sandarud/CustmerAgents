@@ -180,6 +180,23 @@ public class OperationManagerCOSU extends OperationManager {
                     if (data.has(getContextResources().getString(R.string.app_schedule))) {
                         schedule = data.getString(getContextResources().getString(R.string.app_schedule));
                     }
+                    if (data.has(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME)) {
+                        String packageName =
+                                data.getString(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME);
+                        Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+                        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+                        if (existingItems != null && !existingItems.isEmpty()) {
+                            existingItems.add(packageName);
+                            updatedItems.addAll(existingItems);
+                        } else {
+                            updatedItems.add(packageName);
+                        }
+                        getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(), updatedItems
+                                .toArray(new String[updatedItems.size()]));
+                        updatedItems.remove(Constants.AGENT_PACKAGE);
+                        Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+                    }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     getAppList().installApp(appUrl, schedule, operation);
@@ -262,6 +279,19 @@ public class OperationManagerCOSU extends OperationManager {
                     schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
+
+                Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+                Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+                if (existingItems != null && !existingItems.isEmpty()) {
+                    existingItems.remove(packageName);
+                    updatedItems.addAll(existingItems);
+                }
+                getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(), updatedItems
+                        .toArray(new String[updatedItems.size()]));
+                updatedItems.remove(Constants.AGENT_PACKAGE);
+                Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                 getResultBuilder().build(operation);
                 try {
