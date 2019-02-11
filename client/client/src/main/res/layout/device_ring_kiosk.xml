@@ -17,6 +17,7 @@
         android:layout_marginStart="8dp"
         android:background="@drawable/btn_orange"
         android:text="Button"
+        android:textColor="@color/white"
         android:textSize="18sp"
         app:layout_constraintHorizontal_bias="0.503"
         app:layout_constraintLeft_toLeftOf="parent"

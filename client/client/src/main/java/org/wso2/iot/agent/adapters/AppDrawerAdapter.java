@@ -109,20 +109,26 @@ public class AppDrawerAdapter extends BaseAdapter {
 
             ApplicationInfo applicationInfo = null;
             try {
-                applicationInfo = pm.getApplicationInfo(packageName, 0);
+                if (pm.isPackageAvailable(packageName)) {
+                    applicationInfo = pm.getApplicationInfo(packageName, 0);
+                }
             } catch (PackageManager.NameNotFoundException e) {
                 Log.e(TAG,"Package name not found", e);
             }
             if (title != null) {
                 holder.appName.setText(title);
             } else {
-                holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
+                if (applicationInfo != null) {
+                    holder.appName.setText(pm.getApplicationLabel(applicationInfo).toString());
+                }
             }
             try {
                 if (title != null) {
                     holder.appIcon.setImageResource(R.drawable.web_clip);
                 } else {
-                    holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
+                    if (applicationInfo != null) {
+                        holder.appIcon.setImageDrawable(pm.getApplicationIcon(packageName));
+                    }
                 }
             } catch (PackageManager.NameNotFoundException e) {
                 Log.e(TAG,"Package name not found", e);

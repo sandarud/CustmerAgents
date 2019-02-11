@@ -39,12 +39,10 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
@@ -65,26 +63,20 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
-import org.wso2.iot.agent.beans.BrowserProperties;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
-import org.wso2.iot.agent.events.listeners.KioskAppInstallationListener;
 import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
 import java.util.Calendar;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
@@ -135,7 +127,6 @@ public class KioskActivity extends Activity {
                     kioskExit++;
                     if (kioskExit == 6) {
                         stopLockTask();
-                        finish();
                     }
                 }
             });
@@ -175,13 +166,6 @@ public class KioskActivity extends Activity {
                 getWindow().setAttributes(settings);
             }
         });
-
-        ComponentName component =
-                new ComponentName(KioskActivity.this, KioskAppInstallationListener.class);
-        getPackageManager()
-                .setComponentEnabledSetting(component,
-                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                        PackageManager.DONT_KILL_APP);
 
         try {
             startLockTask();
@@ -352,15 +336,15 @@ public class KioskActivity extends Activity {
                                         Locale.ENGLISH).format(Calendar.getInstance().getTime());
                                 date = new SimpleDateFormat(Constants.LAUNCHER_DATE_FORMAT,
                                         Locale.ENGLISH).format(Calendar.getInstance().getTime());
-                                textViewTime.setText(Constants.LAUNCHER_TIME_LABEL + time);
-                                textViewDate.setText(Constants.LAUNCHER_DATE_LABEL + date);
-                                textViewBattery.setText(Constants.LAUNCHER_BATTERY_LABEL +
-                                        String.valueOf(power.getLevel()) +
+                                textViewTime.setText(time);
+                                textViewDate.setText(date);
+                                textViewBattery.setText(String.valueOf(power.getLevel()) +
                                         Constants.LAUNCHER_PERCENTAGE_MARK);
                                 //Add an icon to indicate charging
                                 String plugged = power.getPlugged();
                                 if (plugged.equals(DeviceState.AC) ||
-                                        plugged.equals(DeviceState.CHARGING)) {
+                                        plugged.equals(DeviceState.CHARGING) ||
+                                        plugged.equals(DeviceState.CHARGING_USB)) {
                                     imageViewBatteryPlugged.setVisibility(View.VISIBLE);
                                 } else {
                                     imageViewBatteryPlugged.setVisibility(View.INVISIBLE);
@@ -450,7 +434,7 @@ public class KioskActivity extends Activity {
     }
 
     private void refreshAppDrawer() {
-        String appList = Preference.getString(context, Constants.KIOSK_APP_PACKAGE_NAME);
+        Set appList = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
         if (appList == null) {
             if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                 gridView.setVisibility(View.INVISIBLE);
@@ -496,4 +480,9 @@ public class KioskActivity extends Activity {
         audio.setRingerMode(ringerMode);
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopLockTask();
+    }
 }

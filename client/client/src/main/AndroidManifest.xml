@@ -165,15 +165,6 @@
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
-        <receiver
-            android:name=".events.listeners.KioskAppInstallationListener"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.PACKAGE_ADDED" />
-
-                <data android:scheme="package" />
-            </intent-filter>
-        </receiver>
         <receiver android:name=".services.CleanupTaskAlarm" />
         <!--<receiver android:name=".services.CallBroadcastReceiver" >-->
             <!--<intent-filter >-->
@@ -251,7 +242,6 @@
             android:theme="@android:style/Theme.Holo.Dialog.NoActionBar" />
         <activity
             android:name=".activities.ScreenShareActivity"
-            android:screenOrientation="portrait"
             android:theme="@android:style/Theme.Holo.Dialog.NoActionBar" />
         <activity
             android:name=".activities.LockActivity"
