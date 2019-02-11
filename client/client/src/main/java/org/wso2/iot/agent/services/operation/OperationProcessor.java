@@ -37,7 +37,6 @@ package org.wso2.iot.agent.services.operation;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
-import android.os.Build;
 import android.util.Log;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -45,7 +44,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
@@ -266,7 +264,9 @@ public class OperationProcessor {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
                 } else {
-
+                    operation.setOperationResponse("Not supported");
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
                 }
                 break;
         }
@@ -337,7 +337,12 @@ public class OperationProcessor {
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-        return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+        if (devicePolicyManager != null) {
+            return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+        } else {
+            Log.w(TAG, "Device policy manager unavailable.");
+            return false;
+        }
     }
 
     /**
