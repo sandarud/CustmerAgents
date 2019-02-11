@@ -50,7 +50,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
-import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
@@ -75,6 +74,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
+import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.InputEventHandler;
 import org.wso2.iot.agent.api.RootChecker;
@@ -118,7 +118,6 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static android.content.Context.WINDOW_SERVICE;
 
@@ -1092,6 +1091,34 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Start activity to play video.
+     *
+     * @param operation - Video playback operation
+     */
+    void playVideo(Operation operation) {
+        Gson gson = new Gson();
+        if (Preference.hasPreferenceKey(context,
+                Constants.PreferenceFlag.VIDEO_PLAY_OPERATION)) {
+            Operation videoPlayOperation = gson.fromJson(Preference.getString(context,
+                    Constants.PreferenceFlag.VIDEO_PLAY_OPERATION), Operation.class);
+            if (Constants.OPERATION_VALUE_PROGRESS.equals(videoPlayOperation.getStatus())){
+                videoPlayOperation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                videoPlayOperation.setOperationResponse("New video playback request received");
+                resultBuilder.build(videoPlayOperation);
+            }
+        }
+        String payload = operation.getPayLoad().toString();
+        Intent intent = new Intent(context, VideoActivity.class);
+        intent.putExtra(Constants.VIDEO_PLAYBACK_PAYLOAD, payload);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        context.startActivity(intent);
+        operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+        resultBuilder.build(operation);
+        Preference.putString(context, Constants.PreferenceFlag.VIDEO_PLAY_OPERATION,
+                gson.toJson(operation));
+    }
+
+    /**
      * Get device logcat.
      *
      * @param operation - Operation object.
@@ -1465,7 +1492,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
             }
 
-            if (isAppInstalled(appIdentifier)) {
+            if (CommonUtils.isAppInstalled(context, appIdentifier)) {
                 policy.setCompliance(true);
             } else {
                 policy.setCompliance(false);
@@ -1500,7 +1527,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
             }
 
-            if (!isAppInstalled(appIdentifier)) {
+            if (!CommonUtils.isAppInstalled(context, appIdentifier)) {
                 policy.setCompliance(true);
             } else {
                 policy.setCompliance(false);
@@ -1523,7 +1550,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         for (JsonElement appElement : appListArray) {
             String packageName = appElement.getAsJsonObject()
                     .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
-            if (!isAppInstalled(packageName)) {
+            if (!CommonUtils.isAppInstalled(context, packageName)) {
                 appNames.add(appElement.getAsJsonObject()
                         .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
                 compliance = false;
@@ -1537,23 +1564,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     appNames.toString());
         }
         return policy;
-    }
-
-    /**
-     * Checks if the app is already installed on the device.
-     *
-     * @param appIdentifier - App package name.
-     * @return appInstalled - App installed status.
-     */
-    private boolean isAppInstalled(String appIdentifier) {
-        boolean appInstalled = false;
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(getApplicationManager().getInstalledApps().values());
-        for (DeviceAppInfo appInfo : apps) {
-            if (appIdentifier.trim().equals(appInfo.getPackagename())) {
-                appInstalled = true;
-            }
-        }
-        return appInstalled;
     }
 
     /**

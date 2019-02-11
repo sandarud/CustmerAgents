@@ -45,6 +45,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
@@ -258,8 +259,15 @@ public class OperationProcessor {
             case Constants.Operation.SET_STATUS_BAR_DISABLED:
                 operationManager.setStatusBarDisabled(operation);
                 break;
+            case Constants.Operation.PLAY_VIDEO:
+                operationManager.playVideo(operation);
+                break;
             default:
-                operationManager.passOperationToSystemApp(operation);
+                if (Constants.SYSTEM_APP_ENABLED) {
+                    operationManager.passOperationToSystemApp(operation);
+                } else {
+
+                }
                 break;
         }
     }

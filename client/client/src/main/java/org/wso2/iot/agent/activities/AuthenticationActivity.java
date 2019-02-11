@@ -421,7 +421,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         if (etDomain.getText() != null && !etDomain.getText().toString().trim().isEmpty()) {
             usernameVal += getResources().getString(R.string.intent_extra_at) + etDomain.getText().toString().trim();
         }
-        if (Constants.OWNERSHIP_COPE.equals(deviceType) &&
+        if (Constants.SYSTEM_APP_ENABLED &&
                 !CommonUtils.isSystemAppInstalled(context)) {
             showNoSystemAppDialog();
         } else {
@@ -815,7 +815,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
         //Since the agent in Work Profile already granted the Device Admin Permissions,
         // the relevant preference flag is changed to True.
-        if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) || Constants.SKIP_DEVICE_ADMIN) {
             Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
         }
     }

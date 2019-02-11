@@ -930,4 +930,16 @@ public class CommonUtils {
         return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
     }
 
+    /**
+     * Checks if the app is already installed on the device.
+     *
+     * @param context - Context of the caller.
+     * @param packageName - App package name.
+     * @return appInstalled - App installed status.
+     */
+    public static boolean isAppInstalled(Context context, String packageName) {
+        Intent mIntent = context.getPackageManager().getLaunchIntentForPackage(packageName);
+        return mIntent != null;
+    }
+
 }
