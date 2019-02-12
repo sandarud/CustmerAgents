@@ -54,6 +54,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -393,7 +394,7 @@ public class KioskActivity extends Activity {
         Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, false);
         String appList = Preference.
                 getString(context.getApplicationContext(), Constants.KIOSK_APP_PACKAGE_NAME);
-        if (appList != null && !appList.equals("")) {
+        if (TextUtils.isEmpty(appList)) {
             String[] packageName = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
@@ -437,6 +438,7 @@ public class KioskActivity extends Activity {
                 JSONObject webClipData = new JSONObject(packageName);
                 appUrl = webClipData.getString(context.getResources().getString(R.string.intent_extra_identity));
             } catch (JSONException e) {
+                Log.i(TAG, "Package: " + packageName + " is not a web clip");
             }
             if (appUrl != null) {
                 //stopLockTask(); //TODO: pass browser properties
