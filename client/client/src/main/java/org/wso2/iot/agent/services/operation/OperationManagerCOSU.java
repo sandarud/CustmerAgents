@@ -309,8 +309,8 @@ public class OperationManagerCOSU extends OperationManager {
             updatedItems = existingItems;
         }
         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
-        Message msg = new Message();
-        KioskActivity.webClipNotificationHandler.sendMessage(msg);
+        Intent intent = new Intent(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
+        context.sendBroadcast(intent);
 
     }
 
@@ -759,6 +759,10 @@ public class OperationManagerCOSU extends OperationManager {
                 KioskProfile.class);
         int freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
         int releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
+
+        Intent intent=new Intent(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        intent.putExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA, kioskProfile);
+        context.sendBroadcast(intent);
 
         if (freezeTime != 0 && releaseTime != 0) {
             Preference.putInt(getContext(),

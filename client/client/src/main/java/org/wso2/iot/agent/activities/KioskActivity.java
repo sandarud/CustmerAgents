@@ -75,6 +75,7 @@ import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.BrowserProperties;
+import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.events.listeners.KioskAppInstallationListener;
@@ -109,7 +110,6 @@ public class KioskActivity extends Activity {
     private Ringtone defaultRingtone;
     private int brightness = 0;
     private static final int DEFAULT_FLAG = 0;
-    public static Handler webClipNotificationHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -144,8 +144,10 @@ public class KioskActivity extends Activity {
         }
 
         //broadcast intent receiver
-        IntentFilter filter = new IntentFilter(ResponseReceiver.ACTION_RESP);
-        filter.addCategory(Intent.CATEGORY_DEFAULT);
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ResponseReceiver.ACTION_RESP);
+        filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
+        filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         ResponseReceiver receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
@@ -242,14 +244,6 @@ public class KioskActivity extends Activity {
         if (Preference.getBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START)) {
             launchKioskAppIfExists();
         }
-
-        webClipNotificationHandler = new Handler() {
-            @Override
-            public void handleMessage(Message msg) {
-                refreshAppDrawer();
-            }
-        };
-
     }
 
     //Broadcast receiver for Ring and message operations
@@ -258,20 +252,30 @@ public class KioskActivity extends Activity {
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
-            String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
-            String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
-            switch (type) {
-                case Constants.Operation.DEVICE_RING: {
-                    startRing();
-                    showRingDialog();
-                    break;
+            if (intent.getAction().equals(ACTION_RESP)) {
+                String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
+                String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
+                String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
+                switch (type) {
+                    case Constants.Operation.DEVICE_RING: {
+                        startRing();
+                        showRingDialog();
+                        break;
+                    }
+                    case Constants.Operation.NOTIFICATION: {
+                        showDialog(title, msg, "OK");
+                        break;
+                    }
                 }
-                case Constants.Operation.NOTIFICATION: {
-                    showDialog(title, msg, "OK");
-                    break;
-                }
+            } else if (intent.getAction().equals(Constants.
+                    PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT)) {
+                refreshAppDrawer();
+            } else if (intent.getAction()
+                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
+                KioskProfile kioskProfile = (KioskProfile) intent
+                        .getSerializableExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA);
             }
+
         }
     }
 

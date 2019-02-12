@@ -18,9 +18,12 @@
 
 package org.wso2.iot.agent.beans;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 
-public class KioskProfile {
+public class KioskProfile implements Serializable {
+
+    private static final long serialVersionUID = 7127842716454532152L;
     private String cosuProfileRestrictionStartTime;
     private String cosuProfileRestrictionEndTime;
     DeviceGlobalConfigurations DeviceGlobalConfigurationsObject;

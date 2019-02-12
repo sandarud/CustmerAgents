@@ -18,8 +18,10 @@
 package org.wso2.iot.agent.activities;
 
 import android.annotation.TargetApi;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
@@ -59,6 +61,7 @@ import com.android.volley.toolbox.HttpHeaderParser;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
+import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.file.browser.FileBrowserActivity;
 import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
@@ -103,6 +106,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
     private static final int READ_FAILED = -1;
     private static final int BUFFER_OFFSET = 0;
     private static InputStreamVolleyRequest volleyDownloadRequest;
+    BroadcastReceiver receiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -132,6 +136,12 @@ public class SecureBrowserActivity extends AppCompatActivity {
      * @param browserProperties configurations of the webview.
      */
     private void initializeWebView(final BrowserProperties browserProperties) {
+        receiver = new ResponseReceiver();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        registerReceiver(receiver, filter);
+
+
         if (browserProperties != null) {
             wwBrowser.getSettings().setAllowContentAccess(browserProperties.isContentAccessEnabled());
             wwBrowser.getSettings().setAllowFileAccess(browserProperties.isFileAccessAllowed());
@@ -565,6 +575,17 @@ public class SecureBrowserActivity extends AppCompatActivity {
         }
     }
 
+    public class ResponseReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent.getAction()
+                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
+                KioskProfile kioskProfile = (KioskProfile) intent
+                        .getSerializableExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA);
+            }
+        }
+    }
+
     @Override
     public void onDestroy() {
         super.onDestroy();
@@ -577,6 +598,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
             WebViewDatabase.getInstance(context).clearFormData();
             WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword();
             WebStorage.getInstance().deleteAllData();
+        }
+
+        if (receiver != null) {
+            unregisterReceiver(receiver);
         }
     }
 }
