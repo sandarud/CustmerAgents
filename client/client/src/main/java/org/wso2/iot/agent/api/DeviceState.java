@@ -61,6 +61,7 @@ public class DeviceState {
 
     public static final String AC = "AC";
     public static final String CHARGING = "CHARGING";
+    public static final String CHARGING_USB = "USB";
 
     private static final String TAG = DeviceState.class.getSimpleName();
 

@@ -68,6 +68,9 @@ public class ScreenShareActivity extends Activity {
         } else {
             Log.e(TAG, "Medial Projection Manager unavailable");
         }
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            startLockTask();
+        }
     }
 
     @Override
@@ -84,7 +87,18 @@ public class ScreenShareActivity extends Activity {
                 startService(i);
             }
         }
-        ScreenShareActivity.this.finish();
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            Intent i = new Intent(this, KioskActivity.class);
+            startActivity(i);
+        } else {
+            ScreenShareActivity.this.finish();
+        }
     }
 
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopLockTask();
+        finish();
+    }
 }
