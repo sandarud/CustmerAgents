@@ -154,6 +154,11 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
     public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
         return null;
     }
