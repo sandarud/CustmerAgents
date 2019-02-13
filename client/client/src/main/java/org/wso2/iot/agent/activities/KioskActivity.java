@@ -50,8 +50,7 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Message;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -63,11 +62,21 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.gson.Gson;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.beans.BrowserProperties;
+import org.wso2.iot.agent.beans.KioskProfile;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.LocalNotification;
@@ -75,8 +84,10 @@ import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -99,7 +110,7 @@ public class KioskActivity extends Activity {
     private Ringtone defaultRingtone;
     private int brightness = 0;
     private static final int DEFAULT_FLAG = 0;
-    public static Handler webClipNotificationHandler;
+    ResponseReceiver receiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -133,9 +144,11 @@ public class KioskActivity extends Activity {
         }
 
         //broadcast intent receiver
-        IntentFilter filter = new IntentFilter(ResponseReceiver.ACTION_RESP);
-        filter.addCategory(Intent.CATEGORY_DEFAULT);
-        ResponseReceiver receiver = new ResponseReceiver();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(ResponseReceiver.ACTION_RESP);
+        filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
+        filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
         //Brightness seekbar operation
@@ -225,13 +238,7 @@ public class KioskActivity extends Activity {
             launchKioskAppIfExists();
         }
 
-        webClipNotificationHandler = new Handler() {
-            @Override
-            public void handleMessage(Message msg) {
-                refreshAppDrawer();
-            }
-        };
-
+        applyKioskPolicy();
     }
 
     //Broadcast receiver for Ring and message operations
@@ -240,20 +247,36 @@ public class KioskActivity extends Activity {
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
-            String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
-            String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
-            switch (type) {
-                case Constants.Operation.DEVICE_RING: {
-                    startRing();
-                    showRingDialog();
-                    break;
+            if (intent.getAction().equals(ACTION_RESP)) {
+                String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
+                String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
+                String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
+                switch (type) {
+                    case Constants.Operation.DEVICE_RING: {
+                        startRing();
+                        showRingDialog();
+                        break;
+                    }
+                    case Constants.Operation.NOTIFICATION: {
+                        showDialog(title, msg, "OK");
+                        break;
+                    }
                 }
-                case Constants.Operation.NOTIFICATION: {
-                    showDialog(title, msg, "OK");
-                    break;
-                }
+            } else if (intent.getAction().equals(Constants.
+                    PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT)) {
+                refreshAppDrawer();
+            } else if (intent.getAction()
+                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
+                applyKioskPolicy();
             }
+
+        }
+    }
+
+    private void applyKioskPolicy() {
+        KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
+        if (kioskProfile != null) {
+            // TODO: handle policy changes
         }
     }
 
@@ -327,7 +350,7 @@ public class KioskActivity extends Activity {
             public void run() {
                 try {
                     while (!isInterrupted()) {
-                        Thread.sleep(1000);
+                        Thread.sleep(15000);
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -384,7 +407,7 @@ public class KioskActivity extends Activity {
         Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, false);
         String appList = Preference.
                 getString(context.getApplicationContext(), Constants.KIOSK_APP_PACKAGE_NAME);
-        if (appList != null && !appList.equals("")) {
+        if (TextUtils.isEmpty(appList)) {
             String[] packageName = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
@@ -421,21 +444,45 @@ public class KioskActivity extends Activity {
     }
 
     private void launchKioskApp(String packageName) {
-        if (packageName != null && !packageName.equals("")) {
-            Intent launchIntent = getApplicationContext().getPackageManager()
-                    .getLaunchIntentForPackage(packageName);
-            if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                getApplicationContext().startActivity(launchIntent);
+        String appUrl = null;
+        if ((packageName != null && !packageName.equals(""))) {
+
+            try {
+                JSONObject webClipData = new JSONObject(packageName);
+                appUrl = webClipData.getString(context.getResources().getString(R.string.intent_extra_identity));
+            } catch (JSONException e) {
+                Log.i(TAG, "Package: " + packageName + " is not a web clip");
+            }
+            if (appUrl != null) {
+                BrowserProperties browserProperties = BrowserProperties.getDefaultBrowserProperties();
+                KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
+                if (kioskProfile != null) {
+                    browserProperties = kioskProfile.getEffectiveBrowserProperties(appUrl);
+                }
+                if ((browserProperties.isLockedToBrowser())) {
+                    stopLockTask();
+                    finish();
+                }
+                browserProperties.setPrimaryURL(appUrl);
+                Intent intent = new Intent(this, SecureBrowserActivity.class);
+                intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                startActivity(intent);
             } else {
-                Log.e(TAG, "Launch intent is null");
+                Intent launchIntent = getApplicationContext().getPackageManager()
+                        .getLaunchIntentForPackage(packageName);
+                if (launchIntent != null) {
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    getApplicationContext().startActivity(launchIntent);
+                } else {
+                    Log.e(TAG, "Launch intent is null");
+                }
             }
         }
     }
 
     private void refreshAppDrawer() {
-        Set appList = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
-        if (appList == null) {
+        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+        if (existingItems == null || existingItems.size() <= 1) {
             if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                 gridView.setVisibility(View.INVISIBLE);
                 textViewNoApps.setVisibility(View.VISIBLE);
@@ -480,9 +527,39 @@ public class KioskActivity extends Activity {
         audio.setRingerMode(ringerMode);
     }
 
+    private KioskProfile getSavedCOSUPolicyOperation() {
+        String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+        try {
+            if (payload != null) {
+                List<Operation> operations = mapper.readValue(
+                        payload,
+                        mapper.getTypeFactory().constructCollectionType(List.class,
+                                org.wso2.iot.agent.beans.Operation.class));
+                for (org.wso2.iot.agent.beans.Operation operation : operations) {
+                    if ((operation.getCode().equals(Constants.Operation.COSU_PROFILE_POLICY))) {
+                        Gson operationPayload = new Gson();
+                        return operationPayload.fromJson(operation.getPayLoad().toString(),
+                                KioskProfile.class);
+                    }
+                }
+            }
+
+        } catch (IOException e) {
+            Log.e(TAG, "Error occurred while parsing the saved policy operation.", e);
+        }
+        return null;
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         stopLockTask();
+        if (receiver != null) {
+            unregisterReceiver(receiver);
+        }
     }
 }
