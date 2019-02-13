@@ -66,27 +66,27 @@ public class FileBrowserActivity extends AppCompatActivity {
 
     private void displayFile(File outputFile) {
         String packageName = null;
-        if(browserRules != null && browserRules.getFileExtensionOpeningPackages() != null
+        if (browserRules != null && browserRules.getFileExtensionOpeningPackages() != null
                 && !browserRules.getFileExtensionOpeningPackages().isEmpty()) {
             String extention = outputFile.getName()
-                    .substring(outputFile.getName().lastIndexOf(".")+1);
+                    .substring(outputFile.getName().lastIndexOf(".") + 1);
             packageName = browserRules.getFileExtensionOpeningPackages().get(extention);
         }
         Intent intent = new Intent();
 //        packageName = "com.google.android.apps.docs";
-        if(packageName != null) {
+        if (packageName != null) {
             intent.setPackage(packageName);
         } else {
             intent.setAction(Intent.ACTION_VIEW);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Uri apkURI = FileProvider.getUriForFile(this,
-                        Constants.AGENT_PACKAGE + ".provider", outputFile);
-                intent.setData(apkURI);
-                intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                startActivity(intent);
+            Uri apkURI = FileProvider.getUriForFile(this,
+                    Constants.AGENT_PACKAGE + ".provider", outputFile);
+            intent.setData(apkURI);
+            intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            startActivity(intent);
         } else {
             Uri fileUri = Uri.fromFile(outputFile);
             intent.setData(fileUri);
@@ -101,8 +101,6 @@ public class FileBrowserActivity extends AppCompatActivity {
 
         mFileListItemArrayList = FileBrowserUtils
                 .getFileAndFolders(FileBrowserUtils.getBaseSecureFolderPath(this));
-
-
         adapter = new MyAdapter(FileBrowserActivity.this, mFileListItemArrayList);
         lvProducts.setAdapter(adapter);
 
@@ -116,7 +114,7 @@ public class FileBrowserActivity extends AppCompatActivity {
             }
 
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count,int after) {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
 
             @Override
@@ -127,21 +125,21 @@ public class FileBrowserActivity extends AppCompatActivity {
 
     public class MyAdapter extends BaseAdapter implements Filterable {
 
-        private ArrayList<FileListItem> mOriginalValues; // Original Values
-        private ArrayList<FileListItem> mDisplayedValues;    // Values to be displayed
+        private ArrayList<FileListItem> originalValues; // Original Values
+        private ArrayList<FileListItem> displayedValues; // Values to be displayed
         LayoutInflater inflater;
         Context context;
 
         private MyAdapter(Context context, ArrayList<FileListItem> mFileListItemArrayList) {
-            this.mOriginalValues = mFileListItemArrayList;
-            this.mDisplayedValues = mFileListItemArrayList;
+            this.originalValues = mFileListItemArrayList;
+            this.displayedValues = mFileListItemArrayList;
             inflater = LayoutInflater.from(context);
             this.context = context;
         }
 
         @Override
         public int getCount() {
-            return mDisplayedValues.size();
+            return displayedValues.size();
         }
 
         @Override
@@ -156,7 +154,7 @@ public class FileBrowserActivity extends AppCompatActivity {
 
         private class ViewHolder {
             RelativeLayout llContainer;
-            TextView tvName,tvDetails;
+            TextView tvName, tvDetails;
             ImageView ivExtension;
         }
 
@@ -164,18 +162,18 @@ public class FileBrowserActivity extends AppCompatActivity {
         public View getView(final int position, View convertView, ViewGroup parent) {
 
             ViewHolder holder;
-            String fileName = mDisplayedValues.get(position).fileName;
-            String drawalbleName = "fileextention_" + fileName.substring(fileName.lastIndexOf(".")+1);
+            String fileName = displayedValues.get(position).fileName;
+            String drawalbleName = "fileextention_" + fileName.substring(fileName.lastIndexOf(".") + 1);
 
 
-            int resID = getResources().getIdentifier(drawalbleName , "drawable", getPackageName());
+            int resID = getResources().getIdentifier(drawalbleName, "drawable", getPackageName());
             if (convertView == null) {
 
                 holder = new ViewHolder();
                 convertView = inflater.inflate(R.layout.file_browser_row, null);
                 holder.llContainer = convertView.findViewById(R.id.llContainer);
                 holder.tvName = convertView.findViewById(R.id.tvName);
-                holder.ivExtension =  convertView.findViewById(R.id.ivExtention);
+                holder.ivExtension = convertView.findViewById(R.id.ivExtention);
                 holder.tvDetails = convertView.findViewById(R.id.tvDetails);
                 convertView.setTag(holder);
             } else {
@@ -184,15 +182,15 @@ public class FileBrowserActivity extends AppCompatActivity {
             if (resID != 0) {
                 holder.ivExtension.setBackgroundResource(resID);
             }
-            holder.tvName.setText(mDisplayedValues.get(position).fileName);
-            holder.tvDetails.setText("size: "+mDisplayedValues.get(position).size+" | Last Modified: "+mDisplayedValues.get(position).lastModified);
+            holder.tvName.setText(displayedValues.get(position).fileName);
+            holder.tvDetails.setText("size: " + displayedValues.get(position).size + " | Last Modified: " + displayedValues.get(position).lastModified);
 
             holder.llContainer.setOnClickListener(new View.OnClickListener() {
 
                 public void onClick(View v) {
                     File targetFile = new File(FileBrowserUtils.getBaseSecureFolderPath(context)
-                            + File.separator + mDisplayedValues.get(position).fileName);
-                    displayFile( targetFile);
+                            + File.separator + displayedValues.get(position).fileName);
+                    displayFile(targetFile);
                 }
             });
 
@@ -205,9 +203,9 @@ public class FileBrowserActivity extends AppCompatActivity {
 
                 @SuppressWarnings("unchecked")
                 @Override
-                protected void publishResults(CharSequence constraint,FilterResults results) {
+                protected void publishResults(CharSequence constraint, FilterResults results) {
 
-                    mDisplayedValues = (ArrayList<FileListItem>) results.values; // has the filtered values
+                    displayedValues = (ArrayList<FileListItem>) results.values; // has the filtered values
                     notifyDataSetChanged();  // notifies the data with new filtered values
                 }
 
@@ -216,26 +214,25 @@ public class FileBrowserActivity extends AppCompatActivity {
                     FilterResults results = new FilterResults();        // Holds the results of a filtering operation in values
                     ArrayList<FileListItem> FilteredArrList = new ArrayList<>();
 
-                    if (mOriginalValues == null) {
-                        mOriginalValues = new ArrayList<>(mDisplayedValues); // saves the original data in mOriginalValues
+                    if (originalValues == null) {
+                        originalValues = new ArrayList<>(displayedValues); // saves the original data in originalValues
                     }
 
-
-                     //If constraint(CharSequence that is received) is null returns the
-                    // mOriginalValues(Original) values else does the Filtering and
+                    //If constraint(CharSequence that is received) is null returns the
+                    // originalValues(Original) values else does the Filtering and
                     // returns FilteredArrList(Filtered)
                     if (constraint == null || constraint.length() == 0) {
                         // set the Original result to return
-                        results.count = mOriginalValues.size();
-                        results.values = mOriginalValues;
+                        results.count = originalValues.size();
+                        results.values = originalValues;
                     } else {
                         constraint = constraint.toString().toLowerCase();
-                        for (int i = 0; i < mOriginalValues.size(); i++) {
-                            String data = mOriginalValues.get(i).fileName;
+                        for (int i = 0; i < originalValues.size(); i++) {
+                            String data = originalValues.get(i).fileName;
                             if (data.toLowerCase().startsWith(constraint.toString())) {
-                                FilteredArrList.add(new FileListItem(mOriginalValues.get(i).
-                                        fileName, mOriginalValues.get(i).type,
-                                        mOriginalValues.get(i).size, mOriginalValues.get(i)
+                                FilteredArrList.add(new FileListItem(originalValues.get(i).
+                                        fileName, originalValues.get(i).type,
+                                        originalValues.get(i).size, originalValues.get(i)
                                         .lastModified));
                             }
                         }

@@ -19,6 +19,7 @@
 package org.wso2.iot.agent.beans;
 
 import java.io.Serializable;
+import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.List;
 
@@ -28,6 +29,11 @@ import java.util.List;
 public class BrowserProperties implements Serializable {
 
     private static final long serialVersionUID = 7927802716452532182L;
+    private static final int DEFAULT_APP_CACHE_MODE = 1;
+    private static final int DEFAULT_TEXT_ZOOM = 100;
+    private static final int DEFAULT_FONT_SIZE = 16;
+    private static final String DEFAULT_TEXT_ENCODING = Charset.defaultCharset().name();
+
     String primaryURL;
     boolean isTopBarEnabled;
     boolean isAddressBarEnabled;
@@ -576,7 +582,7 @@ public class BrowserProperties implements Serializable {
          * LOAD_NO_CACHE = 2
          * LOAD_CACHE_ONLY = 3
          */
-        browserProperties.setCacheMode(1);
+        browserProperties.setCacheMode(DEFAULT_APP_CACHE_MODE);
 
         browserProperties.setLoadsImagesAutomatically(true);
         browserProperties.setBlockNetworkImage(false);// only if setLoadsImagesAutomatically is true
@@ -587,9 +593,9 @@ public class BrowserProperties implements Serializable {
         browserProperties.setBuiltInZoomControlsEnabled(true); // if setSupportZoomEnabled true
         browserProperties.setDisplayZoomControls(true);
 
-        browserProperties.setTextZoom(100);
-        browserProperties.setDefaultFontSize(16);
-        browserProperties.setDefaultTextEncodingName("UTF-8");
+        browserProperties.setTextZoom(DEFAULT_TEXT_ZOOM);
+        browserProperties.setDefaultFontSize(DEFAULT_FONT_SIZE);
+        browserProperties.setDefaultTextEncodingName(DEFAULT_TEXT_ENCODING);
         browserProperties.setDatabaseEnabled(false);
         browserProperties.setDomStorageEnabled(false);
         browserProperties.setGeolocationEnabled(true);

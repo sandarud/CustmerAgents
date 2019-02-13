@@ -558,7 +558,7 @@ public class KioskActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         stopLockTask();
-        if ((receiver != null)) {
+        if (receiver != null) {
             unregisterReceiver(receiver);
         }
     }
