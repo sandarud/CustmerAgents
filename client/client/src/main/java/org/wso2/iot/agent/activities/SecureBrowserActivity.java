@@ -141,7 +141,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         registerReceiver(receiver, filter);
 
+        initializeBrowserProperties();
+    }
 
+    private void initializeBrowserProperties() {
         if (browserProperties != null) {
             wwBrowser.getSettings().setAllowContentAccess(browserProperties.isContentAccessEnabled());
             wwBrowser.getSettings().setAllowFileAccess(browserProperties.isFileAccessAllowed());
@@ -204,7 +207,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
             wwBrowser.getSettings().setMediaPlaybackRequiresUserGesture(browserProperties
                     .isMediaPlaybackRequiresUserGesture());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                wwBrowser.getSettings().setSafeBrowsingEnabled(browserProperties.isSafeBrowsingEnabled());
+                wwBrowser.getSettings().setSafeBrowsingEnabled(browserProperties
+                        .isSafeBrowsingEnabled());
             }
             wwBrowser.getSettings().setUseWideViewPort(browserProperties.isUseWideViewPort());
 
@@ -214,7 +218,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
             }
 
             // Valid 0,1,2
-            if(browserProperties.getMixedContentMode() >= 0 && browserProperties.getMixedContentMode() < 3) {
+            if(browserProperties.getMixedContentMode() >= 0
+                    && browserProperties.getMixedContentMode() < 3) {
                 wwBrowser.getSettings().setMixedContentMode(browserProperties.getMixedContentMode());
             }
 
@@ -222,12 +227,18 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 rlTopBar.setVisibility(View.VISIBLE);
                 if (!browserProperties.isHomeButtonEnabled()) {
                     ivHome.setVisibility(View.GONE);
+                } else {
+                    ivHome.setVisibility(View.VISIBLE);
                 }
                 if (!browserProperties.isAddressBarEnabled()) {
                     etAddress.setVisibility(View.GONE);
+                } else {
+                    etAddress.setVisibility(View.VISIBLE);
                 }
                 if (!browserProperties.isForwardControllerEnabled()) {
                     ivForward.setVisibility(View.GONE);
+                } else {
+                    ivForward.setVisibility(View.VISIBLE);
                 }
             } else {
                 rlTopBar.setVisibility(View.GONE);
@@ -268,7 +279,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     if (browserProperties.getWhiteListedUrls() != null
                             && browserProperties.getWhiteListedUrls().size() > 0) {
                         boolean isNewURLWhitelisted = false;
-                        List<String> whitelistedURLs = new ArrayList<>(browserProperties.getWhiteListedUrls());
+                        List<String> whitelistedURLs = new ArrayList<>(browserProperties
+                                .getWhiteListedUrls());
                         whitelistedURLs.add(primaryURL);
                         for (String whitelistedURL : whitelistedURLs) {
                             if (Uri.parse(request.getUrl().toString()).getHost()
@@ -380,7 +392,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
         ivHome.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                wwBrowser.loadUrl(browserProperties.getPrimaryURL());
+                if (browserProperties.isHomeButtonEnabled()) {
+                    wwBrowser.loadUrl(browserProperties.getPrimaryURL());
+                }
             }
         });
     }
@@ -513,11 +527,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
         if (browserProperties.isShowBackController()) {
             if (wwBrowser.canGoBack()) {
                 wwBrowser.goBack();
-            } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE
-                    || !browserProperties.isLockedToBrowser()) {
+            } else if (!browserProperties.isLockedToBrowser()) {
                 super.onBackPressed();
             }
-        } else if (Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
+        } else if (!browserProperties.isLockedToBrowser()) {
             super.onBackPressed();
         }
     }
@@ -582,6 +595,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
                 KioskProfile kioskProfile = (KioskProfile) intent
                         .getSerializableExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA);
+                browserProperties = kioskProfile
+                        .getEffectiveBrowserProperties(browserProperties.getPrimaryURL());
+                initializeBrowserProperties();
             }
         }
     }

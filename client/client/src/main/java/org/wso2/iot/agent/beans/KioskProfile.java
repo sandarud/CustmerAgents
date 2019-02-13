@@ -18,6 +18,8 @@
 
 package org.wso2.iot.agent.beans;
 
+import android.text.TextUtils;
+
 import java.io.Serializable;
 import java.util.ArrayList;
 
@@ -26,9 +28,27 @@ public class KioskProfile implements Serializable {
     private static final long serialVersionUID = 7127842716454532152L;
     private String cosuProfileRestrictionStartTime;
     private String cosuProfileRestrictionEndTime;
-    DeviceGlobalConfigurations DeviceGlobalConfigurationsObject;
-    ArrayList<Object> perAppConfigurations = new ArrayList<Object>();
-    ArrayList<Object> userAppConfigurations = new ArrayList<Object>();
+    DeviceGlobalConfigurations deviceGlobalConfigurations;
+    ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
+
+    public ArrayList<PerAppConfigurations> getPerAppConfigurations() {
+        return perAppConfigurations;
+    }
+
+    public void setPerAppConfigurations(ArrayList<PerAppConfigurations> perAppConfigurations) {
+        this.perAppConfigurations = perAppConfigurations;
+    }
+
+    public ArrayList<UserAppConfigurations> getUserAppConfigurations() {
+        return userAppConfigurations;
+    }
+
+    public void setUserAppConfigurations(ArrayList<UserAppConfigurations> userAppConfigurations) {
+        this.userAppConfigurations = userAppConfigurations;
+    }
+
+    // This must be activated only if isMultiUserDevice true
+    ArrayList<UserAppConfigurations> userAppConfigurations = new ArrayList<>();
 
     // Getter Methods
     public String getCosuProfileRestrictionStartTime() {
@@ -40,7 +60,7 @@ public class KioskProfile implements Serializable {
     }
 
     public DeviceGlobalConfigurations getDeviceGlobalConfigurations() {
-        return DeviceGlobalConfigurationsObject;
+        return deviceGlobalConfigurations;
     }
 
     // Setter Methods
@@ -52,16 +72,71 @@ public class KioskProfile implements Serializable {
         this.cosuProfileRestrictionEndTime = cosuProfileRestrictionEndTime;
     }
 
-    public void setDeviceGlobalConfigurations(DeviceGlobalConfigurations deviceGlobalConfigurationsObject) {
-        this.DeviceGlobalConfigurationsObject = deviceGlobalConfigurationsObject;
+    public void setDeviceGlobalConfigurations(DeviceGlobalConfigurations deviceGlobalConfigurations) {
+        this.deviceGlobalConfigurations = deviceGlobalConfigurations;
     }
 
-    public class DeviceGlobalConfigurations {
+    public class UserAppConfigurations implements Serializable {
+        private static final long serialVersionUID = 2222842716454532152L;
+
+        String username;
+        ArrayList<String> visibleAppList = new ArrayList<>();
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public ArrayList<String> getVisibleAppList() {
+            return visibleAppList;
+        }
+
+        public void setVisibleAppList(ArrayList<String> visibleAppList) {
+            this.visibleAppList = visibleAppList;
+        }
+    }
+
+    public class PerAppConfigurations implements Serializable {
+        private static final long serialVersionUID = 3333842716454532152L;
+        String appId;
+        String displayOrientation;
+        BrowserProperties browserProperties;
+
+        public String getAppId() {
+            return appId;
+        }
+
+        public void setAppId(String appId) {
+            this.appId = appId;
+        }
+
+        public String getDisplayOrientation() {
+            return displayOrientation;
+        }
+
+        public void setDisplayOrientation(String displayOrientation) {
+            this.displayOrientation = displayOrientation;
+        }
+
+        public BrowserProperties getBrowserProperties() {
+            return browserProperties;
+        }
+
+        public void setBrowserProperties(BrowserProperties browserProperties) {
+            this.browserProperties = browserProperties;
+        }
+    }
+
+    public class DeviceGlobalConfigurations implements Serializable {
+        private static final long serialVersionUID = 4444842716454532152L;
         private String idleMediaURL;
         private String kioskBackgroundImage;
         private boolean isIdleGraphicsEnabled;
         private float idleTimeout;
-        BrowserProperties BrowserPropertiesObject;
+        BrowserProperties browserProperties;
         private boolean isMultiUserDevice;
         private boolean isLoginRequired;
 
@@ -84,7 +159,7 @@ public class KioskProfile implements Serializable {
         }
 
         public BrowserProperties getBrowserProperties() {
-            return BrowserPropertiesObject;
+            return browserProperties;
         }
 
         public boolean getIsMultiUserDevice() {
@@ -114,7 +189,7 @@ public class KioskProfile implements Serializable {
         }
 
         public void setBrowserProperties(BrowserProperties browserPropertiesObject) {
-            this.BrowserPropertiesObject = browserPropertiesObject;
+            this.browserProperties = browserPropertiesObject;
         }
 
         public void setIsMultiUserDevice(boolean isMultiUserDevice) {
@@ -124,5 +199,25 @@ public class KioskProfile implements Serializable {
         public void setIsLoginRequired(boolean isLoginRequired) {
             this.isLoginRequired = isLoginRequired;
         }
+    }
+
+    /**
+     * This is first consider if there is a per app(web clip) browser property configuration and
+     * if not it will user global configuration
+     * @param appId web clip url
+     * @return browser properties for the web clip
+     */
+    public BrowserProperties getEffectiveBrowserProperties(String appId) {
+        if ((perAppConfigurations != null && perAppConfigurations.size() > 0)) {
+            for (PerAppConfigurations perAppConfiguration : perAppConfigurations) {
+                if (perAppConfiguration.appId.equalsIgnoreCase(appId) && perAppConfiguration
+                        .browserProperties != null && !TextUtils.isEmpty(perAppConfiguration
+                        .browserProperties.getPrimaryURL())) {
+                    return perAppConfiguration.browserProperties;
+                }
+            }
+        }
+
+        return deviceGlobalConfigurations.browserProperties;
     }
 }
