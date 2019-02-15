@@ -58,6 +58,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
+import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
@@ -240,6 +241,19 @@ public class MessageProcessor implements APIResultCallBack {
                 Preference.putLong(context,
                         Constants.PreferenceFlag.FIRMWARE_UPGRADE_INITIATED_AT, 0);
                 firmwareOperationId = 0;
+            }
+
+            if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.VIDEO_PLAY_OPERATION)) {
+                Gson gson = new Gson();
+                Operation videoPlayOperation = gson.fromJson(Preference.getString(context,
+                        Constants.PreferenceFlag.VIDEO_PLAY_OPERATION), Operation.class);
+                if (!Constants.OPERATION_VALUE_PROGRESS.equals(videoPlayOperation.getStatus())) {
+                    if (replyPayload == null) {
+                        replyPayload = new ArrayList<>();
+                    }
+                    replyPayload.add(videoPlayOperation);
+                    Preference.removePreference(context, Constants.PreferenceFlag.VIDEO_PLAY_OPERATION);
+                }
             }
 
             if (replyPayload != null) {
@@ -651,7 +665,7 @@ public class MessageProcessor implements APIResultCallBack {
             Preference.putLong(context, Constants.PreferenceFlag.LAST_SERVER_CALL, CommonUtils.currentDate().getTime());
             Intent intent = new Intent();
             intent.setAction(Constants.SYNC_BROADCAST_ACTION);
-            context.sendBroadcast(intent);
+            context.sendBroadcastAsUser(intent, android.os.Process.myUserHandle());
 
             if (isWipeTriggered) {
                 if (Constants.SYSTEM_APP_ENABLED) {

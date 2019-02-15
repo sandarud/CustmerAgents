@@ -181,6 +181,7 @@ public class Constants {
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
     public static final String NOTIFIRE_FREQUENCY_VALUE_KEY = "value";
+    public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
     /**
      * Device certificates.
      */
@@ -401,6 +402,7 @@ public class Constants {
         public static final String TRIGGER_HEARTBEAT = "TRIGGER_HEARTBEAT";
         public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
+        public static final String PLAY_VIDEO = "PLAY_VIDEO";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -656,6 +658,7 @@ public class Constants {
         public static final String PORT = ".PORT";
         public static final String SECRET = ".SECRET";
         public static final String DNS = ".DNS";
+        public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
 
         private PreferenceFlag() {
             throw new AssertionError();

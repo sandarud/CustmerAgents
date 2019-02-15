@@ -49,13 +49,11 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
-import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -333,7 +331,7 @@ public class PolicyRevokeHandler {
                 appIdentifier = appData.getString(resources.getString(R.string.app_identifier));
             }
 
-            if (isAppInstalled(appIdentifier)) {
+            if (CommonUtils.isAppInstalled(context, appIdentifier)) {
                 applicationManager.uninstallApplication(appIdentifier, null, null);
             }
 
@@ -377,24 +375,6 @@ public class PolicyRevokeHandler {
                 Preference.putString(this.context, Constants.AppRestriction.WHITE_LIST_APPS, "");
             }
         }
-    }
-
-    /**
-     * Checks if the app is already installed on the device.
-     *
-     * @param appIdentifier - App package name.
-     * @return appInstalled - App installed status.
-     */
-    private boolean isAppInstalled(String appIdentifier) {
-        boolean appInstalled = false;
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
-        for (DeviceAppInfo appInfo : apps) {
-            if (appIdentifier.trim().equals(appInfo.getPackagename())) {
-                appInstalled = true;
-            }
-        }
-
-        return appInstalled;
     }
 
     /**

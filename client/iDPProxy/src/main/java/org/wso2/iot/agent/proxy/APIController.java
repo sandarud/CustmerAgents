@@ -20,7 +20,7 @@ package org.wso2.iot.agent.proxy;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
-import com.android.volley.AuthFailureError;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -30,16 +30,17 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
-import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.proxy.beans.EndPointInfo;
 import org.wso2.iot.agent.proxy.beans.Token;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.TokenCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants;
+import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 
 import java.util.Date;
@@ -203,11 +204,12 @@ public class APIController implements TokenCallBack {
 
 	public void sendStringRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
 	                               final boolean isSecured) {
-		RequestQueue queue =  null;
+		RequestQueue queue;
 		try {
 			queue = ServerUtilities.getCertifiedHttpClient();
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
+			return;
 		}
 
 		StringRequest request = new StringRequest(requestMethod, apiUtilities.getEndPoint(),
@@ -239,17 +241,17 @@ public class APIController implements TokenCallBack {
 			}
 
 			@Override
-			public byte[] getBody() throws AuthFailureError {
+			public byte[] getBody() {
 				return apiUtilities.getRequestParams().getBytes();
 			}
 
 			@Override
-			protected Map<String, String> getParams() throws AuthFailureError {
+			protected Map<String, String> getParams() {
 				return apiUtilities.getRequestParamsMap();
 			}
 
 			@Override
-			public Map<String, String> getHeaders() throws AuthFailureError {
+			public Map<String, String> getHeaders() {
 				Map<String, String> headers = new HashMap<>();
 				headers.put("Content-Type", "text/plain");
 				headers.put("Accept", "text/plain");
@@ -266,23 +268,20 @@ public class APIController implements TokenCallBack {
 				Constants.HttpClient.DEFAULT_TIME_OUT,
 				DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
 				DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-		if (queue != null) {
-			queue.add(request);
-		} else {
-			Log.e(TAG, "Queue is null.");
-		}
+		queue.add(request);
 	}
 
 	private void sendJsonObjectRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
 	                                   final boolean isSecured) {
-		RequestQueue queue =  null;
+		RequestQueue queue;
 		try {
 			queue = ServerUtilities.getCertifiedHttpClient();
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
+			return;
 		}
 
-		JsonObjectRequest request = null;
+		JsonObjectRequest request;
 		try {
 			request = new JsonObjectRequest(requestMethod, apiUtilities.getEndPoint(),
 			                                (apiUtilities.getRequestParams() != null) ?
@@ -305,7 +304,7 @@ public class APIController implements TokenCallBack {
                 protected Response<JSONObject> parseNetworkResponse(NetworkResponse response) {
                     String result = new String(response.data);
                     if(Constants.DEBUG_ENABLED) {
-                        if(result != null && !result.isEmpty()) {
+                        if(!result.isEmpty()) {
                             Log.d(TAG, "Result :" + result);
                         }
                     }
@@ -317,7 +316,7 @@ public class APIController implements TokenCallBack {
                 }
 
                 @Override
-                public Map<String, String> getHeaders() throws AuthFailureError {
+                public Map<String, String> getHeaders() {
                     Map<String, String> headers = new HashMap<>();
                     headers.put("Content-Type", "application/json");
                     headers.put("Accept", "*/*");
@@ -330,28 +329,28 @@ public class APIController implements TokenCallBack {
                     return headers;
                 }
             };
+			request.setRetryPolicy(new DefaultRetryPolicy(
+					Constants.HttpClient.DEFAULT_TIME_OUT,
+					DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+					DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+			queue.add(request);
 		} catch (JSONException e) {
 			Log.e(TAG, "Failed to parse request JSON", e);
 		}
-
-		request.setRetryPolicy(new DefaultRetryPolicy(
-				Constants.HttpClient.DEFAULT_TIME_OUT,
-				DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-				DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-		queue.add(request);
 	}
 
 	private void sendJsonArrayRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
 	                                   final boolean isSecured) {
-		RequestQueue queue =  null;
+		RequestQueue queue;
 		try {
 			queue = ServerUtilities.getCertifiedHttpClient();
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
+			return;
 		}
 
-		JsonArrayRequest request = null;
+		JsonArrayRequest request;
 		try {
 			request = new JsonArrayRequest(requestMethod, apiUtilities.getEndPoint(),
 			                                (apiUtilities.getRequestParams() != null) ?
@@ -374,7 +373,7 @@ public class APIController implements TokenCallBack {
 				protected Response<JSONArray> parseNetworkResponse(NetworkResponse response) {
 					String result = new String(response.data);
 					if(Constants.DEBUG_ENABLED) {
-						if(result != null && !result.isEmpty()) {
+						if(!result.isEmpty()) {
 							Log.d(TAG, "Result :" + result);
 						}
 					}
@@ -386,7 +385,7 @@ public class APIController implements TokenCallBack {
 				}
 
 				@Override
-				public Map<String, String> getHeaders() throws AuthFailureError {
+				public Map<String, String> getHeaders() {
 					Map<String, String> headers = new HashMap<>();
 					headers.put("Content-Type", "application/json");
 					headers.put("Accept", "*/*");
@@ -399,15 +398,14 @@ public class APIController implements TokenCallBack {
 					return headers;
 				}
 			};
+			request.setRetryPolicy(new DefaultRetryPolicy(
+					Constants.HttpClient.DEFAULT_TIME_OUT,
+					DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+					DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+			queue.add(request);
 		} catch (JSONException e) {
 			Log.e(TAG, "Failed to parse request JSON", e);
 		}
-
-		request.setRetryPolicy(new DefaultRetryPolicy(
-				Constants.HttpClient.DEFAULT_TIME_OUT,
-				DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-				DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-		queue.add(request);
 	}
 
 	private Token getToken(){
