@@ -1,0 +1,223 @@
+/*
+ * Copyright (c) 2019, Entgra Pvt Ltd. (http://www.wso2.org) All Rights Reserved.
+ *
+ * Entgra Pvt Ltd. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+package org.wso2.iot.agent.beans;
+
+import android.text.TextUtils;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+
+public class KioskProfile implements Serializable {
+
+    private static final long serialVersionUID = 7127842716454532152L;
+    private String cosuProfileRestrictionStartTime;
+    private String cosuProfileRestrictionEndTime;
+    DeviceGlobalConfigurations deviceGlobalConfigurations;
+    ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
+
+    public ArrayList<PerAppConfigurations> getPerAppConfigurations() {
+        return perAppConfigurations;
+    }
+
+    public void setPerAppConfigurations(ArrayList<PerAppConfigurations> perAppConfigurations) {
+        this.perAppConfigurations = perAppConfigurations;
+    }
+
+    public ArrayList<UserAppConfigurations> getUserAppConfigurations() {
+        return userAppConfigurations;
+    }
+
+    public void setUserAppConfigurations(ArrayList<UserAppConfigurations> userAppConfigurations) {
+        this.userAppConfigurations = userAppConfigurations;
+    }
+
+    // This must be activated only if isMultiUserDevice true
+    ArrayList<UserAppConfigurations> userAppConfigurations = new ArrayList<>();
+
+    // Getter Methods
+    public String getCosuProfileRestrictionStartTime() {
+        return cosuProfileRestrictionStartTime;
+    }
+
+    public String getCosuProfileRestrictionEndTime() {
+        return cosuProfileRestrictionEndTime;
+    }
+
+    public DeviceGlobalConfigurations getDeviceGlobalConfigurations() {
+        return deviceGlobalConfigurations;
+    }
+
+    // Setter Methods
+    public void setCosuProfileRestrictionStartTime(String cosuProfileRestrictionStartTime) {
+        this.cosuProfileRestrictionStartTime = cosuProfileRestrictionStartTime;
+    }
+
+    public void setCosuProfileRestrictionEndTime(String cosuProfileRestrictionEndTime) {
+        this.cosuProfileRestrictionEndTime = cosuProfileRestrictionEndTime;
+    }
+
+    public void setDeviceGlobalConfigurations(DeviceGlobalConfigurations deviceGlobalConfigurations) {
+        this.deviceGlobalConfigurations = deviceGlobalConfigurations;
+    }
+
+    public class UserAppConfigurations implements Serializable {
+        private static final long serialVersionUID = 2222842716454532152L;
+
+        String username;
+        ArrayList<String> visibleAppList = new ArrayList<>();
+
+        public String getUsername() {
+            return username;
+        }
+
+        public void setUsername(String username) {
+            this.username = username;
+        }
+
+        public ArrayList<String> getVisibleAppList() {
+            return visibleAppList;
+        }
+
+        public void setVisibleAppList(ArrayList<String> visibleAppList) {
+            this.visibleAppList = visibleAppList;
+        }
+    }
+
+    public class PerAppConfigurations implements Serializable {
+        private static final long serialVersionUID = 3333842716454532152L;
+        String appId;
+        String displayOrientation;
+        BrowserProperties browserProperties;
+
+        public String getAppId() {
+            return appId;
+        }
+
+        public void setAppId(String appId) {
+            this.appId = appId;
+        }
+
+        public String getDisplayOrientation() {
+            return displayOrientation;
+        }
+
+        public void setDisplayOrientation(String displayOrientation) {
+            this.displayOrientation = displayOrientation;
+        }
+
+        public BrowserProperties getBrowserProperties() {
+            return browserProperties;
+        }
+
+        public void setBrowserProperties(BrowserProperties browserProperties) {
+            this.browserProperties = browserProperties;
+        }
+    }
+
+    public class DeviceGlobalConfigurations implements Serializable {
+        private static final long serialVersionUID = 4444842716454532152L;
+        private String idleMediaURL;
+        private String kioskBackgroundImage;
+        private boolean isIdleGraphicsEnabled;
+        private float idleTimeout;
+        BrowserProperties browserProperties;
+        private boolean isMultiUserDevice;
+        private boolean isLoginRequired;
+
+        // Getter Methods
+
+        public String getIdleMediaURL() {
+            return idleMediaURL;
+        }
+
+        public String getKioskBackgroundImage() {
+            return kioskBackgroundImage;
+        }
+
+        public boolean getIsIdleGraphicsEnabled() {
+            return isIdleGraphicsEnabled;
+        }
+
+        public float getIdleTimeout() {
+            return idleTimeout;
+        }
+
+        public BrowserProperties getBrowserProperties() {
+            return browserProperties;
+        }
+
+        public boolean getIsMultiUserDevice() {
+            return isMultiUserDevice;
+        }
+
+        public boolean getIsLoginRequired() {
+            return isLoginRequired;
+        }
+
+        // Setter Methods
+
+        public void setIdleMediaURL(String idleMediaURL) {
+            this.idleMediaURL = idleMediaURL;
+        }
+
+        public void setKioskBackgroundImage(String kioskBackgroundImage) {
+            this.kioskBackgroundImage = kioskBackgroundImage;
+        }
+
+        public void setIsIdleGraphicsEnabled(boolean isIdleGraphicsEnabled) {
+            this.isIdleGraphicsEnabled = isIdleGraphicsEnabled;
+        }
+
+        public void setIdleTimeout(float idleTimeout) {
+            this.idleTimeout = idleTimeout;
+        }
+
+        public void setBrowserProperties(BrowserProperties browserPropertiesObject) {
+            this.browserProperties = browserPropertiesObject;
+        }
+
+        public void setIsMultiUserDevice(boolean isMultiUserDevice) {
+            this.isMultiUserDevice = isMultiUserDevice;
+        }
+
+        public void setIsLoginRequired(boolean isLoginRequired) {
+            this.isLoginRequired = isLoginRequired;
+        }
+    }
+
+    /**
+     * This is first consider if there is a per app(web clip) browser property configuration and
+     * if not it will user global configuration
+     * @param appId web clip url
+     * @return browser properties for the web clip
+     */
+    public BrowserProperties getEffectiveBrowserProperties(String appId) {
+        if ((perAppConfigurations != null && perAppConfigurations.size() > 0)) {
+            for (PerAppConfigurations perAppConfiguration : perAppConfigurations) {
+                if (perAppConfiguration.appId.equalsIgnoreCase(appId) && perAppConfiguration
+                        .browserProperties != null && !TextUtils.isEmpty(perAppConfiguration
+                        .browserProperties.getPrimaryURL())) {
+                    return perAppConfiguration.browserProperties;
+                }
+            }
+        }
+
+        return deviceGlobalConfigurations.browserProperties;
+    }
+}

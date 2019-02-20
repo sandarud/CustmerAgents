@@ -689,6 +689,9 @@ public class Constants {
         public static final String FREEZE_TIME = "lockDownStartTime";
         public static final String RELEASE_TIME = "lockDownEndTime";
         public static final String ENABLE_LOCKDOWN = "false";
+        public static final String COSU_PROFILE_UPDATED_INTENT = "COSU_PROFILE_UPDATED_INTENT";
+        public static final String WEB_CLIP_UPDATED_INTENT = "WEB_CLIP_UPDATED_INTENT";
+        public static final String KIOSK_PROFILE_DATA = "KIOSK_PROFILE_DATA";
 
         private PreferenceCOSUProfile() {
             throw new AssertionError();
@@ -826,5 +829,9 @@ public class Constants {
 
     public final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
+    }
+
+    public final class FILE_BROWSER {
+        public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
     }
 }

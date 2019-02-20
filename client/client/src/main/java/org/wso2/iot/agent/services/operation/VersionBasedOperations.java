@@ -244,6 +244,14 @@ public interface VersionBasedOperations {
     void configureCOSUProfile(Operation operation) throws AndroidAgentException;
 
     /**
+     * Configure global http proxy recommendation.
+     *
+     * @param operation operation object which contains proxy information
+     * @throws AndroidAgentException if unable to configure proxy
+     */
+    void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException;
+
+    /**
      * Checks Work-Profile policy on the device (Particular work-profile configuration in the policy
      * should be enforced).
      * @param operation - Operation object.

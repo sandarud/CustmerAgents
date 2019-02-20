@@ -41,11 +41,16 @@ import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
+import android.net.ProxyInfo;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
 import android.support.annotation.RequiresApi;
+import android.text.TextUtils;
 import android.util.Log;
+
+import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -56,6 +61,7 @@ import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
+import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -336,8 +342,8 @@ public class OperationManagerCOSU extends OperationManager {
             updatedItems = existingItems;
         }
         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
-        Message msg = new Message();
-        KioskActivity.webClipNotificationHandler.sendMessage(msg);
+        Intent intent = new Intent(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
+        context.sendBroadcast(intent);
 
     }
 
@@ -781,15 +787,17 @@ public class OperationManagerCOSU extends OperationManager {
 
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
-        int releaseTime;
-        int freezeTime;
-        try {
-            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            releaseTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime));
-            freezeTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime));
+        Gson operationPayload = new Gson();
+        KioskProfile kioskProfile = operationPayload.fromJson(operation.getPayLoad().toString(),
+                KioskProfile.class);
+        int freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
+        int releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
 
+        Intent intent=new Intent(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        intent.putExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA, kioskProfile);
+        context.sendBroadcast(intent);
+
+        if (freezeTime != 0 && releaseTime != 0) {
             Preference.putInt(getContext(),
                     Constants.PreferenceCOSUProfile.FREEZE_TIME, freezeTime);
             Preference.putInt(getContext(),
@@ -802,13 +810,29 @@ public class OperationManagerCOSU extends OperationManager {
                 KioskAlarmReceiver kioskAlarmReceiver = new KioskAlarmReceiver();
                 kioskAlarmReceiver.startAlarm(getContext());
             }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+        try {
+            JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
+            ProxyInfo proxyInfo = this.buildProxyInfo(proxyInfoPayload,
+                    proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
+            this.getDevicePolicyManager().setRecommendedGlobalProxy(this.getCdmDeviceAdmin(),
+                    proxyInfo);
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing PROFILE payload.");
-            getResultBuilder().build(operation);
+            operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
+            this.getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
+        } catch (SecurityException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Admin should be device owner to set global proxy.");
+            this.getResultBuilder().build(operation);
+            throw new AndroidAgentException("Admin is not the device owner.", e);
         }
     }
 
@@ -899,4 +923,47 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
+
+    /**
+     * Build {@link ProxyInfo} based on the given payload.
+     *
+     * @param proxyInfoPayload proxy config information
+     * @param proxyType proxy type either manual or auto.
+     * @return {@link ProxyInfo} object
+     * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
+     * @throws JSONException If unable to parse {@param proxyInfoPayload}
+     */
+    private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
+            throws AndroidAgentException, JSONException {
+        if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {
+            String pacFileUrl = proxyInfoPayload.getString(Constants.PROXY_PAC_FILE_URL);
+            if (!TextUtils.isEmpty(pacFileUrl)) {
+                Uri pacUri = Uri.parse(pacFileUrl);
+                return ProxyInfo.buildPacProxy(pacUri);
+            }
+            throw new AndroidAgentException("Proxy type is 'auto' and the proxy pac file is " +
+                    "empty.");
+        } else if (Constants.PROXY_CONFIG_TYPE_MANUAL.equals(proxyType)) {
+            StringBuilder proxyHost = new StringBuilder(
+                    proxyInfoPayload.getString(Constants.PROXY_HOST));
+            int proxyPort = proxyInfoPayload.getInt(Constants.PROXY_PORT);
+
+            if (TextUtils.isEmpty(proxyHost.toString().trim())) {
+                throw new AndroidAgentException("Proxy host is empty and cannot proceed with the " +
+                        "operation");
+            }
+
+            if (!proxyInfoPayload.isNull(Constants.PROXY_EXCL_LIST)) {
+                String proxyExclusionList = proxyInfoPayload.getString(Constants.PROXY_EXCL_LIST);
+                if (!TextUtils.isEmpty(proxyExclusionList)) {
+                    List<String> exclList = Arrays.asList(proxyExclusionList.trim()
+                            .split("\\s*,\\s*"));
+                    return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort, exclList);
+                }
+            }
+            return ProxyInfo.buildDirectProxy(proxyHost.toString(), proxyPort);
+        } else {
+            throw new AndroidAgentException("Proxy type is incorrect");
+        }
+    }
 }
