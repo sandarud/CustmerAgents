@@ -73,6 +73,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -562,10 +563,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Build {@link ProxyInfo} based on the given payload.
      *
      * @param proxyInfoPayload proxy config information
-     * @param proxyType proxy type either manual or auto.
+     * @param proxyType        proxy type either manual or auto.
      * @return {@link ProxyInfo} object
      * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
-     * @throws JSONException If unable to parse {@param proxyInfoPayload}
+     * @throws JSONException         If unable to parse {@param proxyInfoPayload}
      */
     private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
             throws AndroidAgentException, JSONException {
@@ -999,7 +1000,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Unlock the device.
      *
-     * @param operation - Operabtion object.
+     * @param operation - Operation object.
      */
     void unlockDevice(org.wso2.iot.agent.beans.Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
@@ -1054,15 +1055,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        String serverAddress = null;
-        JSONObject result = new JSONObject();
-
+        JSONObject vpnData;
+        String vpnType;
         try {
-            JSONObject vpnData = new JSONObject(operation.getPayLoad().toString());
-            if (!vpnData.isNull(resources.getString(R.string.intent_extra_server))) {
-                serverAddress = (String) vpnData.get(resources.getString(R.string.intent_extra_server));
+            vpnData = new JSONObject(operation.getPayLoad().toString());
+            vpnType = vpnData.getString(Constants.VPN_TYPE_KEY);
+            if (vpnType == null) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("VPN type is not specified");
+                resultBuilder.build(operation);
+                return;
             }
-
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing VPN payload.");
@@ -1070,24 +1073,37 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
 
-        if (serverAddress != null) {
-            Intent intent = new Intent(context, AlertActivity.class);
-            intent.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.toast_message_vpn));
-            intent.putExtra(resources.getString(R.string.intent_extra_operation_id), operation.getId());
-            intent.putExtra(resources.getString(R.string.intent_extra_payload), operation.getPayLoad().toString());
-            intent.putExtra(resources.getString(R.string.intent_extra_type),
-                    Constants.Operation.VPN);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-            context.startActivity(intent);
+        switch (vpnType) {
+            case "OpenVPN":
+                try {
+                    String config = vpnData.getString(Constants.OPENVPN_CONFIG_KEY);
+                    configureOpenVPN(config);
+                } catch (JSONException e) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Error in parsing VPN payload.");
+                    resultBuilder.build(operation);
+                    throw new AndroidAgentException("Invalid JSON format.", e);
+                }
+                break;
+            default:
+                Intent intent = new Intent(context, AlertActivity.class);
+                intent.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.toast_message_vpn));
+                intent.putExtra(resources.getString(R.string.intent_extra_operation_id), operation.getId());
+                intent.putExtra(resources.getString(R.string.intent_extra_payload), operation.getPayLoad().toString());
+                intent.putExtra(resources.getString(R.string.intent_extra_type), Constants.Operation.VPN);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                context.startActivity(intent);
         }
 
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "VPN configured");
-        }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        operation.setPayLoad(result.toString());
         resultBuilder.build(operation);
+    }
+
+    private void configureOpenVPN(String config) {
+        Intent permissionIntent = new Intent(context, OpenVPNPermissionActivity.class);
+        permissionIntent.putExtra(Constants.OPENVPN_CONFIG_KEY, config);
+        context.startActivity(permissionIntent);
     }
 
     /**
@@ -1101,7 +1117,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Constants.PreferenceFlag.VIDEO_PLAY_OPERATION)) {
             Operation videoPlayOperation = gson.fromJson(Preference.getString(context,
                     Constants.PreferenceFlag.VIDEO_PLAY_OPERATION), Operation.class);
-            if (Constants.OPERATION_VALUE_PROGRESS.equals(videoPlayOperation.getStatus())){
+            if (Constants.OPERATION_VALUE_PROGRESS.equals(videoPlayOperation.getStatus())) {
                 videoPlayOperation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 videoPlayOperation.setOperationResponse("New video playback request received");
                 resultBuilder.build(videoPlayOperation);
@@ -1341,9 +1357,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             context.startActivity(intent);
                         } else {
                             Intent i = new Intent(context, ScreenSharingService.class)
-                                            .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
-                                            .putExtra(Constants.MAX_WIDTH, maxWidth)
-                                            .putExtra(Constants.MAX_HEIGHT, maxHeight);
+                                    .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, -1)
+                                    .putExtra(Constants.MAX_WIDTH, maxWidth)
+                                    .putExtra(Constants.MAX_HEIGHT, maxHeight);
                             context.startService(i);
                         }
                         if (Constants.DEBUG_MODE_ENABLED) {
@@ -1808,7 +1824,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             if (operation.getPayLoad() != null) {
                 JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-                int notifierFrequencyValue = inputData.getInt(Constants.NOTIFIRE_FREQUENCY_VALUE_KEY);
+                int notifierFrequencyValue = inputData.getInt(Constants.NOTIFIER_FREQUENCY_VALUE_KEY);
                 Preference.putInt(context, context.getString(R.string.shared_pref_frequency),
                         notifierFrequencyValue);
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);

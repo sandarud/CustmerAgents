@@ -180,8 +180,12 @@ public class Constants {
     public static final int SIGN_IN_NOTIFICATION_ID = 0;
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
-    public static final String NOTIFIRE_FREQUENCY_VALUE_KEY = "value";
+    public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
+    public static final String VPN_TYPE_KEY = "type";
+    public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
+    public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
+
     /**
      * Device certificates.
      */
@@ -659,6 +663,7 @@ public class Constants {
         public static final String SECRET = ".SECRET";
         public static final String DNS = ".DNS";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
+        public static final String VPN_STATUS = "vpnStatus";
 
         private PreferenceFlag() {
             throw new AssertionError();

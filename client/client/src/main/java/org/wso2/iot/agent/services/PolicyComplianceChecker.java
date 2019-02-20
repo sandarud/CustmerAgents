@@ -43,6 +43,7 @@ import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 /**
  * This class is used to check device policy compliance by checking each policy
@@ -94,8 +95,8 @@ public class PolicyComplianceChecker {
             case Constants.Operation.ENROLLMENT_APP_INSTALL:
                 return operationManager.checkEnrollmentAppInstallPolicy(operation, policy);
             case Constants.Operation.VPN:
-                //TODO: Compliance VPN settings
-                policy.setCompliance(true);
+                policy.setCompliance("CONNECTED".equals(
+                        Preference.getString(context, Constants.PreferenceFlag.VPN_STATUS)));
                 return policy;
             case Constants.Operation.COSU_PROFILE_POLICY:
             case Constants.Operation.DISALLOW_ADJUST_VOLUME:

@@ -193,9 +193,10 @@
                 <action android:name="org.wso2.iot.agent.enrollment.START_SERVICE" />
             </intent-filter>
         </service>
-        <service android:name=".services.FCMMessagingService"
-            android:exported="false"
-            android:enabled="true">
+        <service
+            android:name=".services.FCMMessagingService"
+            android:enabled="true"
+            android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
@@ -288,13 +289,15 @@
             android:name=".activities.KioskRestrictionActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
-        <activity android:name=".activities.SecureBrowserActivity"
-            android:windowSoftInputMode="stateAlwaysHidden"/>
+        <activity
+            android:name=".activities.SecureBrowserActivity"
+            android:windowSoftInputMode="stateAlwaysHidden" />
         <activity
             android:name=".activities.VideoActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:screenOrientation="landscape"
             android:theme="@style/FullscreenTheme" />
+        <activity android:name=".activities.OpenVPNPermissionActivity" />
 
         <receiver
             android:name=".services.LocationUpdateReceiver"
@@ -319,6 +322,9 @@
 
         <service
             android:name=".services.ApplicationStateListenerService"
+            android:enabled="true" />
+        <service
+            android:name=".services.OpenVPNConnectService"
             android:enabled="true" />
     </application>
 

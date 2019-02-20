@@ -37,6 +37,7 @@ package org.wso2.iot.agent.services;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.os.Build;
 import android.support.annotation.RequiresApi;
@@ -178,7 +179,7 @@ public class PolicyRevokeHandler {
                     revokeAppRestrictionPolicy(operation);
                     break;
                 case Constants.Operation.VPN:
-                    //TODO: Revoke VPN settings
+                    revokeVPNPolicy(operation);
                     break;
                 case Constants.Operation.DISALLOW_ADJUST_VOLUME:
                 case Constants.Operation.DISALLOW_SMS:
@@ -241,6 +242,36 @@ public class PolicyRevokeHandler {
                     //throw new AndroidAgentException("Invalid operation code received");
             }
         }
+    }
+
+    private void revokeVPNPolicy(Operation operation) {
+        JSONObject vpnData;
+        String vpnType;
+        try {
+            vpnData = new JSONObject(operation.getPayLoad().toString());
+            vpnType = vpnData.getString(Constants.VPN_TYPE_KEY);
+            if (vpnType == null) {
+                Log.e(TAG, "VPN type is not defined");
+                return;
+            }
+        } catch (JSONException e) {
+            Log.e(TAG, "Invalid JSON format.", e);
+            return;
+        }
+
+        switch (vpnType) {
+            case "OpenVPN":
+                disconnectOpenVPN();
+                break;
+            default:
+                Log.w(TAG, "Not a known VPN type: " + vpnType);
+        }
+    }
+
+    private void disconnectOpenVPN() {
+        Intent serviceIntent = new Intent(context, OpenVPNConnectService.class);
+        serviceIntent.putExtra(Constants.OPENVPN_DISCONNECT_KEY, true);
+        context.startService(serviceIntent);
     }
 
     private void revokeWorkProfile(Operation operation) throws AndroidAgentException {
