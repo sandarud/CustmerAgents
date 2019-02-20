@@ -137,7 +137,7 @@ public class OpenVPNConnectService extends Service {
 
     private void bindWithOpenVPNService() {
         Intent OpenVPNServiceIntent = new Intent(IOpenVPNAPIService.class.getName());
-        OpenVPNServiceIntent.setPackage("de.blinkt.openvpn");
+        OpenVPNServiceIntent.setPackage(Constants.OPENVPN_APP_ID);
         bindService(OpenVPNServiceIntent, openVPNServiceConnection, Context.BIND_AUTO_CREATE);
     }
 

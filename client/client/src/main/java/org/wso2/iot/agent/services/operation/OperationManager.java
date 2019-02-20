@@ -1070,11 +1070,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing VPN payload.");
             resultBuilder.build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
+            return;
         }
 
         switch (vpnType) {
             case "OpenVPN":
+                if (!CommonUtils.isAppInstalled(context, Constants.OPENVPN_APP_ID)) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("OpenVPN application not found");
+                    resultBuilder.build(operation);
+                    return;
+                }
                 try {
                     String config = vpnData.getString(Constants.OPENVPN_CONFIG_KEY);
                     configureOpenVPN(config);
@@ -1082,7 +1088,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse("Error in parsing VPN payload.");
                     resultBuilder.build(operation);
-                    throw new AndroidAgentException("Invalid JSON format.", e);
+                    return;
                 }
                 break;
             default:

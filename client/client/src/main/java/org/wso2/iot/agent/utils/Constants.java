@@ -185,6 +185,7 @@ public class Constants {
     public static final String VPN_TYPE_KEY = "type";
     public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
     public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
+    public static final String OPENVPN_APP_ID = "de.blinkt.openvpn";
 
     /**
      * Device certificates.
