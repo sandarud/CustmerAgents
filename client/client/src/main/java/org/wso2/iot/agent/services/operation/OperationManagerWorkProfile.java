@@ -57,7 +57,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -100,7 +100,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -198,7 +198,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -214,7 +214,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -373,7 +373,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -446,7 +446,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -600,7 +600,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -620,7 +620,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -628,7 +628,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -636,7 +636,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

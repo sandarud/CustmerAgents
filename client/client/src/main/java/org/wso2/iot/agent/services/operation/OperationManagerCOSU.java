@@ -40,12 +40,9 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
-import android.os.Message;
 import android.support.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
@@ -57,7 +54,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -84,7 +80,6 @@ import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 public class OperationManagerCOSU extends OperationManager {
     private static final String TAG = OperationManagerCOSU.class.getSimpleName();
     private Context context = super.getContext();
-    private Resources resources = context.getResources();
     private ResultPayload resultBuilder = super.getResultBuilder();
     private NotificationService notificationService;
     private static final String STATUS = "status";
@@ -471,7 +466,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void enterpriseWipe(Operation operation) throws AndroidAgentException {
+    public void enterpriseWipe(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
 
@@ -629,15 +624,15 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+    public void configureWorkProfile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
-    public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
+    public void passOperationToSystemApp(Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(), operation.getCode(),
                     Boolean.toString(operation.isEnabled()), null);
@@ -673,7 +668,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void setPolicyBundle(Operation operation) throws AndroidAgentException {
+    public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }
 
@@ -750,7 +745,7 @@ public class OperationManagerCOSU extends OperationManager {
 
     @TargetApi(Build.VERSION_CODES.M)
     @Override
-    public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
+    public void setStatusBarDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -762,7 +757,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
+    public void setScreenCaptureDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -774,7 +769,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
+    public void setAutoTimeRequired(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -786,7 +781,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
+    public void configureCOSUProfile(Operation operation) {
         Gson operationPayload = new Gson();
         KioskProfile kioskProfile = operationPayload.fromJson(operation.getPayLoad().toString(),
                 KioskProfile.class);

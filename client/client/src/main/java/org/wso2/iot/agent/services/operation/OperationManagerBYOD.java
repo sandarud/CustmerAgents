@@ -298,7 +298,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -373,7 +373,7 @@ public class OperationManagerBYOD extends OperationManager {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse("Operation not supported.");
                     getResultBuilder().build(operation);
-                    Log.d(TAG, "Operation not supported.");
+                    Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
                 }
             }
 
@@ -459,7 +459,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -467,7 +467,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -475,7 +475,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -483,7 +483,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -491,7 +491,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -499,7 +499,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -507,7 +507,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -594,7 +594,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -602,7 +602,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -610,7 +610,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -618,7 +618,7 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -626,15 +626,15 @@ public class OperationManagerBYOD extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
-    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+    public void setRecommendedGlobalProxy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

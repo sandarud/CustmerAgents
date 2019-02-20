@@ -212,7 +212,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -296,7 +296,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
     @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
-    public void enterpriseWipe(Operation operation) throws AndroidAgentException {
+    public void enterpriseWipe(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
 
@@ -455,20 +455,20 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
+    public void handleDeviceOwnerRestriction(Operation operation) {
         handleOwnersRestriction(operation);
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+    public void configureWorkProfile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
-        Log.d(TAG, "Operation not supported.");
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
-    public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
+    public void passOperationToSystemApp(Operation operation) {
         if(getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(),operation.getCode(),
                     Boolean.toString(operation.isEnabled()), null);
@@ -562,7 +562,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void setPolicyBundle(Operation operation) throws AndroidAgentException {
+    public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }
 
@@ -634,7 +634,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
     @TargetApi(Build.VERSION_CODES.M)
     @Override
-    public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
+    public void setStatusBarDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -647,7 +647,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
+    public void setScreenCaptureDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -660,7 +660,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
+    public void setAutoTimeRequired(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -727,7 +727,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
 	}
 
     @Override
-    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
     }

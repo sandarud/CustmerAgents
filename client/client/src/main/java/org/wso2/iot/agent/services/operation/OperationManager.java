@@ -540,7 +540,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object which contains proxy information
      * @throws AndroidAgentException if unable to configure proxy
      */
-    void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
         try {
             JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
             ProxyInfo proxyInfo = buildProxyInfo(proxyInfoPayload,
