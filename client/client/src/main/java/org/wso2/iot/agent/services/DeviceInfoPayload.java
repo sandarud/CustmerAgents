@@ -16,7 +16,7 @@
  * under the License.
  *
  *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.wso2.org) All Rights Reserved.
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
  *
  *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
  *  Version 2.0 (the "License"); you may not use this file except
@@ -208,6 +208,11 @@ public class DeviceInfoPayload {
         property = new Device.Property();
         property.setName(Constants.Device.MAC);
         property.setValue(deviceInfo.getMACAddress());
+        properties.add(property);
+
+        property = new Device.Property();
+        property.setName(Constants.Device.IP_ADDRESSES);
+        property.setValue(deviceInfo.getIpAddresses());
         properties.add(property);
 
         property = new Device.Property();
