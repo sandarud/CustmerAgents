@@ -182,6 +182,9 @@ public class Constants {
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
     public static final String NOTIFIRE_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
+    public static final String KIOSK_MEDIA_DOWNLOAD_DIRECTORY = "kiosk_media";
+    public static final String KIOSK_THEME_DIRECTORY = "kiosk_theme";
+
     /**
      * Device certificates.
      */

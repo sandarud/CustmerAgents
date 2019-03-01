@@ -139,6 +139,8 @@ public class KioskProfile implements Serializable {
         BrowserProperties browserProperties;
         private boolean isMultiUserDevice;
         private boolean isLoginRequired;
+        private String kioskLogoImage;
+        private String kioskAppName;
 
         // Getter Methods
 
@@ -170,6 +172,14 @@ public class KioskProfile implements Serializable {
             return isLoginRequired;
         }
 
+        public String getKioskLogoImage() {
+            return kioskLogoImage;
+        }
+
+        public String getKioskAppName() {
+            return kioskAppName;
+        }
+
         // Setter Methods
 
         public void setIdleMediaURL(String idleMediaURL) {
@@ -198,6 +208,14 @@ public class KioskProfile implements Serializable {
 
         public void setIsLoginRequired(boolean isLoginRequired) {
             this.isLoginRequired = isLoginRequired;
+        }
+
+        public void setKioskLogoImage(String kioskLogoImage) {
+            this.kioskLogoImage = kioskLogoImage;
+        }
+
+        public void setKioskAppName(String kioskAppName) {
+            this.kioskAppName = kioskAppName;
         }
     }
 
