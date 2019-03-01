@@ -50,10 +50,13 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.TextUtils;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
@@ -62,6 +65,13 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkResponse;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.HttpHeaderParser;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -74,24 +84,45 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
 import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
+import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.StreamHandler;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
+import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
+
 public class KioskActivity extends Activity {
+    private static final int DEFAULT_FLAG = 0;
+    private static final int BUFFER_SIZE = 1024;
+    private static final int READ_FAILED = -1;
+    private static final int BUFFER_OFFSET = 0;
+    private static InputStreamVolleyRequest volleyDownloadRequest;
+    private final String TAG = KioskActivity.class.getSimpleName();
+    ResponseReceiver receiver;
+    Handler idleTimerHandler;
+    Runnable idleTimer;
     private Context context;
     private ImageView imageViewBatteryPlugged;
     private TextView textViewNoApps;
@@ -103,14 +134,13 @@ public class KioskActivity extends Activity {
     private int kioskExit;
     private GridView gridView;
     private AppDrawerAdapter appDrawerAdapter;
-    private final String TAG = KioskActivity.class.getSimpleName();
     private AudioManager audio;
     private int ringerMode;
     private int ringerVolume;
     private Ringtone defaultRingtone;
     private int brightness = 0;
-    private static final int DEFAULT_FLAG = 0;
-    ResponseReceiver receiver;
+    private float idleTime = 30;
+    private boolean isIdleGraphicsEnabled = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -238,45 +268,26 @@ public class KioskActivity extends Activity {
             launchKioskAppIfExists();
         }
 
-        applyKioskPolicy();
-    }
-
-    //Broadcast receiver for Ring and message operations
-    public class ResponseReceiver extends BroadcastReceiver {
-        public static final String ACTION_RESP = "org.wso2.iot.agent.activities.KioskActivity.MESSAGE_PROCESSED";
-
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            if (intent.getAction().equals(ACTION_RESP)) {
-                String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
-                String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
-                String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
-                switch (type) {
-                    case Constants.Operation.DEVICE_RING: {
-                        startRing();
-                        showRingDialog();
-                        break;
-                    }
-                    case Constants.Operation.NOTIFICATION: {
-                        showDialog(title, msg, "OK");
-                        break;
-                    }
+        idleTimerHandler = new Handler();
+        idleTimer = new Runnable() {
+            @Override
+            public void run() {
+                if (isIdleGraphicsEnabled) {
+                    Intent myIntent = new Intent(KioskActivity.this,
+                            KioskVideoActivity.class);
+                    startActivity(myIntent);
+                    stopHandler();
                 }
-            } else if (intent.getAction().equals(Constants.
-                    PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT)) {
-                refreshAppDrawer();
-            } else if (intent.getAction()
-                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
-                applyKioskPolicy();
             }
-
-        }
+        };
+        applyKioskPolicy();
     }
 
     private void applyKioskPolicy() {
         KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
         if (kioskProfile != null) {
             // TODO: handle policy changes
+            setIdleMedia(kioskProfile);
         }
     }
 
@@ -562,4 +573,175 @@ public class KioskActivity extends Activity {
             unregisterReceiver(receiver);
         }
     }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        stopHandler();
+        startHandler();
+    }
+
+    public void stopHandler() {
+        idleTimerHandler.removeCallbacks(idleTimer);
+    }
+
+    public void startHandler() {
+        idleTimerHandler.postDelayed(idleTimer, (long) idleTime * 1000);
+    }
+
+    /***
+     * Check the download directory and download links
+     * @param kioskProfile Kiosk policy global configurations
+     */
+    public void setIdleMedia(KioskProfile kioskProfile) {
+        String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
+        File mediaFolder = new File(mediaFolderPath);
+        boolean isDirCreated = true;
+        if (!mediaFolder.exists()) {
+            isDirCreated = mediaFolder.mkdir();
+            if (!isDirCreated) {
+                Log.e(TAG, "kiosk media directory not created");
+            }
+        }
+        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.getDeviceGlobalConfigurations();
+        if (globalConfigurations != null && isDirCreated) {
+            if (globalConfigurations.getIdleTimeout() != 0) {
+                idleTime = globalConfigurations.getIdleTimeout();
+            }
+            boolean isURL = Patterns.WEB_URL.matcher(globalConfigurations.getIdleMediaURL()).matches();
+            if (!TextUtils.isEmpty(globalConfigurations.getIdleMediaURL()) && isURL) {
+                isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
+                String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
+                for (String ext : extension) {
+                    if (globalConfigurations.getIdleMediaURL().endsWith(ext)) {
+                        mediaDownload(globalConfigurations.getIdleMediaURL(), "media" + ext, mediaFolderPath);
+                        break;
+                    }
+                }
+            }
+        }
+        startHandler();
+    }
+
+    private void mediaDownload(final String url, final String fileName, final String directory) {
+        final String savePath = directory + File.separator + fileName;
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, savePath);
+        }
+        RequestQueue queue = null;
+        try {
+            queue = ServerUtilities.getCertifiedHttpClient();
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+        }
+
+        volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
+                new Response.Listener<byte[]>() {
+                    @Override
+                    public void onResponse(byte[] response) {
+                        if (response != null) {
+                            FileOutputStream outStream = null;
+                            InputStream inStream = null;
+                            try {
+                                final File outputFile = new File(savePath);
+                                outStream = new FileOutputStream(outputFile);
+                                inStream = new ByteArrayInputStream(response);
+
+                                byte[] buffer = new byte[BUFFER_SIZE];
+                                int lengthFile;
+                                while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                    outStream.write(buffer, BUFFER_OFFSET, lengthFile);
+                                }
+                                Log.i(TAG, "download complete");
+
+                            } catch (IOException e) {
+                                Log.e(TAG, "File download/save failure.", e);
+                            } finally {
+                                StreamHandler.closeOutputStream(outStream, TAG);
+                                StreamHandler.closeInputStream(inStream, TAG);
+                            }
+                        } else {
+                            Log.i(TAG, "download failed");
+                        }
+                        volleyDownloadRequest = null;
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        Log.e(TAG, error.toString());
+                        volleyDownloadRequest = null;
+                    }
+                }, null) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Accept", "*/*");
+                String cookies = CookieManager.getInstance().getCookie(url +
+                        File.separator + fileName);
+                headers.put("cookie", cookies);
+                return headers;
+            }
+
+            @Override
+            protected Response<byte[]> parseNetworkResponse(NetworkResponse response) {
+                //Pass the response data here
+                if (response.statusCode == 200) {
+                    return Response.success(response.data, HttpHeaderParser.parseCacheHeaders(response));
+                } else {
+                    VolleyError error = new VolleyError("Invalid application file URL.");
+                    return Response.error(error);
+                }
+            }
+        };
+
+        volleyDownloadRequest.setRetryPolicy(new DefaultRetryPolicy(10000, 5, DEFAULT_BACKOFF_MULT) {
+            public void retry(VolleyError error) throws VolleyError {
+                String message = "Download failed due to '" + error.toString() +
+                        "'. Retrying to download again. Attempt: " + getCurrentRetryCount();
+                Log.w(TAG, message);
+                super.retry(error);
+            }
+        });
+
+        if (queue != null) {
+            queue.add(volleyDownloadRequest);
+        } else {
+            Log.e(TAG, "Volly queue unavailable");
+        }
+    }
+
+    //Broadcast receiver for Ring and message operations
+    public class ResponseReceiver extends BroadcastReceiver {
+        public static final String ACTION_RESP = "org.wso2.iot.agent.activities.KioskActivity.MESSAGE_PROCESSED";
+
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent.getAction().equals(ACTION_RESP)) {
+                String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
+                String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
+                String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
+                switch (type) {
+                    case Constants.Operation.DEVICE_RING: {
+                        startRing();
+                        showRingDialog();
+                        break;
+                    }
+                    case Constants.Operation.NOTIFICATION: {
+                        showDialog(title, msg, "OK");
+                        break;
+                    }
+                }
+            } else if (intent.getAction().equals(Constants.
+                    PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT)) {
+                refreshAppDrawer();
+            } else if (intent.getAction()
+                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
+                applyKioskPolicy();
+            }
+
+        }
+    }
+
 }
