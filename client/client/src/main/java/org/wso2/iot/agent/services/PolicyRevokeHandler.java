@@ -259,6 +259,10 @@ public class PolicyRevokeHandler {
 
         switch (vpnType) {
             case "OpenVPN":
+                if (!CommonUtils.isAppInstalled(context, Constants.OPENVPN_APP_ID)) {
+                    Log.w(TAG, "OpenVPN application not found");
+                    return;
+                }
                 disconnectOpenVPN();
                 break;
             default:
