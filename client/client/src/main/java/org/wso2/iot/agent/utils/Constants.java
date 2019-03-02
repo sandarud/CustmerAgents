@@ -79,6 +79,7 @@ public class Constants {
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
     public static final String HTTPS_PROTOCOL = "https://";
+    public static final String AT = "@";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
@@ -474,6 +475,7 @@ public class Constants {
         public static final String SERIAL = "SERIAL";
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
+        public static final String IP_ADDRESSES = "IP_ADDRESSES";
         public static final String IMSI = "IMSI";
         public static final String MODEL = "DEVICE_MODEL";
         public static final String VENDOR = "VENDOR";
