@@ -77,7 +77,7 @@ public class OpenVPNPermissionActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Bundle extras = getIntent().getExtras();
-        if (extras != null) {
+        if (extras != null && (extras.containsKey(Constants.OPENVPN_CONFIG_KEY) || extras.containsKey(Constants.OPENVPN_DISCONNECT_KEY))) {
             config = extras.getString(Constants.OPENVPN_CONFIG_KEY);
             bindWithOpenVPNService();
         }
@@ -108,7 +108,11 @@ public class OpenVPNPermissionActivity extends Activity {
 
     private void configureOpenVPN() {
         Intent serviceIntent = new Intent(this, OpenVPNConnectService.class);
-        serviceIntent.putExtra(Constants.OPENVPN_CONFIG_KEY, config);
+        if (config == null) {
+            serviceIntent.putExtra(Constants.OPENVPN_DISCONNECT_KEY, true);
+        } else {
+            serviceIntent.putExtra(Constants.OPENVPN_CONFIG_KEY, config);
+        }
         startService(serviceIntent);
     }
 }

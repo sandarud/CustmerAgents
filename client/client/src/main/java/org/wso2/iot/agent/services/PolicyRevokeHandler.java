@@ -40,13 +40,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.os.Build;
-import android.support.annotation.RequiresApi;
 import android.util.Log;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -271,9 +271,10 @@ public class PolicyRevokeHandler {
     }
 
     private void disconnectOpenVPN() {
-        Intent serviceIntent = new Intent(context, OpenVPNConnectService.class);
-        serviceIntent.putExtra(Constants.OPENVPN_DISCONNECT_KEY, true);
-        context.startService(serviceIntent);
+        Intent permissionIntent = new Intent(context, OpenVPNPermissionActivity.class);
+        permissionIntent.putExtra(Constants.OPENVPN_DISCONNECT_KEY, true);
+        permissionIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(permissionIntent);
     }
 
     private void revokeWorkProfile(Operation operation) throws AndroidAgentException {

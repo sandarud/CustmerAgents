@@ -29,6 +29,7 @@ import android.os.RemoteException;
 import android.support.annotation.Nullable;
 import android.util.Log;
 
+import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -40,6 +41,7 @@ public class OpenVPNConnectService extends Service {
     private static final String TAG = OpenVPNConnectService.class.getSimpleName();
 
     protected IOpenVPNAPIService openVPNAPIService = null;
+    private String config;
 
     /**
      * Class for interacting with the main interface of the service.
@@ -54,6 +56,19 @@ public class OpenVPNConnectService extends Service {
             // service through an IDL interface, so get a client-side
             // representation of that from the raw service object.
             openVPNAPIService = IOpenVPNAPIService.Stub.asInterface(service);
+            try {
+                // Request permission to use the API
+                Intent intent = openVPNAPIService.prepare(getPackageName());
+                if (intent != null) {
+                    Log.e(TAG, "Open VPN service is not authorized! This should never happen.");
+                    stopSelf();
+                    return;
+                }
+            } catch (RemoteException e) {
+                Log.e(TAG, "Error occurred when connecting with OpenVPN service.", e);
+                Preference.putString(OpenVPNConnectService.this, Constants.PreferenceFlag.VPN_STATUS, "ERROR");
+                return;
+            }
             try {
                 openVPNAPIService.registerStatusCallback(openVPNStatusCallback);
             } catch (RemoteException e) {
@@ -106,7 +121,7 @@ public class OpenVPNConnectService extends Service {
         }
         if (intent != null) {
             if (intent.hasExtra(Constants.OPENVPN_CONFIG_KEY)) {
-                final String config = intent.getStringExtra(Constants.OPENVPN_CONFIG_KEY);
+                config = intent.getStringExtra(Constants.OPENVPN_CONFIG_KEY);
                 new Handler().postDelayed(new Runnable() {
                     @Override
                     public void run() {
@@ -136,9 +151,9 @@ public class OpenVPNConnectService extends Service {
     }
 
     private void bindWithOpenVPNService() {
-        Intent OpenVPNServiceIntent = new Intent(IOpenVPNAPIService.class.getName());
-        OpenVPNServiceIntent.setPackage(Constants.OPENVPN_APP_ID);
-        bindService(OpenVPNServiceIntent, openVPNServiceConnection, Context.BIND_AUTO_CREATE);
+        Intent openVPNServiceIntent = new Intent(IOpenVPNAPIService.class.getName());
+        openVPNServiceIntent.setPackage(Constants.OPENVPN_APP_ID);
+        bindService(openVPNServiceIntent, openVPNServiceConnection, Context.BIND_AUTO_CREATE);
     }
 
     @Nullable

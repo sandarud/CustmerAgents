@@ -1109,6 +1109,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private void configureOpenVPN(String config) {
         Intent permissionIntent = new Intent(context, OpenVPNPermissionActivity.class);
         permissionIntent.putExtra(Constants.OPENVPN_CONFIG_KEY, config);
+        permissionIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(permissionIntent);
     }
 
