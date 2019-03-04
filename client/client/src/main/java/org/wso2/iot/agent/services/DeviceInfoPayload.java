@@ -211,6 +211,11 @@ public class DeviceInfoPayload {
         properties.add(property);
 
         property = new Device.Property();
+        property.setName(Constants.Device.IP_ADDRESSES);
+        property.setValue(deviceInfo.getIpAddresses());
+        properties.add(property);
+
+        property = new Device.Property();
         property.setName(Constants.Device.MODEL);
         property.setValue(deviceInfo.getDeviceModel());
         properties.add(property);

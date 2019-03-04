@@ -45,6 +45,8 @@ import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
+import com.google.gson.Gson;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -53,6 +55,13 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.lang.reflect.Field;
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.net.SocketException;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
 
 /**
  * This class represents all the device information related APIs.
@@ -182,6 +191,41 @@ public class DeviceInfo {
 			return wInfo.getMacAddress();
 		} else {
 			return null;
+		}
+	}
+
+	/**
+	 * Get IP Addresses of the device.
+	 * @return IP Addresses
+	 * @throws AndroidAgentException
+	 */
+	public String getIpAddresses() throws AndroidAgentException {
+		try {
+			List<String> ipAddresses = new ArrayList<>();
+			Enumeration<NetworkInterface> enumNetworkInterface = NetworkInterface.
+					getNetworkInterfaces();
+			while (enumNetworkInterface.hasMoreElements()) {
+				Enumeration<InetAddress> enumInetAddress = enumNetworkInterface.nextElement().
+						getInetAddresses();
+				while (enumInetAddress.hasMoreElements()) {
+					InetAddress inetAddress = enumInetAddress.nextElement();
+					if (!inetAddress.isLoopbackAddress()) {
+						String ipAddress = inetAddress.getHostAddress();
+						if (inetAddress instanceof Inet6Address) {
+							int delimiter = ipAddress.indexOf(Constants.AT);
+							ipAddress = delimiter < 0 ? ipAddress : ipAddress
+									.substring(0, delimiter);
+						}
+						ipAddresses.add(ipAddress);
+					}
+				}
+				if (!ipAddresses.isEmpty()) {
+					return new Gson().toJson(ipAddresses);
+				}
+			}
+			return null;
+		} catch (SocketException e) {
+			throw new AndroidAgentException("Error when retrieving network interfaces");
 		}
 	}
 
