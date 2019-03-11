@@ -37,8 +37,12 @@ package org.wso2.iot.agent.api;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothPan;
+import android.bluetooth.BluetoothProfile;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -54,6 +58,7 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.net.Inet6Address;
 import java.net.InetAddress;
@@ -62,6 +67,8 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 
 /**
  * This class represents all the device information related APIs.
@@ -185,10 +192,29 @@ public class DeviceInfo {
 	 */
 	@SuppressLint("HardwareIds")
 	public String getMACAddress() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+			return devicePolicyManager.getWifiMacAddress(cdmDeviceAdmin);
+		} else {
+			WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+			if (wifiManager != null) {
+				WifiInfo wInfo = wifiManager.getConnectionInfo();
+				return wInfo.getMacAddress();
+			} else {
+				return null;
+			}
+		}
+	}
+
+	/**
+	 * Returns the device WiFi BSSID.
+	 * @return - Device WiFi BSSID.
+	 */
+	@SuppressLint("HardwareIds")
+	public String getBSSID() {
 		WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
 		if (wifiManager != null) {
 			WifiInfo wInfo = wifiManager.getConnectionInfo();
-			return wInfo.getMacAddress();
+			return wInfo.getBSSID();
 		} else {
 			return null;
 		}
@@ -212,16 +238,15 @@ public class DeviceInfo {
 					if (!inetAddress.isLoopbackAddress()) {
 						String ipAddress = inetAddress.getHostAddress();
 						if (inetAddress instanceof Inet6Address) {
-							int delimiter = ipAddress.indexOf(Constants.AT);
-							ipAddress = delimiter < 0 ? ipAddress : ipAddress
-									.substring(0, delimiter);
+							int delimiter = ipAddress.indexOf("%");
+							ipAddress = delimiter < 0 ? ipAddress : ipAddress.substring(0, delimiter);
 						}
 						ipAddresses.add(ipAddress);
 					}
 				}
-				if (!ipAddresses.isEmpty()) {
-					return new Gson().toJson(ipAddresses);
-				}
+			}
+			if (!ipAddresses.isEmpty()) {
+				return new Gson().toJson(ipAddresses);
 			}
 			return null;
 		} catch (SocketException e) {
@@ -301,5 +326,84 @@ public class DeviceInfo {
 	private boolean isDeviceAdminActive() {
 		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
 	}
+
+    /**
+     * This method is used to get the MAC address of bluetooth hardware
+     *
+     * @return bluetooth MAC address
+     */
+	@SuppressLint("HardwareIds")
+	public String getBluetoothMacAddress() {
+		BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+			if (isSystemApp()) {
+				return bluetoothAdapter.getAddress();
+			} else {
+				return null;
+			}
+		} else {
+			return bluetoothAdapter.getAddress();
+		}
+	}
+
+    /**
+     * This method is used to get status of WiFi AP.
+     *
+     * @return true if WiFi AP enabled
+     * @throws AndroidAgentException when agent is not a system app
+     */
+    public boolean isWiFiTetheringEnabled() throws AndroidAgentException{
+        if (isSystemApp()) {
+            WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wifiManager != null) {
+                return wifiManager.isWifiApEnabled();
+            } else {
+                return false;
+            }
+        } else {
+            throw new AndroidAgentException("Does not have system app privileges");
+        }
+    }
+
+    /**
+     * This method is used to get status of Bluetooth AP.
+     *
+     * @return true if bluetooth AP enabled
+     * @throws AndroidAgentException when agent is not a system app
+     */
+    public boolean isBluetoothTetheringEnabled() throws AndroidAgentException{
+        Class<?> classBluetoothPan = BluetoothPan.class;
+        Class<?> noparams[] = {};
+        Method mIsBTTetheringOn;
+        Constructor<?> cBTPan;
+        try {
+            mIsBTTetheringOn = classBluetoothPan.getDeclaredMethod("isTetheringOn", noparams);
+            cBTPan = classBluetoothPan.getDeclaredConstructor(Context.class, BluetoothProfile.ServiceListener.class);
+        } catch (NoSuchMethodException e) {
+            throw new AndroidAgentException("Unable to get bluetooth pan declared methods", e);
+        }
+        cBTPan.setAccessible(true);
+        Object btServiceInstance;
+        try {
+            btServiceInstance = cBTPan.newInstance(context, new BluetoothProfile.ServiceListener(){
+
+                @Override
+                public void onServiceConnected(int profile, BluetoothProfile proxy) {
+                }
+
+                @Override
+                public void onServiceDisconnected(int profile) {
+                }
+            });
+            return (Boolean) mIsBTTetheringOn.invoke(btServiceInstance);
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
+            throw new AndroidAgentException("Unable detect PAN status", e);
+        }
+    }
+
+    private boolean isSystemApp() {
+        return (context.getApplicationInfo().flags
+                & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+    }
 
 }

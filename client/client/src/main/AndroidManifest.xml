@@ -36,6 +36,7 @@
     package="org.wso2.iot.agent"
     android:sharedUserId="${sharedUserId}">
 
+    <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" />
@@ -314,6 +315,7 @@
             android:screenOrientation="landscape"
             android:theme="@style/FullscreenTheme" />
         <activity android:name=".file.browser.FileBrowserActivity" />
+        <activity android:name=".activities.OpenVPNPermissionActivity" />
 
         <receiver
             android:name=".services.LocationUpdateReceiver"

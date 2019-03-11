@@ -79,7 +79,6 @@ public class Constants {
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
     public static final String HTTPS_PROTOCOL = "https://";
-    public static final String AT = "@";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
@@ -480,6 +479,9 @@ public class Constants {
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
         public static final String IP_ADDRESSES = "IP_ADDRESSES";
+        public static final String BLUETOOTH_MAC = "BLUETOOTH_MAC";
+        public static final String WIFI_TETHERING_ENABLED = "WIFI_TETHERING_ENABLED";
+        public static final String BT_TETHERING_ENABLED = "BT_TETHERING_ENABLED";
         public static final String IMSI = "IMSI";
         public static final String MODEL = "DEVICE_MODEL";
         public static final String VENDOR = "VENDOR";
@@ -499,6 +501,7 @@ public class Constants {
         public static final String INFO = "DEVICE_INFO";
         public static final String FCM_TOKEN = "FCM_TOKEN";
         public static final String WIFI_SSID = "WIFI_SSID";
+        public static final String WIFI_BSSID = "WIFI_BSSID";
         public static final String WIFI_SIGNAL_STRENGTH = "WIFI_SIGNAL_STRENGTH";
         public static final String NETWORK_INFO = "NETWORK_INFO";
         public static final String WIFI_SCAN_RESULT = "WIFI_SCAN_RESULT";

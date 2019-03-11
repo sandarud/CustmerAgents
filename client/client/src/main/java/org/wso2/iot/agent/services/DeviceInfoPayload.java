@@ -210,6 +210,40 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getMACAddress());
         properties.add(property);
 
+        String bssid = deviceInfo.getBSSID();
+        if (bssid != null) {
+            property = new Device.Property();
+            property.setName(Constants.Device.WIFI_BSSID);
+            property.setValue(bssid);
+            properties.add(property);
+        }
+
+        String bluetoothMAC = deviceInfo.getBluetoothMacAddress();
+        if (bluetoothMAC != null) {
+            property = new Device.Property();
+            property.setName(Constants.Device.BLUETOOTH_MAC);
+            property.setValue(bluetoothMAC);
+            properties.add(property);
+        }
+
+        try {
+            property = new Device.Property();
+            property.setName(Constants.Device.WIFI_TETHERING_ENABLED);
+            property.setValue(String.valueOf(deviceInfo.isWiFiTetheringEnabled()));
+            properties.add(property);
+        } catch (AndroidAgentException e) {
+            Log.w(TAG, e.getMessage(), e);
+        }
+
+        try {
+            property = new Device.Property();
+            property.setName(Constants.Device.BT_TETHERING_ENABLED);
+            property.setValue(String.valueOf(deviceInfo.isBluetoothTetheringEnabled()));
+            properties.add(property);
+        } catch (AndroidAgentException e) {
+            Log.w(TAG, e.getMessage(), e);
+        }
+
         property = new Device.Property();
         property.setName(Constants.Device.IP_ADDRESSES);
         property.setValue(deviceInfo.getIpAddresses());
