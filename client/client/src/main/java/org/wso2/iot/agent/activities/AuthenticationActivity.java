@@ -60,6 +60,7 @@ import android.support.v4.app.ActivityCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v7.app.AppCompatActivity;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.util.Linkify;
 import android.util.Log;
@@ -1004,6 +1005,14 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                         equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
                                     Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
                                             param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
+                                } else if (param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
+                                    String version = param.getString(Constants.PreferenceFlag
+                                            .SHARED_PREF_CONFIG_VALUE);
+                                    if (!TextUtils.isEmpty(version)) {
+                                        Preference.putString(context, Constants.SERVER_VERSION,
+                                                version);
+                                    }
                                 }
                             }
                             String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);

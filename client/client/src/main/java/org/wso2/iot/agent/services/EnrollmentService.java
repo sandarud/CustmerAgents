@@ -42,6 +42,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.google.android.gms.tasks.OnFailureListener;
@@ -295,6 +296,14 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                         equals(Constants.PreferenceFlag.SHARED_PREF_GCM)){
                                     Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
                                                          param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
+                                } else if (param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
+                                    String version = param.getString(Constants.PreferenceFlag
+                                            .SHARED_PREF_CONFIG_VALUE);
+                                    if (!TextUtils.isEmpty(version)) {
+                                        Preference.putString(context, Constants.SERVER_VERSION,
+                                                version);
+                                    }
                                 }
                             }
                             String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
