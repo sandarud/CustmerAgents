@@ -192,7 +192,8 @@ public class DeviceInfo {
 	 */
 	@SuppressLint("HardwareIds")
 	public String getMACAddress() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && devicePolicyManager
+				.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
 			return devicePolicyManager.getWifiMacAddress(cdmDeviceAdmin);
 		} else {
 			WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
