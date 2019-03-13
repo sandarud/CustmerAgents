@@ -224,9 +224,10 @@ public class DeviceInfo {
 	/**
 	 * Get IP Addresses of the device.
 	 * @return IP Addresses
-	 * @throws AndroidAgentException
+	 * @throws AndroidAgentException when retrieving network interfaces
 	 */
 	public String getIpAddresses() throws AndroidAgentException {
+		int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
 		try {
 			List<String> ipAddresses = new ArrayList<>();
 			Enumeration<NetworkInterface> enumNetworkInterface = NetworkInterface.
@@ -239,6 +240,9 @@ public class DeviceInfo {
 					if (!inetAddress.isLoopbackAddress()) {
 						String ipAddress = inetAddress.getHostAddress();
 						if (inetAddress instanceof Inet6Address) {
+							if (serverVersion < Constants.ServerVersion.IOTS_350) {
+								continue; // We are not sending IPv6 Addresses to previous versions
+							}
 							int delimiter = ipAddress.indexOf("%");
 							ipAddress = delimiter < 0 ? ipAddress : ipAddress.substring(0, delimiter);
 						}
@@ -247,6 +251,13 @@ public class DeviceInfo {
 				}
 			}
 			if (!ipAddresses.isEmpty()) {
+				// We need to ensure maximum IP address length won't exceed 100 chars to be compatible with
+				// previous versions.
+				if (serverVersion < Constants.ServerVersion.IOTS_350){
+					while (ipAddresses.size() > 4) {
+						ipAddresses.remove(ipAddresses.size() - 1);
+					}
+				}
 				return new Gson().toJson(ipAddresses);
 			}
 			return null;

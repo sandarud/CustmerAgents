@@ -843,4 +843,9 @@ public class Constants {
     public final class FILE_BROWSER {
         public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
     }
+
+    public final class ServerVersion {
+        public static final int IOTS_340 = 340;
+        public static final int IOTS_350 = 350;
+    }
 }

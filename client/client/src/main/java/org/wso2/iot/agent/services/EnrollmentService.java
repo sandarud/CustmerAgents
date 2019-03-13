@@ -301,8 +301,8 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                     String version = param.getString(Constants.PreferenceFlag
                                             .SHARED_PREF_CONFIG_VALUE);
                                     if (!TextUtils.isEmpty(version)) {
-                                        Preference.putString(context, Constants.SERVER_VERSION,
-                                                version);
+                                        Preference.putInt(context, Constants.SERVER_VERSION,
+                                                CommonUtils.getServerVersionCode(version));
                                     }
                                 }
                             }
