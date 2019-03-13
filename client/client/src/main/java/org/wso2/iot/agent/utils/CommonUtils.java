@@ -942,4 +942,19 @@ public class CommonUtils {
         return mIntent != null;
     }
 
+    /**
+     * Get server version code
+     *
+     * @param versionName - Server version name.
+     * @return appInstalled - App installed status.
+     */
+    public static int getServerVersionCode(String versionName) {
+        try {
+            return Integer.parseInt(versionName.replace(".", ""));
+        } catch (Exception e) {
+            Log.e(TAG, "Error occurred while getting version code from string '" + versionName + "'", e);
+            return 0;
+        }
+    }
+
 }
