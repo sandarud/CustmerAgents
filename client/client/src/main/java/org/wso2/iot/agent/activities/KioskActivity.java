@@ -507,7 +507,6 @@ public class KioskActivity extends Activity {
                     textViewNoApps.setVisibility(View.INVISIBLE);
                     gridView.setVisibility(View.VISIBLE);
                 }
-
             }
         });
 
