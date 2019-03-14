@@ -37,10 +37,10 @@ public class BrowserProperties implements Serializable {
     String primaryURL;
     boolean isTopBarEnabled;
     boolean isAddressBarEnabled;
-    boolean showBackController;// TODO
+    boolean showBackController;
     boolean isForwardControllerEnabled;
-    boolean isReloadEnabled;
     boolean isHomeButtonEnabled;
+    boolean isReloadEnabled;
     boolean lockToPrimaryURL;
     boolean isJavascriptEnabled;
     boolean isTextCopyEnabled;
@@ -59,12 +59,13 @@ public class BrowserProperties implements Serializable {
     // Assets and resources are still accessible using file:///android_asset and file:///android_res.
     // File access is enabled by default.
     boolean isFileAccessAllowed;
-    // Whether JavaScript running in the context of a file scheme URL should be allowed to
-    // access content from other file scheme URLs
-    boolean isAllowedFileAccessFromFileURLs;
     //  Whether JavaScript running in the context of a file scheme URL should be allowed to
     // access content from any origin
     boolean isAllowedUniversalAccessFromFileURLs;
+    // Whether JavaScript running in the context of a file scheme URL should be allowed to
+    // access content from other file scheme URLs. if isAllowedUniversalAccessFromFileURLs is true,
+    // this value is ignored.
+    boolean isAllowedFileAccessFromFileURLs;
     // true if the WebView should enable Application Caches
     // Note that in order for the Application Caches API to be enabled,
     // a valid database path must also be supplied to setAppCachePath(String).
@@ -73,6 +74,7 @@ public class BrowserProperties implements Serializable {
     // A String path to the directory containing Application Caches files.
     // example "/data/data/com.your.package.appname/cache" or Context.getCacheDir()
     String appCachePath;
+    private int cacheMode;
 
     // whether the WebView should load image resources
     boolean isLoadsImagesAutomatically;
@@ -133,7 +135,7 @@ public class BrowserProperties implements Serializable {
     int minimumFontSize; // Will not be adding
     int minimumLogicalFontSize;// Will not be adding
 
-    private int cacheMode;
+
     private int mixedContentMode;
 
     List<String> blacklistedUrls;
@@ -554,11 +556,11 @@ public class BrowserProperties implements Serializable {
     }
 
     public static BrowserProperties getDefaultBrowserProperties() {
-        BrowserProperties browserProperties = new BrowserProperties();
-        //browserProperties.setPrimaryURL("https://www.google.com");
-        browserProperties.setLockToPrimaryURL(true);
-        browserProperties.setJavascriptEnabled(true);
 
+        BrowserProperties browserProperties = new BrowserProperties();
+
+
+        //browserProperties.setPrimaryURL("https://www.google.com");
         //everything is listed under top bar
         browserProperties.setTopBarEnabled(false);
         browserProperties.setAddressBarEnabled(false);
@@ -567,12 +569,20 @@ public class BrowserProperties implements Serializable {
         browserProperties.setHomeButtonEnabled(true);
         browserProperties.setReloadEnabled(false);
 
-        browserProperties.setShowBackController(true);
+        browserProperties.setLockToPrimaryURL(true);
+        browserProperties.setJavascriptEnabled(true);
         browserProperties.setTextCopyEnabled(false);
         browserProperties.setDownloadsEnabled(false);
+        //browserProperties.setDownloadToSafeFolderEnabled(true);
+        //browserProperties.setDownloadToExternalSDcard(false);
         browserProperties.setLockedToBrowser(false);
-        browserProperties.setDownloadsEnabled(false);
         browserProperties.setFormAutoFillEnabled(false);
+        browserProperties.setContentAccessEnabled(false);
+        browserProperties.setFileAccessAllowed(false);
+
+        browserProperties.setAllowedUniversalAccessFromFileURLs(false);
+        browserProperties.setAllowedFileAccessFromFileURLs(false);
+
 
         browserProperties.setAppCacheEnabled(false);
         browserProperties.setAppCachePath("");// only if setAppCacheEnabled true Do not add by default.
@@ -590,7 +600,6 @@ public class BrowserProperties implements Serializable {
         browserProperties.setBlockNetworkLoads(false);
 
         browserProperties.setSupportZoomEnabled(true);
-        browserProperties.setBuiltInZoomControlsEnabled(true); // if setSupportZoomEnabled true
         browserProperties.setDisplayZoomControls(true);
 
         browserProperties.setTextZoom(DEFAULT_TEXT_ZOOM);
