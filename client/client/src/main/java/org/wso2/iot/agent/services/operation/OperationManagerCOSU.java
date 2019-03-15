@@ -788,6 +788,8 @@ public class OperationManagerCOSU extends OperationManager {
         int freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
         int releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
 
+        // A broad cast is send so that Kiosk Activity or Secure browser will get an alert on
+        // the updated profile.
         Intent intent=new Intent(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         intent.putExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA, kioskProfile);
         context.sendBroadcast(intent);

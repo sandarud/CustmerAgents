@@ -492,18 +492,24 @@ public class KioskActivity extends Activity {
     }
 
     private void refreshAppDrawer() {
-        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
-        if (existingItems == null || existingItems.size() <= 1) {
-            if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                gridView.setVisibility(View.INVISIBLE);
-                textViewNoApps.setVisibility(View.VISIBLE);
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+                if (existingItems == null || existingItems.size() <= 1) {
+                    if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
+                        gridView.setVisibility(View.INVISIBLE);
+                        textViewNoApps.setVisibility(View.VISIBLE);
+                    }
+                } else {
+                    appDrawerAdapter.setAppList();
+                    appDrawerAdapter.notifyDataSetChanged();
+                    textViewNoApps.setVisibility(View.INVISIBLE);
+                    gridView.setVisibility(View.VISIBLE);
+                }
             }
-        } else {
-            appDrawerAdapter.setAppList();
-            appDrawerAdapter.notifyDataSetChanged();
-            textViewNoApps.setVisibility(View.INVISIBLE);
-            gridView.setVisibility(View.VISIBLE);
-        }
+        });
+
     }
 
     private void startRing() {
