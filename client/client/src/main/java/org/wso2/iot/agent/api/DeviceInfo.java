@@ -377,6 +377,28 @@ public class DeviceInfo {
         }
     }
 
+	/**
+	 * This method is used to check USB tethering is enabled
+	 *
+	 * @return true if USB tethering enabled
+	 * @throws AndroidAgentException when agent is not a system app
+	 */
+	public boolean isUSBTetheringEnabled() throws AndroidAgentException {
+		try {
+			Enumeration<NetworkInterface> enumNetworkInterface = NetworkInterface.
+					getNetworkInterfaces();
+			while (enumNetworkInterface.hasMoreElements()) {
+				NetworkInterface intf = enumNetworkInterface.nextElement();
+				if (intf.getName().contains("rndis")) {
+					return true;
+				}
+			}
+		} catch (Exception e) {
+			throw new AndroidAgentException("Error when detecting USB tethering status", e);
+		}
+		return false;
+	}
+
     /**
      * This method is used to get status of Bluetooth AP.
      *

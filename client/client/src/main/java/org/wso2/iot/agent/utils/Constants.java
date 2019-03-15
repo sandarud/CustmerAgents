@@ -483,6 +483,7 @@ public class Constants {
         public static final String BLUETOOTH_MAC = "BLUETOOTH_MAC";
         public static final String WIFI_TETHERING_ENABLED = "WIFI_TETHERING_ENABLED";
         public static final String BT_TETHERING_ENABLED = "BT_TETHERING_ENABLED";
+        public static final String USB_TETHERING_ENABLED = "USB_TETHERING_ENABLED";
         public static final String IMSI = "IMSI";
         public static final String MODEL = "DEVICE_MODEL";
         public static final String VENDOR = "VENDOR";
