@@ -237,6 +237,15 @@ public class DeviceInfoPayload {
 
         try {
             property = new Device.Property();
+            property.setName(Constants.Device.USB_TETHERING_ENABLED);
+            property.setValue(String.valueOf(deviceInfo.isUSBTetheringEnabled()));
+            properties.add(property);
+        } catch (AndroidAgentException e) {
+            Log.w(TAG, e.getMessage(), e);
+        }
+
+        try {
+            property = new Device.Property();
             property.setName(Constants.Device.BT_TETHERING_ENABLED);
             property.setValue(String.valueOf(deviceInfo.isBluetoothTetheringEnabled()));
             properties.add(property);
