@@ -207,7 +207,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
             String serverURL = utils.getServerURL(context) + Constants.OAUTH_ENDPOINT;
 
             if (isValidTenant()) {
-                username = username.trim() + context.getResources().getString(R.string.intent_extra_at) +
+                username = username.trim() + Constants.AT_SYMBOL +
                         currentTenant.getTenantDomain().trim();
             }
 

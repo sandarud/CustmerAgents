@@ -127,6 +127,7 @@ public class Constants {
     public static final String LAUNCHER_BATTERY_LABEL = "Battery :";
     public static final String LAUNCHER_DATE_LABEL = "Date : ";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
+    public static final String AT_SYMBOL = "@";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     public static final String SERVER_APP_ENDPOINT = AUTHENTICATOR_IN_USE.equals(MUTUAL_SSL_AUTHENTICATOR) ?
             "/api/device-mgt/android/mssl/v" + SERVER_API_VERSION + "/"

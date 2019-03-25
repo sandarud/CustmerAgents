@@ -181,9 +181,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             etPassword.setFocusable(true);
             etPassword.requestFocus();
             String tenantedUserName = Preference.getString(context, Constants.USERNAME);
-            String nameAndDomain[] = tenantedUserName.split("@");
+            String nameAndDomain[] = tenantedUserName.split(Constants.AT_SYMBOL);
             if (nameAndDomain.length == 3) {
-                etUsername.setText(nameAndDomain[0] + "@" + nameAndDomain[1]);
+                etUsername.setText(nameAndDomain[0] + Constants.AT_SYMBOL + nameAndDomain[1]);
                 etDomain.setText(nameAndDomain[2]);
             } else if (nameAndDomain.length == 2) {
                 etUsername.setText(nameAndDomain[0]);
@@ -420,7 +420,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     private void proceedToAuthentication() {
         if (etDomain.getText() != null && !etDomain.getText().toString().trim().isEmpty()) {
-            usernameVal += getResources().getString(R.string.intent_extra_at) + etDomain.getText().toString().trim();
+            usernameVal += Constants.AT_SYMBOL + etDomain.getText().toString().trim();
         }
         if (Constants.SYSTEM_APP_ENABLED &&
                 !CommonUtils.isSystemAppInstalled(context)) {
@@ -595,10 +595,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             Editable tenantDomain = etDomain.getText();
 
             if (tenantDomain != null && !tenantDomain.toString().trim().isEmpty()) {
-                username =
-                        etUsername.getText().toString().trim() +
-                                context.getResources().getString(R.string.intent_extra_at) + tenantDomain.toString().trim();
-
+                username = etUsername.getText().toString().trim() +
+                        Constants.AT_SYMBOL + tenantDomain.toString().trim();
             } else {
                 username = etUsername.getText().toString().trim();
             }
