@@ -43,6 +43,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
@@ -111,6 +116,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import static android.graphics.drawable.Drawable.createFromPath;
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public class KioskActivity extends Activity {
@@ -273,9 +279,9 @@ public class KioskActivity extends Activity {
             @Override
             public void run() {
                 if (isIdleGraphicsEnabled) {
-                    Intent myIntent = new Intent(KioskActivity.this,
+                    Intent kioskVideoAct = new Intent(KioskActivity.this,
                             KioskVideoActivity.class);
-                    startActivity(myIntent);
+                    startActivity(kioskVideoAct);
                     stopHandler();
                 }
             }
@@ -288,6 +294,7 @@ public class KioskActivity extends Activity {
         if (kioskProfile != null) {
             // TODO: handle policy changes
             setIdleMedia(kioskProfile);
+            checkThemeDirectory(kioskProfile);
         }
     }
 
@@ -603,31 +610,107 @@ public class KioskActivity extends Activity {
         String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
                 Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
         File mediaFolder = new File(mediaFolderPath);
-        boolean isDirCreated = true;
-        if (!mediaFolder.exists()) {
+        boolean isDirCreated = mediaFolder.exists();
+        if (!isDirCreated) {
             isDirCreated = mediaFolder.mkdir();
             if (!isDirCreated) {
                 Log.e(TAG, "kiosk media directory not created");
             }
         }
-        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.getDeviceGlobalConfigurations();
+        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
+                getDeviceGlobalConfigurations();
         if (globalConfigurations != null && isDirCreated) {
+            String mediaUrl = globalConfigurations.getIdleMediaURL();
             if (globalConfigurations.getIdleTimeout() != 0) {
                 idleTime = globalConfigurations.getIdleTimeout();
             }
-            boolean isURL = Patterns.WEB_URL.matcher(globalConfigurations.getIdleMediaURL()).matches();
-            if (!TextUtils.isEmpty(globalConfigurations.getIdleMediaURL()) && isURL) {
+            if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
                 isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
                 String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
                 for (String ext : extension) {
-                    if (globalConfigurations.getIdleMediaURL().endsWith(ext)) {
-                        mediaDownload(globalConfigurations.getIdleMediaURL(), "media" + ext, mediaFolderPath);
+                    if (mediaUrl.endsWith(ext)) {
+                        mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
                         break;
                     }
                 }
             }
+            startHandler();
         }
-        startHandler();
+    }
+
+    /***
+     * Check theme media download directory , download links and pass data to download method
+     * @param kioskProfile Kiosk policy global configurations
+     */
+    public void checkThemeDirectory(KioskProfile kioskProfile) {
+
+        String themeFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                Constants.KIOSK_THEME_DIRECTORY;
+        File themeFolder = new File(themeFolderPath);
+        String wallpaperName = null;
+        String logoName = null;
+        String appTitle;
+
+        boolean isDirCreated = themeFolder.exists();
+        if (!isDirCreated) {
+            isDirCreated = themeFolder.mkdir();
+            if (!isDirCreated) {
+                Log.e(TAG, "kiosk media directory not created");
+            }
+        }
+        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
+                getDeviceGlobalConfigurations();
+        if (globalConfigurations != null && isDirCreated) {
+            String[] extension = {".jpg", ".png", ".jpeg"};
+            String wallpaperUrl = globalConfigurations.getKioskBackgroundImage();
+            String logoUrl = globalConfigurations.getKioskLogoImage();
+            if (!TextUtils.isEmpty(wallpaperUrl) && Patterns.WEB_URL.matcher(wallpaperUrl).matches()) {
+                for (String ext : extension) {
+                    if (wallpaperUrl.endsWith(ext)) {
+                        wallpaperName = "wallpaper" + ext;
+                        mediaDownload(wallpaperUrl, wallpaperName, themeFolderPath);
+                        break;
+                    }
+                }
+            }
+            if (!TextUtils.isEmpty(logoUrl) && Patterns.WEB_URL.matcher(logoUrl).matches()) {
+                for (String ext : extension) {
+                    if (logoUrl.endsWith(ext)) {
+                        logoName = "logo" + ext;
+                        mediaDownload(logoUrl, logoName, themeFolderPath);
+                        break;
+                    }
+                }
+            }
+            appTitle = globalConfigurations.getKioskAppName();
+            setTheme(wallpaperName, logoName, appTitle);
+        }
+    }
+
+    /**
+     * Change kiosk theme components according to theme changes
+     * @param wallpaperName kiosk background image name
+     * @param logoName kiosk application logo name
+     * @param appTitle kiosk application name
+     */
+    public void setTheme(String wallpaperName, String logoName, String appTitle) {
+
+        ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
+        imageViewBanner.setImageAlpha(170);
+        TextView textViewAppName = findViewById(R.id.textViewKiosk);
+        ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
+        imageViewWallpaper.setBackground(createFromPath(context.getFilesDir().getAbsolutePath() +
+                File.separator + Constants.KIOSK_THEME_DIRECTORY +
+                File.separator + wallpaperName));
+        textViewAppName.setText(appTitle);
+
+        ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
+        Bitmap bitmap = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
+                File.separator + Constants.KIOSK_THEME_DIRECTORY +
+                File.separator + logoName);
+        imageViewLogo.setImageBitmap(bitmap);
+        TextView appName = findViewById(R.id.textViewKiosk);
+        appName.getBackground().setAlpha(180);
     }
 
     private void mediaDownload(final String url, final String fileName, final String directory) {
