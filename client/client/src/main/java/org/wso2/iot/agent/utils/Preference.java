@@ -4,6 +4,12 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
+import java.lang.reflect.Type;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -136,6 +142,38 @@ public class Preference {
 		SharedPreferences mainPref =
 				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
 		return mainPref.getStringSet(key, null);
+	}
+
+	/**
+	 * Put String Map to shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value.
+	 * @param value   - The actual value to be saved.
+	 */
+	public static void putStringMap(Context context, String key, Map<String, String> value) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		String mapStringValue = new Gson().toJson(value);
+		Editor editor = mainPref.edit();
+		editor.putString(key, mapStringValue);
+		editor.apply();
+	}
+
+	/**
+	 * Retrieve String Map data from shared preferences in private mode.
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the value to to be retrieved.
+	 */
+	public static Map<String, String> getStringMap(Context context, String key) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		String mapStringValue = mainPref.getString(key, null);
+		Map<String, String> value = new HashMap<>();
+		if (mapStringValue != null) {
+			value = new Gson().fromJson(mapStringValue, new TypeToken<HashMap<String,
+					String>>(){}.getType());
+		}
+		return value;
 	}
 
 	/**

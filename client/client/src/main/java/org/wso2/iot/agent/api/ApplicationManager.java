@@ -15,7 +15,8 @@
  * specific language governing permissions and limitations
  * under the License.
  *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ *
+ *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
  *
  *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
  *  Version 2.0 (the "License"); you may not use this file except
@@ -127,21 +128,25 @@ public class ApplicationManager {
             if (downloadReference == referenceId) {
                 String downloadDirectoryPath = Environment.getExternalStoragePublicDirectory(Environment.
                         DIRECTORY_DOWNLOADS).getPath();
-                File file = new File(downloadDirectoryPath, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
+                String fileName = Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME;
+                if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+                    fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
+                }
+                File file = new File(downloadDirectoryPath, fileName);
                 if (file.exists()) {
                     Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_COMPLETED);
                     PackageManager pm = context.getPackageManager();
-                    PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME,
+                    PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + fileName,
                                                                 PackageManager.GET_ACTIVITIES);
                     if (info != null && info.packageName != null) {
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_APP,
                                 info.packageName);
                     }
                     Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_FILE,
-                            Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
+                            fileName);
                     try {
                         triggerInstallation(Uri.fromFile(new File(downloadDirectoryPath + File.separator +
-                                Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME)));
+                                fileName)));
                     } catch (AndroidAgentException e) {
                         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
                         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, e.getMessage());
@@ -250,7 +255,7 @@ public class ApplicationManager {
         return false;
     }
 
-    private void triggerInstallation(Uri fileUri) throws AndroidAgentException {
+    public void triggerInstallation(Uri fileUri) throws AndroidAgentException {
         if (Constants.SYSTEM_APP_ENABLED) {
             Preference.putLong(context, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT,
                     Calendar.getInstance().getTimeInMillis());
@@ -453,7 +458,15 @@ public class ApplicationManager {
             }
             IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
             context.registerReceiver(downloadReceiver, filter);
-            downloadViaDownloadManager(appUrl, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
+            if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+                if (appUrl.lastIndexOf("/") > 0) {
+                    String fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);
+                    Preference.putString(context, Constants.COSU_APP_FILE_NAME, fileName);
+                    downloadViaDownloadManager(appUrl, fileName);
+                }
+            } else {
+                downloadViaDownloadManager(appUrl, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
+            }
         } else {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Using local downloader to download the application");
@@ -578,7 +591,7 @@ public class ApplicationManager {
      *
      * @param packageName - Application package name should be passed in as a String.
      */
-    private boolean silentlyUninstallApplication(String packageName) {
+    public boolean silentlyUninstallApplication(String packageName) {
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setAppPackageName(packageName);
@@ -782,7 +795,7 @@ public class ApplicationManager {
      *
      * @param url - APK Url should be passed in as a String.
      */
-    private void downloadApp(String url) {
+    private void downloadApp(final String url) {
         RequestQueue queue = null;
         try {
             queue = ServerUtilities.getCertifiedHttpClient();
@@ -801,7 +814,13 @@ public class ApplicationManager {
                             String directory = Environment.getExternalStorageDirectory().getPath() +
                                     Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
                             File outputDirectory = new File(directory);
-                            File outputFile = new File(outputDirectory, Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME);
+                            String fileName = Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME;
+                            if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+                                if (url.lastIndexOf("/") > 0) {
+                                    fileName = url.substring(url.lastIndexOf("/") + 1);
+                                }
+                            }
+                            File outputFile = new File(outputDirectory, fileName);
                             outStream = new FileOutputStream(outputFile);
                             inStream = new ByteArrayInputStream(response);
 
@@ -811,7 +830,7 @@ public class ApplicationManager {
                             while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
                                 outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                             }
-                            String filePath = directory + Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME;
+                            String filePath = directory + fileName;
                             Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_COMPLETED);
                             triggerInstallation(Uri.fromFile(new File(filePath)));
                         } catch (IOException e) {

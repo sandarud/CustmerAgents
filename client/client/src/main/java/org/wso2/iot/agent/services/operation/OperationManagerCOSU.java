@@ -785,8 +785,14 @@ public class OperationManagerCOSU extends OperationManager {
         Gson operationPayload = new Gson();
         KioskProfile kioskProfile = operationPayload.fromJson(operation.getPayLoad().toString(),
                 KioskProfile.class);
-        int freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
-        int releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
+        int freezeTime = 0;
+        int releaseTime = 0;
+        if (!TextUtils.isEmpty(kioskProfile.getCosuProfileRestrictionStartTime())) {
+            freezeTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionStartTime());
+        }
+        if (!TextUtils.isEmpty(kioskProfile.getCosuProfileRestrictionEndTime())) {
+            releaseTime = Integer.valueOf(kioskProfile.getCosuProfileRestrictionEndTime());
+        }
 
         // A broad cast is send so that Kiosk Activity or Secure browser will get an alert on
         // the updated profile.

@@ -40,6 +40,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.os.Build;
+import android.text.TextUtils;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -519,10 +520,26 @@ public class PolicyRevokeHandler {
             JSONObject COSUProfileData = new JSONObject(operation.getPayLoad().toString());
             int lockDownTime = Preference.getInt(context, Constants.PreferenceCOSUProfile.FREEZE_TIME);
             int releaseTime = Preference.getInt(context, Constants.PreferenceCOSUProfile.RELEASE_TIME);
-            int payloadLockTime = Integer.parseInt(COSUProfileData.
-                    get(Constants.COSUProfilePolicy.deviceFreezeTime).toString());
-            int payloadReleaseTime = Integer.parseInt(COSUProfileData.
-                    get(Constants.COSUProfilePolicy.deviceReleaseTime).toString());
+            String deviceFreezeTime = null;
+            String deviceReleaseTime = null;
+            int payloadLockTime = 0;
+            int payloadReleaseTime = 0;
+            if (COSUProfileData.has(Constants.COSUProfilePolicy.deviceFreezeTime)) {
+                deviceFreezeTime = COSUProfileData
+                        .getString(Constants.COSUProfilePolicy.deviceFreezeTime);
+            }
+            if (COSUProfileData.has(Constants.COSUProfilePolicy.deviceReleaseTime)) {
+                deviceReleaseTime = COSUProfileData
+                        .getString(Constants.COSUProfilePolicy.deviceReleaseTime);
+            }
+            if (!TextUtils.isEmpty(deviceFreezeTime)) {
+                payloadLockTime = Integer.parseInt(COSUProfileData.
+                        get(Constants.COSUProfilePolicy.deviceFreezeTime).toString());
+            }
+            if (!TextUtils.isEmpty(deviceReleaseTime)) {
+                payloadReleaseTime = Integer.parseInt(COSUProfileData.
+                        get(Constants.COSUProfilePolicy.deviceReleaseTime).toString());
+            }
             if ((payloadLockTime == lockDownTime) && (payloadReleaseTime == releaseTime) &&
                     Preference.getBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)) {
                 Preference.putBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN, false);

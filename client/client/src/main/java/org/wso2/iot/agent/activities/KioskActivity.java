@@ -39,6 +39,7 @@ import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -92,13 +93,16 @@ import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
 import org.wso2.iot.agent.beans.KioskProfile;
+import org.wso2.iot.agent.beans.KioskProfile.UserAppConfigurations;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.StreamHandler;
@@ -111,6 +115,7 @@ import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -147,6 +152,10 @@ public class KioskActivity extends Activity {
     private int brightness = 0;
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
+    private Button btnKioskMultiUserSignIn;
+    private KioskProfile kioskProfile;
+    private List<UserAppConfigurations> kioskUserAppConfigurationList;
+    private Set<String> primaryUserApps = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -162,6 +171,8 @@ public class KioskActivity extends Activity {
         textViewBattery = findViewById(R.id.textViewBattery);
         textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
         imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
+        btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
+        btnKioskMultiUserSignIn.setOnClickListener(onClickKioskMultiUserSignIn);
         audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         progressBarDeviceInitializing =
                 findViewById(R.id.progressBarDeviceInitializing);
@@ -290,11 +301,12 @@ public class KioskActivity extends Activity {
     }
 
     private void applyKioskPolicy() {
-        KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
+        kioskProfile = getSavedCOSUPolicyOperation();
         if (kioskProfile != null) {
             // TODO: handle policy changes
             setIdleMedia(kioskProfile);
             checkThemeDirectory(kioskProfile);
+            provisionKioskMultiUser();
         }
     }
 
@@ -467,15 +479,18 @@ public class KioskActivity extends Activity {
 
             try {
                 JSONObject webClipData = new JSONObject(packageName);
-                appUrl = webClipData.getString(context.getResources().getString(R.string.intent_extra_identity));
+                appUrl = webClipData.getString(Constants.COSUProfilePolicy.IDENTITY);
             } catch (JSONException e) {
                 Log.i(TAG, "Package: " + packageName + " is not a web clip");
             }
             if (appUrl != null) {
-                BrowserProperties browserProperties = BrowserProperties.getDefaultBrowserProperties();
+                BrowserProperties browserProperties = null;
                 KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
                 if (kioskProfile != null) {
                     browserProperties = kioskProfile.getEffectiveBrowserProperties(appUrl);
+                }
+                if (browserProperties == null) {
+                    browserProperties = BrowserProperties.getDefaultBrowserProperties();
                 }
                 if ((browserProperties.isLockedToBrowser())) {
                     stopLockTask();
@@ -503,20 +518,23 @@ public class KioskActivity extends Activity {
             @Override
             public void run() {
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+                if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
+                    existingItems = primaryUserApps;
+                }
                 if (existingItems == null || existingItems.size() <= 1) {
                     if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                         gridView.setVisibility(View.INVISIBLE);
                         textViewNoApps.setVisibility(View.VISIBLE);
                     }
                 } else {
-                    appDrawerAdapter.setAppList();
+                    existingItems.remove(Constants.AGENT_PACKAGE);
+                    appDrawerAdapter.setAppList(existingItems);
                     appDrawerAdapter.notifyDataSetChanged();
                     textViewNoApps.setVisibility(View.INVISIBLE);
                     gridView.setVisibility(View.VISIBLE);
                 }
             }
         });
-
     }
 
     private void startRing() {
@@ -832,5 +850,117 @@ public class KioskActivity extends Activity {
 
         }
     }
+
+    /**
+     * Provision kiosk multi users based on Kiosk Profile policy.
+     */
+    private void provisionKioskMultiUser() {
+        if (kioskProfile != null) {
+            if (isKioskMultiUserEnabled()) {
+                kioskUserAppConfigurationList = kioskProfile.getUserAppConfigurations();
+                if (isKioskMultiUserEnabled() && kioskUserAppConfigurationList != null) {
+                    for (UserAppConfigurations userAppConfiguration : kioskUserAppConfigurationList) {
+                        if (Constants.COSUProfilePolicy.PRIMARY_USER
+                                .equals(userAppConfiguration.getUsername())) {
+                            Set<String> appList = new HashSet<>(userAppConfiguration
+                                    .getVisibleAppList());
+                            Set<String> webClipApps =  new HashSet<>();
+                            for (String app : appList) {
+                                if (CommonUtils.isValidJson(app)) {
+                                    webClipApps.add(app);
+                                } else {
+                                    int separatorIndex = app.lastIndexOf(Constants.COLON);
+                                    if (separatorIndex == -1) {
+                                        if (CommonUtils.isAppInstalled(context, app)) {
+                                            primaryUserApps.add(app);
+                                        }
+                                    } else {
+                                        String packageName = app.substring(0, separatorIndex);
+                                        if (CommonUtils.isAppInstalled(context, packageName)) {
+                                            primaryUserApps.add(packageName);
+                                        }
+                                    }
+                                }
+                            }
+                            primaryUserApps.add(Constants.AGENT_PACKAGE);
+                            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                                    context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+                            ComponentName adminComponent = new ComponentName(context,
+                                    AgentDeviceAdminReceiver.class);
+                            devicePolicyManager.setLockTaskPackages(adminComponent,
+                                    primaryUserApps.toArray(new String[primaryUserApps.size()]));
+                            if (!webClipApps.isEmpty()) {
+                                primaryUserApps.addAll(webClipApps);
+                            }
+                            break;
+                        }
+                    }
+                }
+                updateKioskMultiUserMap();
+                btnKioskMultiUserSignIn.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    /**
+     * Check if kiosk multi user is enabled through Kiosk Profile.
+     * @return boolean if kiosk multi user enabled or not
+     */
+    private boolean isKioskMultiUserEnabled() {
+        if (kioskProfile != null) {
+            if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+                return kioskProfile.getDeviceGlobalConfigurations().getIsMultiUserDevice();
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Update kiosk multi user map which contains multi users username against access token.
+     */
+    private void updateKioskMultiUserMap() {
+        if (kioskUserAppConfigurationList != null) {
+            String tenantDomainName = Preference.getString(context,
+                    Constants.PreferenceFlag.SHARED_PREF_TENANT_DOMAIN);
+            Map<String, String> userAccessTokenMap = Preference.getStringMap(context,
+                    Constants.PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
+            if (userAccessTokenMap != null && !userAccessTokenMap.isEmpty()) {
+                for (String key : userAccessTokenMap.keySet()) {
+                    boolean isUserAvailable = false;
+                    for (UserAppConfigurations userAppConfiguration :
+                            kioskUserAppConfigurationList) {
+                        if (TextUtils.isEmpty(tenantDomainName)) {
+                            if (key.equals(userAppConfiguration.getUsername())) {
+                                isUserAvailable = true;
+                                break;
+                            }
+                        } else {
+                            if (key.equals(tenantDomainName + userAppConfiguration.getUsername())) {
+                                isUserAvailable = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!isUserAvailable) {
+                        userAccessTokenMap.remove(key);
+                    }
+                }
+                Preference.putStringMap(context, Constants.PreferenceCOSUProfile
+                        .KIOSK_MULTI_USER_ACCESS_TOKENS, userAccessTokenMap);
+            }
+        }
+    }
+
+    /**
+     * Event on which user clicks sign in to login as kiosk multi user.
+     */
+    private View.OnClickListener onClickKioskMultiUserSignIn = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            Intent intent = new Intent(context, KioskMultipleUserAuthenticationActivity.class);
+            intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
+            startActivity(intent);
+        }
+    };
 
 }

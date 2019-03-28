@@ -51,6 +51,7 @@
     <string name="toast_message_enter_server_address">Please enter Server Address, i.e : www.abc.com</string>
     <string name="toast_error_username">Please enter username</string>
     <string name="toast_error_password">Please enter password</string>
+    <string name="toast_error_kiosk_username">Entered username is not configured for Kiosk Multiple User.</string>
     <string name="toast_message_vpn">VPN profile received from the device administrator</string>
     <string name="toast_message_reboot_failed">Device reboot failed due to insufficient privileges</string>
     <string name="toast_message_disenroll">Device disenrolled</string>
@@ -102,6 +103,10 @@
     <string name="error_enrollment_success">Device is enrolled to IoT Server</string>
     <string name="error_enrollment_failed_detail">Enrollment failed, please contact administrator.</string>
     <string name="error_authentication_failed">Incorrect login information. Please try again.</string>
+    <string name="error_kiosk_multi_user_login_failed">Login failed</string>
+    <string name="error_kiosk_multi_user_authentication_failed">Kiosk multi user login failed.</string>
+    <string name="error_kiosk_multi_user_apps_not_installed">Configured apps are not installed to display</string>
+    <string name="error_kiosk_multi_user_apps_not_configured">No apps configured for user</string>
     <string name="error_network_unavailable">Network connectivity is unavailable. Please check your network connectivity and make sure you are not in power saving mode.</string>
     <string name="error_for_all_unknown_registration_failures">Cannot proceed the registration. Please contact administrator.</string>
     <string name="error_for_fcm_unavailability">FCM Service is unavailable. This program requires FCM services to function. Please contact administrator.</string>
@@ -177,6 +182,7 @@
     <string name="button_exit">Exit</string>
     <string name="txt_message_title">Entgra Device Management</string>
     <string name="btn_sign_in">Sign In</string>
+    <string name="btn_sign_out">Sign Out</string>
     <string name="button_agree">Agree</string>
     <string name="txt_message">Message from IoT Server</string>
     <string name="txt_notification">Message from IoT Server</string>
