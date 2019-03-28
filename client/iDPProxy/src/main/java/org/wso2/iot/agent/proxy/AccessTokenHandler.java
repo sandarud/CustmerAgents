@@ -14,6 +14,23 @@
  * KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ *
+ * Copyright (c) 2019, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ *
+ * Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  */
 package org.wso2.iot.agent.proxy;
 
@@ -35,8 +52,10 @@ import org.apache.commons.codec.binary.Base64;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.proxy.beans.CredentialInfo;
+import org.wso2.iot.agent.proxy.beans.EndPointInfo;
 import org.wso2.iot.agent.proxy.beans.Token;
 import org.wso2.iot.agent.proxy.interfaces.CallBack;
+import org.wso2.iot.agent.proxy.interfaces.ValidatorCallback;
 import org.wso2.iot.agent.proxy.utils.Constants;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 
@@ -57,12 +76,20 @@ public class AccessTokenHandler {
     private static final String TENANT_DOMAIN_LABEL = "tenantDomain";
     private static final String COLON = ":";
     private CredentialInfo info;
+    private ValidatorCallback validatorCallback;
 
     public AccessTokenHandler(CredentialInfo info, CallBack callBack) {
         this.info = info;
         if (Constants.DEBUG_ENABLED) {
             Log.d(TAG, "AccessTokenHandler");
         }
+    }
+
+    public AccessTokenHandler(ValidatorCallback validatorCallback) {
+        if (Constants.DEBUG_ENABLED) {
+            Log.d(TAG, "AccessTokenHandler");
+        }
+        this.validatorCallback = validatorCallback;
     }
 
     /**
@@ -149,6 +176,75 @@ public class AccessTokenHandler {
                 Map<String, String> headers = new HashMap<>();
                 String authorizationString = Constants.AUTHORIZATION_MODE + encodedCredentials;
                 headers.put(Constants.AUTHORIZATION_HEADER, authorizationString);
+                headers.put(Constants.CONTENT_TYPE_HEADER, Constants.DEFAULT_CONTENT_TYPE);
+                return headers;
+            }
+        };
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                Constants.HttpClient.DEFAULT_TOKEN_TIME_OUT,
+                Constants.HttpClient.DEFAULT_TOKEN_RETRY_COUNT,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        queue.add(request);
+    }
+
+    public void validateAccessToken(final EndPointInfo endPointInfo) {
+        RequestQueue queue;
+        if(Constants.DEBUG_ENABLED) {
+            Log.d(TAG, "Validating the access token.");
+        }
+        try {
+            queue = ServerUtilities.getCertifiedHttpClient();
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+            return;
+        }
+
+        StringRequest request = new StringRequest(Request.Method.POST, endPointInfo.getEndPoint(),
+                new Response.Listener<String>() {
+                    @Override
+                    public void onResponse(String response) {
+                        if(Constants.DEBUG_ENABLED) {
+                            Log.d(TAG, "Access Token Validation Response: " + response);
+                        }
+                    }
+                },
+                new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+                        String statusCode = "500";
+                        String errorMsg = "Error during access token validation. ";
+                        Log.e(TAG, errorMsg + error.toString());
+                        if (error.networkResponse != null) {
+                            statusCode = String.valueOf(error.networkResponse.statusCode);
+                        }
+                        if (error.getMessage() != null) {
+                            errorMsg += error.getMessage();
+                        }
+                        validatorCallback.onReceiveValidationError(errorMsg + " Status code: "
+                                + statusCode, Constants.VALIDATE_ACCESS_TOKEN_CODE);
+                    }
+                })
+
+        {
+            @Override
+            protected Response<String> parseNetworkResponse(NetworkResponse response) {
+                if(Constants.DEBUG_ENABLED) {
+                    Log.d(TAG, "Response status: "+ String.valueOf(response.statusCode));
+                    Log.d(TAG, "Response content: "+ new String(response.data));
+                }
+                validatorCallback.onReceiveValidationResult(new String(response.data),
+                        Constants.VALIDATE_ACCESS_TOKEN_CODE);
+                return super.parseNetworkResponse(response);
+            }
+
+            @Override
+            protected Map<String, String> getParams() {
+                return endPointInfo.getRequestParamsMap();
+            }
+
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
                 headers.put(Constants.CONTENT_TYPE_HEADER, Constants.DEFAULT_CONTENT_TYPE);
                 return headers;
             }

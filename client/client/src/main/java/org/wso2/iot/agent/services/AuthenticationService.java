@@ -36,12 +36,12 @@
 package org.wso2.iot.agent.services;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.util.Log;
 
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.beans.ServerConfig;
@@ -70,6 +70,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
     private Context context;
     private String adminAccessToken;
     private AuthenticationCallback authenticationCallback;
+    private ResultCallBack resultCallBack;
 
     private static final String TAG = AuthenticationService.class.getSimpleName();
     private static final String[] SUBSCRIBED_API = new String[]{"android"};
@@ -79,6 +80,15 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
         this.password = password;
         this.currentTenant = tenant;
         this.context = context;
+    }
+
+    public AuthenticationService(Tenant tenant, String username, String password, Context context,
+                                 ResultCallBack callBack) {
+        this.username = username;
+        this.password = password;
+        this.currentTenant = tenant;
+        this.context = context;
+        this.resultCallBack = callBack;
     }
 
     public void doAuthenticate(AuthenticationCallback callback) {
@@ -116,7 +126,11 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
      */
     private void getClientCredentials() {
         String ipSaved = Constants.DEFAULT_HOST;
-
+        String prefIP = Preference.getString(context.getApplicationContext(),
+                Constants.PreferenceFlag.IP);
+        if (!TextUtils.isEmpty(prefIP)) {
+            ipSaved = prefIP;
+        }
         if (ipSaved != null && !ipSaved.isEmpty()) {
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(ipSaved);
@@ -133,8 +147,13 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
                     dynamicClientManager.getClientCredentials(adminAccessToken, utils,
                             apiRegistrationProfile);
                 } else {
-                    dynamicClientManager.getClientCredentials(username, password, utils,
-                            apiRegistrationProfile);
+                    String usernameVal = username;
+                    if (isValidTenant()) {
+                        usernameVal = usernameVal + Constants.AT_SYMBOL +
+                                currentTenant.getTenantDomain().trim();
+                    }
+                    dynamicClientManager.getClientCredentials(usernameVal, password, utils,
+                                apiRegistrationProfile);
                 }
                 Preference.putString(context, Constants.CLIENT_NAME, applicationName);
             } catch (AndroidAgentException e) {
@@ -200,7 +219,11 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
      */
     private void initializeIDPLib(String clientKey, String clientSecret) {
         String serverIP = Constants.DEFAULT_HOST;
-
+        String prefIP = Preference.getString(context.getApplicationContext(),
+                Constants.PreferenceFlag.IP);
+        if (!TextUtils.isEmpty(prefIP)) {
+            serverIP = prefIP;
+        }
         if (serverIP != null && !serverIP.isEmpty()) {
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(serverIP);
@@ -248,12 +271,18 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, msg);
         }
+        if (resultCallBack != null) {
+            resultCallBack.onSuccess(requestCode, msg);
+        }
         startAuthentication();
     }
 
     @Override
     public void onFail(int requestCode, String msg) {
         Log.e(TAG, msg);
+        if (resultCallBack != null) {
+            resultCallBack.onFail(requestCode, msg);
+        }
     }
 
     @Override

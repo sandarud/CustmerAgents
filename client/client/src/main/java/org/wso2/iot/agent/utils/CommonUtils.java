@@ -957,4 +957,19 @@ public class CommonUtils {
         }
     }
 
+    /**
+     *
+     * @param jsonString - JSON String to be validated
+     * @return - valid JSON or not
+     */
+    public static boolean isValidJson(String jsonString) {
+        try {
+            new JSONObject(jsonString);
+            return true;
+        } catch (JSONException e) {
+            Log.i(TAG, "JSON string " + jsonString + " is not a valida JSON");
+            return  false;
+        }
+    }
+
 }

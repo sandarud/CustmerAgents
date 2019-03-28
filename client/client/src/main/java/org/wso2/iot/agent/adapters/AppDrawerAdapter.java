@@ -144,8 +144,7 @@ public class AppDrawerAdapter extends BaseAdapter {
         ImageView appIcon;
     }
 
-    public void setAppList() {
-        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
-        this.appList = new ArrayList<>(existingItems);
+    public void setAppList(Set<String> kioskApps) {
+        this.appList = new ArrayList<>(kioskApps);
     }
 }

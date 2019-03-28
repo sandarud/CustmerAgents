@@ -68,6 +68,9 @@ public class Constants {
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
     public static final String AGENT_PACKAGE = BuildConfig.AGENT_PACKAGE;
+    public final static String ACCESS_TOKEN = "access_token";
+    public final static String REFRESH_TOKEN = "refresh_token";
+    public static final String EXPIRE_TIME = "expires_on";
     public static final String KIOSK_ITEMS = "KIOSK_ITEMS";
     public static final String CATALOG_APP_PACKAGE_NAME = BuildConfig.CATALOG_APP_PACKAGE_NAME;
     public static final int FIRMWARE_UPGRADE_RETRY_COUNT = BuildConfig.FIRMWARE_UPGRADE_RETRY_COUNT;
@@ -80,6 +83,7 @@ public class Constants {
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
     public static final String HTTPS_PROTOCOL = "https://";
+    public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
@@ -155,6 +159,9 @@ public class Constants {
     public static final String APP_DOWNLOAD_ENDPOINT = "/store/api/mobileapp/getfile";
     public static final String ACTION_RESPONSE = "org.wso2.iot.agent.MESSAGE_PROCESSED";
     public static final String EVENT_ENDPOINT = SERVER_APP_ENDPOINT + "events/publish";
+    public static final String ACCESS_TOKEN_VALIDATION_ENDPOINT = "/oauth2/introspect";
+    public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
+            SERVER_API_VERSION + "/users/validate";
     public static final String EULA_TITLE = BuildConfig.EULA_TITLE;
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
@@ -229,6 +236,8 @@ public class Constants {
     public static final int SCEP_REQUEST_CODE = 300;
     public static final int DO_NOT_DISTURB_REQUEST_CODE = 315;
     public static final int READ_NETWORK_USAGE_REQUEST_CODE = 311;
+    public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
+    public static final int VALIDATE_USER_CODE = 317;
     /**
      * Tag used on log messages.
      */
@@ -642,6 +651,7 @@ public class Constants {
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
         public static final String SHARED_PREF_USERNAME = "username";
+        public static final String SHARED_PREF_TENANT_DOMAIN = "tenantDomain";
         public static final String SHARED_PREF_PIN = "pin";
         public static final String SHARED_PREF_COMMAND = "command";
         public static final String SHARED_PREF_REG_TYPE = "deviceType";
@@ -703,6 +713,10 @@ public class Constants {
         public static final String COSU_PROFILE_UPDATED_INTENT = "COSU_PROFILE_UPDATED_INTENT";
         public static final String WEB_CLIP_UPDATED_INTENT = "WEB_CLIP_UPDATED_INTENT";
         public static final String KIOSK_PROFILE_DATA = "KIOSK_PROFILE_DATA";
+        public static final String KIOSK_PRIMARY_USER_ACCESS_TOKEN = "kioskPrimaryUserAccessToken";
+        public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
+        public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
+        public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
 
         private PreferenceCOSUProfile() {
             throw new AssertionError();
@@ -749,6 +763,13 @@ public class Constants {
     public final class COSUProfilePolicy {
         public static final String deviceReleaseTime = "cosuProfileRestrictionStartTime";
         public static final String deviceFreezeTime = "cosuProfileRestrictionEndTime";
+        public static final String KIOSK_PROFILE = "kioskProfile";
+        public static final String TOKEN = "token";
+        public static final String ACTIVE = "active";
+        public static final String VALID = "valid";
+        public static final String KIOSK_VISIBLE_APP_LIST = "kioskVisibleAppList";
+        public static final String IDENTITY = "identity";
+        public static final String PRIMARY_USER = "primaryUser";
 
         private COSUProfilePolicy() {
             throw new AssertionError();
@@ -818,6 +839,7 @@ public class Constants {
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
     public static final String APPLICATION_MGR_DOWNLOAD_FILE_NAME = "update.apk";
     public static final String DOWNLOAD_MGR_DOWNLOAD_FILE_NAME = "update.apk";
+    public static final String COSU_APP_FILE_NAME = "cosuAppFileName";
     public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";

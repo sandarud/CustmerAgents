@@ -674,15 +674,18 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
-        int releaseTime;
-        int freezeTime;
+        int releaseTime = 0;
+        int freezeTime = 0;
         try {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            releaseTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime));
-            freezeTime = Integer.
-                    parseInt(payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime));
-
+            String deviceReleaseTime = payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime);
+            String deviceFreezeTime = payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime);
+            if (!TextUtils.isEmpty(deviceReleaseTime)) {
+                releaseTime = Integer.parseInt(deviceReleaseTime);
+            }
+            if (!TextUtils.isEmpty(deviceFreezeTime)) {
+                freezeTime = Integer.parseInt(deviceFreezeTime);
+            }
             Preference.
                     putInt(getContext(), Constants.PreferenceCOSUProfile.FREEZE_TIME, freezeTime);
             Preference.

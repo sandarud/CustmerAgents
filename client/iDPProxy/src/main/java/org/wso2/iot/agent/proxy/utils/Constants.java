@@ -73,6 +73,7 @@ public class Constants {
 	public final static String AUTHORIZATION_HEADER = "Authorization";
 	public final static String CONTENT_TYPE_HEADER = "Content-Type";
 	public final static String DEFAULT_CONTENT_TYPE = "application/x-www-form-urlencoded";
+	public final static String CONTENT_TYPE_APPLICATION_JSON = "application/json";
 	public final static String REDIRECT_URL = "redirect_uri";
 	public final static String SCOPE = "scope";
 //	public final static String SCOPES = "default";
@@ -109,4 +110,7 @@ public class Constants {
 	public static final String REFRESH_TOKEN_EXPIRED = "Refresh token is expired.";
 
 	public static final int ADD_HEADER_CALLBACK = 5001;
+
+	public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
+	public static final int VALIDATE_USER_CODE = 317;
 }
