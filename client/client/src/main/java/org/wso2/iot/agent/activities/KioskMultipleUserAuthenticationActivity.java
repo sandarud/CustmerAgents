@@ -75,7 +75,6 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
     private String secondaryUserPassword;
     private String tenantDomainName;
     private boolean isLoginRequired;
-    private Map<String, String> userAccessTokenMap;
     private KioskProfile kioskProfile;
     private List<UserAppConfigurations> userAppConfigurationsList;
     private ArrayList<String> visibleAppList;
@@ -88,8 +87,8 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         authenticationCallback = this;
         resultCallBack = this;
         validatorCallback = this;
-        setServerIP();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setServerIP();
         Preference.putString(context, Constants.PreferenceCOSUProfile.
                 KIOSK_PRIMARY_USER_ACCESS_TOKEN, Preference.getString(context,
                 Constants.ACCESS_TOKEN));
@@ -115,27 +114,36 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
                     etKioskPassword.setVisibility(View.VISIBLE);
                 }
             }
+            if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+                if (!TextUtils.isEmpty(kioskProfile.getDeviceGlobalConfigurations()
+                        .getTenantDomainName())) {
+                    tenantDomainName = kioskProfile.getDeviceGlobalConfigurations()
+                            .getTenantDomainName();
+                } else {
+                    tenantDomainName = "carbon.super";
+                }
+            }
         }
         Button btnKioskSignIn = findViewById(R.id.btnKioskSignIn);
         btnKioskSignIn.setOnClickListener(onClickAuthenticate);
-        tenantDomainName = Preference.getString(context,
-                Constants.PreferenceFlag.SHARED_PREF_TENANT_DOMAIN);
     }
 
     private View.OnClickListener onClickAuthenticate = new View.OnClickListener() {
         @Override
         public void onClick(View view) {
-            if (!TextUtils.isEmpty(etKioskUsername.getText())) {
+            if (!TextUtils.isEmpty(etKioskUsername.getText().toString().trim())) {
                 boolean isUserAvailable = false;
                 if (userAppConfigurationsList != null) {
-                    secondaryUserName = etKioskUsername.getText().toString();
+                    secondaryUserName = etKioskUsername.getText().toString().trim();
                     for (UserAppConfigurations userAppConfiguration : userAppConfigurationsList) {
                         if (secondaryUserName.equals(userAppConfiguration.getUsername())) {
                             isUserAvailable = true;
                             visibleAppList = userAppConfiguration.getVisibleAppList();
                             if (isLoginRequired) {
-                                if (!TextUtils.isEmpty(etKioskPassword.getText())) {
-                                    secondaryUserPassword = etKioskPassword.getText().toString();
+                                if (!TextUtils.isEmpty(etKioskPassword.getText().toString()
+                                        .trim())) {
+                                    secondaryUserPassword = etKioskPassword.getText().toString()
+                                            .trim();
                                     validateUser();
                                 } else {
                                     Toast.makeText(context, getResources().getString(R.string.
@@ -181,9 +189,7 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
             Credential credential = new Credential();
             credential.setUsername(secondaryUserName);
             credential.setPassword(secondaryUserPassword);
-            if (!TextUtils.isEmpty(tenantDomainName)) {
-                credential.setTenantDomain(tenantDomainName);
-            }
+            credential.setTenantDomain(tenantDomainName);
             endPointInfo.setRequestParams(new Gson().toJson(credential));
             UserCredentialHandler userCredentialHandler =
                     new UserCredentialHandler(validatorCallback);
@@ -236,15 +242,10 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
 
     private void authenticateUser() {
         AuthenticationService authenticationService;
-        if (TextUtils.isEmpty(tenantDomainName)) {
-            authenticationService = new AuthenticationService(null, secondaryUserName,
-                    secondaryUserPassword, context, resultCallBack);
-        } else {
-            Tenant tenant = new Tenant();
-            tenant.setTenantDomain(tenantDomainName);
-            authenticationService = new AuthenticationService(tenant, secondaryUserName,
-                    secondaryUserPassword, context, resultCallBack);
-        }
+        Tenant tenant = new Tenant();
+        tenant.setTenantDomain(tenantDomainName);
+        authenticationService = new AuthenticationService(tenant, secondaryUserName,
+                secondaryUserPassword, context, resultCallBack);
         if (CommonUtils.isNetworkAvailable(context)) {
             authenticationService.doAuthenticate(authenticationCallback);
         }
@@ -260,13 +261,10 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Kiosk multi user, authentication successful.");
                 }
-                if (TextUtils.isEmpty(tenantDomainName)) {
-                    userAccessTokenMap.put(secondaryUserName, Preference.
-                            getString(context, Constants.ACCESS_TOKEN));
-                } else {
-                    userAccessTokenMap.put(tenantDomainName+secondaryUserName,
-                            Preference.getString(context, Constants.ACCESS_TOKEN));
-                }
+                Map<String, String> userAccessTokenMap = Preference.getStringMap(context, Constants
+                        .PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
+                userAccessTokenMap.put(tenantDomainName + secondaryUserName,
+                        Preference.getString(context, Constants.ACCESS_TOKEN));
                 Preference.putStringMap(context, Constants.PreferenceCOSUProfile.
                         KIOSK_MULTI_USER_ACCESS_TOKENS, userAccessTokenMap);
                 startKioskProfileActivity();
@@ -283,16 +281,13 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
     public void onReceiveValidationResult(String result, int requestCode) {
         try {
             JSONObject jsonResult = new JSONObject(result);
+            Map<String, String> userAccessTokenMap = Preference.getStringMap(context, Constants
+                    .PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
             if (Constants.VALIDATE_ACCESS_TOKEN_CODE == requestCode) {
                 boolean isTokenActive = jsonResult.getBoolean(Constants.COSUProfilePolicy.ACTIVE);
                 if (isTokenActive) {
-                    if (TextUtils.isEmpty(tenantDomainName)) {
-                        Preference.putString(context, Constants.ACCESS_TOKEN,
-                                userAccessTokenMap.get(secondaryUserName));
-                    } else {
-                        Preference.putString(context, Constants.ACCESS_TOKEN, userAccessTokenMap
-                                .get(tenantDomainName + secondaryUserName));
-                    }
+                    Preference.putString(context, Constants.ACCESS_TOKEN, userAccessTokenMap
+                            .get(tenantDomainName + secondaryUserName));
                     startKioskProfileActivity();
                 } else {
                     authenticateUser();
@@ -300,18 +295,11 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
             } else if (Constants.VALIDATE_USER_CODE == requestCode) {
                 boolean isUserValid = jsonResult.getBoolean(Constants.COSUProfilePolicy.VALID);
                 if (isUserValid) {
-                    userAccessTokenMap = Preference.getStringMap(context, Constants.
-                            PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
                     if (userAccessTokenMap == null || userAccessTokenMap.isEmpty()) {
                         authenticateUser();
                     } else {
-                        String userAccessToken;
-                        if (TextUtils.isEmpty(tenantDomainName)) {
-                            userAccessToken = userAccessTokenMap.get(secondaryUserName);
-                        } else {
-                            userAccessToken = userAccessTokenMap
-                                    .get(tenantDomainName + secondaryUserName);
-                        }
+                        String userAccessToken = userAccessTokenMap
+                                .get(tenantDomainName + secondaryUserName);
                         if (TextUtils.isEmpty(userAccessToken) ) {
                             authenticateUser();
                         } else {

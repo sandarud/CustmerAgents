@@ -78,9 +78,14 @@ public class UserCredentialHandler {
                         Log.e(TAG, errorMsg + error.toString());
                         if (error.networkResponse != null) {
                             statusCode = String.valueOf(error.networkResponse.statusCode);
+                            if (Constants.ACCESS_FAILURE.equals(statusCode)) {
+                                errorMsg += "Incorrect login credentials.";
+                            }
                         }
-                        if (error.getMessage() != null) {
-                            errorMsg += error.getMessage();
+                        if (!Constants.ACCESS_FAILURE.equals(statusCode)) {
+                            if (error.getMessage() != null) {
+                                errorMsg += error.getMessage();
+                            }
                         }
                         validatorCallback.onReceiveValidationError(errorMsg + " Status code: "
                                 + statusCode, Constants.VALIDATE_USER_CODE);

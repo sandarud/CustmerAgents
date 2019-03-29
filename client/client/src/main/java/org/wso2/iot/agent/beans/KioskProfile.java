@@ -141,6 +141,7 @@ public class KioskProfile implements Serializable {
         private boolean isLoginRequired;
         private String kioskLogoImage;
         private String kioskAppName;
+        private String tenantDomainName;
 
         // Getter Methods
 
@@ -180,6 +181,10 @@ public class KioskProfile implements Serializable {
             return kioskAppName;
         }
 
+        public String getTenantDomainName() {
+            return tenantDomainName;
+        }
+
         // Setter Methods
 
         public void setIdleMediaURL(String idleMediaURL) {
@@ -216,6 +221,10 @@ public class KioskProfile implements Serializable {
 
         public void setKioskAppName(String kioskAppName) {
             this.kioskAppName = kioskAppName;
+        }
+
+        public void setTenantDomainName(String tenantDomainName) {
+            this.tenantDomainName = tenantDomainName;
         }
     }
 

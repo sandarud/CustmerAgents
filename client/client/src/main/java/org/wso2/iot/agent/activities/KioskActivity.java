@@ -527,7 +527,6 @@ public class KioskActivity extends Activity {
                         textViewNoApps.setVisibility(View.VISIBLE);
                     }
                 } else {
-                    existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);
                     appDrawerAdapter.notifyDataSetChanged();
                     textViewNoApps.setVisibility(View.INVISIBLE);
@@ -920,8 +919,14 @@ public class KioskActivity extends Activity {
      */
     private void updateKioskMultiUserMap() {
         if (kioskUserAppConfigurationList != null) {
-            String tenantDomainName = Preference.getString(context,
-                    Constants.PreferenceFlag.SHARED_PREF_TENANT_DOMAIN);
+            String tenantDomainName = "carbon.super";
+            if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+                if (!TextUtils.isEmpty(kioskProfile.getDeviceGlobalConfigurations()
+                        .getTenantDomainName())) {
+                    tenantDomainName = kioskProfile.getDeviceGlobalConfigurations()
+                            .getTenantDomainName();
+                }
+            }
             Map<String, String> userAccessTokenMap = Preference.getStringMap(context,
                     Constants.PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
             if (userAccessTokenMap != null && !userAccessTokenMap.isEmpty()) {
@@ -929,16 +934,9 @@ public class KioskActivity extends Activity {
                     boolean isUserAvailable = false;
                     for (UserAppConfigurations userAppConfiguration :
                             kioskUserAppConfigurationList) {
-                        if (TextUtils.isEmpty(tenantDomainName)) {
-                            if (key.equals(userAppConfiguration.getUsername())) {
-                                isUserAvailable = true;
-                                break;
-                            }
-                        } else {
-                            if (key.equals(tenantDomainName + userAppConfiguration.getUsername())) {
-                                isUserAvailable = true;
-                                break;
-                            }
+                        if (key.equals(tenantDomainName + userAppConfiguration.getUsername())) {
+                            isUserAvailable = true;
+                            break;
                         }
                     }
                     if (!isUserAvailable) {

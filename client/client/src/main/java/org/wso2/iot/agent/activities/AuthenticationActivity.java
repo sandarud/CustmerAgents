@@ -678,14 +678,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                         finish();
                     } else {
                         Preference.putString(context, Constants.USERNAME, username);
-                        int tenantDomainIndex = usernameVal.indexOf(Constants.AT_SYMBOL);
-                        if (tenantDomainIndex != -1) {
-                            String tenantDomain = usernameVal.substring(tenantDomainIndex + 1);
-                            if (!TextUtils.isEmpty(tenantDomain)) {
-                                Preference.putString(context, Constants.PreferenceFlag.
-                                        SHARED_PREF_TENANT_DOMAIN, tenantDomain);
-                            }
-                        }
                         // Check network connection availability before calling the API.
                         if (CommonUtils.isNetworkAvailable(context)) {
                             getLicense();
