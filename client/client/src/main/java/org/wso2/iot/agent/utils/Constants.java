@@ -651,7 +651,6 @@ public class Constants {
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
         public static final String SHARED_PREF_USERNAME = "username";
-        public static final String SHARED_PREF_TENANT_DOMAIN = "tenantDomain";
         public static final String SHARED_PREF_PIN = "pin";
         public static final String SHARED_PREF_COMMAND = "command";
         public static final String SHARED_PREF_REG_TYPE = "deviceType";

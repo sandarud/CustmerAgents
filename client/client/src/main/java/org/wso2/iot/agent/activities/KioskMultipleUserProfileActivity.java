@@ -100,7 +100,7 @@ public class KioskMultipleUserProfileActivity extends Activity {
         });
         startLockTask();
         provisionApps();
-        setLockTaskPackages(appSet);;
+        setLockTaskPackages(appSet);
         displayKioskUserApps();
     }
 
