@@ -595,9 +595,11 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
                 KioskProfile kioskProfile = (KioskProfile) intent
                         .getSerializableExtra(Constants.PreferenceCOSUProfile.KIOSK_PROFILE_DATA);
-                browserProperties = kioskProfile
-                        .getEffectiveBrowserProperties(browserProperties.getPrimaryURL());
-                initializeBrowserProperties();
+                if (kioskProfile != null) {
+                    browserProperties = kioskProfile
+                            .getEffectiveBrowserProperties(browserProperties.getPrimaryURL());
+                    initializeBrowserProperties();
+                }
             }
         }
     }

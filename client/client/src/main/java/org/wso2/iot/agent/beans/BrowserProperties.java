@@ -34,6 +34,7 @@ public class BrowserProperties implements Serializable {
     private static final int DEFAULT_FONT_SIZE = 16;
     private static final String DEFAULT_TEXT_ENCODING = Charset.defaultCharset().name();
 
+    boolean isBrowserPropertyEnabled;
     String primaryURL;
     boolean isTopBarEnabled;
     boolean isAddressBarEnabled;
@@ -49,6 +50,15 @@ public class BrowserProperties implements Serializable {
     boolean isDownloadToExternalSDcard;//TODO: Will need to be implement with file browser
     boolean isLockedToBrowser;
     boolean isFormAutoFillEnabled;
+
+    public boolean isBrowserPropertyEnabled() {
+        return isBrowserPropertyEnabled;
+    }
+
+    public void setBrowserPropertyEnabled(boolean browserPropertyEnabled) {
+        isBrowserPropertyEnabled = browserPropertyEnabled;
+    }
+
     // Enables or disables content URL access within WebView.  Content URL
     // access allows WebView to load content from a content provider installed
     // in the system. The default is enabled.
@@ -559,7 +569,7 @@ public class BrowserProperties implements Serializable {
 
         BrowserProperties browserProperties = new BrowserProperties();
 
-
+        browserProperties.setBrowserPropertyEnabled(true);
         //browserProperties.setPrimaryURL("https://www.google.com");
         //everything is listed under top bar
         browserProperties.setTopBarEnabled(false);

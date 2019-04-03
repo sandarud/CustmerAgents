@@ -392,6 +392,8 @@ public class CommonUtils {
                     }
                 }
                 Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, null);
+                Intent intent = new Intent(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+                context.sendBroadcast(intent);
             }
         } catch (IOException e) {
             throw new AndroidAgentException("Error occurred while parsing stream", e);

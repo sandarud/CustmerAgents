@@ -80,6 +80,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
@@ -300,13 +301,55 @@ public class KioskActivity extends Activity {
 
     private void applyKioskPolicy() {
         kioskProfile = getSavedCOSUPolicyOperation();
-        if (kioskProfile != null) {
-            // TODO: handle policy changes
-            setIdleMedia(kioskProfile);
-            checkThemeDirectory(kioskProfile);
-            provisionSingleModeApp();
-            provisionKioskMultiUser();
-        }
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (kioskProfile != null) {
+                    setIdleMedia(kioskProfile);
+                    checkThemeDirectory(kioskProfile);
+                    provisionSingleModeApp();
+                    provisionKioskMultiUser();
+                    if (kioskProfile.isDeviceGlobalConfigEnabled()) {
+                        BrowserProperties properties = kioskProfile.getEffectiveBrowserProperties(null);
+                        if (properties != null && properties.isBrowserPropertyEnabled()
+                                && properties.isLockedToBrowser()
+                                && StringUtils.isNotEmpty(properties.getPrimaryURL())) {
+                            JSONObject jsonObject = new JSONObject();
+                            try {
+                                jsonObject.put(Constants.COSUProfilePolicy.IDENTITY,
+                                        properties.getPrimaryURL());
+                                launchKioskApp(jsonObject.toString());
+                            } catch (JSONException e) {
+                                Log.e(TAG, "Error when adding primary URL.");
+                            }
+                        }
+                    }
+                } else {
+                    revokePolicy();
+                }
+            }
+        });
+    }
+
+    private void revokePolicy() {
+        isIdleGraphicsEnabled = false;
+        loadDefaultTheme();
+        btnKioskMultiUserSignIn.setVisibility(View.GONE);
+        singleModeApps.clear();
+        primaryUserApps.clear();
+    }
+
+    private void loadDefaultTheme() {
+        ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
+        imageViewBanner.setImageAlpha(200);
+        imageViewBanner.setImageDrawable(getDrawable(R.drawable.banner));
+
+        TextView textViewAppName = findViewById(R.id.textViewKiosk);
+        ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
+        ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
+        textViewAppName.setText(getString(R.string.app_name));
+        imageViewWallpaper.setImageResource(android.R.color.white);
+        imageViewLogo.setImageResource(R.drawable.wso2);
     }
 
     private void showDialog(String title, String message, @SuppressWarnings("SameParameterValue") String buttonText) {
@@ -728,8 +771,7 @@ public class KioskActivity extends Activity {
                 File.separator + Constants.KIOSK_THEME_DIRECTORY +
                 File.separator + logoName);
         imageViewLogo.setImageBitmap(bitmap);
-        TextView appName = findViewById(R.id.textViewKiosk);
-        appName.getBackground().setAlpha(180);
+        textViewAppName.getBackground().setAlpha(180);
     }
 
     private void mediaDownload(final String url, final String fileName, final String directory) {

@@ -28,8 +28,18 @@ public class KioskProfile implements Serializable {
     private static final long serialVersionUID = 7127842716454532152L;
     private String cosuProfileRestrictionStartTime;
     private String cosuProfileRestrictionEndTime;
+    private boolean isDeviceGlobalConfigEnabled;
     DeviceGlobalConfigurations deviceGlobalConfigurations;
     ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
+
+
+    public boolean isDeviceGlobalConfigEnabled() {
+        return isDeviceGlobalConfigEnabled;
+    }
+
+    public void setDeviceGlobalConfigEnabled(boolean deviceGlobalConfigEnabled) {
+        isDeviceGlobalConfigEnabled = deviceGlobalConfigEnabled;
+    }
 
     public ArrayList<PerAppConfigurations> getPerAppConfigurations() {
         return perAppConfigurations;
@@ -253,7 +263,7 @@ public class KioskProfile implements Serializable {
      * @return browser properties for the web clip
      */
     public BrowserProperties getEffectiveBrowserProperties(String appId) {
-        if ((perAppConfigurations != null && perAppConfigurations.size() > 0)) {
+        if (appId != null && perAppConfigurations != null && perAppConfigurations.size() > 0) {
             for (PerAppConfigurations perAppConfiguration : perAppConfigurations) {
                 if (perAppConfiguration.appId.equalsIgnoreCase(appId) && perAppConfiguration
                         .browserProperties != null && !TextUtils.isEmpty(perAppConfiguration
@@ -263,6 +273,10 @@ public class KioskProfile implements Serializable {
             }
         }
 
-        return deviceGlobalConfigurations.browserProperties;
+        if (deviceGlobalConfigurations.browserProperties != null &&
+                deviceGlobalConfigurations.browserProperties.isBrowserPropertyEnabled) {
+            return deviceGlobalConfigurations.browserProperties;
+        }
+        return null;
     }
 }
