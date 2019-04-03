@@ -142,6 +142,8 @@ public class KioskProfile implements Serializable {
         private String kioskLogoImage;
         private String kioskAppName;
         private String tenantDomainName;
+        private boolean isSingleModeApp;
+        private String singleModeApp;
 
         // Getter Methods
 
@@ -185,6 +187,14 @@ public class KioskProfile implements Serializable {
             return tenantDomainName;
         }
 
+        public boolean getIsSingleModeApp() {
+            return isSingleModeApp;
+        }
+
+        public String getSingleModeApp() {
+            return singleModeApp;
+        }
+
         // Setter Methods
 
         public void setIdleMediaURL(String idleMediaURL) {
@@ -225,6 +235,14 @@ public class KioskProfile implements Serializable {
 
         public void setTenantDomainName(String tenantDomainName) {
             this.tenantDomainName = tenantDomainName;
+        }
+
+        public void setIsSingleModeApp(boolean singleModeApp) {
+            isSingleModeApp = singleModeApp;
+        }
+
+        public void setSingleModeApp(String singleModeApp) {
+            this.singleModeApp = singleModeApp;
         }
     }
 

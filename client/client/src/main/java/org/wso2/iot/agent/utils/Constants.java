@@ -122,7 +122,6 @@ public class Constants {
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
     public static final String KIOSK_APP_PACKAGE_NAME = "kioskAppPackageName";
     public static final String AGENT_FRESH_START = "agentFreshStart";
-    public static final boolean ALLOW_MULTIPLE_APPS_IN_COSU_MODE = BuildConfig.ALLOW_MULTIPLE_APPS_IN_COSU_MODE;
     public static final String KIOSK_NFC_TOKEN = "android.app.extra.token";
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
