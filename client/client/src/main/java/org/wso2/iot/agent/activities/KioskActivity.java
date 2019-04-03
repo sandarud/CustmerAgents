@@ -44,11 +44,8 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
@@ -156,6 +153,7 @@ public class KioskActivity extends Activity {
     private KioskProfile kioskProfile;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Set<String> primaryUserApps = new HashSet<>();
+    private Set<String> singleModeApps = new HashSet<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -306,6 +304,7 @@ public class KioskActivity extends Activity {
             // TODO: handle policy changes
             setIdleMedia(kioskProfile);
             checkThemeDirectory(kioskProfile);
+            provisionSingleModeApp();
             provisionKioskMultiUser();
         }
     }
@@ -518,15 +517,18 @@ public class KioskActivity extends Activity {
             @Override
             public void run() {
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
-                if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
-                    existingItems = primaryUserApps;
+                if (singleModeApps != null && !singleModeApps.isEmpty()) {
+                    existingItems = new HashSet<>(singleModeApps);
+                } else if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
+                    existingItems = new HashSet<>(primaryUserApps);
                 }
-                if (existingItems == null || existingItems.size() <= 1) {
+                if (existingItems == null || existingItems.isEmpty()) {
                     if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                         gridView.setVisibility(View.INVISIBLE);
                         textViewNoApps.setVisibility(View.VISIBLE);
                     }
                 } else {
+                    existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);
                     appDrawerAdapter.notifyDataSetChanged();
                     textViewNoApps.setVisibility(View.INVISIBLE);
@@ -851,6 +853,45 @@ public class KioskActivity extends Activity {
     }
 
     /**
+     * Set lock task packages for Kiosk.
+     * @param packages - to lock in Kiosk mode
+     */
+    private void setLockTaskPackages(Set<String> packages) {
+        if (packages != null && !packages.isEmpty()) {
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                    context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName adminComponent = new ComponentName(context,
+                    AgentDeviceAdminReceiver.class);
+            devicePolicyManager.setLockTaskPackages(adminComponent,
+                    packages.toArray(new String[packages.size()]));
+        }
+    }
+
+    /**
+     * Provision single mode app for Kiosk user based on Kiosk Profile policy.
+     */
+    private void provisionSingleModeApp() {
+        if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            if (kioskProfile.getDeviceGlobalConfigurations().getIsSingleModeApp()) {
+                String singleModeApp = kioskProfile.getDeviceGlobalConfigurations()
+                        .getSingleModeApp();
+                if (!TextUtils.isEmpty(singleModeApp)) {
+                    if (!CommonUtils.isValidJson(singleModeApp)) {
+                        if (CommonUtils.isAppInstalled(context, singleModeApp)) {
+                            singleModeApps.add(Constants.AGENT_PACKAGE);
+                            singleModeApps.add(singleModeApp);
+                            setLockTaskPackages(singleModeApps);
+                        }
+                    } else {
+                        singleModeApps.add(Constants.AGENT_PACKAGE);
+                        singleModeApps.add(singleModeApp);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Provision kiosk multi users based on Kiosk Profile policy.
      */
     private void provisionKioskMultiUser() {
@@ -882,12 +923,7 @@ public class KioskActivity extends Activity {
                                 }
                             }
                             primaryUserApps.add(Constants.AGENT_PACKAGE);
-                            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                    context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-                            ComponentName adminComponent = new ComponentName(context,
-                                    AgentDeviceAdminReceiver.class);
-                            devicePolicyManager.setLockTaskPackages(adminComponent,
-                                    primaryUserApps.toArray(new String[primaryUserApps.size()]));
+                            setLockTaskPackages(primaryUserApps);
                             if (!webClipApps.isEmpty()) {
                                 primaryUserApps.addAll(webClipApps);
                             }

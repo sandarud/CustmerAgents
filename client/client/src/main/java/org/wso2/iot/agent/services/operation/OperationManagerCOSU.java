@@ -321,13 +321,9 @@ public class OperationManagerCOSU extends OperationManager {
         Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 
         if (operationType.equals(INSTALL_CODE)) {
-            if (!Constants.ALLOW_MULTIPLE_APPS_IN_COSU_MODE) {
-                updatedItems.add(payload);
-            } else {
-                if (existingItems != null && !existingItems.isEmpty()) {
-                    existingItems.add(payload);
-                    updatedItems = existingItems;
-                }
+            if (existingItems != null && !existingItems.isEmpty()) {
+                existingItems.add(payload);
+                updatedItems = existingItems;
             }
         } else {
             String replacedPayload = payload.replace(UNINSTALL_CODE, INSTALL_CODE);
