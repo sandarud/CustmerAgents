@@ -40,6 +40,7 @@ import android.content.Intent;
 import android.content.res.Resources;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
+import android.os.Build;
 import android.util.Log;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -53,6 +54,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.EventRegistry;
+import org.wso2.iot.agent.services.location.LocationDummyService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -103,9 +105,13 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             registerEvent.register();
         }
 
-        if (CommonUtils.isServiceNotRunning(context, LocationService.class)) {
-            Intent serviceIntent = new Intent(context, LocationService.class);
-            context.startService(serviceIntent);
+        Intent locationIntent;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            locationIntent = new Intent(context, LocationDummyService.class);
+            context.startForegroundService(locationIntent);
+        } else {
+            locationIntent = new Intent(context, LocationService.class);
+            context.startService(locationIntent);
         }
 
         if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
