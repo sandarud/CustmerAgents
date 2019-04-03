@@ -644,6 +644,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
         if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+            requestWriteSettingsPermission();
+        }
+
+        if (requestCode == Constants.WRITE_SETTINGS_REQUEST_CODE){
+            // Once we returned form write settings, we need to request permissions for do not disturb permission
             requestDoNotDisturbPermission();
         }
 
@@ -849,7 +854,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         } else {
             Log.w(TAG, "AppOpsManager unavailable.");
         }
-        requestDoNotDisturbPermission();
+        requestWriteSettingsPermission();
+    }
+    private void requestWriteSettingsPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(context)) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                    getResources().getString(R.string.dialog_write_settings_title),
+                    getResources().getString(R.string.dialog_write_settings_message),
+                    getResources().getString(R.string.button_ok), requestWriteSettingsPermission);
+        }
     }
 
     private void requestDoNotDisturbPermission() {
@@ -904,6 +917,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             // usage monitoring.
             Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+    };
+    private DialogInterface.OnClickListener requestWriteSettingsPermission = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+            startActivityForResult(intent,Constants.WRITE_SETTINGS_REQUEST_CODE);
         }
     };
 

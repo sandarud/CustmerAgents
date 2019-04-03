@@ -196,6 +196,8 @@ public class Constants {
     public static final String OPENVPN_APP_ID = "de.blinkt.openvpn";
     public static final String KIOSK_MEDIA_DOWNLOAD_DIRECTORY = "kiosk_media";
     public static final String KIOSK_THEME_DIRECTORY = "kiosk_theme";
+    public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
+    public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
 
     /**
      * Device certificates.
@@ -237,6 +239,7 @@ public class Constants {
     public static final int READ_NETWORK_USAGE_REQUEST_CODE = 311;
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
+    public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
     /**
      * Tag used on log messages.
      */

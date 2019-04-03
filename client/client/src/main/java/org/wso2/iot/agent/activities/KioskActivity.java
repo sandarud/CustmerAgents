@@ -44,6 +44,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
@@ -54,9 +55,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
+import android.view.Display;
+import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -155,6 +159,7 @@ public class KioskActivity extends Activity {
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Set<String> primaryUserApps = new HashSet<>();
     private Set<String> singleModeApps = new HashSet<>();
+    SharedPreferences sharedPreferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -307,6 +312,7 @@ public class KioskActivity extends Activity {
                 if (kioskProfile != null) {
                     setIdleMedia(kioskProfile);
                     checkThemeDirectory(kioskProfile);
+                    setOrientation(kioskProfile);
                     provisionSingleModeApp();
                     provisionKioskMultiUser();
                     if (kioskProfile.isDeviceGlobalConfigEnabled()) {
@@ -772,6 +778,63 @@ public class KioskActivity extends Activity {
                 File.separator + logoName);
         imageViewLogo.setImageBitmap(bitmap);
         textViewAppName.getBackground().setAlpha(180);
+    }
+
+    /***
+     * Change device display orientation according to configurations
+     * @param kioskProfile Kiosk policy global configurations
+     */
+    public void setOrientation(KioskProfile kioskProfile) {
+
+        sharedPreferences = getSharedPreferences("Orientation", Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPreferences.edit();
+        String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
+        Display display = getWindowManager().getDefaultDisplay();
+
+        if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            if (!displayOrientation.equals("auto")) {
+                Settings.System.putInt(this.getContentResolver(),
+                        Settings.System.ACCELEROMETER_ROTATION, 0);
+                if (!sharedPreferences.getBoolean("isRotated_90", false)) {
+                    if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_90);
+                        editor.putBoolean("isRotated_90", true);
+                        editor.apply();
+                    } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        editor.putBoolean("isRotated_90", true);
+                        editor.apply();
+                    } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        editor.putBoolean("isRotated_90", true);
+                        editor.apply();
+                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        editor.putBoolean("isRotated_90", true);
+                        editor.apply();
+                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_90);
+                        editor.putBoolean("isRotated_90", true);
+                        editor.apply();
+                    }
+                } else {
+                    editor.remove("isRotated_90").apply();
+                }
+            } else {
+                Settings.System.putInt(this.getContentResolver(),
+                        Settings.System.ACCELEROMETER_ROTATION, 1);
+            }
+        }
     }
 
     private void mediaDownload(final String url, final String fileName, final String directory) {
