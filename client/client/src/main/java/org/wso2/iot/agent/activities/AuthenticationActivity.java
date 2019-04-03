@@ -643,7 +643,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
-            // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+            // Once we returned form read network usage settings, we need to request permissions for write settings.
             requestWriteSettingsPermission();
         }
 
