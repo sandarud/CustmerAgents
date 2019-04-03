@@ -228,6 +228,9 @@
             android:name=".services.location.LocationService"
             android:enabled="true" />
         <service
+            android:name=".services.location.LocationDummyService"
+            android:enabled="true" />
+        <service
             android:name=".services.NetworkInfoService"
             android:enabled="true" />
         <service
