@@ -159,7 +159,6 @@ public class KioskActivity extends Activity {
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Set<String> primaryUserApps = new HashSet<>();
     private Set<String> singleModeApps = new HashSet<>();
-    SharedPreferences sharedPreferences;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -793,35 +792,35 @@ public class KioskActivity extends Activity {
             if (!displayOrientation.equals("auto")) {
                 Settings.System.putInt(this.getContentResolver(),
                         Settings.System.ACCELEROMETER_ROTATION, 0);
-                if (!Preference.getBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED)){
+                if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
                     if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
                             equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
                         Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                 Surface.ROTATION_90);
-                        Preference.putBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED,true);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                     } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
                             equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                         Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                 Surface.ROTATION_0);
-                        Preference.putBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED,true);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                     } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
                             equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                         Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                 Surface.ROTATION_0);
-                        Preference.putBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED,true);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                     } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
                             equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                         Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                 Surface.ROTATION_0);
-                        Preference.putBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED,true);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                     } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
                             equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
                         Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                 Surface.ROTATION_90);
-                        Preference.putBoolean(context,Constants.KIOSK_IS_DISPLAY_ROTATED,true);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                     }
                 } else {
-                    Preference.removePreference(context,Constants.KIOSK_IS_DISPLAY_ROTATED);
+                    Preference.removePreference(context, Constants.KIOSK_IS_DISPLAY_ROTATED);
                 }
             } else {
                 Settings.System.putInt(this.getContentResolver(),
