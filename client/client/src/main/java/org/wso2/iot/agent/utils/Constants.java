@@ -198,6 +198,7 @@ public class Constants {
     public static final String KIOSK_THEME_DIRECTORY = "kiosk_theme";
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
+    public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
 
     /**
      * Device certificates.

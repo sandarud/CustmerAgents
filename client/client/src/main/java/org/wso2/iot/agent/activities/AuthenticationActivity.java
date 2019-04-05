@@ -856,6 +856,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
         requestWriteSettingsPermission();
     }
+
     private void requestWriteSettingsPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(context)) {
             CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
@@ -919,6 +920,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
         }
     };
+
     private DialogInterface.OnClickListener requestWriteSettingsPermission = new DialogInterface.OnClickListener() {
         @Override
         public void onClick(DialogInterface dialog, int which) {
