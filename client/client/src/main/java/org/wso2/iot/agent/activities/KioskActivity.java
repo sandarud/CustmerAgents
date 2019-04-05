@@ -44,7 +44,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
@@ -674,6 +673,9 @@ public class KioskActivity extends Activity {
      * @param kioskProfile Kiosk policy global configurations
      */
     public void setIdleMedia(KioskProfile kioskProfile) {
+        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
+                getDeviceGlobalConfigurations();
+        if (globalConfigurations != null){
         String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
                 Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
         File mediaFolder = new File(mediaFolderPath);
@@ -684,9 +686,12 @@ public class KioskActivity extends Activity {
                 Log.e(TAG, "kiosk media directory not created");
             }
         }
-        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
-                getDeviceGlobalConfigurations();
-        if (globalConfigurations != null && isDirCreated) {
+        if (isDirCreated) {
+            if (mediaFolder.isDirectory()) {
+                for (File child : mediaFolder.listFiles()) {
+                    child.delete();
+                }
+            }
             String mediaUrl = globalConfigurations.getIdleMediaURL();
             if (globalConfigurations.getIdleTimeout() != 0) {
                 idleTime = globalConfigurations.getIdleTimeout();
@@ -702,6 +707,7 @@ public class KioskActivity extends Activity {
                 }
             }
             startHandler();
+        }
         }
     }
 
@@ -784,12 +790,10 @@ public class KioskActivity extends Activity {
      * @param kioskProfile Kiosk policy global configurations
      */
     public void setOrientation(KioskProfile kioskProfile) {
-
-        String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
-        Display display = getWindowManager().getDefaultDisplay();
-
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
             if (!displayOrientation.equals("auto")) {
+                Display display = getWindowManager().getDefaultDisplay();
                 Settings.System.putInt(this.getContentResolver(),
                         Settings.System.ACCELEROMETER_ROTATION, 0);
                 if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
