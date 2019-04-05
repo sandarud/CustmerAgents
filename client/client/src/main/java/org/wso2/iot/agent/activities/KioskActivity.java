@@ -675,39 +675,39 @@ public class KioskActivity extends Activity {
     public void setIdleMedia(KioskProfile kioskProfile) {
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
-        if (globalConfigurations != null){
-        String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
-                Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
-        File mediaFolder = new File(mediaFolderPath);
-        boolean isDirCreated = mediaFolder.exists();
-        if (!isDirCreated) {
-            isDirCreated = mediaFolder.mkdir();
+        if (globalConfigurations != null) {
+            String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                    Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
+            File mediaFolder = new File(mediaFolderPath);
+            boolean isDirCreated = mediaFolder.exists();
             if (!isDirCreated) {
-                Log.e(TAG, "kiosk media directory not created");
-            }
-        }
-        if (isDirCreated) {
-            if (mediaFolder.isDirectory()) {
-                for (File child : mediaFolder.listFiles()) {
-                    child.delete();
+                isDirCreated = mediaFolder.mkdir();
+                if (!isDirCreated) {
+                    Log.e(TAG, "kiosk media directory not created");
                 }
             }
-            String mediaUrl = globalConfigurations.getIdleMediaURL();
-            if (globalConfigurations.getIdleTimeout() != 0) {
-                idleTime = globalConfigurations.getIdleTimeout();
-            }
-            if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
-                isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
-                String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
-                for (String ext : extension) {
-                    if (mediaUrl.endsWith(ext)) {
-                        mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
-                        break;
+            if (isDirCreated) {
+                if (mediaFolder.isDirectory()) {
+                    for (File child : mediaFolder.listFiles()) {
+                        child.delete();
                     }
                 }
+                String mediaUrl = globalConfigurations.getIdleMediaURL();
+                if (globalConfigurations.getIdleTimeout() != 0) {
+                    idleTime = globalConfigurations.getIdleTimeout();
+                }
+                if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
+                    isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
+                    String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
+                    for (String ext : extension) {
+                        if (mediaUrl.endsWith(ext)) {
+                            mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
+                            break;
+                        }
+                    }
+                }
+                startHandler();
             }
-            startHandler();
-        }
         }
     }
 
