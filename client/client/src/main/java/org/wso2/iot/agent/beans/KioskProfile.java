@@ -154,6 +154,7 @@ public class KioskProfile implements Serializable {
         private String tenantDomainName;
         private boolean isSingleModeApp;
         private String singleModeApp;
+        private String displayOrientation;
 
         // Getter Methods
 
@@ -205,6 +206,10 @@ public class KioskProfile implements Serializable {
             return singleModeApp;
         }
 
+        public String getDisplayOrientation(){
+            return displayOrientation;
+        }
+
         // Setter Methods
 
         public void setIdleMediaURL(String idleMediaURL) {
@@ -253,6 +258,10 @@ public class KioskProfile implements Serializable {
 
         public void setSingleModeApp(String singleModeApp) {
             this.singleModeApp = singleModeApp;
+        }
+
+        public void setDisplayOrientation(String displayOrientation){
+            this.displayOrientation = displayOrientation;
         }
     }
 

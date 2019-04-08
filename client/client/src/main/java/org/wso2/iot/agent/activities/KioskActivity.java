@@ -54,9 +54,12 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
+import android.view.Display;
+import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
@@ -307,6 +310,7 @@ public class KioskActivity extends Activity {
                 if (kioskProfile != null) {
                     setIdleMedia(kioskProfile);
                     checkThemeDirectory(kioskProfile);
+                    setOrientation(kioskProfile);
                     provisionSingleModeApp();
                     provisionKioskMultiUser();
                     if (kioskProfile.isDeviceGlobalConfigEnabled()) {
@@ -669,34 +673,41 @@ public class KioskActivity extends Activity {
      * @param kioskProfile Kiosk policy global configurations
      */
     public void setIdleMedia(KioskProfile kioskProfile) {
-        String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
-                Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
-        File mediaFolder = new File(mediaFolderPath);
-        boolean isDirCreated = mediaFolder.exists();
-        if (!isDirCreated) {
-            isDirCreated = mediaFolder.mkdir();
-            if (!isDirCreated) {
-                Log.e(TAG, "kiosk media directory not created");
-            }
-        }
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
-        if (globalConfigurations != null && isDirCreated) {
-            String mediaUrl = globalConfigurations.getIdleMediaURL();
-            if (globalConfigurations.getIdleTimeout() != 0) {
-                idleTime = globalConfigurations.getIdleTimeout();
-            }
-            if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
-                isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
-                String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
-                for (String ext : extension) {
-                    if (mediaUrl.endsWith(ext)) {
-                        mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
-                        break;
-                    }
+        if (globalConfigurations != null) {
+            String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                    Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
+            File mediaFolder = new File(mediaFolderPath);
+            boolean isDirCreated = mediaFolder.exists();
+            if (!isDirCreated) {
+                isDirCreated = mediaFolder.mkdir();
+                if (!isDirCreated) {
+                    Log.e(TAG, "kiosk media directory not created");
                 }
             }
-            startHandler();
+            if (isDirCreated) {
+                if (mediaFolder.isDirectory()) {
+                    for (File child : mediaFolder.listFiles()) {
+                        child.delete();
+                    }
+                }
+                String mediaUrl = globalConfigurations.getIdleMediaURL();
+                if (globalConfigurations.getIdleTimeout() != 0) {
+                    idleTime = globalConfigurations.getIdleTimeout();
+                }
+                if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
+                    isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
+                    String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
+                    for (String ext : extension) {
+                        if (mediaUrl.endsWith(ext)) {
+                            mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
+                            break;
+                        }
+                    }
+                }
+                startHandler();
+            }
         }
     }
 
@@ -772,6 +783,54 @@ public class KioskActivity extends Activity {
                 File.separator + logoName);
         imageViewLogo.setImageBitmap(bitmap);
         textViewAppName.getBackground().setAlpha(180);
+    }
+
+    /***
+     * Change device display orientation according to configurations
+     * @param kioskProfile Kiosk policy global configurations
+     */
+    public void setOrientation(KioskProfile kioskProfile) {
+        if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
+            if (!displayOrientation.equals("auto")) {
+                Display display = getWindowManager().getDefaultDisplay();
+                Settings.System.putInt(this.getContentResolver(),
+                        Settings.System.ACCELEROMETER_ROTATION, 0);
+                if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
+                    if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_90);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                    } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                    } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_0);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                Surface.ROTATION_90);
+                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                    }
+                } else {
+                    Preference.removePreference(context, Constants.KIOSK_IS_DISPLAY_ROTATED);
+                }
+            } else {
+                Settings.System.putInt(this.getContentResolver(),
+                        Settings.System.ACCELEROMETER_ROTATION, 1);
+            }
+        }
     }
 
     private void mediaDownload(final String url, final String fileName, final String directory) {
