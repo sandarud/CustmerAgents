@@ -538,10 +538,6 @@ public class KioskActivity extends Activity {
                 if (browserProperties == null) {
                     browserProperties = BrowserProperties.getDefaultBrowserProperties();
                 }
-                if ((browserProperties.isLockedToBrowser())) {
-                    stopLockTask();
-                    finish();
-                }
                 browserProperties.setPrimaryURL(appUrl);
                 Intent intent = new Intent(this, SecureBrowserActivity.class);
                 intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
