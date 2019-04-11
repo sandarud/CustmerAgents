@@ -969,7 +969,7 @@ public class CommonUtils {
             new JSONObject(jsonString);
             return true;
         } catch (JSONException e) {
-            Log.i(TAG, "JSON string " + jsonString + " is not a valida JSON");
+            Log.i(TAG, "JSON string " + jsonString + " is not a valid JSON");
             return  false;
         }
     }
