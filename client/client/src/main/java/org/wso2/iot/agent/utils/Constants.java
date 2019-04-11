@@ -713,6 +713,7 @@ public class Constants {
         public static final String RELEASE_TIME = "lockDownEndTime";
         public static final String ENABLE_LOCKDOWN = "false";
         public static final String COSU_PROFILE_UPDATED_INTENT = "COSU_PROFILE_UPDATED_INTENT";
+        public static final String REVOKE_KIOSK_POLICY = "REVOKE_KIOSK_POLICY";
         public static final String WEB_CLIP_UPDATED_INTENT = "WEB_CLIP_UPDATED_INTENT";
         public static final String KIOSK_PROFILE_DATA = "KIOSK_PROFILE_DATA";
         public static final String KIOSK_PRIMARY_USER_ACCESS_TOKEN = "kioskPrimaryUserAccessToken";
