@@ -541,6 +541,7 @@ public class KioskActivity extends Activity {
                 browserProperties.setPrimaryURL(appUrl);
                 Intent intent = new Intent(this, SecureBrowserActivity.class);
                 intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA, kioskProfile);
                 startActivity(intent);
             } else {
                 Intent launchIntent = getApplicationContext().getPackageManager()

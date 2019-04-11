@@ -58,23 +58,17 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.HttpHeaderParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.google.gson.Gson;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
 import org.wso2.iot.agent.beans.KioskProfile;
-import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.file.browser.FileBrowserActivity;
 import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.utils.Constants;
-import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.StreamHandler;
 
 import java.io.ByteArrayInputStream;
@@ -116,7 +110,6 @@ public class SecureBrowserActivity extends AppCompatActivity {
     BroadcastReceiver receiver;
     Handler idleTimerHandler;
     Runnable idleTimer;
-    KioskProfile kioskProfile;
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
 
@@ -422,40 +415,13 @@ public class SecureBrowserActivity extends AppCompatActivity {
             }
         });
 
-        kioskProfile = getSavedCOSUPolicyOperation();
+        KioskProfile kioskProfile = (KioskProfile) getIntent().getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA);
         if (kioskProfile != null) {
             if (kioskProfile.getDeviceGlobalConfigurations() != null) {
                 idleTime = kioskProfile.getDeviceGlobalConfigurations().getIdleTimeout();
                 isIdleGraphicsEnabled = kioskProfile.getDeviceGlobalConfigurations().getIsIdleGraphicsEnabled();
             }
         }
-    }
-
-    private KioskProfile getSavedCOSUPolicyOperation() {
-        String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-
-        try {
-            if (payload != null) {
-                List<Operation> operations = mapper.readValue(
-                        payload,
-                        mapper.getTypeFactory().constructCollectionType(List.class,
-                                org.wso2.iot.agent.beans.Operation.class));
-                for (org.wso2.iot.agent.beans.Operation operation : operations) {
-                    if ((operation.getCode().equals(Constants.Operation.COSU_PROFILE_POLICY))) {
-                        Gson operationPayload = new Gson();
-                        return operationPayload.fromJson(operation.getPayLoad().toString(),
-                                KioskProfile.class);
-                    }
-                }
-            }
-
-        } catch (IOException e) {
-            Log.e(TAG, "Error occurred while parsing the saved policy operation.", e);
-        }
-        return null;
     }
 
     @Override
