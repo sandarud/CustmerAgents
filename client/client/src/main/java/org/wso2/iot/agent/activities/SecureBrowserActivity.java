@@ -157,6 +157,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
         receiver = new ResponseReceiver();
         IntentFilter filter = new IntentFilter();
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        filter.addAction(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
         registerReceiver(receiver, filter);
         initializeBrowserProperties();
     }
@@ -640,6 +641,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
                             .getEffectiveBrowserProperties(browserProperties.getPrimaryURL());
                     initializeBrowserProperties();
                 }
+            } else if (intent.getAction()
+                    .equals(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY)) {
+                stopLockTask();
+                finish();
             }
         }
     }

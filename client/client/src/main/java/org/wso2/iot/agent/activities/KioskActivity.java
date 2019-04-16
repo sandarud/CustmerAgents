@@ -157,7 +157,7 @@ public class KioskActivity extends Activity {
     private KioskProfile kioskProfile;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Set<String> primaryUserApps = new HashSet<>();
-    private Set<String> singleModeApps = new HashSet<>();
+    private String singleModeApplication = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -339,8 +339,14 @@ public class KioskActivity extends Activity {
         isIdleGraphicsEnabled = false;
         loadDefaultTheme();
         btnKioskMultiUserSignIn.setVisibility(View.GONE);
-        singleModeApps.clear();
         primaryUserApps.clear();
+        if (!TextUtils.isEmpty(singleModeApplication)) {
+            if (CommonUtils.isValidJson(singleModeApplication)) {
+                Intent intent = new Intent(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
+                context.sendBroadcast(intent);
+            }
+        }
+        singleModeApplication = null;
     }
 
     private void loadDefaultTheme() {
@@ -483,7 +489,7 @@ public class KioskActivity extends Activity {
         Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, false);
         String appList = Preference.
                 getString(context.getApplicationContext(), Constants.KIOSK_APP_PACKAGE_NAME);
-        if (TextUtils.isEmpty(appList)) {
+        if (!TextUtils.isEmpty(appList)) {
             String[] packageName = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
@@ -561,9 +567,12 @@ public class KioskActivity extends Activity {
             @Override
             public void run() {
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
-                if (singleModeApps != null && !singleModeApps.isEmpty()) {
-                    existingItems = new HashSet<>(singleModeApps);
-                } else if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
+                if (!TextUtils.isEmpty(singleModeApplication)) {
+                    if (CommonUtils.isAppInstalled(context, singleModeApplication)) {
+                        launchKioskApp(singleModeApplication);
+                    }
+                }
+                if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
                     existingItems = new HashSet<>(primaryUserApps);
                 }
                 if (existingItems == null || existingItems.isEmpty()) {
@@ -974,15 +983,32 @@ public class KioskActivity extends Activity {
                 String singleModeApp = kioskProfile.getDeviceGlobalConfigurations()
                         .getSingleModeApp();
                 if (!TextUtils.isEmpty(singleModeApp)) {
+                    singleModeApplication = singleModeApp;
                     if (!CommonUtils.isValidJson(singleModeApp)) {
-                        if (CommonUtils.isAppInstalled(context, singleModeApp)) {
-                            singleModeApps.add(Constants.AGENT_PACKAGE);
-                            singleModeApps.add(singleModeApp);
-                            setLockTaskPackages(singleModeApps);
-                        }
-                    } else {
+                        Set<String> singleModeApps = new HashSet<>();
                         singleModeApps.add(Constants.AGENT_PACKAGE);
                         singleModeApps.add(singleModeApp);
+                        setLockTaskPackages(singleModeApps);
+                    } else {
+                        String appUrl = null;
+                        try {
+                            JSONObject webClipData = new JSONObject(singleModeApp);
+                            appUrl = webClipData.getString(Constants.COSUProfilePolicy.IDENTITY);
+                        } catch (JSONException e) {
+                            Log.e(TAG, "Package: " + singleModeApp + " is not a web clip");
+                        }
+                        if (!TextUtils.isEmpty(appUrl)) {
+                            BrowserProperties browserProperties = kioskProfile
+                                    .getEffectiveBrowserProperties(appUrl);
+                            if (browserProperties == null) {
+                                browserProperties = BrowserProperties.getDefaultBrowserProperties();
+                            }
+                            browserProperties.setPrimaryURL(appUrl);
+                            browserProperties.setLockedToBrowser(true);
+                            Intent intent = new Intent(this, SecureBrowserActivity.class);
+                            intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                            startActivity(intent);
+                        }
                     }
                 }
             }
