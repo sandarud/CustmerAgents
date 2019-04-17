@@ -34,7 +34,11 @@
  */
 package org.wso2.iot.agent.api;
 
+import android.content.Context;
 import android.util.Log;
+
+import com.scottyab.rootbeer.RootBeer;
+
 import org.wso2.iot.agent.utils.Constants;
 import java.io.File;
 
@@ -42,67 +46,33 @@ import java.io.File;
  * This class represents all the APIs to check if the device is Rooted or not.
  */
 public class RootChecker {
-	private static final String TAG = RootChecker.class.getSimpleName();
 
-	private static final String[] SU_CHECK_COMMAND = new String[] { "/system/xbin/which", "su" };
-	private static final String SU_TAG = "test-keys";
-	private static final String SU_APK = "/system/app/Superuser.apk";
+	private static final String TAG = RootChecker.class.getSimpleName();
+	private final RootBeer rootBeer;
+
+	public RootChecker(Context context) {
+		rootBeer = new RootBeer(context);
+		rootBeer.checkForNativeLibraryReadAccess();
+	}
 
 	/**
 	 * Returns true if the device is rooted (if any of the root methods returns
 	 * true).
 	 * @return - Device rooted status.
 	 */
-	public static boolean isDeviceRooted() {
-		return checkRootBySuAccess() || checkRootBySuperUserApk() || checkRootByBuildTags();
+	@SuppressWarnings("ConstantConditions")
+	public boolean isDeviceRooted() {
+		return rootBeer.detectRootManagementApps() || rootBeer.detectPotentiallyDangerousApps()
+				|| rootBeer.checkForSuBinary() || rootBeer.checkForMagiskBinary()
+				|| (!Constants.ALLOW_TEST_BUILD_TAGS && rootBeer.detectTestKeys())
+				|| (!Constants.ALLOW_BUSY_BOX_BINARY && rootBeer.checkForBusyBoxBinary())
+				|| rootBeer.checkForDangerousProps() || rootBeer.checkForRWPaths()
+				|| rootBeer.checkSuExists() || rootBeer.checkForRootNative();
 	}
 
-	/**
-	 * Returns true if the OS build tags contains "test-keys".
-	 * @return - Device root status by build tags.
-	 */
-	private static boolean checkRootByBuildTags() {
-		if (Constants.ALLOW_BUILD_TAGS) {
-			return false;
-		}
-		if (android.os.Build.TAGS != null && android.os.Build.TAGS.contains(SU_TAG)) {
-			if (Constants.DEBUG_MODE_ENABLED) {
-				Log.d(TAG, "Build tags are found in the device");
-			}
-			return true;
-		}
-		return false;
+	public boolean isDeviceHasSupportForRoot(){
+		return rootBeer.checkForSuBinary() || rootBeer.checkForMagiskBinary()
+				|| rootBeer.detectTestKeys() || rootBeer.checkSuExists() || rootBeer.checkForRootNative();
 	}
 
-	/**
-	 * Returns true if the device contains SuperUser.apk which is stored into
-	 * the device in the rooting process.
-	 * @return - Device root status by SU APK.
-	 */
-	private static boolean checkRootBySuperUserApk() {
-		File suApk = new File(SU_APK);
-		if (suApk.exists()) {
-			if (Constants.DEBUG_MODE_ENABLED) {
-				Log.d(TAG, "Super apk is found in the device");
-			}
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Executes a shell command (superuser access with su binary) and returns
-	 * true if the command succeeds.
-	 * @return - Device root status by shell access.
-	 */
-	private static boolean checkRootBySuAccess() {
-		if (new ShellExecutor().executeCommand(SU_CHECK_COMMAND) != null) {
-			if (Constants.DEBUG_MODE_ENABLED) {
-				Log.d(TAG, "su command is enabled");
-			}
-			return true;
-		} else {
-			return false;
-		}
-	}
 }
