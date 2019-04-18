@@ -198,6 +198,9 @@ public class Constants {
     public static final String OPENVPN_APP_ID = "de.blinkt.openvpn";
     public static final String KIOSK_MEDIA_DOWNLOAD_DIRECTORY = "kiosk_media";
     public static final String KIOSK_THEME_DIRECTORY = "kiosk_theme";
+    public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
+    public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
+    public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
 
     /**
      * Device certificates.
@@ -239,6 +242,7 @@ public class Constants {
     public static final int READ_NETWORK_USAGE_REQUEST_CODE = 311;
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
+    public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
     /**
      * Tag used on log messages.
      */
@@ -711,6 +715,7 @@ public class Constants {
         public static final String RELEASE_TIME = "lockDownEndTime";
         public static final String ENABLE_LOCKDOWN = "false";
         public static final String COSU_PROFILE_UPDATED_INTENT = "COSU_PROFILE_UPDATED_INTENT";
+        public static final String REVOKE_KIOSK_POLICY = "REVOKE_KIOSK_POLICY";
         public static final String WEB_CLIP_UPDATED_INTENT = "WEB_CLIP_UPDATED_INTENT";
         public static final String KIOSK_PROFILE_DATA = "KIOSK_PROFILE_DATA";
         public static final String KIOSK_PRIMARY_USER_ACCESS_TOKEN = "kioskPrimaryUserAccessToken";
