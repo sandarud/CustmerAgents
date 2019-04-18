@@ -516,6 +516,12 @@ public class KioskActivity extends Activity {
         startHandler();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopHandler();
+    }
+
     private void installKioskApp() {
         String appUrl = Preference.
                 getString(getApplicationContext(), Constants.KIOSK_APP_DOWNLOAD_URL);

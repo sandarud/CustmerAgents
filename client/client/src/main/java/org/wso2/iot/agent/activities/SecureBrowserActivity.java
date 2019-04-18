@@ -583,6 +583,13 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 && browserProperties.isLockedToBrowser()) {
             startLockTask();
         }
+        startHandler();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopHandler();
     }
 
     /**
