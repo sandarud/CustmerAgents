@@ -833,7 +833,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
                     || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && this instanceof OperationManagerDeviceOwner)
-                    || RootChecker.isDeviceRooted();
+                    || new RootChecker(context).isDeviceHasSupportForRoot();
             result.put(resources.getString(R.string.operation_status), isRebootPossible);
             operation.setPayLoad(result.toString());
 

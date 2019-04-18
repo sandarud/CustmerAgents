@@ -50,7 +50,9 @@ public class Constants {
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
-    public static final boolean ALLOW_BUILD_TAGS = BuildConfig.ALLOW_BUILD_TAGS;
+    public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
+    public static final boolean ALLOW_BUSY_BOX_BINARY = BuildConfig.ALLOW_BUSY_BOX_BINARY;
+    public static final boolean ALLOW_TEST_BUILD_TAGS = BuildConfig.ALLOW_TEST_BUILD_TAGS;
     public static final boolean AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED =
             BuildConfig.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED;
     public static final boolean ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE =
@@ -865,6 +867,7 @@ public class Constants {
 
     public final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
+        public static final String KIOSK_APP_PACKAGE_NAME = "KIOSK_APP_PACKAGE_NAME";
         public static final String KIOSK_BROWSER_IDLE_MEDIA_DATA = "KIOSK_BROWSER_IDLE_MEDIA_DATA";
     }
 

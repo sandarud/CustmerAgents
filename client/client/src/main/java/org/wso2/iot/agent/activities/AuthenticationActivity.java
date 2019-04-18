@@ -858,11 +858,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     }
 
     private void requestWriteSettingsPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(context)) {
-            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                    getResources().getString(R.string.dialog_write_settings_title),
-                    getResources().getString(R.string.dialog_write_settings_message),
-                    getResources().getString(R.string.button_ok), requestWriteSettingsPermission);
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(context)) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+                        getResources().getString(R.string.dialog_write_settings_title),
+                        getResources().getString(R.string.dialog_write_settings_message),
+                        getResources().getString(R.string.button_ok), requestWriteSettingsPermission);
+            }
+        } else {
+            requestDoNotDisturbPermission();
         }
     }
 

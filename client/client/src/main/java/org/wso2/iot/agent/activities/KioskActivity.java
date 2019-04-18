@@ -122,7 +122,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import static android.graphics.drawable.Drawable.createFromPath;
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public class KioskActivity extends Activity {
@@ -158,6 +157,10 @@ public class KioskActivity extends Activity {
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Set<String> primaryUserApps = new HashSet<>();
     private String singleModeApplication = null;
+    private String wallpaperName;
+    private String logoName;
+    private String appTitle;
+    private String ks_app_package = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -294,8 +297,10 @@ public class KioskActivity extends Activity {
                 if (isIdleGraphicsEnabled) {
                     Intent kioskVideoAct = new Intent(KioskActivity.this,
                             KioskVideoActivity.class);
+                    kioskVideoAct.putExtra(Constants.KIOSK.KIOSK_APP_PACKAGE_NAME, ks_app_package);
                     startActivity(kioskVideoAct);
                     stopHandler();
+                    ks_app_package = null;
                 }
             }
         };
@@ -508,6 +513,7 @@ public class KioskActivity extends Activity {
         refreshAppDrawer();
         startEvents();
         startPolling();
+        startHandler();
     }
 
     private void installKioskApp() {
@@ -555,6 +561,7 @@ public class KioskActivity extends Activity {
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     getApplicationContext().startActivity(launchIntent);
+                    ks_app_package = packageName;
                 } else {
                     Log.e(TAG, "Launch intent is null");
                 }
@@ -569,6 +576,14 @@ public class KioskActivity extends Activity {
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
                 if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(context, singleModeApplication)) {
+                        // null checks are not done for kiosk profile since it can be entered to
+                        // this condition only if the kiosk profile is not null
+                        if (kioskProfile.getDeviceGlobalConfigurations()
+                                .getIsSingleModeAppBuiltForKiosk()) {
+                            stopLockTask();
+                        } else {
+                            startLockTask();
+                        }
                         launchKioskApp(singleModeApplication);
                     }
                 }
@@ -682,37 +697,39 @@ public class KioskActivity extends Activity {
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
         if (globalConfigurations != null) {
-            String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
-                    Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
-            File mediaFolder = new File(mediaFolderPath);
-            boolean isDirCreated = mediaFolder.exists();
-            if (!isDirCreated) {
-                isDirCreated = mediaFolder.mkdir();
+            if (globalConfigurations.getIsIdleGraphicsEnabled()) {
+                String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                        Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
+                File mediaFolder = new File(mediaFolderPath);
+                boolean isDirCreated = mediaFolder.exists();
                 if (!isDirCreated) {
-                    Log.e(TAG, "kiosk media directory not created");
-                }
-            }
-            if (isDirCreated) {
-                if (mediaFolder.isDirectory()) {
-                    for (File child : mediaFolder.listFiles()) {
-                        child.delete();
+                    isDirCreated = mediaFolder.mkdir();
+                    if (!isDirCreated) {
+                        Log.e(TAG, "kiosk media directory not created");
                     }
                 }
-                String mediaUrl = globalConfigurations.getIdleMediaURL();
-                if (globalConfigurations.getIdleTimeout() != 0) {
-                    idleTime = globalConfigurations.getIdleTimeout();
-                }
-                if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
-                    isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
-                    String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
-                    for (String ext : extension) {
-                        if (mediaUrl.endsWith(ext)) {
-                            mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
-                            break;
+                if (isDirCreated) {
+                    if (mediaFolder.isDirectory()) {
+                        for (File child : mediaFolder.listFiles()) {
+                            child.delete();
                         }
                     }
+                    String mediaUrl = globalConfigurations.getIdleMediaURL();
+                    if (globalConfigurations.getIdleTimeout() != 0) {
+                        idleTime = globalConfigurations.getIdleTimeout();
+                    }
+                    if (!TextUtils.isEmpty(mediaUrl) && Patterns.WEB_URL.matcher(mediaUrl).matches()) {
+                        isIdleGraphicsEnabled = globalConfigurations.getIsIdleGraphicsEnabled();
+                        String[] extension = {".jpg", ".png", ".jpeg", ".mp4", ".3gp", ".wmv", ".mkv"};
+                        for (String ext : extension) {
+                            if (mediaUrl.endsWith(ext)) {
+                                mediaDownload(mediaUrl, "media" + ext, mediaFolderPath);
+                                break;
+                            }
+                        }
+                    }
+                    startHandler();
                 }
-                startHandler();
             }
         }
     }
@@ -726,10 +743,6 @@ public class KioskActivity extends Activity {
         String themeFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
                 Constants.KIOSK_THEME_DIRECTORY;
         File themeFolder = new File(themeFolderPath);
-        String wallpaperName = null;
-        String logoName = null;
-        String appTitle;
-
         boolean isDirCreated = themeFolder.exists();
         if (!isDirCreated) {
             isDirCreated = themeFolder.mkdir();
@@ -762,33 +775,36 @@ public class KioskActivity extends Activity {
                 }
             }
             appTitle = globalConfigurations.getKioskAppName();
-            setTheme(wallpaperName, logoName, appTitle);
         }
     }
 
     /**
      * Change kiosk theme components according to theme changes
-     * @param wallpaperName kiosk background image name
-     * @param logoName kiosk application logo name
-     * @param appTitle kiosk application name
      */
-    public void setTheme(String wallpaperName, String logoName, String appTitle) {
-
+    public void setTheme() {
+        KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
+                getDeviceGlobalConfigurations();
         ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
         imageViewBanner.setImageAlpha(170);
-        TextView textViewAppName = findViewById(R.id.textViewKiosk);
-        ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
-        imageViewWallpaper.setBackground(createFromPath(context.getFilesDir().getAbsolutePath() +
-                File.separator + Constants.KIOSK_THEME_DIRECTORY +
-                File.separator + wallpaperName));
-        textViewAppName.setText(appTitle);
-
-        ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
-        Bitmap bitmap = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
-                File.separator + Constants.KIOSK_THEME_DIRECTORY +
-                File.separator + logoName);
-        imageViewLogo.setImageBitmap(bitmap);
-        textViewAppName.getBackground().setAlpha(180);
+        if (!TextUtils.isEmpty(globalConfigurations.getKioskAppName())) {
+            TextView textViewAppName = findViewById(R.id.textViewKiosk);
+            textViewAppName.setText(appTitle);
+            textViewAppName.getBackground().setAlpha(180);
+        }
+        if (!TextUtils.isEmpty(globalConfigurations.getKioskBackgroundImage())) {
+            ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
+            Bitmap bitmapWall = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
+                    File.separator + Constants.KIOSK_THEME_DIRECTORY +
+                    File.separator + wallpaperName);
+            imageViewWallpaper.setImageBitmap(bitmapWall);
+        }
+        if (!TextUtils.isEmpty(globalConfigurations.getKioskLogoImage())) {
+            ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
+            Bitmap bitmap = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
+                    File.separator + Constants.KIOSK_THEME_DIRECTORY +
+                    File.separator + logoName);
+            imageViewLogo.setImageBitmap(bitmap);
+        }
     }
 
     /***
@@ -797,44 +813,50 @@ public class KioskActivity extends Activity {
      */
     public void setOrientation(KioskProfile kioskProfile) {
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
-            String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
-            if (!displayOrientation.equals("auto")) {
-                Display display = getWindowManager().getDefaultDisplay();
-                Settings.System.putInt(this.getContentResolver(),
-                        Settings.System.ACCELEROMETER_ROTATION, 0);
-                if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
-                    if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
-                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
-                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
-                                Surface.ROTATION_90);
-                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
-                    } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
-                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
-                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
-                                Surface.ROTATION_0);
-                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
-                    } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
-                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
-                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
-                                Surface.ROTATION_0);
-                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
-                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
-                            equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
-                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
-                                Surface.ROTATION_0);
-                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
-                    } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
-                            equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
-                        Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
-                                Surface.ROTATION_90);
-                        Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+            if (TextUtils.isEmpty(kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation())) {
+                String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
+                try {
+                    if (!"auto".equals(displayOrientation)) {
+                        Display display = getWindowManager().getDefaultDisplay();
+                        Settings.System.putInt(this.getContentResolver(),
+                                Settings.System.ACCELEROMETER_ROTATION, 0);
+                        if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
+                            if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
+                                    equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                                Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                        Surface.ROTATION_90);
+                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                            } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
+                                    equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                                Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                        Surface.ROTATION_0);
+                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                            } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
+                                    equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                                Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                        Surface.ROTATION_0);
+                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                            } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                                    equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
+                                Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                        Surface.ROTATION_0);
+                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                            } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
+                                    equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
+                                Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
+                                        Surface.ROTATION_90);
+                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                            }
+                        } else {
+                            Preference.removePreference(context, Constants.KIOSK_IS_DISPLAY_ROTATED);
+                        }
+                    } else {
+                        Settings.System.putInt(this.getContentResolver(),
+                                Settings.System.ACCELEROMETER_ROTATION, 1);
                     }
-                } else {
-                    Preference.removePreference(context, Constants.KIOSK_IS_DISPLAY_ROTATED);
+                } catch (Exception ex) {
+                    Log.e(TAG, "Write settings permission not enabled for change screen orientation " + ex);
                 }
-            } else {
-                Settings.System.putInt(this.getContentResolver(),
-                        Settings.System.ACCELEROMETER_ROTATION, 1);
             }
         }
     }
@@ -869,7 +891,7 @@ public class KioskActivity extends Activity {
                                     outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                                 }
                                 Log.i(TAG, "download complete");
-
+                                setTheme();
                             } catch (IOException e) {
                                 Log.e(TAG, "File download/save failure.", e);
                             } finally {
@@ -1012,6 +1034,8 @@ public class KioskActivity extends Activity {
                         }
                     }
                 }
+            } else {
+                startLockTask();
             }
         }
     }
