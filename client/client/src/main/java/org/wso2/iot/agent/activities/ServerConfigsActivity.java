@@ -101,67 +101,58 @@ public class ServerConfigsActivity extends AppCompatActivity {
 			}
 		});
 
-		DeviceState state = new DeviceState(context);
-		Response deviceCompatibility = state.evaluateCompatibility();
-		TextView textViewDescription = findViewById(R.id.textViewDetails);
-		if (!deviceCompatibility.getCode()) {
-			textViewDescription.setText(deviceCompatibility.getDescriptionResourceID());
-			btnStartRegistration.setVisibility(View.GONE);
-			editTextServerIP.setVisibility(View.GONE);
-		} else {
-			btnStartRegistration.setVisibility(View.VISIBLE);
-			editTextServerIP.setVisibility(View.VISIBLE);
-			String ipSaved = Constants.DEFAULT_HOST;
-			String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-			if (prefIP != null) {
-				ipSaved = prefIP;
-			}
-
-			if (Constants.DEFAULT_HOST != null) {
-				ipSaved = Constants.DEFAULT_HOST;
-				CommonUtils.saveHostDetails(context, ipSaved);
-			}
-
-			// check if we have the IP saved previously.
-			if (ipSaved != null && !ipSaved.isEmpty()) {
-				editTextServerIP.setText(ipSaved);
-				btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
-				btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
-				btnStartRegistration.setEnabled(true);
-				btnStartRegistration.invalidate();
-			}
-			boolean isDeviceActive = Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE);
-
-			if (isDeviceActive) {
-				//noinspection ConstantConditions
-				if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-					Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
-					intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-					startActivity(intent);
-				} else {
-					Intent intent = new Intent(ServerConfigsActivity.this, AlreadyRegisteredActivity.class);
-					intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-					startActivity(intent);
-				}
-				finish();
-			}
-
-			editTextServerIP.addTextChangedListener(new TextWatcher() {
-				@Override
-				public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-				}
-
-				@Override
-				public void onTextChanged(CharSequence s, int start, int before, int count) {
-					enableSubmitIfReady();
-				}
-
-				@Override
-				public void afterTextChanged(Editable s) {
-					enableSubmitIfReady();
-				}
-			});
+		btnStartRegistration.setVisibility(View.VISIBLE);
+		editTextServerIP.setVisibility(View.VISIBLE);
+		String ipSaved = Constants.DEFAULT_HOST;
+		String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
+		if (prefIP != null) {
+			ipSaved = prefIP;
 		}
+
+		if (Constants.DEFAULT_HOST != null) {
+			ipSaved = Constants.DEFAULT_HOST;
+			CommonUtils.saveHostDetails(context, ipSaved);
+		}
+
+		// check if we have the IP saved previously.
+		if (ipSaved != null && !ipSaved.isEmpty()) {
+			editTextServerIP.setText(ipSaved);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
+			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
+			btnStartRegistration.setEnabled(true);
+			btnStartRegistration.invalidate();
+		}
+		boolean isDeviceActive = Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE);
+
+		if (isDeviceActive) {
+			//noinspection ConstantConditions
+			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+				Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
+				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+				startActivity(intent);
+			} else {
+				Intent intent = new Intent(ServerConfigsActivity.this, AlreadyRegisteredActivity.class);
+				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+				startActivity(intent);
+			}
+			finish();
+		}
+
+		editTextServerIP.addTextChangedListener(new TextWatcher() {
+			@Override
+			public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+			}
+
+			@Override
+			public void onTextChanged(CharSequence s, int start, int before, int count) {
+				enableSubmitIfReady();
+			}
+
+			@Override
+			public void afterTextChanged(Editable s) {
+				enableSubmitIfReady();
+			}
+		});
 	}
 
 	/**
