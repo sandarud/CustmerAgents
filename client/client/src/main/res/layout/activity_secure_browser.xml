@@ -48,7 +48,7 @@
                 android:id="@+id/pbPageLoadProgress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/light_grey"
                 android:layout_centerVertical="true"
                 android:layout_alignTop="@+id/etAddress"
                 android:layout_alignBottom="@+id/etAddress"
