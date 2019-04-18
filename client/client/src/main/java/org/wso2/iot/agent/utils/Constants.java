@@ -867,6 +867,7 @@ public class Constants {
 
     public final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
+        public static final String KIOSK_APP_PACKAGE_NAME = "KIOSK_APP_PACKAGE_NAME";
     }
 
     public final class FILE_BROWSER {
