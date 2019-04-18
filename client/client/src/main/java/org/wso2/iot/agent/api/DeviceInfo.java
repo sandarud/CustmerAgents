@@ -270,7 +270,8 @@ public class DeviceInfo {
 	 * Returns true if the device is a Rooted device.
 	 * @return - Device rooted status.
 	 */
-	public boolean isRooted() { return RootChecker.isDeviceRooted();
+	public boolean isRooted() {
+		return new RootChecker(context).isDeviceRooted();
 	}
 
 	/**

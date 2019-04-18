@@ -38,15 +38,12 @@ import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.res.Resources;
 import android.os.BatteryManager;
 import android.support.v4.content.ContextCompat;
 import android.util.Log;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Power;
-import org.wso2.iot.agent.proxy.utils.Constants;
-import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 import java.io.File;
@@ -226,6 +223,9 @@ public class DeviceState {
      * @return - Device compatibility status.
      */
     public Response evaluateCompatibility() {
+        if (org.wso2.iot.agent.utils.Constants.ALLOW_ROOTED) {
+            return Response.COMPATIBLE;
+        }
         boolean isRooted = info.isRooted();
         if (isRooted) {
             return Response.INCOMPATIBLE_ROOT;

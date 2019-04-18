@@ -24,11 +24,12 @@
     <string name="title_head_registration_error">Registration Failed</string>
     <string name="title_head_connection_error">Connection Failed</string>
     <string name="device_admin_disabled">Device Admin Disabled</string>
+    <string name="device_not_compatible_error_title">Unable to launch the agent</string>
     <string name="device_not_compatible_error">You are not allowed to enroll because your device is rooted and device OS version is older than 4.0.3</string>
     <string name="device_not_compatible_error_os">You are not allowed to enroll because your device OS version is older than 4.0.3</string>
-    <string name="device_not_compatible_error_root">You are not allowed to enroll because your device is rooted</string>
-    <string name="device_not_compatible_with_android_for_work">Device is incompatible with Android For Work</string>
-    <string name="device_compatible_with_android_for_work">Device is compatible with Android For Work</string>
+    <string name="device_not_compatible_error_root">You are not allowed to enroll because your device is rooted.</string>
+    <string name="device_not_compatible_with_android_for_work">Device is incompatible with Android For Work.</string>
+    <string name="device_compatible_with_android_for_work">Device is compatible with Android For Work.</string>
     <string name="title_activity_notify">NotifyActivity</string>
     <string name="title_activity_alert">Message from IoT Server</string>
     <string name="device_admin_enable_alert">This will enable device administration</string>

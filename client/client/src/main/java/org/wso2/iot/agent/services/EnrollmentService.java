@@ -35,10 +35,12 @@
 
 package org.wso2.iot.agent.services;
 
+import android.app.AlertDialog;
 import android.app.IntentService;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
@@ -55,6 +57,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.EnableDeviceAdminActivity;
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
@@ -64,6 +69,7 @@ import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.Response;
 
 import java.util.Map;
 
@@ -85,6 +91,28 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     @Override
     protected void onHandleIntent(Intent intent) {
         context = this.getApplicationContext();
+
+        DeviceState state = new DeviceState(this);
+        Response deviceCompatibility = state.evaluateCompatibility();
+        if (!deviceCompatibility.getCode()) {
+            AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
+            alertDialog.setTitle(getResources().getString(R.string.device_not_compatible_error_title));
+            alertDialog.setMessage(getResources().getString(deviceCompatibility.getDescriptionResourceID()));
+            alertDialog.setButton(AlertDialog.BUTTON_NEUTRAL, getResources().getString(R.string.button_exit),
+                    new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                            if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)){
+                                CommonUtils.disableAdmin(context);
+                                Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
+                            }
+                            stopSelf();
+                        }
+                    });
+            alertDialog.show();
+            return;
+        }
+
         Bundle bundle = intent.getExtras();
         String username = null;
         String password = null;
@@ -95,6 +123,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
         }
         cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+        //noinspection ConstantConditions
         if (Constants.DEFAULT_HOST != null) {
             if (tenantDomain == null) {
                 startEnrollment(username, password, null);

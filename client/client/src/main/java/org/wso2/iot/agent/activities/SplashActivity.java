@@ -50,7 +50,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.NetworkSateInfoService;
-import org.wso2.iot.agent.utils.CommonDialogUtils;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
@@ -72,6 +72,36 @@ public class SplashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+
+        String footerText = String.format(
+                getResources().getString(R.string.footer_text),
+                BuildConfig.VERSION_NAME,
+                Calendar.getInstance().get(Calendar.YEAR)
+        );
+        TextView textViewFooter = findViewById(R.id.textViewFooter);
+        textViewFooter.setText(footerText);
+
+        DeviceState state = new DeviceState(this);
+        Response deviceCompatibility = state.evaluateCompatibility();
+        if (!deviceCompatibility.getCode() && deviceCompatibility != Response.ANDROID_FOR_WORK_INCOMPATIBLE) {
+            AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
+            alertDialog.setTitle(getResources().getString(R.string.device_not_compatible_error_title));
+            alertDialog.setMessage(getResources().getString(deviceCompatibility.getDescriptionResourceID()));
+            alertDialog.setButton(AlertDialog.BUTTON_NEUTRAL, getResources().getString(R.string.button_exit),
+                    new DialogInterface.OnClickListener() {
+                        public void onClick(DialogInterface dialog, int which) {
+                            dialog.dismiss();
+                            if (Preference.getBoolean(SplashActivity.this, Constants.PreferenceFlag.DEVICE_ACTIVE)){
+                                CommonUtils.disableAdmin(SplashActivity.this);
+                                Preference.putBoolean(SplashActivity.this, Constants.PreferenceFlag.REGISTERED, false);
+                            }
+                            finish();
+                        }
+                    });
+            alertDialog.show();
+            return;
+        }
+
         //start data usage calculation and process service
         Intent serviceIntent = new Intent(getApplicationContext(), NetworkSateInfoService.class);
         getApplicationContext().startService(serviceIntent);
@@ -89,42 +119,14 @@ public class SplashActivity extends Activity {
         } else if (instantiatedActivityClass != null) {
             startActivity();
         } else {
-            String footerText = String.format(
-                    getResources().getString(R.string.footer_text),
-                    BuildConfig.VERSION_NAME,
-                    Calendar.getInstance().get(Calendar.YEAR)
-            );
-            TextView textViewFooter = findViewById(R.id.textViewFooter);
-            textViewFooter.setText(footerText);
             View decorView = getWindow().getDecorView();
             // Hide the status bar.
             int uiOptions = View.SYSTEM_UI_FLAG_FULLSCREEN;
             decorView.setSystemUiVisibility(uiOptions);
-            /* New Handler to start the WorkProfileSelectionActivity
-             * and close this Splash-Screen after some seconds.*/
-            DeviceState state = new DeviceState(this);
-            final Response deviceCompatibility = state.evaluateCompatibility();
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (deviceCompatibility.equals(Response.COMPATIBLE)) {
-                        startActivity();
-                    } else {
-                        AlertDialog.Builder builder = CommonDialogUtils
-                                .getAlertDialogWithOneButton(SplashActivity.this,
-                                        SplashActivity.this.getResources()
-                                                .getString(deviceCompatibility.getDescriptionResourceID()),
-                                        SplashActivity.this.getResources()
-                                                .getString(R.string.button_ok),
-                                        new DialogInterface.OnClickListener() {
-                                            @Override
-                                            public void onClick(DialogInterface arg0, int arg1) {
-                                                SplashActivity.this.finish();
-                                            }
-                                        }
-                                );
-                        builder.show();
-                    }
+                    startActivity();
                 }
             }, AUTO_HIDE_DELAY_MILLIS);
         }
