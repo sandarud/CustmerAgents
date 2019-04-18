@@ -572,6 +572,14 @@ public class KioskActivity extends Activity {
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
                 if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(context, singleModeApplication)) {
+                        // null checks are not done for kiosk profile since it can be entered to
+                        // this condition only if the kiosk profile is not null
+                        if (kioskProfile.getDeviceGlobalConfigurations()
+                                .getIsSingleModeAppBuiltForKiosk()) {
+                            stopLockTask();
+                        } else {
+                            startLockTask();
+                        }
                         launchKioskApp(singleModeApplication);
                     }
                 }
@@ -1014,6 +1022,8 @@ public class KioskActivity extends Activity {
                         }
                     }
                 }
+            } else {
+                startLockTask();
             }
         }
     }

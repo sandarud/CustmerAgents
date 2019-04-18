@@ -154,6 +154,7 @@ public class KioskProfile implements Serializable {
         private String tenantDomainName;
         private boolean isSingleModeApp;
         private String singleModeApp;
+        private boolean isSingleModeAppBuiltForKiosk;
         private String displayOrientation;
 
         // Getter Methods
@@ -204,6 +205,10 @@ public class KioskProfile implements Serializable {
 
         public String getSingleModeApp() {
             return singleModeApp;
+        }
+
+        public boolean getIsSingleModeAppBuiltForKiosk() {
+            return isSingleModeAppBuiltForKiosk;
         }
 
         public String getDisplayOrientation(){
@@ -258,6 +263,10 @@ public class KioskProfile implements Serializable {
 
         public void setSingleModeApp(String singleModeApp) {
             this.singleModeApp = singleModeApp;
+        }
+
+        public void setSingleModeAppBuiltForKiosk(boolean singleModeAppBuiltForKiosk) {
+            isSingleModeAppBuiltForKiosk = singleModeAppBuiltForKiosk;
         }
 
         public void setDisplayOrientation(String displayOrientation){
