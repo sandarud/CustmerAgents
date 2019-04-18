@@ -819,7 +819,7 @@ public class KioskActivity extends Activity {
      */
     public void setOrientation(KioskProfile kioskProfile) {
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
-            if (TextUtils.isEmpty(kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation())) {
+            if (!TextUtils.isEmpty(kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation())) {
                 String displayOrientation = kioskProfile.getDeviceGlobalConfigurations().getDisplayOrientation();
                 try {
                     if (!"auto".equals(displayOrientation)) {
