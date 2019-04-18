@@ -18,11 +18,12 @@
 package org.wso2.iot.agent.activities;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
-import android.telecom.Log;
+import android.util.Log;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.VideoView;
@@ -52,6 +53,17 @@ public class KioskVideoActivity extends AppCompatActivity {
     public void onUserInteraction() {
         super.onUserInteraction();
         finish();
+        String ks_app_package = (String) getIntent().getSerializableExtra(Constants.KIOSK.KIOSK_APP_PACKAGE_NAME);
+        Intent AppLaunchIntent = getApplicationContext().getPackageManager()
+                .getLaunchIntentForPackage(ks_app_package);
+        if (ks_app_package != null) {
+            if (AppLaunchIntent != null) {
+                AppLaunchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getApplicationContext().startActivity(AppLaunchIntent);
+            } else {
+                Log.e(TAG,"App launch intent is null");
+            }
+        }
     }
 
     /***
