@@ -25,6 +25,7 @@ import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
@@ -107,6 +108,10 @@ public class SecureBrowserActivity extends AppCompatActivity {
     private static final int BUFFER_OFFSET = 0;
     private static InputStreamVolleyRequest volleyDownloadRequest;
     BroadcastReceiver receiver;
+    Handler idleTimerHandler;
+    Runnable idleTimer;
+    private float idleTime = 30;
+    private boolean isIdleGraphicsEnabled = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -128,6 +133,19 @@ public class SecureBrowserActivity extends AppCompatActivity {
         initializeWebView((BrowserProperties) passedData
                 .getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_DATA));
         setSecretExitVisibility();
+
+        idleTimerHandler = new Handler();
+        idleTimer = new Runnable() {
+            @Override
+            public void run() {
+                if (isIdleGraphicsEnabled) {
+                    Intent kioskVideoAct = new Intent(SecureBrowserActivity.this,
+                            KioskVideoActivity.class);
+                    startActivity(kioskVideoAct);
+                    stopHandler();
+                }
+            }
+        };
     }
 
     /**
@@ -141,7 +159,6 @@ public class SecureBrowserActivity extends AppCompatActivity {
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
         registerReceiver(receiver, filter);
-
         initializeBrowserProperties();
     }
 
@@ -398,6 +415,29 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 }
             }
         });
+
+        KioskProfile kioskProfile = (KioskProfile) getIntent().getSerializableExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA);
+        if (kioskProfile != null) {
+            if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+                idleTime = kioskProfile.getDeviceGlobalConfigurations().getIdleTimeout();
+                isIdleGraphicsEnabled = kioskProfile.getDeviceGlobalConfigurations().getIsIdleGraphicsEnabled();
+            }
+        }
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        stopHandler();
+        startHandler();
+    }
+
+    public void stopHandler() {
+        idleTimerHandler.removeCallbacks(idleTimer);
+    }
+
+    public void startHandler() {
+        idleTimerHandler.postDelayed(idleTimer, (long) idleTime * 1000);
     }
 
     private void download(final String url, final String fileName, final String userAgent) {
@@ -543,6 +583,13 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 && browserProperties.isLockedToBrowser()) {
             startLockTask();
         }
+        startHandler();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopHandler();
     }
 
     /**

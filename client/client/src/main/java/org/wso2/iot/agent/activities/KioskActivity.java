@@ -516,6 +516,12 @@ public class KioskActivity extends Activity {
         startHandler();
     }
 
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopHandler();
+    }
+
     private void installKioskApp() {
         String appUrl = Preference.
                 getString(getApplicationContext(), Constants.KIOSK_APP_DOWNLOAD_URL);
@@ -550,13 +556,10 @@ public class KioskActivity extends Activity {
                 if (browserProperties == null) {
                     browserProperties = BrowserProperties.getDefaultBrowserProperties();
                 }
-                if ((browserProperties.isLockedToBrowser())) {
-                    stopLockTask();
-                    finish();
-                }
                 browserProperties.setPrimaryURL(appUrl);
                 Intent intent = new Intent(this, SecureBrowserActivity.class);
                 intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA, kioskProfile);
                 startActivity(intent);
             } else {
                 Intent launchIntent = getApplicationContext().getPackageManager()
@@ -1032,6 +1035,7 @@ public class KioskActivity extends Activity {
                             browserProperties.setLockedToBrowser(true);
                             Intent intent = new Intent(this, SecureBrowserActivity.class);
                             intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_DATA, browserProperties);
+                            intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA, kioskProfile);
                             startActivity(intent);
                         }
                     }
