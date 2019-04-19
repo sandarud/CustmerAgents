@@ -192,6 +192,7 @@ public class FileDownloadService extends IntentService {
             throws AndroidAgentException {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse(message);
+        Preference.putInt(this, Constants.FileTransfer.FILE_DOWNLOAD_ID, operation.getId());
         if (exception != null) {
             throw new AndroidAgentException(message, exception);
         } else {

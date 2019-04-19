@@ -25,20 +25,11 @@
         android:layout_height="wrap_content"
         android:background="#ffffff">
 
-        <RelativeLayout
-            android:id="@+id/layout_topbar"
-            style="@style/TitleBar"
-            android:layout_width="fill_parent"
-            android:layout_height="@dimen/top_bar_height"
-            android:layout_alignParentTop="true"
-            android:orientation="vertical">
-
-            <ImageView
-                style="@style/TitleBarLogo"
-                android:layout_centerVertical="true"
-                android:layout_marginLeft="10dp"
-                android:contentDescription="@string/string_content" />
-        </RelativeLayout>
+        <include
+            android:id="@+id/top_banner"
+            layout="@layout/top_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <RelativeLayout
             android:layout_width="100dp"
@@ -52,7 +43,7 @@
             android:id="@+id/loginLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/layout_topbar"
+            android:layout_below="@+id/top_banner"
             android:orientation="vertical"
             android:padding="10dip"></LinearLayout>
 

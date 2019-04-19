@@ -531,42 +531,34 @@ public class MessageProcessor implements APIResultCallBack {
                 }
             }
 
-            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            int uploadId = prefs.getInt(Constants.FileTransfer.FILE_UPLOAD_ID, -1);
+            int uploadId = Preference.getInt(context, Constants.FileTransfer.FILE_UPLOAD_ID);
             if (uploadId > 0) {
                 Operation fileUpload = new Operation();
                 fileUpload.setCode(Constants.Operation.FILE_UPLOAD);
                 fileUpload.setId(uploadId);
-                fileUpload.setStatus(prefs.getString(Constants.FileTransfer.FILE_UPLOAD_STATUS,
-                        Constants.OPERATION_VALUE_ERROR));
-                fileUpload.setOperationResponse(prefs.getString(Constants.FileTransfer.FILE_UPLOAD_RESPONSE, Constants.OPERATION_VALUE_ERROR));
+                fileUpload.setStatus(Preference.getString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS));
+                fileUpload.setOperationResponse(Preference.getString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE));
                 fileUpload.setEnabled(true);
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
                 replyPayload.add(fileUpload);
-                SharedPreferences.Editor editor = prefs.edit();
-                editor.remove(Constants.FileTransfer.FILE_UPLOAD_ID);
-                editor.apply();
+                Preference.removePreference(context, Constants.FileTransfer.FILE_UPLOAD_ID);
             }
 
-            int downloadId = prefs.getInt(Constants.FileTransfer.FILE_DOWNLOAD_ID, -1);
+            int downloadId = Preference.getInt(context, Constants.FileTransfer.FILE_DOWNLOAD_ID);
             if (downloadId > 0) {
                 Operation fileDownload = new Operation();
                 fileDownload.setCode(Constants.Operation.FILE_DOWNLOAD);
                 fileDownload.setId(downloadId);
-                fileDownload.setStatus(prefs.getString(Constants.FileTransfer.FILE_DOWNLOAD_STATUS,
-                        Constants.OPERATION_VALUE_ERROR));
-                fileDownload.setOperationResponse(prefs.getString(Constants.FileTransfer.FILE_DOWNLOAD_RESPONSE, Constants.OPERATION_VALUE_ERROR));
+                fileDownload.setStatus(Preference.getString(context, Constants.FileTransfer.FILE_DOWNLOAD_STATUS));
+                fileDownload.setOperationResponse(Preference.getString(context, Constants.FileTransfer.FILE_DOWNLOAD_RESPONSE));
                 fileDownload.setEnabled(true);
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
                 replyPayload.add(fileDownload);
-                SharedPreferences
-                        .Editor editor = prefs.edit();
-                editor.remove(Constants.FileTransfer.FILE_DOWNLOAD_ID);
-                editor.apply();
+                Preference.removePreference(context, Constants.FileTransfer.FILE_DOWNLOAD_ID);
             }
 
             requestParams = mapper.writeValueAsString(replyPayload);
