@@ -55,7 +55,6 @@ public class FileUploadCancelReceiver extends BroadcastReceiver {
         if (intent.getExtras() != null) {
             operation = (Operation) intent.getExtras().getSerializable(Constants.FileTransfer.intent_extra_operation_object);
         }
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
         if (operation != null) {
             NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (manager != null) {
@@ -64,10 +63,9 @@ public class FileUploadCancelReceiver extends BroadcastReceiver {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Request rejected by the device user.");
             operation.setEnabled(true);
-            editor.putInt(Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
-            editor.putString(Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
-            editor.putString(Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
-            editor.apply();
+            Preference.putInt(context, Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
+            Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
+            Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
         }
     }
 }

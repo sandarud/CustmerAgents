@@ -185,8 +185,8 @@ android {
             buildConfigField "boolean", "ALLOW_BUSY_BOX_BINARY", "true"
             //Is allow to run on rooted devices.
             buildConfigField "boolean", "ALLOW_ROOTED", "false"
-            //Is allow to sign with test build tags.
-            buildConfigField "boolean", "ALLOW_TEST_BUILD_TAGS", "false"
+            //Is allow to sign with test build tags. This is needed to run agent on emulators
+            buildConfigField "boolean", "ALLOW_TEST_BUILD_TAGS", "true"
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
@@ -329,7 +329,7 @@ android {
             buildConfigField "boolean", "ALLOW_BUSY_BOX_BINARY", "true"
             //Is allow to run on rooted devices.
             buildConfigField "boolean", "ALLOW_ROOTED", "true"
-            //Is allow to sign with test build tags.
+            //Is allow to sign with test build tags. This is needed to run agent on emulators
             buildConfigField "boolean", "ALLOW_TEST_BUILD_TAGS", "true"
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
@@ -473,7 +473,7 @@ android {
             buildConfigField "boolean", "ALLOW_BUSY_BOX_BINARY", "true"
             //Is allow to run on rooted devices.
             buildConfigField "boolean", "ALLOW_ROOTED", "true"
-            //Is allow to sign with test build tags.
+            //Is allow to sign with test build tags. This is needed to run agent on emulators
             buildConfigField "boolean", "ALLOW_TEST_BUILD_TAGS", "true"
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
@@ -617,8 +617,8 @@ android {
             //Is allow to have Busy Box Binary. All OnePlus Devices & Moto E have Busy box in the ROM
             buildConfigField "boolean", "ALLOW_BUSY_BOX_BINARY", "true"
             //Is allow to run on rooted devices.
-            buildConfigField "boolean", "ALLOW_ROOTED", "false"
-            //Is allow to sign with test build tags.
+            buildConfigField "boolean", "ALLOW_ROOTED", "true"
+            //Is allow to sign with test build tags. This is needed to run agent on emulators
             buildConfigField "boolean", "ALLOW_TEST_BUILD_TAGS", "true"
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
