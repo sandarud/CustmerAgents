@@ -47,8 +47,11 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.content.res.Resources;
 import android.database.Cursor;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -619,26 +622,48 @@ public class ApplicationManager {
         long urlHash = url.hashCode();
         long uniqueId = (urlHash << MAX_URL_HASH) | actionIntent.hashCode();
 
-        actionIntent.putExtra(Browser.EXTRA_APPLICATION_ID, Long.toString(uniqueId));
-        bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, actionIntent);
-        bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_NAME, title);
-        bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
-                Intent.ShortcutIconResource.fromContext(context,
-                        R.drawable.ic_bookmark)
-        );
-        if (operationType != null) {
-            if (resources.getString(R.string.operation_install).equalsIgnoreCase(operationType)) {
-                bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION);
-            } else if (resources.getString(R.string.operation_uninstall).equalsIgnoreCase(operationType)) {
-                bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION);
+        if(Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            actionIntent.putExtra(Browser.EXTRA_APPLICATION_ID, Long.toString(uniqueId));
+            actionIntent.setAction(Intent.ACTION_VIEW);
+            bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_INTENT, actionIntent);
+            bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_NAME, title);
+            bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
+                    Intent.ShortcutIconResource.fromContext(context, R.drawable.ic_bookmark));
+            if (operationType != null) {
+                if (resources.getString(R.string.operation_install).equalsIgnoreCase(operationType)) {
+                    bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION);
+                } else if (resources.getString(R.string.operation_uninstall)
+                        .equalsIgnoreCase(operationType)) {
+                    bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION);
+                } else {
+                    throw new AndroidAgentException("Cannot create webclip due" +
+                            " to invalid operation type.");
+                }
             } else {
-                throw new AndroidAgentException("Cannot create webclip due to invalid operation type.");
+                bookmarkIntent.
+                        setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION);
             }
+            context.sendBroadcastAsUser(bookmarkIntent, android.os.Process.myUserHandle());
         } else {
-            bookmarkIntent.
-                    setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION);
+            if (operationType != null) {
+                if (resources.getString(R.string.operation_install).equalsIgnoreCase(operationType)) {
+                    ShortcutManager shortcutManager = context
+                            .getSystemService(ShortcutManager.class);
+                    if (shortcutManager.isRequestPinShortcutSupported()) {
+                        ShortcutInfo shortcut = new ShortcutInfo.Builder(context, String.valueOf(uniqueId))
+                                .setShortLabel(title)
+                                .setLongLabel(title)
+                                .setIcon(Icon.createWithResource(context, R.drawable.ic_bookmark))
+                                .setIntent(new Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                .build();
+                        shortcutManager.requestPinShortcut(shortcut, null);
+                    }
+                } else if (resources.getString(R.string.operation_uninstall)
+                        .equalsIgnoreCase(operationType)) {
+                    Log.e(TAG, "web clip uninstall is not supported in Android O and upwards");
+                }
+            }
         }
-        context.sendBroadcastAsUser(bookmarkIntent, android.os.Process.myUserHandle());
     }
 
     public List<ApplicationInfo> getInstalledApplications() {
