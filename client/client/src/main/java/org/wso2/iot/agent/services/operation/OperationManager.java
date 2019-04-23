@@ -127,11 +127,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private Context context;
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmDeviceAdmin;
-    private ApplicationManager appList;
+    private ApplicationManager applicationManager;
     private Resources resources;
     private ResultPayload resultBuilder;
 
-    private ApplicationManager applicationManager;
     private NotificationService notificationService;
 
     private static final String TAG = OperationManager.class.getSimpleName();
@@ -158,9 +157,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         this.devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         this.cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-        this.appList = new ApplicationManager(context.getApplicationContext());
+        this.applicationManager = new ApplicationManager(context.getApplicationContext());
         this.resultBuilder = new ResultPayload();
-        applicationManager = new ApplicationManager(context);
         notificationService = NotificationService.getInstance(context.getApplicationContext());
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "New OperationManager created.");
@@ -196,9 +194,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return DEFAULT_PASSWORD_LENGTH;
     }
 
-    /* Retrieve appList */
-    ApplicationManager getAppList() {
-        return appList;
+    /* Retrieve applicationManager */
+    ApplicationManager getApplicationManager() {
+        return applicationManager;
     }
 
     /* Retrieve Default Password Minimum Length */
@@ -214,11 +212,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /* Retrieve Context */
     public Context getContext() {
         return this.context;
-    }
-
-    /* Retrieve applicationManager */
-    ApplicationManager getApplicationManager() {
-        return applicationManager;
     }
 
     /* Retrieve notification service instance*/
@@ -305,7 +298,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(appList.getInstalledApps().values());
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
@@ -663,7 +656,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         resultBuilder.build(operation);
 
         if (appUrl != null && title != null) {
-            appList.manageWebAppBookmark(appUrl, title, operationType);
+            applicationManager.manageWebAppBookmark(appUrl, title, operationType);
         }
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Created webclip");
@@ -804,7 +797,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                 getResultBuilder().build(operation);
                 try {
-                    getAppList().uninstallApplication(packageName, operation, schedule);
+                    getApplicationManager().uninstallApplication(packageName, operation, schedule);
                 } catch (AndroidAgentException e) {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse(e.getMessage());

@@ -123,7 +123,6 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_FACTORY_RESET:
                 case Constants.Operation.DISALLOW_ADD_USER:
                 case Constants.Operation.DISALLOW_INSTALL_APPS:
-                case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                 case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
                 case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
                 case Constants.Operation.DISALLOW_NETWORK_RESET:
@@ -148,8 +147,18 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
                     break;
+                case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                    boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
+                            Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
+                    if (isUnknownSourcesDisallowed) {
+                        Preference.putBoolean(context,
+                                Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
+                        CommonUtils.allowUnknownSourcesForProfile(context, true);
+                    }
+                    break;
                 case Constants.Operation.RUNTIME_PERMISSION_POLICY:
                     revokeRunTimePermissionPolicyOperation();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -205,6 +214,14 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
                 case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
                 case Constants.Operation.DISALLOW_INSTALL_APPS:
+                case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
+                case Constants.Operation.DISALLOW_OUTGOING_BEAM:
+                case Constants.Operation.DISALLOW_SHARE_LOCATION:
+                case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+                case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                case Constants.Operation.ENSURE_VERIFY_APPS:
+                    revokeOwnersRestrictionPolicy(operation);
+                    break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
@@ -213,13 +230,6 @@ public class PolicyRevokeHandler {
                                 Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
                         CommonUtils.allowUnknownSourcesForProfile(context, true);
                     }
-                case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
-                case Constants.Operation.DISALLOW_OUTGOING_BEAM:
-                case Constants.Operation.DISALLOW_SHARE_LOCATION:
-                case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-                case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-                case Constants.Operation.ENSURE_VERIFY_APPS:
-                    revokeOwnersRestrictionPolicy(operation);
                     break;
                 case Constants.Operation.AUTO_TIME:
                     revokeAutoTimeRestrictionPolicy();

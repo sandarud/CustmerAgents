@@ -63,8 +63,7 @@ public class SystemServiceResponseReceiver extends BroadcastReceiver {
                     Log.i(TAG, "Application installation response: " + result.toString());
                     break;
                 case Constants.Operation.SILENT_UNINSTALL_APPLICATION:
-                    int operationId = Preference.getInt(context, context.getResources().getString(
-                            R.string.app_uninstall_id));
+                    int operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID);
                     if (operationId != 0) {
                         result = new JSONObject(intent.getStringExtra("payload"));
                         if (result.has("appUninstallStatus")) {

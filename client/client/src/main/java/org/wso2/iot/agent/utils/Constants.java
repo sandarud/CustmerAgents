@@ -192,6 +192,7 @@ public class Constants {
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
+    public static final String APP_INSTALL_URI = "app_install_uri";
     public static final String VPN_TYPE_KEY = "type";
     public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
     public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
@@ -674,10 +675,12 @@ public class Constants {
         public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
         public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
+        public static final String APP_INSTALL_OPERATION_ID = "appInstallOperationId";
         public static final String APP_INSTALL_STATUS = "appInstallStatus";
         public static final String APP_INSTALL_FAILED_MESSAGE = "appInstallFailedMessage";
         public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
         public static final String APP_INSTALL_CODE = "appInstallOperationCode";
+        public static final String APP_UNINSTALL_OPERATION_ID = "appUninstallOperationId";
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
