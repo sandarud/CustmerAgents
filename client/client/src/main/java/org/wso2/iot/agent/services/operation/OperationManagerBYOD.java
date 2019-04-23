@@ -251,18 +251,16 @@ public class OperationManagerBYOD extends OperationManager {
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
-                    getAppList().installApp(appUrl, schedule, operation);
-
+                    getApplicationManager().installApp(appUrl, schedule, operation);
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
-                    Preference.putInt(getContext(), getContext().getResources().getString(R.string.app_install_id),
+                    Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
                             operation.getId());
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
                     triggerGooglePlayApp(appUrl);
-
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
                     appUrl = data.getString(getContextResources().getString(R.string.app_url));
@@ -273,7 +271,6 @@ public class OperationManagerBYOD extends OperationManager {
                     payload.put(getContextResources().getString(R.string.operation_type), operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
-
                 } else {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse("Invalid application details provided.");
@@ -396,7 +393,7 @@ public class OperationManagerBYOD extends OperationManager {
 
     @Override
     public void blacklistApps(Operation operation) throws AndroidAgentException {
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(getAppList().getInstalledApps().values());
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(getApplicationManager().getInstalledApps().values());
         JSONArray appList = new JSONArray();
         JSONArray blacklistApps = new JSONArray();
         String identity;

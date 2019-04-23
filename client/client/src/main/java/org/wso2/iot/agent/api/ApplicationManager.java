@@ -55,8 +55,8 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
 import android.provider.Browser;
-import android.support.v4.content.FileProvider;
 import android.util.Log;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -69,6 +69,7 @@ import com.android.volley.toolbox.HttpHeaderParser;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
@@ -274,7 +275,7 @@ public class ApplicationManager {
      *
      * @param fileUri - File URI should be passed in as a String.
      */
-    private void startInstallerIntent(Uri fileUri) throws AndroidAgentException {
+    private void startInstallerIntent(final Uri fileUri) throws AndroidAgentException {
         if (fileUri == null || fileUri.getPath() == null) {
             throw new AndroidAgentException("App installation request received with null fileUri");
         }
@@ -286,21 +287,25 @@ public class ApplicationManager {
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
             }
         } else {
-            boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
-                    Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
-            CommonUtils.allowUnknownSourcesForProfile(context, !isUnknownSourcesDisallowed);
+            if (Preference.getBoolean(context,
+                    Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
+                CommonUtils.allowUnknownSourcesForProfile(context, true);
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE);
-                Uri apkURI = FileProvider.getUriForFile(context,
-                        Constants.AGENT_PACKAGE + ".provider", new File(fileUri.getPath()));
-                intent.setDataAndType(apkURI, Constants.APPLICATION_MGR_MIME);
-                intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent intent = new Intent(context, BackgroundActivity.class);
+                intent.putExtra(Constants.APP_INSTALL_URI, fileUri.getPath());
                 context.startActivity(intent);
             } else {
                 Intent intent = new Intent(Intent.ACTION_VIEW);
                 intent.setDataAndType(fileUri, Constants.APPLICATION_MGR_MIME);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(intent);
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                        Constants.AppState.INSTALLED);
+                if (Preference.getBoolean(context,
+                        Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
+                    CommonUtils.allowUnknownSourcesForProfile(context, false);
+                }
             }
         }
     }
@@ -384,10 +389,8 @@ public class ApplicationManager {
         if (operation != null) {
             // Get ongoing app installation operation details. These preferences are cleared during
             // reply payload creations which followed by application installation complete or error.
-            operationId = Preference.getInt(context, context.getResources().getString(
-                    R.string.app_install_id));
-            operationCode = Preference.getString(context, context.getResources().getString(
-                    R.string.app_install_code));
+            operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID);
+            operationCode = Preference.getString(context, Constants.PreferenceFlag.APP_INSTALL_CODE);
 
             if (operationId == operation.getId()) {
                 Log.w(TAG, "Ignoring received operation " + operationId +
@@ -438,8 +441,7 @@ public class ApplicationManager {
      * @param operationCode - Requested operation code.
      */
     private void setupAppDownload(String url, int operationId, String operationCode) {
-        Preference.putInt(context, context.getResources().getString(
-                R.string.app_install_id), operationId);
+        Preference.putInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID, operationId);
         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, operationCode);
 
         String appUrl;
@@ -501,10 +503,8 @@ public class ApplicationManager {
         if (operation != null) {
             // Get ongoing app uninstallation operation details. These preferences are cleared during
             // reply payload creations which followed by application uninstallation complete or error.
-            int operationId = Preference.getInt(context, context.getResources().getString(
-                    R.string.app_uninstall_id));
-            String operationCode = Preference.getString(context, context.getResources().getString(
-                    R.string.app_uninstall_code));
+            int operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID);
+            String operationCode = Preference.getString(context, Constants.PreferenceFlag.APP_UNINSTALL_CODE);
 
             if (operationId == operation.getId()) {
                 Log.w(TAG, "Ignoring received operation " + operationId +
@@ -529,8 +529,7 @@ public class ApplicationManager {
                 operationId = operation.getId();
                 operationCode = operation.getCode();
             }
-            Preference.putInt(context,
-                    context.getResources().getString(R.string.app_uninstall_id), operationId);
+            Preference.putInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID, operationId);
             Preference.putString(context,
                     Constants.PreferenceFlag.APP_UNINSTALL_CODE, operationCode);
             Preference.putLong(context, Constants.PreferenceFlag.UNINSTALLATION_INITIATED_AT,
@@ -540,8 +539,7 @@ public class ApplicationManager {
         if(!this.isPackageInstalled(packageName)){
             String message = "Package '" + packageName + "' is not installed in the device or invalid package name";
             if (operation != null) {
-                Preference.putInt(context,
-                        context.getResources().getString(R.string.app_uninstall_id),
+                Preference.putInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID,
                         operation.getId());
                 Preference.putString(context,
                         Constants.PreferenceFlag.APP_UNINSTALL_CODE,

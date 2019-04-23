@@ -327,6 +327,7 @@
             android:theme="@style/FullscreenTheme" />
         <activity android:name=".file.browser.FileBrowserActivity" />
         <activity android:name=".activities.OpenVPNPermissionActivity" />
+        <activity android:name=".activities.BackgroundActivity" />
 
         <receiver
             android:name=".services.LocationUpdateReceiver"
