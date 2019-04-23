@@ -46,8 +46,6 @@ import java.util.ArrayList;
 
 public class FileBrowserActivity extends AppCompatActivity {
 
-
-    String currentPath;
     private ArrayList<FileListItem> mFileListItemArrayList;
     private MyAdapter adapter;
     private EditText etSearch;

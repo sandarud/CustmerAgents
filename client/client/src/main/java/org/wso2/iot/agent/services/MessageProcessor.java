@@ -39,9 +39,7 @@ import android.app.NotificationManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Build;
-import android.preference.PreferenceManager;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
@@ -58,7 +56,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
-import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
@@ -381,15 +378,13 @@ public class MessageProcessor implements APIResultCallBack {
                 Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, null);
             }
 
-            appUninstallOperationId = Preference.getInt(context, context.getResources()
-                    .getString(R.string.app_uninstall_id));
+            appUninstallOperationId = Preference.getInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID);
             String applicationUninstallOperationCode = Preference.getString(context,
-                    context.getResources().getString(R.string.app_uninstall_code));
+                    Constants.PreferenceFlag.APP_UNINSTALL_CODE);
             String applicationUninstallOperationStatus = Preference.getString(context,
-                    context.getResources().getString(R.string.app_uninstall_status));
+                    Constants.PreferenceFlag.APP_UNINSTALL_STATUS);
             String applicationUninstallOperationMessage = Preference.getString(context,
-                    context.getResources().getString(
-                            R.string.app_uninstall_failed_message));
+                    Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE);
             long uninstallInitiatedAt = Preference.getLong(context,
                     Constants.PreferenceFlag.UNINSTALLATION_INITIATED_AT);
 
@@ -421,27 +416,21 @@ public class MessageProcessor implements APIResultCallBack {
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS, null);
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, null);
 
-                if (Constants.OPERATION_VALUE_ERROR
-                        .equals(applicationOperation.getStatus()) ||
-                        Constants.OPERATION_VALUE_COMPLETED
-                                .equals(applicationOperation.getStatus())) {
+                if (Constants.OPERATION_VALUE_ERROR.equals(applicationOperation.getStatus()) ||
+                        Constants.OPERATION_VALUE_COMPLETED.equals(applicationOperation.getStatus())) {
                     appUninstallOperationId = 0;
-                    Preference.putInt(context, context.getResources().getString(
-                            R.string.app_uninstall_id), 0);
+                    Preference.putInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID, 0);
                     Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_CODE, null);
                     Preference.putLong(context,
                             Constants.PreferenceFlag.UNINSTALLATION_INITIATED_AT, 0);
                 }
             }
 
-            appInstallOperationId = Preference.getInt(context, context.getResources().getString(
-                    R.string.app_install_id));
-            String applicationOperationCode = Preference.getString(context,
-                    context.getResources().getString(R.string.app_install_code));
-            String applicationOperationStatus = Preference.getString(context,
-                    context.getResources().getString(R.string.app_install_status));
+            appInstallOperationId = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID);
+            String applicationOperationCode = Preference.getString(context, Constants.PreferenceFlag.APP_INSTALL_CODE);
+            String applicationOperationStatus = Preference.getString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS);
             String applicationOperationMessage = Preference.getString(context,
-                    context.getResources().getString(R.string.app_install_failed_message));
+                    Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE);
             String appInstallLastStatus = Preference.getString(context,
                     Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS);
 
@@ -501,8 +490,7 @@ public class MessageProcessor implements APIResultCallBack {
                 if (Constants.OPERATION_VALUE_ERROR.equals(applicationOperation.getStatus()) ||
                         Constants.OPERATION_VALUE_COMPLETED.equals(applicationOperation.getStatus())) {
                     appInstallOperationId = 0;
-                    Preference.putInt(context, context.getResources().getString(
-                            R.string.app_install_id), 0);
+                    Preference.putInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID, 0);
                     Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, null);
                     Preference.putString(context,
                             Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS, null);
@@ -637,13 +625,14 @@ public class MessageProcessor implements APIResultCallBack {
                 applicationManager.uninstallApplication(appUninstallRequest.getPackageName(),
                         applicationOperation, null);
             } catch (AndroidAgentException e) {
-                Preference.putInt(context, context.getResources().getString(
-                        R.string.app_uninstall_id), applicationOperation.getId());
-                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_CODE, applicationOperation.getCode());
+                Preference.putInt(context, Constants.PreferenceFlag.APP_UNINSTALL_OPERATION_ID,
+                        applicationOperation.getId());
+                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_CODE,
+                        applicationOperation.getCode());
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
                         Constants.AppState.UNINSTALL_FAILED);
-                Preference.putString(context,
-                        context.getResources().getString(R.string.app_uninstall_failed_message), e.getMessage());
+                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE,
+                        e.getMessage());
             }
         }
     }

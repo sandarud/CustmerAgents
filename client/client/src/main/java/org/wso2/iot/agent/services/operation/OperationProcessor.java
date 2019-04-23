@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -48,6 +48,7 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -136,7 +137,7 @@ public class OperationProcessor {
                 operationManager.encryptStorage(operation);
                 break;
             case Constants.Operation.DEVICE_RING:
-                 operationManager.ringDevice(operation);
+                operationManager.ringDevice(operation);
                 break;
             case Constants.Operation.FILE_DOWNLOAD:
                 operationManager.downloadFile(operation);
@@ -198,7 +199,7 @@ public class OperationProcessor {
             case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
             case Constants.Operation.DISALLOW_CONFIG_VPN:
             case Constants.Operation.DISALLOW_INSTALL_APPS:
-                if (Constants.SYSTEM_APP_ENABLED){
+                if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
                 } else {
                     operationManager.handleOwnersRestriction(operation);
@@ -241,11 +242,15 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_APPS_CONTROL:
             case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
             case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
             case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
             case Constants.Operation.DISALLOW_OUTGOING_BEAM:
             case Constants.Operation.DISALLOW_SHARE_LOCATION:
             case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                Preference.putBoolean(context,
+                        Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
+                CommonUtils.allowUnknownSourcesForProfile(context, false);
+                break;
             case Constants.Operation.ENSURE_VERIFY_APPS:
                 operationManager.handleOwnersRestriction(operation);
                 break;

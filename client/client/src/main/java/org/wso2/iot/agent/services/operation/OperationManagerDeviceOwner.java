@@ -165,7 +165,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     try {
-                        getAppList().installApp(appUrl, schedule, operation);
+                        getApplicationManager().installApp(appUrl, schedule, operation);
                     } catch (AndroidAgentException e) {
                         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                         operation.setOperationResponse(e.getMessage());

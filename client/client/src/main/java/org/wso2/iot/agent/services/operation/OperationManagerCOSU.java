@@ -200,13 +200,13 @@ public class OperationManagerCOSU extends OperationManager {
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
-                    getAppList().installApp(appUrl, schedule, operation);
+                    getApplicationManager().installApp(appUrl, schedule, operation);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
-                    Preference.putInt(getContext(), getContext().getResources().getString(R.string.app_install_id),
+                    Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
                             operation.getId());
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
@@ -296,7 +296,7 @@ public class OperationManagerCOSU extends OperationManager {
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                 getResultBuilder().build(operation);
                 try {
-                    getAppList().uninstallApplication(packageName, operation, schedule);
+                    getApplicationManager().uninstallApplication(packageName, operation, schedule);
                 } catch (AndroidAgentException e) {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operation.setOperationResponse(e.getMessage());

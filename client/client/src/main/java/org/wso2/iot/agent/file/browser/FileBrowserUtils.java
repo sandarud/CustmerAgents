@@ -26,7 +26,7 @@ import java.util.Date;
 
 public class FileBrowserUtils {
 
-    public static ArrayList getFileAndFolders(String path) {
+    public static ArrayList<FileListItem> getFileAndFolders(String path) {
 
         ArrayList<FileListItem> fileListItems = new ArrayList<>();
         File folder = new File(path);
