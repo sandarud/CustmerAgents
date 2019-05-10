@@ -746,15 +746,18 @@ public class CommonUtils {
     public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (manager != null) {
-            final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-            if (!isEnabled) {
-                manager.addUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+        if (manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                        || manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            if (manager != null) {
+                final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+                if (!isEnabled) {
+                    manager.addUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+                } else {
+                    manager.clearUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+                }
             } else {
-                manager.clearUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+                Log.e(TAG, "Device policy manager unavailable");
             }
-        } else {
-            Log.e(TAG, "Device policy manager unavailable");
         }
     }
 
