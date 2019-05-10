@@ -746,9 +746,12 @@ public class CommonUtils {
     public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
-                        || manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-            if (manager != null) {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Set allow unknown sources: " + isEnabled);
+        }
+        if (manager != null) {
+            if (manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                    || manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                 final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
                 if (!isEnabled) {
                     manager.addUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
@@ -756,8 +759,12 @@ public class CommonUtils {
                     manager.clearUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
                 }
             } else {
-                Log.e(TAG, "Device policy manager unavailable");
+                Log.e(TAG, "Unable to set unknown sources [" + isEnabled +
+                        "] Device policy manager does not have Device Owner or Profile Owner privileges.");
             }
+        } else {
+            Log.e(TAG, "Unable to set unknown sources [" + isEnabled +
+                    "Device policy manager unavailable");
         }
     }
 
