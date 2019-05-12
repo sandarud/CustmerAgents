@@ -210,7 +210,7 @@ public class OperationManagerCOSU extends OperationManager {
                             operation.getId());
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
-                    triggerGooglePlayApp(appUrl);
+                    triggerGooglePlayApp(operation.getId(), appUrl);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));

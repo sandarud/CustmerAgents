@@ -73,6 +73,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
@@ -666,29 +667,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Open Google Play store application with an application given.
      *
+     * @param operationId - Operation id.
      * @param packageName - Application package name.
      */
-    void triggerGooglePlayApp(String packageName) {
+    void triggerGooglePlayApp(int operationId, String packageName) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "triggerGooglePlayApp started.");
         }
 
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            intent.setData(Uri.parse(Constants.GOOGLE_PLAY_APP_URI + packageName));
-            context.startActivity(intent);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "triggerGooglePlayApp called app store.");
-            }
-        } catch (ActivityNotFoundException e) {
-            String error = "App store is not installed. Cannot install the app";
-            // Handling the exception when the market place is missing in the device
-            Log.e(TAG, error, e);
-            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                    context.getResources().getString(R.string.app_status_value_download_failed));
-            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
-        }
+        Intent intent = new Intent(context, BackgroundActivity.class);
+        intent.putExtra(Constants.APP_INSTALL_PUBLIC_PACKAGE, packageName);
+        intent.putExtra(Constants.OPERATION_ID, operationId);
+        CommonUtils.displayNotification(context,
+                R.drawable.app_install_pending,
+                context.getResources().getString(R.string.title_app_install_request),
+                context.getResources().getString(R.string.msg_app_install_request),
+                intent,
+                Constants.APP_INSTALL_NOTIFICATION_TAG,
+                operationId);
     }
 
     /**
@@ -1039,7 +1035,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
 
-        triggerGooglePlayApp(packageName);
+        triggerGooglePlayApp(operation.getId(), packageName);
     }
 
     /**

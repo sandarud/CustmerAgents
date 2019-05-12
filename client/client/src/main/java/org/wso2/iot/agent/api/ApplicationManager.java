@@ -55,7 +55,6 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
-import android.os.Handler;
 import android.provider.Browser;
 import android.util.Log;
 
@@ -132,7 +131,8 @@ public class ApplicationManager {
             if (downloadReference == referenceId) {
                 String downloadDirectoryPath = Environment.getExternalStoragePublicDirectory(Environment.
                         DIRECTORY_DOWNLOADS).getPath();
-                String fileName = Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME;
+                String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
+                        Constants.APP_FILE_SUFFIX;
                 if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
                     fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
                 }
@@ -291,22 +291,17 @@ public class ApplicationManager {
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
                 CommonUtils.allowUnknownSourcesForProfile(context, true);
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Intent intent = new Intent(context, BackgroundActivity.class);
-                intent.putExtra(Constants.APP_INSTALL_URI, fileUri.getPath());
-                context.startActivity(intent);
-            } else {
-                Intent intent = new Intent(Intent.ACTION_VIEW);
-                intent.setDataAndType(fileUri, Constants.APPLICATION_MGR_MIME);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(intent);
-                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                        Constants.AppState.INSTALLED);
-                if (Preference.getBoolean(context,
-                        Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
-                    CommonUtils.allowUnknownSourcesForProfile(context, false);
-                }
-            }
+            int operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID);
+            Intent intent = new Intent(context, BackgroundActivity.class);
+            intent.putExtra(Constants.APP_INSTALL_URI, fileUri.getPath());
+            intent.putExtra(Constants.OPERATION_ID, operationId);
+            CommonUtils.displayNotification(context,
+                    R.drawable.app_install_pending,
+                    context.getResources().getString(R.string.title_app_install_request),
+                    context.getResources().getString(R.string.msg_app_install_request),
+                    intent,
+                    Constants.APP_INSTALL_NOTIFICATION_TAG,
+                    operationId);
         }
     }
 
@@ -455,7 +450,19 @@ public class ApplicationManager {
         Preference.putLong(context, Constants.PreferenceFlag.DOWNLOAD_INITIATED_AT,
                 Calendar.getInstance().getTimeInMillis());
         Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_STARTED);
-        removeExistingFile();
+        String fileName;
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            if (appUrl.lastIndexOf("/") > 0) {
+                fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);
+                Preference.putString(context, Constants.COSU_APP_FILE_NAME, fileName);
+            } else {
+                Log.e(TAG, "Unable to get file name from url: " + appUrl);
+                return;
+            }
+        } else {
+            fileName = operationId + Constants.APP_FILE_SUFFIX;
+        }
+        removeExistingFile(fileName);
         DownloadManager downloadManager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
         if (downloadManager != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
@@ -463,20 +470,12 @@ public class ApplicationManager {
             }
             IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
             context.registerReceiver(downloadReceiver, filter);
-            if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-                if (appUrl.lastIndexOf("/") > 0) {
-                    String fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);
-                    Preference.putString(context, Constants.COSU_APP_FILE_NAME, fileName);
-                    downloadViaDownloadManager(appUrl, fileName);
-                }
-            } else {
-                downloadViaDownloadManager(appUrl, Constants.DOWNLOAD_MGR_DOWNLOAD_FILE_NAME);
-            }
+            downloadViaDownloadManager(appUrl, fileName);
         } else {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Using local downloader to download the application");
             }
-            downloadApp(appUrl);
+            downloadApp(appUrl, fileName);
         }
     }
 
@@ -554,9 +553,7 @@ public class ApplicationManager {
             throw new AndroidAgentException(message);
         }
 
-        if (Constants.SYSTEM_APP_ENABLED) {
-            CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
-        } else if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+        if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                         CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES)) {
             boolean isUninstalled = silentlyUninstallApplication(packageName);
             if (operation != null) {
@@ -569,21 +566,31 @@ public class ApplicationManager {
                 }
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, null);
             }
+        } else if (Constants.SYSTEM_APP_ENABLED) {
+            CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
         } else {
+            int operationId = 0;
             if (operation != null) {
-                Preference.putString(context,Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
                         Constants.AppState.UNINSTALLED);
-                Preference.putString(context,Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE,
+                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE,
                         null);
+                operationId = operation.getId();
             }
             if (packageName != null &&
                     !packageName.contains(Constants.APPLICATION_PACKAGE_PREFIX)) {
                 packageName = Constants.APPLICATION_PACKAGE_PREFIX + packageName;
             }
-            Uri packageURI = Uri.parse(packageName);
-            Intent uninstallIntent = new Intent(Intent.ACTION_DELETE, packageURI);
-            uninstallIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(uninstallIntent);
+            Intent intent = new Intent(context, BackgroundActivity.class);
+            intent.putExtra(Constants.APP_UNINSTALL_PACKAGE, packageName);
+            intent.putExtra(Constants.OPERATION_ID, operationId);
+            CommonUtils.displayNotification(context,
+                    R.drawable.app_install_pending,
+                    context.getResources().getString(R.string.title_app_uninstall_request),
+                    context.getResources().getString(R.string.msg_app_uninstall_request),
+                    intent,
+                    Constants.APP_UNINSTALL_NOTIFICATION_TAG,
+                    operationId);
         }
     }
 
@@ -709,14 +716,14 @@ public class ApplicationManager {
         return operation;
     }
 
-    private void removeExistingFile() {
+    private void removeExistingFile(String fileName) {
         String directory = Environment.getExternalStorageDirectory().getPath() +
                 Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
         File file = new File(directory);
         if (file.mkdirs()) {
             Log.i(TAG, "Created directory path for download apks");
         }
-        File outputFile = new File(file, Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME);
+        File outputFile = new File(file, fileName);
         if (outputFile.exists()) {
             //noinspection ResultOfMethodCallIgnored
             outputFile.delete();
@@ -818,7 +825,7 @@ public class ApplicationManager {
      *
      * @param url - APK Url should be passed in as a String.
      */
-    private void downloadApp(final String url) {
+    private void downloadApp(final String url, final String fileName) {
         RequestQueue queue = null;
         try {
             queue = ServerUtilities.getCertifiedHttpClient();
@@ -837,12 +844,6 @@ public class ApplicationManager {
                             String directory = Environment.getExternalStorageDirectory().getPath() +
                                     Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
                             File outputDirectory = new File(directory);
-                            String fileName = Constants.APPLICATION_MGR_DOWNLOAD_FILE_NAME;
-                            if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-                                if (url.lastIndexOf("/") > 0) {
-                                    fileName = url.substring(url.lastIndexOf("/") + 1);
-                                }
-                            }
                             File outputFile = new File(outputDirectory, fileName);
                             outStream = new FileOutputStream(outputFile);
                             inStream = new ByteArrayInputStream(response);

@@ -252,7 +252,6 @@
     <string name="is_automatic_firmware_upgrade">isAutomaticFirmwareUpgrade</string>
     <string name="firmware_upgrade_automatic_retry">autoRetry</string>
     <string name="operation_value_null">null</string>
-    <string name="app_status_value_download_failed">DOWNLOAD_FAILED</string>
     <string name="operation_install">install</string>
     <string name="operation_uninstall">uninstall</string>
 
@@ -270,6 +269,12 @@
     <string name="authentication_successful">Successfully Authenticated!</string>
     <string name="title_need_to_sign_in">Authentication failure</string>
     <string name="msg_need_to_sign_in">Please sign in again by providing password.</string>
+    <string name="title_app_install_request">Install Enterprise App</string>
+    <string name="msg_app_install_request">Your organization admin wants to install an Enterprise application on
+        your mobile.</string>
+    <string name="title_app_uninstall_request">Uninstall App</string>
+    <string name="msg_app_uninstall_request">Your organization admin wants to uninstall an application from
+        your mobile.</string>
     <string name="title_need_permissions">Permissions Missing</string>
     <string name="msg_need_permissions">Please allow necessary permissions.</string>
     <string name="title_need_location">Location disabled</string>
