@@ -37,6 +37,7 @@ package org.wso2.iot.agent.utils;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -688,6 +689,33 @@ public class CommonUtils {
         } else {
             Log.w(TAG, "Unable to retrieve notification manager.");
         }
+    }
+
+    public static void displayNotification(Context context, int icon, String title, String content, Intent resultIntent,
+                                           String tag, int id) {
+        NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager == null) {
+            Log.w(TAG, "Unable to retrieve notification manager.");
+            return;
+        }
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
+                .setSmallIcon(icon)
+                .setContentTitle(title)
+                .setContentText(content)
+                .setStyle(new NotificationCompat.BigTextStyle()
+                        .bigText(content))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, title,
+                    NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setDescription(content);
+            notificationManager.createNotificationChannel(channel);
+        }
+        notificationManager.notify(tag, id, builder.build());
     }
 
     public static Date currentDate() {

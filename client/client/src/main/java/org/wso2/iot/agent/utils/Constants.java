@@ -183,6 +183,8 @@ public class Constants {
     public static final String IS_HARD_LOCK_ENABLED = "isHardLockEnabled";
     public static final String USERNAME_PATTERN = "[user]";
     public static final String EMM_DB = "emm_db";
+    public static final String APP_INSTALL_NOTIFICATION_TAG = "app_install_request";
+    public static final String APP_UNINSTALL_NOTIFICATION_TAG = "app_uninstall_request";
     public static final String TOKEN_EXPIRED = "token_expired";
     public static final String TOKEN_FAILURE_ATTEMPTS = "token_failures";
     public static final String PERMISSION_MISSING = "permission_missing";
@@ -193,6 +195,8 @@ public class Constants {
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
     public static final String APP_INSTALL_URI = "app_install_uri";
+    public static final String APP_INSTALL_PUBLIC_PACKAGE = "app_install_public_package";
+    public static final String APP_UNINSTALL_PACKAGE = "app_uninstall_package";
     public static final String VPN_TYPE_KEY = "type";
     public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
     public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
@@ -845,8 +849,7 @@ public class Constants {
 
     //APPLICATION MANAGER
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
-    public static final String APPLICATION_MGR_DOWNLOAD_FILE_NAME = "update.apk";
-    public static final String DOWNLOAD_MGR_DOWNLOAD_FILE_NAME = "update.apk";
+    public static final String APP_FILE_SUFFIX = "-app.apk";
     public static final String COSU_APP_FILE_NAME = "cosuAppFileName";
     public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";

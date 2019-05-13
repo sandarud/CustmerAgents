@@ -161,7 +161,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
-                    triggerGooglePlayApp(appUrl);
+                    triggerGooglePlayApp(operation.getId(), appUrl);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
@@ -698,6 +698,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     private void enableGooglePlayApps(String packageName) {
-        triggerGooglePlayApp(packageName);
+        triggerGooglePlayApp(0, packageName);
     }
 }
