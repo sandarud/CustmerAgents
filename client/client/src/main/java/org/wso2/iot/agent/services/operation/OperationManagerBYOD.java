@@ -645,4 +645,10 @@ public class OperationManagerBYOD extends OperationManager {
         policy.setCompliance(true);
         return policy;
     }
+
+    @Override
+    public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        super.configureVPN(operation);
+        Log.w(TAG, "setAlwaysOnVpnPackage is not supported for BYOD");
+    }
 }

@@ -700,4 +700,10 @@ public class OperationManagerWorkProfile extends OperationManager {
     private void enableGooglePlayApps(String packageName) {
         triggerGooglePlayApp(0, packageName);
     }
+
+    @Override
+    public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        super.configureVPN(operation);
+        super.setAlwaysOnVpnPackage(operation);
+    }
 }

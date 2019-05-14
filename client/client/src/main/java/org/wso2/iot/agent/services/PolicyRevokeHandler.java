@@ -38,6 +38,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.os.Build;
 import android.text.TextUtils;
@@ -279,6 +280,7 @@ public class PolicyRevokeHandler {
             default:
                 Log.w(TAG, "Not a known VPN type: " + vpnType);
         }
+        disableAlwaysOnVpnPackage(); // disables the restriction if it is set
     }
 
     private void disconnectOpenVPN() {
@@ -286,6 +288,19 @@ public class PolicyRevokeHandler {
         permissionIntent.putExtra(Constants.OPENVPN_DISCONNECT_KEY, true);
         permissionIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(permissionIntent);
+    }
+
+    /**
+     * This method is used to remove an existing always-on VPN configuration.
+     */
+    public void disableAlwaysOnVpnPackage() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            // this will never happen since null is used to clear the restriction
+        }
     }
 
     private void revokeWorkProfile(Operation operation) throws AndroidAgentException {

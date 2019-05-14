@@ -198,6 +198,8 @@ public class Constants {
     public static final String APP_INSTALL_PUBLIC_PACKAGE = "app_install_public_package";
     public static final String APP_UNINSTALL_PACKAGE = "app_uninstall_package";
     public static final String VPN_TYPE_KEY = "type";
+    public static final String VPN_PACKAGE_KEY = "packageName";
+    public static final String VPN_LOCKED_KEY = "lockdownEnabled";
     public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
     public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
     public static final String OPENVPN_APP_ID = "de.blinkt.openvpn";
