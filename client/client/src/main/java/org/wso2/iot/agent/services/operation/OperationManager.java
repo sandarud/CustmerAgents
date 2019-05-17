@@ -1881,16 +1881,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             try {
                 JSONObject vpnData = new JSONObject(operation.getPayLoad().toString());
                 String vpnPackageName = null;
-                boolean isLocked = false;
                 if (vpnData.has(Constants.VPN_PACKAGE_KEY)) {
                     vpnPackageName = vpnData.getString(Constants.VPN_PACKAGE_KEY);
                 }
-                if (vpnData.has(Constants.VPN_LOCKED_KEY)) {
-                    isLocked = vpnData.getBoolean(Constants.VPN_LOCKED_KEY);
-                }
                 if (vpnPackageName != null && !vpnPackageName.isEmpty()) {
                     getDevicePolicyManager().
-                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, isLocked);
+                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, true);
                 } else if (vpnPackageName == null) {
                     // this is to disable the restriction
                     getDevicePolicyManager().

@@ -259,7 +259,6 @@
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".activities.AlertActivity"
-            android:screenOrientation="portrait"
             android:theme="@android:style/Theme.Holo.Dialog.NoActionBar" />
         <activity
             android:name=".activities.ScreenShareActivity"
