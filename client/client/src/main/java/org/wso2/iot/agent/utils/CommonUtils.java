@@ -852,8 +852,10 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
                 } else {
-                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-                            " is not supported for " + code);
+//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+//                            " is not supported for " + code);
+                    Log.e(TAG,"android version not supported for ALLOW_PARENT_PROFILE_APP_LINKING");
+                    key = code;
                 }
                 break;
             case Constants.Operation.DISALLOW_CONFIG_VPN:
@@ -887,8 +889,10 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.DISALLOW_SAFE_BOOT;
                 } else {
-                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-                            " is not supported for " + code);
+//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+//                            " is not supported for " + code);
+                    Log.e(TAG,"android version not supported for DISALLOW SAFE BOOT");
+                    key = code;
                 }
                 break;
             case Constants.Operation.DISALLOW_OUTGOING_CALLS:
@@ -913,8 +917,10 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.DISALLOW_NETWORK_RESET;
                 } else {
-                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-                            " is not supported for " + code);
+//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+//                            " is not supported for " + code);
+                    Log.e(TAG,"Device SDK version not supported for DISALLOW_NETWORK_RESET ");
+                    key = code;
                 }
                 break;
             case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
@@ -945,8 +951,10 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                     key = UserManager.DISALLOW_OUTGOING_BEAM;
                 } else {
-                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-                            " is not supported for " + code);
+//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
+//                            " is not supported for " + code);
+                    Log.e(TAG,"sdk version not supported for DISALLOW OUTGOING BEAM");
+                    key = code;
                 }
                 break;
             case Constants.Operation.DISALLOW_SHARE_LOCATION:
@@ -957,6 +965,70 @@ public class CommonUtils {
                 break;
             case Constants.Operation.ENSURE_VERIFY_APPS:
                 key = UserManager.ENSURE_VERIFY_APPS;
+                break;
+            case Constants.Operation.KEY_RESTRICTIONS_PENDING:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                    key = UserManager.KEY_RESTRICTIONS_PENDING;
+                }else {
+                    Log.e(TAG,"sdk version not supported for KEY RESTRICTIONS PENDING");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_SET_WALLPAPER:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    key = UserManager.DISALLOW_SET_WALLPAPER;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW SET WALLPAPER");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_SET_USER_ICON:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    key = UserManager.DISALLOW_SET_USER_ICON;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW SET USER ICON");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    key = UserManager.DISALLOW_REMOVE_MANAGED_PROFILE;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW REMOVE MANAGEMENT PROFILE");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_AUTOFILL:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    key = UserManager.DISALLOW_AUTOFILL;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW AUTOFILL");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_BLUETOOTH:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    key = UserManager.DISALLOW_BLUETOOTH;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    key = UserManager.DISALLOW_BLUETOOTH_SHARING;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH SHARING");
+                    key = code;
+                }
+                break;
+            case Constants.Operation.DISALLOW_DATA_ROAMING:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    key = UserManager.DISALLOW_DATA_ROAMING;
+                }else {
+                    Log.e(TAG,"sdk version not supported for DISALLOW DATA ROAMING");
+                    key = code;
+                }
                 break;
             default:
                 key = code;
