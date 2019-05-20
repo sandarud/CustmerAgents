@@ -852,9 +852,7 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
                 } else {
-//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-//                            " is not supported for " + code);
-                    Log.e(TAG,"android version not supported for ALLOW_PARENT_PROFILE_APP_LINKING");
+                    Log.e(TAG,"android version not supported for ALLOW PARENT PROFILE APP LINKING");
                     key = code;
                 }
                 break;
@@ -889,8 +887,6 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.DISALLOW_SAFE_BOOT;
                 } else {
-//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-//                            " is not supported for " + code);
                     Log.e(TAG,"android version not supported for DISALLOW SAFE BOOT");
                     key = code;
                 }
@@ -917,9 +913,7 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     key = UserManager.DISALLOW_NETWORK_RESET;
                 } else {
-//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-//                            " is not supported for " + code);
-                    Log.e(TAG,"Device SDK version not supported for DISALLOW_NETWORK_RESET ");
+                    Log.e(TAG,"Device SDK version not supported for DISALLOW NETWORK RESET ");
                     key = code;
                 }
                 break;
@@ -951,8 +945,6 @@ public class CommonUtils {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                     key = UserManager.DISALLOW_OUTGOING_BEAM;
                 } else {
-//                    throw new AndroidAgentException("Device SDK version " + Build.VERSION.SDK_INT +
-//                            " is not supported for " + code);
                     Log.e(TAG,"sdk version not supported for DISALLOW OUTGOING BEAM");
                     key = code;
                 }
