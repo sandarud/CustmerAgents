@@ -958,14 +958,6 @@ public class CommonUtils {
             case Constants.Operation.ENSURE_VERIFY_APPS:
                 key = UserManager.ENSURE_VERIFY_APPS;
                 break;
-            case Constants.Operation.KEY_RESTRICTIONS_PENDING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                    key = UserManager.KEY_RESTRICTIONS_PENDING;
-                }else {
-                    Log.e(TAG,"sdk version not supported for KEY RESTRICTIONS PENDING");
-                    key = code;
-                }
-                break;
             case Constants.Operation.DISALLOW_SET_WALLPAPER:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                     key = UserManager.DISALLOW_SET_WALLPAPER;

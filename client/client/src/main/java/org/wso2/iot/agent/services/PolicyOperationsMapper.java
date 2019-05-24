@@ -101,7 +101,6 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.DISALLOW_UNINSTALL_APPS:
 			case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
 			case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
-            case Constants.Operation.KEY_RESTRICTIONS_PENDING:
             case Constants.Operation.DISALLOW_SET_WALLPAPER:
             case Constants.Operation.DISALLOW_SET_USER_ICON:
             case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:

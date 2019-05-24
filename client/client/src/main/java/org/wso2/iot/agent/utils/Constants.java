@@ -431,7 +431,6 @@ public class Constants {
         public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
         public static final String PLAY_VIDEO = "PLAY_VIDEO";
-        public static final String KEY_RESTRICTIONS_PENDING = "KEY_RESTRICTIONS_PENDING";
         public static final String DISALLOW_SET_WALLPAPER = "DISALLOW_SET_WALLPAPER";
         public static final String DISALLOW_SET_USER_ICON = "DISALLOW_SET_USER_ICON";
         public static final String DISALLOW_REMOVE_MANAGEMENT_PROFILE = "DISALLOW_REMOVE_MANAGEMENT_PROFILE";
