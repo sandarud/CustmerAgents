@@ -268,4 +268,12 @@ public interface VersionBasedOperations {
      */
     ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy)
             throws AndroidAgentException;
+
+    /**
+     * Configure VPN
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
+
 }

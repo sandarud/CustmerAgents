@@ -801,4 +801,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
 			throw new AndroidAgentException("Proxy type is incorrect");
 		}
 	}
+
+    @Override
+    public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        super.configureVPN(operation);
+        super.setAlwaysOnVpnPackage(operation);
+    }
+
 }
