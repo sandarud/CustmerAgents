@@ -431,6 +431,13 @@ public class Constants {
         public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
         public static final String PLAY_VIDEO = "PLAY_VIDEO";
+        public static final String DISALLOW_SET_WALLPAPER = "DISALLOW_SET_WALLPAPER";
+        public static final String DISALLOW_SET_USER_ICON = "DISALLOW_SET_USER_ICON";
+        public static final String DISALLOW_REMOVE_MANAGEMENT_PROFILE = "DISALLOW_REMOVE_MANAGEMENT_PROFILE";
+        public static final String DISALLOW_AUTOFILL = "DISALLOW_AUTOFILL";
+        public static final String DISALLOW_BLUETOOTH = "DISALLOW_BLUETOOTH";
+        public static final String DISALLOW_BLUETOOTH_SHARING = "DISALLOW_BLUETOOTH_SHARING";
+        public static final String DISALLOW_DATA_ROAMING = "DISALLOW_DATA_ROAMING";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";

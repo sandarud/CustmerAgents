@@ -127,6 +127,13 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DISALLOW_UNINSTALL_APPS:
             case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
             case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
+            case Constants.Operation.DISALLOW_SET_WALLPAPER:
+            case Constants.Operation.DISALLOW_SET_USER_ICON:
+            case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
+            case Constants.Operation.DISALLOW_AUTOFILL:
+            case Constants.Operation.DISALLOW_BLUETOOTH:
+            case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
+            case Constants.Operation.DISALLOW_DATA_ROAMING:
             case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
             case Constants.Operation.ENSURE_VERIFY_APPS:
             case Constants.Operation.AUTO_TIME:
