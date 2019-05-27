@@ -87,7 +87,7 @@
     <string name="intent_extra_ring">ring</string>
     <string name="intent_extra_profile_name">profileName</string>
     <string name="intent_extra_enable_system_apps">enableSystemApps</string>
-    <string name="intent_extra_enable_google_play_apps">enableGooglePlayApps</string>
+    <string name="intent_extra_enable_google_play_apps">enablePlaystoreApps</string>
     <string name="intent_extra_hide_system_apps">hideSystemApps</string>
     <string name="intent_extra_unhide_system_apps">unhideSystemApps</string>
     <!-- POLICY CONFIGURATION FIELDS -->
