@@ -37,10 +37,10 @@ package org.wso2.iot.agent.services.operation;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
-import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
@@ -1043,7 +1043,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    @Override
+    public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         JSONObject vpnData;
         String vpnType;
         try {
@@ -1866,4 +1867,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
     }
+
+    /**
+     * This method will configure an always-on VPN connection through a specific application
+     * for the current user. This connection is automatically granted and persisted after a reboot.
+     *
+     * @param operation operation object
+     * @throws AndroidAgentException if vpnPackage is not installed.
+     */
+    public void setAlwaysOnVpnPackage(Operation operation) throws AndroidAgentException {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                JSONObject vpnData = new JSONObject(operation.getPayLoad().toString());
+                String vpnPackageName = null;
+                if (vpnData.has(Constants.VPN_PACKAGE_KEY)) {
+                    vpnPackageName = vpnData.getString(Constants.VPN_PACKAGE_KEY);
+                }
+                if (vpnPackageName != null && !vpnPackageName.isEmpty()) {
+                    getDevicePolicyManager().
+                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, true);
+                } else if (vpnPackageName == null) {
+                    // this is to disable the restriction
+                    getDevicePolicyManager().
+                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, false);
+                }
+            } catch (PackageManager.NameNotFoundException e) {
+                throw new AndroidAgentException("Provided VPN package name does not exist", e);
+            } catch (JSONException e) {
+                throw new AndroidAgentException("Cannot parse the JSON payload", e);
+            }
+        } else {
+            Log.e(TAG, "setAlwaysOnVpnPackage method is not supported by the device");
+        }
+    }
+
 }
