@@ -252,6 +252,14 @@ public interface VersionBasedOperations {
     void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException;
 
     /**
+     * Configure application restriction to a given app identifier
+     *
+     * @param operation operation object.
+     * @throws AndroidAgentException
+     */
+    void setApplicationRestriction(Operation operation) throws AndroidAgentException;
+
+    /**
      * Checks Work-Profile policy on the device (Particular work-profile configuration in the policy
      * should be enforced).
      * @param operation - Operation object.
