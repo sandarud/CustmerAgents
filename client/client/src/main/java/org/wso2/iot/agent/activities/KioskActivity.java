@@ -101,6 +101,7 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.EnrollmentBroadcastReceiver;
 import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -161,6 +162,7 @@ public class KioskActivity extends Activity {
     private String logoName;
     private String appTitle;
     private String ks_app_package = null;
+    private EnrollmentBroadcastReceiver ebReceiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -202,6 +204,14 @@ public class KioskActivity extends Activity {
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
+
+        //broadcast intent receiver for enrollment service
+        IntentFilter ebFilter = new IntentFilter();
+        ebFilter.addAction(Constants.AGENT_ENROLLMENT_FAILURE_ACTION);
+        ebFilter.addAction(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
+        ebReceiver = new EnrollmentBroadcastReceiver();
+        registerReceiver(ebReceiver, ebFilter);
+
 
         //Brightness seekbar operation
         try {
@@ -414,8 +424,19 @@ public class KioskActivity extends Activity {
                             getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
                         //Check if the initialization is completed in every one second.
                         Thread.sleep(1000);
+                        if (Preference.
+                                getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
+                            showDialog(getResources().getString(R.string.error_title),
+                                    getResources().getString(R.string.error_auto_enrollment_fail),
+                                    "OK");
+                            break;
+                        }
                     }
-                    textViewInitializingMsg.setVisibility(View.INVISIBLE);
+                    textViewInitializingMsg.setText(R.string.error_auto_enrollment_fail);
+                    if (!Preference.
+                            getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
+                        textViewInitializingMsg.setVisibility(View.INVISIBLE);
+                    }
                     progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
                     refreshAppDrawer();
                 } catch (InterruptedException e) {
@@ -677,6 +698,9 @@ public class KioskActivity extends Activity {
         stopLockTask();
         if (receiver != null) {
             unregisterReceiver(receiver);
+        }
+        if (ebReceiver != null) {
+            unregisterReceiver(ebReceiver);
         }
     }
 

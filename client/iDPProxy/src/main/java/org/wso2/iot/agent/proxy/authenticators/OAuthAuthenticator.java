@@ -21,7 +21,7 @@ package org.wso2.iot.agent.proxy.authenticators;
 import java.security.KeyStore;
 import java.util.Map;
 
-public class OAuthAuthenticator implements ClientAuthenticator{
+public class OAuthAuthenticator implements ClientAuthenticator {
     @Override
     public void doAuthenticate() {
     }

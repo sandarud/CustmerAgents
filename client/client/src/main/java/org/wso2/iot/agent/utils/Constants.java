@@ -84,6 +84,8 @@ public class Constants {
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.ws2.iot.agent.LOCATION_UPDATE";
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
+    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "org.ws2.iot.agent.ENROLLMENT_SUCCESS";
+    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "org.ws2.iot.agent.ENROLLMENT_FAIL";
     public static final String HTTPS_PROTOCOL = "https://";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
@@ -708,6 +710,7 @@ public class Constants {
         public static final String DNS = ".DNS";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
+        public static final String ENROLLMENT_FAILED = "enrollmentFailed";
 
         private PreferenceFlag() {
             throw new AssertionError();
