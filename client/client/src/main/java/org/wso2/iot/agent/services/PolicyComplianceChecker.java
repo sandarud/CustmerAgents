@@ -35,7 +35,6 @@
 package org.wso2.iot.agent.services;
 
 import android.content.Context;
-
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -153,6 +152,8 @@ public class PolicyComplianceChecker {
                 return policy;
             case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
+            case Constants.Operation.INSTALL_CERT:
+                return operationManager.checkCertPolicy(operation, policy);
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

@@ -326,4 +326,8 @@
     <string name="txt_date">Date:</string>
     <string name="txt_brightness">Brightness</string>
 
+    <!--Cert Install-->
+    <string name="title_cert_install_request">Install Certificate</string>
+    <string name="msg_cert_install_request">Your organization admin wants to install a certificate on
+        your mobile.</string>
 </resources>

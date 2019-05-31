@@ -50,13 +50,14 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.support.annotation.NonNull;
 import android.support.v4.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
-
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -64,7 +65,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
-
 import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -89,6 +89,7 @@ import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
@@ -1902,4 +1903,95 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+
+    /**
+     * Install ssl certificates for all enrollment types
+     * excepts BYOD enrollments
+     *
+     * @param operation - Operation object
+     * @throws AndroidAgentException - On operation fails.
+     */
+    public void installCertificate(Operation operation) throws AndroidAgentException {
+        if (operation.getPayLoad() != null) {
+            String payload = (String) operation.getPayLoad();
+            ObjectMapper mapper = new ObjectMapper();
+            List<SSLCertificate> certificates = null;
+            try {
+                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>(){});
+            } catch (IOException e) {
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                return;
+            }
+            for (SSLCertificate sslCertificate : certificates) {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "SSL certificate content : " + sslCertificate.getCertContent());
+                }
+                byte[] certBuffer = sslCertificate.getCertContent().getBytes();
+                if (devicePolicyManager != null && (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                                                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+                    if (devicePolicyManager.hasCaCertInstalled(cdmDeviceAdmin, certBuffer)) {
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        operation.setOperationResponse("Cert already installed");
+                        Log.i(TAG, "Cert already installed");
+                        resultBuilder.build(operation);
+                        return;
+                    }
+
+                    if (devicePolicyManager.installCaCert(cdmDeviceAdmin, certBuffer)) {
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        resultBuilder.build(operation);
+                        Log.i(TAG, "SSL cert added to the keystore successfully");
+                    } else {
+                        Log.i(TAG, "Couldn't install cert");
+                        operation.setOperationResponse("Couldn't install cert");
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        resultBuilder.build(operation);
+                    }
+                } else {
+                    Log.w(TAG, "Incorrect device policy manager state");
+                }
+            }
+        } else {
+            Log.w(TAG, "Invalid payload");
+        }
+    }
+
+    /**
+     * Check availability of the pre installed ssl cert in the device
+     * Works of all enrollment types other than BYOD
+     *
+     * @param operation operation object of the monitoring operation
+     * @param policy    policy object of the regarding operation
+     * @return @{@link ComplianceFeature} object which fills the compliance state of the policy
+     * @throws AndroidAgentException when failed to execute
+     */
+    public ComplianceFeature checkCertPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
+        if (operation.getPayLoad() != null) {
+            String payload = (String) operation.getPayLoad();
+            ObjectMapper mapper = new ObjectMapper();
+            List<SSLCertificate> certificates = null;
+            try {
+                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>(){});
+            } catch (IOException e) {
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                policy.setCompliance(false);
+                return policy;
+            }
+            for (SSLCertificate sslCertificate : certificates) {
+                byte[] certBuffer = sslCertificate.getCertContent().getBytes();
+                if (devicePolicyManager != null) {
+                    if (devicePolicyManager.hasCaCertInstalled(cdmDeviceAdmin, certBuffer)) {
+                        policy.setCompliance(true);
+                        return policy;
+                    } else {
+                        policy.setCompliance(false);
+                        return policy;
+                    }
+                }
+            }
+        }
+        policy.setCompliance(false);
+        return policy;
+    }
 }

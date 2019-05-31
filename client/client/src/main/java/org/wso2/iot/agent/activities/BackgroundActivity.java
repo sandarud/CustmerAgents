@@ -24,15 +24,19 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Parcelable;
+import android.security.KeyChain;
 import android.support.v4.content.FileProvider;
 import android.util.Log;
 
-import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.util.ArrayList;
 
 public class BackgroundActivity extends Activity {
 
@@ -40,6 +44,8 @@ public class BackgroundActivity extends Activity {
 
     private int operationId;
     private String appUri;
+    private ArrayList<SSLCertificate> certList;
+    private int certListNextItemIndex = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,6 +64,17 @@ public class BackgroundActivity extends Activity {
             uninstallIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(uninstallIntent);
             finish();
+        } else if (getIntent().hasExtra(Constants.Operation.CERT_LIST)) {
+            certList = getIntent().getParcelableArrayListExtra(Constants.Operation.CERT_LIST);
+            if (!certList.isEmpty()) {
+                try {
+                    installCertFromList();
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, e.getMessage(), e);
+                }
+            } else {
+                finish();
+            }
         }
     }
 
@@ -74,7 +91,7 @@ public class BackgroundActivity extends Activity {
         installIntent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
         installIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
         installIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivityForResult(installIntent, operationId);
+        startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);
     }
 
     private void installFromGooglePlay(String packageName) {
@@ -128,6 +145,45 @@ public class BackgroundActivity extends Activity {
                 outputFile.delete();
             }
             finish();
+        } else if (requestCode == Constants.CERT_INSTALL_ID) {
+            if (resultCode == RESULT_OK) {
+                Log.i(TAG, "Certificate Installation Success");
+                if (certList.size() > certListNextItemIndex) {
+                    try {
+                        installCertFromList();
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                    }
+                } else {
+                    finish();
+                }
+
+            } else {
+                Log.e(TAG, "Certificate Installation Failed");
+                finish();
+            }
         }
     }
+
+    private void installCertFromList() throws AndroidAgentException {
+        SSLCertificate sslCertificate = certList.get(certListNextItemIndex++);
+        if (sslCertificate != null && sslCertificate.getCertContent() != null) {
+            byte[] certBuffer = sslCertificate.getCertContent().getBytes();
+            Intent installIntent = KeyChain.createInstallIntent();
+            installIntent.putExtra(KeyChain.EXTRA_CERTIFICATE, certBuffer);
+            String certName;
+            if (sslCertificate.getCertName() == null
+                || sslCertificate.getCertName().equals(Constants.EMPTY_STRING)) {
+                certName = sslCertificate.getCertName();
+            } else {
+                certName = Constants.Operation.DEFAULT_CERT_NAME;
+            }
+            installIntent.putExtra(KeyChain.EXTRA_NAME, certName);
+            startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);
+        } else {
+            Log.w(TAG, "Cert or cert content not found");
+            throw new AndroidAgentException("Cert or cert content not found");
+        }
+    }
+
 }

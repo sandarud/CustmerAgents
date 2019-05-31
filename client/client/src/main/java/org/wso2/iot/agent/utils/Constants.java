@@ -222,6 +222,7 @@ public class Constants {
     public static final String DEVICE_KEY_ALGO = "SHA256withRSA";
     public static final String DEVICE_CSR_INFO = "CN=WSO2 Device";
     public static final String APP_LOCK_SERVICE = "AppLockService";
+    public static final String CERT_INSTALL_NOTIFICATION_TAG = "cert_install_request";
     /**
      * Permission Policy Types.
      */
@@ -270,6 +271,7 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final int DEFAULT_START_INTERVAL = BuildConfig.DEFAULT_START_TIME;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
+    public static final int CERT_INSTALL_ID = 100;
 
     /**
      * Log publishers
@@ -452,6 +454,13 @@ public class Constants {
         public static final String REMOTE_LOGCAT = "REMOTE_LOGCAT";
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
+
+        // SSL cert installation
+        public static final String INSTALL_CERT = "INSTALL_CERT";
+        public static final String CERT_CONTENT = "CERT_CONTENT";
+        public static final String CERT_NAME = "CERT_NAME";
+        public static final String CERT_LIST = "CERT_LIST";
+        public static final String DEFAULT_CERT_NAME = "User Certificate";
 
         private Operation() {
             throw new AssertionError();
@@ -822,8 +831,8 @@ public class Constants {
     // Input Inject related constants
     public static final int INPUT_THRESHOLD = 20;
     public static final int MIN_DURATION = 10;
-    public static final float X_COORDINATE_OFFSET= 0;
-    public static final float Y_COORDINATE_OFFSET= 0.063f;
+    public static final float X_COORDINATE_OFFSET = 0;
+    public static final float Y_COORDINATE_OFFSET = 0.063f;
 
     // Remote shell
     public static final int MESSAGE_RATE_MILLISECONDS = 2000;
@@ -845,7 +854,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
 
     // Global Proxy Keys
-    public static final String PROXY_CONFIG_TYPE= "proxyConfigType";
+    public static final String PROXY_CONFIG_TYPE = "proxyConfigType";
     public static final String PROXY_CONFIG_TYPE_AUTO = "AUTO";
     public static final String PROXY_CONFIG_TYPE_MANUAL = "MANUAL";
     public static final String PROXY_PAC_FILE_URL = "proxyPacUrl";
