@@ -433,6 +433,9 @@ public class Constants {
         public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
         public static final String PLAY_VIDEO = "PLAY_VIDEO";
+        public static final String REMOTE_APP_CONFIG = "REMOTE_APP_CONFIG";
+        public static final String OPERATION_VALUE_COMPLETED= "COMPLETED";
+        public static final String OPERATION_VALUE_ERROR = "ERROR";
         public static final String DISALLOW_SET_WALLPAPER = "DISALLOW_SET_WALLPAPER";
         public static final String DISALLOW_SET_USER_ICON = "DISALLOW_SET_USER_ICON";
         public static final String DISALLOW_REMOVE_MANAGEMENT_PROFILE = "DISALLOW_REMOVE_MANAGEMENT_PROFILE";
@@ -754,6 +757,8 @@ public class Constants {
         public static final String WHITE_LIST_APPS = "whiteListApps";
         public static final String BLACK_LIST_APPS = "blackListApps";
         public static final String DISALLOWED_APPS = "disallowedApps";
+        public static final String RESTRICTION_PAYLOAD = "restrictionPayload";
+        public static final String APP_IDENTIFIER = "appIdentifier";
 
         private AppRestriction() {
             throw new AssertionError();
