@@ -45,17 +45,20 @@ import android.os.Build;
 import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
-
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.services.AppLockService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -65,8 +68,14 @@ import org.wso2.iot.agent.utils.FileUploadReceiver;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.io.IOException;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Enumeration;
 import java.util.List;
 
 public class OperationManagerBYOD extends OperationManager {
@@ -656,5 +665,114 @@ public class OperationManagerBYOD extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         Log.w(TAG, "setAlwaysOnVpnPackage is not supported for BYOD");
+    }
+
+    /**
+     * Install ssl certificates on BYOD enrollments
+     *
+     * @param operation - Operation object
+     */
+    @Override
+    public void installCertificate(Operation operation) {
+        if (operation.getPayLoad() != null) {
+            Context context = getContext();
+            String payload = (String) operation.getPayLoad();
+            ObjectMapper mapper = new ObjectMapper();
+            ArrayList<SSLCertificate> certificates;
+            try {
+                certificates = mapper.readValue(payload, new TypeReference<ArrayList<SSLCertificate>>(){});
+            } catch (IOException e) {
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                return;
+            }
+            if (certificates != null && !certificates.isEmpty()) {
+                Intent intent = new Intent(context, BackgroundActivity.class);
+                intent.putExtra(Constants.OPERATION_ID, operation.getId());
+                intent.putParcelableArrayListExtra(Constants.Operation.CERT_LIST, certificates);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                context.getResources().getString(R.string.title_cert_install_request),
+                                                context.getResources().getString(R.string.msg_cert_install_request),
+                                                intent,
+                                                Constants.CERT_INSTALL_NOTIFICATION_TAG,
+                                                operation.getId());
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setOperationResponse("Install Cert Operation Successful");
+                getResultBuilder().build(operation);
+            } else {
+                Log.w(TAG, "Certificate payload is null or empty");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Install Cert Operation Failed");
+                getResultBuilder().build(operation);
+            }
+        }
+    }
+
+    /**
+     * Check availability of the pre installed ssl cert in the device
+     * Works of all enrollment types other than BYOD
+     *
+     * @param operation operation object of the monitoring operation
+     * @param policy    policy object of the regarding operation
+     * @return @{@link ComplianceFeature} object which fills the compliance state of the policy
+     * @throws AndroidAgentException when failed to execute
+     */
+    @Override
+    public ComplianceFeature checkCertPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        String payload = (String) operation.getPayLoad();
+        ObjectMapper mapper = new ObjectMapper();
+        List<SSLCertificate> certificates = null;
+        try {
+            certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
+            });
+        } catch (IOException e) {
+            Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+            policy.setCompliance(false);
+            return policy;
+        }
+        boolean[] certStatus = new boolean[certificates.size()];
+        try {
+            KeyStore ks = KeyStore.getInstance("AndroidCAStore");
+            if (ks != null) {
+                ks.load(null, null);
+                int index = -1;
+                outer:
+                for (SSLCertificate certificate : certificates) {
+                    index++;
+                    Enumeration aliases = ks.aliases();
+                    while (aliases.hasMoreElements()) {
+                        String alias = (String) aliases.nextElement();
+                        X509Certificate cert = (X509Certificate) ks.getCertificate(alias);
+                        if (cert.getIssuerDN().getName().trim().contains(certificate.getSubjectDn().trim())) {
+                            certStatus[index] = true;
+                            continue outer;
+                        }
+                    }
+                }
+            }
+
+            for (boolean isInstalled : certStatus) {
+                if (!isInstalled) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+            policy.setCompliance(true);
+            return policy;
+        } catch (IOException e) {
+            Log.e(TAG, "Unable to load android KeyStore", e);
+            throw new AndroidAgentException("Loading keystore failed");
+        } catch (KeyStoreException e) {
+            Log.e(TAG, "Couldn't instantiate the android KeyStore", e);
+            throw new AndroidAgentException("Instantiating keystore failed");
+        } catch (NoSuchAlgorithmException e) {
+            Log.e(TAG, "Algorithm used to check the integrity of the keystore cannot be found", e);
+            throw new AndroidAgentException("Algorithm not found", e);
+        } catch (java.security.cert.CertificateException e) {
+            Log.e(TAG, "Any of the certificates in the keystore could not be loaded", e);
+            throw new AndroidAgentException("Cert Load Failed", e);
+        }
     }
 }

@@ -44,6 +44,7 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
@@ -261,10 +262,38 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.WORK_PROFILE:
                     revokeWorkProfile(operation);
                     break;
+                case Constants.Operation.INSTALL_CERT:
+                    revokeCertificate(operation);
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
             }
+        }
+    }
+
+    private void revokeCertificate(Operation operation) {
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            JSONArray certList = payload.getJSONArray(Constants.Operation.CERT_LIST);
+            if (certList != null && certList.length() > 0) {
+                for (int i = 0; i < certList.length(); i++) {
+                    JSONObject certObject = certList.getJSONObject(i);
+                    if (devicePolicyManager != null && (devicePolicyManager.
+                            isProfileOwnerApp(Constants.AGENT_PACKAGE) || devicePolicyManager.
+                            isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+                        String content = certObject.getString(Constants.Operation.CERT_CONTENT);
+                        if (content != null && !content.isEmpty()) {
+                            byte[] certBuffer = content.getBytes();
+                            if (devicePolicyManager.hasCaCertInstalled(deviceAdmin, certBuffer)) {
+                                devicePolicyManager.uninstallCaCert(deviceAdmin, certBuffer);
+                            }
+                        }
+                    }
+                }
+            }
+
+        } catch (JSONException e) {
+            Log.e(TAG, "Cannot parse JSON payload");
         }
     }
 
