@@ -91,7 +91,7 @@ public class BackgroundActivity extends Activity {
         installIntent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true);
         installIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
         installIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);
+        startActivityForResult(installIntent, operationId);
     }
 
     private void installFromGooglePlay(String packageName) {
