@@ -58,13 +58,14 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
+import org.wso2.iot.agent.services.authentication.AuthenticationServiceFactory;
+import org.wso2.iot.agent.services.authentication.AuthenticationService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -95,65 +96,80 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
         if (!deviceCompatibility.getCode()) {
-            AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
-            alertDialog.setTitle(getResources().getString(R.string.device_not_compatible_error_title));
-            alertDialog.setMessage(getResources().getString(deviceCompatibility.getDescriptionResourceID()));
-            alertDialog.setButton(AlertDialog.BUTTON_NEUTRAL, getResources().getString(R.string.button_exit),
-                    new DialogInterface.OnClickListener() {
-                        public void onClick(DialogInterface dialog, int which) {
-                            dialog.dismiss();
-                            if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)){
-                                CommonUtils.disableAdmin(context);
-                                Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
-                            }
-                            stopSelf();
-                        }
-                    });
-            alertDialog.show();
-            return;
+            handleError(getResources().getString(deviceCompatibility.getDescriptionResourceID()));
         }
 
-        Bundle bundle = intent.getExtras();
-        String username = null;
-        String password = null;
-        String tenantDomain = null;
-        if (bundle != null) {
-            username = bundle.getString("ENTGRA_USERNAME");
-            password = bundle.getString("ENTGRA_PASSWORD");
-            tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
-        }
-        cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
-        //noinspection ConstantConditions
         if (Constants.DEFAULT_HOST != null) {
-            if (tenantDomain == null) {
-                startEnrollment(username, password, null);
+            if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR.equals(
+                    org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE)) {
+                startEnrollment();
+
             } else {
-                Tenant t = new Tenant();
-                t.setTenantDomain(tenantDomain);
-                startEnrollment(username, password, t);
+                Bundle bundle = intent.getExtras();
+                String username = null;
+                String password = null;
+                String tenantDomain = null;
+                String accessToken = null;
+                if (bundle != null) {
+                    username = bundle.getString("ENTGRA_USERNAME");
+                    password = bundle.getString("ENTGRA_PASSWORD");
+                    tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
+                    accessToken = bundle.getString(Constants.KIOSK_NFC_TOKEN);
+                }
+                cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+                //noinspection ConstantConditions
+
+                if (accessToken != null && !accessToken.isEmpty()) {
+                    startEnrollment(accessToken);
+                } else if (tenantDomain == null) {
+                    startEnrollment(username, password, null);
+                } else {
+                    Tenant t = new Tenant();
+                    t.setTenantDomain(tenantDomain);
+                    startEnrollment(username, password, t);
+                }
             }
         } else {
-            Log.e(TAG, "Auto enrollment failed, default host not set.");
+            String msg = "Auto enrollment failed, default host is not set.";
+            Log.e(TAG, msg);
+            handleError(msg);
         }
 
     }
 
     private void startEnrollment() {
-        startEnrollment(null, null, null);
+        Log.i(TAG, "EMM auto enrollment initiated using certificate.");
+        AuthenticationService authenticationService =
+                AuthenticationServiceFactory.getAuthenticationService();
+        doAuthenticate(authenticationService);
     }
 
     private void startEnrollment(String username, String password, Tenant tenant) {
-        Log.i(TAG, "EMM auto enrollment initiated.");
-        AuthenticationService authenticationService = new AuthenticationService(tenant, username, password, context);
-        if (CommonUtils.
-                isNetworkAvailable(context)) {
+        Log.i(TAG, "EMM auto enrollment initiated using username/password.");
+        AuthenticationService authenticationService =
+                AuthenticationServiceFactory.getAuthenticationService(context, username, password, tenant);
+        doAuthenticate(authenticationService);
+
+    }
+
+    private void startEnrollment(String accessToken) {
+        Log.i(TAG, "EMM auto enrollment initiated using access token.");
+        AuthenticationService authenticationService =
+                AuthenticationServiceFactory.getAuthenticationService(context, accessToken);
+        doAuthenticate(authenticationService);
+    }
+
+    private void doAuthenticate(AuthenticationService authenticationService) {
+        if (CommonUtils.isNetworkAvailable(context)) {
             CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
 
             //Setting default ownership to COPE
             Preference.putString(context, Constants.DEVICE_TYPE, Constants.OWNERSHIP_COPE);
             authenticationService.doAuthenticate(this);
         } else {
-            Log.e(TAG, "Auto enrollment failed due to network issues.");
+            String msg = "Auto enrollment failed due to network issues.";
+            Log.e(TAG, msg);
+            handleError(msg);
         }
     }
 
@@ -176,20 +192,22 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                         finishEnrollment();
                     }
                 } else {
-                    Log.e(TAG, "Auto enrollment failed, server is not available.");
-                    startEnrollment();
+                    String msg = "Auto enrollment failed, server is not available.";
+                    Log.e(TAG, msg);
+                    handleError(msg);
                 }
             } else {
-                Log.e(TAG, "Auto enrollment failed, server failed to respond to the enrollment request.");
-                startEnrollment();
+                String msg = "Auto enrollment failed, server failed to respond to the enrollment request.";
+                Log.e(TAG, msg);
+                handleError(msg);
             }
         } else if (requestCode == Constants.FCM_REGISTRATION_ID_SEND_CODE && result != null) {
             String status = result.get(Constants.STATUS_KEY);
             Log.i(TAG, "EMM auto enrollment, enrollment update response received.");
             if (!(Constants.Status.SUCCESSFUL.equals(status) || Constants.Status.ACCEPT.equals(status))) {
-                Log.i(TAG, "EMM auto enrollment, failed to update enrollment.");
-                Log.e(TAG, "Auto enrollment failed, server failed to respond to the enrollment request.");
-                startEnrollment();
+                String msg = "Auto enrollment failed, server failed to respond to the enrollment request.";
+                Log.e(TAG, msg);
+                handleError(msg);
             } else {
                 finishEnrollment();
             }
@@ -214,6 +232,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         }
         startEvents();
         startPolling();
+        notifyListeners(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
     }
 
     /**
@@ -259,8 +278,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 Log.i(TAG, "EMM auto enrollment, authentication successful.");
                 getConfigurationsFromServer();
             } else {
-                Log.e(TAG, "EMM auto enrollment authentication failed, " +
-                        "please check your certificates/credentials and try again.");
+                String msg = "EMM auto enrollment authentication failed, " +
+                        "please check your certificates/credentials and try again.";
+                Log.e(TAG, msg);
+                handleError(msg);
             }
         }
     }
@@ -410,8 +431,9 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 Log.e(TAG, "There is no valid IP to contact the server");
             }
         } else {
-            Log.e(TAG, "Can not process enrollment, network not available.");
-            startEnrollment();
+            String msg = "Can not process enrollment, network not available.";
+            Log.e(TAG, msg);
+            handleError(msg);
         }
 
     }
@@ -478,6 +500,40 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         } else {
             Log.e(TAG, "There is no valid IP to contact the server");
         }
+    }
+
+    /**
+     * Show error dialog box and notify broadcast service
+     * @param message error message
+     */
+    private void handleError(String message) {
+        AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
+        alertDialog.setTitle(getResources().getString(R.string.device_not_compatible_error_title));
+        alertDialog.setMessage(message);
+        alertDialog.setButton(AlertDialog.BUTTON_NEUTRAL, getResources().getString(R.string.button_exit),
+                new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface dialog, int which) {
+                        dialog.dismiss();
+                        if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)){
+                            CommonUtils.disableAdmin(context);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
+                        }
+                        stopSelf();
+                    }
+                });
+        alertDialog.show();
+        notifyListeners(Constants.AGENT_ENROLLMENT_FAILURE_ACTION);
+        return;
+    }
+
+    /**
+     * Send broadcasts when enrollment action is updated
+     * @param action enrollment action
+     */
+    private void notifyListeners(String action) {
+        Intent broadcastIntent = new Intent(this, EnrollmentBroadcastReceiver.class);
+        broadcastIntent.setAction(action);
+        sendBroadcast(broadcastIntent);
     }
 
 }

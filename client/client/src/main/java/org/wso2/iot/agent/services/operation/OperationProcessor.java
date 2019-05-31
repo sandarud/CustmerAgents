@@ -272,6 +272,12 @@ public class OperationProcessor {
             case Constants.Operation.PLAY_VIDEO:
                 operationManager.playVideo(operation);
                 break;
+            case Constants.Operation.REMOTE_APP_CONFIG:
+                operationManager.setApplicationRestriction(operation);
+                break;
+            case Constants.Operation.INSTALL_CERT:
+                operationManager.installCertificate(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);

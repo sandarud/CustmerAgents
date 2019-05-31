@@ -34,11 +34,22 @@
 
 package org.wso2.iot.agent.services;
 
+import android.util.Log;
+import com.fasterxml.jackson.core.JsonParser;
+import com.google.gson.Gson;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.Constants;
+
+import javax.security.cert.CertificateException;
+import javax.security.cert.X509Certificate;
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * This class is used to create specific operation with respect to
@@ -123,8 +134,59 @@ public class PolicyOperationsMapper {
 				return operation;
 			case Constants.Operation.ENROLLMENT_APP_INSTALL:
 				return operation;
+			case Constants.Operation.INSTALL_CERT:
+				return buildCertAddOperation(operation);
 			default:
 				throw new AndroidAgentException("Invalid operation code received");
+		}
+	}
+
+	/**
+	 * Extracts the payload from policy bundle and create an operation object for
+	 * certificate install operation
+	 *
+	 * @param operation operation object that has the policy payload
+	 * @return @{@link Operation} object
+	 * @throws AndroidAgentException if any issues arise while the payload parsing or, x509 cert creation
+	 */
+	private Operation buildCertAddOperation(Operation operation) throws AndroidAgentException {
+		JSONObject payload = null;
+		operation.setId(INVALID_FLAG);
+		String content = null;
+		List<SSLCertificate> certificates = new ArrayList<>();
+		try {
+			payload = new JSONObject(operation.getPayLoad().toString());
+			if (Constants.DEBUG_MODE_ENABLED) {
+				Log.d(TAG, "SSL Cert Payload : " + payload.toString());
+			}
+			JSONArray certList = payload.getJSONArray(Constants.Operation.CERT_LIST);
+			if (certList != null && certList.length() > 0) {
+                for (int i = 0; i < certList.length(); i++) {
+                    JSONObject certObj = certList.getJSONObject(i);
+                    content = certObj.getString(Constants.Operation.CERT_CONTENT);
+                    X509Certificate instance = X509Certificate.getInstance(content.getBytes());
+                    Principal subjectDN = instance.getSubjectDN();
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Subject DN of the cert : " + subjectDN.getName());
+                    }
+                    SSLCertificate sslCertificate = new SSLCertificate();
+                    sslCertificate.setCertContent(content);
+                    sslCertificate.setSubjectDn(subjectDN.getName());
+                    sslCertificate.setCertName(certObj.getString(Constants.Operation.CERT_NAME));
+                    certificates.add(sslCertificate);
+                }
+                operation.setPayLoad(new Gson().toJson(certificates));
+                return operation;
+            } else {
+                Log.w(TAG, "Certificate list is empty or null");
+                throw new AndroidAgentException("Certificate list is empty or null");
+            }
+		} catch (JSONException e) {
+			Log.e(TAG, "Cert operation payload parse failed " + payload, e);
+			throw new AndroidAgentException("Error occurred while parsing cert payload.", e);
+		} catch (CertificateException e) {
+			Log.e(TAG, "Certificate parsing failed for cert content" + content, e);
+			throw new AndroidAgentException("Certificate parsing failed.", e);
 		}
 	}
 

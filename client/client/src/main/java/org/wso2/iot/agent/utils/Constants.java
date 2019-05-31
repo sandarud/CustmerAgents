@@ -84,6 +84,8 @@ public class Constants {
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.ws2.iot.agent.LOCATION_UPDATE";
     public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
+    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "org.ws2.iot.agent.ENROLLMENT_SUCCESS";
+    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "org.ws2.iot.agent.ENROLLMENT_FAIL";
     public static final String HTTPS_PROTOCOL = "https://";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
@@ -220,6 +222,7 @@ public class Constants {
     public static final String DEVICE_KEY_ALGO = "SHA256withRSA";
     public static final String DEVICE_CSR_INFO = "CN=WSO2 Device";
     public static final String APP_LOCK_SERVICE = "AppLockService";
+    public static final String CERT_INSTALL_NOTIFICATION_TAG = "cert_install_request";
     /**
      * Permission Policy Types.
      */
@@ -268,6 +271,7 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final int DEFAULT_START_INTERVAL = BuildConfig.DEFAULT_START_TIME;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
+    public static final int CERT_INSTALL_ID = 100;
 
     /**
      * Log publishers
@@ -433,6 +437,9 @@ public class Constants {
         public static final String NOTIFIER_FREQUENCY = "NOTIFIER_FREQUENCY";
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
         public static final String PLAY_VIDEO = "PLAY_VIDEO";
+        public static final String REMOTE_APP_CONFIG = "REMOTE_APP_CONFIG";
+        public static final String OPERATION_VALUE_COMPLETED= "COMPLETED";
+        public static final String OPERATION_VALUE_ERROR = "ERROR";
         public static final String DISALLOW_SET_WALLPAPER = "DISALLOW_SET_WALLPAPER";
         public static final String DISALLOW_SET_USER_ICON = "DISALLOW_SET_USER_ICON";
         public static final String DISALLOW_REMOVE_MANAGEMENT_PROFILE = "DISALLOW_REMOVE_MANAGEMENT_PROFILE";
@@ -447,6 +454,13 @@ public class Constants {
         public static final String REMOTE_LOGCAT = "REMOTE_LOGCAT";
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
+
+        // SSL cert installation
+        public static final String INSTALL_CERT = "INSTALL_CERT";
+        public static final String CERT_CONTENT = "CERT_CONTENT";
+        public static final String CERT_NAME = "CERT_NAME";
+        public static final String CERT_LIST = "CERT_LIST";
+        public static final String DEFAULT_CERT_NAME = "User Certificate";
 
         private Operation() {
             throw new AssertionError();
@@ -705,6 +719,7 @@ public class Constants {
         public static final String DNS = ".DNS";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
+        public static final String ENROLLMENT_FAILED = "enrollmentFailed";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -754,6 +769,8 @@ public class Constants {
         public static final String WHITE_LIST_APPS = "whiteListApps";
         public static final String BLACK_LIST_APPS = "blackListApps";
         public static final String DISALLOWED_APPS = "disallowedApps";
+        public static final String RESTRICTION_PAYLOAD = "restrictionPayload";
+        public static final String APP_IDENTIFIER = "appIdentifier";
 
         private AppRestriction() {
             throw new AssertionError();
@@ -814,8 +831,8 @@ public class Constants {
     // Input Inject related constants
     public static final int INPUT_THRESHOLD = 20;
     public static final int MIN_DURATION = 10;
-    public static final float X_COORDINATE_OFFSET= 0;
-    public static final float Y_COORDINATE_OFFSET= 0.063f;
+    public static final float X_COORDINATE_OFFSET = 0;
+    public static final float Y_COORDINATE_OFFSET = 0.063f;
 
     // Remote shell
     public static final int MESSAGE_RATE_MILLISECONDS = 2000;
@@ -837,7 +854,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
 
     // Global Proxy Keys
-    public static final String PROXY_CONFIG_TYPE= "proxyConfigType";
+    public static final String PROXY_CONFIG_TYPE = "proxyConfigType";
     public static final String PROXY_CONFIG_TYPE_AUTO = "AUTO";
     public static final String PROXY_CONFIG_TYPE_MANUAL = "MANUAL";
     public static final String PROXY_PAC_FILE_URL = "proxyPacUrl";

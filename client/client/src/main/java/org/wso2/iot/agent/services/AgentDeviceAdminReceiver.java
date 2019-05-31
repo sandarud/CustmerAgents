@@ -203,7 +203,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
                 }
             }
-            Intent launch = new Intent(context, SplashActivity.class);
+            Intent launch = null;
             PersistableBundle persistableBundle = intent.getParcelableExtra(
                     DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
             if (persistableBundle != null) {
@@ -211,7 +211,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
                     String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
                     if (token != null && !token.equals("")) {
-                        launch = new Intent(context, AuthenticationActivity.class);
+                        launch = new Intent(context, EnrollmentService.class);
                         launch.putExtra(Constants.KIOSK_NFC_TOKEN, token);
                     }
                 }
@@ -221,9 +221,15 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
                 }
             }
-            Preference.putBoolean(context,Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(launch);
+            Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
+            Preference.putBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED, false);
+            if (launch != null) {
+                context.startService(launch);
+            } else {
+                launch = new Intent(context, SplashActivity.class);
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(launch);
+            }
         } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)){
             Intent launch = new Intent(context, EnableProfileActivity.class);
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

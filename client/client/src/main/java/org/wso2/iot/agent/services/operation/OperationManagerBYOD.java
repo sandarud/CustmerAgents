@@ -45,17 +45,20 @@ import android.os.Build;
 import android.support.annotation.RequiresApi;
 import android.support.v4.app.NotificationCompat;
 import android.util.Log;
-
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.services.AppLockService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -65,15 +68,21 @@ import org.wso2.iot.agent.utils.FileUploadReceiver;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.io.IOException;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Enumeration;
 import java.util.List;
 
 public class OperationManagerBYOD extends OperationManager {
 
     private static final String TAG = OperationManagerBYOD.class.getSimpleName();
-    private NotificationService notificationService;
     private static final String STATUS = "status";
+    private NotificationService notificationService;
 
     OperationManagerBYOD(Context context) {
         super(context);
@@ -97,23 +106,23 @@ public class OperationManagerBYOD extends OperationManager {
                     NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
                     if (manager != null) {
                         PendingIntent requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
-                                PendingIntent.FLAG_CANCEL_CURRENT);
+                                                                                     PendingIntent.FLAG_CANCEL_CURRENT);
 
                         Intent cancelIntent = new Intent(context, FileUploadCancelReceiver.class);
                         cancelIntent.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
 
                         PendingIntent cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
-                                PendingIntent.FLAG_CANCEL_CURRENT);
+                                                                          PendingIntent.FLAG_CANCEL_CURRENT);
                         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context,
-                                Constants.NOTIFICATION_CHANNEL_ID);
+                                                                                             Constants.NOTIFICATION_CHANNEL_ID);
                         mBuilder.setSmallIcon(android.R.drawable.ic_menu_upload)
                                 .setContentTitle(selectedFile.getName() + getContextResources().getString(R.
-                                        string.NOTIFICATION_TITLE))
+                                                                                                                  string.NOTIFICATION_TITLE))
                                 .setTicker(getContextResources().getString(R.
-                                        string.NOTIFICATION_TICKER))
+                                                                                   string.NOTIFICATION_TICKER))
                                 .setAutoCancel(true)
                                 .addAction(android.R.drawable.ic_menu_upload, getContextResources().getString(R.
-                                        string.NOTIFICATION_ALLOW), requestPermission)
+                                                                                                                      string.NOTIFICATION_ALLOW), requestPermission)
                                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, getContextResources().
                                         getString(R.string.NOTIFICATION_CANCEL), cancel);
                         manager.notify(operation.getId(), mBuilder.build());
@@ -150,7 +159,7 @@ public class OperationManagerBYOD extends OperationManager {
             String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
-                    messageText != null && !messageText.isEmpty()) {
+                messageText != null && !messageText.isEmpty()) {
                 //adding notification to the db
                 notificationService.addNotification(operation.getId(), messageTitle, messageText, Notification.Status.RECEIVED);
                 notificationService.showNotification(operation.getId(), messageTitle, messageText);
@@ -178,13 +187,13 @@ public class OperationManagerBYOD extends OperationManager {
     public void clearPassword(Operation operation) {
         try {
             getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+                                                        DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
             getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
             getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                    DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                                                   DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
             getDevicePolicyManager().lockNow();
             getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+                                                        DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Password cleared");
             }
@@ -205,7 +214,7 @@ public class OperationManagerBYOD extends OperationManager {
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
-                    operation.getCode().equals(Constants.Operation.UPDATE_APPLICATION)) {
+                operation.getCode().equals(Constants.Operation.UPDATE_APPLICATION)) {
                 JSONObject appData = new JSONObject(operation.getPayLoad().toString());
                 installApplication(appData, operation);
             } else if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION_BUNDLE)) {
@@ -233,7 +242,8 @@ public class OperationManagerBYOD extends OperationManager {
      *
      * @param operation - Operation object.
      */
-    private void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    private void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation)
+            throws AndroidAgentException {
         String appUrl;
         String type;
         String name;
@@ -257,9 +267,9 @@ public class OperationManagerBYOD extends OperationManager {
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
-                            operation.getId());
+                                      operation.getId());
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
-                            operation.getCode());
+                                         operation.getCode());
                     triggerGooglePlayApp(operation.getId(), appUrl);
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
@@ -304,8 +314,8 @@ public class OperationManagerBYOD extends OperationManager {
         JSONObject result = new JSONObject();
 
         if (doEncrypt &&
-                getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED &&
-                (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE)) {
+            getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED &&
+            (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE)) {
 
             getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), true);
             Intent intent = new Intent(DevicePolicyManager.ACTION_START_ENCRYPTION);
@@ -313,9 +323,9 @@ public class OperationManagerBYOD extends OperationManager {
             getContext().startActivity(intent);
 
         } else if (!doEncrypt &&
-                getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED &&
-                (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
-                        getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING)) {
+                   getDevicePolicyManager().getStorageEncryptionStatus() != DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED &&
+                   (getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE ||
+                    getDevicePolicyManager().getStorageEncryptionStatus() == DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING)) {
 
             getDevicePolicyManager().setStorageEncryption(getCdmDeviceAdmin(), false);
         }
@@ -323,7 +333,7 @@ public class OperationManagerBYOD extends OperationManager {
         try {
             String status;
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
-                    DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
+                DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(getContextResources().getString(R.string.operation_status), status);
 
@@ -364,7 +374,7 @@ public class OperationManagerBYOD extends OperationManager {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || getDevicePolicyManager()
                         .isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                     getDevicePolicyManager().resetPassword(password,
-                            DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                                                           DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
                     getDevicePolicyManager().lockNow();
                 } else {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -417,11 +427,11 @@ public class OperationManagerBYOD extends OperationManager {
 
                     result.put(getContextResources().getString(R.string.intent_extra_name), app.getAppname());
                     result.put(getContextResources().getString(R.string.intent_extra_package),
-                            app.getPackagename());
+                               app.getPackagename());
                     if (identity.trim().equals(app.getPackagename())) {
                         result.put(getContextResources().getString(R.string.intent_extra_not_violated), false);
                         result.put(getContextResources().getString(R.string.intent_extra_package),
-                                app.getPackagename());
+                                   app.getPackagename());
                     } else {
                         result.put(getContextResources().getString(R.string.intent_extra_not_violated), true);
                     }
@@ -511,7 +521,7 @@ public class OperationManagerBYOD extends OperationManager {
     public void passOperationToSystemApp(Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(), operation.getCode(),
-                    Boolean.toString(operation.isEnabled()), null);
+                                      Boolean.toString(operation.isEnabled()), null);
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("System service not installed/activated.");
@@ -551,23 +561,23 @@ public class OperationManagerBYOD extends OperationManager {
                 }
             }
             Preference.putString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS, whiteListApps.toString());
+                                 Constants.AppRestriction.WHITE_LIST_APPS, whiteListApps.toString());
 
         } else if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
             if (Constants.OWNERSHIP_BYOD.equals(ownershipType)) {
                 Intent restrictionIntent = new Intent(getContext(), AppLockService.class);
                 restrictionIntent.setAction(Constants.APP_LOCK_SERVICE);
                 restrictionIntent.putStringArrayListExtra(Constants.AppRestriction.APP_LIST,
-                        (ArrayList<String>) appRestriction.getRestrictedList());
+                                                          (ArrayList<String>) appRestriction.getRestrictedList());
                 PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0,
-                        restrictionIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                                                                       restrictionIntent, PendingIntent.FLAG_UPDATE_CURRENT);
                 AlarmManager alarmManager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
                 Calendar calendar = Calendar.getInstance();
                 calendar.setTimeInMillis(System.currentTimeMillis());
                 calendar.add(Calendar.SECOND, 1); // First time
                 if (alarmManager != null) {
                     alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(),
-                            Constants.APP_MONITOR_FREQUENCY, pendingIntent);
+                                              Constants.APP_MONITOR_FREQUENCY, pendingIntent);
                 }
                 getContext().startService(restrictionIntent);
             } else if (Constants.OWNERSHIP_COPE.equals(ownershipType)) {
@@ -635,6 +645,11 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
+    public void setApplicationRestriction(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "App restrictions not supported for BYOD");
+    }
+
+    @Override
     public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
@@ -650,5 +665,114 @@ public class OperationManagerBYOD extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         Log.w(TAG, "setAlwaysOnVpnPackage is not supported for BYOD");
+    }
+
+    /**
+     * Install ssl certificates on BYOD enrollments
+     *
+     * @param operation - Operation object
+     */
+    @Override
+    public void installCertificate(Operation operation) {
+        if (operation.getPayLoad() != null) {
+            Context context = getContext();
+            String payload = (String) operation.getPayLoad();
+            ObjectMapper mapper = new ObjectMapper();
+            ArrayList<SSLCertificate> certificates;
+            try {
+                certificates = mapper.readValue(payload, new TypeReference<ArrayList<SSLCertificate>>(){});
+            } catch (IOException e) {
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                return;
+            }
+            if (certificates != null && !certificates.isEmpty()) {
+                Intent intent = new Intent(context, BackgroundActivity.class);
+                intent.putExtra(Constants.OPERATION_ID, operation.getId());
+                intent.putParcelableArrayListExtra(Constants.Operation.CERT_LIST, certificates);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                context.getResources().getString(R.string.title_cert_install_request),
+                                                context.getResources().getString(R.string.msg_cert_install_request),
+                                                intent,
+                                                Constants.CERT_INSTALL_NOTIFICATION_TAG,
+                                                operation.getId());
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setOperationResponse("Install Cert Operation Successful");
+                getResultBuilder().build(operation);
+            } else {
+                Log.w(TAG, "Certificate payload is null or empty");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Install Cert Operation Failed");
+                getResultBuilder().build(operation);
+            }
+        }
+    }
+
+    /**
+     * Check availability of the pre installed ssl cert in the device
+     * Works of all enrollment types other than BYOD
+     *
+     * @param operation operation object of the monitoring operation
+     * @param policy    policy object of the regarding operation
+     * @return @{@link ComplianceFeature} object which fills the compliance state of the policy
+     * @throws AndroidAgentException when failed to execute
+     */
+    @Override
+    public ComplianceFeature checkCertPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        String payload = (String) operation.getPayLoad();
+        ObjectMapper mapper = new ObjectMapper();
+        List<SSLCertificate> certificates = null;
+        try {
+            certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
+            });
+        } catch (IOException e) {
+            Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+            policy.setCompliance(false);
+            return policy;
+        }
+        boolean[] certStatus = new boolean[certificates.size()];
+        try {
+            KeyStore ks = KeyStore.getInstance("AndroidCAStore");
+            if (ks != null) {
+                ks.load(null, null);
+                int index = -1;
+                outer:
+                for (SSLCertificate certificate : certificates) {
+                    index++;
+                    Enumeration aliases = ks.aliases();
+                    while (aliases.hasMoreElements()) {
+                        String alias = (String) aliases.nextElement();
+                        X509Certificate cert = (X509Certificate) ks.getCertificate(alias);
+                        if (cert.getIssuerDN().getName().trim().contains(certificate.getSubjectDn().trim())) {
+                            certStatus[index] = true;
+                            continue outer;
+                        }
+                    }
+                }
+            }
+
+            for (boolean isInstalled : certStatus) {
+                if (!isInstalled) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+            policy.setCompliance(true);
+            return policy;
+        } catch (IOException e) {
+            Log.e(TAG, "Unable to load android KeyStore", e);
+            throw new AndroidAgentException("Loading keystore failed");
+        } catch (KeyStoreException e) {
+            Log.e(TAG, "Couldn't instantiate the android KeyStore", e);
+            throw new AndroidAgentException("Instantiating keystore failed");
+        } catch (NoSuchAlgorithmException e) {
+            Log.e(TAG, "Algorithm used to check the integrity of the keystore cannot be found", e);
+            throw new AndroidAgentException("Algorithm not found", e);
+        } catch (java.security.cert.CertificateException e) {
+            Log.e(TAG, "Any of the certificates in the keystore could not be loaded", e);
+            throw new AndroidAgentException("Cert Load Failed", e);
+        }
     }
 }
