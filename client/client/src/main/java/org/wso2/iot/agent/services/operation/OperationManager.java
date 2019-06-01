@@ -333,6 +333,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    /**
+     * Set server version
+     *
+     * @param operation - Operation object.
+     */
+    void setServerVersion(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        if (operation.getPayLoad() != null) {
+            String serverVersion = operation.getPayLoad().toString();
+            if (!TextUtils.isEmpty(serverVersion)) {
+                Preference.putInt(context, Constants.SERVER_VERSION,
+                        CommonUtils.getServerVersionCode(serverVersion));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            }
+        }
+        resultBuilder.build(operation);
+    }
+
     @Override
     public void wipeDevice(Operation operation) throws AndroidAgentException {
         String inputPin = null;
