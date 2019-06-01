@@ -352,6 +352,7 @@ public class Constants {
         public static final String CLEAR_PASSWORD = "CLEAR_PASSWORD";
         public static final String WIPE_DATA = "WIPE_DATA";
         public static final String APPLICATION_LIST = "APPLICATION_LIST";
+        public static final String SERVER_VERSION = "SERVER_VERSION";
         public static final String CHANGE_LOCK_CODE = "CHANGE_LOCK_CODE";
         public static final String INSTALL_APPLICATION = "INSTALL_APPLICATION";
         public static final String UNINSTALL_APPLICATION = "UNINSTALL_APPLICATION";
