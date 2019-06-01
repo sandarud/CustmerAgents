@@ -688,7 +688,7 @@ public class OperationManagerBYOD extends OperationManager {
             if (certificates != null && !certificates.isEmpty()) {
                 Intent intent = new Intent(context, BackgroundActivity.class);
                 intent.putExtra(Constants.OPERATION_ID, operation.getId());
-                intent.putParcelableArrayListExtra(Constants.Operation.CERT_LIST, certificates);
+                intent.putExtra(Constants.Operation.CERT_LIST, certificates);
                 CommonUtils.displayNotification(context,
                                                 R.drawable.data_encryption_96,
                                                 context.getResources().getString(R.string.title_cert_install_request),
