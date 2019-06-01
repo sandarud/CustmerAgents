@@ -65,7 +65,7 @@ public class BackgroundActivity extends Activity {
             startActivity(uninstallIntent);
             finish();
         } else if (getIntent().hasExtra(Constants.Operation.CERT_LIST)) {
-            certList = getIntent().getParcelableArrayListExtra(Constants.Operation.CERT_LIST);
+            certList = (ArrayList<SSLCertificate>) getIntent().getSerializableExtra(Constants.Operation.CERT_LIST);
             if (!certList.isEmpty()) {
                 try {
                     installCertFromList();
@@ -174,9 +174,9 @@ public class BackgroundActivity extends Activity {
             String certName;
             if (sslCertificate.getCertName() == null
                 || sslCertificate.getCertName().equals(Constants.EMPTY_STRING)) {
-                certName = sslCertificate.getCertName();
-            } else {
                 certName = Constants.Operation.DEFAULT_CERT_NAME;
+            } else {
+                certName = sslCertificate.getCertName();
             }
             installIntent.putExtra(KeyChain.EXTRA_NAME, certName);
             startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);
