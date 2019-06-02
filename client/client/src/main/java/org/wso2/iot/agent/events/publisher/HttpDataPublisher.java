@@ -36,6 +36,7 @@ package org.wso2.iot.agent.events.publisher;
 
 import android.content.Context;
 import android.util.Log;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.events.beans.EventPayload;
@@ -49,8 +50,8 @@ import java.util.Map;
 public class HttpDataPublisher implements APIResultCallBack, DataPublisher {
 
     private static final String TAG = HttpDataPublisher.class.getName();
-    private ServerConfig utils;
-    private Context context;
+    private final ServerConfig utils;
+    private final Context context;
 
     public HttpDataPublisher(Context context) {
         this.context = context;

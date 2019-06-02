@@ -49,7 +49,6 @@ import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
-import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 public class WorkProfileSelectionActivity extends AppCompatActivity {
@@ -57,7 +56,23 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
     private Context context;
     private static final int TAG_BTN_ENABLE_PROFILE = 0;
     private static final int TAG_BTN_SKIP_PROFILE = 2;
-    DevicePolicyManager manager;
+    private final View.OnClickListener onClickListenerButtonClicked = new View.OnClickListener() {
+        @Override
+        public void onClick(View view) {
+            int iTag = (Integer) view.getTag();
+
+            switch (iTag) {
+                case TAG_BTN_ENABLE_PROFILE:
+                    startManagedProfileManager();
+                    break;
+                case TAG_BTN_SKIP_PROFILE:
+                    skipToEnrollment();
+                    break;
+                default:
+                    break;
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,10 +84,9 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
 
         DeviceState state = new DeviceState(context);
         Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
-        boolean isDeviceActive = Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE);
 
         if (CommonUtils.isNetworkAvailable(context)) {
-            if (isDeviceActive || Constants.SKIP_WORK_PROFILE_CREATION) {
+            if (CommonUtils.isDeviceAdminActive(context) || Constants.SKIP_WORK_PROFILE_CREATION) {
                 skipToEnrollment();
             }
             //noinspection ConstantConditions
@@ -99,23 +113,8 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
             displayProfileProvisionPromptScreen();
         }
     }
-    private View.OnClickListener onClickListenerButtonClicked = new View.OnClickListener() {
-        @Override
-        public void onClick(View view) {
-            int iTag = (Integer) view.getTag();
 
-            switch (iTag) {
-                case TAG_BTN_ENABLE_PROFILE:
-                    startManagedProfileManager();
-                    break;
-                case TAG_BTN_SKIP_PROFILE:
-                    skipToEnrollment();
-                    break;
-                default:
-                    break;
-            }
-        }
-    };
+    private DevicePolicyManager manager;
 
     /**
      * Start WorkProfileManager which configures Android Managed Profile Feature.

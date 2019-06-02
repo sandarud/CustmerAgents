@@ -20,6 +20,7 @@ package org.wso2.iot.agent.services.location;
 
 import android.content.Context;
 import android.location.Location;
+
 import org.wso2.iot.agent.beans.Address;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -30,12 +31,12 @@ import org.wso2.iot.agent.utils.CommonUtils;
  */
 public class DeviceLocation {
 
-    private Context context;
-    private ReverseGeoCodingService reverseGeoCodingService;
+    private final Context context;
+    private final ReverseGeoCodingService reverseGeoCodingService;
 
     public DeviceLocation(Context context) {
         this.context = context;
-        reverseGeoCodingService = OpenStreetMapService.getInstance();
+        this.reverseGeoCodingService = OpenStreetMapService.getInstance();
     }
 
     /**

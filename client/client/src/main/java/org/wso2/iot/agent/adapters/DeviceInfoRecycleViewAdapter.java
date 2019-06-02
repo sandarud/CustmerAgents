@@ -59,9 +59,9 @@ import java.util.List;
  */
 public class DeviceInfoRecycleViewAdapter
         extends RecyclerView.Adapter<DeviceInfoRecycleViewAdapter.ViewHolder> {
-    private List<DeviceInfoHolder> mData;
-    private LayoutInflater mInflater;
-    private Context context;
+    private final List<DeviceInfoHolder> mData;
+    private final LayoutInflater mInflater;
+    private final Context context;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
         this.mInflater = LayoutInflater.from(context);
@@ -91,9 +91,9 @@ public class DeviceInfoRecycleViewAdapter
 
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
 
-        ImageView iconImage;
-        TextView titleText;
-        TextView descriptionText;
+        final ImageView iconImage;
+        final TextView titleText;
+        final TextView descriptionText;
 
         ViewHolder(View itemView) {
             super(itemView);

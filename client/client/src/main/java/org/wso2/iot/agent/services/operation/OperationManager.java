@@ -50,13 +50,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
-import android.support.annotation.NonNull;
 import android.support.v4.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
+
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -65,6 +65,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+
 import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -98,7 +99,6 @@ import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
-import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
@@ -126,14 +126,14 @@ import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
-    private Context context;
-    private DevicePolicyManager devicePolicyManager;
-    private ComponentName cdmDeviceAdmin;
-    private ApplicationManager applicationManager;
-    private Resources resources;
-    private ResultPayload resultBuilder;
+    private final Context context;
+    private final DevicePolicyManager devicePolicyManager;
+    private final ComponentName cdmDeviceAdmin;
+    private final ApplicationManager applicationManager;
+    private final Resources resources;
+    private final ResultPayload resultBuilder;
 
-    private NotificationService notificationService;
+    private final NotificationService notificationService;
 
     private static final String TAG = OperationManager.class.getSimpleName();
 
@@ -150,7 +150,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
-    private PowerManager powerManager;
+    private final PowerManager powerManager;
 
     public OperationManager(Context context) {
         this.context = context;
@@ -371,6 +371,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
 
+            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(getContextResources().getString(R.string.operation_status), status);
@@ -1082,35 +1083,30 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             return;
         }
 
-        switch (vpnType) {
-            case "OpenVPN":
-                if (!CommonUtils.isAppInstalled(context, Constants.OPENVPN_APP_ID)) {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("OpenVPN application not found");
-                    resultBuilder.build(operation);
-                    return;
-                }
-                try {
-                    String config = vpnData.getString(Constants.OPENVPN_CONFIG_KEY);
-                    configureOpenVPN(config);
-                } catch (JSONException e) {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Error in parsing VPN payload.");
-                    resultBuilder.build(operation);
-                    return;
-                }
-                break;
-            default:
-                Intent intent = new Intent(context, AlertActivity.class);
-                intent.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.toast_message_vpn));
-                intent.putExtra(resources.getString(R.string.intent_extra_operation_id), operation.getId());
-                intent.putExtra(resources.getString(R.string.intent_extra_payload), operation.getPayLoad().toString());
-                intent.putExtra(resources.getString(R.string.intent_extra_type), Constants.Operation.VPN);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                context.startActivity(intent);
+        if ("OpenVPN".equals(vpnType)) {
+            if (!CommonUtils.isAppInstalled(context, Constants.OPENVPN_APP_ID)) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("OpenVPN application not found");
+                resultBuilder.build(operation);
+                return;
+            }
+            try {
+                String config = vpnData.getString(Constants.OPENVPN_CONFIG_KEY);
+                configureOpenVPN(config);
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing VPN payload.");
+                resultBuilder.build(operation);
+                return;
+            }
+        } else {
+            String message = "VPN type '" + vpnType + "' not available.";
+            Log.e(TAG, message);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(message);
+            resultBuilder.build(operation);
+            return;
         }
-
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
     }
@@ -1229,7 +1225,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     @Override
-    public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
+    public void passOperationToSystemApp(Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(), operation.getCode(),
                     Boolean.toString(operation.isEnabled()), null);
@@ -1715,7 +1711,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
-    public void setPasswordPolicy(Operation operation) throws AndroidAgentException {
+    public void setPasswordPolicy(Operation operation) {
         int specialChars = 1;
         boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
 
@@ -1836,17 +1832,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object
      * @throws AndroidAgentException - On invalid operation format.
      */
-    void setNotifierFrequency(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void setNotifierFrequency(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getPayLoad() != null) {
                 JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
                 int notifierFrequencyValue = inputData.getInt(Constants.NOTIFIER_FREQUENCY_VALUE_KEY);
-                Preference.putInt(context, context.getString(R.string.shared_pref_frequency),
-                        notifierFrequencyValue);
+                Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY, notifierFrequencyValue);
+                if (inputData.has(Constants.NOTIFIER_TYPE_KEY)) {
+                    int type = inputData.getInt(Constants.NOTIFIER_TYPE_KEY);
+                    if (Constants.NOTIFIER_TYPE_FCM == type) {
+                        Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_FCM);
+                    } else {
+                        Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
+                    }
+                }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse("Notification frequency updated successfully.");
                 getResultBuilder().build(operation);
-                LocalNotification.startPolling(context);
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("invalid NOTIFICATION payload.");
@@ -1935,7 +1937,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             ObjectMapper mapper = new ObjectMapper();
             List<SSLCertificate> certificates = null;
             try {
-                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>(){});
+                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
+                });
             } catch (IOException e) {
                 Log.e(TAG, "Cannot parse JSON payload to Java list", e);
                 return;
@@ -1946,7 +1949,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
                 byte[] certBuffer = sslCertificate.getCertContent().getBytes();
                 if (devicePolicyManager != null && (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                                                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+                        || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
                     if (devicePolicyManager.hasCaCertInstalled(cdmDeviceAdmin, certBuffer)) {
                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         operation.setOperationResponse("Cert already installed");
@@ -1990,7 +1993,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             ObjectMapper mapper = new ObjectMapper();
             List<SSLCertificate> certificates = null;
             try {
-                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>(){});
+                certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
+                });
             } catch (IOException e) {
                 Log.e(TAG, "Cannot parse JSON payload to Java list", e);
                 policy.setCompliance(false);

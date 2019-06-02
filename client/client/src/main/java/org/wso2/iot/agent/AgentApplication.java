@@ -40,24 +40,27 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.os.Build;
 import android.os.Environment;
 import android.support.multidex.MultiDexApplication;
 import android.util.Log;
 
 import com.splunk.mint.Mint;
 
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.AgentStartupReceiver;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
 
 public class AgentApplication extends MultiDexApplication {
 
     // Configs
-    private int requestCode = 0;
-    private int relaunchDelay = 5000;
+    private static final int REQUEST_CODE = 0;
+    private static final int RELAUNCH_DELAY = 5000;
 
     public AgentApplication() {
         // setup handler for uncaught exception
@@ -66,15 +69,15 @@ public class AgentApplication extends MultiDexApplication {
             public void uncaughtException(Thread thread, Throwable ex) {
                 if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
                     PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(),
-                            requestCode, new Intent(getApplicationContext(), EnrollmentService.class),
+                            REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
                             PendingIntent.FLAG_ONE_SHOT);
                     AlarmManager alarmManager;
                     alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                     alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                            relaunchDelay, pendingIntent);
+                            RELAUNCH_DELAY, pendingIntent);
                 } else {
                     Intent intent = new Intent(AgentApplication.this, AgentStartupReceiver.class);
-                    intent.setAction("org.ws2.iot.agent.APPLICATION_CRASHED");
+                    intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");
                     sendBroadcast(intent);
                 }
 
@@ -87,6 +90,17 @@ public class AgentApplication extends MultiDexApplication {
 
     public void onCreate() {
         super.onCreate();
+        if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
+            if (CommonUtils.isServiceNotRunning(this, AgentForegroundService.class)) {
+                Intent intent = new Intent(this, AgentForegroundService.class);
+                intent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(intent);
+                } else {
+                    startService(intent);
+                }
+            }
+        }
 
         //noinspection ConstantConditions
         if (Constants.LogPublisher.LOG_PUBLISHER_IN_USE.equals(Constants.LogPublisher.SPLUNK_PUBLISHER)) {

@@ -38,12 +38,12 @@ public class AppManagementRequestUtil {
     private static final Object INSTALL_LOCK = new Object();
     private static final Object UNINSTALL_LOCK = new Object();
 
-    private static Type appInstallListType = new TypeToken<ArrayList<AppInstallRequest>>() {
+    private static final Type appInstallListType = new TypeToken<ArrayList<AppInstallRequest>>() {
     }.getType();
-    private static Type appUninstallListType = new TypeToken<ArrayList<AppUninstallRequest>>() {
+    private static final Type appUninstallListType = new TypeToken<ArrayList<AppUninstallRequest>>() {
     }.getType();
-    private static Gson appInstallationsGson = new Gson();
-    private static Gson appUninstallationsGson = new Gson();
+    private static final Gson appInstallationsGson = new Gson();
+    private static final Gson appUninstallationsGson = new Gson();
 
     private AppManagementRequestUtil() {
     }

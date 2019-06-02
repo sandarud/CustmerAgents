@@ -56,7 +56,6 @@ import android.support.annotation.Nullable;
 import android.util.Log;
 import android.view.WindowManager;
 
-import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -66,22 +65,21 @@ import org.wso2.iot.agent.utils.Constants;
 public class ScreenSharingService extends Service {
 
     private static final String TAG = ScreenSharingService.class.getSimpleName();
+
     public static final String EXTRA_RESULT_CODE = "resultCode";
     public static final String EXTRA_RESULT_INTENT = "resultIntent";
-    static final int VIRT_DISPLAY_FLAGS =
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY |
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC;
-    private MediaProjection projection;
-    private VirtualDisplay vdisplay;
+    private static final int VIRTUAL_DISPLAY_FLAGS = DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY |
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_PUBLIC;
+    private MediaProjection projection = null;
+    private VirtualDisplay vDisplay;
     private final HandlerThread handlerThread = new HandlerThread(getClass().getSimpleName(),
             android.os.Process.THREAD_PRIORITY_BACKGROUND);
     private Handler handler;
-    private MediaProjectionManager mgr;
-    private WindowManager wmgr;
+    private MediaProjectionManager mediaProjectionManager;
+    private WindowManager windowManager;
     private ScreenImageReader screenImageReader;
     private int maxWidth = 0;
     private int maxHeight = 0;
-    private IMediaProjectionManager mService;
     public static boolean isScreenShared = false;
     private int screenAllowance = Constants.SCREEN_SHARING_RATE_IMAGES;
     private static long screenLastCheck = SystemClock.uptimeMillis();
@@ -91,61 +89,60 @@ public class ScreenSharingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        IBinder b = ServiceManager.getService(MEDIA_PROJECTION_SERVICE);
-        mService = IMediaProjectionManager.Stub.asInterface(b);
-        mgr = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-        wmgr = (WindowManager) getSystemService(WINDOW_SERVICE);
+        mediaProjectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         handlerThread.start();
         handler = new Handler(handlerThread.getLooper());
     }
 
     @Override
     public int onStartCommand(Intent i, int flags, int startId) {
-
-        try {
-            if (Constants.SYSTEM_APP_ENABLED || !Constants.REQUIRE_CONSENT_FOR_SCREEN_SHARE) {
-                PackageManager packageManager = getBaseContext().getPackageManager();
-                ApplicationInfo aInfo;
-                IMediaProjection iMediaProjection;
-                aInfo = packageManager.getApplicationInfo(getBaseContext().getBasePackageName(), 0);
-                iMediaProjection = mService.createProjection(aInfo.uid, getBaseContext().getBasePackageName(),
-                        MediaProjectionManager.TYPE_SCREEN_CAPTURE, true);
+        if (Constants.SYSTEM_APP_ENABLED || !Constants.REQUIRE_CONSENT_FOR_SCREEN_SHARE) {
+            IBinder b = ServiceManager.getService(MEDIA_PROJECTION_SERVICE);
+            IMediaProjectionManager mService = IMediaProjectionManager.Stub.asInterface(b);
+            PackageManager packageManager = getBaseContext().getPackageManager();
+            try {
+                ApplicationInfo aInfo = packageManager.getApplicationInfo(getBaseContext().getBasePackageName(), 0);
+                IMediaProjection iMediaProjection = mService.createProjection(aInfo.uid,
+                        getBaseContext().getBasePackageName(), MediaProjectionManager.TYPE_SCREEN_CAPTURE, true);
                 //noinspection deprecation as there is no any alternative way to do this.
                 Intent intent = new Intent().putExtra(MediaProjectionManager.EXTRA_MEDIA_PROJECTION,
                         iMediaProjection.asBinder());
-                projection = mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1), intent);
-            } else {
-                projection = mgr.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1),
-                                (Intent) i.getParcelableExtra(EXTRA_RESULT_INTENT));
+                projection = mediaProjectionManager.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1), intent);
+            } catch (RemoteException | PackageManager.NameNotFoundException e) {
+                Log.e(TAG, "Error occurred while starting screen capture " + e.getMessage(), e);
+                return START_NOT_STICKY;
             }
-            this.maxWidth = i.getIntExtra(Constants.MAX_WIDTH, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_WIDTH);
-            this.maxHeight = i.getIntExtra(Constants.MAX_HEIGHT, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT);
-            screenImageReader = new ScreenImageReader(this, maxWidth, maxHeight);
-
-            MediaProjection.Callback cb = new MediaProjection.Callback() {
-                @Override
-                public void onStop() {
-                    vdisplay.release();
-                }
-            };
-
-            vdisplay = projection.createVirtualDisplay("wso2agent",
-                    screenImageReader.getWidth(), screenImageReader.getHeight(),
-                    getResources().getDisplayMetrics().densityDpi,
-                    VIRT_DISPLAY_FLAGS, screenImageReader.getSurface(), null, handler);
-            projection.registerCallback(cb, handler);
-            isScreenShared = true;
-        } catch (RemoteException | PackageManager.NameNotFoundException e) {
-            Log.e(TAG, "Error occurred while starting screen capture" + e.getMessage());
-
+        } else {
+            projection = mediaProjectionManager.getMediaProjection(i.getIntExtra(EXTRA_RESULT_CODE, -1),
+                    (Intent) i.getParcelableExtra(EXTRA_RESULT_INTENT));
         }
-        return (START_NOT_STICKY);
+        this.maxWidth = i.getIntExtra(Constants.MAX_WIDTH, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_WIDTH);
+        this.maxHeight = i.getIntExtra(Constants.MAX_HEIGHT, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT);
+        screenImageReader = new ScreenImageReader(this, maxWidth, maxHeight);
+
+        MediaProjection.Callback cb = new MediaProjection.Callback() {
+            @Override
+            public void onStop() {
+                vDisplay.release();
+            }
+        };
+
+        vDisplay = projection.createVirtualDisplay(Constants.TAG,
+                screenImageReader.getWidth(), screenImageReader.getHeight(),
+                getResources().getDisplayMetrics().densityDpi,
+                VIRTUAL_DISPLAY_FLAGS, screenImageReader.getSurface(), null, handler);
+        projection.registerCallback(cb, handler);
+        isScreenShared = true;
+        return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
         isScreenShared = false;
-        projection.stop();
+        if (projection != null) {
+            projection.stop();
+        }
         super.onDestroy();
     }
 
@@ -159,9 +156,9 @@ public class ScreenSharingService extends Service {
                 newIt.getHeight() != screenImageReader.getHeight()) {
             ScreenImageReader oldIt = screenImageReader;
             screenImageReader = newIt;
-            vdisplay.resize(screenImageReader.getWidth(), screenImageReader.getHeight(),
+            vDisplay.resize(screenImageReader.getWidth(), screenImageReader.getHeight(),
                     getResources().getDisplayMetrics().densityDpi);
-            vdisplay.setSurface(screenImageReader.getSurface());
+            vDisplay.setSurface(screenImageReader.getSurface());
             oldIt.close();
         }
     }
@@ -173,15 +170,14 @@ public class ScreenSharingService extends Service {
     }
 
     WindowManager getWindowManager() {
-        return (wmgr);
+        return windowManager;
     }
 
     Handler getHandler() {
-        return (handler);
+        return handler;
     }
 
     void updateImage(byte[] image, int sizeDiff) {
-
         long currentTime = SystemClock.uptimeMillis();
         double screenSharingRate = (double) Constants.SCREEN_SHARING_RATE_IMAGES / Constants.SCREEN_SHARING_RATE_MILLISECONDS;
         screenAllowance += (currentTime - screenLastCheck) * screenSharingRate;
@@ -206,7 +202,6 @@ public class ScreenSharingService extends Service {
                 Log.d(TAG, "Screens shared per second exceeded.");
             }
         }
-
     }
 }
 

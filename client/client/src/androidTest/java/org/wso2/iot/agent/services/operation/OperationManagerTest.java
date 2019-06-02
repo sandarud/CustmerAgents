@@ -28,7 +28,6 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.util.FTPTestServer;
 import org.wso2.iot.agent.services.operation.util.MockOperationManager;
@@ -46,13 +45,13 @@ import static android.support.test.InstrumentationRegistry.getTargetContext;
 public class OperationManagerTest {
 
     private static final String TAG = OperationManagerTest.class.getSimpleName();
-    private Context context = getTargetContext();
-    private String ftpDirectory = context.getFilesDir().toString();
-    private String sftpDirectory = context.getFilesDir().toString();
+    private final Context context = getTargetContext();
+    private final String ftpDirectory = context.getFilesDir().toString();
+    private final String sftpDirectory = context.getFilesDir().toString();
     private FTPTestServer testFtpServer;
     private SFTPTestServer testSftpServer;
 
-    private String downloadDirectory = context.getFilesDir().toString() + File.separator
+    private final String downloadDirectory = context.getFilesDir().toString() + File.separator
             + "Download";
 
     public void createNewFile(String location) {
@@ -154,11 +153,7 @@ public class OperationManagerTest {
         OperationManager operationManager = new MockOperationManager(context);
         Operation operation = new Operation();
         operation.setPayLoad(payload);
-        try {
-            operationManager.downloadFile(operation);
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Android agent exception." + e.getLocalizedMessage());
-        }
+        operationManager.downloadFile(operation);
         Log.i(TAG, "Operation status: \"" + operation.getStatus() + "\". Operation response: "
                 + operation.getOperationResponse());
         Assert.assertEquals(operation.getOperationResponse(), Constants.STATUS_COMPLETED,
@@ -187,11 +182,7 @@ public class OperationManagerTest {
         OperationManager operationManager = new MockOperationManager(context);
         Operation operation = new Operation();
         operation.setPayLoad(payload);
-        try {
-            operationManager.uploadFile(operation);
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Android agent exception. " + e.getLocalizedMessage());
-        }
+        operationManager.uploadFile(operation);
         Log.i(TAG, "Operation status: \"" + operation.getStatus() + "\". Operation response: "
                 + operation.getOperationResponse());
         Assert.assertEquals(operation.getOperationResponse(), Constants.STATUS_COMPLETED,

@@ -171,17 +171,13 @@ public class PinCodeActivity extends AppCompatActivity {
 		});
 	}
 
-	private OnClickListener onClickListenerButtonClicked = new OnClickListener() {
+	private final OnClickListener onClickListenerButtonClicked = new OnClickListener() {
 
 		@Override
 		public void onClick(View view) {
 			int viewTag = (Integer) view.getTag();
-			switch (viewTag) {
-				case TAG_BTN_SET_PIN:
-					savePin();
-					break;
-				default:
-					break;
+			if (viewTag == TAG_BTN_SET_PIN) {
+				savePin();
 			}
 		}
 	};

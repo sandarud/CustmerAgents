@@ -20,7 +20,6 @@ package org.wso2.iot.agent.beans;
 
 import java.io.Serializable;
 import java.nio.charset.Charset;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -35,122 +34,193 @@ public class BrowserProperties implements Serializable {
     private static final String DEFAULT_TEXT_ENCODING = Charset.defaultCharset().name();
 
     boolean isBrowserPropertyEnabled;
-    String primaryURL;
-    boolean isTopBarEnabled;
-    boolean isAddressBarEnabled;
-    boolean showBackController;
-    boolean isForwardControllerEnabled;
-    boolean isHomeButtonEnabled;
-    boolean isReloadEnabled;
-    boolean lockToPrimaryURL;
-    boolean isJavascriptEnabled;
-    boolean isTextCopyEnabled;
-    boolean isDownloadsEnabled;
-    boolean isDownloadToSafeFolderEnabled;//TODO: Will need to be implement with file browser
-    boolean isDownloadToExternalSDcard;//TODO: Will need to be implement with file browser
-    boolean isLockedToBrowser;
-    boolean isFormAutoFillEnabled;
+    private String primaryURL;
+    private boolean isTopBarEnabled;
+    private boolean isAddressBarEnabled;
+    private boolean showBackController;
+    private boolean isForwardControllerEnabled;
+    private boolean isHomeButtonEnabled;
+    private boolean isReloadEnabled;
+    private boolean lockToPrimaryURL;
+    private boolean isJavascriptEnabled;
+    private boolean isTextCopyEnabled;
+    private boolean isDownloadsEnabled;
+    private boolean isDownloadToSafeFolderEnabled;//TODO: Will need to be implement with file browser
+    private boolean isDownloadToExternalSDcard;//TODO: Will need to be implement with file browser
+    private boolean isLockedToBrowser;
+    private boolean isFormAutoFillEnabled;
+
+    // Enables or disables content URL access within WebView.  Content URL
+    // access allows WebView to load content from a content provider installed
+    // in the system. The default is enabled.
+    private boolean isContentAccessEnabled;
+
+    // Enables or disables file access within WebView.
+    // Note that this enables or disables file system access only.
+    // Assets and resources are still accessible using file:///android_asset and file:///android_res.
+    // File access is enabled by default.
+    private boolean isFileAccessAllowed;
+    //  Whether JavaScript running in the context of a file scheme URL should be allowed to
+    // access content from any origin
+    private boolean isAllowedUniversalAccessFromFileURLs;
+    // Whether JavaScript running in the context of a file scheme URL should be allowed to
+    // access content from other file scheme URLs. if isAllowedUniversalAccessFromFileURLs is true,
+    // this value is ignored.
+    private boolean isAllowedFileAccessFromFileURLs;
+    // true if the WebView should enable Application Caches
+    // Note that in order for the Application Caches API to be enabled,
+    // a valid database path must also be supplied to setAppCachePath(String).
+
+    private boolean isAppCacheEnabled;
+    // A String path to the directory containing Application Caches files.
+    // example "/data/data/com.your.package.appname/cache" or Context.getCacheDir()
+    private String appCachePath;
+    private int cacheMode;
+
+    // whether the WebView should load image resources
+    private boolean isLoadsImagesAutomatically;
+    // whether the WebView should not load image resources from the network
+    private boolean isBlockNetworkImage;
+    // true means block network loads by the WebView
+    private boolean isBlockNetworkLoads;
+
+    //  if the WebView supports zoom
+    private boolean isSupportZoomEnabled;
+    //Sets whether the WebView should use its built-in zoom mechanisms
+    private boolean isBuiltInZoomControlsEnabled;
+    // Sets whether the WebView should display on-screen zoom controls when using
+    // the built-in zoom mechanisms.
+    private boolean isDisplayZoomControls;
+
+    // Sets the text zoom of the page in percent. The default is 100.
+    private int textZoom;
+
+    // 	A non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
+    private int defaultFixedFontSize; // Will not be added
+    // a non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
+    private int defaultFontSize;
+    // Sets the default text encoding name to use when decoding html pages. The default is "UTF-8".
+    private String defaultTextEncodingName;
+
+    // Not Adding as the web app developer can set it.
+    // Sets the fantasy font family name. The default is "fantasy".
+    private String fantasyFontFamily;
+    // Sets the fixed font family name. The default is "monospace".
+    private String fixedFontFamily;
+    private String sansSerifFontFamily;
+    private String serifFontFamily;
+    private String standardFontFamily;
+
+
+    // true if the WebView should use the database storage API
+    private boolean isDatabaseEnabled;
+    // Sets whether the DOM storage API is enabled. The default value is false.
+    private boolean isDomStorageEnabled;
+    // Sets whether Geolocation is enabled. The default is true.
+    private boolean geolocationEnabled;
+    // Tells JavaScript to open windows automatically. This applies to the JavaScript
+    // function window.open(). The default is false.
+    private boolean isJavaScriptCanOpenWindowsAutomatically;
+    // Sets whether the WebView requires a user gesture to play media. The default is true.
+    private boolean isMediaPlaybackRequiresUserGesture;
+    // Sets whether Safe Browsing is enabled. Safe Browsing allows WebView to protect against
+    // malware and phishing attacks by verifying the links.
+    private boolean isSafeBrowsingEnabled;
+
+    // whether to enable support for the viewport meta tag
+    private boolean isUseWideViewPort;
+    // Sets the WebView's user-agent string. If the string is null or empty,
+    // the system default value will be used.
+    private String userAgentString;
+
+    private int minimumFontSize; // Will not be adding
+    private int minimumLogicalFontSize;// Will not be adding
+
+    private int mixedContentMode;
+
+    private List<String> blacklistedUrls;
+    private List<String> whiteListedUrls;
+    private boolean isPrivateBrowsingEnabled;
+
+    public static BrowserProperties getDefaultBrowserProperties() {
+
+        BrowserProperties browserProperties = new BrowserProperties();
+
+        browserProperties.setBrowserPropertyEnabled(true);
+        //browserProperties.setPrimaryURL("https://www.google.com");
+        //everything is listed under top bar
+        browserProperties.setTopBarEnabled(false);
+        browserProperties.setAddressBarEnabled(false);
+        browserProperties.setShowBackController(true);
+        browserProperties.setForwardControllerEnabled(true);
+        browserProperties.setHomeButtonEnabled(true);
+        browserProperties.setReloadEnabled(false);
+
+        browserProperties.setLockToPrimaryURL(true);
+        browserProperties.setJavascriptEnabled(true);
+        browserProperties.setTextCopyEnabled(false);
+        browserProperties.setDownloadsEnabled(false);
+        //browserProperties.setDownloadToSafeFolderEnabled(true);
+        //browserProperties.setDownloadToExternalSDcard(false);
+        browserProperties.setLockedToBrowser(false);
+        browserProperties.setFormAutoFillEnabled(false);
+        browserProperties.setContentAccessEnabled(false);
+        browserProperties.setFileAccessAllowed(false);
+
+        browserProperties.setAllowedUniversalAccessFromFileURLs(false);
+        browserProperties.setAllowedFileAccessFromFileURLs(false);
+
+
+        browserProperties.setAppCacheEnabled(false);
+        browserProperties.setAppCachePath("");// only if setAppCacheEnabled true Do not add by default.
+        /*
+         * LOAD_DEFAULT = -1
+         * LOAD_CACHE_ELSE_NETWORK = 1
+         * LOAD_NO_CACHE = 2
+         * LOAD_CACHE_ONLY = 3
+         */
+        browserProperties.setCacheMode(DEFAULT_APP_CACHE_MODE);
+
+        browserProperties.setLoadsImagesAutomatically(true);
+        browserProperties.setBlockNetworkImage(false);// only if setLoadsImagesAutomatically is true
+
+        browserProperties.setBlockNetworkLoads(false);
+
+        browserProperties.setSupportZoomEnabled(true);
+        browserProperties.setDisplayZoomControls(true);
+
+        browserProperties.setTextZoom(DEFAULT_TEXT_ZOOM);
+        browserProperties.setDefaultFontSize(DEFAULT_FONT_SIZE);
+        browserProperties.setDefaultTextEncodingName(DEFAULT_TEXT_ENCODING);
+        browserProperties.setDatabaseEnabled(false);
+        browserProperties.setDomStorageEnabled(false);
+        browserProperties.setGeolocationEnabled(true);
+        browserProperties.setJavaScriptCanOpenWindowsAutomatically(false);
+        browserProperties.setMediaPlaybackRequiresUserGesture(true);
+        browserProperties.setSafeBrowsingEnabled(true);
+        browserProperties.setUseWideViewPort(true);
+        browserProperties.setUserAgentString(null);
+        /*
+         * MIXED_CONTENT_ALWAYS_ALLOW = 0
+         * MIXED_CONTENT_NEVER_ALLOW = 1
+         * MIXED_CONTENT_COMPATIBILITY_MODE = 2
+         */
+        browserProperties.setMixedContentMode(1);
+        //browserProperties.setBlacklistedUrls(Arrays.asList("facebook.com"));
+        //Only one of the 2 is allowed. setBlacklistedUrls or setWhitelistedUrls
+        //browserProperties.setWhitelistedUrls(Arrays.asList("facebook.com"));
+
+
+        return browserProperties;
+    }
 
     public boolean isBrowserPropertyEnabled() {
         return isBrowserPropertyEnabled;
     }
 
     public void setBrowserPropertyEnabled(boolean browserPropertyEnabled) {
-        isBrowserPropertyEnabled = browserPropertyEnabled;
+        this.isBrowserPropertyEnabled = browserPropertyEnabled;
     }
-
-    // Enables or disables content URL access within WebView.  Content URL
-    // access allows WebView to load content from a content provider installed
-    // in the system. The default is enabled.
-    boolean isContentAccessEnabled;
-
-    // Enables or disables file access within WebView.
-    // Note that this enables or disables file system access only.
-    // Assets and resources are still accessible using file:///android_asset and file:///android_res.
-    // File access is enabled by default.
-    boolean isFileAccessAllowed;
-    //  Whether JavaScript running in the context of a file scheme URL should be allowed to
-    // access content from any origin
-    boolean isAllowedUniversalAccessFromFileURLs;
-    // Whether JavaScript running in the context of a file scheme URL should be allowed to
-    // access content from other file scheme URLs. if isAllowedUniversalAccessFromFileURLs is true,
-    // this value is ignored.
-    boolean isAllowedFileAccessFromFileURLs;
-    // true if the WebView should enable Application Caches
-    // Note that in order for the Application Caches API to be enabled,
-    // a valid database path must also be supplied to setAppCachePath(String).
-
-    boolean isAppCacheEnabled;
-    // A String path to the directory containing Application Caches files.
-    // example "/data/data/com.your.package.appname/cache" or Context.getCacheDir()
-    String appCachePath;
-    private int cacheMode;
-
-    // whether the WebView should load image resources
-    boolean isLoadsImagesAutomatically;
-    // whether the WebView should not load image resources from the network
-    boolean isBlockNetworkImage;
-    // true means block network loads by the WebView
-    boolean isBlockNetworkLoads;
-
-    //  if the WebView supports zoom
-    boolean isSupportZoomEnabled;
-    //Sets whether the WebView should use its built-in zoom mechanisms
-    boolean isBuiltInZoomControlsEnabled;
-    // Sets whether the WebView should display on-screen zoom controls when using
-    // the built-in zoom mechanisms.
-    boolean isDisplayZoomControls;
-
-    // Sets the text zoom of the page in percent. The default is 100.
-    int textZoom;
-
-    // 	A non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
-    int defaultFixedFontSize; // Will not be added
-    // a non-negative integer between 1 and 72. Any number outside the specified range will be pinned.
-    int defaultFontSize;
-    // Sets the default text encoding name to use when decoding html pages. The default is "UTF-8".
-    String defaultTextEncodingName;
-
-    // Not Adding as the web app developer can set it.
-    // Sets the fantasy font family name. The default is "fantasy".
-    String fantasyFontFamily;
-    // Sets the fixed font family name. The default is "monospace".
-    String fixedFontFamily;
-    String sansSerifFontFamily;
-    String serifFontFamily;
-    String standardFontFamily;
-
-
-    // true if the WebView should use the database storage API
-    boolean isDatabaseEnabled;
-    // Sets whether the DOM storage API is enabled. The default value is false.
-    boolean isDomStorageEnabled;
-    // Sets whether Geolocation is enabled. The default is true.
-    boolean geolocationEnabled;
-    // Tells JavaScript to open windows automatically. This applies to the JavaScript
-    // function window.open(). The default is false.
-    boolean isJavaScriptCanOpenWindowsAutomatically;
-    // Sets whether the WebView requires a user gesture to play media. The default is true.
-    boolean isMediaPlaybackRequiresUserGesture;
-    // Sets whether Safe Browsing is enabled. Safe Browsing allows WebView to protect against
-    // malware and phishing attacks by verifying the links.
-    boolean isSafeBrowsingEnabled;
-
-    // whether to enable support for the viewport meta tag
-    boolean isUseWideViewPort;
-    // Sets the WebView's user-agent string. If the string is null or empty,
-    // the system default value will be used.
-    String userAgentString;;
-
-    int minimumFontSize; // Will not be adding
-    int minimumLogicalFontSize;// Will not be adding
-
-
-    private int mixedContentMode;
-
-    List<String> blacklistedUrls;
-    List<String> whiteListedUrls;
-    private boolean isPrivateBrowsingEnabled;
 
     public boolean isPrivateBrowsingEnabled() {
         return isPrivateBrowsingEnabled;
@@ -158,11 +228,6 @@ public class BrowserProperties implements Serializable {
 
     public void setPrivateBrowsingEnabled(boolean privateBrowsingEnabled) {
         isPrivateBrowsingEnabled = privateBrowsingEnabled;
-    }
-
-
-    public enum MixedContentMode {
-        MIXED_CONTENT_NEVER_ALLOW, MIXED_CONTENT_ALWAYS_ALLOW, MIXED_CONTENT_COMPATIBILITY_MODE
     }
 
     public boolean isDownloadToSafeFolderEnabled() {
@@ -186,7 +251,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setContentAccessEnabled(boolean contentAccessEnabled) {
-        isContentAccessEnabled = contentAccessEnabled;
+        this.isContentAccessEnabled = contentAccessEnabled;
     }
 
     public boolean isFileAccessAllowed() {
@@ -194,7 +259,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setFileAccessAllowed(boolean fileAccessAllowed) {
-        isFileAccessAllowed = fileAccessAllowed;
+        this.isFileAccessAllowed = fileAccessAllowed;
     }
 
     public boolean isAllowedFileAccessFromFileURLs() {
@@ -202,7 +267,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setAllowedFileAccessFromFileURLs(boolean allowedFileAccessFromFileURLs) {
-        isAllowedFileAccessFromFileURLs = allowedFileAccessFromFileURLs;
+        this.isAllowedFileAccessFromFileURLs = allowedFileAccessFromFileURLs;
     }
 
     public boolean isAllowedUniversalAccessFromFileURLs() {
@@ -210,7 +275,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setAllowedUniversalAccessFromFileURLs(boolean allowedUniversalAccessFromFileURLs) {
-        isAllowedUniversalAccessFromFileURLs = allowedUniversalAccessFromFileURLs;
+        this.isAllowedUniversalAccessFromFileURLs = allowedUniversalAccessFromFileURLs;
     }
 
     public boolean isAppCacheEnabled() {
@@ -218,7 +283,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setAppCacheEnabled(boolean appCacheEnabled) {
-        isAppCacheEnabled = appCacheEnabled;
+        this.isAppCacheEnabled = appCacheEnabled;
     }
 
     public String getAppCachePath() {
@@ -234,7 +299,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setBlockNetworkImage(boolean blockNetworkImage) {
-        isBlockNetworkImage = blockNetworkImage;
+        this.isBlockNetworkImage = blockNetworkImage;
     }
 
     public boolean isBlockNetworkLoads() {
@@ -242,7 +307,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setBlockNetworkLoads(boolean blockNetworkLoads) {
-        isBlockNetworkLoads = blockNetworkLoads;
+        this.isBlockNetworkLoads = blockNetworkLoads;
     }
 
     public boolean isLoadsImagesAutomatically() {
@@ -250,7 +315,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setLoadsImagesAutomatically(boolean loadsImagesAutomatically) {
-        isLoadsImagesAutomatically = loadsImagesAutomatically;
+        this.isLoadsImagesAutomatically = loadsImagesAutomatically;
     }
 
     public boolean isBuiltInZoomControlsEnabled() {
@@ -258,7 +323,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setBuiltInZoomControlsEnabled(boolean builtInZoomControlsEnabled) {
-        isBuiltInZoomControlsEnabled = builtInZoomControlsEnabled;
+        this.isBuiltInZoomControlsEnabled = builtInZoomControlsEnabled;
     }
 
     public boolean isDisplayZoomControls() {
@@ -266,7 +331,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setDisplayZoomControls(boolean displayZoomControls) {
-        isDisplayZoomControls = displayZoomControls;
+        this.isDisplayZoomControls = displayZoomControls;
     }
 
     public boolean isDatabaseEnabled() {
@@ -274,7 +339,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setDatabaseEnabled(boolean databaseEnabled) {
-        isDatabaseEnabled = databaseEnabled;
+        this.isDatabaseEnabled = databaseEnabled;
     }
 
     public int getDefaultFixedFontSize() {
@@ -306,7 +371,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setDomStorageEnabled(boolean domStorageEnabled) {
-        isDomStorageEnabled = domStorageEnabled;
+        this.isDomStorageEnabled = domStorageEnabled;
     }
 
     public String getFantasyFontFamily() {
@@ -338,7 +403,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setJavaScriptCanOpenWindowsAutomatically(boolean javaScriptCanOpenWindowsAutomatically) {
-        isJavaScriptCanOpenWindowsAutomatically = javaScriptCanOpenWindowsAutomatically;
+        this.isJavaScriptCanOpenWindowsAutomatically = javaScriptCanOpenWindowsAutomatically;
     }
 
     public boolean isMediaPlaybackRequiresUserGesture() {
@@ -346,7 +411,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setMediaPlaybackRequiresUserGesture(boolean mediaPlaybackRequiresUserGesture) {
-        isMediaPlaybackRequiresUserGesture = mediaPlaybackRequiresUserGesture;
+        this.isMediaPlaybackRequiresUserGesture = mediaPlaybackRequiresUserGesture;
     }
 
     public boolean isSafeBrowsingEnabled() {
@@ -354,7 +419,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setSafeBrowsingEnabled(boolean safeBrowsingEnabled) {
-        isSafeBrowsingEnabled = safeBrowsingEnabled;
+        this.isSafeBrowsingEnabled = safeBrowsingEnabled;
     }
 
     public String getSansSerifFontFamily() {
@@ -394,7 +459,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setUseWideViewPort(boolean useWideViewPort) {
-        isUseWideViewPort = useWideViewPort;
+        this.isUseWideViewPort = useWideViewPort;
     }
 
     public String getUserAgentString() {
@@ -410,7 +475,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setSupportZoomEnabled(boolean supportZoomEnabled) {
-        isSupportZoomEnabled = supportZoomEnabled;
+        this.isSupportZoomEnabled = supportZoomEnabled;
     }
 
     public int getMinimumFontSize() {
@@ -450,7 +515,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setReloadEnabled(boolean reloadEnabled) {
-        isReloadEnabled = reloadEnabled;
+        this.isReloadEnabled = reloadEnabled;
     }
 
     public boolean isHomeButtonEnabled() {
@@ -458,7 +523,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setHomeButtonEnabled(boolean homeButtonEnabled) {
-        isHomeButtonEnabled = homeButtonEnabled;
+        this.isHomeButtonEnabled = homeButtonEnabled;
     }
 
     public boolean isTopBarEnabled() {
@@ -466,7 +531,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setTopBarEnabled(boolean topBarEnabled) {
-        isTopBarEnabled = topBarEnabled;
+        this.isTopBarEnabled = topBarEnabled;
     }
 
     public boolean isLockedToBrowser() {
@@ -474,7 +539,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setLockedToBrowser(boolean lockedToBrowser) {
-        isLockedToBrowser = lockedToBrowser;
+        this.isLockedToBrowser = lockedToBrowser;
     }
 
     public boolean isFormAutoFillEnabled() {
@@ -482,7 +547,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setFormAutoFillEnabled(boolean formAutoFillEnabled) {
-        isFormAutoFillEnabled = formAutoFillEnabled;
+        this.isFormAutoFillEnabled = formAutoFillEnabled;
     }
 
     public boolean isDownloadsEnabled() {
@@ -490,7 +555,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setDownloadsEnabled(boolean downloadsEnabled) {
-        isDownloadsEnabled = downloadsEnabled;
+        this.isDownloadsEnabled = downloadsEnabled;
     }
 
     public boolean isTextCopyEnabled() {
@@ -498,7 +563,7 @@ public class BrowserProperties implements Serializable {
     }
 
     public void setTextCopyEnabled(boolean textCopyEnabled) {
-        isTextCopyEnabled = textCopyEnabled;
+        this.isTextCopyEnabled = textCopyEnabled;
     }
 
     public boolean isJavascriptEnabled() {
@@ -565,76 +630,8 @@ public class BrowserProperties implements Serializable {
         this.whiteListedUrls = whiteListedUrls;
     }
 
-    public static BrowserProperties getDefaultBrowserProperties() {
-
-        BrowserProperties browserProperties = new BrowserProperties();
-
-        browserProperties.setBrowserPropertyEnabled(true);
-        //browserProperties.setPrimaryURL("https://www.google.com");
-        //everything is listed under top bar
-        browserProperties.setTopBarEnabled(false);
-        browserProperties.setAddressBarEnabled(false);
-        browserProperties.setShowBackController(true);
-        browserProperties.setForwardControllerEnabled(true);
-        browserProperties.setHomeButtonEnabled(true);
-        browserProperties.setReloadEnabled(false);
-
-        browserProperties.setLockToPrimaryURL(true);
-        browserProperties.setJavascriptEnabled(true);
-        browserProperties.setTextCopyEnabled(false);
-        browserProperties.setDownloadsEnabled(false);
-        //browserProperties.setDownloadToSafeFolderEnabled(true);
-        //browserProperties.setDownloadToExternalSDcard(false);
-        browserProperties.setLockedToBrowser(false);
-        browserProperties.setFormAutoFillEnabled(false);
-        browserProperties.setContentAccessEnabled(false);
-        browserProperties.setFileAccessAllowed(false);
-
-        browserProperties.setAllowedUniversalAccessFromFileURLs(false);
-        browserProperties.setAllowedFileAccessFromFileURLs(false);
-
-
-        browserProperties.setAppCacheEnabled(false);
-        browserProperties.setAppCachePath("");// only if setAppCacheEnabled true Do not add by default.
-        /**
-         * LOAD_DEFAULT = -1
-         * LOAD_CACHE_ELSE_NETWORK = 1
-         * LOAD_NO_CACHE = 2
-         * LOAD_CACHE_ONLY = 3
-         */
-        browserProperties.setCacheMode(DEFAULT_APP_CACHE_MODE);
-
-        browserProperties.setLoadsImagesAutomatically(true);
-        browserProperties.setBlockNetworkImage(false);// only if setLoadsImagesAutomatically is true
-
-        browserProperties.setBlockNetworkLoads(false);
-
-        browserProperties.setSupportZoomEnabled(true);
-        browserProperties.setDisplayZoomControls(true);
-
-        browserProperties.setTextZoom(DEFAULT_TEXT_ZOOM);
-        browserProperties.setDefaultFontSize(DEFAULT_FONT_SIZE);
-        browserProperties.setDefaultTextEncodingName(DEFAULT_TEXT_ENCODING);
-        browserProperties.setDatabaseEnabled(false);
-        browserProperties.setDomStorageEnabled(false);
-        browserProperties.setGeolocationEnabled(true);
-        browserProperties.setJavaScriptCanOpenWindowsAutomatically(false);
-        browserProperties.setMediaPlaybackRequiresUserGesture(true);
-        browserProperties.setSafeBrowsingEnabled(true);
-        browserProperties.setUseWideViewPort(true);
-        browserProperties.setUserAgentString(null);
-        /**
-         * MIXED_CONTENT_ALWAYS_ALLOW = 0
-         * MIXED_CONTENT_NEVER_ALLOW = 1
-         * MIXED_CONTENT_COMPATIBILITY_MODE = 2
-         */
-        browserProperties.setMixedContentMode(1);
-        //browserProperties.setBlacklistedUrls(Arrays.asList("facebook.com"));
-        //Only one of the 2 is allowed. setBlacklistedUrls or setWhitelistedUrls
-        //browserProperties.setWhitelistedUrls(Arrays.asList("facebook.com"));
-
-
-        return browserProperties;
+    public enum MixedContentMode {
+        MIXED_CONTENT_NEVER_ALLOW, MIXED_CONTENT_ALWAYS_ALLOW, MIXED_CONTENT_COMPATIBILITY_MODE
     }
 
 }

@@ -76,7 +76,7 @@ public class TenantResolverHandler {
     private static final String CONTENT_TYPE_FORM_URL_ENCODED = "application/x-www-form-urlencoded";
 
     private String cookie;
-    private TenantResolverCallback callback;
+    private final TenantResolverCallback callback;
     private RequestQueue queue;
 
     public TenantResolverHandler(TenantResolverCallback callback) {
@@ -135,7 +135,7 @@ public class TenantResolverHandler {
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
                 setSessionCookie(response.headers);
                 if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Response status: " + String.valueOf(response.statusCode));
+                    Log.d(TAG, "Response status: " + response.statusCode);
                     Log.d(TAG, "Response content: " + new String(response.data));
                 }
                 return super.parseNetworkResponse(response);
@@ -202,7 +202,7 @@ public class TenantResolverHandler {
             @Override
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
                 if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Response status: " + String.valueOf(response.statusCode));
+                    Log.d(TAG, "Response status: " + response.statusCode);
                     Log.d(TAG, "Response content: " + new String(response.data));
                 }
                 return super.parseNetworkResponse(response);
@@ -227,10 +227,9 @@ public class TenantResolverHandler {
      * @param headers Response Headers.
      */
     private void setSessionCookie(Map<String, String> headers) {
-        if (headers.containsKey(SET_COOKIE_KEY)
-                && headers.get(SET_COOKIE_KEY).startsWith(SESSION_COOKIE)) {
+        if (headers.containsKey(SET_COOKIE_KEY)) {
             String _cookie = headers.get(SET_COOKIE_KEY);
-            if (_cookie.length() > 0) {
+            if (_cookie != null && _cookie.length() > 0 && _cookie.startsWith(SESSION_COOKIE)) {
                 String[] splitCookie = _cookie.split(";");
                 cookie = splitCookie[0];
                 if (Constants.DEBUG_MODE_ENABLED) {

@@ -26,10 +26,12 @@ import org.wso2.iot.agent.beans.Tenant;
  */
 public class AuthenticationServiceFactory {
 
-    private AuthenticationServiceFactory() {}
+    private AuthenticationServiceFactory() {
+    }
 
     /**
      * This returns an access token based authentication service
+     *
      * @param context
      * @param accessToken
      * @return access token based authentication service
@@ -41,10 +43,11 @@ public class AuthenticationServiceFactory {
 
     /**
      * This returns an user name based authentication service
+     *
      * @param context
      * @param username
      * @param password
-     * @param t tenant
+     * @param t        tenant
      * @return
      */
     public static AuthenticationService getAuthenticationService(Context context, String username,
@@ -54,6 +57,7 @@ public class AuthenticationServiceFactory {
 
     /**
      * This returns a certificate based authentication service
+     *
      * @return
      */
     public static AuthenticationService getAuthenticationService() {

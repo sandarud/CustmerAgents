@@ -30,13 +30,12 @@ import java.util.List;
 
 public class AppLockService extends IntentService {
 
-	private static final String TAG = "AppLockService";
-	private Context context;
+	private static final String TAG = AppLockService.class.getSimpleName();
+	private final Context context;
 
 	public AppLockService() {
 		super(AppLockService.class.getName());
 		context = AppLockService.this;
-
 	}
 
 	@Override

@@ -39,7 +39,6 @@ import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -141,15 +140,15 @@ public class AccessTokenHandler {
             @Override
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
                 if(Constants.DEBUG_ENABLED) {
-                    Log.d(TAG, "Response status: "+ String.valueOf(response.statusCode));
-                    Log.d(TAG, "Response content: "+ new String(response.data));
+                    Log.d(TAG, "Response status: " + response.statusCode);
+                    Log.d(TAG, "Response content: " + new String(response.data));
                 }
                 processTokenResponse(String.valueOf(response.statusCode), new String(response.data));
                 return super.parseNetworkResponse(response);
             }
 
             @Override
-            protected Map<String, String> getParams() throws AuthFailureError {
+            protected Map<String, String> getParams() {
                 Map<String, String> requestParams = new HashMap<>();
                 if (info.getAdminAccessToken() != null) {
                     requestParams.put(Constants.GRANT_TYPE, Constants.GRANT_TYPE_ACCESS_TOKEN);
@@ -168,7 +167,7 @@ public class AccessTokenHandler {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 byte[] credentials = Base64.encodeBase64((info.getClientID() + COLON +
                                                           info.getClientSecret()).getBytes());
                 String encodedCredentials = new String(credentials);
@@ -229,8 +228,8 @@ public class AccessTokenHandler {
             @Override
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
                 if(Constants.DEBUG_ENABLED) {
-                    Log.d(TAG, "Response status: "+ String.valueOf(response.statusCode));
-                    Log.d(TAG, "Response content: "+ new String(response.data));
+                    Log.d(TAG, "Response status: " + response.statusCode);
+                    Log.d(TAG, "Response content: " + new String(response.data));
                 }
                 validatorCallback.onReceiveValidationResult(new String(response.data),
                         Constants.VALIDATE_ACCESS_TOKEN_CODE);

@@ -19,7 +19,6 @@ package org.wso2.iot.agent.services.operation.util;
 
 import android.content.Context;
 
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
@@ -34,12 +33,12 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
-    public void wipeDevice(Operation operation) throws AndroidAgentException {
+    public void wipeDevice(Operation operation) {
 
     }
 
     @Override
-    public void displayNotification(Operation operation) throws AndroidAgentException {
+    public void displayNotification(Operation operation) {
 
     }
 
@@ -49,27 +48,27 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
-    public void installAppBundle(Operation operation) throws AndroidAgentException {
+    public void installAppBundle(Operation operation) {
 
     }
 
     @Override
-    public void encryptStorage(Operation operation) throws AndroidAgentException {
+    public void encryptStorage(Operation operation) {
 
     }
 
     @Override
-    public void setPasswordPolicy(Operation operation) throws AndroidAgentException {
+    public void setPasswordPolicy(Operation operation) {
 
     }
 
     @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
+    public void changeLockCode(Operation operation) {
 
     }
 
     @Override
-    public void enterpriseWipe(Operation operation) throws AndroidAgentException {
+    public void enterpriseWipe(Operation operation) {
 
     }
 
@@ -79,92 +78,92 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
-    public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+    public void setSystemUpdatePolicy(Operation operation) {
 
     }
 
     @Override
-    public void hideApp(Operation operation) throws AndroidAgentException {
+    public void hideApp(Operation operation) {
 
     }
 
     @Override
-    public void unhideApp(Operation operation) throws AndroidAgentException {
+    public void unhideApp(Operation operation) {
 
     }
 
     @Override
-    public void blockUninstallByPackageName(Operation operation) throws AndroidAgentException {
+    public void blockUninstallByPackageName(Operation operation) {
 
     }
 
     @Override
-    public void setProfileName(Operation operation) throws AndroidAgentException {
+    public void setProfileName(Operation operation) {
 
     }
 
     @Override
-    public void handleOwnersRestriction(Operation operation) throws AndroidAgentException {
+    public void handleOwnersRestriction(Operation operation) {
 
     }
 
     @Override
-    public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
+    public void handleDeviceOwnerRestriction(Operation operation) {
 
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+    public void configureWorkProfile(Operation operation) {
 
     }
 
     @Override
-    public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
+    public void restrictAccessToApplications(Operation operation) {
 
     }
 
     @Override
-    public void setPolicyBundle(Operation operation) throws AndroidAgentException {
+    public void setPolicyBundle(Operation operation) {
 
     }
 
     @Override
-    public void setRuntimePermissionPolicy(Operation operation) throws AndroidAgentException {
+    public void setRuntimePermissionPolicy(Operation operation) {
 
     }
 
     @Override
-    public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
+    public void setStatusBarDisabled(Operation operation) {
 
     }
 
     @Override
-    public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
+    public void setScreenCaptureDisabled(Operation operation) {
 
     }
 
     @Override
-    public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
+    public void setAutoTimeRequired(Operation operation) {
 
     }
 
     @Override
-    public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
+    public void configureCOSUProfile(Operation operation) {
 
     }
 
     @Override
-    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+    public void setRecommendedGlobalProxy(Operation operation) {
 
     }
 
     @Override
-    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         return null;
     }
 
     @Override
-    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) {
         return null;
     }
 }

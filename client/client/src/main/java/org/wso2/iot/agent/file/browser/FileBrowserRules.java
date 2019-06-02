@@ -25,7 +25,7 @@ public class FileBrowserRules implements Serializable {
     private static final long serialVersionUID = 7937802566452532182L;
 
     // defines which package should be used to open a given file extension.
-    Map<String, String> fileExtensionOpeningPackages;
+    private Map<String, String> fileExtensionOpeningPackages;
 
     public Map<String, String> getFileExtensionOpeningPackages() {
         return fileExtensionOpeningPackages;

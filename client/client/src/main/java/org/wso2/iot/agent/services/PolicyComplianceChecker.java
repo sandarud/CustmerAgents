@@ -35,6 +35,7 @@
 package org.wso2.iot.agent.services;
 
 import android.content.Context;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -50,9 +51,9 @@ import org.wso2.iot.agent.utils.Preference;
  */
 public class PolicyComplianceChecker {
 
-    private Context context;
-    private ApplicationManager applicationManager;
-    private OperationManager operationManager;
+    private final Context context;
+    private final ApplicationManager applicationManager;
+    private final OperationManager operationManager;
 
     public PolicyComplianceChecker(Context context) {
         this.context = context;

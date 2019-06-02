@@ -38,13 +38,11 @@ import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.net.VpnService;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -52,12 +50,8 @@ import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.TextView;
 
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.NotificationService;
-import org.wso2.iot.agent.services.VPNService;
-import org.wso2.iot.agent.utils.Constants;
 
 /**
  * Activity which is used to show alerts throughout the application.
@@ -65,21 +59,13 @@ import org.wso2.iot.agent.utils.Constants;
 public class AlertActivity extends Activity {
     private String messageTitle;
     private String messageText;
-    private String payload;
     private Ringtone defaultRingtone;
     private String type;
-    private Context context;
-    private Resources resources;
     private AudioManager audio;
     private int operationId;
-    private String serverAddress;
-    private String serverPort;
-    private String sharedSecret;
-    private String dnsServer;
     private int ringerMode;
     private int ringerVolume;
     private static final int DEFAULT_FLAG = 0;
-    private static final int VPN_REQUEST_CODE = 0;
     private static final String DEVICE_OPERATION_RING = "ring";
     private static final String OPEN_LOCK_SETTINGS = "lock_settings";
 
@@ -93,9 +79,7 @@ public class AlertActivity extends Activity {
         Button btnOK = findViewById(R.id.btnOK);
         TextView txtMessage = findViewById(R.id.txtMessage);
         TextView txtMessageTitle = findViewById(R.id.txtMessageTitle);
-        context = AlertActivity.this.getApplicationContext();
-        this.resources = context.getResources();
-        audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
 
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
@@ -103,21 +87,21 @@ public class AlertActivity extends Activity {
             if (extras.containsKey(getResources().getString(R.string.intent_extra_message_title))) {
                 messageTitle = extras.getString(getResources().getString(R.string.intent_extra_message_title));
             } else {
-                messageTitle = context.getResources().getString(R.string.txt_message_title);
+                messageTitle = getResources().getString(R.string.txt_message_title);
             }
 
             if (extras.containsKey(getResources().getString(R.string.intent_extra_message_text))) {
                 messageText = extras.getString(getResources().getString(R.string.intent_extra_message_text));
             } else {
-                messageText = context.getResources().getString(R.string.txt_message);
+                messageText = getResources().getString(R.string.txt_message);
             }
 
             type = extras.getString(getResources().getString(R.string.intent_extra_type));
 
             if (DEVICE_OPERATION_RING.equalsIgnoreCase(type)) {
                 startRing();
-            } else if (Constants.Operation.VPN.equalsIgnoreCase(type)) {
-                payload = extras.getString(getResources().getString(R.string.intent_extra_payload));
+            } else {
+                Log.e(TAG, "Unknown operation type: " + type);
             }
         }
         if (extras != null && extras.containsKey(getResources().getString(R.string.intent_extra_operation_id))) {
@@ -136,8 +120,6 @@ public class AlertActivity extends Activity {
                 } else if (OPEN_LOCK_SETTINGS.equalsIgnoreCase(type)) {
                     openPasswordSettings();
                     AlertActivity.this.finish();
-                } else if (Constants.Operation.VPN.equalsIgnoreCase(type)) {
-                    startVpn();
                 } else {
                     updateNotification(operationId);
                     AlertActivity.this.finish();
@@ -155,64 +137,6 @@ public class AlertActivity extends Activity {
         }
         audio.setStreamVolume(AudioManager.STREAM_RING, ringerVolume, DEFAULT_FLAG);
         audio.setRingerMode(ringerMode);
-    }
-
-    /**
-     * This method starts a VPN connection.
-     */
-    private void startVpn() {
-
-        try {
-            JSONObject vpnData = new JSONObject(payload);
-            if (!vpnData.isNull(resources.getString(R.string.intent_extra_server))) {
-                serverAddress = (String) vpnData.get(resources.getString(R.string.intent_extra_server));
-            }
-            if (!vpnData.isNull(resources.getString(R.string.intent_extra_server_port))) {
-                serverPort = (String) vpnData.get(resources.getString(R.string.intent_extra_server_port));
-            }
-
-            if (!vpnData.isNull(resources.getString(R.string.intent_extra_shared_secret))) {
-                sharedSecret = (String) vpnData.get(resources.getString(R.string.intent_extra_shared_secret));
-            }
-
-            if (!vpnData.isNull(resources.getString(R.string.intent_extra_dns))) {
-                dnsServer = (String) vpnData.get(resources.getString(R.string.intent_extra_dns));
-            }
-        } catch (JSONException e) {
-            Log.e(TAG, "Invalid VPN payload " + e);
-        }
-
-        Intent intent = VpnService.prepare(this);
-        if (intent != null) {
-            startActivityForResult(intent, VPN_REQUEST_CODE);
-        } else {
-            onActivityResult(VPN_REQUEST_CODE, RESULT_OK, null);
-        }
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode == RESULT_OK) {
-            String prefix = Constants.AGENT_PACKAGE;
-            Intent intent = new Intent(this, VPNService.class);
-            intent.putExtra(prefix + Constants.PreferenceFlag.ADDRESS, serverAddress);
-
-            if (serverPort != null) {
-                intent.putExtra(prefix + Constants.PreferenceFlag.PORT, serverPort);
-            }
-
-            if (sharedSecret != null) {
-                intent.putExtra(prefix + Constants.PreferenceFlag.SECRET, sharedSecret);
-            }
-
-            if (dnsServer != null) {
-                intent.putExtra(prefix + Constants.PreferenceFlag.DNS, dnsServer);
-            }
-
-            startService(intent);
-        }
-
-        AlertActivity.this.finish();
     }
 
     /**
@@ -260,7 +184,7 @@ public class AlertActivity extends Activity {
     }
 
     private void updateNotification(int id) {
-        NotificationService notificationService = NotificationService.getInstance(context.getApplicationContext());
+        NotificationService notificationService = NotificationService.getInstance(this);
         if (notificationService == null) {
             Log.e(TAG, "Cannot update notification status");
         }

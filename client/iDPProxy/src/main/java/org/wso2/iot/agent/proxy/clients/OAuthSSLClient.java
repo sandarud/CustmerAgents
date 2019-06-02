@@ -31,13 +31,6 @@ import org.wso2.iot.agent.proxy.R;
 import org.wso2.iot.agent.proxy.utils.Constants;
 import org.wso2.iot.agent.proxy.utils.StreamHandlerUtil;
 
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManagerFactory;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -51,12 +44,19 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.util.Map;
 
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSession;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManagerFactory;
+
 public class OAuthSSLClient implements CommunicationClient {
     private static final String TAG = OAuthSSLClient.class.getName();
 
     @Override
     public RequestQueue getHttpClient() throws IDPTokenManagerException {
-        RequestQueue client = null;
+        RequestQueue client;
         InputStream inStream = null;
         try {
             Context context = IdentityProxy.getInstance().getContext();

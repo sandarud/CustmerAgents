@@ -163,14 +163,22 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		return super.onKeyDown(keyCode, event);
 	}
 
-	private DialogInterface.OnClickListener registrationFailedOKBanClickListener =
+    private final DialogInterface.OnClickListener registrationFailedOKBtnClickListener =
 			new DialogInterface.OnClickListener() {
 				@Override
-				public void onClick(DialogInterface arg0,
-				                    int arg1) {
+                public void onClick(DialogInterface arg0, int arg1) {
 					loadAuthenticationActivity();
 				}
-	};
+            };
+
+    private final DialogInterface.OnClickListener fcmUnavailableOKBtnClickListener =
+            new DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(DialogInterface arg0, int arg1) {
+                    CommonDialogUtils.stopProgressDialog(progressDialog);
+                    registerDevice();
+                }
+            };
 	
 	/**
 	 * Loads Already registered activity.
@@ -206,7 +214,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 						getResources().getString(R.string.title_head_connection_error),
 						getResources().getString(R.string.error_internal_server),
 						getResources().getString(R.string.button_ok),
-						registrationFailedOKBanClickListener);
+                        registrationFailedOKBtnClickListener);
 			}
 		});
 	}
@@ -222,7 +230,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 						getResources().getString(R.string.title_head_registration_error),
 						getResources().getString(R.string.error_for_all_unknown_registration_failures),
 						getResources().getString(R.string.button_ok),
-						registrationFailedOKBanClickListener);
+                        registrationFailedOKBtnClickListener);
 			}
 		});
 	}
@@ -234,9 +242,9 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		RegistrationActivity.this.runOnUiThread(new Runnable() {
 			@Override public void run() {
 				CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-						getResources().getString(R.string.title_head_registration_error),
+                        getResources().getString(R.string.title_head_fcm_unavailable),
 						getResources().getString(R.string.error_for_fcm_unavailability),
-						getResources().getString(R.string.button_ok), registrationFailedOKBanClickListener);
+                        getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener);
 			}
 		});
 	}
@@ -322,7 +330,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			}).addOnFailureListener(RegistrationActivity.this, new OnFailureListener() {
 				@Override
 				public void onFailure(@NonNull Exception e) {
-					Log.e(TAG, "Registration Id is not available during enrollment.", e);
+                    Log.w(TAG, "Registration Id is not available during enrollment.", e);
 					displayFCMServicesError();
 				}
 			});

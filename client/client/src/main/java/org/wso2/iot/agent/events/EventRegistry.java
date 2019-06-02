@@ -50,7 +50,7 @@ public class EventRegistry {
 
     private static final String TAG = EventRegistry.class.getSimpleName();
 
-    public Context context;
+    private final Context context;
     public static boolean eventListeningStarted = false;
 
     /**

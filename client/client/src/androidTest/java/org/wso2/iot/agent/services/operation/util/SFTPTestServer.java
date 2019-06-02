@@ -40,10 +40,10 @@ public class SFTPTestServer {
 
     private static final String TAG = SFTPTestServer.class.getSimpleName();
     private SshServer sftpServer;
-    private String sftpUserName;
-    private String sftpPassword;
-    private String sftpHomeDirectory;
-    private int port;
+    private final String sftpUserName;
+    private final String sftpPassword;
+    private final String sftpHomeDirectory;
+    private final int port;
 
     public SFTPTestServer(String userName, String password, String homeDirectory, int port) {
         this.sftpUserName = userName;

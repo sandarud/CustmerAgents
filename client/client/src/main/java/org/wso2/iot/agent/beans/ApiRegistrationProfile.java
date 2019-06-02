@@ -41,7 +41,7 @@ import org.wso2.iot.agent.utils.CommonUtils;
 public class ApiRegistrationProfile {
 
     private String applicationName;
-    private String tags[];
+    private String[] tags;
     private boolean isAllowedToAllDomains;
     private String consumerKey;
     private String consumerSecret;

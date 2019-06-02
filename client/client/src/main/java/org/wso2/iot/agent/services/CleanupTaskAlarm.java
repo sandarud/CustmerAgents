@@ -53,8 +53,6 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
             +"/"+ Constants.CallerUtils.FOLDER_NAME
             + "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME;
 
-    private File directory;
-
     /**
      * When receive the Context and intent check the
      * SD CARD availability
@@ -62,47 +60,28 @@ public class CleanupTaskAlarm extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         Log.i(TAG, "Cleanup Invoke...!");
-        Boolean isSDPresent = android.os.Environment.getExternalStorageState().equals(android.os.Environment.MEDIA_MOUNTED);
+        boolean isSDPresent = android.os.Environment.getExternalStorageState().equals(android.os.Environment.MEDIA_MOUNTED);
         if (isSDPresent) {
-            incomingCleanup(INCOMING_FOLDER);
-            outgoingCleanup(OUTGOING_FOLDER);
+            cleanup(INCOMING_FOLDER);
+            cleanup(OUTGOING_FOLDER);
         }
     }
 
     /**
-     * This method gets all the incoming records
+     * This method gets all the incoming / outgoing records
      * from the device and compare with expire day
      * and if its expired then delete
      * @param path get the incoming file located path
      * */
-    private void incomingCleanup(String path) {
-        directory = new File(path);
+    private void cleanup(String path) {
+        File directory = new File(path);
         File[] files = directory.listFiles();
         if(files!=null) {
             for (File file : files) {
                 String[] split = file.getName().split(":");
                 Log.i(TAG, file.getName() + getDateDifferent(split[1].trim()));
                 if (getDateDifferent(split[1]) >= Constants.CallerUtils.CLEAN_UP_DAYS) {
-                    file.delete();
-                }
-            }
-        }
-    }
-
-    /**
-     * This method gets all the outgoing records
-     * from the device and compare with expire day
-     * and if its expired then delete
-     * @param path get the outgoing file located path
-     * */
-    private void outgoingCleanup(String path) {
-        directory = new File(path);
-        File[] files = directory.listFiles();
-        if(files!=null) {
-            for (File file : files) {
-                String[] split = file.getName().split(":");
-                Log.i(TAG, file.getName() + getDateDifferent(split[1].trim()));
-                if (getDateDifferent(split[1]) >= Constants.CallerUtils.CLEAN_UP_DAYS) {
+                    //noinspection ResultOfMethodCallIgnored
                     file.delete();
                 }
             }

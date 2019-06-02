@@ -115,14 +115,14 @@ public class ApplicationManager {
     private static final int BUFFER_OFFSET = 0;
     private static final String ACTION_INSTALL_COMPLETE = "INSTALL_COMPLETED";
 
-    private Context context;
-    private Resources resources;
-    private PackageManager packageManager;
-    private DevicePolicyManager policyManager;
+    private final Context context;
+    private final Resources resources;
+    private final PackageManager packageManager;
+    private final DevicePolicyManager policyManager;
     private static long downloadReference = -1;
     private static InputStreamVolleyRequest volleyDownloadRequest;
 
-    private BroadcastReceiver downloadReceiver = new BroadcastReceiver() {
+    private final BroadcastReceiver downloadReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             long referenceId = intent.getLongExtra(
@@ -133,6 +133,7 @@ public class ApplicationManager {
                         DIRECTORY_DOWNLOADS).getPath();
                 String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
                         Constants.APP_FILE_SUFFIX;
+                //noinspection ConstantConditions
                 if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
                     fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
                 }
@@ -310,7 +311,6 @@ public class ApplicationManager {
         OutputStream out;
         String packageName = Preference.getString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         try {
-            //noinspection ConstantConditions
             File application = new File(fileUri.getPath());
             in = new FileInputStream(application);
             PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
@@ -441,7 +441,7 @@ public class ApplicationManager {
 
         String appUrl;
         if (url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
-            url = url.substring(url.lastIndexOf("/"), url.length());
+            url = url.substring(url.lastIndexOf("/"));
             appUrl = Constants.APP_MANAGER_HOST + Constants.APP_DOWNLOAD_ENDPOINT + url;
         } else {
             appUrl = url;
@@ -451,6 +451,7 @@ public class ApplicationManager {
                 Calendar.getInstance().getTimeInMillis());
         Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_STARTED);
         String fileName;
+        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             if (appUrl.lastIndexOf("/") > 0) {
                 fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);

@@ -21,8 +21,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
-import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
+import android.support.v7.app.AppCompatActivity;
 import android.util.Log;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -69,7 +69,7 @@ public class KioskVideoActivity extends AppCompatActivity {
     /***
      * Check the media file directory and call the relevant method to run the media file
      */
-    public void checkMedia() {
+    private void checkMedia() {
         File directory = new File(context.getFilesDir().getAbsolutePath() +
                 File.separator + Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY + File.separator);
         for (File file : directory.listFiles()) {
@@ -109,7 +109,7 @@ public class KioskVideoActivity extends AppCompatActivity {
      * Play video when the device is in idle
      * @param name video name
      */
-    public void playVideo(String name) {
+    private void playVideo(String name) {
         final VideoView videoView = findViewById(R.id.playvideo);
         videoView.setVideoPath(context.getFilesDir().getAbsolutePath() +
                 File.separator + Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY + File.separator + name);
@@ -126,7 +126,7 @@ public class KioskVideoActivity extends AppCompatActivity {
      * Play image when the device is in idle
      * @param name image name
      */
-    public void playImage(String name) {
+    private void playImage(String name) {
         ImageView imageView = findViewById(R.id.viewImage);
         imageView.setImageBitmap(BitmapFactory.decodeFile(context.getFilesDir().
                 getAbsolutePath() + File.separator + Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY + File.separator + name));

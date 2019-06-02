@@ -40,6 +40,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.AsyncTask;
 import android.util.Log;
+
 import org.wso2.iot.agent.events.listeners.RuntimeStateListener;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -62,17 +63,17 @@ public class EventAlarmReceiver extends BroadcastReceiver {
             final int requestCode = intent.getExtras().getInt(Constants.EventListeners.REQUEST_CODE);
             // If the default listener is used, all event initialisation can be done in the bellow if
             // block.
-            new RuntimeListnerTask(context, requestCode).execute();
+            new RuntimeListenerTask(context, requestCode).execute();
         }
     }
 
-    private static class RuntimeListnerTask extends AsyncTask<Void, Void, Integer> {
+    private static class RuntimeListenerTask extends AsyncTask<Void, Void, Integer> {
 
-        private WeakReference<Context> contextReference;
-        private int requestCode;
+        private final WeakReference<Context> contextReference;
+        private final int requestCode;
 
         // only retain a weak reference to the activity
-        RuntimeListnerTask(Context context, int requestCode) {
+        RuntimeListenerTask(Context context, int requestCode) {
             this.contextReference = new WeakReference<>(context);
             this.requestCode = requestCode;
         }

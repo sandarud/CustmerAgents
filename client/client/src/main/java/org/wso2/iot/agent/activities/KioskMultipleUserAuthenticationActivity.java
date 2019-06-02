@@ -128,7 +128,7 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         btnKioskSignIn.setOnClickListener(onClickAuthenticate);
     }
 
-    private View.OnClickListener onClickAuthenticate = new View.OnClickListener() {
+    private final View.OnClickListener onClickAuthenticate = new View.OnClickListener() {
         @Override
         public void onClick(View view) {
             if (!TextUtils.isEmpty(etKioskUsername.getText().toString().trim())) {
@@ -335,8 +335,4 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         showKioskMultiUserLoginErrorMessage(msg);
     }
 
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-    }
 }

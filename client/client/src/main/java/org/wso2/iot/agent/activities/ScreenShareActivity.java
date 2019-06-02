@@ -50,7 +50,7 @@ public class ScreenShareActivity extends Activity {
 
     private static final String TAG = ScreenShareActivity.class.getSimpleName();
 
-    private static final int REQUEST_SCREENSHOT = 59706;
+    private static final int REQUEST_SCREEN_CAST = 59706;
     private int maxWidth = 0;
     private int maxHeight = 0;
 
@@ -64,10 +64,11 @@ public class ScreenShareActivity extends Activity {
         }
         MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         if (mgr != null) {
-            startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_SCREENSHOT);
+            startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_SCREEN_CAST);
         } else {
             Log.e(TAG, "Medial Projection Manager unavailable");
         }
+        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             startLockTask();
         }
@@ -76,10 +77,9 @@ public class ScreenShareActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode,
                                     Intent data) {
-        if (requestCode == REQUEST_SCREENSHOT) {
+        if (requestCode == REQUEST_SCREEN_CAST) {
             if (resultCode == RESULT_OK) {
-                Intent i =
-                        new Intent(this, ScreenSharingService.class)
+                Intent i = new Intent(this, ScreenSharingService.class)
                                 .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, resultCode)
                                 .putExtra(ScreenSharingService.EXTRA_RESULT_INTENT, data)
                                 .putExtra(Constants.MAX_WIDTH, maxWidth)
@@ -87,18 +87,20 @@ public class ScreenShareActivity extends Activity {
                 startService(i);
             }
         }
+        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             Intent i = new Intent(this, KioskActivity.class);
             startActivity(i);
-        } else {
-            ScreenShareActivity.this.finish();
         }
+        finish();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        stopLockTask();
-        finish();
+        //noinspection ConstantConditions
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            stopLockTask();
+        }
     }
 }

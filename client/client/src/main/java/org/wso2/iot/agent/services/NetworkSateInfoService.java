@@ -57,8 +57,8 @@ public class NetworkSateInfoService extends Service {
 
     private static final String TAG = NetworkSateInfoService.class.getSimpleName();
 
-    private static String RESET_TIME = Constants.RESET_TIME;
-    private SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
+    private static final String RESET_TIME = Constants.RESET_TIME;
+    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private static NetworkSateInfoService thisInstance;
     private DeviceState deviceState;
     private final IBinder mBinder = new NetworkSateInfoService.LocalBinder();
@@ -210,7 +210,7 @@ public class NetworkSateInfoService extends Service {
         int days = (int) (milliseconds / (1000 * 60 * 60 * 24));
         int hours = (int) ((milliseconds - (1000 * 60 * 60 * 24 * days)) / (1000 * 60 * 60));
         int min = (int) (milliseconds - (1000 * 60 * 60 * 24 * days) - (1000 * 60 * 60 * hours)) / (1000 * 60);
-        return String.valueOf(days + ":" + hours + ":" + min);
+        return days + ":" + hours + ":" + min;
     }
 
     /**

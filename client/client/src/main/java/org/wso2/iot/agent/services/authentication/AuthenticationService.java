@@ -42,14 +42,11 @@ import android.util.Log;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.proxy.IdentityProxy;
-import org.wso2.iot.agent.proxy.authenticators.ClientAuthenticator;
-import org.wso2.iot.agent.proxy.authenticators.MutualSSLAuthenticator;
 import org.wso2.iot.agent.proxy.beans.CredentialInfo;
 import org.wso2.iot.agent.proxy.interfaces.APIAccessCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
@@ -59,13 +56,14 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR;
-
 /**
  * This class represents the operations with related to user/device authentication.
  */
 public abstract class AuthenticationService implements ResultCallBack, APIAccessCallBack {
 
+    private static final String TAG = AuthenticationService.class.getSimpleName();
+    private static final String[] SUBSCRIBED_API = new String[]{"android"};
+    private AuthenticationCallback authenticationCallback;
     private Context context;
     private String clientId;
     private String clientSecret;
@@ -73,21 +71,18 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     private String username;
     private String password;
     private Tenant currentTenant;
-    protected AuthenticationCallback authenticationCallback;
 
-    private static final String TAG = AuthenticationService.class.getSimpleName();
-    private static final String[] SUBSCRIBED_API = new String[]{"android"};
+    AuthenticationService() {
+    }
 
-    public AuthenticationService() {}
-
-    public AuthenticationService(Context context, String username, String password, Tenant tenant) {
+    AuthenticationService(Context context, String username, String password, Tenant tenant) {
         this.context = context;
         this.username = username;
         this.password = password;
         this.currentTenant = tenant;
     }
 
-    public AuthenticationService(Context context, String adminAccessToken) {
+    AuthenticationService(Context context, String adminAccessToken) {
         this.context = context;
         this.adminAccessToken = adminAccessToken;
     }
@@ -97,7 +92,7 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     /**
      * This method is used to retrieve consumer-key and consumer-secret.
      */
-    protected void obtainClientCredentials() {
+    void obtainClientCredentials() {
         String ipSaved = Constants.DEFAULT_HOST;
 
         if (ipSaved != null && !ipSaved.isEmpty()) {
@@ -260,5 +255,9 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
             authenticationCallback.onAuthenticated(false,
                     Constants.AUTHENTICATION_REQUEST_CODE);
         }
+    }
+
+    void setAuthenticationCallback(AuthenticationCallback authenticationCallback) {
+        this.authenticationCallback = authenticationCallback;
     }
 }

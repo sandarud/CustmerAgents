@@ -67,7 +67,8 @@ public class NetworkInfoService extends Service {
     private static final String CHANNEL = "channel";
     private static final String SNR = "signalToNoiseRatio";
     private final IBinder mBinder = new NetworkInfoService.LocalBinder();
-    private PhoneStateListener deviceNetworkStatusListener = new PhoneStateListener() {
+
+    private final PhoneStateListener deviceNetworkStatusListener = new PhoneStateListener() {
         @Override
         public void onSignalStrengthsChanged(SignalStrength signalStrength) {
             super.onSignalStrengthsChanged(signalStrength);
@@ -84,7 +85,7 @@ public class NetworkInfoService extends Service {
         }
     };
 
-    private BroadcastReceiver wifiScanReceiver = new BroadcastReceiver() {
+    private final BroadcastReceiver wifiScanReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Constants.DEBUG_MODE_ENABLED) {
@@ -207,11 +208,11 @@ public class NetworkInfoService extends Service {
         return payload;
     }
 
-    public static int getCellSignalStrength() {
+    private static int getCellSignalStrength() {
         return cellSignalStrength;
     }
 
-    public static void setCellSignalStrength(int cellSignalStrength) {
+    private static void setCellSignalStrength(int cellSignalStrength) {
         NetworkInfoService.cellSignalStrength = cellSignalStrength;
     }
 

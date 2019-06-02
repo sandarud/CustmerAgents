@@ -23,7 +23,6 @@ import android.content.SharedPreferences;
 import android.content.SharedPreferences.Editor;
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -52,7 +51,7 @@ public class RefreshTokenHandler {
 	private static final String TAG = "RefreshTokenHandler";
 	private static final String SCOPE_LABEL = "scope";
 	private static final String COLON = ":";
-	private Token token;
+	private final Token token;
 
 	public RefreshTokenHandler(Token token) {
 		this.token = token;
@@ -62,7 +61,7 @@ public class RefreshTokenHandler {
 		if(Constants.DEBUG_ENABLED) {
 			Log.d(TAG, "Renewing tokens.");
 		}
-		RequestQueue queue =  null;
+		RequestQueue queue;
 		try {
 			queue = ServerUtilities.getCertifiedHttpClient();
 		} catch (IDPTokenManagerException e) {
@@ -100,7 +99,7 @@ public class RefreshTokenHandler {
 			}
 
 			@Override
-			protected Map<String, String> getParams() throws AuthFailureError {
+			protected Map<String, String> getParams() {
 				Map<String, String> requestParams = new HashMap<>();
 				requestParams.put(Constants.GRANT_TYPE, Constants.REFRESH_TOKEN);
 				requestParams.put(Constants.REFRESH_TOKEN, token.getRefreshToken());
@@ -111,7 +110,7 @@ public class RefreshTokenHandler {
 			}
 
 			@Override
-			public Map<String, String> getHeaders() throws AuthFailureError {
+			public Map<String, String> getHeaders() {
 				byte[] credentials = Base64.encodeBase64((IdentityProxy.clientID + COLON +
 				                                          IdentityProxy.clientSecret).getBytes());
 				String encodedCredentials = new String(credentials);

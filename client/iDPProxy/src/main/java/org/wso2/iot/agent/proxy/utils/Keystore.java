@@ -20,6 +20,7 @@
 package org.wso2.iot.agent.proxy.utils;
 
 import android.util.Log;
+
 import org.wso2.iot.agent.proxy.IdentityProxy;
 
 import java.io.IOException;
@@ -33,11 +34,12 @@ public class Keystore {
     private static final String TAG = Keystore.class.getName();
 
     public static KeyStore getKeystore(int resourceID, String password) {
-        KeyStore keystore = null;
+        KeyStore keystore;
         try {
             keystore = KeyStore.getInstance(Constants.BKS);
         } catch (KeyStoreException e) {
             Log.e(TAG, "Failed to get an instance of BKS: ", e);
+            return null;
         }
         InputStream inStreamClient = IdentityProxy.getInstance().getContext().getResources().
                 openRawResource(resourceID);

@@ -69,7 +69,6 @@ public class APIController implements TokenCallBack {
 	}
 
 	public APIController() {
-
 	}
 
 	/**
@@ -202,8 +201,8 @@ public class APIController implements TokenCallBack {
 		}
 	}
 
-	public void sendStringRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
-	                               final boolean isSecured) {
+	private void sendStringRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
+								   final boolean isSecured) {
 		RequestQueue queue;
 		try {
 			queue = ServerUtilities.getCertifiedHttpClient();
