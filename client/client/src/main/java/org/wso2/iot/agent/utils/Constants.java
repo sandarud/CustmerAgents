@@ -37,9 +37,6 @@ package org.wso2.iot.agent.utils;
 
 import org.wso2.iot.agent.BuildConfig;
 
-import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE;
-import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR;
-
 /**
  * This class holds all the constants used throughout the application.
  */
@@ -81,12 +78,14 @@ public class Constants {
     public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String SYSTEM_APP_SERVICE_START_ACTION = "org.wso2.iot.system.service.START_SERVICE";
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
-    public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.ws2.iot.agent.LOCATION_UPDATE";
-    public static final String SYNC_BROADCAST_ACTION = "org.ws2.iot.agent.SERVER_SYNC";
-    public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.ws2.iot.agent.APPLICATION_UPDATED";
-    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "org.ws2.iot.agent.ENROLLMENT_SUCCESS";
-    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "org.ws2.iot.agent.ENROLLMENT_FAIL";
-    public static final String HTTPS_PROTOCOL = "https://";
+    public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.wso2.iot.agent.LOCATION_UPDATE";
+    public static final String SYNC_BROADCAST_ACTION = "org.wso2.iot.agent.SERVER_SYNC";
+    public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.wso2.iot.agent.APPLICATION_UPDATED";
+    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "org.wso2.iot.agent.ENROLLMENT_SUCCESS";
+    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "org.wso2.iot.agent.ENROLLMENT_FAIL";
+    public static final String AGENT_FOREGROUND_START_ACTION = "org.wso2.iot.agent.START_FOREGROUND";
+    public static final String AGENT_FOREGROUND_STOP_ACTION = "org.wso2.iot.agent.STOP_FOREGROUND";
+    public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "org.wso2.iot.agent.START_ENROLLMENT";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -130,13 +129,12 @@ public class Constants {
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
-    public static final String LAUNCHER_TIME_LABEL = "Time : ";
-    public static final String LAUNCHER_BATTERY_LABEL = "Battery :";
-    public static final String LAUNCHER_DATE_LABEL = "Date : ";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
     public static final String AT_SYMBOL = "@";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
-    public static final String SERVER_APP_ENDPOINT = AUTHENTICATOR_IN_USE.equals(MUTUAL_SSL_AUTHENTICATOR) ?
+    @SuppressWarnings("ConstantConditions")
+    public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
+            .equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR) ?
             "/api/device-mgt/android/mssl/v" + SERVER_API_VERSION + "/"
             : "/api/device-mgt/android/v" + SERVER_API_VERSION + "/";
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
@@ -194,6 +192,7 @@ public class Constants {
     public static final int SIGN_IN_NOTIFICATION_ID = 0;
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
+    public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
     public static final String APP_INSTALL_URI = "app_install_uri";
@@ -201,7 +200,6 @@ public class Constants {
     public static final String APP_UNINSTALL_PACKAGE = "app_uninstall_package";
     public static final String VPN_TYPE_KEY = "type";
     public static final String VPN_PACKAGE_KEY = "packageName";
-    public static final String VPN_LOCKED_KEY = "lockdownEnabled";
     public static final String OPENVPN_CONFIG_KEY = "openvpn_config";
     public static final String OPENVPN_DISCONNECT_KEY = "openvpn_disconnect";
     public static final String OPENVPN_APP_ID = "de.blinkt.openvpn";
@@ -223,19 +221,13 @@ public class Constants {
     public static final String DEVICE_CSR_INFO = "CN=WSO2 Device";
     public static final String APP_LOCK_SERVICE = "AppLockService";
     public static final String CERT_INSTALL_NOTIFICATION_TAG = "cert_install_request";
-    /**
-     * Permission Policy Types.
-     */
-    public static final int PERMISSION_POLICY_PROMPT = 0;
-    public static final int PERMISSION_POLICY_AUTO_GRANT = 1;
-    public static final int PERMISSION_POLICY_AUTO_DENY = 2;
+
     /**
      * Request codes.
      */
     public static final int REGISTER_REQUEST_CODE = 300;
     public static final int IS_REGISTERED_REQUEST_CODE = 301;
     public static final int DYNAMIC_CLIENT_REGISTER_REQUEST_CODE = 302;
-    public static final int SENDER_ID_REQUEST_CODE = 303;
     public static final int LICENSE_REQUEST_CODE = 304;
     public static final int UNREGISTER_REQUEST_CODE = 305;
     public static final int NOTIFICATION_REQUEST_CODE = 306;
@@ -253,15 +245,12 @@ public class Constants {
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
-    /**
-     * Tag used on log messages.
-     */
-    public static final String TAG = "WSO2IoTAgent";
+
+    public static final String TAG = "EntgraIoTAgent";
     public static final String MIME_TYPE = "text/html";
     public static final String ENCODING_METHOD = "utf-8";
     public static final int DEFAULT_REPEAT_COUNT = 0;
-    public static final int NOTIFIER_CHECK = 2;
-    public static final int DEFAULT_REQUEST_CODE = 0;
+    public static final int NOTIFIER_TYPE_FCM = 2;
     public static final String START_TIME = "startTime";
     public static final String END_TIME = "endTime";
     public static final boolean ASK_TO_ENABLE_LOCATION = BuildConfig.ASK_TO_ENABLE_LOCATION;
@@ -309,7 +298,6 @@ public class Constants {
      */
     public final class Code {
         public static final String SUCCESS = "200";
-        public static final String PENDING = "300";
         public static final String FAILURE = "400";
 
         private Code() {
@@ -672,8 +660,6 @@ public class Constants {
         public static final String UNINSTALLATION_INITIATED_AT = "uninstallationInitiatedAt";
         public static final String APP_INSTALLATION_LAST_STATUS = "appInstallationLastStatus";
         public static final String CURRENT_INSTALLING_APP = "installingApplication";
-        public static final String LOCAL_NOTIFIER_INVOKED_PREF_KEY = "localNotificationInvoked";
-        public static final String DEVICE_ID_PREFERENCE_KEY = "deviceId";
         public static final String LAST_SERVER_CALL = "lastServerCall";
         public static final String DEVICE_INITIALIZED = "false";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
@@ -714,10 +700,6 @@ public class Constants {
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
         public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
         public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
-        public static final String ADDRESS = ".ADDRESS";
-        public static final String PORT = ".PORT";
-        public static final String SECRET = ".SECRET";
-        public static final String DNS = ".DNS";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
         public static final String ENROLLMENT_FAILED = "enrollmentFailed";
@@ -779,9 +761,6 @@ public class Constants {
     }
 
     public final class AppRuntimePermission {
-        public static final String PERMISSION_TYPE = "permission-type";
-        public static final String PERMITTED_APPS = "permitted-applications";
-        public static final String APP_LIST = "appList";
         public static final String PACKAGE_NAME = "packageName";
 
         private AppRuntimePermission() {
@@ -840,9 +819,6 @@ public class Constants {
     public static final int MAX_MESSAGES_PER_OPERATION = 10;
     public static final int MAX_MESSAGE_SIZE = 10;
 
-    // Logcat
-    public static final String DEFAULT_LOGCAT_LINES = "100";
-
     public static final int APP_MONITOR_FREQUENCY = 60000;
 
     // Passcode Policy Keys
@@ -884,7 +860,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
 
     //Data Usage Reset Time
-    public static String RESET_TIME = "00:00";
+    public static final String RESET_TIME = "00:00";
 
     public final class CallerUtils {
         public static final String FOLDER_NAME = "CALLRECORDS";
@@ -909,7 +885,6 @@ public class Constants {
     }
 
     public final class ServerVersion {
-        public static final int IOTS_340 = 340;
         public static final int IOTS_350 = 350;
     }
 }

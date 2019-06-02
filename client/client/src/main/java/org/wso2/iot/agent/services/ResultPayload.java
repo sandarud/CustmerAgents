@@ -44,7 +44,7 @@ import java.util.List;
  */
 public class ResultPayload {
 
-	private List<Operation> operationResponses;
+	private final List<Operation> operationResponses;
 
 	public ResultPayload(){
 		this.operationResponses = new ArrayList<>();

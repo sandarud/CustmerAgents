@@ -34,8 +34,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.app.admin.DevicePolicyManager;
-import android.content.ComponentName;
 import android.content.Context;
 import android.util.Log;
 
@@ -45,7 +43,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -60,8 +57,8 @@ import java.util.List;
  */
 public class OperationProcessor {
 
-    private OperationManager operationManager;
-    private Context context;
+    private final OperationManager operationManager;
+    private final Context context;
 
     private static final String TAG = OperationProcessor.class.getSimpleName();
 
@@ -302,8 +299,8 @@ public class OperationProcessor {
      *
      * @param operation - Operation object.
      */
-    public void setPolicyBundle(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        if (isDeviceAdminActive()) {
+    private void setPolicyBundle(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        if (CommonUtils.isDeviceAdminActive(context)) {
             if (Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY) != null) {
                 operationManager.revokePolicy(operation);
             }
@@ -317,13 +314,9 @@ public class OperationProcessor {
             mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
 
             try {
-                if (payload != null) {
-                    Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, payload);
-                }
+                Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, payload);
 
-                List<Operation> operations = mapper.readValue(
-                        payload,
-                        mapper.getTypeFactory().
+                List<Operation> operations = mapper.readValue(payload, mapper.getTypeFactory().
                                 constructCollectionType(List.class, org.wso2.iot.agent.beans.Operation.class));
 
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
@@ -351,18 +344,6 @@ public class OperationProcessor {
             operation.setOperationResponse("Device administrator is not activated, hence cannot execute policies.");
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");
-        }
-    }
-
-    private boolean isDeviceAdminActive() {
-        DevicePolicyManager devicePolicyManager =
-                (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
-        if (devicePolicyManager != null) {
-            return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
-        } else {
-            Log.w(TAG, "Device policy manager unavailable.");
-            return false;
         }
     }
 

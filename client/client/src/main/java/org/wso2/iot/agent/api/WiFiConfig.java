@@ -69,14 +69,14 @@ import java.util.List;
  * This class handles all the functionalities related to device WIFI configuration.
  */
 public class WiFiConfig {
-    private ConnectivityManager connectivityManager;
-    private WifiManager wifiManager;
+    private final ConnectivityManager connectivityManager;
+    private final WifiManager wifiManager;
     private static final int WIFI_CONFIG_PRIORITY = 40;
     private static final int WIFI_CONFIG_DEFAULT_INDEX = 0;
     private static final String TAG = WiFiConfig.class.getName();
     private static final String WIFI_ANONYMOUS_ID = "anonymous_identity";
     private static final String KEYSTORE_PKCS12 = "pkcs12";
-    private Context context;
+    private final Context context;
 
     public WiFiConfig(Context context) {
         this.context = context.getApplicationContext();

@@ -30,9 +30,8 @@ public interface VersionBasedOperations {
      * Upload file to the server
      *
      * @param operation -Operation object.
-     * @throws AndroidAgentException - AndroidAgent Exception.
      */
-    void uploadFile(Operation operation) throws AndroidAgentException;
+    void uploadFile(Operation operation);
 
     /**
      * Wipe the device.
@@ -81,7 +80,7 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object.
      */
-    void setPasswordPolicy(Operation operation) throws AndroidAgentException;
+    void setPasswordPolicy(Operation operation);
 
     /**
      * Change device lock code.
@@ -95,7 +94,7 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object.
      */
-    void enterpriseWipe(Operation operation) throws AndroidAgentException;
+    void enterpriseWipe(Operation operation);
 
     /**
      * Blacklisting apps.
@@ -170,14 +169,14 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object
      */
-    void handleOwnersRestriction(Operation operation) throws AndroidAgentException;
+    void handleOwnersRestriction(Operation operation);
 
     /**
      * Handle User Restriction related to Device Owner.
      *
      * @param operation - Operation object
      */
-    void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException;
+    void handleDeviceOwnerRestriction(Operation operation);
 
     /**
      * Configure work-profile
@@ -191,7 +190,7 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object
      */
-    void passOperationToSystemApp(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
+    void passOperationToSystemApp(org.wso2.iot.agent.beans.Operation operation);
 
     /**
      * Restrict access to applications
@@ -206,7 +205,7 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object.
      */
-    void setPolicyBundle(Operation operation) throws AndroidAgentException;
+    void setPolicyBundle(Operation operation);
 
     /**
      * Restrict response to runtime permission requests by apps.
@@ -220,21 +219,21 @@ public interface VersionBasedOperations {
      *
      * @param operation - Operation object.
      */
-    void setStatusBarDisabled(Operation operation) throws AndroidAgentException;
+    void setStatusBarDisabled(Operation operation);
 
     /**
      * Disable ScreenCapturing.
      *
      * @param operation - Operation object.
      */
-    void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException;
+    void setScreenCaptureDisabled(Operation operation);
 
     /**
      * Configure AutoTime requirement.
      *
      * @param operation - Operation object.
      */
-    void setAutoTimeRequired(Operation operation) throws AndroidAgentException;
+    void setAutoTimeRequired(Operation operation);
 
     /**
      * Configure COSU profile requirement.

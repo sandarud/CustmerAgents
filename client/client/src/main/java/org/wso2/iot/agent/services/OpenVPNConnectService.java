@@ -29,7 +29,6 @@ import android.os.RemoteException;
 import android.support.annotation.Nullable;
 import android.util.Log;
 
-import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -40,13 +39,27 @@ public class OpenVPNConnectService extends Service {
 
     private static final String TAG = OpenVPNConnectService.class.getSimpleName();
 
-    protected IOpenVPNAPIService openVPNAPIService = null;
-    private String config;
+    private final IOpenVPNStatusCallback openVPNStatusCallback = new IOpenVPNStatusCallback.Stub() {
+        /**
+         * This is called by the remote service regularly to tell us about
+         * new values.  Note that IPC calls are dispatched through a thread
+         * pool running in each process, so the code executing here will
+         * NOT be running in our main thread like most other things -- so,
+         * to update the UI, we need to use a Handler to hop over there.
+         */
 
+        @Override
+        public void newStatus(String uuid, String state, String message, String level) {
+            Log.i(TAG, level + "|" + state + "|" + message);
+            Preference.putString(OpenVPNConnectService.this, Constants.PreferenceFlag.VPN_STATUS, state);
+        }
+    };
+    private String config;
+    private IOpenVPNAPIService openVPNAPIService = null;
     /**
      * Class for interacting with the main interface of the service.
      */
-    private ServiceConnection openVPNServiceConnection = new ServiceConnection() {
+    private final ServiceConnection openVPNServiceConnection = new ServiceConnection() {
 
         @Override
         public void onServiceConnected(ComponentName className, IBinder service) {
@@ -82,22 +95,6 @@ public class OpenVPNConnectService extends Service {
             // unexpectedly disconnected -- that is, its process crashed.
             openVPNAPIService = null;
             Log.w(TAG, "OpenVPN service disconnected unexpectedly");
-        }
-    };
-
-    private IOpenVPNStatusCallback openVPNStatusCallback = new IOpenVPNStatusCallback.Stub() {
-        /**
-         * This is called by the remote service regularly to tell us about
-         * new values.  Note that IPC calls are dispatched through a thread
-         * pool running in each process, so the code executing here will
-         * NOT be running in our main thread like most other things -- so,
-         * to update the UI, we need to use a Handler to hop over there.
-         */
-
-        @Override
-        public void newStatus(String uuid, String state, String message, String level) {
-            Log.i(TAG, level + "|" + state + "|" + message);
-            Preference.putString(OpenVPNConnectService.this, Constants.PreferenceFlag.VPN_STATUS, state);
         }
     };
 

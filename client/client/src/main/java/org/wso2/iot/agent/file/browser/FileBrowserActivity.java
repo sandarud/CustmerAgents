@@ -21,9 +21,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
-import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
@@ -46,10 +46,7 @@ import java.util.ArrayList;
 
 public class FileBrowserActivity extends AppCompatActivity {
 
-    private ArrayList<FileListItem> mFileListItemArrayList;
     private MyAdapter adapter;
-    private EditText etSearch;
-    private ListView lvProducts;
     private FileBrowserRules browserRules;
 
     @Override
@@ -94,10 +91,10 @@ public class FileBrowserActivity extends AppCompatActivity {
     }
 
     private void initialize() {
-        etSearch = findViewById(R.id.etSearch);
-        lvProducts = findViewById(R.id.lvProducts);
+        EditText etSearch = findViewById(R.id.etSearch);
+        ListView lvProducts = findViewById(R.id.lvProducts);
 
-        mFileListItemArrayList = FileBrowserUtils
+        ArrayList<FileListItem> mFileListItemArrayList = FileBrowserUtils
                 .getFileAndFolders(FileBrowserUtils.getBaseSecureFolderPath(this));
         adapter = new MyAdapter(FileBrowserActivity.this, mFileListItemArrayList);
         lvProducts.setAdapter(adapter);
@@ -121,12 +118,12 @@ public class FileBrowserActivity extends AppCompatActivity {
         });
     }
 
-    public class MyAdapter extends BaseAdapter implements Filterable {
+    class MyAdapter extends BaseAdapter implements Filterable {
 
         private ArrayList<FileListItem> originalValues; // Original Values
         private ArrayList<FileListItem> displayedValues; // Values to be displayed
-        LayoutInflater inflater;
-        Context context;
+        final LayoutInflater inflater;
+        final Context context;
 
         private MyAdapter(Context context, ArrayList<FileListItem> mFileListItemArrayList) {
             this.originalValues = mFileListItemArrayList;
@@ -160,7 +157,7 @@ public class FileBrowserActivity extends AppCompatActivity {
         public View getView(final int position, View convertView, ViewGroup parent) {
 
             ViewHolder holder;
-            String fileName = displayedValues.get(position).fileName;
+            String fileName = displayedValues.get(position).getFileName();
             String drawalbleName = "fileextention_" + fileName.substring(fileName.lastIndexOf(".") + 1);
 
 
@@ -180,14 +177,19 @@ public class FileBrowserActivity extends AppCompatActivity {
             if (resID != 0) {
                 holder.ivExtension.setBackgroundResource(resID);
             }
-            holder.tvName.setText(displayedValues.get(position).fileName);
-            holder.tvDetails.setText("size: " + displayedValues.get(position).size + " | Last Modified: " + displayedValues.get(position).lastModified);
+            holder.tvName.setText(displayedValues.get(position).getFileName());
+            String descriptionText = String.format(
+                    getResources().getString(R.string.txt_file_info),
+                    displayedValues.get(position).getSize(),
+                    displayedValues.get(position).getLastModified()
+            );
+            holder.tvDetails.setText(descriptionText);
 
             holder.llContainer.setOnClickListener(new View.OnClickListener() {
 
                 public void onClick(View v) {
                     File targetFile = new File(FileBrowserUtils.getBaseSecureFolderPath(context)
-                            + File.separator + displayedValues.get(position).fileName);
+                            + File.separator + displayedValues.get(position).getFileName());
                     displayFile(targetFile);
                 }
             });
@@ -226,12 +228,13 @@ public class FileBrowserActivity extends AppCompatActivity {
                     } else {
                         constraint = constraint.toString().toLowerCase();
                         for (int i = 0; i < originalValues.size(); i++) {
-                            String data = originalValues.get(i).fileName;
+                            FileListItem fileListItem = originalValues.get(i);
+                            String data = fileListItem.getFileName();
                             if (data.toLowerCase().startsWith(constraint.toString())) {
-                                FilteredArrList.add(new FileListItem(originalValues.get(i).
-                                        fileName, originalValues.get(i).type,
-                                        originalValues.get(i).size, originalValues.get(i)
-                                        .lastModified));
+                                FilteredArrList.add(new FileListItem(fileListItem.getFileName(),
+                                        fileListItem.getType(),
+                                        fileListItem.getSize(),
+                                        fileListItem.getLastModified()));
                             }
                         }
                         // set the Filtered result to return

@@ -133,13 +133,22 @@ public class KioskMultipleUserProfileActivity extends Activity {
         reInstallApps();
     }
 
-    private void setLockTaskPackages(Set<String> lockTaskPackages) {
-        if (lockTaskPackages != null && !lockTaskPackages.isEmpty()) {
-            lockTaskPackages.add(Constants.AGENT_PACKAGE);
-            devicePolicyManager.setLockTaskPackages(adminComponent,
-                    lockTaskPackages.toArray(new String[lockTaskPackages.size()]));
+    private final View.OnClickListener onClickSignOut = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            reInstallApps();
+            setLockTaskPackages(Preference.getStringSet(context, Constants.KIOSK_ITEMS));
+            Preference.putString(context, Constants.ACCESS_TOKEN, Preference.getString(context,
+                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_ACCESS_TOKEN));
+            Preference.putString(context, Constants.REFRESH_TOKEN, Preference.getString(context,
+                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_REFRESH_TOKEN));
+            Preference.putLong(context, Constants.EXPIRE_TIME, Preference.getLong(context,
+                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_EXPIRE_TIME));
+            finish();
+            Intent intent = new Intent(context, KioskActivity.class);
+            startActivity(intent);
         }
-    }
+    };
 
     private void refreshAppDrawer() {
         kioskMultiUserProgressBar.setVisibility(View.GONE);
@@ -160,22 +169,13 @@ public class KioskMultipleUserProfileActivity extends Activity {
         }
     }
 
-    private View.OnClickListener onClickSignOut = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            reInstallApps();
-            setLockTaskPackages(Preference.getStringSet(context, Constants.KIOSK_ITEMS));
-            Preference.putString(context, Constants.ACCESS_TOKEN, Preference.getString(context,
-                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_ACCESS_TOKEN));
-            Preference.putString(context, Constants.REFRESH_TOKEN, Preference.getString(context,
-                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_REFRESH_TOKEN));
-            Preference.putLong(context, Constants.EXPIRE_TIME, Preference.getLong(context,
-                    Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_EXPIRE_TIME));
-            finish();
-            Intent intent = new Intent(context, KioskActivity.class);
-            startActivity(intent);
+    private void setLockTaskPackages(Set<String> lockTaskPackages) {
+        if (lockTaskPackages != null && !lockTaskPackages.isEmpty()) {
+            lockTaskPackages.add(Constants.AGENT_PACKAGE);
+            devicePolicyManager.setLockTaskPackages(adminComponent,
+                    lockTaskPackages.toArray(new String[0]));
         }
-    };
+    }
 
     private void reInstallApps() {
         ApplicationManager applicationManager = new ApplicationManager(context);
@@ -274,8 +274,4 @@ public class KioskMultipleUserProfileActivity extends Activity {
 
     }
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-    }
 }

@@ -74,7 +74,7 @@ public class LocationService extends Service implements LocationListener {
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
 
-    private LocationCallback mLocationCallback = new LocationCallback() {
+    private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
         public void onLocationResult(LocationResult locationResult) {
             Location location = null;
@@ -106,11 +106,12 @@ public class LocationService extends Service implements LocationListener {
                 int locationSetting = Settings.Secure.getInt(this.getContentResolver(),
                         Settings.Secure.LOCATION_MODE);
                 if (locationSetting == 0) {
+                    Intent resultIntent = new Intent(this, AlreadyRegisteredActivity.class);
                     CommonUtils.displayNotification(this,
                             R.drawable.ic_warning_white_24dp,
                             this.getResources().getString(R.string.title_need_location),
                             this.getResources().getString(R.string.msg_need_location),
-                            AlreadyRegisteredActivity.class,
+                            resultIntent,
                             Constants.LOCATION_DISABLED,
                             Constants.LOCATION_DISABLED_NOTIFICATION_ID);
                 }
@@ -365,11 +366,12 @@ public class LocationService extends Service implements LocationListener {
     }
 
     private void displayPermissionMissingNotification() {
+        Intent resultIntent = new Intent(this, AlreadyRegisteredActivity.class);
         CommonUtils.displayNotification(this,
                 R.drawable.ic_warning_white_24dp,
                 this.getResources().getString(R.string.title_need_permissions),
                 this.getResources().getString(R.string.msg_need_permissions),
-                AlreadyRegisteredActivity.class,
+                resultIntent,
                 Constants.PERMISSION_MISSING,
                 Constants.PERMISSION_MISSING_NOTIFICATION_ID);
     }

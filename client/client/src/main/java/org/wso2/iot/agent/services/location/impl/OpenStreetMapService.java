@@ -21,7 +21,6 @@ package org.wso2.iot.agent.services.location.impl;
 import android.location.Location;
 import android.util.Log;
 
-import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -112,7 +111,7 @@ public class OpenStreetMapService implements ReverseGeoCodingService {
             }
 
             @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
+            public Map<String, String> getHeaders() {
                 Map<String, String> headers = new HashMap<>();
                 headers.put("User-Agent", Constants.USER_AGENT);
                 return headers;

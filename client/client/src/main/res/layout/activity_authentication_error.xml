@@ -37,7 +37,7 @@
             android:layout_alignParentBottom="true"
             android:layout_centerHorizontal="true"
             android:layout_margin="10dp"
-            android:background="@drawable/repeat_bg"></RelativeLayout>
+            android:background="@drawable/repeat_bg" />
 
         <LinearLayout
             android:id="@+id/loginLayout"
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/top_banner"
             android:orientation="vertical"
-            android:padding="10dip"></LinearLayout>
+            android:padding="10dip" />
 
         <TextView
             android:id="@+id/error"

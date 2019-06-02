@@ -64,6 +64,7 @@ public class FileBrowserUtils {
         String folder = context.getFilesDir().getAbsolutePath() + File.separator + "SecureFolder";
         File secureFolder = new File(folder);
         if (!secureFolder.exists()) {
+            //noinspection ResultOfMethodCallIgnored
             secureFolder.mkdirs();
         }
         return folder;

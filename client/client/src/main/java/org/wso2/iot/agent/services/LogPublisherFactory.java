@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.services;
 
 import android.content.Context;
+
 import org.wso2.iot.agent.events.publisher.DataPublisher;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
 import org.wso2.iot.agent.events.publisher.SplunkLogPublisher;
@@ -27,7 +28,8 @@ import org.wso2.iot.agent.utils.Constants;
  * This class produce the matching Log Manager according to the preferred publisher.
  */
 public class LogPublisherFactory {
-    private Context context;
+
+    private final Context context;
     private SplunkLogPublisher splunkLogPublisher;
 
     public LogPublisherFactory(Context context) {

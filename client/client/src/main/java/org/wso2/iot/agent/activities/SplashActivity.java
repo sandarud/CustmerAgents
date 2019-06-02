@@ -49,7 +49,6 @@ import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.services.EnrollmentService;
-import org.wso2.iot.agent.services.NetworkSateInfoService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -91,10 +90,8 @@ public class SplashActivity extends Activity {
                     new DialogInterface.OnClickListener() {
                         public void onClick(DialogInterface dialog, int which) {
                             dialog.dismiss();
-                            if (Preference.getBoolean(SplashActivity.this, Constants.PreferenceFlag.DEVICE_ACTIVE)){
-                                CommonUtils.disableAdmin(SplashActivity.this);
-                                Preference.putBoolean(SplashActivity.this, Constants.PreferenceFlag.REGISTERED, false);
-                            }
+                            CommonUtils.disableAdmin(SplashActivity.this);
+                            Preference.putBoolean(SplashActivity.this, Constants.PreferenceFlag.REGISTERED, false);
                             finish();
                         }
                     });
@@ -102,13 +99,8 @@ public class SplashActivity extends Activity {
             return;
         }
 
-        //start data usage calculation and process service
-        Intent serviceIntent = new Intent(getApplicationContext(), NetworkSateInfoService.class);
-        getApplicationContext().startService(serviceIntent);
-//        Intent i = new Intent(SplashActivity.this, IncomingOutgoingCallRecorderService.class);
-//        startService(i);
         if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-            if (!Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
+            if (!Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
                 Intent intent = new Intent(this, EnrollmentService.class);
                 startService(intent);
                 Log.i(TAG, "Enrollment service started");
@@ -136,7 +128,7 @@ public class SplashActivity extends Activity {
         //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             instantiatedActivityClass = KioskActivity.class;
-        } else if (Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
+        } else if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = AlreadyRegisteredActivity.class;
         } else if (Preference.hasPreferenceKey(this, Constants.TOKEN_EXPIRED)) {
             instantiatedActivityClass = AuthenticationActivity.class;

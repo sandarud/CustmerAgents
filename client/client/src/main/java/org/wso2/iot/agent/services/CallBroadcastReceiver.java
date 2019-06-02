@@ -41,15 +41,14 @@ import java.io.IOException;
  */
 public class CallBroadcastReceiver extends BroadcastReceiver {
 
-    public static final String TAG = CallBroadcastReceiver.class.getName();
+    private static final String TAG = CallBroadcastReceiver.class.getName();
     private static final String ACTION_IN = "android.intent.action.PHONE_STATE";
     private static final String ACTION_OUT = "android.intent.action.NEW_OUTGOING_CALL";
     private MediaRecorder recorder;
     private File audioFile;
     private boolean recordStarted = false;
-    public boolean wasRinging = false;
-    public boolean isOutgoing = false;
-    public boolean isRecording = false;
+    private boolean wasRinging = false;
+    private boolean isRecording = false;
 
     /**
      * Filter the Incoming and Outgoing Calls and start recording and
@@ -87,7 +86,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                 Log.d(TAG, "OUTGOING");
             }
             if (bundle != null) {
-                isOutgoing = true;
+                boolean isOutgoing = true;
                 if (!isRecording && recorder != null) {
                     isRecording = true;
                     startRecord(Constants.CallerUtils.OUT);
@@ -128,6 +127,7 @@ public class CallBroadcastReceiver extends BroadcastReceiver {
                     "/" + Constants.CallerUtils.INCOMING_FOLDER_NAME);
         }
         if (!directory.exists()) {
+            //noinspection ResultOfMethodCallIgnored
             directory.mkdirs();
         }
         try {

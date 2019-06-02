@@ -42,14 +42,12 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
 import android.support.v7.widget.DividerItemDecoration;
-import android.support.v7.widget.LinearLayoutCompat;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.telephony.TelephonyManager;
@@ -58,13 +56,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.lzyzsd.circleprogress.ArcProgress;
-import com.github.lzyzsd.circleprogress.CircleProgress;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
@@ -86,7 +82,8 @@ import java.util.Locale;
  */
 public class DisplayDeviceInfoActivity extends Activity {
 
-    private static String TAG = DisplayDeviceInfoActivity.class.getName();
+    private static final String TAG = DisplayDeviceInfoActivity.class.getName();
+
     private List<DeviceInfoHolder> itemList;
     private DeviceState deviceState;
     private String subscriberId;
@@ -163,12 +160,9 @@ public class DisplayDeviceInfoActivity extends Activity {
             currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
         } else {
             subscriberId = telephonyManager.getSubscriberId();
-            currentTotalDataUsage.setText(String.valueOf
-                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL))) + " GB");
-            currentWifiDataUsage.setText(String.valueOf
-                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI))) + " GB");
-            currentMobileDataUsage.setText(String.valueOf
-                    (deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE))) + " GB");}
+            currentTotalDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL)) + " GB");
+            currentWifiDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI)) + " GB");
+            currentMobileDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE)) + " GB");}
     }
 
     @Override
@@ -345,8 +339,8 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView ramTotal = findViewById(R.id.ramTotalText);
         TextView ramAvailable = findViewById(R.id.ramAvailableText);
 
-        ramAvailable.setText(String.valueOf(deviceState.getAvailableRAMMemorySize()) + " GB");
-        ramTotal.setText(String.valueOf(deviceState.getTotalRAMMemorySize()) + " GB");
+        ramAvailable.setText(deviceState.getAvailableRAMMemorySize() + " GB");
+        ramTotal.setText(deviceState.getTotalRAMMemorySize() + " GB");
         //calculate ram percentage %
         Double ramPercentageValue = (deviceState.getAvailableRAMMemorySize() / deviceState.getTotalRAMMemorySize()) * 100;
         ramProgress.setProgress(ramPercentageValue.intValue());
@@ -355,8 +349,8 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView internalTotal = findViewById(R.id.internalMemoryTotalText);
         TextView internalAvailable = findViewById(R.id.internalAvailableSizeText);
 
-        internalAvailable.setText(String.valueOf(deviceState.getAvailableInternalMemorySize()) + " GB");
-        internalTotal.setText(String.valueOf(deviceState.getTotalInternalMemorySize() + " GB"));
+        internalAvailable.setText(deviceState.getAvailableInternalMemorySize() + " GB");
+        internalTotal.setText(deviceState.getTotalInternalMemorySize() + " GB");
         //calculate ram percentage %
         Double internalPercentageValue = (deviceState.getAvailableInternalMemorySize() / deviceState.getTotalInternalMemorySize()) * 100;
         internalProgress.setProgress(internalPercentageValue.intValue());
@@ -365,8 +359,8 @@ public class DisplayDeviceInfoActivity extends Activity {
         TextView externalTotal = findViewById(R.id.externalTotalMemorySizeText);
         TextView externalAvailable = findViewById(R.id.externalAvailableMemorySizeText);
 
-        externalAvailable.setText(String.valueOf(deviceState.getAvailableExternalMemorySize()) + " GB");
-        externalTotal.setText(String.valueOf(deviceState.getTotalExternalMemorySize() + " GB"));
+        externalAvailable.setText(deviceState.getAvailableExternalMemorySize() + " GB");
+        externalTotal.setText(deviceState.getTotalExternalMemorySize() + " GB");
         //calculate ram percentage %
         Double externalPercentageValue = deviceState.getAvailableExternalMemorySize() / deviceState.getTotalExternalMemorySize() * 100;
         externalProgress.setProgress(externalPercentageValue.intValue());

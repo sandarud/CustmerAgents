@@ -41,7 +41,7 @@ public class OpenVPNPermissionActivity extends Activity {
 
     private String config = null;
 
-    private ServiceConnection openVPNServiceConnection = new ServiceConnection() {
+    private final ServiceConnection openVPNServiceConnection = new ServiceConnection() {
 
         @Override
         public void onServiceConnected(ComponentName className, IBinder service) {

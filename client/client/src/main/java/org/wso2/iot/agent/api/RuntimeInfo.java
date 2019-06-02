@@ -60,8 +60,8 @@ public class RuntimeInfo {
 
     private static final String TAG = RuntimeInfo.class.getName();
 
-    private Context context;
-    private String[] topCommandRows;
+    private final Context context;
+    private final String[] topCommandRows;
 
     public RuntimeInfo(Context context) {
         this.context = context;

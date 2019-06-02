@@ -53,8 +53,8 @@ public class AndroidWebSocketClient extends WebSocketClient {
 
     private static final String TAG = AndroidWebSocketClient.class.getSimpleName();
 
-    private Context context;
-    private int operationId;
+    private final Context context;
+    private final int operationId;
 
     /**
      * Create new web socket client connection

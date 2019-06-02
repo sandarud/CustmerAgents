@@ -66,10 +66,10 @@ import java.util.List;
  */
 public class NotificationService extends BroadcastReceiver {
 
-    private NotificationDAO notificationDAO;
-    private Context context;
+    private final NotificationDAO notificationDAO;
+    private final Context context;
     private static NotificationService notificationService;
-    private NotificationManager notifyManager;
+    private final NotificationManager notifyManager;
 
     private static final String TAG = NotificationService.class.getSimpleName();
     private static final int DEFAULT_VALUE = 0;

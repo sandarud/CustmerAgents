@@ -60,7 +60,6 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.support.v4.app.ActivityCompat;
 import android.support.v4.app.NotificationCompat;
-import android.support.v4.app.TaskStackBuilder;
 import android.util.Base64;
 import android.util.Log;
 import android.widget.Toast;
@@ -131,7 +130,7 @@ import javax.security.auth.x500.X500Principal;
  */
 public class CommonUtils {
 
-    public static String TAG = CommonUtils.class.getSimpleName();
+    private static final String TAG = CommonUtils.class.getSimpleName();
     private static final String PROTOCOL_HTTPS = "https://";
     private static final String PROTOCOL_HTTP = "http://";
     private static final String COLON = ":";
@@ -602,14 +601,14 @@ public class CommonUtils {
 
     public static void saveHostDetails(Context context, String host) {
         if (host.contains(PROTOCOL_HTTP)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTP.length(), host.length());
+            String hostWithPort = host.substring(PROTOCOL_HTTP.length());
             Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
                     getHostFromUrl(hostWithPort));
             Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
             Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
                     getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
         } else if (host.contains(PROTOCOL_HTTPS)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTPS.length(), host.length());
+            String hostWithPort = host.substring(PROTOCOL_HTTPS.length());
             Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
                     getHostFromUrl(hostWithPort));
             Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
@@ -635,7 +634,7 @@ public class CommonUtils {
 
     private static String getPortFromUrl(String url, String protocol) {
         if (url.contains(COLON)) {
-            return url.substring((url.indexOf(COLON) + 1), url.length());
+            return url.substring((url.indexOf(COLON) + 1));
         } else {
             if (protocol.equals(PROTOCOL_HTTP)) {
                 return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTP);
@@ -661,34 +660,8 @@ public class CommonUtils {
 
     public static Location getLocation(Context context) {
         Intent serviceIntent = new Intent(context, LocationService.class);
-        context.startService(serviceIntent);
+        context.startServiceAsUser(serviceIntent, android.os.Process.myUserHandle());
         return LocationUpdateReceiver.getLocation();
-    }
-
-    public static void displayNotification(Context context, int icon, String title, String message,
-                                           Class<?> sourceActivityClass, String tag, int id) {
-        NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID);
-        mBuilder.setSmallIcon(icon);
-        mBuilder.setContentTitle(title);
-        mBuilder.setContentText(message);
-        mBuilder.setOngoing(true);
-        mBuilder.setOnlyAlertOnce(true);
-
-        Intent resultIntent = new Intent(context, sourceActivityClass);
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create(context);
-        stackBuilder.addParentStack(sourceActivityClass);
-
-        // Adds the Intent that starts the Activity to the top of the stack
-        stackBuilder.addNextIntent(resultIntent);
-        PendingIntent resultPendingIntent = stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT);
-        mBuilder.setContentIntent(resultPendingIntent);
-
-        NotificationManager mNotificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (mNotificationManager != null) {
-            mNotificationManager.notify(tag, id, mBuilder.build());
-        } else {
-            Log.w(TAG, "Unable to retrieve notification manager.");
-        }
     }
 
     public static void displayNotification(Context context, int icon, String title, String content, Intent resultIntent,
@@ -731,28 +704,28 @@ public class CommonUtils {
             return null;
         }
 
-        int dim = getTimeDistanceInMinutes(time);
+        long dim = getTimeDistanceInMinutes(time);
 
         String timeAgo;
 
         if (dim == 0) {
             timeAgo = ctx.getResources().getString(R.string.date_util_term_less) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_minute);
         } else if (dim == 1) {
-            timeAgo = dim + ctx.getResources().getString(R.string.date_util_unit_minute);
+            timeAgo = dim + " " + ctx.getResources().getString(R.string.date_util_unit_minute);
         } else if (dim >= 2 && dim <= 44) {
             timeAgo = dim + " " + ctx.getResources().getString(R.string.date_util_unit_minutes);
         } else if (dim >= 45 && dim <= 89) {
             timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_an) + " " + ctx.getResources().getString(R.string.date_util_unit_hour);
         } else if (dim >= 90 && dim <= 1439) {
-            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 60)) + " " + ctx.getResources().getString(R.string.date_util_unit_hours);
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round((double) dim / 60)) + " " + ctx.getResources().getString(R.string.date_util_unit_hours);
         } else if (dim >= 1440 && dim <= 2519) {
             timeAgo = "1 " + ctx.getResources().getString(R.string.date_util_unit_day);
         } else if (dim >= 2520 && dim <= 43199) {
-            timeAgo = (Math.round(dim / 1440)) + " " + ctx.getResources().getString(R.string.date_util_unit_days);
+            timeAgo = (Math.round((double) dim / 1440)) + " " + ctx.getResources().getString(R.string.date_util_unit_days);
         } else if (dim >= 43200 && dim <= 86399) {
             timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_month);
         } else if (dim >= 86400 && dim <= 525599) {
-            timeAgo = (Math.round(dim / 43200)) + " " + ctx.getResources().getString(R.string.date_util_unit_months);
+            timeAgo = (Math.round((double) dim / 43200)) + " " + ctx.getResources().getString(R.string.date_util_unit_months);
         } else if (dim >= 525600 && dim <= 655199) {
             timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + ctx.getResources().getString(R.string.date_util_term_a) + " " + ctx.getResources().getString(R.string.date_util_unit_year);
         } else if (dim >= 655200 && dim <= 914399) {
@@ -760,14 +733,14 @@ public class CommonUtils {
         } else if (dim >= 914400 && dim <= 1051199) {
             timeAgo = ctx.getResources().getString(R.string.date_util_prefix_almost) + " 2 " + ctx.getResources().getString(R.string.date_util_unit_years);
         } else {
-            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round(dim / 525600)) + " " + ctx.getResources().getString(R.string.date_util_unit_years);
+            timeAgo = ctx.getResources().getString(R.string.date_util_prefix_about) + " " + (Math.round((double) dim / 525600)) + " " + ctx.getResources().getString(R.string.date_util_unit_years);
         }
 
         return timeAgo + " " + ctx.getResources().getString(R.string.date_util_suffix);
     }
 
-    private static int getTimeDistanceInMinutes(long time) {
-        long timeDistance = currentDate().getTime() - time;
+    private static long getTimeDistanceInMinutes(long time) {
+        double timeDistance = currentDate().getTime() - time;
         return Math.round((Math.abs(timeDistance) / 1000) / 60);
     }
 
@@ -845,7 +818,7 @@ public class CommonUtils {
      * @param code operation code
      * @return - relevant policy key for the operation code
      */
-    public static String getPolicyKey(String code) throws AndroidAgentException {
+    public static String getPolicyKey(String code) {
         String key;
         switch (code) {
             case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
@@ -1058,6 +1031,7 @@ public class CommonUtils {
     }
 
     /**
+     * Check validity of the json
      *
      * @param jsonString - JSON String to be validated
      * @return - valid JSON or not
@@ -1069,6 +1043,18 @@ public class CommonUtils {
         } catch (JSONException e) {
             Log.i(TAG, "JSON string " + jsonString + " is not a valid JSON");
             return  false;
+        }
+    }
+
+    public static boolean isDeviceAdminActive(Context context) {
+        DevicePolicyManager devicePolicyManager =
+                (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        ComponentName cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+        if (devicePolicyManager != null) {
+            return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+        } else {
+            Log.w(TAG, "Device policy manager unavailable.");
+            return false;
         }
     }
 

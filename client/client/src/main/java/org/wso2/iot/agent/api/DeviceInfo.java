@@ -42,7 +42,6 @@ import android.bluetooth.BluetoothPan;
 import android.bluetooth.BluetoothProfile;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -59,7 +58,8 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -67,17 +67,15 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 
 /**
  * This class represents all the device information related APIs.
  */
 public class DeviceInfo {
-	private Context context;
-	private TelephonyManager telephonyManager;
-	private DevicePolicyManager devicePolicyManager;
-	private ComponentName cdmDeviceAdmin;
+	private final Context context;
+	private final TelephonyManager telephonyManager;
+	private final DevicePolicyManager devicePolicyManager;
+	private final ComponentName cdmDeviceAdmin;
 
 	public DeviceInfo(Context context) {
 		this.context = context;
@@ -136,9 +134,33 @@ public class DeviceInfo {
 	 * Returns the OS version.
 	 * @return - Device OS version.
 	 */
-	public String getOsVersion() {
-		Field[] fields = Build.VERSION_CODES.class.getFields();
-		return Build.VERSION.RELEASE + " ( " + fields[Build.VERSION.SDK_INT + 1].getName() + " ) ";
+	public String getOsVersion() {final String codename;
+		switch (Build.VERSION.SDK_INT) {
+			case Build.VERSION_CODES.LOLLIPOP:
+			case Build.VERSION_CODES.LOLLIPOP_MR1:
+				codename = "Lollipop";
+				break;
+			case Build.VERSION_CODES.M:
+				codename = "Marshmallow";
+				break;
+			case Build.VERSION_CODES.N:
+			case Build.VERSION_CODES.N_MR1:
+				codename = "Nougat";
+				break;
+			case Build.VERSION_CODES.O:
+				codename = "Oreo";
+				break;
+			case Build.VERSION_CODES.P:
+				codename = "Pie";
+				break;
+			case 29:
+				codename = "Q";
+				break;
+			default:
+				codename = String.valueOf(Build.VERSION.SDK_INT);
+				break;
+		}
+		return Build.VERSION.RELEASE + " ( " + codename + " ) ";
 	}
 
 	/**
@@ -313,7 +335,7 @@ public class DeviceInfo {
 	 * @return Returns the current status.
 	 */
 	public boolean isEncryptionEnabled() {
-		if (isDeviceAdminActive()) {
+        if (CommonUtils.isDeviceAdminActive(context)) {
 			switch (devicePolicyManager.getStorageEncryptionStatus()) {
 				case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE:
 					return true;
@@ -333,11 +355,7 @@ public class DeviceInfo {
 	 * @return Returns true if sufficient.
 	 */
 	public boolean isPasscodeEnabled() {
-		return isDeviceAdminActive() && devicePolicyManager.isActivePasswordSufficient();
-	}
-
-	private boolean isDeviceAdminActive() {
-		return devicePolicyManager.isAdminActive(cdmDeviceAdmin);
+        return CommonUtils.isDeviceAdminActive(context) && devicePolicyManager.isActivePasswordSufficient();
 	}
 
     /**
@@ -349,9 +367,9 @@ public class DeviceInfo {
 	public String getBluetoothMacAddress() {
 		BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
 		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-			if (isSystemApp()) {
+			try {
 				return bluetoothAdapter.getAddress();
-			} else {
+			} catch (Exception ignore){
 				return null;
 			}
 		} else {
@@ -366,14 +384,14 @@ public class DeviceInfo {
      * @throws AndroidAgentException when agent is not a system app
      */
     public boolean isWiFiTetheringEnabled() throws AndroidAgentException{
-        if (isSystemApp()) {
+        try {
             WifiManager wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
             if (wifiManager != null) {
                 return wifiManager.isWifiApEnabled();
             } else {
                 return false;
             }
-        } else {
+        } catch (Exception e){
             throw new AndroidAgentException("Does not have system app privileges");
         }
     }
@@ -408,7 +426,7 @@ public class DeviceInfo {
      */
     public boolean isBluetoothTetheringEnabled() throws AndroidAgentException{
         Class<?> classBluetoothPan = BluetoothPan.class;
-        Class<?> noparams[] = {};
+		Class<?>[] noparams = {};
         Method mIsBTTetheringOn;
         Constructor<?> cBTPan;
         try {
@@ -434,11 +452,6 @@ public class DeviceInfo {
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException e) {
             throw new AndroidAgentException("Unable detect PAN status", e);
         }
-    }
-
-    private boolean isSystemApp() {
-        return (context.getApplicationInfo().flags
-                & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
     }
 
 }

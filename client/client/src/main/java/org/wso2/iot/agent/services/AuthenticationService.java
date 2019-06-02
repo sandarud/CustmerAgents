@@ -65,9 +65,9 @@ import static org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_
 public class AuthenticationService implements ResultCallBack, APIAccessCallBack {
 
     private String username;
-    private String password;
-    private Tenant currentTenant;
-    private Context context;
+    private final String password;
+    private final Tenant currentTenant;
+    private final Context context;
     private String adminAccessToken;
     private AuthenticationCallback authenticationCallback;
     private ResultCallBack resultCallBack;

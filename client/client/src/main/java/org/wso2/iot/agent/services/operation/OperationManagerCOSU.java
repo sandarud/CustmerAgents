@@ -72,6 +72,7 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -80,13 +81,14 @@ import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 
 public class OperationManagerCOSU extends OperationManager {
     private static final String TAG = OperationManagerCOSU.class.getSimpleName();
-    private Context context = super.getContext();
-    private ResultPayload resultBuilder = super.getResultBuilder();
-    private NotificationService notificationService;
+    private final Context context = super.getContext();
+    private final ResultPayload resultBuilder = super.getResultBuilder();
+    private final NotificationService notificationService;
     private static final String STATUS = "status";
     private static final String INSTALL_CODE = "install";
     private static final String UNINSTALL_CODE = "uninstall";
 
+    @SuppressWarnings("WeakerAccess") //This operation manager should be able to use outside from the package.
     public OperationManagerCOSU(Context context) {
         super(context);
         notificationService = super.getNotificationService();
@@ -185,7 +187,7 @@ public class OperationManagerCOSU extends OperationManager {
                     if (data.has(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME)) {
                         String packageName =
                                 data.getString(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME);
-                        Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+                        Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
                         Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 
                         if (existingItems != null && !existingItems.isEmpty()) {
@@ -194,8 +196,8 @@ public class OperationManagerCOSU extends OperationManager {
                         } else {
                             updatedItems.add(packageName);
                         }
-                        getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(), updatedItems
-                                .toArray(new String[updatedItems.size()]));
+                        getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(),
+                                updatedItems.toArray(new String[0]));
                         updatedItems.remove(Constants.AGENT_PACKAGE);
                         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
                     }
@@ -282,15 +284,14 @@ public class OperationManagerCOSU extends OperationManager {
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
 
-                Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+                Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
                 Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 
                 if (existingItems != null && !existingItems.isEmpty()) {
                     existingItems.remove(packageName);
                     updatedItems.addAll(existingItems);
                 }
-                getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(), updatedItems
-                        .toArray(new String[updatedItems.size()]));
+                getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(), updatedItems.toArray(new String[0]));
                 updatedItems.remove(Constants.AGENT_PACKAGE);
                 Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
 
@@ -318,7 +319,7 @@ public class OperationManagerCOSU extends OperationManager {
 
 
     private void handleWebClip(String payload, String operationType) {
-        Set<String> updatedItems = new HashSet<>(Arrays.asList(Constants.AGENT_PACKAGE));
+        Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
         Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 
         if (operationType.equals(INSTALL_CODE)) {
@@ -347,33 +348,26 @@ public class OperationManagerCOSU extends OperationManager {
         try {
             SystemUpdatePolicy newPolicy;
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            if (payload != null) {
-                systemUpdatePolicySelection = payload.getString(Constants.TYPE);
-                switch (systemUpdatePolicySelection) {
-                    case Constants.SystemUpdatePolicyType.AUTOMATIC:
-                        newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
-                        break;
-                    case Constants.SystemUpdatePolicyType.WINDOWED:
-                        maintenanceStart = payload.getInt(Constants.START_TIME);
-                        maintenanceEnd = payload.getInt(Constants.END_TIME);
-                        newPolicy = SystemUpdatePolicy.createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
-                        break;
-                    case Constants.SystemUpdatePolicyType.POSTPONE:
-                        newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
-                        break;
-                    default:
-                        newPolicy = null;
-                }
-                getDevicePolicyManager().
-                        setSystemUpdatePolicy(AgentDeviceAdminReceiver.getComponentName(getContext()), newPolicy);
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                getResultBuilder().build(operation);
-            } else {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in parsing system update policy payload.");
-                getResultBuilder().build(operation);
-                throw new AndroidAgentException("System update policy payload is null");
+            systemUpdatePolicySelection = payload.getString(Constants.TYPE);
+            switch (systemUpdatePolicySelection) {
+                case Constants.SystemUpdatePolicyType.AUTOMATIC:
+                    newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
+                    break;
+                case Constants.SystemUpdatePolicyType.WINDOWED:
+                    maintenanceStart = payload.getInt(Constants.START_TIME);
+                    maintenanceEnd = payload.getInt(Constants.END_TIME);
+                    newPolicy = SystemUpdatePolicy.createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
+                    break;
+                case Constants.SystemUpdatePolicyType.POSTPONE:
+                    newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
+                    break;
+                default:
+                    newPolicy = null;
             }
+            getDevicePolicyManager().
+                    setSystemUpdatePolicy(AgentDeviceAdminReceiver.getComponentName(getContext()), newPolicy);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            getResultBuilder().build(operation);
 
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -597,7 +591,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void handleOwnersRestriction(Operation operation) throws AndroidAgentException {
+    public void handleOwnersRestriction(Operation operation) {
         boolean isEnable = operation.isEnabled();
         String key = operation.getCode();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -616,7 +610,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
+    public void handleDeviceOwnerRestriction(Operation operation) {
         handleOwnersRestriction(operation);
     }
 
@@ -837,8 +831,7 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy)
-            throws AndroidAgentException {
+    public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
     }
@@ -952,15 +945,15 @@ public class OperationManagerCOSU extends OperationManager {
                         appIdentifier, appConfiguration);
                 result.put("response", "Configuration sent");
                 operation.setPayLoad(result);
-                operation.setStatus(Constants.Operation.OPERATION_VALUE_COMPLETED);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             } else {
                 operation.setOperationResponse("Error occurred while applying restrictions.");
                 operation.setPayLoad(result);
-                operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
 
         } catch (JSONException e) {
-            operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing restriction payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);

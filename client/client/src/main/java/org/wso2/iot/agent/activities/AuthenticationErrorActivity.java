@@ -72,7 +72,7 @@ public class AuthenticationErrorActivity extends Activity {
 
 	}
 
-	OnClickListener onClickListener_BUTTON_CLICKED = new OnClickListener() {
+	private final OnClickListener onClickListener_BUTTON_CLICKED = new OnClickListener() {
 
 		@Override
 		public void onClick(View view) {

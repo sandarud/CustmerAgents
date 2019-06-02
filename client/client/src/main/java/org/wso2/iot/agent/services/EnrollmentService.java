@@ -37,11 +37,10 @@ package org.wso2.iot.agent.services;
 
 import android.app.AlertDialog;
 import android.app.IntentService;
-import android.app.admin.DevicePolicyManager;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.text.TextUtils;
@@ -64,8 +63,8 @@ import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
-import org.wso2.iot.agent.services.authentication.AuthenticationServiceFactory;
 import org.wso2.iot.agent.services.authentication.AuthenticationService;
+import org.wso2.iot.agent.services.authentication.AuthenticationServiceFactory;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -83,7 +82,6 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     private static final String TAG = EnrollmentService.class.getSimpleName();
     private Context context;
     private DeviceInfoPayload deviceInfoBuilder;
-    private ComponentName cdmDeviceAdmin;
 
     public EnrollmentService() {
         super(TAG);
@@ -100,10 +98,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         }
 
         if (Constants.DEFAULT_HOST != null) {
+            //noinspection ConstantConditions
             if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR.equals(
                     org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE)) {
                 startEnrollment();
-
             } else {
                 Bundle bundle = intent.getExtras();
                 String username = null;
@@ -116,9 +114,6 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                     tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
                     accessToken = bundle.getString(Constants.KIOSK_NFC_TOKEN);
                 }
-                cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
-                //noinspection ConstantConditions
-
                 if (accessToken != null && !accessToken.isEmpty()) {
                     startEnrollment(accessToken);
                 } else if (tenantDomain == null) {
@@ -222,8 +217,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             Preference.putString(context, Constants.PreferenceFlag.REG_ID, registrationId);
         }
         Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
-        Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
-        if (!isDeviceAdminActive()) {
+        if (!CommonUtils.isDeviceAdminActive(this)) {
             startDeviceAdminPrompt();
         }
         if (CommonUtils.isServiceNotRunning(context, LocationService.class)){
@@ -248,12 +242,6 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         startActivity(intent);
     }
 
-    private boolean isDeviceAdminActive() {
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        return devicePolicyManager != null && devicePolicyManager.isAdminActive(cdmDeviceAdmin);
-    }
-
-
     private void startEvents() {
         if(!EventRegistry.eventListeningStarted) {
             Log.i(TAG, "EMM auto enrollment, initiating events.");
@@ -266,8 +254,14 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      * Starts server polling task.
      */
     private void startPolling() {
-        Log.i(TAG, "WSO2 IoT Agent auto enrollment, initiating task.");
-        LocalNotification.startPolling(context);
+        Log.i(TAG, "Entgra IoT Agent auto enrollment, initiating task.");
+        Intent intent = new Intent(this, AgentForegroundService.class);
+        intent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
+        }
     }
 
     @Override
@@ -329,7 +323,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                 if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
                                         Constants.PreferenceFlag.NOTIFIER_TYPE)){
                                     String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim();
-                                    if(type.equals(String.valueOf(Constants.NOTIFIER_CHECK))) {
+                                    if (type.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
                                         Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_FCM);
                                     }else{
@@ -446,29 +440,37 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      */
     private void registerFCM() {
         Log.i(TAG, "Agent auto enrollment, FCM registration initiated.");
-        FirebaseInstanceId.getInstance()
-                .getInstanceId().addOnSuccessListener(new OnSuccessListener<InstanceIdResult>() {
-            @Override
-            public void onSuccess(InstanceIdResult instanceIdResult) {
-                String token = instanceIdResult.getToken();
-                Preference.putString(context, Constants.FCM_REG_ID, token);
-                try {
-                    sendRegistrationId();
-                } catch (AndroidAgentException e) {
-                    Log.e(TAG, "Error while sending registration Id");
-                }
+        String token = Preference.getString(this, Constants.FCM_REG_ID);
+        if (token != null) {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "FCM Token: " + token);
             }
-        }).addOnFailureListener(new OnFailureListener() {
-            @Override
-            public void onFailure(@NonNull Exception e) {
-                Log.e(TAG, "Registration Id is not available during auto enrollment.", e);
-                try {
-                    CommonUtils.clearAppData(context);
-                } catch (AndroidAgentException ex) {
-                    Log.e(TAG, "Failed to clear app data", ex);
-                }
+            try {
+                sendRegistrationId();
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, "Error while sending registration Id");
             }
-        });
+        } else {
+            FirebaseInstanceId.getInstance()
+                    .getInstanceId().addOnSuccessListener(new OnSuccessListener<InstanceIdResult>() {
+                @Override
+                public void onSuccess(InstanceIdResult instanceIdResult) {
+                    String token = instanceIdResult.getToken();
+                    Preference.putString(context, Constants.FCM_REG_ID, token);
+                    try {
+                        sendRegistrationId();
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, "Error while sending registration Id");
+                    }
+                }
+            }).addOnFailureListener(new OnFailureListener() {
+                @Override
+                public void onFailure(@NonNull Exception e) {
+                    Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
+                    finishEnrollment();
+                }
+            });
+        }
     }
 
     /**
@@ -478,7 +480,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      *
      * @throws AndroidAgentException on error
      */
-    public void sendRegistrationId() throws AndroidAgentException {
+    private void sendRegistrationId() throws AndroidAgentException {
         Log.i(TAG, "IoT Agent auto enrollment, FCM ID retrieval successful, updating enrollment");
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build();
@@ -504,6 +506,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     /**
      * Show error dialog box and notify broadcast service
+     *
      * @param message error message
      */
     private void handleError(String message) {
@@ -514,20 +517,18 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
-                        if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)){
-                            CommonUtils.disableAdmin(context);
-                            Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
-                        }
+                        CommonUtils.disableAdmin(context);
+                        Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
                         stopSelf();
                     }
                 });
         alertDialog.show();
         notifyListeners(Constants.AGENT_ENROLLMENT_FAILURE_ACTION);
-        return;
     }
 
     /**
      * Send broadcasts when enrollment action is updated
+     *
      * @param action enrollment action
      */
     private void notifyListeners(String action) {

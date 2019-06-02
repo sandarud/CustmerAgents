@@ -39,7 +39,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <LinearLayout
@@ -60,7 +60,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -68,7 +68,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Total"
+                        android:text="@string/txt_total"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -105,7 +105,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -113,7 +113,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Available"
+                        android:text="@string/txt_available"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -139,7 +139,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -147,7 +147,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Total"
+                        android:text="@string/txt_total"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -183,7 +183,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 MB"
+                        android:text="@string/txt_0_mb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -191,7 +191,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Available"
+                        android:text="@string/txt_available"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -217,7 +217,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -225,7 +225,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Total"
+                        android:text="@string/txt_total"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -262,7 +262,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/white"
                         android:textSize="20sp" />
 
@@ -270,7 +270,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:gravity="center_horizontal"
-                        android:text="Available"
+                        android:text="@string/txt_available"
                         android:textColor="@color/white"
                         android:textSize="15sp" />
 
@@ -306,7 +306,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:gravity="center_vertical"
-                            android:text="Batter Helath" />
+                            android:text="@string/txt_battery_health" />
                     </LinearLayout>
 
                 </LinearLayout>
@@ -378,7 +378,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="2"
-                        android:text="Battery Health"
+                        android:text="@string/txt_battery_health"
                         android:textColor="@color/non_prominent_button_text"
                         android:textSize="17sp" />
 
@@ -387,7 +387,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:text="N/A"
+                        android:text="@string/txt_n_a"
                         android:textSize="17sp" />
 
                 </LinearLayout>
@@ -404,7 +404,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="2  "
-                        android:text="Status"
+                        android:text="@string/txt_status"
                         android:textColor="@color/non_prominent_button_text"
                         android:textSize="17sp" />
 
@@ -413,7 +413,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
-                        android:text="N/A"
+                        android:text="@string/txt_n_a"
                         android:textSize="17sp" />
 
                 </LinearLayout>
@@ -431,7 +431,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_margin="5dp"></LinearLayout>
+                android:layout_margin="5dp" />
 
             <RelativeLayout
                 android:layout_width="wrap_content"
@@ -456,7 +456,7 @@
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-thin"
                         android:gravity="center"
-                        android:text="Current Cycle"
+                        android:text="@string/txt_current_cycle"
                         android:textColor="@color/non_prominent_button_text"
                         android:textSize="22sp" />
 
@@ -466,8 +466,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-thin"
-                        android:gravity="center"
-                        android:text="2018 January 01" />
+                        android:gravity="center" />
 
                     <TextView
                         android:id="@+id/usage30DaysTextView"
@@ -476,7 +475,7 @@
                         android:layout_gravity="center"
                         android:fontFamily="sans-serif-thin"
                         android:gravity="center"
-                        android:text="Usage of Last 30 Days" />
+                        android:text="@string/txt_usage_of_last_30_days" />
 
                     <TextView
                         android:id="@+id/totalCurrentUsageTextView"
@@ -486,7 +485,7 @@
                         android:layout_marginTop="5dp"
                         android:fontFamily="sans-serif-thin"
                         android:gravity="center"
-                        android:text="00.0 GB"
+                        android:text="@string/txt_0_gb"
                         android:textColor="@color/non_prominent_button_text"
                         android:textSize="45sp" />
 
@@ -506,7 +505,7 @@
                             android:layout_gravity="center"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="Mobile Data" />
+                            android:text="@string/txt_mobile_data" />
 
                         <TextView
                             android:id="@+id/wifiTextView"
@@ -515,7 +514,7 @@
                             android:layout_gravity="center"
                             android:layout_weight="1"
                             android:gravity="center"
-                            android:text="WIFI" />
+                            android:text="@string/txt_wifi" />
 
                     </LinearLayout>
 
@@ -536,7 +535,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-thin"
                             android:gravity="center"
-                            android:text="0.0 GB"
+                            android:text="@string/txt_0_gb"
                             android:textColor="@color/non_prominent_button_text"
                             android:textSize="30sp" />
 
@@ -548,7 +547,7 @@
                             android:layout_weight="1"
                             android:fontFamily="sans-serif-thin"
                             android:gravity="center"
-                            android:text="0.0 GB"
+                            android:text="@string/txt_0_gb"
                             android:textColor="@color/non_prominent_button_text"
                             android:textSize="30sp" />
 

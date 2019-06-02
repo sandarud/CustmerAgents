@@ -45,15 +45,12 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
-import org.wso2.iot.agent.utils.Response;
 
 /**
  * This the the activity that is used to capture the server's host name.
@@ -122,9 +119,8 @@ public class ServerConfigsActivity extends AppCompatActivity {
 			btnStartRegistration.setEnabled(true);
 			btnStartRegistration.invalidate();
 		}
-		boolean isDeviceActive = Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE);
 
-		if (isDeviceActive) {
+        if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
 			//noinspection ConstantConditions
 			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
 				Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);

@@ -72,9 +72,9 @@ public class DeviceState {
     private static String USB;
     private static String COLD;
 
-    private Context context;
-    private DeviceInfo info;
-    private File dataDirectory;
+    private final Context context;
+    private final DeviceInfo info;
+    private final File dataDirectory;
     private File[] externalStorageDirectoryList;
     private static final int DEFAULT_LEVEL = -1;
     private static final int SCALE = 2;

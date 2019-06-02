@@ -67,13 +67,15 @@ import java.util.List;
  * This class handles building of the device information payload to be sent to the server.
  */
 public class DeviceInfoPayload {
+
+    private static final String TAG = DeviceInfoPayload.class.getName();
+
     private DeviceInfo deviceInfo;
     private Device device;
-    private Context context;
-    private static final String TAG = DeviceInfoPayload.class.getName();
-    private ObjectMapper mapper;
-    private DeviceState phoneState;
-    private String registrationId;
+    private final Context context;
+    private final ObjectMapper mapper;
+    private final DeviceState phoneState;
+    private final String registrationId;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();

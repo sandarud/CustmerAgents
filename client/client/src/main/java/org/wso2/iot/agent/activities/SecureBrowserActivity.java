@@ -25,17 +25,16 @@ import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.support.v4.content.FileProvider;
 import android.support.v7.app.AppCompatActivity;
-import android.os.Bundle;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
@@ -79,7 +78,7 @@ import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -289,7 +288,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
                     // The only URL that is allowed is the primary URL.
                     // This is equal to primary URL being the only whitelistedURL.
                     if (browserProperties.isLockToPrimaryURL()) {
-                        browserProperties.setWhiteListedUrls(Arrays.asList(primaryURL));
+                        browserProperties.setWhiteListedUrls(Collections.singletonList(primaryURL));
                     }
 
                     // Checking if the URL requested is a whitelisted one.
@@ -602,11 +601,12 @@ public class SecureBrowserActivity extends AppCompatActivity {
             int size = is.available();
 
             byte[] buffer = new byte[size];
-            is.read(buffer);
+            int byteCount = is.read(buffer);
             is.close();
-
-            String str = new String(buffer);
-            return str.replace("PlaceHolderURL", browserProperties.getPrimaryURL());
+            if (byteCount != -1) {
+                String str = new String(buffer);
+                return str.replace("PlaceHolderURL", browserProperties.getPrimaryURL());
+            }
         } catch (IOException e) {
             Log.e(TAG, "error while reading error html file");
         }

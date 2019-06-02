@@ -132,7 +132,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
      *
      * @param operation - Operation object.
      */
-    public void doTask(String operation) {
+    private void doTask(String operation) {
         ApplicationManager applicationManager = new ApplicationManager(context);
         switch (operation) {
             case Constants.Operation.GET_APPLICATION_LIST:
@@ -254,10 +254,9 @@ public class ApplicationManagementService extends IntentService implements APIRe
                 }
                 break;
             case Constants.Operation.GET_ENROLLMENT_STATUS:
-                if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED) && Preference.
-                        getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
-                    sendBroadcast(Constants.Status.SUCCESSFUL, context.getResources().getString(
-                            R.string.error_enrollment_success));
+                if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
+                    sendBroadcast(Constants.Status.SUCCESSFUL,
+                            context.getResources().getString(R.string.error_enrollment_success));
                 } else {
                     sendBroadcast(Constants.Status.INTERNAL_SERVER_ERROR, context.getResources().
                             getString(R.string.error_enrollment_failed));

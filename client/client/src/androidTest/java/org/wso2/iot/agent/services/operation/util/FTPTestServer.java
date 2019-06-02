@@ -38,11 +38,11 @@ import java.util.List;
 public class FTPTestServer {
 
     private static final String TAG = FTPTestServer.class.getSimpleName();
-    private String ftpDirectory;
-    private String userName;
-    private String password;
+    private final String ftpDirectory;
+    private final String userName;
+    private final String password;
     private FtpServer ftpServer;
-    private int port;
+    private final int port;
 
     public FTPTestServer(String userName, String password, String homeDirectory, int port) {
         this.userName = userName;
