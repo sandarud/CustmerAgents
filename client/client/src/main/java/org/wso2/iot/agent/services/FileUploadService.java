@@ -48,6 +48,7 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
 
+import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPConnectionClosedException;
 import org.apache.commons.net.ftp.FTPSClient;
@@ -329,6 +330,7 @@ public class FileUploadService extends IntentService {
             ftpClient.connect(host, serverPort);
             ftpClient.enterLocalPassiveMode();
             ftpClient.login(ftpUserName, ftpPassword);
+            ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
             inputStream = new FileInputStream(file);
             ftpClient.changeWorkingDirectory(uploadDirectory);
             if (ftpClient.storeFile(file.getName(), inputStream)) {
