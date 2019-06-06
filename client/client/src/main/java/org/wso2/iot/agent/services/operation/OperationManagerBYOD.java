@@ -56,6 +56,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
@@ -689,16 +690,18 @@ public class OperationManagerBYOD extends OperationManager {
                 return;
             }
             if (certificates != null && !certificates.isEmpty()) {
+                CertList sslCertificates = new CertList();
+                sslCertificates.setCertList(certificates);
                 Intent intent = new Intent(context, BackgroundActivity.class);
                 intent.putExtra(Constants.OPERATION_ID, operation.getId());
-                intent.putExtra(Constants.Operation.CERT_LIST, certificates);
+                intent.putExtra(Constants.Operation.CERT_LIST, sslCertificates);
                 CommonUtils.displayNotification(context,
-                        R.drawable.data_encryption_96,
-                        context.getResources().getString(R.string.title_cert_install_request),
-                        context.getResources().getString(R.string.msg_cert_install_request),
-                        intent,
-                        Constants.CERT_INSTALL_NOTIFICATION_TAG,
-                        operation.getId());
+                                                R.drawable.data_encryption_96,
+                                                context.getResources().getString(R.string.title_cert_install_request),
+                                                context.getResources().getString(R.string.msg_cert_install_request),
+                                                intent,
+                                                Constants.CERT_INSTALL_NOTIFICATION_TAG,
+                                                operation.getId());
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse("Install Cert Operation Successful");
                 getResultBuilder().build(operation);
