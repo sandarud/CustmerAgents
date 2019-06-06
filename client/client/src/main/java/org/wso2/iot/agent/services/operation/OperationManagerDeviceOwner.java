@@ -53,9 +53,10 @@ import java.util.Objects;
 
 public class OperationManagerDeviceOwner extends OperationManager {
     private static final String TAG = OperationManagerDeviceOwner.class.getSimpleName();
-    private NotificationService notificationService;
+    private final NotificationService notificationService;
     private static final String STATUS = "status";
 
+    @SuppressWarnings("WeakerAccess") //This operation manager should be able to use outside from the package.
     public OperationManagerDeviceOwner(Context context) {
         super(context);
         notificationService = super.getNotificationService();
@@ -209,7 +210,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+    public void setSystemUpdatePolicy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -434,24 +435,19 @@ public class OperationManagerDeviceOwner extends OperationManager {
     public void handleOwnersRestriction(Operation operation) {
         boolean isEnable = operation.isEnabled();
         String key;
-        try {
-            key = CommonUtils.getPolicyKey(operation.getCode());
-            if (isEnable) {
-                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), key);
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Restriction added: " + key);
-                }
-            } else {
-                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Restriction cleared: " + key);
-                }
+        key = CommonUtils.getPolicyKey(operation.getCode());
+        if (isEnable) {
+            getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), key);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Restriction added: " + key);
             }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        } catch (AndroidAgentException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse(e.getMessage());
+        } else {
+            getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Restriction cleared: " + key);
+            }
         }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
     }
 
@@ -525,7 +521,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
         JSONObject permittedApp;
         String permissionName;
-        Boolean isAllowed = false;
+        boolean isAllowed = false;
         String permittedPackageName;
         JSONArray whiteListApps;
         try {
@@ -788,15 +784,15 @@ public class OperationManagerDeviceOwner extends OperationManager {
                         appIdentifier, appConfiguration);
                 result.put("response", "Configuration sent");
                 operation.setPayLoad(result);
-                operation.setStatus(getContextResources().getString(R.string.operation_value_completed));
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             } else {
                 operation.setOperationResponse("Error occurred while applying restrictions.");
                 operation.setPayLoad(result);
-                operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
 
         } catch (JSONException e) {
-            operation.setStatus(getContextResources().getString(R.string.operation_value_error));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing restriction payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);

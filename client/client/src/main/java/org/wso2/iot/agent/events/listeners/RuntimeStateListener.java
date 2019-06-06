@@ -54,7 +54,7 @@ public class RuntimeStateListener implements AlertEventListener {
     private static final String TAG = RuntimeStateListener.class.getName();
 
     private static final int CPU_THRESHOLD = 75;
-    private Context context;
+    private final Context context;
 
     public RuntimeStateListener(Context context) {
         this.context = context;

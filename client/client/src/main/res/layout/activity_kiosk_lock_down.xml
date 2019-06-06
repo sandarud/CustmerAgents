@@ -11,7 +11,7 @@
     tools:context="org.wso2.iot.agent.activities.KioskActivity">
 
     <Button
-        android:text="Exit"
+        android:text="@string/txt_exit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/buttonStart"
@@ -21,7 +21,7 @@
         android:layout_marginBottom="205dp" />
 
     <Button
-        android:text="Start"
+        android:text="@string/txt_start"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:id="@+id/buttonStart"
@@ -32,7 +32,7 @@
         android:layout_marginBottom="335dp" />
 
     <Button
-        android:text="Launch"
+        android:text="@string/txt_launch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:id="@+id/buttonLaunch"
@@ -57,7 +57,7 @@
         android:layout_below="@id/textViewKiosk"
         android:layout_centerHorizontal="true"
         android:layout_marginTop="50dp"
-        android:text="Please click here to launch the app"
+        android:text="@string/txt_launch_the_app"
         android:visibility="visible" />
 
     <TextView

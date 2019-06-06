@@ -41,10 +41,10 @@ public class RemoteShellTask extends Thread {
 
     private InputStream inputStream = null;
     private InputStream errorStream = null;
-    private ByteArrayOutputStream arrayInputStream = new ByteArrayOutputStream();
-    private ByteArrayOutputStream arrayErrorStream = new ByteArrayOutputStream();
-    private Operation operation;
-    private Context context;
+    private final ByteArrayOutputStream arrayInputStream = new ByteArrayOutputStream();
+    private final ByteArrayOutputStream arrayErrorStream = new ByteArrayOutputStream();
+    private final Operation operation;
+    private final Context context;
     private Process process;
     private String[] command = null;
 

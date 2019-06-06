@@ -5,18 +5,21 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context="org.wso2.iot.agent.file.browser.FileBrowserActivity">
+
     <EditText
         android:tooltipText="@string/search"
         android:hint="@string/search"
         android:id="@+id/etSearch"
         android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        />
+        tools:targetApi="o"
+        android:autofillHints="@string/search"
+        android:inputType="text" />
+
     <ListView
         android:id="@+id/lvProducts"
         android:layout_width="fill_parent"
         android:layout_height="match_parent"
         android:divider="@color/white"
-        android:dividerHeight="5dp"
-        ></ListView>
+        android:dividerHeight="5dp" />
 </LinearLayout>

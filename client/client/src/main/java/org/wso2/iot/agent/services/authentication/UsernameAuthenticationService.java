@@ -30,14 +30,14 @@ public class UsernameAuthenticationService extends AuthenticationService {
 
     private static final String TAG = UsernameAuthenticationService.class.getSimpleName();
 
-    public UsernameAuthenticationService(Context context, String username, String password,
-                                         Tenant tenant) {
+    UsernameAuthenticationService(Context context, String username, String password,
+                                  Tenant tenant) {
         super(context, username, password, tenant);
     }
 
     @Override
     public void doAuthenticate(AuthenticationCallback callback) {
-        authenticationCallback = callback;
+        setAuthenticationCallback(callback);
         Log.i(TAG, "EMM auto enrollment using Oauth (user credentials)");
         obtainClientCredentials();
     }

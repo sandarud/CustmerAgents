@@ -54,7 +54,7 @@ import java.util.List;
 public class NotificationDAO {
 
     private SQLiteDatabase db;
-    private DatabaseHelper dbHelper;
+    private final DatabaseHelper dbHelper;
 
     public NotificationDAO(Context context) {
         dbHelper = new DatabaseHelper(context);

@@ -54,8 +54,8 @@ public class VideoActivity extends Activity {
 
     private static final String TAG = VideoActivity.class.getSimpleName();
 
-    private Queue<String> playlist = new LinkedList<>();
-    private List<String> urlList = new ArrayList<>();
+    private final Queue<String> playlist = new LinkedList<>();
+    private final List<String> urlList = new ArrayList<>();
     private boolean isLooped = false;
     private boolean lockTaskMode = false; //TODO: Implement lock task mode
     private boolean shuffle = false;
@@ -65,7 +65,7 @@ public class VideoActivity extends Activity {
     private Timer timer = null;
 
     // this will run when timer elapses
-    private TimerTask videoStopTimerTask = new TimerTask() {
+    private final TimerTask videoStopTimerTask = new TimerTask() {
         @Override
         public void run() {
             // post a runnable to the handler

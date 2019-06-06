@@ -19,8 +19,6 @@
 <resources>
 
     <item name="gridview" type="id"/>
-    <item name="title_container" type="id"/>
-    <item name="title_logo" type="id"/>
 
     <!-- changes in suggested palce's -->
 

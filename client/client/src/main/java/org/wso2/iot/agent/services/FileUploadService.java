@@ -48,6 +48,7 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
 
+import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPConnectionClosedException;
 import org.apache.commons.net.ftp.FTPSClient;
@@ -67,6 +68,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 import static org.wso2.iot.agent.utils.FileTransferUtils.cleanupStreams;
 import static org.wso2.iot.agent.utils.FileTransferUtils.fileTransferExceptionCause;
@@ -108,7 +110,7 @@ public class FileUploadService extends IntentService {
      *
      * @param operation - Operation object.
      */
-    public void uploadFile(Operation operation) throws AndroidAgentException {
+    private void uploadFile(Operation operation) throws AndroidAgentException {
 
         String fileName = "Unknown";
         validateOperation(operation);
@@ -272,7 +274,7 @@ public class FileUploadService extends IntentService {
         final String boundary = "*****";
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         if (!userName.isEmpty()) {
-            String encoded = Base64.encodeToString((userName + ":" + password).getBytes("UTF-8"), Base64.DEFAULT);  //Java 8
+            String encoded = Base64.encodeToString((userName + ":" + password).getBytes(StandardCharsets.UTF_8), Base64.DEFAULT);  //Java 8
             connection.setRequestProperty("Authorization", "Basic " + encoded);
         }
         connection.setDoInput(true);//Allow Inputs
@@ -328,6 +330,7 @@ public class FileUploadService extends IntentService {
             ftpClient.connect(host, serverPort);
             ftpClient.enterLocalPassiveMode();
             ftpClient.login(ftpUserName, ftpPassword);
+            ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
             inputStream = new FileInputStream(file);
             ftpClient.changeWorkingDirectory(uploadDirectory);
             if (ftpClient.storeFile(file.getName(), inputStream)) {
@@ -379,7 +382,7 @@ public class FileUploadService extends IntentService {
         FTPSClient ftpsClient = new FTPSClient();
         String fileName = null;
         InputStream inputStream = null;
-        Boolean loginResult = false;
+        boolean loginResult = false;
         String response;
         try {
             File file = new File(fileLocation);

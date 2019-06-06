@@ -32,12 +32,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-import static android.app.ActivityThread.TAG;
-
 /**
  * Class for listen to screen images and transform and send via session
  */
 public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
+
+    private static final String TAG = ScreenImageReader.class.getSimpleName();
+
     private final int width;
     private final int height;
     private final ImageReader imageReader;

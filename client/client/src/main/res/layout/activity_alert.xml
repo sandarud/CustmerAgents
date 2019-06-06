@@ -37,7 +37,6 @@
             android:textAppearance="@style/TextAppearance.AppCompat.Title" />
 
         <View
-            android:id="@+id/hLine"
             android:layout_width="fill_parent"
             android:layout_height="2dp"
             android:background="#1e90ff" />

@@ -46,9 +46,7 @@ import android.widget.Toast;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
-import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -69,7 +67,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         ResultCallBack{
 
     private static final String TAG = AgentDeviceAdminReceiver.class.getName();
-    public static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
+    private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
     /**
      * Called when this application is approved to be a device administrator.
@@ -77,11 +75,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onEnabled(final Context context, Intent intent) {
         super.onEnabled(context, intent);
-
-        //noinspection ConstantConditions
-        if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-            Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, true);
-        }
+        Log.i(TAG, "Device administrator enabled");
     }
 
     /**
@@ -91,13 +85,11 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     public void onDisabled(Context context, Intent intent) {
         super.onDisabled(context, intent);
 
-        Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE, false);
         //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             Toast.makeText(context, R.string.device_admin_disabled,
                     Toast.LENGTH_LONG).show();
-            String regId = Preference
-                    .getString(context, Constants.PreferenceFlag.REG_ID);
+            String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
                 startUnRegistration(context);
             } else {
@@ -111,7 +103,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
      *
      * @param context - Application context.
      */
-    public void startUnRegistration(Context context) {
+    private void startUnRegistration(Context context) {
         //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
@@ -131,7 +123,11 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             null, AgentDeviceAdminReceiver.this,
                             Constants.UNREGISTER_REQUEST_CODE);
                     try {
-                        LocalNotification.stopPolling(context);
+                        if (!CommonUtils.isServiceNotRunning(context, AgentForegroundService.class)) {
+                            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                            serviceIntent.setAction(Constants.AGENT_FOREGROUND_STOP_ACTION);
+                            context.startService(serviceIntent);
+                        }
                         CommonUtils.unRegisterClientApp(context, AgentDeviceAdminReceiver.this);
                         CommonUtils.clearAppData(context);
                     } catch (AndroidAgentException e) {
@@ -203,7 +199,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
                 }
             }
-            Intent launch = null;
+            Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
             PersistableBundle persistableBundle = intent.getParcelableExtra(
                     DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
             if (persistableBundle != null) {
@@ -211,8 +207,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
                     String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
                     if (token != null && !token.equals("")) {
-                        launch = new Intent(context, EnrollmentService.class);
-                        launch.putExtra(Constants.KIOSK_NFC_TOKEN, token);
+                        agentServiceIntent.putExtra(Constants.KIOSK_NFC_TOKEN, token);
                     }
                 }
 
@@ -223,12 +218,11 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             }
             Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
             Preference.putBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED, false);
-            if (launch != null) {
-                context.startService(launch);
+            agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(agentServiceIntent);
             } else {
-                launch = new Intent(context, SplashActivity.class);
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(launch);
+                context.startService(agentServiceIntent);
             }
         } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)){
             Intent launch = new Intent(context, EnableProfileActivity.class);

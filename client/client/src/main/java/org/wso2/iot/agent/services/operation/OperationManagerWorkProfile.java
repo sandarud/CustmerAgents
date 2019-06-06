@@ -17,7 +17,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
@@ -39,23 +38,23 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
 public class OperationManagerWorkProfile extends OperationManager {
 
     private static final String TAG = OperationManagerWorkProfile.class.getSimpleName();
-    private NotificationService notificationService;
+    private final NotificationService notificationService;
     private static final String STATUS = "status";
 
+    @SuppressWarnings("WeakerAccess") //This operation manager should be able to use outside from the package.
     public OperationManagerWorkProfile(Context context) {
         super(context);
         notificationService = super.getNotificationService();
     }
 
     @Override
-    public void wipeDevice(Operation operation) throws AndroidAgentException {
+    public void wipeDevice(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -196,7 +195,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+    public void setSystemUpdatePolicy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -204,7 +203,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void encryptStorage(Operation operation) throws AndroidAgentException {
+    public void encryptStorage(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         operation.setOperationResponse("Device already encrypted.");
         getResultBuilder().build(operation);
@@ -212,7 +211,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
+    public void changeLockCode(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -220,7 +219,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void enterpriseWipe(Operation operation) throws AndroidAgentException {
+    public void enterpriseWipe(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
         getDevicePolicyManager().wipeData(0);
@@ -350,28 +349,23 @@ public class OperationManagerWorkProfile extends OperationManager {
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, isEnable);
             CommonUtils.allowUnknownSourcesForProfile(getContext(), !isEnable);
         }
-        try {
-            if (isEnable) {
-                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Restriction added: " + key);
-                }
-            } else {
-                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Restriction cleared: " + key);
-                }
+        if (isEnable) {
+            getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Restriction added: " + key);
             }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        } catch (AndroidAgentException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse(e.getMessage());
+        } else {
+            getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Restriction cleared: " + key);
+            }
         }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
     }
 
     @Override
-    public void handleDeviceOwnerRestriction(Operation operation) throws AndroidAgentException {
+    public void handleDeviceOwnerRestriction(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -397,8 +391,8 @@ public class OperationManagerWorkProfile extends OperationManager {
                 // with packages separated by Commas.
                 enableSystemAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_enable_system_apps));
-                List<String> systemAppList = Arrays.asList(enableSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = enableSystemAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     enableSystemApp(packageName);
                     setApplicationHidden(packageName, false);
@@ -409,8 +403,8 @@ public class OperationManagerWorkProfile extends OperationManager {
                 // with packages separated by Commas.
                 hideSystemAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_hide_system_apps));
-                List<String> systemAppList = Arrays.asList(hideSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = hideSystemAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, true);
                 }
@@ -420,8 +414,8 @@ public class OperationManagerWorkProfile extends OperationManager {
                 // with packages separated by Commas.
                 unhideSystemAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_unhide_system_apps));
-                List<String> systemAppList = Arrays.asList(unhideSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = unhideSystemAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, false);
                 }
@@ -429,8 +423,8 @@ public class OperationManagerWorkProfile extends OperationManager {
             if (!profileData.isNull(getContextResources().getString(R.string.intent_extra_enable_google_play_apps))) {
                 googlePlayAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_enable_google_play_apps));
-                List<String> systemAppList = Arrays.asList(googlePlayAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = googlePlayAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     enableGooglePlayApps(packageName);
                 }
@@ -444,7 +438,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void passOperationToSystemApp(Operation operation) throws AndroidAgentException {
+    public void passOperationToSystemApp(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -517,15 +511,15 @@ public class OperationManagerWorkProfile extends OperationManager {
                         appIdentifier, appConfiguration);
                 result.put("response", "Configuration sent");
                 operation.setPayLoad(result);
-                operation.setStatus(Constants.Operation.OPERATION_VALUE_COMPLETED);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             } else {
                 operation.setOperationResponse("Error occurred while applying restrictions.");
                 operation.setPayLoad(result);
-                operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             }
 
         } catch (JSONException e) {
-            operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing restriction payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
@@ -541,7 +535,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
         JSONObject permittedApp;
         String permissionName;
-        Boolean isAllowed = false;
+        boolean isAllowed = false;
         String permittedPackageName;
         JSONArray whiteListApps;
         try {
@@ -586,7 +580,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void setPolicyBundle(Operation operation) throws AndroidAgentException {
+    public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }
 
@@ -647,7 +641,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         }
     }
 
-    public void setStatusBarDisabled(Operation operation) throws AndroidAgentException {
+    public void setStatusBarDisabled(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -655,7 +649,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void setScreenCaptureDisabled(Operation operation) throws AndroidAgentException {
+    public void setScreenCaptureDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -667,7 +661,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void setAutoTimeRequired(Operation operation) throws AndroidAgentException {
+    public void setAutoTimeRequired(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -675,7 +669,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
+    public void configureCOSUProfile(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -683,7 +677,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
+    public void setRecommendedGlobalProxy(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse("Operation not supported.");
         getResultBuilder().build(operation);
@@ -701,15 +695,15 @@ public class OperationManagerWorkProfile extends OperationManager {
                 profileName = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_profile_name));
                 //yet there is no method is given to get the current profile name.
-                //add a method to test whether profile name is set correctly once introduced.
+                //TODO: add a method to test whether profile name is set correctly once introduced.
             }
             if (!profileData.isNull(getContextResources().getString(R.string.intent_extra_enable_system_apps))) {
                 // generate the System app list which are configured by user and received to agent as a single String
                 // with packages separated by Commas.
                 systemAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_enable_system_apps));
-                List<String> systemAppList = Arrays.asList(systemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = systemAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     if (!getApplicationManager().isPackageInstalled(packageName)) {
                         policy.setCompliance(false);
@@ -721,8 +715,8 @@ public class OperationManagerWorkProfile extends OperationManager {
             if (!profileData.isNull(getContextResources().getString(R.string.intent_extra_enable_google_play_apps))) {
                 googlePlayAppsData = (String) profileData.get(getContextResources().getString(
                         R.string.intent_extra_enable_google_play_apps));
-                List<String> playStoreAppList = Arrays.asList(googlePlayAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter)));
+                String[] playStoreAppList = googlePlayAppsData.split(getContextResources().getString(
+                        R.string.split_delimiter));
                 for (String packageName : playStoreAppList) {
                     if (!getApplicationManager().isPackageInstalled(packageName)) {
                         policy.setCompliance(false);
@@ -743,7 +737,7 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;
     }

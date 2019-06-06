@@ -64,7 +64,6 @@ public class Constants {
 	public static final String TRUSTSTORE_LOCATION = BuildConfig.TRUSTSTORE_LOCATION;
 	public static final String KEYSTORE_LOCATION = BuildConfig.KEYSTORE_LOCATION;
 	public static final boolean DEBUG_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
-	public final static int ACCESS_TOKEN_AGE = 3000;
 
 	public final static String GRANT_TYPE = "grant_type";
 	public final static String GRANT_TYPE_PASSWORD = "password";
@@ -74,14 +73,11 @@ public class Constants {
 	public final static String CONTENT_TYPE_HEADER = "Content-Type";
 	public final static String DEFAULT_CONTENT_TYPE = "application/x-www-form-urlencoded";
 	public final static String CONTENT_TYPE_APPLICATION_JSON = "application/json";
-	public final static String REDIRECT_URL = "redirect_uri";
 	public final static String SCOPE = "scope";
-//	public final static String SCOPES = "default";
 	public final static String SCOPES = "default appm:read" +
 			" perm:android:enroll perm:android:disenroll" +
 			" perm:android:view-configuration perm:android:manage-configuration";
 
-	public final static String OPENID = "openid";
 	public static final String EXPIRE_TIME = "expires_on";
 	public final static String SERVER_RESPONSE_BODY = "response";
 	public final static String SERVER_RESPONSE_STATUS = "status";
@@ -95,7 +91,6 @@ public class Constants {
 	public static final String ERROR_DESCRIPTION_LABEL = "error_description";
 	public final static String APPLICATION_PACKAGE = BuildConfig.APPLICATION_PACKAGE;
 
-	public final static String ID_TOKEN = "id_token";
 	public final static String CLIENT_ID = "client_id";
 	public final static String CLIENT_SECRET = "client_secret";
 	public final static String TOKEN_ENDPOINT = "token_endpoint";

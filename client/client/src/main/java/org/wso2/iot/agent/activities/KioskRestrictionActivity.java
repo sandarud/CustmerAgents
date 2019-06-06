@@ -52,17 +52,15 @@ import org.wso2.iot.agent.utils.Constants;
  * This class handles device lock-down functionality.
  */
 public class KioskRestrictionActivity extends Activity {
-    TextView textViewKiosk;
-    TextView textViewLaunch;
-    int kioskExit;
+    private int kioskExit;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk_lock_down);
-        textViewLaunch = findViewById(R.id.textViewLaunch);
+        TextView textViewLaunch = findViewById(R.id.textViewLaunch);
         textViewLaunch.setText(Constants.DEVICE_LOCK_NOTICE);
-        textViewKiosk = findViewById(R.id.textViewKiosk);
+        TextView textViewKiosk = findViewById(R.id.textViewKiosk);
         if(Constants.COSU_SECRET_EXIT){
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -80,7 +78,6 @@ public class KioskRestrictionActivity extends Activity {
         startLockTask();
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        //noinspection ConstantConditions
         if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {

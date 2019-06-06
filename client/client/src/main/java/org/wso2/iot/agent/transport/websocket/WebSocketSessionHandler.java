@@ -62,11 +62,11 @@ public class WebSocketSessionHandler {
     private static final String TAG = WebSocketSessionHandler.class.getSimpleName();
 
     private static WebSocketSessionHandler wsInstance;
-    private Context context;
+    private final Context context;
     private int operationId;
     private AndroidWebSocketClient androidWebSocketClient;
     private static final Object instance_lock = new Object();
-    private OperationManager operationManager;
+    private final OperationManager operationManager;
     private final Object writeLockObject = new Object();
 
     /**

@@ -29,9 +29,10 @@ public class KioskProfile implements Serializable {
     private String cosuProfileRestrictionStartTime;
     private String cosuProfileRestrictionEndTime;
     private boolean isDeviceGlobalConfigEnabled;
-    DeviceGlobalConfigurations deviceGlobalConfigurations;
-    ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
-
+    private DeviceGlobalConfigurations deviceGlobalConfigurations;
+    private ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
+    // This must be activated only if isMultiUserDevice true
+    private ArrayList<UserAppConfigurations> userAppConfigurations = new ArrayList<>();
 
     public boolean isDeviceGlobalConfigEnabled() {
         return isDeviceGlobalConfigEnabled;
@@ -56,9 +57,6 @@ public class KioskProfile implements Serializable {
     public void setUserAppConfigurations(ArrayList<UserAppConfigurations> userAppConfigurations) {
         this.userAppConfigurations = userAppConfigurations;
     }
-
-    // This must be activated only if isMultiUserDevice true
-    ArrayList<UserAppConfigurations> userAppConfigurations = new ArrayList<>();
 
     // Getter Methods
     public String getCosuProfileRestrictionStartTime() {
@@ -109,7 +107,7 @@ public class KioskProfile implements Serializable {
         }
     }
 
-    public class PerAppConfigurations implements Serializable {
+    class PerAppConfigurations implements Serializable {
         private static final long serialVersionUID = 3333842716454532152L;
         String appId;
         String displayOrientation;
@@ -146,7 +144,7 @@ public class KioskProfile implements Serializable {
         private String kioskBackgroundImage;
         private boolean isIdleGraphicsEnabled;
         private float idleTimeout;
-        BrowserProperties browserProperties;
+        private BrowserProperties browserProperties;
         private boolean isMultiUserDevice;
         private boolean isLoginRequired;
         private String kioskLogoImage;

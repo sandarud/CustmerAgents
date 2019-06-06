@@ -34,18 +34,17 @@
  */
 package org.wso2.iot.agent.services;
 
-import android.os.AsyncTask;
-import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.ApplicationManager;
-import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.utils.Constants;
-
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
+
+import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.utils.Constants;
 
 /**
  * This class is a broadcast receiver which triggers on local notification timeouts.
@@ -96,31 +95,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 				}
 			}
 
-		} else {
-			LocalNotification.setNextPolling(context);
-			if (Constants.DEBUG_MODE_ENABLED) {
-				Log.v(TAG, "Recurring alarm; intent URI: " + intent.toUri(0));
-				Log.d(TAG, "Recurring alarm; Polling pending operations.");
-			}
-			OperationTask operationTask = new OperationTask();
-			operationTask.execute(context);
 		}
 
-	}
-
-	private static class OperationTask extends AsyncTask<Context, Void, Void> {
-
-		@Override
-		protected Void doInBackground(Context... params) {
-			if (params != null) {
-				MessageProcessor messageProcessor = new MessageProcessor(params[0]);
-				try {
-					messageProcessor.getMessages();
-				} catch (AndroidAgentException e) {
-					Log.e(TAG, "Failed to perform operation.", e);
-				}
-			}
-			return null;
-		}
 	}
 }

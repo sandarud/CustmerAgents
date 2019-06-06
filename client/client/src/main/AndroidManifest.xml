@@ -61,9 +61,12 @@
     <uses-permission android:name="android.permission.STORAGE" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <!-- System permissions used to function when signed with platform signing key -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission
         android:name="android.permission.READ_LOGS"
         tools:ignore="ProtectedPermissions" />
@@ -104,8 +107,10 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:largeHeap="true"
-        android:theme="@style/AppTheme">
-        <activity android:name=".activities.KioskVideoActivity"></activity>
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="m">
+        <activity android:name=".activities.KioskVideoActivity" />
         <activity android:name=".activities.RegistrationActivity" />
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
@@ -142,9 +147,9 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-                <action android:name="org.ws2.iot.agent.APPLICATION_UPDATED" />
-                <action android:name="org.ws2.iot.agent.APPLICATION_CRASHED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="org.wso2.iot.agent.APPLICATION_UPDATED" />
+                <action android:name="org.wso2.iot.agent.APPLICATION_CRASHED" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -155,7 +160,6 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.net.wifi.STATE_CHANGE" />
-                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
             </intent-filter>
         </receiver>
         <receiver
@@ -183,13 +187,6 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".services.CleanupTaskAlarm" />
-        <!--<receiver android:name=".services.CallBroadcastReceiver" >-->
-            <!--<intent-filter >-->
-                <!--<action android:name="android.intent.action.NEW_OUTGOING_CALL" />-->
-                <!--<action android:name="android.intent.action.PHONE_STATE"/>-->
-            <!--</intent-filter>-->
-        <!--</receiver>-->
-        <!--<service android:name=".services.IncomingOutgoingCallRecorderService" />-->
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
         <service
@@ -219,17 +216,7 @@
             </intent-filter>
         </service>
         <service
-            android:name=".services.VPNService"
-            android:permission="android.permission.BIND_VPN_SERVICE">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>
-        <service
             android:name=".services.location.LocationService"
-            android:enabled="true" />
-        <service
-            android:name=".services.location.LocationDummyService"
             android:enabled="true" />
         <service
             android:name=".services.NetworkInfoService"
@@ -333,7 +320,7 @@
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="org.ws2.iot.agent.LOCATION_UPDATE" />
+                <action android:name="org.wso2.iot.agent.LOCATION_UPDATE" />
             </intent-filter>
         </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
@@ -354,6 +341,12 @@
             android:enabled="true" />
         <service
             android:name=".services.OpenVPNConnectService"
+            android:enabled="true" />
+        <service
+            android:name=".services.AgentForegroundService"
+            android:enabled="true" />
+        <service
+            android:name=".services.MessageSyncService"
             android:enabled="true" />
     </application>
 

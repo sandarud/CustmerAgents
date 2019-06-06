@@ -48,25 +48,21 @@ import android.widget.TextView;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.utils.Constants;
-import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Set;
 
 public class AppDrawerAdapter extends BaseAdapter {
 
-    private String TAG = AppDrawerAdapter.class.getSimpleName();
-    private static final String NEW_APP = "New App";
+    private final String TAG = AppDrawerAdapter.class.getSimpleName();
 
-    private Context context;
-    private LayoutInflater inflater;
+    private final Context context;
+    private final LayoutInflater inflater;
     private ArrayList<String> appList;
 
     public AppDrawerAdapter(Context context) {
         this.context = context;
-        inflater = (LayoutInflater) context.
-                getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+        inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
     }
 
     @Override
@@ -105,7 +101,9 @@ public class AppDrawerAdapter extends BaseAdapter {
             try {
                 JSONObject webClipData = new JSONObject(packageName);
                 title = webClipData.getString(context.getResources().getString(R.string.intent_extra_title));
-            } catch (JSONException e) {}
+            } catch (JSONException e) {
+                Log.e(TAG, "Issue occurred with getting JSONObject from package name '" + packageName + "'");
+            }
 
             ApplicationInfo applicationInfo = null;
             try {

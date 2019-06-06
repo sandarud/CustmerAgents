@@ -19,10 +19,10 @@ package org.wso2.iot.agent.file.browser;
 
 public class FileListItem {
 
-    public String fileName;
-    public String type;
-    public String size;
-    public String lastModified;
+    private String fileName;
+    private String type;
+    private String size;
+    private String lastModified;
 
     public FileListItem(String name, String type, String size, String lastModified) {
         super();

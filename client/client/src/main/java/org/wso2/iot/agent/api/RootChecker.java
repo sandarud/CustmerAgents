@@ -35,12 +35,10 @@
 package org.wso2.iot.agent.api;
 
 import android.content.Context;
-import android.util.Log;
 
 import com.scottyab.rootbeer.RootBeer;
 
 import org.wso2.iot.agent.utils.Constants;
-import java.io.File;
 
 /**
  * This class represents all the APIs to check if the device is Rooted or not.

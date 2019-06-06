@@ -38,11 +38,12 @@ import java.util.Date;
  */
 public class IdentityProxy implements CallBack {
 
-    public static String clientID;
-    public static String clientSecret;
-    private static String TAG = "IdentityProxy";
+    private static final String TAG = IdentityProxy.class.getSimpleName();
+
+    static String clientID;
+    static String clientSecret;
     private static Token token = null;
-    private static IdentityProxy identityProxy = new IdentityProxy();
+    private static final IdentityProxy identityProxy = new IdentityProxy();
     private Context context;
     private static String accessTokenURL;
     private APIAccessCallBack apiAccessCallBack;

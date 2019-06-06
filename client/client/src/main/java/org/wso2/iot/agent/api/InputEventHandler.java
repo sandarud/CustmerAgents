@@ -38,8 +38,8 @@ public class InputEventHandler {
     private static final String TAG = InputEventHandler.class.getSimpleName();
 
     private static int INJECT_INPUT_EVENT_MODE_WAIT_FOR_RESULT;
-    private Object mInputManager;
-    private PowerManager powerManager;
+    private final Object mInputManager;
+    private final PowerManager powerManager;
     private Method mInjectEventMethod;
     private static InputEventHandler injectionManager;
     private static final Object instance_lock = new Object();
@@ -153,8 +153,8 @@ public class InputEventHandler {
         }
 
         if (!powerManager.isInteractive()) {
-            PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK |
-                    PowerManager.ACQUIRE_CAUSES_WAKEUP, Constants.AGENT_PACKAGE + ":ScreenLock");
+            PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                    Constants.AGENT_PACKAGE + ":ScreenLock");
             TempWakeLock.acquire(1000);
             TempWakeLock.release();
         }

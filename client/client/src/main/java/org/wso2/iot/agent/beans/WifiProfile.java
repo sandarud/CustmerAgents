@@ -33,6 +33,8 @@
 
 package org.wso2.iot.agent.beans;
 
+import android.support.annotation.NonNull;
+
 @SuppressWarnings("unused")
 public class WifiProfile {
 
@@ -51,7 +53,7 @@ public class WifiProfile {
 
         NONE("none"), WEP("wep"), WPA("wpa"), EAP("802eap");
 
-        private String value;
+        private final String value;
 
         Type(String value) {
             this.value = value;
@@ -66,6 +68,7 @@ public class WifiProfile {
             return null;
         }
 
+        @NonNull
         @Override
         public String toString() {
             return value;
@@ -76,7 +79,7 @@ public class WifiProfile {
     public enum EAPMethod {
         PEAP("peap"), TLS("tls"), TTLS("ttls"), PWD("pwd"), SIM("sim"), AKA("aka"), AKA2("aka2"), FAST("fast"), LEAP("leap");
 
-        private String value;
+        private final String value;
 
         EAPMethod(String value) {
             this.value = value;
@@ -91,6 +94,7 @@ public class WifiProfile {
             return null;
         }
 
+        @NonNull
         @Override
         public String toString() {
             return value;
@@ -100,7 +104,7 @@ public class WifiProfile {
     public enum Phase2 {
         NONE("none"), PAP("pap"), MCHAP("mchap"), MCHAPV2("mchapv2"), GTC("gtc");
 
-        private String value;
+        private final String value;
 
         Phase2(String value) {
             this.value = value;
@@ -115,6 +119,7 @@ public class WifiProfile {
             return null;
         }
 
+        @NonNull
         @Override
         public String toString() {
             return value;

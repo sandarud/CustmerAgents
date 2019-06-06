@@ -37,9 +37,9 @@ import java.util.Map;
 
 public class UserCredentialHandler {
 
-    public static String TAG = UserCredentialHandler.class.getSimpleName();
+    private static final String TAG = UserCredentialHandler.class.getSimpleName();
 
-    private ValidatorCallback validatorCallback;
+    private final ValidatorCallback validatorCallback;
 
 
     public UserCredentialHandler(ValidatorCallback validatorCallback) {
@@ -96,7 +96,7 @@ public class UserCredentialHandler {
             @Override
             protected Response<String> parseNetworkResponse(NetworkResponse response) {
                 if(Constants.DEBUG_ENABLED) {
-                    Log.d(TAG, "Response status: "+ String.valueOf(response.statusCode));
+                    Log.d(TAG, "Response status: "+ response.statusCode);
                     Log.d(TAG, "Response content: "+ new String(response.data));
                 }
                 validatorCallback.onReceiveValidationResult(new String(response.data),

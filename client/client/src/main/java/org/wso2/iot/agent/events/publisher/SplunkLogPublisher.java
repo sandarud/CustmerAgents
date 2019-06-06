@@ -22,6 +22,7 @@ import android.util.Log;
 
 import com.splunk.mint.Mint;
 import com.splunk.mint.MintLogLevel;
+
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -33,7 +34,7 @@ import java.util.HashMap;
  */
 public class SplunkLogPublisher implements DataPublisher {
     private static final String TAG = SplunkLogPublisher.class.getName();
-    private Context context;
+    private final Context context;
 
     public SplunkLogPublisher(Context context) {
         this.context = context;

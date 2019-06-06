@@ -58,20 +58,17 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.Arrays;
-import java.util.List;
-
 /**
  * This class is used to revoke the existing policy on the device.
  */
 public class PolicyRevokeHandler {
 
     private static final String TAG = PolicyRevokeHandler.class.getSimpleName();
-    private Context context;
-    private DevicePolicyManager devicePolicyManager;
-    private Resources resources;
-    private ComponentName deviceAdmin;
-    private ApplicationManager applicationManager;
+    private final Context context;
+    private final DevicePolicyManager devicePolicyManager;
+    private final Resources resources;
+    private final ComponentName deviceAdmin;
+    private final ApplicationManager applicationManager;
 
     public PolicyRevokeHandler(Context context) {
         this.context = context;
@@ -336,7 +333,7 @@ public class PolicyRevokeHandler {
     /**
      * This method is used to remove an existing always-on VPN configuration.
      */
-    public void disableAlwaysOnVpnPackage() {
+    private void disableAlwaysOnVpnPackage() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
@@ -346,7 +343,7 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeWorkProfile(Operation operation) throws AndroidAgentException {
+    private void revokeWorkProfile(Operation operation) {
         String enableSystemAppsData;
         String hideSystemAppsData;
         String showSystemAppsData;
@@ -356,8 +353,8 @@ public class PolicyRevokeHandler {
             if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
                 enableSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_enable_system_apps));
-                List<String> systemAppList = Arrays.asList(enableSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = enableSystemAppsData.split(resources.getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, true);
                 }
@@ -365,8 +362,8 @@ public class PolicyRevokeHandler {
             if (!profileData.isNull(resources.getString(R.string.intent_extra_hide_system_apps))) {
                 hideSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_hide_system_apps));
-                List<String> systemAppList = Arrays.asList(hideSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = hideSystemAppsData.split(resources.getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, false);
                 }
@@ -374,8 +371,8 @@ public class PolicyRevokeHandler {
             if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
                 showSystemAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_unhide_system_apps));
-                List<String> systemAppList = Arrays.asList(showSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = showSystemAppsData.split(resources.getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     setApplicationHidden(packageName, true);
                 }
@@ -383,8 +380,8 @@ public class PolicyRevokeHandler {
             if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_google_play_apps))) {
                 googlePlayAppsData = (String) profileData.get(resources.getString(
                         R.string.intent_extra_enable_google_play_apps));
-                List<String> systemAppList = Arrays.asList(googlePlayAppsData.split(resources.getString(
-                        R.string.split_delimiter)));
+                String[] systemAppList = googlePlayAppsData.split(resources.getString(
+                        R.string.split_delimiter));
                 for (String packageName : systemAppList) {
                     uninstallGooglePlayApps(packageName);
                 }
@@ -547,14 +544,14 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
-    private void revokeOwnersRestrictionPolicy(Operation operation) throws AndroidAgentException {
+    private void revokeOwnersRestrictionPolicy(Operation operation) {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }
 
-    private void revokeDeviceOwnerRestrictionPolicy(Operation operation) throws AndroidAgentException {
+    private void revokeDeviceOwnerRestrictionPolicy(Operation operation) {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
@@ -569,7 +566,7 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeStatusBarDisabledPolicy() throws AndroidAgentException {
+    private void revokeStatusBarDisabledPolicy() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
                 devicePolicyManager.setStatusBarDisabled(deviceAdmin, false);
@@ -577,7 +574,7 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeAutoTimeRestrictionPolicy() throws AndroidAgentException {
+    private void revokeAutoTimeRestrictionPolicy() {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.setAutoTimeRequired(deviceAdmin, false);
         }
@@ -618,7 +615,7 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeRunTimePermissionPolicyOperation() throws AndroidAgentException {
+    private void revokeRunTimePermissionPolicyOperation() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                     devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {

@@ -48,7 +48,7 @@ import java.util.Map;
  */
 public class InputStreamVolleyRequest extends Request<byte[]> {
     private final Response.Listener<byte[]> mListener;
-    private Map<String, String> mParams;
+    private final Map<String, String> mParams;
 
     //create a static map for directly accessing headers.
     Map<String, String> responseHeaders ;

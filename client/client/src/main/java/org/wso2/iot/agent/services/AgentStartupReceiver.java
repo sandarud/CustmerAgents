@@ -54,8 +54,6 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.EventRegistry;
-import org.wso2.iot.agent.services.location.LocationDummyService;
-import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -70,7 +68,7 @@ import java.util.List;
  */
 public class AgentStartupReceiver extends BroadcastReceiver {
 
-    public static final int DEFAULT_ID = -1;
+    private static final int DEFAULT_ID = -1;
     private static final String TAG = AgentStartupReceiver.class.getSimpleName();
     private Resources resources;
 
@@ -84,8 +82,8 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                 && !isNetworkConnected(context, intent)) {
             return;
         }
-        if (!Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_ACTIVE)) {
-            Log.e(TAG, "Device is not active.");
+        if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
+            Log.e(TAG, "Device is not registered.");
             return;
         }
 
@@ -105,17 +103,15 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             registerEvent.register();
         }
 
-        Intent locationIntent;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            locationIntent = new Intent(context, LocationDummyService.class);
-            context.startForegroundService(locationIntent);
-        } else {
-            locationIntent = new Intent(context, LocationService.class);
-            context.startService(locationIntent);
-        }
-
-        if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-            LocalNotification.startPolling(context);
+        if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
+                && CommonUtils.isServiceNotRunning(context, AgentForegroundService.class)) {
+            Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
+            agentForegroundServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.startForegroundService(agentForegroundServiceIntent);
+            } else {
+                context.startService(agentForegroundServiceIntent);
+            }
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {

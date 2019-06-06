@@ -24,19 +24,21 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Parcelable;
 import android.security.KeyChain;
 import android.support.v4.content.FileProvider;
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.List;
 
 public class BackgroundActivity extends Activity {
 
@@ -44,7 +46,7 @@ public class BackgroundActivity extends Activity {
 
     private int operationId;
     private String appUri;
-    private ArrayList<SSLCertificate> certList;
+    private List<SSLCertificate> certList;
     private int certListNextItemIndex = 0;
 
     @Override
@@ -65,15 +67,18 @@ public class BackgroundActivity extends Activity {
             startActivity(uninstallIntent);
             finish();
         } else if (getIntent().hasExtra(Constants.Operation.CERT_LIST)) {
-            certList = getIntent().getParcelableArrayListExtra(Constants.Operation.CERT_LIST);
-            if (!certList.isEmpty()) {
-                try {
-                    installCertFromList();
-                } catch (AndroidAgentException e) {
-                    Log.e(TAG, e.getMessage(), e);
+            Serializable serializableExtra = getIntent().getSerializableExtra(Constants.Operation.CERT_LIST);
+            if (serializableExtra instanceof CertList) {
+                certList = ((CertList) serializableExtra).getCertList();
+                if (!certList.isEmpty()) {
+                    try {
+                        installCertFromList();
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                    }
+                } else {
+                    finish();
                 }
-            } else {
-                finish();
             }
         }
     }
@@ -174,9 +179,9 @@ public class BackgroundActivity extends Activity {
             String certName;
             if (sslCertificate.getCertName() == null
                 || sslCertificate.getCertName().equals(Constants.EMPTY_STRING)) {
-                certName = sslCertificate.getCertName();
-            } else {
                 certName = Constants.Operation.DEFAULT_CERT_NAME;
+            } else {
+                certName = sslCertificate.getCertName();
             }
             installIntent.putExtra(KeyChain.EXTRA_NAME, certName);
             startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);

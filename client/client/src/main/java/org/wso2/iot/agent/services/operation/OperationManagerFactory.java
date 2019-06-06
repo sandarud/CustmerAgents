@@ -28,8 +28,8 @@ import org.wso2.iot.agent.utils.Constants;
  */
 public class OperationManagerFactory {
 
-    private Context context;
-    private DevicePolicyManager manager;
+    private final Context context;
+    private final DevicePolicyManager manager;
 
     public OperationManagerFactory(Context context) {
         this.context = context;

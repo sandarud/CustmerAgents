@@ -107,7 +107,7 @@ public class FileDownloadService extends IntentService {
      *
      * @param operation - Operation object.
      */
-    public void downloadFile(Operation operation) throws AndroidAgentException {
+    private void downloadFile(Operation operation) throws AndroidAgentException {
         String fileName = null;
         validateOperation(operation);
         try {
@@ -188,7 +188,7 @@ public class FileDownloadService extends IntentService {
         }
     }
 
-    public void handleOperationError(Operation operation, String message, Exception exception)
+    private void handleOperationError(Operation operation, String message, Exception exception)
             throws AndroidAgentException {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
         operation.setOperationResponse(message);
@@ -455,7 +455,7 @@ public class FileDownloadService extends IntentService {
      * @param fileName - name of the file which caused exception.
      * @return - Exception cause.
      */
-    public String fileTransferExceptionCause(Exception ex, String fileName) {
+    private String fileTransferExceptionCause(Exception ex, String fileName) {
         if (ex.getCause() != null) {
             return fileName + " upload failed. Error :- " + ex.getCause().getMessage();
         } else {
@@ -473,7 +473,7 @@ public class FileDownloadService extends IntentService {
      * fileName ( optional for isUpload = false ).
      * @throws URISyntaxException - Malformed URL.
      */
-    public String[] urlSplitter(Operation operation, String fileURL, boolean isUpload)
+    private String[] urlSplitter(Operation operation, String fileURL, boolean isUpload)
             throws URISyntaxException, AndroidAgentException {
         String serverPort = null;
         URI url = new URI(fileURL);

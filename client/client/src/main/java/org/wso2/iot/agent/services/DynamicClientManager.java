@@ -36,7 +36,7 @@ package org.wso2.iot.agent.services;
 
 import android.content.Context;
 import android.util.Log;
-import com.android.volley.AuthFailureError;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -50,6 +50,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ResultCallBack;
+import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
@@ -59,7 +60,6 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
-import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.HashMap;
@@ -73,12 +73,10 @@ import static org.wso2.iot.agent.utils.Constants.DYNAMIC_CLIENT_UNREGISTER_REQUE
 public class DynamicClientManager implements APIResultCallBack {
 
     private static final String TAG = DynamicClientManager.class.getSimpleName();
-    private static final String USER_ID = "userId";
-    private static final String CONSUMER_KEY = "consumerKey";
     private static final String APPLICATION_NAME = "applicationName";
     private static final int MAX_RETRIES = 3;
-    private Context context;
-    ResultCallBack callback;
+    private final Context context;
+    private final ResultCallBack callback;
 
     public DynamicClientManager(Context context, ResultCallBack callback) {
         this.context = context;
@@ -162,7 +160,7 @@ public class DynamicClientManager implements APIResultCallBack {
     private void sendRequest(final EndPointInfo endPointInfo,
                              final APIResultCallBack apiResultCallback, final int requestCode,
                              final String username, final String password) {
-        RequestQueue queue =  null;
+        RequestQueue queue;
         int requestMethod = 0;
         org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS httpMethod = endPointInfo.getHttpMethod();
         switch (httpMethod) {
@@ -178,6 +176,7 @@ public class DynamicClientManager implements APIResultCallBack {
             queue = ServerUtilities.getCertifiedHttpClient();
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
+            return;
         }
 
         JsonObjectRequest request = null;
@@ -204,7 +203,7 @@ public class DynamicClientManager implements APIResultCallBack {
                                                                       org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
                                                                       statusCode
                                                               );
-                                                              if (com.android.volley.ParseError.class.isInstance(error)) {
+                                                              if (error instanceof com.android.volley.ParseError) {
                                                                   responseParams.put(
                                                                           org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
                                                                           "Invalid tenant domain"
@@ -224,7 +223,7 @@ public class DynamicClientManager implements APIResultCallBack {
                 protected Response<JSONObject> parseNetworkResponse(NetworkResponse response) {
                     String result = new String(response.data);
                     if(org.wso2.iot.agent.proxy.utils.Constants.DEBUG_ENABLED) {
-                        if(result != null && !result.isEmpty()) {
+                        if (!result.isEmpty()) {
                             Log.d(TAG, "Result :" + result);
                         }
                     }
@@ -237,7 +236,7 @@ public class DynamicClientManager implements APIResultCallBack {
                 }
 
                 @Override
-                public Map<String, String> getHeaders() throws AuthFailureError {
+                public Map<String, String> getHeaders() {
                     Map<String, String> headers = new HashMap<>();
                     headers.put("Content-Type", "application/json");
                     headers.put("Accept", "application/json");
@@ -258,11 +257,15 @@ public class DynamicClientManager implements APIResultCallBack {
         } catch (JSONException e) {
             Log.e(TAG, "Failed to parse request JSON", e);
         }
-        request.setRetryPolicy(new DefaultRetryPolicy(
-                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-        queue.add(request);
+        if (request != null) {
+            request.setRetryPolicy(new DefaultRetryPolicy(
+                    org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
+                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+            queue.add(request);
+        } else {
+            Log.e(TAG, "Unexpected state. 'request' is null");
+        }
     }
 
     /**
@@ -271,7 +274,7 @@ public class DynamicClientManager implements APIResultCallBack {
     private void sendRequest(final EndPointInfo endPointInfo,
                              final APIResultCallBack apiResultCallback, final int requestCode,
                              final String adminAccessToken) {
-        RequestQueue queue =  null;
+        RequestQueue queue;
         int requestMethod = 0;
         org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS httpMethod = endPointInfo.getHttpMethod();
         switch (httpMethod) {
@@ -287,6 +290,7 @@ public class DynamicClientManager implements APIResultCallBack {
             queue = ServerUtilities.getCertifiedHttpClient();
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
+            return;
         }
 
         JsonObjectRequest request = null;
@@ -313,7 +317,7 @@ public class DynamicClientManager implements APIResultCallBack {
                                     org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
                                     statusCode
                             );
-                            if (com.android.volley.ParseError.class.isInstance(error)) {
+                            if (error instanceof com.android.volley.ParseError) {
                                 responseParams.put(
                                         org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
                                         "Invalid tenant domain"
@@ -333,7 +337,7 @@ public class DynamicClientManager implements APIResultCallBack {
                 protected Response<JSONObject> parseNetworkResponse(NetworkResponse response) {
                     String result = new String(response.data);
                     if(org.wso2.iot.agent.proxy.utils.Constants.DEBUG_ENABLED) {
-                        if(result != null && !result.isEmpty()) {
+                        if (!result.isEmpty()) {
                             Log.d(TAG, "Result :" + result);
                         }
                     }
@@ -346,7 +350,7 @@ public class DynamicClientManager implements APIResultCallBack {
                 }
 
                 @Override
-                public Map<String, String> getHeaders() throws AuthFailureError {
+                public Map<String, String> getHeaders() {
                     Map<String, String> headers = new HashMap<>();
                     headers.put("Content-Type", "application/json");
                     headers.put("Accept", "application/json");
@@ -364,11 +368,15 @@ public class DynamicClientManager implements APIResultCallBack {
         } catch (JSONException e) {
             Log.e(TAG, "Failed to parse request JSON", e);
         }
-        request.setRetryPolicy(new DefaultRetryPolicy(
-                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
-                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-        queue.add(request);
+        if (request != null) {
+            request.setRetryPolicy(new DefaultRetryPolicy(
+                    org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
+                    DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                    DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+            queue.add(request);
+        } else {
+            Log.e(TAG, "Unexpected state. 'request' is null");
+        }
     }
 
     @Override

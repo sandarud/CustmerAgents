@@ -101,8 +101,8 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentBroadcastReceiver;
-import org.wso2.iot.agent.services.LocalNotification;
 import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -132,9 +132,19 @@ public class KioskActivity extends Activity {
     private static final int BUFFER_OFFSET = 0;
     private static InputStreamVolleyRequest volleyDownloadRequest;
     private final String TAG = KioskActivity.class.getSimpleName();
-    ResponseReceiver receiver;
-    Handler idleTimerHandler;
-    Runnable idleTimer;
+    private final Set<String> primaryUserApps = new HashSet<>();
+    /**
+     * Event on which user clicks sign in to login as kiosk multi user.
+     */
+    private final View.OnClickListener onClickKioskMultiUserSignIn = new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            Intent intent = new Intent(context, KioskMultipleUserAuthenticationActivity.class);
+            intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
+            startActivity(intent);
+        }
+    };
+    private ResponseReceiver receiver;
     private Context context;
     private ImageView imageViewBatteryPlugged;
     private TextView textViewNoApps;
@@ -156,13 +166,14 @@ public class KioskActivity extends Activity {
     private Button btnKioskMultiUserSignIn;
     private KioskProfile kioskProfile;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
-    private Set<String> primaryUserApps = new HashSet<>();
+    private Handler idleTimerHandler;
     private String singleModeApplication = null;
     private String wallpaperName;
     private String logoName;
     private String appTitle;
     private String ks_app_package = null;
     private EnrollmentBroadcastReceiver ebReceiver;
+    private Runnable idleTimer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -170,8 +181,6 @@ public class KioskActivity extends Activity {
         setContentView(R.layout.activity_kiosk);
         context = this.getApplicationContext();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        Preference.putBoolean(getApplicationContext(),
-                Constants.PreferenceFlag.DEVICE_ACTIVE, true);
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);
         textViewTime = findViewById(R.id.textTime);
         textViewDate = findViewById(R.id.textViewDate);
@@ -249,7 +258,6 @@ public class KioskActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        //noinspection ConstantConditions
         if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
@@ -398,23 +406,6 @@ public class KioskActivity extends Activity {
         dialog.show();
     }
 
-    private void showRingDialog() {
-        final Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.device_ring_kiosk);
-        dialog.setTitle("Device Ring");
-        Button dialogButton = dialog.findViewById(R.id.deviceRingKioskButton);
-        dialogButton.setText("Dismiss");
-        // if button is clicked, close the custom dialog
-        dialogButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dialog.dismiss();
-                stopRing();
-            }
-        });
-        dialog.show();
-    }
-
     private void checkAndDisplayDeviceInitializing() {
         Thread thread = new Thread() {
             @Override
@@ -432,13 +423,18 @@ public class KioskActivity extends Activity {
                             break;
                         }
                     }
-                    textViewInitializingMsg.setText(R.string.error_auto_enrollment_fail);
-                    if (!Preference.
-                            getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
-                        textViewInitializingMsg.setVisibility(View.INVISIBLE);
-                    }
-                    progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
-                    refreshAppDrawer();
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            textViewInitializingMsg.setText(R.string.error_auto_enrollment_fail);
+                            if (!Preference.
+                                    getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
+                                textViewInitializingMsg.setVisibility(View.INVISIBLE);
+                            }
+                            progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
+                            refreshAppDrawer();
+                        }
+                    });
                 } catch (InterruptedException e) {
                     Log.e(TAG, "Thread is interrupted");
                 }
@@ -469,7 +465,7 @@ public class KioskActivity extends Activity {
                                         Locale.ENGLISH).format(Calendar.getInstance().getTime());
                                 textViewTime.setText(time);
                                 textViewDate.setText(date);
-                                textViewBattery.setText(String.valueOf(power.getLevel()) +
+                                textViewBattery.setText(power.getLevel() +
                                         Constants.LAUNCHER_PERCENTAGE_MARK);
                                 //Add an icon to indicate charging
                                 String plugged = power.getPlugged();
@@ -506,7 +502,13 @@ public class KioskActivity extends Activity {
 
     private void startPolling() {
         if (!Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-            LocalNotification.startPolling(getApplicationContext());
+            Intent intent = new Intent(this, AgentForegroundService.class);
+            intent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent);
+            } else {
+                startService(intent);
+            }
         }
     }
 
@@ -711,11 +713,28 @@ public class KioskActivity extends Activity {
         startHandler();
     }
 
-    public void stopHandler() {
+    private void showRingDialog() {
+        final Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.device_ring_kiosk);
+        dialog.setTitle("Device Ring");
+        Button dialogButton = dialog.findViewById(R.id.deviceRingKioskButton);
+        dialogButton.setText(getResources().getText(R.string.txt_dismiss));
+        // if button is clicked, close the custom dialog
+        dialogButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                stopRing();
+            }
+        });
+        dialog.show();
+    }
+
+    private void stopHandler() {
         idleTimerHandler.removeCallbacks(idleTimer);
     }
 
-    public void startHandler() {
+    private void startHandler() {
         idleTimerHandler.postDelayed(idleTimer, (long) idleTime * 1000);
     }
 
@@ -723,7 +742,7 @@ public class KioskActivity extends Activity {
      * Check the download directory and download links
      * @param kioskProfile Kiosk policy global configurations
      */
-    public void setIdleMedia(KioskProfile kioskProfile) {
+    private void setIdleMedia(KioskProfile kioskProfile) {
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
         if (globalConfigurations != null) {
@@ -741,6 +760,7 @@ public class KioskActivity extends Activity {
                 if (isDirCreated) {
                     if (mediaFolder.isDirectory()) {
                         for (File child : mediaFolder.listFiles()) {
+                            //noinspection ResultOfMethodCallIgnored
                             child.delete();
                         }
                     }
@@ -768,7 +788,7 @@ public class KioskActivity extends Activity {
      * Check theme media download directory , download links and pass data to download method
      * @param kioskProfile Kiosk policy global configurations
      */
-    public void checkThemeDirectory(KioskProfile kioskProfile) {
+    private void checkThemeDirectory(KioskProfile kioskProfile) {
 
         String themeFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
                 Constants.KIOSK_THEME_DIRECTORY;
@@ -811,7 +831,7 @@ public class KioskActivity extends Activity {
     /**
      * Change kiosk theme components according to theme changes
      */
-    public void setTheme() {
+    private void setTheme() {
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
         ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
@@ -1022,7 +1042,7 @@ public class KioskActivity extends Activity {
             ComponentName adminComponent = new ComponentName(context,
                     AgentDeviceAdminReceiver.class);
             devicePolicyManager.setLockTaskPackages(adminComponent,
-                    packages.toArray(new String[packages.size()]));
+                    packages.toArray(new String[0]));
         }
     }
 
@@ -1163,17 +1183,5 @@ public class KioskActivity extends Activity {
             }
         }
     }
-
-    /**
-     * Event on which user clicks sign in to login as kiosk multi user.
-     */
-    private View.OnClickListener onClickKioskMultiUserSignIn = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            Intent intent = new Intent(context, KioskMultipleUserAuthenticationActivity.class);
-            intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
-            startActivity(intent);
-        }
-    };
 
 }

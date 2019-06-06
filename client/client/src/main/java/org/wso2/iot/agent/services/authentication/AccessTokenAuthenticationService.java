@@ -18,7 +18,6 @@
 package org.wso2.iot.agent.services.authentication;
 
 import android.content.Context;
-import android.text.TextUtils;
 import android.util.Log;
 
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
@@ -28,17 +27,15 @@ import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
  */
 public class AccessTokenAuthenticationService extends AuthenticationService {
 
-    private String adminAccessToken;
     private static final String TAG = AccessTokenAuthenticationService.class.getSimpleName();
 
-    public AccessTokenAuthenticationService(Context context, String adminAccessToken) {
+    AccessTokenAuthenticationService(Context context, String adminAccessToken) {
         super(context, adminAccessToken);
-        this.adminAccessToken = adminAccessToken;
     }
 
     @Override
     public void doAuthenticate(AuthenticationCallback callback) {
-        authenticationCallback = callback;
+        setAuthenticationCallback(callback);
         Log.i(TAG, "EMM auto enrollment using Oauth (accessToken)");
         obtainClientCredentials();
     }
