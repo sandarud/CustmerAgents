@@ -187,13 +187,6 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".services.CleanupTaskAlarm" />
-        <!--<receiver android:name=".services.CallBroadcastReceiver" >-->
-        <!--<intent-filter >-->
-        <!--<action android:name="android.intent.action.NEW_OUTGOING_CALL" />-->
-        <!--<action android:name="android.intent.action.PHONE_STATE"/>-->
-        <!--</intent-filter>-->
-        <!--</receiver>-->
-        <!--<service android:name=".services.IncomingOutgoingCallRecorderService" />-->
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
         <service

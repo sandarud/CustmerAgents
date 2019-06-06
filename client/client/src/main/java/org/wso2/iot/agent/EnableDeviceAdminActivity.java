@@ -73,8 +73,6 @@ public class EnableDeviceAdminActivity extends Activity {
 			if (resultCode == Activity.RESULT_OK) {
 				CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
 				Log.i("onActivityResult", "Administration enabled!");
-//				Intent intent = new Intent(EnableDeviceAdminActivity.this, IncomingOutgoingCallRecorderService.class);
-//				startService(intent);
 			} else {
 				Log.i("onActivityResult", "Administration enable FAILED!");
 			}
