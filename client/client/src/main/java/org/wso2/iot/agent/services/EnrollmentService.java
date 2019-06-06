@@ -37,11 +37,13 @@ package org.wso2.iot.agent.services;
 
 import android.app.AlertDialog;
 import android.app.IntentService;
+import android.app.Service;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.IBinder;
 import android.support.annotation.NonNull;
 import android.text.TextUtils;
 import android.util.Log;
@@ -78,19 +80,22 @@ import java.util.Map;
  * For this service to function properly, all the Mutual SSL related configurations should be properly performed.
  * Please refer product documentation for more information on Auto Enrollment process.
  */
-public class EnrollmentService extends IntentService implements APIResultCallBack, AuthenticationCallback {
+public class EnrollmentService extends Service implements APIResultCallBack, AuthenticationCallback {
     private static final String TAG = EnrollmentService.class.getSimpleName();
-    private Context context;
     private DeviceInfoPayload deviceInfoBuilder;
 
-    public EnrollmentService() {
-        super(TAG);
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
     }
 
     @Override
-    protected void onHandleIntent(Intent intent) {
-        context = this.getApplicationContext();
+    public void onDestroy() {
+        super.onDestroy();
+    }
 
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
         DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
         if (!deviceCompatibility.getCode()) {
@@ -129,7 +134,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             Log.e(TAG, msg);
             handleError(msg);
         }
-
+        return START_STICKY;
     }
 
     private void startEnrollment() {
@@ -142,7 +147,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     private void startEnrollment(String username, String password, Tenant tenant) {
         Log.i(TAG, "EMM auto enrollment initiated using username/password.");
         AuthenticationService authenticationService =
-                AuthenticationServiceFactory.getAuthenticationService(context, username, password, tenant);
+                AuthenticationServiceFactory.getAuthenticationService(this, username, password, tenant);
         doAuthenticate(authenticationService);
 
     }
@@ -150,16 +155,16 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
     private void startEnrollment(String accessToken) {
         Log.i(TAG, "EMM auto enrollment initiated using access token.");
         AuthenticationService authenticationService =
-                AuthenticationServiceFactory.getAuthenticationService(context, accessToken);
+                AuthenticationServiceFactory.getAuthenticationService(this, accessToken);
         doAuthenticate(authenticationService);
     }
 
     private void doAuthenticate(AuthenticationService authenticationService) {
-        if (CommonUtils.isNetworkAvailable(context)) {
-            CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
+        if (CommonUtils.isNetworkAvailable(this)) {
+            CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOST);
 
             //Setting default ownership to COPE
-            Preference.putString(context, Constants.DEVICE_TYPE, Constants.OWNERSHIP_COPE);
+            Preference.putString(this, Constants.DEVICE_TYPE, Constants.OWNERSHIP_COPE);
             authenticationService.doAuthenticate(this);
         } else {
             String msg = "Auto enrollment failed due to network issues.";
@@ -178,10 +183,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             String responseStatus;
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS);
-                Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
+                Preference.putString(this, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(this));
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
-                    if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                    if (Constants.NOTIFIER_FCM.equals(Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
                         registerFCM();
                     } else {
                         finishEnrollment();
@@ -211,22 +216,23 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     private void finishEnrollment() {
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
-        String registrationId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
+        String registrationId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
-            registrationId = CommonUtils.getAndroidId(context);
-            Preference.putString(context, Constants.PreferenceFlag.REG_ID, registrationId);
+            registrationId = CommonUtils.getAndroidId(this);
+            Preference.putString(this, Constants.PreferenceFlag.REG_ID, registrationId);
         }
-        Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, true);
+        Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
         if (!CommonUtils.isDeviceAdminActive(this)) {
             startDeviceAdminPrompt();
         }
-        if (CommonUtils.isServiceNotRunning(context, LocationService.class)){
-            Intent serviceIntent = new Intent(context, LocationService.class);
-            context.startService(serviceIntent);
+        if (CommonUtils.isServiceNotRunning(this, LocationService.class)){
+            Intent serviceIntent = new Intent(this, LocationService.class);
+            this.startService(serviceIntent);
         }
         startEvents();
         startPolling();
         notifyListeners(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
+        stopSelf();
     }
 
     /**
@@ -282,7 +288,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
 
     private void getConfigurationsFromServer() {
         String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
+        String prefIP = Preference.getString(this.getApplicationContext(), Constants.PreferenceFlag.IP);
         if (prefIP != null) {
             ipSaved = prefIP;
         }
@@ -292,7 +298,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(ipSaved);
             CommonUtils.callSecuredAPI(EnrollmentService.this,
-                                       utils.getAPIServerURL(context) + Constants.CONFIGURATION_ENDPOINT,
+                                       utils.getAPIServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
                                        org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET, null, EnrollmentService.this,
                                        Constants.CONFIGURATION_REQUEST_CODE
             );
@@ -324,33 +330,33 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                                         Constants.PreferenceFlag.NOTIFIER_TYPE)){
                                     String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim();
                                     if (type.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
-                                        Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
+                                        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_FCM);
                                     }else{
-                                        Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE,
+                                        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                              Constants.NOTIFIER_LOCAL);
                                     }
                                 } else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
                                         equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
                                         Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()){
-                                    Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
+                                    Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
                                                       Integer.valueOf(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
                                                               .trim()));
                                 } else if(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
                                         equals(Constants.PreferenceFlag.SHARED_PREF_GCM)){
-                                    Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
+                                    Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
                                                          param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
                                 } else if (param.getString(Constants.PreferenceFlag
                                         .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
                                     String version = param.getString(Constants.PreferenceFlag
                                             .SHARED_PREF_CONFIG_VALUE);
                                     if (!TextUtils.isEmpty(version)) {
-                                        Preference.putInt(context, Constants.SERVER_VERSION,
+                                        Preference.putInt(this, Constants.SERVER_VERSION,
                                                 CommonUtils.getServerVersionCode(version));
                                     }
                                 }
                             }
-                            String notifierType = Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE);
+                            String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
                             if (notifierType == null || notifierType.isEmpty()) {
                                 setDefaultNotifier();
                             }
@@ -379,23 +385,23 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             Log.e(TAG, "Empty configuration response.");
             setDefaultNotifier();
         }
-        deviceInfoBuilder = new DeviceInfoPayload(context);
-        String deviceIdentifier = CommonUtils.getAndroidId(context);
-        Preference.putString(context, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
+        deviceInfoBuilder = new DeviceInfoPayload(this);
+        String deviceIdentifier = CommonUtils.getAndroidId(this);
+        Preference.putString(this, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
         registerDevice();
     }
 
     private void setDefaultNotifier(){
-        Preference.putString(context, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-        Preference.putInt(context,Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
+        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
+        Preference.putInt(this,Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
                           Constants.DEFAULT_INTERVAL);
     }
 
     private void registerDevice() {
         Log.i(TAG, "EMM auto enrollment, registration started.");
-        String type = Preference.getString(context,
+        String type = Preference.getString(this,
                 Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
-        String username = Preference.getString(context,
+        String username = Preference.getString(this,
                 Constants.PreferenceFlag.SHARED_PREF_USERNAME);
         try {
             deviceInfoBuilder.build(type, username);
@@ -404,10 +410,10 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
         }
 
         // Check network connection availability before calling the API.
-        if (CommonUtils.isNetworkAvailable(context)) {
+        if (CommonUtils.isNetworkAvailable(this)) {
             // Call device registration API.
             String ipSaved = Constants.DEFAULT_HOST;
-            String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
+            String prefIP = Preference.getString(this.getApplicationContext(), Constants.PreferenceFlag.IP);
             if (prefIP != null) {
                 ipSaved = prefIP;
             }
@@ -416,7 +422,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 utils.setServerIP(ipSaved);
 
                 CommonUtils.callSecuredAPI(EnrollmentService.this,
-                                           utils.getAPIServerURL(context) + Constants.REGISTER_ENDPOINT,
+                                           utils.getAPIServerURL(this) + Constants.REGISTER_ENDPOINT,
                                            org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
                                            deviceInfoBuilder.getDeviceInfoPayload(),
                                            EnrollmentService.this,
@@ -456,7 +462,7 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 @Override
                 public void onSuccess(InstanceIdResult instanceIdResult) {
                     String token = instanceIdResult.getToken();
-                    Preference.putString(context, Constants.FCM_REG_ID, token);
+                    Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token);
                     try {
                         sendRegistrationId();
                     } catch (AndroidAgentException e) {
@@ -482,12 +488,12 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
      */
     private void sendRegistrationId() throws AndroidAgentException {
         Log.i(TAG, "IoT Agent auto enrollment, FCM ID retrieval successful, updating enrollment");
-        DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
+        DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(this);
         deviceInfoPayload.build();
 
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
         String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
+        String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
         if (prefIP != null) {
             ipSaved = prefIP;
         }
@@ -495,9 +501,9 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
             ServerConfig utils = new ServerConfig();
             utils.setServerIP(ipSaved);
 
-            String url = utils.getAPIServerURL(context) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(context);
+            String url = utils.getAPIServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(this);
 
-            CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+            CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
                                        replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);
         } else {
             Log.e(TAG, "There is no valid IP to contact the server");
@@ -517,8 +523,8 @@ public class EnrollmentService extends IntentService implements APIResultCallBac
                 new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
-                        CommonUtils.disableAdmin(context);
-                        Preference.putBoolean(context, Constants.PreferenceFlag.REGISTERED, false);
+                        CommonUtils.disableAdmin(EnrollmentService.this);
+                        Preference.putBoolean(EnrollmentService.this, Constants.PreferenceFlag.REGISTERED, false);
                         stopSelf();
                     }
                 });

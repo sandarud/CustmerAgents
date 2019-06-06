@@ -134,6 +134,7 @@ public class AgentForegroundService extends Service {
                     startService(enrollmentServiceIntent);
 
                     Intent kioskIntent = new Intent(this, KioskActivity.class);
+                    kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(kioskIntent);
                 } else {
                     Intent launchAgentIntent = new Intent(this, SplashActivity.class);
