@@ -49,6 +49,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
+import android.util.Log;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -75,6 +76,9 @@ import java.util.List;
  * This class represents all the device information related APIs.
  */
 public class DeviceInfo {
+
+	private static final String TAG = DeviceInfo.class.getSimpleName();
+
 	private final Context context;
 	private final TelephonyManager telephonyManager;
 	private final DevicePolicyManager devicePolicyManager;
@@ -122,7 +126,7 @@ public class DeviceInfo {
 	public String getOSBuildDate() {
 		if (Constants.SYSTEM_APP_ENABLED) {
 			CommonUtils.callSystemApp(context, Constants.Operation.GET_FIRMWARE_BUILD_DATE, null, null);
-            String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
+			String buildDate = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_OS_BUILD_DATE);
 			if (buildDate != null) {
 				return buildDate;
 			} else {
@@ -137,7 +141,8 @@ public class DeviceInfo {
 	 * Returns the OS version.
 	 * @return - Device OS version.
 	 */
-	public String getOsVersion() {final String codename;
+	public String getOsVersion() {
+		final String codename;
 		switch (Build.VERSION.SDK_INT) {
 			case Build.VERSION_CODES.LOLLIPOP:
 			case Build.VERSION_CODES.LOLLIPOP_MR1:
@@ -163,7 +168,7 @@ public class DeviceInfo {
 				codename = String.valueOf(Build.VERSION.SDK_INT);
 				break;
 		}
-		return Build.VERSION.RELEASE + " ( " + codename + " ) ";
+		return Build.VERSION.RELEASE + " (" + codename + ")";
 	}
 
 	/**
@@ -178,13 +183,14 @@ public class DeviceInfo {
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"})
+	// We are checking the permission with hasPermission()
 	public String getIMEI() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
 		}
 		String deviceId;
-	 	if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
 		}
 
@@ -200,7 +206,8 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"}) // We are checking the permission with hasPermission()
+	@SuppressLint({"MissingPermission", "HardwareIds"})
+	// We are checking the permission with hasPermission()
 	public String getIMSINumber() throws AndroidAgentException {
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
@@ -278,7 +285,7 @@ public class DeviceInfo {
 			if (!ipAddresses.isEmpty()) {
 				// We need to ensure maximum IP address length won't exceed 100 chars to be compatible with
 				// previous versions.
-				if (serverVersion < Constants.ServerVersion.IOTS_350){
+				if (serverVersion < Constants.ServerVersion.IOTS_350) {
 					while (ipAddresses.size() > 4) {
 						ipAddresses.remove(ipAddresses.size() - 1);
 					}
@@ -328,9 +335,37 @@ public class DeviceInfo {
 	 * Returns the hardware serial number.
 	 * @return - Hardware serial number.
 	 */
-	@SuppressLint("HardwareIds")
+	@SuppressLint({"HardwareIds", "MissingPermission"})
 	public String getDeviceSerialNumber() {
-		return Build.SERIAL;
+		String serialNumber;
+
+		try {
+			Class<?> c = Class.forName("android.os.SystemProperties");
+			Method get = c.getMethod("get", String.class);
+
+			serialNumber = (String) get.invoke(c, "gsm.sn1");
+			if (serialNumber.equals(""))
+				serialNumber = (String) get.invoke(c, "ril.serialnumber");
+			if (serialNumber.equals(""))
+				serialNumber = (String) get.invoke(c, "ro.serialno");
+			if (serialNumber.equals(""))
+				serialNumber = (String) get.invoke(c, "sys.serialnumber");
+			if (serialNumber.equals("")
+					&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+					&& CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE))
+				serialNumber = Build.getSerial();
+			if (serialNumber.equals(""))
+				serialNumber = Build.SERIAL;
+
+			// If none of the methods above worked
+			if (serialNumber.equals(""))
+				serialNumber = null;
+		} catch (Exception e) {
+			Log.e(TAG, "Error occurred while getting the serial number of the device.", e);
+			serialNumber = Build.SERIAL;
+		}
+
+		return serialNumber;
 	}
 
 	/**
