@@ -47,7 +47,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
 import android.support.v4.app.ActivityCompat;
-import android.support.v4.widget.NestedScrollView;
 import android.support.v7.widget.DividerItemDecoration;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -57,6 +56,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -102,7 +102,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
         //set focus scrollbar to up on Create
-        NestedScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
+        ScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
         scrollView.setFocusableInTouchMode(true);
         scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
         initializeItems();
@@ -256,13 +256,6 @@ public class DisplayDeviceInfoActivity extends Activity {
         DeviceInfo deviceInfo = new DeviceInfo(this.getApplicationContext());
         deviceState = new DeviceState(this.getApplicationContext());
 
-        itemList.add(new DeviceInfoHolder(R.drawable.android_filled_96, "Device", deviceInfo.getDeviceName()));
-        itemList.add(new DeviceInfoHolder(R.drawable.market_square_96, "Vendor", deviceInfo.getDeviceManufacturer()));
-        itemList.add(new DeviceInfoHolder(R.drawable.smartphone_tablet_filled_96, "Model", deviceInfo.getDeviceModel()));
-        itemList.add(new DeviceInfoHolder(R.drawable.android_os_100, "OS", deviceInfo.getOsVersion()));
-        itemList.add(new DeviceInfoHolder(R.drawable.device_information_96, "Serial", deviceInfo.getDeviceSerialNumber()));
-        itemList.add(new DeviceInfoHolder(R.drawable.wi_fi_96, "MAC Address", deviceInfo.getMACAddress()));
-
         String imeiString = null;
         try{
             imeiString = deviceInfo.getIMEI();
@@ -273,14 +266,19 @@ public class DisplayDeviceInfoActivity extends Activity {
         if (imeiString == null) {
             imeiString = "N/A";
         }
-        itemList.add(new DeviceInfoHolder(R.drawable.cell_phone_filled_96, "IMEI", imeiString));
+
+        itemList.add(new DeviceInfoHolder(R.drawable.circuit_icon, "IMEI", imeiString));
+        itemList.add(new DeviceInfoHolder(R.drawable.device_icon, "Device", deviceInfo.getDeviceName()));
+        itemList.add(new DeviceInfoHolder(R.drawable.network_card_100, "MAC Address", deviceInfo.getMACAddress()));
+        itemList.add(new DeviceInfoHolder(R.drawable.module_icon_96, "Model", deviceInfo.getDeviceModel()));
+
         String operators;
         if (deviceInfo.getNetworkOperatorName() != null) {
             operators = deviceInfo.getNetworkOperatorName();
         } else {
             operators = getResources().getString(R.string.info_label_no_sim);
         }
-        itemList.add(new DeviceInfoHolder(R.drawable.cellular_network_96, "Operator", operators));
+        itemList.add(new DeviceInfoHolder(R.drawable.engineering_jcon_96, "Operator", operators));
 
         String imsiString = null;
         try{
@@ -289,7 +287,7 @@ public class DisplayDeviceInfoActivity extends Activity {
             Log.e(TAG, "Unable to get IMSI", e);
         }
         if (imsiString != null) {
-            itemList.add(new DeviceInfoHolder(R.drawable.sim_card_100, "IMSI", imsiString));
+            itemList.add(new DeviceInfoHolder(R.drawable.imsi_icon, "IMSI", imsiString));
         }
 
         String mPhoneNumber = null;
@@ -299,11 +297,12 @@ public class DisplayDeviceInfoActivity extends Activity {
             Log.e(TAG, "Unable to get Phone Number", e);
         }
         if (mPhoneNumber != null) {
-            itemList.add(new DeviceInfoHolder(R.drawable.number_pad_96, "Phone Number", mPhoneNumber));
+            itemList.add(new DeviceInfoHolder(R.drawable.device_icon, "Phone Number", mPhoneNumber));
         }
 
-        itemList.add(new DeviceInfoHolder(R.drawable.unlock_100, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.rooted) : getResources().getString(R.string.not_rooted)));
-        itemList.add(new DeviceInfoHolder(R.drawable.encrypt_96, "Encryption Enable",
+        itemList.add(new DeviceInfoHolder(R.drawable.versions_icon_100, "OS", deviceInfo.getOsVersion()));
+        itemList.add(new DeviceInfoHolder(R.drawable.access_icon_96, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.rooted) : getResources().getString(R.string.not_rooted)));
+        itemList.add(new DeviceInfoHolder(R.drawable.data_encryption_96, "Encryption Enable",
                 deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
     }
 
