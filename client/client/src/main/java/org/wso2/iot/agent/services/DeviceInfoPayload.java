@@ -260,6 +260,15 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getIpAddresses());
         properties.add(property);
 
+        try {
+            property = new Device.Property();
+            property.setName(Constants.Device.ACCOUNTS);
+            property.setValue(deviceInfo.getAccounts());
+            properties.add(property);
+        } catch (AndroidAgentException e) {
+            Log.e(TAG, "Unable to get accounts details.", e);
+        }
+
         property = new Device.Property();
         property.setName(Constants.Device.MODEL);
         property.setValue(deviceInfo.getDeviceModel());
