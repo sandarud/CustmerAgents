@@ -512,6 +512,7 @@ public class Constants {
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
         public static final String IP_ADDRESSES = "IP_ADDRESSES";
+        public static final String ACCOUNTS = "ACCOUNTS";
         public static final String BLUETOOTH_MAC = "BLUETOOTH_MAC";
         public static final String WIFI_TETHERING_ENABLED = "WIFI_TETHERING_ENABLED";
         public static final String BT_TETHERING_ENABLED = "BT_TETHERING_ENABLED";

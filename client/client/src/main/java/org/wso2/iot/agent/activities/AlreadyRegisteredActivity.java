@@ -223,7 +223,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
                 android.Manifest.permission.ACCESS_FINE_LOCATION,
                 android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 android.Manifest.permission.RECORD_AUDIO,
-                android.Manifest.permission.PROCESS_OUTGOING_CALLS};
+                android.Manifest.permission.PROCESS_OUTGOING_CALLS,
+                android.Manifest.permission.READ_CONTACTS};
 
         List<String> permissionsNotGranted = new ArrayList<>();
         for (String permission : requiredPermissions) {

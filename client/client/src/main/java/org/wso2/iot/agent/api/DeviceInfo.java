@@ -35,6 +35,8 @@
 package org.wso2.iot.agent.api;
 
 import android.Manifest;
+import android.accounts.Account;
+import android.accounts.AccountManager;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothAdapter;
@@ -49,6 +51,7 @@ import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
@@ -454,4 +457,29 @@ public class DeviceInfo {
         }
     }
 
+
+	/**
+	 * This method is used to get accounts in the device.
+	 *
+	 * @return JSON String of Accounts which contains the account name and type
+	 */
+    public String getAccounts() throws AndroidAgentException {
+		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)) {
+			throw new AndroidAgentException(Manifest.permission.READ_CONTACTS + " has not granted.");
+		}
+		List<JsonObject> accountNames = new ArrayList<>();
+		AccountManager accountManager = (AccountManager) context
+				.getSystemService(Context.ACCOUNT_SERVICE);
+		if (accountManager != null) {
+			Account[] accounts = accountManager.getAccounts();
+			JsonObject accountJson;
+			for (Account account : accounts) {
+				accountJson = new JsonObject();
+				accountJson.addProperty("name", account.name);
+				accountJson.addProperty("type", account.type);
+				accountNames.add(accountJson);
+			}
+		}
+		return new Gson().toJson(accountNames);
+	}
 }
