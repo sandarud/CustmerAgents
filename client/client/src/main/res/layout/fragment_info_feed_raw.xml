@@ -21,7 +21,7 @@
             android:id="@+id/iconImage"
             android:layout_width="50dp"
             android:layout_height="50dp"
-            android:src="@drawable/module_icon_96"
+            android:src="@drawable/device_information_96"
             android:scaleType="centerInside"
             android:contentDescription="@string/app_name" />
 
