@@ -72,10 +72,10 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AlertActivity;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
+import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -415,12 +415,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void ringDevice(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        Intent intent = new Intent(context, AlertActivity.class);
-        intent.putExtra(resources.getString(R.string.intent_extra_type), resources.getString(R.string.intent_extra_ring));
-        intent.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.intent_extra_stop_ringing));
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-        context.startActivity(intent);
+        Intent ringInt = new Intent(context, RingActivity.class);
+        ringInt.putExtra(resources.getString(R.string.intent_extra_type), resources.getString(R.string.intent_extra_ring));
+        ringInt.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.intent_extra_stop_ringing));
+        ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                         Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
+        context.startActivity(ringInt);
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Ringing is activated on the device");
@@ -1805,13 +1805,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             if (!getDevicePolicyManager().isActivePasswordSufficient()) {
-                Intent intent = new Intent(getContext(), AlertActivity.class);
-                intent.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_PASSWORD_SETTING);
-                intent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
-                        getContextResources().getString(R.string.policy_violation_password_tail));
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
-                        | Intent.FLAG_ACTIVITY_NEW_TASK);
-                getContext().startActivity(intent);
+                Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
+                CommonUtils.displayNotification(getContext(),
+                                                R.drawable.ic_warning_white_24dp,
+                                                Constants.INTENT_EXTRA_PASSWORD_SETTING_TITLE,
+                                                getContextResources().getString(R.string.policy_violation_password_tail),
+                                                pass_intent,
+                                                Constants.CHANGE_PASSCODE,
+                                                Constants.CHANGE_PASSCODE_NOTIFICATION_ID);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);

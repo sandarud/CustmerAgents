@@ -111,6 +111,7 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
         tools:targetApi="m">
+        <activity android:name=".activities.RingActivity"/>
         <activity android:name=".activities.KioskVideoActivity" />
         <activity android:name=".activities.RegistrationActivity" />
         <activity
@@ -245,9 +246,6 @@
         <activity
             android:name=".activities.PinCodeActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".activities.AlertActivity"
-            android:theme="@android:style/Theme.Holo.Dialog.NoActionBar" />
         <activity
             android:name=".activities.ScreenShareActivity"
             android:theme="@android:style/Theme.Holo.Dialog.NoActionBar" />

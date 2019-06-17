@@ -16,7 +16,7 @@
  * under the License.
  *
  *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ *  Copyright (c) 2019, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
  *
  *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
  *  Version 2.0 (the "License"); you may not use this file except
@@ -34,52 +34,55 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.app.Activity;
-import android.app.admin.DevicePolicyManager;
 import android.content.Context;
-import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.support.v7.app.AppCompatActivity;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.view.View.OnClickListener;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.widget.Button;
 import android.widget.TextView;
-
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.services.NotificationService;
 
-/**
- * Activity which is used to show alerts throughout the application.
- */
-public class AlertActivity extends Activity {
+public class RingActivity extends AppCompatActivity {
+    private static final int DEFAULT_FLAG = 0;
+    private static final String DEVICE_OPERATION_RING = "ring";
+    private static final String OPEN_LOCK_SETTINGS = "lock_settings";
+    private static final String TAG = RingActivity.class.getSimpleName();
+    private AudioManager audio;
     private String messageTitle;
     private String messageText;
     private Ringtone defaultRingtone;
     private String type;
-    private AudioManager audio;
     private int operationId;
     private int ringerMode;
     private int ringerVolume;
-    private static final int DEFAULT_FLAG = 0;
-    private static final String DEVICE_OPERATION_RING = "ring";
-    private static final String OPEN_LOCK_SETTINGS = "lock_settings";
-
-    private static final String TAG = AlertActivity.class.getSimpleName();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_alert);
-
-        Button btnOK = findViewById(R.id.btnOK);
-        TextView txtMessage = findViewById(R.id.txtMessage);
-        TextView txtMessageTitle = findViewById(R.id.txtMessageTitle);
+        setContentView(R.layout.activity_ring);
+        final Animation animation = AnimationUtils.loadAnimation(this, R.anim.pulse);
+        Button btnOK = findViewById(R.id.ok_btn);
+        btnOK.setAnimation(animation);
+        TextView txtMessage = findViewById(R.id.ring_text);
+        TextView txtMessageTitle = findViewById(R.id.ring_text_title);
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+
+        final Window window = getWindow();
+        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                     WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD |
+                     WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
+                     WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
+                     WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON );
 
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
@@ -107,48 +110,54 @@ public class AlertActivity extends Activity {
         if (extras != null && extras.containsKey(getResources().getString(R.string.intent_extra_operation_id))) {
             operationId = extras.getInt(getResources().getString(R.string.intent_extra_operation_id));
         }
-
         txtMessageTitle.setText(messageTitle);
         txtMessage.setText(messageText);
 
-        btnOK.setOnClickListener(new OnClickListener() {
+        btnOK.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (DEVICE_OPERATION_RING.equalsIgnoreCase(type)) {
-                    stopRing();
-                    AlertActivity.this.finish();
-                } else if (OPEN_LOCK_SETTINGS.equalsIgnoreCase(type)) {
-                    openPasswordSettings();
-                    AlertActivity.this.finish();
-                } else {
-                    updateNotification(operationId);
-                    AlertActivity.this.finish();
-                }
+                stopRing();
             }
         });
     }
 
-    /**
-     * This method stops the device ring.
-     */
+    @Override
+    protected void onUserLeaveHint()
+    {
+        super.onUserLeaveHint();
+        stopRing();
+    }
+
     private void stopRing() {
         if (defaultRingtone != null && defaultRingtone.isPlaying()) {
             defaultRingtone.stop();
         }
         audio.setStreamVolume(AudioManager.STREAM_RING, ringerVolume, DEFAULT_FLAG);
         audio.setRingerMode(ringerMode);
+        RingActivity.this.finish();
+
     }
 
-    /**
-     * This method is used to start ringing the phone.
+    /***
+     * used to disable action of back button
      */
+    @Override
+    public void onBackPressed() {
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopRing();
+    }
+
     private void startRing() {
         if (audio != null) {
             ringerMode = audio.getRingerMode();
             ringerVolume = audio.getStreamVolume(AudioManager.STREAM_RING);
             audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
             audio.setStreamVolume(AudioManager.STREAM_RING, audio.getStreamMaxVolume(AudioManager.STREAM_RING),
-                    AudioManager.FLAG_PLAY_SOUND);
+                                  AudioManager.FLAG_PLAY_SOUND);
 
             Uri defaultRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE);
 
@@ -167,32 +176,5 @@ public class AlertActivity extends Activity {
         }
     }
 
-    /**
-     * This method is used to open screen lock password settings screen.
-     */
-    private void openPasswordSettings() {
-        Intent intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
-        startActivity(intent);
-    }
-
-    /**
-     * This is used to disable the action of back button press.
-     */
-    @Override
-    public void onBackPressed() {
-        //do nothing
-    }
-
-    private void updateNotification(int id) {
-        NotificationService notificationService = NotificationService.getInstance(this);
-        if (notificationService == null) {
-            Log.e(TAG, "Cannot update notification status");
-        }
-        if (notificationService != null) {
-            notificationService.updateNotification(id);
-        } else {
-            Log.e(TAG, "Notification manager unavailable");
-        }
-    }
 
 }

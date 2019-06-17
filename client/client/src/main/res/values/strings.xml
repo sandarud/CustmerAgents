@@ -187,6 +187,8 @@
     <string name="button_continue">Continue</string>
     <string name="button_exit">Exit</string>
     <string name="txt_message_title">Entgra Device Management</string>
+    <string name="company_title">Entgra</string>
+    <string name="ringing_text">Your Device is Ringing</string>
     <string name="btn_sign_in">Sign In</string>
     <string name="btn_sign_out">Sign Out</string>
     <string name="button_agree">Agree</string>
