@@ -34,6 +34,7 @@
     <color name="message_yellow">#FE8118</color>
     <color name="disable_gray">#bababa</color>
     <color name="disable_gray2">#D8CECECE</color>
+    <color name="red">#FF4700</color>
 
     <!-- google's material design colours from
 http://www.google.com/design/spec/style/color.html#color-ui-color-palette -->

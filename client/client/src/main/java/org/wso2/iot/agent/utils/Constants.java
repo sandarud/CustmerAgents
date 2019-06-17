@@ -188,10 +188,12 @@ public class Constants {
     public static final String TOKEN_EXPIRED = "token_expired";
     public static final String TOKEN_FAILURE_ATTEMPTS = "token_failures";
     public static final String PERMISSION_MISSING = "permission_missing";
+    public static final String CHANGE_PASSCODE = "change passcode";
     public static final String LOCATION_DISABLED = "location_disabled";
     public static final int SIGN_IN_NOTIFICATION_ID = 0;
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
+    public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 3;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
@@ -843,6 +845,7 @@ public class Constants {
     // Intent Extras
     public static final String INTENT_EXTRA_TYPE = "type";
     public static final String INTENT_EXTRA_PASSWORD_SETTING = "lock_settings";
+    public static final String INTENT_EXTRA_PASSWORD_SETTING_TITLE = "Device Lock Settings";
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
 
     //Operation Values

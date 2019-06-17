@@ -1,0 +1,21 @@
+<!--
+ ~ Copyright (c) 2019, Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ ~
+ ~ Entgra (pvt) Ltd. licenses this file to you under the Apache License,
+ ~ Version 2.0 (the "License"); you may not use this file except
+ ~ in compliance with the License.
+ ~ You may obtain a copy of the License at
+ ~
+ ~    http://www.apache.org/licenses/LICENSE-2.0
+ ~
+ ~ Unless required by applicable law or agreed to in writing,
+ ~ software distributed under the License is distributed on an
+ ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ ~ KIND, either express or implied.  See the License for the
+ ~ specific language governing permissions and limitations
+ ~ under the License.
+-->
+<vector android:height="60dp" android:viewportHeight="485.227"
+    android:viewportWidth="485.227" android:width="60dp" xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#FF3F00" android:pathData="M438.3,443.723l-32.161,32.165c-5.745,5.713 -22.561,9.325 -23.069,9.325c-101.816,0.858 -199.839,-39.124 -271.88,-111.175C38.943,301.806 -1.082,203.396 0.031,101.285c0,-0.061 3.687,-16.407 9.418,-22.094L41.61,46.998c11.803,-11.784 34.399,-17.116 50.227,-11.845l6.781,2.28c15.831,5.273 32.371,22.745 36.753,38.825l16.202,59.44c4.396,16.108 -1.515,39.031 -13.299,50.82l-21.501,21.499c21.085,78.154 82.376,139.424 160.484,160.543l21.501,-21.497c11.789,-11.789 34.77,-17.684 50.876,-13.296l59.439,16.228c16.051,4.354 33.524,20.871 38.826,36.72l2.254,6.781C455.419,409.336 450.089,431.938 438.3,443.723zM442.333,0l-64.321,64.327L313.68,0l-42.896,42.884l64.341,64.324l-64.341,64.322l42.896,42.914l64.331,-64.354l64.321,64.354l42.886,-42.914l-64.331,-64.322l64.331,-64.324L442.333,0z"/>
+</vector>
