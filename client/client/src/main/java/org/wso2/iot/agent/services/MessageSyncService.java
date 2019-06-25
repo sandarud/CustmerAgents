@@ -90,7 +90,6 @@ public class MessageSyncService extends Service implements APIResultCallBack {
 
     private static final String TAG = MessageSyncService.class.getSimpleName();
 
-    private static List<Operation> replyPayload;
     private static volatile boolean isInCriticalPath = false;
     private static volatile long lastSyncAt = 0L;
     private OperationProcessor operationProcessor;
@@ -99,6 +98,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private boolean isRebootTriggered = false;
     private boolean isUpgradeTriggered = false;
     private boolean isEnterpriseWipeTriggered = false;
+    private volatile List<Operation> replyPayload;
     private volatile AgentForegroundService agentForegroundService;
     private volatile boolean mServiceBound = false;
 
@@ -167,6 +167,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             mServiceBound = false;
         }
         Log.d(TAG, "Sync service terminated");
+        replyPayload = null;
     }
 
     private void finishSync() {
