@@ -189,6 +189,10 @@ public class AgentForegroundService extends Service {
             mHandler.removeCallbacks(syncMessages);
         }
 
+        if (!CommonUtils.isServiceNotRunning(this, MessageSyncService.class)) {
+            stopService(syncServiceIntent);
+        }
+
         if (!CommonUtils.isServiceNotRunning(this, LocationService.class)) {
             Intent serviceIntent = new Intent(this, LocationService.class);
             stopService(serviceIntent);
