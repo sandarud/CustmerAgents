@@ -18,7 +18,7 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.content.Context;
-import android.support.test.runner.AndroidJUnit4;
+import androidx.test.runner.AndroidJUnit4;
 import android.util.Log;
 
 import org.json.JSONException;
@@ -36,7 +36,7 @@ import org.wso2.iot.agent.services.operation.util.SFTPTestServer;
 import java.io.File;
 import java.io.IOException;
 
-import static android.support.test.InstrumentationRegistry.getTargetContext;
+import static androidx.test.InstrumentationRegistry.getTargetContext;
 
 /**
  * Test class for OperationManager.java

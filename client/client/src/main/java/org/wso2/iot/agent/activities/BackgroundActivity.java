@@ -25,7 +25,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.security.KeyChain;
-import android.support.v4.content.FileProvider;
+import androidx.core.content.FileProvider;
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
@@ -37,7 +37,6 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 
 public class BackgroundActivity extends Activity {
@@ -140,7 +139,7 @@ public class BackgroundActivity extends Activity {
                         Constants.AppState.INSTALL_FAILED);
                 Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
             }
-            if (Preference.getBoolean(this,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Preference.getBoolean(this,
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
                 CommonUtils.allowUnknownSourcesForProfile(this, false);
             }

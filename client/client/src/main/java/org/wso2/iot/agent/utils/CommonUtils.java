@@ -58,11 +58,13 @@ import android.os.Build;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.NotificationCompat;
 import android.util.Base64;
 import android.util.Log;
 import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -114,13 +116,10 @@ import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.security.auth.x500.X500Principal;
@@ -744,6 +743,7 @@ public class CommonUtils {
         return Math.round((Math.abs(timeDistance) / 1000) / 60);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -801,195 +801,155 @@ public class CommonUtils {
     }
 
     /**
-     * Get the Current Date and Time
-     *
-     * @param pattern get the format pattern
-     * @return - Send the Date and Time with given pattern.
-     */
-    public static String getCurrentDateAndTime(String pattern) {
-        DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
-        Date date = Calendar.getInstance().getTime();
-        return dateFormat.format(date);
-    }
-
-    /**
      * Get relevant policy key for the operation
      *
      * @param code operation code
      * @return - relevant policy key for the operation code
      */
     public static String getPolicyKey(String code) {
-        String key;
-        switch (code) {
-            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
-                } else {
-                    Log.e(TAG,"android version not supported for ALLOW PARENT PROFILE APP LINKING");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_VPN:
-                key = UserManager.DISALLOW_CONFIG_VPN;
-                break;
-            case Constants.Operation.DISALLOW_INSTALL_APPS:
-                key = UserManager.DISALLOW_INSTALL_APPS;
-                break;
-            case Constants.Operation.DISALLOW_ADJUST_VOLUME:
-                key = UserManager.DISALLOW_ADJUST_VOLUME;
-                break;
-            case Constants.Operation.DISALLOW_SMS:
-                key = UserManager.DISALLOW_SMS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
-                key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
-                key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
-                key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_TETHERING:
-                key = UserManager.DISALLOW_CONFIG_TETHERING;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_WIFI:
-                key = UserManager.DISALLOW_CONFIG_WIFI;
-                break;
-            case Constants.Operation.DISALLOW_SAFE_BOOT:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.DISALLOW_SAFE_BOOT;
-                } else {
-                    Log.e(TAG,"android version not supported for DISALLOW SAFE BOOT");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_OUTGOING_CALLS:
-                key = UserManager.DISALLOW_OUTGOING_CALLS;
-                break;
-            case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
-                key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
-                break;
-            case Constants.Operation.DISALLOW_CREATE_WINDOWS:
-                key = UserManager.DISALLOW_CREATE_WINDOWS;
-                break;
-            case Constants.Operation.DISALLOW_FACTORY_RESET:
-                key = UserManager.DISALLOW_FACTORY_RESET;
-                break;
-            case Constants.Operation.DISALLOW_REMOVE_USER:
-                key = UserManager.DISALLOW_REMOVE_USER;
-                break;
-            case Constants.Operation.DISALLOW_ADD_USER:
-                key = UserManager.DISALLOW_ADD_USER;
-                break;
-            case Constants.Operation.DISALLOW_NETWORK_RESET:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.DISALLOW_NETWORK_RESET;
-                } else {
-                    Log.e(TAG,"Device SDK version not supported for DISALLOW NETWORK RESET ");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-                key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
-                break;
-            case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
-                key = UserManager.DISALLOW_USB_FILE_TRANSFER;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
-                key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
-                break;
-            case Constants.Operation.DISALLOW_APPS_CONTROL:
-                key = UserManager.DISALLOW_APPS_CONTROL;
-                break;
-            case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
-                key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
-                break;
-            case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-                key = UserManager.DISALLOW_DEBUGGING_FEATURES;
-                break;
-            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-                key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
-                break;
-            case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
-                key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
-                break;
-            case Constants.Operation.DISALLOW_OUTGOING_BEAM:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                    key = UserManager.DISALLOW_OUTGOING_BEAM;
-                } else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW OUTGOING BEAM");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_SHARE_LOCATION:
-                key = UserManager.DISALLOW_SHARE_LOCATION;
-                break;
-            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-                key = UserManager.DISALLOW_UNINSTALL_APPS;
-                break;
-            case Constants.Operation.ENSURE_VERIFY_APPS:
-                key = UserManager.ENSURE_VERIFY_APPS;
-                break;
-            case Constants.Operation.DISALLOW_SET_WALLPAPER:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    key = UserManager.DISALLOW_SET_WALLPAPER;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW SET WALLPAPER");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_SET_USER_ICON:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    key = UserManager.DISALLOW_SET_USER_ICON;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW SET USER ICON");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        String key = null;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                     key = UserManager.DISALLOW_REMOVE_MANAGED_PROFILE;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW REMOVE MANAGEMENT PROFILE");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_AUTOFILL:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_AUTOFILL:
                     key = UserManager.DISALLOW_AUTOFILL;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW AUTOFILL");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_BLUETOOTH:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_BLUETOOTH:
                     key = UserManager.DISALLOW_BLUETOOTH;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
                     key = UserManager.DISALLOW_BLUETOOTH_SHARING;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH SHARING");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_DATA_ROAMING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_SET_WALLPAPER:
+                    key = UserManager.DISALLOW_SET_WALLPAPER;
+                    break;
+                case Constants.Operation.DISALLOW_SET_USER_ICON:
+                    key = UserManager.DISALLOW_SET_USER_ICON;
+                    break;
+                case Constants.Operation.DISALLOW_DATA_ROAMING:
                     key = UserManager.DISALLOW_DATA_ROAMING;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW DATA ROAMING");
-                    key = code;
-                }
-                break;
-            default:
-                key = code;
-                break;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            switch (code) {
+                case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                    key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
+                    break;
+                case Constants.Operation.DISALLOW_SAFE_BOOT:
+                    key = UserManager.DISALLOW_SAFE_BOOT;
+                    break;
+                case Constants.Operation.DISALLOW_NETWORK_RESET:
+                    key = UserManager.DISALLOW_NETWORK_RESET;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            if (Constants.Operation.DISALLOW_OUTGOING_BEAM.equals(code)) {
+                key = UserManager.DISALLOW_OUTGOING_BEAM;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_CONFIG_VPN:
+                    key = UserManager.DISALLOW_CONFIG_VPN;
+                    break;
+                case Constants.Operation.DISALLOW_ADJUST_VOLUME:
+                    key = UserManager.DISALLOW_ADJUST_VOLUME;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
+                    key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
+                    break;
+                case Constants.Operation.DISALLOW_SMS:
+                    key = UserManager.DISALLOW_SMS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
+                    key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_TETHERING:
+                    key = UserManager.DISALLOW_CONFIG_TETHERING;
+                    break;
+                case Constants.Operation.DISALLOW_OUTGOING_CALLS:
+                    key = UserManager.DISALLOW_OUTGOING_CALLS;
+                    break;
+                case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
+                    key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
+                    break;
+                case Constants.Operation.DISALLOW_CREATE_WINDOWS:
+                    key = UserManager.DISALLOW_CREATE_WINDOWS;
+                    break;
+                case Constants.Operation.DISALLOW_FACTORY_RESET:
+                    key = UserManager.DISALLOW_FACTORY_RESET;
+                    break;
+                case Constants.Operation.DISALLOW_ADD_USER:
+                    key = UserManager.DISALLOW_ADD_USER;
+                    break;
+                case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
+                    key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
+                    break;
+                case Constants.Operation.DISALLOW_APPS_CONTROL:
+                    key = UserManager.DISALLOW_APPS_CONTROL;
+                    break;
+                case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
+                    key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
+                    break;
+                case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
+                    key = UserManager.DISALLOW_DEBUGGING_FEATURES;
+                    break;
+                case Constants.Operation.ENSURE_VERIFY_APPS:
+                    key = UserManager.ENSURE_VERIFY_APPS;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_INSTALL_APPS:
+                    key = UserManager.DISALLOW_INSTALL_APPS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
+                    key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                    key = UserManager.DISALLOW_CONFIG_WIFI;
+                    break;
+                case Constants.Operation.DISALLOW_REMOVE_USER:
+                    key = UserManager.DISALLOW_REMOVE_USER;
+                    break;
+                case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
+                    key = UserManager.DISALLOW_USB_FILE_TRANSFER;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
+                    key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
+                    break;
+                case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                    key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
+                    break;
+                case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
+                    key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
+                    break;
+                case Constants.Operation.DISALLOW_SHARE_LOCATION:
+                    key = UserManager.DISALLOW_SHARE_LOCATION;
+                    break;
+                case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+                    key = UserManager.DISALLOW_UNINSTALL_APPS;
+                    break;
+            }
+        }
+
+        if (key == null) {
+            Log.w(TAG, "Device SDK version " + Build.VERSION.SDK_INT + " is not supporting for policy " + code);
         }
         return key;
     }

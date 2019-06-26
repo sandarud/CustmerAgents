@@ -27,8 +27,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.v4.content.FileProvider;
-import android.support.v7.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -237,7 +237,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
             // Valid 0,1,2
             if(browserProperties.getMixedContentMode() >= 0
                     && browserProperties.getMixedContentMode() < 3) {
-                wwBrowser.getSettings().setMixedContentMode(browserProperties.getMixedContentMode());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    wwBrowser.getSettings().setMixedContentMode(browserProperties.getMixedContentMode());
+                }
             }
 
             if (browserProperties.isTopBarEnabled() || Constants.COSU_SECRET_EXIT) {
@@ -650,7 +652,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 }
             } else if (intent.getAction()
                     .equals(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY)) {
-                stopLockTask();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    stopLockTask();
+                }
                 finish();
             }
         }
@@ -664,7 +668,9 @@ public class SecureBrowserActivity extends AppCompatActivity {
             wwBrowser.clearFormData();
             wwBrowser.clearHistory();
             wwBrowser.clearSslPreferences();
-            CookieManager.getInstance().removeAllCookies(null);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                CookieManager.getInstance().removeAllCookies(null);
+            }
             WebViewDatabase.getInstance(context).clearFormData();
             WebViewDatabase.getInstance(context).clearHttpAuthUsernamePassword();
             WebStorage.getInstance().deleteAllData();

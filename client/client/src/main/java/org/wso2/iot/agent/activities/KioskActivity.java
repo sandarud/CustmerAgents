@@ -71,6 +71,8 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import androidx.annotation.RequiresApi;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -200,7 +202,9 @@ public class KioskActivity extends Activity {
                 public void onClick(View v) {
                     kioskExit++;
                     if (kioskExit == 6) {
-                        stopLockTask();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            stopLockTask();
+                        }
                     }
                 }
             });
@@ -225,8 +229,8 @@ public class KioskActivity extends Activity {
         //Brightness seekbar operation
         try {
             //Get the current system brightness state
-            brightness = android.provider.Settings.System.getInt(
-                    getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS);
+            brightness = Settings.System.getInt(
+                    getContentResolver(), Settings.System.SCREEN_BRIGHTNESS);
             seekBarBrightness.setProgress(brightness);
         } catch (Exception e) {
             e.printStackTrace();
@@ -252,7 +256,9 @@ public class KioskActivity extends Activity {
         });
 
         try {
-            startLockTask();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                startLockTask();
+            }
         } catch (Exception e) {
             Log.e(TAG, e.getMessage());
         }
@@ -334,8 +340,10 @@ public class KioskActivity extends Activity {
                     setIdleMedia(kioskProfile);
                     checkThemeDirectory(kioskProfile);
                     setOrientation(kioskProfile);
-                    provisionSingleModeApp();
-                    provisionKioskMultiUser();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        provisionSingleModeApp();
+                        provisionKioskMultiUser();
+                    }
                     if (kioskProfile.isDeviceGlobalConfigEnabled()) {
                         BrowserProperties properties = kioskProfile.getEffectiveBrowserProperties(null);
                         if (properties != null && properties.isBrowserPropertyEnabled()
@@ -360,7 +368,9 @@ public class KioskActivity extends Activity {
 
     private void revokePolicy() {
         isIdleGraphicsEnabled = false;
-        loadDefaultTheme();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            loadDefaultTheme();
+        }
         btnKioskMultiUserSignIn.setVisibility(View.GONE);
         primaryUserApps.clear();
         if (!TextUtils.isEmpty(singleModeApplication)) {
@@ -372,6 +382,7 @@ public class KioskActivity extends Activity {
         singleModeApplication = null;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void loadDefaultTheme() {
         ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
         imageViewBanner.setImageAlpha(200);
@@ -609,14 +620,18 @@ public class KioskActivity extends Activity {
                         // this condition only if the kiosk profile is not null
                         if (kioskProfile.getDeviceGlobalConfigurations()
                                 .getIsSingleModeAppBuiltForKiosk()) {
-                            stopLockTask();
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                stopLockTask();
+                            }
                         } else {
-                            startLockTask();
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                startLockTask();
+                            }
                         }
                         launchKioskApp(singleModeApplication);
                     }
                 }
-                if (primaryUserApps != null && !primaryUserApps.isEmpty()) {
+                if (!primaryUserApps.isEmpty()) {
                     existingItems = new HashSet<>(primaryUserApps);
                 }
                 if (existingItems == null || existingItems.isEmpty()) {
@@ -635,8 +650,8 @@ public class KioskActivity extends Activity {
         });
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void startRing() {
-
         if (audio != null) {
             ringerMode = audio.getRingerMode();
             ringerVolume = audio.getStreamVolume(AudioManager.STREAM_RING);
@@ -697,7 +712,9 @@ public class KioskActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        stopLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            stopLockTask();
+        }
         if (receiver != null) {
             unregisterReceiver(receiver);
         }
@@ -1005,13 +1022,15 @@ public class KioskActivity extends Activity {
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (intent.getAction().equals(ACTION_RESP)) {
+            if (ACTION_RESP.equals(intent.getAction())) {
                 String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
                 String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
                 String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
                 switch (type) {
                     case Constants.Operation.DEVICE_RING: {
-                        startRing();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            startRing();
+                        }
                         showRingDialog();
                         break;
                     }
@@ -1020,14 +1039,11 @@ public class KioskActivity extends Activity {
                         break;
                     }
                 }
-            } else if (intent.getAction().equals(Constants.
-                    PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT)) {
+            } else if (Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT.equals(intent.getAction())) {
                 refreshAppDrawer();
-            } else if (intent.getAction()
-                    .equals(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT)) {
+            } else if (Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT.equals(intent.getAction())) {
                 applyKioskPolicy();
             }
-
         }
     }
 
@@ -1035,6 +1051,7 @@ public class KioskActivity extends Activity {
      * Set lock task packages for Kiosk.
      * @param packages - to lock in Kiosk mode
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setLockTaskPackages(Set<String> packages) {
         if (packages != null && !packages.isEmpty()) {
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
@@ -1049,6 +1066,7 @@ public class KioskActivity extends Activity {
     /**
      * Provision single mode app for Kiosk user based on Kiosk Profile policy.
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void provisionSingleModeApp() {
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
             if (kioskProfile.getDeviceGlobalConfigurations().getIsSingleModeApp()) {
@@ -1093,6 +1111,7 @@ public class KioskActivity extends Activity {
     /**
      * Provision kiosk multi users based on Kiosk Profile policy.
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void provisionKioskMultiUser() {
         if (kioskProfile != null) {
             if (isKioskMultiUserEnabled()) {

@@ -29,13 +29,13 @@ android {
     buildToolsVersion "28.0.3"
     defaultConfig {
         applicationId "io.entgra.iot.agent"
-        minSdkVersion 21
+        minSdkVersion 17
         targetSdkVersion 28
         multiDexEnabled true
 
-        versionCode 3060001
-        versionName "3.6.1"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        versionCode 3060002
+        versionName "3.6.2"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -650,36 +650,36 @@ dependencies {
     androidTestImplementation 'org.apache.ftpserver:ftpserver-core:1.1.1'
     androidTestImplementation 'org.apache.sshd:sshd-sftp:0.11.0'
     androidTestImplementation 'org.apache.ftpserver:ftplet-api:1.1.1'
-    androidTestImplementation 'com.android.support:support-annotations:28.0.0'
+    androidTestImplementation 'androidx.annotation:annotation:1.1.0'
     androidTestImplementation 'org.hamcrest:hamcrest-library:1.3'
-    androidTestImplementation('com.android.support.test.espresso:espresso-core:2.2.2', {
+    androidTestImplementation('androidx.test.espresso:espresso-core:3.1.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
     })
     implementation project(':iDPProxy')
     implementation('com.googlecode.json-simple:json-simple:1.1.1') {
         exclude module: 'junit'
     }
-    implementation 'com.android.support:appcompat-v7:28.0.0'
-    implementation 'com.android.support:design:28.0.0'
+    implementation 'androidx.appcompat:appcompat:1.0.2'
+    implementation 'com.google.android.material:material:1.0.0'
     implementation 'commons-io:commons-io:2.5'
-    implementation 'com.google.android.gms:play-services-base:16.1.0'
-    implementation 'com.google.android.gms:play-services-location:16.0.0'
-    implementation 'com.google.firebase:firebase-messaging:18.0.0'
+    implementation 'com.google.android.gms:play-services-base:17.0.0'
+    implementation 'com.google.android.gms:play-services-location:17.0.0'
+    implementation 'com.google.firebase:firebase-messaging:19.0.1'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.8.7'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.6.4'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.6.4'
     implementation 'org.bouncycastle:bcprov-jdk16:1.46'
     implementation 'com.google.code.gson:gson:2.8.2'
     implementation 'com.splunk.mint:mint:5.0.0'
-    implementation 'com.android.support.constraint:constraint-layout:1.1.3'
+    implementation 'androidx.constraintlayout:constraintlayout:1.1.3'
     implementation 'com.jcraft:jsch:0.1.54'
     implementation 'commons-net:commons-net:3.3'
     implementation 'org.java-websocket:Java-WebSocket:1.3.0'
-    implementation 'com.android.support:multidex:1.0.3'
+    implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'org.apache.commons:commons-lang3:3.6'
     implementation 'com.github.lzyzsd:circleprogress:1.2.1'
-    implementation 'com.android.support:recyclerview-v7:28.0.0'
-    implementation 'com.android.support:cardview-v7:28.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.0.0'
+    implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.scottyab:rootbeer-lib:0.0.7'
 }
 

@@ -50,7 +50,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
-import android.support.v4.app.NotificationCompat;
+
+import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
@@ -467,7 +469,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void configureWifi(final org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void configureWifi(final Operation operation) throws AndroidAgentException {
         WifiProfile wifiProfile;
         final JSONObject result = new JSONObject();
 
@@ -515,33 +517,35 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
 
         WiFiConfig config = new WiFiConfig(context.getApplicationContext());
-        config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
-            @Override
-            public void onCreateWifiConfig(boolean isSavedWifi) {
-                try {
-                    String status;
-                    if (isSavedWifi) {
-                        status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
-                    } else {
-                        status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
+                @Override
+                public void onCreateWifiConfig(boolean isSavedWifi) {
+                    try {
+                        String status;
+                        if (isSavedWifi) {
+                            status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
+                            result.put(resources.getString(R.string.operation_status), status);
+                        } else {
+                            status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
+                            result.put(resources.getString(R.string.operation_status), status);
+                        }
+                    } catch (JSONException e) {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse("Error in parsing WIFI payload.");
+                        resultBuilder.build(operation);
+                        Log.e(TAG, "Invalid JSON format" + e);
                     }
-                } catch (JSONException e) {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Error in parsing WIFI payload.");
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Wifi configured");
+                    }
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    operation.setPayLoad(result.toString());
                     resultBuilder.build(operation);
-                    Log.e(TAG, "Invalid JSON format" + e);
-                }
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Wifi configured");
-                }
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operation.setPayLoad(result.toString());
-                resultBuilder.build(operation);
 
-            }
-        });
+                }
+            });
+        }
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "configureWifi executed.");
@@ -554,6 +558,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object which contains proxy information
      * @throws AndroidAgentException if unable to configure proxy
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
         try {
             JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
@@ -582,6 +587,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
      * @throws JSONException         If unable to parse {@param proxyInfoPayload}
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
             throws AndroidAgentException, JSONException {
         if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {
@@ -1197,7 +1203,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 //OPERATION_RESPONSE filed in the DM_DEVICE_OPERATION_RESPONSE is declared as a blob and hence can only hold 64Kb.
                 //So we don't want to throw exceptions in the server. Limiting the response in here to limit the server traffic also.
                 if (logcatStringBuilder.length() < Character.MAX_VALUE - 8192) { //Keeping 8kB for rest of the response payload.
-                    logcatStringBuilder.insert(0, System.lineSeparator() + line);
+                    logcatStringBuilder.insert(0, "\n" + line);
                 }
                 if (++index >= Constants.LogPublisher.NUMBER_OF_LOG_LINES) {
                     break;
@@ -1332,7 +1338,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Device Operation
      * @throws JSONException - Throws when error occurs while parsing the payload
      */
-    public void screenCapture(org.wso2.iot.agent.beans.Operation operation) throws
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void screenCapture(Operation operation) throws
             JSONException {
         String action;
         int maxHeight = Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT;
@@ -1355,7 +1362,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             Log.e(TAG, "Cannot parse the screen capture height and width");
                         }
                         // We need to unlock device to start the screen sharing
-                        if (!powerManager.isInteractive()) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH && !powerManager.isInteractive()) {
                             PowerManager.WakeLock tempWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK
                                     | PowerManager.ACQUIRE_CAUSES_WAKEUP, Constants.AGENT_PACKAGE + ":ScreenLock");
                             tempWakeLock.acquire(1000);
@@ -1400,6 +1407,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Device Operation
      * @throws TransportHandlerException - Throws when session connection has an error
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
@@ -1933,6 +1941,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object
      * @throws AndroidAgentException - On operation fails.
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void installCertificate(Operation operation) throws AndroidAgentException {
         if (operation.getPayLoad() != null) {
             String payload = (String) operation.getPayLoad();
@@ -1988,6 +1997,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return @{@link ComplianceFeature} object which fills the compliance state of the policy
      * @throws AndroidAgentException when failed to execute
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public ComplianceFeature checkCertPolicy(Operation operation, ComplianceFeature policy)
             throws AndroidAgentException {
         if (operation.getPayLoad() != null) {
@@ -2018,4 +2028,34 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         policy.setCompliance(false);
         return policy;
     }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    @Override
+    public void handleOwnersRestriction(Operation operation) {
+        boolean isEnable = operation.isEnabled();
+        String key = CommonUtils.getPolicyKey(operation.getCode());
+        if (key != null) {
+            if (isEnable) {
+                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(key));
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction added: " + key);
+                }
+            } else {
+                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(key));
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction cleared: " + key);
+                }
+            }
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            getResultBuilder().build(operation);
+        } else {
+            String message = "Device SDK version " + Build.VERSION.SDK_INT + " is not supporting for restriction " +
+                    operation.getCode();
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setPayLoad(message);
+            getResultBuilder().build(operation);
+            Log.w(TAG, message);
+        }
+    }
+
 }

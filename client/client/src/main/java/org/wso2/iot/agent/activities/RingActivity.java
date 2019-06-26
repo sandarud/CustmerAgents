@@ -40,7 +40,11 @@ import android.media.AudioManager;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.net.Uri;
-import android.support.v7.app.AppCompatActivity;
+
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -55,14 +59,11 @@ import org.wso2.iot.agent.R;
 public class RingActivity extends AppCompatActivity {
     private static final int DEFAULT_FLAG = 0;
     private static final String DEVICE_OPERATION_RING = "ring";
-    private static final String OPEN_LOCK_SETTINGS = "lock_settings";
     private static final String TAG = RingActivity.class.getSimpleName();
     private AudioManager audio;
     private String messageTitle;
     private String messageText;
     private Ringtone defaultRingtone;
-    private String type;
-    private int operationId;
     private int ringerMode;
     private int ringerVolume;
 
@@ -99,16 +100,18 @@ public class RingActivity extends AppCompatActivity {
                 messageText = getResources().getString(R.string.txt_message);
             }
 
-            type = extras.getString(getResources().getString(R.string.intent_extra_type));
+            String type = extras.getString(getResources().getString(R.string.intent_extra_type));
 
             if (DEVICE_OPERATION_RING.equalsIgnoreCase(type)) {
-                startRing();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    startRing();
+                }
             } else {
                 Log.e(TAG, "Unknown operation type: " + type);
             }
         }
-        if (extras != null && extras.containsKey(getResources().getString(R.string.intent_extra_operation_id))) {
-            operationId = extras.getInt(getResources().getString(R.string.intent_extra_operation_id));
+        if (extras != null) {
+            extras.containsKey(getResources().getString(R.string.intent_extra_operation_id));
         }
         txtMessageTitle.setText(messageTitle);
         txtMessage.setText(messageText);
@@ -151,6 +154,7 @@ public class RingActivity extends AppCompatActivity {
         stopRing();
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void startRing() {
         if (audio != null) {
             ringerMode = audio.getRingerMode();

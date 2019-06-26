@@ -19,6 +19,7 @@
 package org.wso2.iot.agent.api;
 
 import android.content.Context;
+import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
@@ -152,11 +153,13 @@ public class InputEventHandler {
             // }
         }
 
-        if (!powerManager.isInteractive()) {
-            PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.ACQUIRE_CAUSES_WAKEUP,
-                    Constants.AGENT_PACKAGE + ":ScreenLock");
-            TempWakeLock.acquire(1000);
-            TempWakeLock.release();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH) {
+            if (!powerManager.isInteractive()) {
+                PowerManager.WakeLock TempWakeLock = powerManager.newWakeLock(PowerManager.ACQUIRE_CAUSES_WAKEUP,
+                        Constants.AGENT_PACKAGE + ":ScreenLock");
+                TempWakeLock.acquire(1000);
+                TempWakeLock.release();
+            }
         }
         if (duration <= 0) {
             duration = Constants.MIN_DURATION;

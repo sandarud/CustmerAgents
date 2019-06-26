@@ -41,7 +41,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.ConnectivityManager;
-import android.support.v4.app.ActivityCompat;
+import androidx.core.app.ActivityCompat;
+
+import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -246,13 +248,15 @@ public class DeviceInfoPayload {
             Log.w(TAG, e.getMessage(), e);
         }
 
-        try {
-            property = new Device.Property();
-            property.setName(Constants.Device.BT_TETHERING_ENABLED);
-            property.setValue(String.valueOf(deviceInfo.isBluetoothTetheringEnabled()));
-            properties.add(property);
-        } catch (AndroidAgentException e) {
-            Log.w(TAG, e.getMessage(), e);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            try {
+                property = new Device.Property();
+                property.setName(Constants.Device.BT_TETHERING_ENABLED);
+                property.setValue(String.valueOf(deviceInfo.isBluetoothTetheringEnabled()));
+                properties.add(property);
+            } catch (AndroidAgentException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
         }
 
         property = new Device.Property();

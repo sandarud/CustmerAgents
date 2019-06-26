@@ -37,9 +37,10 @@ package org.wso2.iot.agent.services;
 import android.app.IntentService;
 import android.content.Intent;
 import android.content.res.Resources;
-import android.support.annotation.Nullable;
 import android.util.Base64;
 import android.util.Log;
+
+import androidx.annotation.Nullable;
 
 import com.jcraft.jsch.Channel;
 import com.jcraft.jsch.ChannelSftp;
@@ -68,7 +69,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 
 import static org.wso2.iot.agent.utils.FileTransferUtils.cleanupStreams;
 import static org.wso2.iot.agent.utils.FileTransferUtils.fileTransferExceptionCause;
@@ -274,7 +275,7 @@ public class FileUploadService extends IntentService {
         final String boundary = "*****";
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         if (!userName.isEmpty()) {
-            String encoded = Base64.encodeToString((userName + ":" + password).getBytes(StandardCharsets.UTF_8), Base64.DEFAULT);  //Java 8
+            String encoded = Base64.encodeToString((userName + ":" + password).getBytes(Charset.forName("UTF-8")), Base64.DEFAULT);  //Java 8
             connection.setRequestProperty("Authorization", "Basic " + encoded);
         }
         connection.setDoInput(true);//Allow Inputs

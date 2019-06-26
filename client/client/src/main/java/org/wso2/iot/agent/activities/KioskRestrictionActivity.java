@@ -68,14 +68,18 @@ public class KioskRestrictionActivity extends Activity {
                     kioskExit++;
                     Toast.makeText(getApplicationContext(),Constants.DEVICE_LOCK_NOTICE,Toast.LENGTH_LONG).show();
                     if(kioskExit == 6){
-                        stopLockTask();
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            stopLockTask();
+                        }
                         finish();
                     }
                 }
             });
         }
 
-        startLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            startLockTask();
+        }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
         if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
