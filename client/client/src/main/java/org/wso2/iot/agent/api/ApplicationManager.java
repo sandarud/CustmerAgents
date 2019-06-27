@@ -748,14 +748,11 @@ public class ApplicationManager {
         Uri downloadUri = Uri.parse(url);
         DownloadManager.Request request = new DownloadManager.Request(downloadUri);
 
-        // Restrict the types of networks over which this download may
-        // proceed.
-        request.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI
-                | DownloadManager.Request.NETWORK_MOBILE);
+        // Allow to download over metered network.
+        request.setAllowedOverMetered(true);
         // Set whether this download may proceed over a roaming connection.
         request.setAllowedOverRoaming(true);
-        // Set the title of this download, to be displayed in notifications
-        // (if enabled).
+        // Set the title of this download, to be displayed in notifications (if enabled).
         request.setTitle(resources.getString(R.string.downloader_message_title));
         request.setVisibleInDownloadsUi(false);
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN);
