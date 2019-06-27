@@ -2036,12 +2036,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String key = CommonUtils.getPolicyKey(operation.getCode());
         if (key != null) {
             if (isEnable) {
-                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(key));
+                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), key);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction added: " + key);
                 }
             } else {
-                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(key));
+                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction cleared: " + key);
                 }
