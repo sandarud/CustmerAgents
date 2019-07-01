@@ -392,6 +392,7 @@ public class FileUploadService extends IntentService {
             ftpsClient.enterLocalPassiveMode();
             loginResult = ftpsClient.login(ftpUserName, ftpPassword);
             ftpsClient.execPROT("P");
+            ftpsClient.setFileType(FTP.BINARY_FILE_TYPE);
             inputStream = new FileInputStream(file);
             ftpsClient.changeWorkingDirectory(uploadDirectory);
             if (ftpsClient.storeFile(fileName, inputStream)) {
