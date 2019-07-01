@@ -34,8 +34,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -50,14 +48,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
-
-import androidx.annotation.RequiresApi;
-import androidx.core.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
+
+import androidx.annotation.RequiresApi;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -74,7 +71,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
@@ -977,22 +973,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);
-            NotificationManager notificationManager = (NotificationManager)
-                    context.getSystemService(Context.NOTIFICATION_SERVICE);
-            Intent intent = new Intent(context, AlreadyRegisteredActivity.class);
-            NotificationCompat.Builder mBuilder =
-                    new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
-                            .setSmallIcon(R.drawable.ic_lock_white_24dp)
-                            .setContentTitle(context.getString(R.string.alert_message))
-                            .setContentText(message)
-                            .setAutoCancel(true)
-                            .setContentIntent(PendingIntent.getActivity(context, 0, intent, 0));
-            if (notificationManager != null) {
-                notificationManager.notify(0, mBuilder.build());
-            } else {
-                Log.w(TAG, "Unable to retrieve notification manager.");
-            }
             devicePolicyManager.lockNow();
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_lock_white_24dp,
+                    context.getString(R.string.alert_message),
+                    message,
+                    null,
+                    Constants.LOCATION_DISABLED,
+                    Constants.DEVICE_LOCK_NOTIFICATION_ID);
         }
 
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -1939,14 +1927,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * excepts BYOD enrollments
      *
      * @param operation - Operation object
-     * @throws AndroidAgentException - On operation fails.
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void installCertificate(Operation operation) throws AndroidAgentException {
+    public void installCertificate(Operation operation) {
         if (operation.getPayLoad() != null) {
             String payload = (String) operation.getPayLoad();
             ObjectMapper mapper = new ObjectMapper();
-            List<SSLCertificate> certificates = null;
+            List<SSLCertificate> certificates;
             try {
                 certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
                 });
@@ -2003,7 +1990,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (operation.getPayLoad() != null) {
             String payload = (String) operation.getPayLoad();
             ObjectMapper mapper = new ObjectMapper();
-            List<SSLCertificate> certificates = null;
+            List<SSLCertificate> certificates;
             try {
                 certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
                 });

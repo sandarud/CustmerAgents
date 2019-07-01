@@ -125,7 +125,7 @@ public class Constants {
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
     public static final String KIOSK_APP_PACKAGE_NAME = "kioskAppPackageName";
     public static final String AGENT_FRESH_START = "agentFreshStart";
-    public static final String KIOSK_NFC_TOKEN = "android.app.extra.token";
+    public static final String PROVISIONING_TOKEN = "android.app.extra.token";
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
@@ -194,6 +194,7 @@ public class Constants {
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 3;
+    public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";

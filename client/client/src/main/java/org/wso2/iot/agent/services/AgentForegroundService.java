@@ -105,8 +105,10 @@ public class AgentForegroundService extends Service {
                 .setSmallIcon(R.drawable.ic_stat_entgra_logo)
                 .setContentTitle(getResources().getString(R.string.app_name))
                 .setContentText(getResources().getString(R.string.background_service_message))
-                .setCategory(Notification.CATEGORY_SERVICE)
                 .setPriority(NotificationCompat.PRIORITY_LOW);
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            notificationBuilder.setCategory(Notification.CATEGORY_SERVICE);
+        }
         Notification notification = notificationBuilder.build();
         startForeground(SERVICE_ID, notification);
     }
@@ -127,15 +129,18 @@ public class AgentForegroundService extends Service {
                 stopAgentService();
                 return START_NOT_STICKY;
             } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
-                if (intent.hasExtra(Constants.KIOSK_NFC_TOKEN)) {
+                if (intent.hasExtra(Constants.PROVISIONING_TOKEN)) {
                     Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
-                    enrollmentServiceIntent.putExtra(Constants.KIOSK_NFC_TOKEN,
-                            intent.getStringExtra(Constants.KIOSK_NFC_TOKEN));
+                    enrollmentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN,
+                            intent.getStringExtra(Constants.PROVISIONING_TOKEN));
                     startService(enrollmentServiceIntent);
 
-                    Intent kioskIntent = new Intent(this, KioskActivity.class);
-                    kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(kioskIntent);
+                    //noinspection ConstantConditions
+                    if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+                        Intent kioskIntent = new Intent(this, KioskActivity.class);
+                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(kioskIntent);
+                    }
                 } else {
                     Intent launchAgentIntent = new Intent(this, SplashActivity.class);
                     launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

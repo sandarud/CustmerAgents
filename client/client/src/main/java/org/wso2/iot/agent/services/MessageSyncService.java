@@ -68,6 +68,7 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
+import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
 import org.wso2.iot.agent.services.operation.OperationManagerDeviceOwner;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
@@ -719,7 +720,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(this, Constants.Operation.REBOOT, null, null);
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                        && operationProcessor.getOperationManager() instanceof OperationManagerDeviceOwner) {
+                        && (operationProcessor.getOperationManager() instanceof OperationManagerDeviceOwner
+                        || operationProcessor.getOperationManager() instanceof OperationManagerCOSU)) {
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
                             this.getSystemService(DEVICE_POLICY_SERVICE);
                     if (devicePolicyManager != null) {

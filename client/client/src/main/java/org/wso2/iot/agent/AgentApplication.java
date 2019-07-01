@@ -35,6 +35,7 @@
 
 package org.wso2.iot.agent;
 
+import android.Manifest;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -119,7 +120,13 @@ public class AgentApplication extends MultiDexApplication {
         }
 
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            String filePath = Environment.getExternalStorageDirectory() + "/logcat-" + System.currentTimeMillis() + ".txt";
+            String filePath;
+            if (CommonUtils.hasPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                filePath = Environment.getExternalStorageDirectory().getAbsolutePath();
+            } else {
+                filePath = getApplicationInfo().dataDir;
+            }
+            filePath += "/logcat-" + System.currentTimeMillis() + ".txt";
             try {
                 Runtime.getRuntime().exec(new String[]{"logcat", "-f", filePath});
             } catch (IOException e) {

@@ -210,9 +210,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 if (persistableBundle != null) {
                     if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                             equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                        String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
+                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
                         if (token != null && !token.equals("")) {
-                            agentServiceIntent.putExtra(Constants.KIOSK_NFC_TOKEN, token);
+                            agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
                         }
                     }
 

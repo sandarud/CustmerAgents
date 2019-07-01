@@ -671,16 +671,17 @@ public class CommonUtils {
             return;
         }
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(content)
-                .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText(content))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(content))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setContentIntent(pendingIntent)
                 .setAutoCancel(true);
+        if (resultIntent != null) {
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            builder.setContentIntent(pendingIntent);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, title,
                     NotificationManager.IMPORTANCE_DEFAULT);

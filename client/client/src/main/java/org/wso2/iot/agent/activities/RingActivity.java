@@ -125,8 +125,7 @@ public class RingActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onUserLeaveHint()
-    {
+    protected void onUserLeaveHint() {
         super.onUserLeaveHint();
         stopRing();
     }
