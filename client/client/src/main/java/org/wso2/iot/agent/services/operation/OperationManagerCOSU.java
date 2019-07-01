@@ -40,6 +40,7 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -55,6 +56,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -852,9 +854,11 @@ public class OperationManagerCOSU extends OperationManager {
     public void ringDevice(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        Intent msgIntent = new Intent(context, KioskMsgAlarmService.class);
-        msgIntent.putExtra(KioskMsgAlarmService.ACTIVITY_TYPE, Constants.Operation.DEVICE_RING);
-        context.startService(msgIntent);
+        Intent ringInt = new Intent(context, RingActivity.class);
+        ringInt.putExtra(context.getString(R.string.intent_extra_type), Constants.Operation.DEVICE_RING);
+        ringInt.putExtra(context.getString(R.string.intent_extra_message_text), context.getString(R.string.intent_extra_stop_ringing));
+        ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(ringInt);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Ringing is activated on the device");
         }
