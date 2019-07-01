@@ -840,42 +840,31 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        JSONObject result = new JSONObject();
-        try {
-            boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
-                    || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
-                    || this instanceof OperationManagerCOSU))
-                    || new RootChecker(context).isDeviceHasSupportForRoot();
-            result.put(resources.getString(R.string.operation_status), isRebootPossible);
-            operation.setPayLoad(result.toString());
+        boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
+                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
+                || this instanceof OperationManagerCOSU))
+                || new RootChecker(context).isDeviceHasSupportForRoot();
 
-            if (isRebootPossible) {
-                int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
-                if (lastRebootOperationId == operation.getId()) {
-                    Log.i(TAG, "Ignoring duplicated reboot operation");
-                    return; //Ignoring duplicate reboot operation
-                } else {
-                    Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
-                    Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
-                    Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID, operation.getId());
-                }
-                operation.setStatus(Constants.OPERATION_VALUE_PENDING);
-                resultBuilder.build(operation);
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Reboot initiated.");
-                }
-            } else {
-                Log.e(TAG, resources.getString(R.string.toast_message_reboot_failed));
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse(resources.getString(R.string.toast_message_reboot_failed));
-                resultBuilder.build(operation);
+        if (isRebootPossible) {
+            int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+            if (lastRebootOperationId == operation.getId()) {
+                Log.i(TAG, "Ignoring duplicated reboot operation");
+                return; //Ignoring duplicate reboot operation
             }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in processing result payload.");
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             resultBuilder.build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
+            Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID, operation.getId());
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                    Constants.OPERATION_VALUE_PENDING);
+            Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Reboot initiated.");
+            }
+        } else {
+            Log.e(TAG, resources.getString(R.string.toast_message_reboot_failed));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(resources.getString(R.string.toast_message_reboot_failed));
+            resultBuilder.build(operation);
         }
     }
 

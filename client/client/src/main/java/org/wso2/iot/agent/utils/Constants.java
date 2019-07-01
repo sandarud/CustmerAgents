@@ -119,7 +119,7 @@ public class Constants {
             "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION",
             "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_SETTINGS",
-            "android.permission.WRITE_SECURE_SETTINGS"};
+            "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_CONTACTS"};
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
@@ -261,7 +261,6 @@ public class Constants {
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
-    public static final int DEFAULT_START_INTERVAL = BuildConfig.DEFAULT_START_TIME;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final int CERT_INSTALL_ID = 100;
 
@@ -685,7 +684,6 @@ public class Constants {
         public static final String SHARED_PREF_FALSE_STATUS = "false";
         public static final String SHARED_PREF_OS_BUILD_DATE = "firmwareBuildDate";
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
-        public static final String SHARED_PREF_REBOOT_DONE = "rebootDone";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
 

@@ -241,12 +241,14 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         int appInstallOperationId;
         int appUninstallOperationId;
         try {
-            if (Preference.getBoolean(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE)) {
+            String rebootOperationStatus = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
+            if (Constants.OPERATION_VALUE_COMPLETED.equals(rebootOperationStatus) ||
+                    Constants.OPERATION_VALUE_ERROR.equals(rebootOperationStatus)) {
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
-                int lastRebootOperationId = Preference.getInt(this, Constants
-                        .PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                int lastRebootOperationId = Preference.getInt(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                //Eliminating chance of having different operation response for the same reboot operation.
                 for (Operation operation : replyPayload) {
                     if (lastRebootOperationId == operation.getId()) {
                         replyPayload.remove(operation);
@@ -254,16 +256,16 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     }
                 }
 
-                JSONObject result = new JSONObject();
-                result.put(this.getResources().getString(R.string.operation_status), Constants.SYSTEM_APP_ENABLED);
                 Operation rebootOperation = new Operation();
                 rebootOperation.setId(lastRebootOperationId);
                 rebootOperation.setCode(Constants.Operation.REBOOT);
-                rebootOperation.setPayLoad(result.toString());
-                rebootOperation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                rebootOperation.setStatus(rebootOperationStatus);
+                rebootOperation.setOperationResponse(Preference.getString(this,
+                        Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT));
                 replyPayload.add(rebootOperation);
 
-                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE);
+                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
+                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
                 Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
             }
 
@@ -319,8 +321,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                             && !Constants.OPERATION_VALUE_ERROR.equals(operation.getStatus())) {
                         isWipeTriggered = true;
                     } else if (Constants.Operation.REBOOT.equals(operation.getCode()) &&
-                            Constants.OPERATION_VALUE_PENDING.equals(operation.getStatus())) {
-                        operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                            Constants.OPERATION_VALUE_PENDING.equals(Preference.getString(this,
+                                    Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS))) {
                         isRebootTriggered = true;
                     } else if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation.getCode())
                             && Constants.OPERATION_VALUE_PROGRESS.equals(operation.getStatus())) {
@@ -717,18 +719,25 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             }
 
             if (isRebootTriggered) {
+                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                        Constants.OPERATION_VALUE_PROGRESS);
+                try {
+                    Thread.sleep(1000); //Allow to persist pref values.
+                } catch (InterruptedException e) {
+                    Log.e(TAG, "Wait interrupted.");
+                }
                 if (Constants.SYSTEM_APP_ENABLED) {
-                    CommonUtils.callSystemApp(this, Constants.Operation.REBOOT, null, null);
+                    CommonUtils.callSystemApp(MessageSyncService.this, Constants.Operation.REBOOT, null, null);
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                         && (operationProcessor.getOperationManager() instanceof OperationManagerDeviceOwner
                         || operationProcessor.getOperationManager() instanceof OperationManagerCOSU)) {
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                            this.getSystemService(DEVICE_POLICY_SERVICE);
+                            getSystemService(DEVICE_POLICY_SERVICE);
                     if (devicePolicyManager != null) {
-                        devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(this));
+                        devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(MessageSyncService.this));
                     }
-                } else if (CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {
-                    PowerManager pm = (PowerManager) this.getSystemService(POWER_SERVICE);
+                } else if (CommonUtils.hasPermission(MessageSyncService.this, Manifest.permission.REBOOT)) {
+                    PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
                     pm.reboot(null);
                 } else {
                     try {
@@ -737,9 +746,9 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     } catch (Exception ex) {
                         String msg = "Could not reboot.";
                         Log.e(TAG, msg, ex);
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                        Preference.putString(MessageSyncService.this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
                                 Constants.OPERATION_VALUE_ERROR);
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
+                        Preference.putString(MessageSyncService.this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
                                 msg + " " + ex.getMessage());
                     }
                 }
