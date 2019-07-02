@@ -33,8 +33,8 @@ android {
         targetSdkVersion 28
         multiDexEnabled true
 
-        versionCode 3060002
-        versionName "3.6.2"
+        versionCode 3060003
+        versionName "3.6.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
