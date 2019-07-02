@@ -26,7 +26,7 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -51,6 +51,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+@RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class OperationManagerDeviceOwner extends OperationManager {
     private static final String TAG = OperationManagerDeviceOwner.class.getSimpleName();
     private final NotificationService notificationService;
@@ -321,6 +322,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void hideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -348,6 +350,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void unhideApp(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -375,6 +378,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void blockUninstallByPackageName(Operation operation) throws AndroidAgentException {
         String packageName = null;
@@ -402,6 +406,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setProfileName(Operation operation) throws AndroidAgentException {
         //sets the name of the user since the agent is the device owner.
@@ -431,26 +436,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
-    @Override
-    public void handleOwnersRestriction(Operation operation) {
-        boolean isEnable = operation.isEnabled();
-        String key;
-        key = CommonUtils.getPolicyKey(operation.getCode());
-        if (isEnable) {
-            getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), key);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction added: " + key);
-            }
-        } else {
-            getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction cleared: " + key);
-            }
-        }
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
-    }
-
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void handleDeviceOwnerRestriction(Operation operation) {
         handleOwnersRestriction(operation);
@@ -476,6 +462,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.
@@ -517,6 +504,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         getResultBuilder().build(operation);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void validateInstalledApps() {
         List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
         JSONObject permittedApp;
@@ -643,6 +631,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setScreenCaptureDisabled(Operation operation) {
         boolean isEnable = operation.isEnabled();
@@ -656,6 +645,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setAutoTimeRequired(Operation operation) {
         boolean isEnable = operation.isEnabled();
@@ -669,6 +659,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     @Override
     public void configureCOSUProfile(Operation operation) throws AndroidAgentException {
         int releaseTime = 0;
@@ -705,7 +696,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
     }
 
-	@Override
+	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    @Override
 	public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
 		try {
 			JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
@@ -755,6 +747,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         return policy;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setApplicationRestriction(Operation operation) throws AndroidAgentException {
         String appIdentifier = null;
@@ -813,7 +806,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
 	 * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
 	 * @throws JSONException If unable to parse {@param proxyInfoPayload}
 	 */
-	private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
+	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
 			throws AndroidAgentException, JSONException {
 		if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {
 			String pacFileUrl = proxyInfoPayload.getString(Constants.PROXY_PAC_FILE_URL);

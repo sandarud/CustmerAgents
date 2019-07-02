@@ -40,8 +40,11 @@ import android.net.NetworkInfo;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiEnterpriseConfig;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.util.Base64;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.WifiProfile;
@@ -107,6 +110,7 @@ public class WiFiConfig {
      *
      * @param profile - WIFI Profile.
      */
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
     public void setWifiConfig(final WifiProfile profile, final WifiConfigCreationListener listener) {
         final WifiConfiguration wifiConfig = new WifiConfiguration();
         boolean isSaveSuccessful;
@@ -275,10 +279,14 @@ public class WiFiConfig {
                             }
                             break;
                         case SIM:
-                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.SIM);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.SIM);
+                            }
                             break;
                         case AKA:
-                            wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.AKA);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                wifiConfig.enterpriseConfig.setEapMethod(WifiEnterpriseConfig.Eap.AKA);
+                            }
                             break;
                     }
                     break;

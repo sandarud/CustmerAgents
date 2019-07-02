@@ -51,6 +51,8 @@ import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.annotation.RequiresApi;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
@@ -409,7 +411,10 @@ public class DeviceInfo {
 	@SuppressLint("HardwareIds")
 	public String getBluetoothMacAddress() {
 		BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-		if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+		if (bluetoothAdapter == null) {
+			return null;
+		}
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
 			try {
 				return bluetoothAdapter.getAddress();
 			} catch (Exception ignore){
@@ -467,7 +472,8 @@ public class DeviceInfo {
      * @return true if bluetooth AP enabled
      * @throws AndroidAgentException when agent is not a system app
      */
-    public boolean isBluetoothTetheringEnabled() throws AndroidAgentException{
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
+	public boolean isBluetoothTetheringEnabled() throws AndroidAgentException{
         Class<?> classBluetoothPan = BluetoothPan.class;
 		Class<?>[] noparams = {};
         Method mIsBTTetheringOn;
@@ -496,7 +502,6 @@ public class DeviceInfo {
             throw new AndroidAgentException("Unable detect PAN status", e);
         }
     }
-
 
 	/**
 	 * This method is used to get accounts in the device.

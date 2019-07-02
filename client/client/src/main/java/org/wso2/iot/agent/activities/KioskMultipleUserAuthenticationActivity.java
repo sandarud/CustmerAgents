@@ -20,6 +20,7 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -101,7 +102,9 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         Intent intent = getIntent();
         kioskProfile = (KioskProfile) intent.
                 getSerializableExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE);
-        startLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            startLockTask();
+        }
         etKioskUsername = findViewById(R.id.etKioskUsername);
         etKioskPassword = findViewById(R.id.etKioskPassword);
         if (kioskProfile != null) {

@@ -22,7 +22,7 @@ android {
     publishNonDefault true
 
     defaultConfig {
-        minSdkVersion 21
+        minSdkVersion 17
         targetSdkVersion 28
     }
 

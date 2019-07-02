@@ -38,7 +38,7 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedList;
@@ -125,7 +125,7 @@ public class VideoActivity extends Activity {
 
     private void playVideo(final String url) {
         try {
-            videoView.setVideoURI(Uri.parse(URLDecoder.decode(url, StandardCharsets.UTF_8.name())));
+            videoView.setVideoURI(Uri.parse(URLDecoder.decode(url, Charset.forName("UTF-8").name())));
         } catch (UnsupportedEncodingException e) {
             Log.e(TAG, "Unable to play media url: " + url, e);
             stopPlayback("Video playback failed due to " + e.getMessage(), Constants.OPERATION_VALUE_ERROR);

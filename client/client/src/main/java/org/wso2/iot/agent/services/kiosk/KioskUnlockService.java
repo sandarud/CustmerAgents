@@ -35,8 +35,8 @@
 package org.wso2.iot.agent.services.kiosk;
 
 import android.content.Intent;
-import android.support.annotation.NonNull;
-import android.support.v4.app.JobIntentService;
+import androidx.annotation.NonNull;
+import androidx.core.app.JobIntentService;
 import android.util.Log;
 
 import org.wso2.iot.agent.activities.SplashActivity;

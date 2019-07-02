@@ -35,6 +35,7 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.content.Context;
+import android.os.Build;
 import android.util.Log;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -120,7 +121,13 @@ public class OperationProcessor {
                 operationManager.configureWifi(operation);
                 break;
             case Constants.Operation.GLOBAL_PROXY:
-                operationManager.setRecommendedGlobalProxy(operation);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.setRecommendedGlobalProxy(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
+                }
                 break;
             case Constants.Operation.CAMERA:
                 operationManager.disableCamera(operation);
@@ -202,7 +209,13 @@ public class OperationProcessor {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
                 } else {
-                    operationManager.handleOwnersRestriction(operation);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        operationManager.handleOwnersRestriction(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultPayload().add(operation);
+                    }
                 }
                 break;
             case Constants.Operation.VPN:
@@ -254,12 +267,24 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_SHARE_LOCATION:
             case Constants.Operation.DISALLOW_UNINSTALL_APPS:
             case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-                Preference.putBoolean(context,
-                        Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
-                CommonUtils.allowUnknownSourcesForProfile(context, false);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    Preference.putBoolean(context,
+                            Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
+                    CommonUtils.allowUnknownSourcesForProfile(context, false);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
+                }
                 break;
             case Constants.Operation.ENSURE_VERIFY_APPS:
-                operationManager.handleOwnersRestriction(operation);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.handleOwnersRestriction(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
+                }
                 break;
             case Constants.Operation.AUTO_TIME:
                 operationManager.setAutoTimeRequired(operation);
@@ -276,7 +301,13 @@ public class OperationProcessor {
                 operationManager.setApplicationRestriction(operation);
                 break;
             case Constants.Operation.INSTALL_CERT:
-                operationManager.installCertificate(operation);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.installCertificate(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
+                }
                 break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
