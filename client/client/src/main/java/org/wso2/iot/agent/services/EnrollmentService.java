@@ -41,6 +41,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
 import androidx.annotation.NonNull;
 import android.text.TextUtils;
@@ -539,7 +540,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
      * @param action enrollment action
      */
     private void notifyListeners(String action) {
-        Toast.makeText(this, "Background enrollment finished", Toast.LENGTH_LONG).show();
+        new Handler().post(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(EnrollmentService.this, "Background enrollment finished", Toast.LENGTH_LONG).show();
+            }
+        });
         Intent broadcastIntent = new Intent(this, EnrollmentBroadcastReceiver.class);
         broadcastIntent.setAction(action);
         sendBroadcast(broadcastIntent);
