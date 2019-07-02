@@ -137,7 +137,6 @@ public class RingActivity extends AppCompatActivity {
         audio.setStreamVolume(AudioManager.STREAM_RING, ringerVolume, DEFAULT_FLAG);
         audio.setRingerMode(ringerMode);
         RingActivity.this.finish();
-
     }
 
     /***
