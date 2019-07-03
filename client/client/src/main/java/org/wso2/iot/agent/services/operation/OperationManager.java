@@ -632,6 +632,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Disable/Enable device backup service.
+     *
+     * @param operation - Operation object.
+     */
+    void enableBackupService(Operation operation) {
+        boolean backupFunc = operation.isEnabled();
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        resultBuilder.build(operation);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
+        }
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "backup enabled: " + backupFunc);
+        }
+    }
+
+    /**
      * Mute the device.
      *
      * @param operation - Operation object.
@@ -1492,6 +1509,27 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         boolean cameraStatus = getDevicePolicyManager().getCameraDisabled(getCdmDeviceAdmin());
 
         if ((operation.isEnabled() && !cameraStatus) || (!operation.isEnabled() && cameraStatus)) {
+            policy.setCompliance(true);
+        } else {
+            policy.setCompliance(false);
+        }
+
+        return policy;
+    }
+
+    /**
+     * Checks backup policy on the device (backup enabled/disabled).
+     *
+     * @param operation - Operation object.
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
+        boolean backupStatus = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+        }
+
+        if ((operation.isEnabled() && backupStatus) || (!operation.isEnabled() && backupStatus)) {
             policy.setCompliance(true);
         } else {
             policy.setCompliance(false);
