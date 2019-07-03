@@ -34,8 +34,6 @@
  */
 package org.wso2.iot.agent.services.operation;
 
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -50,12 +48,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
-import android.support.v4.app.NotificationCompat;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
+
+import androidx.annotation.RequiresApi;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -72,7 +71,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
@@ -467,7 +465,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void configureWifi(final org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void configureWifi(final Operation operation) throws AndroidAgentException {
         WifiProfile wifiProfile;
         final JSONObject result = new JSONObject();
 
@@ -515,33 +513,35 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
 
         WiFiConfig config = new WiFiConfig(context.getApplicationContext());
-        config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
-            @Override
-            public void onCreateWifiConfig(boolean isSavedWifi) {
-                try {
-                    String status;
-                    if (isSavedWifi) {
-                        status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
-                    } else {
-                        status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
+                @Override
+                public void onCreateWifiConfig(boolean isSavedWifi) {
+                    try {
+                        String status;
+                        if (isSavedWifi) {
+                            status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
+                            result.put(resources.getString(R.string.operation_status), status);
+                        } else {
+                            status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
+                            result.put(resources.getString(R.string.operation_status), status);
+                        }
+                    } catch (JSONException e) {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse("Error in parsing WIFI payload.");
+                        resultBuilder.build(operation);
+                        Log.e(TAG, "Invalid JSON format" + e);
                     }
-                } catch (JSONException e) {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Error in parsing WIFI payload.");
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Wifi configured");
+                    }
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    operation.setPayLoad(result.toString());
                     resultBuilder.build(operation);
-                    Log.e(TAG, "Invalid JSON format" + e);
-                }
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Wifi configured");
-                }
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operation.setPayLoad(result.toString());
-                resultBuilder.build(operation);
 
-            }
-        });
+                }
+            });
+        }
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "configureWifi executed.");
@@ -554,6 +554,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object which contains proxy information
      * @throws AndroidAgentException if unable to configure proxy
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
         try {
             JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
@@ -582,6 +583,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException If unable to build the {@link ProxyInfo} object
      * @throws JSONException         If unable to parse {@param proxyInfoPayload}
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private ProxyInfo buildProxyInfo(JSONObject proxyInfoPayload, String proxyType)
             throws AndroidAgentException, JSONException {
         if (Constants.PROXY_CONFIG_TYPE_AUTO.equals(proxyType)) {
@@ -855,42 +857,31 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        JSONObject result = new JSONObject();
-        try {
-            boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
-                    || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
-                    || this instanceof OperationManagerCOSU))
-                    || new RootChecker(context).isDeviceHasSupportForRoot();
-            result.put(resources.getString(R.string.operation_status), isRebootPossible);
-            operation.setPayLoad(result.toString());
+        boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
+                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
+                || this instanceof OperationManagerCOSU))
+                || new RootChecker(context).isDeviceHasSupportForRoot();
 
-            if (isRebootPossible) {
-                int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
-                if (lastRebootOperationId == operation.getId()) {
-                    Log.i(TAG, "Ignoring duplicated reboot operation");
-                    return; //Ignoring duplicate reboot operation
-                } else {
-                    Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
-                    Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
-                    Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID, operation.getId());
-                }
-                operation.setStatus(Constants.OPERATION_VALUE_PENDING);
-                resultBuilder.build(operation);
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Reboot initiated.");
-                }
-            } else {
-                Log.e(TAG, resources.getString(R.string.toast_message_reboot_failed));
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse(resources.getString(R.string.toast_message_reboot_failed));
-                resultBuilder.build(operation);
+        if (isRebootPossible) {
+            int lastRebootOperationId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+            if (lastRebootOperationId == operation.getId()) {
+                Log.i(TAG, "Ignoring duplicated reboot operation");
+                return; //Ignoring duplicate reboot operation
             }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in processing result payload.");
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             resultBuilder.build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
+            Preference.putInt(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID, operation.getId());
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                    Constants.OPERATION_VALUE_PENDING);
+            Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Reboot initiated.");
+            }
+        } else {
+            Log.e(TAG, resources.getString(R.string.toast_message_reboot_failed));
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(resources.getString(R.string.toast_message_reboot_failed));
+            resultBuilder.build(operation);
         }
     }
 
@@ -988,22 +979,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);
-            NotificationManager notificationManager = (NotificationManager)
-                    context.getSystemService(Context.NOTIFICATION_SERVICE);
-            Intent intent = new Intent(context, AlreadyRegisteredActivity.class);
-            NotificationCompat.Builder mBuilder =
-                    new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
-                            .setSmallIcon(R.drawable.ic_lock_white_24dp)
-                            .setContentTitle(context.getString(R.string.alert_message))
-                            .setContentText(message)
-                            .setAutoCancel(true)
-                            .setContentIntent(PendingIntent.getActivity(context, 0, intent, 0));
-            if (notificationManager != null) {
-                notificationManager.notify(0, mBuilder.build());
-            } else {
-                Log.w(TAG, "Unable to retrieve notification manager.");
-            }
             devicePolicyManager.lockNow();
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_lock_white_24dp,
+                    context.getString(R.string.alert_message),
+                    message,
+                    null,
+                    Constants.LOCATION_DISABLED,
+                    Constants.DEVICE_LOCK_NOTIFICATION_ID);
         }
 
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -1214,7 +1197,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 //OPERATION_RESPONSE filed in the DM_DEVICE_OPERATION_RESPONSE is declared as a blob and hence can only hold 64Kb.
                 //So we don't want to throw exceptions in the server. Limiting the response in here to limit the server traffic also.
                 if (logcatStringBuilder.length() < Character.MAX_VALUE - 8192) { //Keeping 8kB for rest of the response payload.
-                    logcatStringBuilder.insert(0, System.lineSeparator() + line);
+                    logcatStringBuilder.insert(0, "\n" + line);
                 }
                 if (++index >= Constants.LogPublisher.NUMBER_OF_LOG_LINES) {
                     break;
@@ -1349,7 +1332,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Device Operation
      * @throws JSONException - Throws when error occurs while parsing the payload
      */
-    public void screenCapture(org.wso2.iot.agent.beans.Operation operation) throws
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void screenCapture(Operation operation) throws
             JSONException {
         String action;
         int maxHeight = Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT;
@@ -1372,7 +1356,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             Log.e(TAG, "Cannot parse the screen capture height and width");
                         }
                         // We need to unlock device to start the screen sharing
-                        if (!powerManager.isInteractive()) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT_WATCH && !powerManager.isInteractive()) {
                             PowerManager.WakeLock tempWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK
                                     | PowerManager.ACQUIRE_CAUSES_WAKEUP, Constants.AGENT_PACKAGE + ":ScreenLock");
                             tempWakeLock.acquire(1000);
@@ -1417,6 +1401,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Device Operation
      * @throws TransportHandlerException - Throws when session connection has an error
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
@@ -1969,13 +1954,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * excepts BYOD enrollments
      *
      * @param operation - Operation object
-     * @throws AndroidAgentException - On operation fails.
      */
-    public void installCertificate(Operation operation) throws AndroidAgentException {
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void installCertificate(Operation operation) {
         if (operation.getPayLoad() != null) {
             String payload = (String) operation.getPayLoad();
             ObjectMapper mapper = new ObjectMapper();
-            List<SSLCertificate> certificates = null;
+            List<SSLCertificate> certificates;
             try {
                 certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
                 });
@@ -2026,12 +2011,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return @{@link ComplianceFeature} object which fills the compliance state of the policy
      * @throws AndroidAgentException when failed to execute
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public ComplianceFeature checkCertPolicy(Operation operation, ComplianceFeature policy)
             throws AndroidAgentException {
         if (operation.getPayLoad() != null) {
             String payload = (String) operation.getPayLoad();
             ObjectMapper mapper = new ObjectMapper();
-            List<SSLCertificate> certificates = null;
+            List<SSLCertificate> certificates;
             try {
                 certificates = mapper.readValue(payload, new TypeReference<List<SSLCertificate>>() {
                 });
@@ -2056,4 +2042,34 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         policy.setCompliance(false);
         return policy;
     }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    @Override
+    public void handleOwnersRestriction(Operation operation) {
+        boolean isEnable = operation.isEnabled();
+        String key = CommonUtils.getPolicyKey(operation.getCode());
+        if (key != null) {
+            if (isEnable) {
+                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), key);
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction added: " + key);
+                }
+            } else {
+                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Restriction cleared: " + key);
+                }
+            }
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            getResultBuilder().build(operation);
+        } else {
+            String message = "Device SDK version " + Build.VERSION.SDK_INT + " is not supporting for restriction " +
+                    operation.getCode();
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setPayLoad(message);
+            getResultBuilder().build(operation);
+            Log.w(TAG, message);
+        }
+    }
+
 }

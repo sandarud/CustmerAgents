@@ -46,15 +46,17 @@ import android.media.projection.IMediaProjection;
 import android.media.projection.IMediaProjectionManager;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
-import android.support.annotation.Nullable;
 import android.util.Log;
 import android.view.WindowManager;
+
+import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.Constants;
@@ -62,6 +64,8 @@ import org.wso2.iot.agent.utils.Constants;
 /**
  * Class for service which used to share the android screen
  */
+
+@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenSharingService extends Service {
 
     private static final String TAG = ScreenSharingService.class.getSimpleName();
@@ -163,7 +167,6 @@ public class ScreenSharingService extends Service {
         }
     }
 
-    @Nullable
     @Override
     public IBinder onBind(Intent intent) {
         return null;

@@ -58,6 +58,8 @@ import android.os.Environment;
 import android.provider.Browser;
 import android.util.Log;
 
+import androidx.annotation.RequiresApi;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -280,15 +282,16 @@ public class ApplicationManager {
         if (fileUri == null || fileUri.getPath() == null) {
             throw new AndroidAgentException("App installation request received with null fileUri");
         }
-        if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES)) {
-            if (installPackage(fileUri)){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES))) {
+            if (installPackage(fileUri)) {
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALLED);
             } else {
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.INSTALL_FAILED);
             }
         } else {
-            if (Preference.getBoolean(context,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Preference.getBoolean(context,
                     Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
                 CommonUtils.allowUnknownSourcesForProfile(context, true);
             }
@@ -306,6 +309,7 @@ public class ApplicationManager {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private boolean installPackage(Uri fileUri) {
         InputStream in;
         OutputStream out;
@@ -554,8 +558,9 @@ public class ApplicationManager {
             throw new AndroidAgentException(message);
         }
 
-        if (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                        CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES))) {
             boolean isUninstalled = silentlyUninstallApplication(packageName);
             if (operation != null) {
                 if (isUninstalled) {
@@ -600,6 +605,7 @@ public class ApplicationManager {
      *
      * @param packageName - Application package name should be passed in as a String.
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public boolean silentlyUninstallApplication(String packageName) {
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -742,14 +748,11 @@ public class ApplicationManager {
         Uri downloadUri = Uri.parse(url);
         DownloadManager.Request request = new DownloadManager.Request(downloadUri);
 
-        // Restrict the types of networks over which this download may
-        // proceed.
-        request.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI
-                | DownloadManager.Request.NETWORK_MOBILE);
+        // Allow to download over metered network.
+        request.setAllowedOverMetered(true);
         // Set whether this download may proceed over a roaming connection.
         request.setAllowedOverRoaming(true);
-        // Set the title of this download, to be displayed in notifications
-        // (if enabled).
+        // Set the title of this download, to be displayed in notifications (if enabled).
         request.setTitle(resources.getString(R.string.downloader_message_title));
         request.setVisibleInDownloadsUi(false);
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN);

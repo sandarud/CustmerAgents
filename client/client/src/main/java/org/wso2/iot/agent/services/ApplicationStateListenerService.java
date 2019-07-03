@@ -24,7 +24,9 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
+
+import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -168,8 +170,9 @@ public class ApplicationStateListenerService extends IntentService implements Al
                     Preference.putString(this, Constants.AppRestriction.DISALLOWED_APPS, disallowedApps);
                     if (devicePolicyManager != null) {
                         //Calls devicePolicyManager if the agent is profile-owner or device-owner.
-                        if (devicePolicyManager.isProfileOwnerApp(cdmfDeviceAdmin.getPackageName())
-                                || devicePolicyManager.isDeviceOwnerApp(cdmfDeviceAdmin.getPackageName())) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                                (devicePolicyManager.isProfileOwnerApp(cdmfDeviceAdmin.getPackageName())
+                                        || devicePolicyManager.isDeviceOwnerApp(cdmfDeviceAdmin.getPackageName()))) {
                             devicePolicyManager.setApplicationHidden(cdmfDeviceAdmin, packageName, true);
                         } else {
                             ArrayList<String> restrictedApps = new ArrayList<>();

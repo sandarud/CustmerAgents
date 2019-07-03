@@ -44,6 +44,8 @@ import android.os.Build;
 import android.text.TextUtils;
 import android.util.Log;
 
+import androidx.annotation.RequiresApi;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -84,7 +86,7 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
-    public void revokeExistingPolicy(org.wso2.iot.agent.beans.Operation operation)
+    public void revokeExistingPolicy(Operation operation)
             throws AndroidAgentException {
 
         if (Constants.SYSTEM_APP_ENABLED) {
@@ -160,9 +162,11 @@ public class PolicyRevokeHandler {
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
                     if (isUnknownSourcesDisallowed) {
-                        Preference.putBoolean(context,
-                                Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
-                        CommonUtils.allowUnknownSourcesForProfile(context, true);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            Preference.putBoolean(context,
+                                    Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
+                            CommonUtils.allowUnknownSourcesForProfile(context, true);
+                        }
                     }
                     break;
                 case Constants.Operation.RUNTIME_PERMISSION_POLICY:
@@ -193,7 +197,9 @@ public class PolicyRevokeHandler {
                     revokeWifiPolicy(operation);
                     break;
                 case Constants.Operation.GLOBAL_PROXY:
-                    revokeGlobalProxyPolicy();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeGlobalProxyPolicy();
+                    }
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
@@ -218,7 +224,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_NETWORK_RESET:
                 case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
                 case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-                    revokeDeviceOwnerRestrictionPolicy(operation);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeDeviceOwnerRestrictionPolicy(operation);
+                    }
                     break;
                 case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
@@ -239,22 +247,30 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_DATA_ROAMING:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
-                    revokeOwnersRestrictionPolicy(operation);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeOwnersRestrictionPolicy(operation);
+                    }
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
                     if (isUnknownSourcesDisallowed) {
-                        Preference.putBoolean(context,
-                                Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
-                        CommonUtils.allowUnknownSourcesForProfile(context, true);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            Preference.putBoolean(context,
+                                    Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, false);
+                            CommonUtils.allowUnknownSourcesForProfile(context, true);
+                        }
                     }
                     break;
                 case Constants.Operation.AUTO_TIME:
-                    revokeAutoTimeRestrictionPolicy();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeAutoTimeRestrictionPolicy();
+                    }
                     break;
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
-                    revokeScreenCaptureDisabledPolicy();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeScreenCaptureDisabledPolicy();
+                    }
                     break;
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
                     revokeStatusBarDisabledPolicy();
@@ -266,7 +282,9 @@ public class PolicyRevokeHandler {
                     revokeWorkProfile(operation);
                     break;
                 case Constants.Operation.INSTALL_CERT:
-                    revokeCertificate(operation);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        revokeCertificate(operation);
+                    }
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -274,6 +292,7 @@ public class PolicyRevokeHandler {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeCertificate(Operation operation) {
         try {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
@@ -356,31 +375,33 @@ public class PolicyRevokeHandler {
         String googlePlayAppsData;
         try {
             JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
-            if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
-                enableSystemAppsData = (String) profileData.get(resources.getString(
-                        R.string.intent_extra_enable_system_apps));
-                String[] systemAppList = enableSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    setApplicationHidden(packageName, true);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
+                    enableSystemAppsData = (String) profileData.get(resources.getString(
+                            R.string.intent_extra_enable_system_apps));
+                    String[] systemAppList = enableSystemAppsData.split(resources.getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, true);
+                    }
                 }
-            }
-            if (!profileData.isNull(resources.getString(R.string.intent_extra_hide_system_apps))) {
-                hideSystemAppsData = (String) profileData.get(resources.getString(
-                        R.string.intent_extra_hide_system_apps));
-                String[] systemAppList = hideSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    setApplicationHidden(packageName, false);
+                if (!profileData.isNull(resources.getString(R.string.intent_extra_hide_system_apps))) {
+                    hideSystemAppsData = (String) profileData.get(resources.getString(
+                            R.string.intent_extra_hide_system_apps));
+                    String[] systemAppList = hideSystemAppsData.split(resources.getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, false);
+                    }
                 }
-            }
-            if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
-                showSystemAppsData = (String) profileData.get(resources.getString(
-                        R.string.intent_extra_unhide_system_apps));
-                String[] systemAppList = showSystemAppsData.split(resources.getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    setApplicationHidden(packageName, true);
+                if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
+                    showSystemAppsData = (String) profileData.get(resources.getString(
+                            R.string.intent_extra_unhide_system_apps));
+                    String[] systemAppList = showSystemAppsData.split(resources.getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, true);
+                    }
                 }
             }
             if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_google_play_apps))) {
@@ -405,6 +426,7 @@ public class PolicyRevokeHandler {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setApplicationHidden(String packageName, boolean isHidden) {
         if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -480,8 +502,9 @@ public class PolicyRevokeHandler {
                 String[] disallowedAppsArray = disallowedApps.split(context.
                         getString(R.string.whitelist_package_split_regex));
                 //Enabling previously hidden apps due to App white-list restriction.
-                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
-                                devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                        (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
+                                devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
                     for (String appName : disallowedAppsArray) {
                         devicePolicyManager.setApplicationHidden(deviceAdmin, appName, false);
                     }
@@ -554,6 +577,7 @@ public class PolicyRevokeHandler {
     /**
      * Revokes global proxy policy on the device
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeGlobalProxyPolicy() {
         devicePolicyManager.setRecommendedGlobalProxy(deviceAdmin, null);
     }
@@ -563,6 +587,7 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeOwnersRestrictionPolicy(Operation operation) {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -570,12 +595,14 @@ public class PolicyRevokeHandler {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeDeviceOwnerRestrictionPolicy(Operation operation) {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeScreenCaptureDisabledPolicy() {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -593,6 +620,7 @@ public class PolicyRevokeHandler {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeAutoTimeRestrictionPolicy() {
         if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.setAutoTimeRequired(deviceAdmin, false);

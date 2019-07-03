@@ -119,13 +119,13 @@ public class Constants {
             "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_COARSE_LOCATION",
             "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION",
             "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_SETTINGS",
-            "android.permission.WRITE_SECURE_SETTINGS"};
+            "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_CONTACTS"};
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
     public static final String KIOSK_APP_PACKAGE_NAME = "kioskAppPackageName";
     public static final String AGENT_FRESH_START = "agentFreshStart";
-    public static final String KIOSK_NFC_TOKEN = "android.app.extra.token";
+    public static final String PROVISIONING_TOKEN = "android.app.extra.token";
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
@@ -194,6 +194,7 @@ public class Constants {
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 3;
+    public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
@@ -260,7 +261,6 @@ public class Constants {
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
-    public static final int DEFAULT_START_INTERVAL = BuildConfig.DEFAULT_START_TIME;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final int CERT_INSTALL_ID = 100;
 
@@ -685,7 +685,6 @@ public class Constants {
         public static final String SHARED_PREF_FALSE_STATUS = "false";
         public static final String SHARED_PREF_OS_BUILD_DATE = "firmwareBuildDate";
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
-        public static final String SHARED_PREF_REBOOT_DONE = "rebootDone";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
 

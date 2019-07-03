@@ -18,7 +18,7 @@
 
 package org.wso2.iot.agent;
 
-import android.support.v4.content.FileProvider;
+import androidx.core.content.FileProvider;
 
 public class AgentFileProvider extends FileProvider {
 }

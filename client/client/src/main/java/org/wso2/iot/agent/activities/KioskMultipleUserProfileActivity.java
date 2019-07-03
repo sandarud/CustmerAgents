@@ -23,6 +23,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.TextUtils;
@@ -34,6 +35,8 @@ import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+
+import androidx.annotation.RequiresApi;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -98,9 +101,13 @@ public class KioskMultipleUserProfileActivity extends Activity {
                 launchKioskApp((String) appDrawerAdapter.getItem(position));
             }
         });
-        startLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            startLockTask();
+        }
         provisionApps();
-        setLockTaskPackages(appSet);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            setLockTaskPackages(appSet);
+        }
         displayKioskUserApps();
     }
 
@@ -130,14 +137,18 @@ public class KioskMultipleUserProfileActivity extends Activity {
                 }
             }
         }
-        reInstallApps();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            reInstallApps();
+        }
     }
 
     private final View.OnClickListener onClickSignOut = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            reInstallApps();
-            setLockTaskPackages(Preference.getStringSet(context, Constants.KIOSK_ITEMS));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                reInstallApps();
+                setLockTaskPackages(Preference.getStringSet(context, Constants.KIOSK_ITEMS));
+            }
             Preference.putString(context, Constants.ACCESS_TOKEN, Preference.getString(context,
                     Constants.PreferenceCOSUProfile.KIOSK_PRIMARY_USER_ACCESS_TOKEN));
             Preference.putString(context, Constants.REFRESH_TOKEN, Preference.getString(context,
@@ -169,6 +180,7 @@ public class KioskMultipleUserProfileActivity extends Activity {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setLockTaskPackages(Set<String> lockTaskPackages) {
         if (lockTaskPackages != null && !lockTaskPackages.isEmpty()) {
             lockTaskPackages.add(Constants.AGENT_PACKAGE);
@@ -177,6 +189,7 @@ public class KioskMultipleUserProfileActivity extends Activity {
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void reInstallApps() {
         ApplicationManager applicationManager = new ApplicationManager(context);
         Set<String> appsToUninstall = new HashSet<>(appSet);
@@ -227,7 +240,9 @@ public class KioskMultipleUserProfileActivity extends Activity {
                     browserProperties = BrowserProperties.getDefaultBrowserProperties();
                 }
                 if ((browserProperties.isLockedToBrowser())) {
-                    stopLockTask();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
+                    }
                     finish();
                 }
                 browserProperties.setPrimaryURL(appUrl);

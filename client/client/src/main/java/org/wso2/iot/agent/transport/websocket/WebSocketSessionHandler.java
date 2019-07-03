@@ -35,6 +35,7 @@ package org.wso2.iot.agent.transport.websocket;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.Log;
 
 import org.java_websocket.drafts.Draft_17;
@@ -151,7 +152,9 @@ public class WebSocketSessionHandler {
                 operation.setId(this.operationId);
                 switch (operation.getCode()) {
                     case Constants.Operation.REMOTE_INPUT:
-                        operationManager.processInputInject(operation);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            operationManager.processInputInject(operation);
+                        }
                         break;
                     case Constants.Operation.REMOTE_SHELL:
                         operationManager.processRemoteShell(operation);
@@ -169,7 +172,13 @@ public class WebSocketSessionHandler {
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.REMOTE_SCREEN:
-                        operationManager.screenCapture(operation);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            operationManager.screenCapture(operation);
+                        } else {
+                            operation.setOperationResponse("Screen sharing not supported on API " + Build.VERSION.SDK_INT);
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        }
                         break;
                     default:
                         operation.setOperationResponse("operation code is not supported");

@@ -56,10 +56,10 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Process;
 import android.provider.Settings;
-import android.support.annotation.NonNull;
-import android.support.annotation.RequiresApi;
-import android.support.v4.app.ActivityCompat;
-import android.support.v7.app.AppCompatActivity;
+import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
+import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -218,13 +218,13 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
         textViewAgentVersion.setText(versionText);
 
-        String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
-                android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                android.Manifest.permission.ACCESS_FINE_LOCATION,
-                android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                android.Manifest.permission.RECORD_AUDIO,
-                android.Manifest.permission.PROCESS_OUTGOING_CALLS,
-                android.Manifest.permission.READ_CONTACTS};
+        String[] requiredPermissions = new String[]{Manifest.permission.READ_PHONE_STATE,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.PROCESS_OUTGOING_CALLS,
+                Manifest.permission.READ_CONTACTS};
 
         List<String> permissionsNotGranted = new ArrayList<>();
         for (String permission : requiredPermissions) {
@@ -241,7 +241,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
             } else {
                 Log.e(TAG, "Notification manager unavailable");
             }
-            requestDataUsagePermission();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                requestDataUsagePermission();
+            }
         } else {
             ActivityCompat.requestPermissions(AlreadyRegisteredActivity.this,
                     permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
@@ -290,6 +292,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
         if (appOps != null) {
@@ -331,7 +334,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
                 && notificationManager != null
                 && !notificationManager.isNotificationPolicyAccessGranted()) {
             Intent intent = new Intent(
-                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+                    Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             if (intent.resolveActivity(getPackageManager()) == null) {
                 Log.i(TAG, "Do not disturb permission does not support for this device.");
                 return;
@@ -340,11 +343,12 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
                     getResources().getString(R.string.dialog_do_not_distrub_title),
                     getResources().getString(R.string.dialog_do_not_distrub_message),
                     getResources().getString(R.string.button_ok), doNotDisturbClickListener);
-        } else {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             requestLocationAccess();
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     private void requestLocationAccess() {
         try {
             int locationSetting = Settings.Secure.getInt(this.getContentResolver(), Settings.Secure.LOCATION_MODE);
@@ -373,6 +377,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
     };
 
     private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         @Override
         public void onClick(DialogInterface dialog, int which) {
             // This is to handle permission obtaining for Android Lollipop devices in order to grant network
@@ -477,7 +482,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
                             null, AlreadyRegisteredActivity.this,
                             Constants.UNREGISTER_REQUEST_CODE);
 
-                    if (devicePolicyManager.isProfileOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                            devicePolicyManager.isProfileOwnerApp(cdmDeviceAdmin.getPackageName())) {
                         devicePolicyManager.wipeData(0);
                     }
                 } else {
@@ -520,13 +526,15 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         }
 
         try {
-            int locationSetting = Settings.Secure.getInt(this.getContentResolver(), Settings.Secure.LOCATION_MODE);
-            if (locationSetting != 0) {
-                NotificationManager mNotificationManager = (NotificationManager) this.getSystemService(NOTIFICATION_SERVICE);
-                if (mNotificationManager != null) {
-                    mNotificationManager.cancel(Constants.LOCATION_DISABLED, Constants.LOCATION_DISABLED_NOTIFICATION_ID);
-                } else {
-                    Log.e(TAG, "Notification manager unavailable");
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+                int locationSetting = Settings.Secure.getInt(this.getContentResolver(), Settings.Secure.LOCATION_MODE);
+                if (locationSetting != 0) {
+                    NotificationManager mNotificationManager = (NotificationManager) this.getSystemService(NOTIFICATION_SERVICE);
+                    if (mNotificationManager != null) {
+                        mNotificationManager.cancel(Constants.LOCATION_DISABLED, Constants.LOCATION_DISABLED_NOTIFICATION_ID);
+                    } else {
+                        Log.e(TAG, "Notification manager unavailable");
+                    }
                 }
             }
         } catch (Settings.SettingNotFoundException e) {
@@ -633,15 +641,17 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
      * Load device home screen.
      */
     private void loadHomeScreen() {
-        if (!devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-            finish();
-            Intent i = new Intent();
-            i.setAction(Intent.ACTION_MAIN);
-            i.addCategory(Intent.CATEGORY_HOME);
-            this.startActivity(i);
-            super.onBackPressed();
-        } else {
-            Toast.makeText(this, "Press Home Button to exit.", Toast.LENGTH_SHORT).show();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (!devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                finish();
+                Intent i = new Intent();
+                i.setAction(Intent.ACTION_MAIN);
+                i.addCategory(Intent.CATEGORY_HOME);
+                this.startActivity(i);
+                super.onBackPressed();
+            } else {
+                Toast.makeText(this, "Press Home Button to exit.", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
@@ -765,7 +775,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity implements APIR
         if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             // Once we enabled the do not disturb for agent, we are proceeding with pulling
             // configuration from the server.
-            requestLocationAccess();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                requestLocationAccess();
+            }
         }
     }
 

@@ -36,10 +36,11 @@ package org.wso2.iot.agent.activities;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
-import android.support.design.widget.TextInputLayout;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AppCompatActivity;
+import com.google.android.material.textfield.TextInputLayout;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AppCompatActivity;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
@@ -108,7 +109,9 @@ public class PinCodeActivity extends AppCompatActivity {
 
 		//noinspection ConstantConditions
 		if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-			startLockTask();
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+				startLockTask();
+			}
 		}
 
 		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {

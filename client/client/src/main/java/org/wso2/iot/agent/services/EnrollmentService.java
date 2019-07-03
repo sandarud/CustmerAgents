@@ -36,17 +36,17 @@
 package org.wso2.iot.agent.services;
 
 import android.app.AlertDialog;
-import android.app.IntentService;
 import android.app.Service;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.IBinder;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.text.TextUtils;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
@@ -96,12 +96,14 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        Toast.makeText(this, "Background enrollment started", Toast.LENGTH_LONG).show();
         DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
         if (!deviceCompatibility.getCode()) {
             handleError(getResources().getString(deviceCompatibility.getDescriptionResourceID()));
         }
 
+        //noinspection ConstantConditions
         if (Constants.DEFAULT_HOST != null) {
             //noinspection ConstantConditions
             if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR.equals(
@@ -117,7 +119,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     username = bundle.getString("ENTGRA_USERNAME");
                     password = bundle.getString("ENTGRA_PASSWORD");
                     tenantDomain = bundle.getString("ENTGRA_TENANT_DOMAIN");
-                    accessToken = bundle.getString(Constants.KIOSK_NFC_TOKEN);
+                    accessToken = bundle.getString(Constants.PROVISIONING_TOKEN);
                 }
                 if (accessToken != null && !accessToken.isEmpty()) {
                     startEnrollment(accessToken);
@@ -538,6 +540,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
      * @param action enrollment action
      */
     private void notifyListeners(String action) {
+        new Handler().post(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(EnrollmentService.this, "Background enrollment finished", Toast.LENGTH_LONG).show();
+            }
+        });
         Intent broadcastIntent = new Intent(this, EnrollmentBroadcastReceiver.class);
         broadcastIntent.setAction(action);
         sendBroadcast(broadcastIntent);

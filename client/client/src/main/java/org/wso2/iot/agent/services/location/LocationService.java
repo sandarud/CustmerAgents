@@ -29,7 +29,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
-import android.support.v4.content.ContextCompat;
+import androidx.core.content.ContextCompat;
 import android.util.Log;
 
 import com.google.android.gms.common.ConnectionResult;
@@ -101,7 +101,7 @@ public class LocationService extends Service implements LocationListener {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Starting service with ID: " + startId);
         }
-        if (Constants.ASK_TO_ENABLE_LOCATION) {
+        if (Constants.ASK_TO_ENABLE_LOCATION && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
             try {
                 int locationSetting = Settings.Secure.getInt(this.getContentResolver(),
                         Settings.Secure.LOCATION_MODE);

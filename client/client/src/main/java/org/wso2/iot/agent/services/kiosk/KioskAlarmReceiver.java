@@ -40,7 +40,10 @@ import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.KioskRestrictionActivity;
@@ -64,15 +67,23 @@ public class KioskAlarmReceiver extends BroadcastReceiver {
         Activity currentlyLockedActivity;
         if (intent.getBooleanExtra(Constants.Operation.ENABLE_LOCK, false)) {
             Log.d(TAG, "OnReceive EnableLock false.");
-            currentlyLockedActivity = new KioskActivity();
-            currentlyLockedActivity.stopLockTask();
-            buildAlarm(context, false, false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                currentlyLockedActivity = new KioskActivity();
+                currentlyLockedActivity.stopLockTask();
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                buildAlarm(context, false, false);
+            }
             KioskLockDownService.enqueueWork(context, KioskLockDownService.class, LOCK_DOWN_JOB_ID, intent);
         } else if (!intent.getBooleanExtra(Constants.Operation.ENABLE_LOCK, true)) {
             Log.d(TAG, "OnReceive enableLock true");
-            currentlyLockedActivity = new KioskRestrictionActivity();
-            currentlyLockedActivity.stopLockTask();
-            buildAlarm(context, true, false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                currentlyLockedActivity = new KioskRestrictionActivity();
+                currentlyLockedActivity.stopLockTask();
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                buildAlarm(context, true, false);
+            }
             KioskUnlockService.enqueueWork(context, KioskUnlockService.class, UNLOCK_JOB_ID, intent);
         }
     }
@@ -82,6 +93,7 @@ public class KioskAlarmReceiver extends BroadcastReceiver {
      *
      * @param context Context of the application.
      */
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     public void startAlarm(Context context) {
         buildAlarm(context, true, true);
         Log.d(TAG, "Starting Alarm with initial Lock operation");
@@ -94,6 +106,7 @@ public class KioskAlarmReceiver extends BroadcastReceiver {
      * @param enableLock   Set whether its a lock alarm or unlock alarm.
      * @param isInitialRun Set if its the initial alarm or not.
      */
+    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     private void buildAlarm(Context context, boolean enableLock, boolean isInitialRun) {
         PendingIntent pendingIntent;
         Calendar calendar;

@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Window;
@@ -56,7 +57,9 @@ public class LockActivity extends Activity {
     }
 
     private void enablePinnedActivity() {
-        startLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            startLockTask();
+        }
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Hard lock is enabled");
         }

@@ -44,6 +44,8 @@ import android.os.PersistableBundle;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
@@ -185,11 +187,13 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 startDeviceAdminPrompt(context, cdmDeviceAdmin);
             }
 
-            // Setting Agent App to Lock Task mode
-            devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                // Setting Agent App to Lock Task mode
+                devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
 
-            // Disallowing Safe Boot
-            setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                // Disallowing Safe Boot
+                setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+            }
 
             //Setting permissions
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -200,20 +204,22 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 }
             }
             Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-            PersistableBundle persistableBundle = intent.getParcelableExtra(
-                    DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
-            if (persistableBundle != null) {
-                if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                        equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                    String token = (String) persistableBundle.get(Constants.KIOSK_NFC_TOKEN);
-                    if (token != null && !token.equals("")) {
-                        agentServiceIntent.putExtra(Constants.KIOSK_NFC_TOKEN, token);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                PersistableBundle persistableBundle = intent.getParcelableExtra(
+                        DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
+                if (persistableBundle != null) {
+                    if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                            equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
+                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
+                        if (token != null && !token.equals("")) {
+                            agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+                        }
                     }
-                }
 
-                String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
-                if (kioskAppURL != null && !kioskAppURL.equals("")) {
-                    Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
+                    String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
+                    if (kioskAppURL != null && !kioskAppURL.equals("")) {
+                        Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
+                    }
                 }
             }
             Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
@@ -248,6 +254,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setUserRestriction(DevicePolicyManager devicePolicyManager,
                                     ComponentName adminComponentName, String restriction, boolean disallow) {
         if (disallow) {

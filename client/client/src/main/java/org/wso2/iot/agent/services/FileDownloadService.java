@@ -37,7 +37,7 @@ package org.wso2.iot.agent.services;
 import android.app.IntentService;
 import android.content.Intent;
 import android.os.Environment;
-import android.support.annotation.Nullable;
+import androidx.annotation.Nullable;
 import android.util.Log;
 
 import com.jcraft.jsch.Channel;
@@ -47,6 +47,7 @@ import com.jcraft.jsch.JSchException;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
 
+import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPConnectionClosedException;
 import org.apache.commons.net.ftp.FTPSClient;
@@ -360,6 +361,7 @@ public class FileDownloadService extends IntentService {
             ftpClient.connect(host, serverPort);
             if (ftpClient.login(ftpUserName, ftpPassword)) {
                 ftpClient.enterLocalPassiveMode();
+                ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
                 fileOutputStream = new FileOutputStream(savingLocation + File.separator + fileName);
                 outputStream = new BufferedOutputStream(fileOutputStream);
                 ftpClient.changeWorkingDirectory(fileDirectory);
@@ -417,6 +419,7 @@ public class FileDownloadService extends IntentService {
             ftpsClient.connect(host, serverPort);
             if (ftpsClient.login(ftpUserName, ftpPassword)) {
                 ftpsClient.enterLocalPassiveMode();
+                ftpsClient.setFileType(FTP.BINARY_FILE_TYPE);
                 ftpsClient.execPROT("P");
                 fileOutputStream = new FileOutputStream(savingLocation + File.separator + fileName);
                 outputStream = new BufferedOutputStream(fileOutputStream);
