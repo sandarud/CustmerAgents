@@ -106,7 +106,7 @@ import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentBroadcastReceiver;
-import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
+import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -220,7 +220,7 @@ public class KioskActivity extends Activity {
 
         //broadcast intent receiver
         IntentFilter filter = new IntentFilter();
-        filter.addAction(ResponseReceiver.ACTION_RESP);
+        filter.addAction(Constants.PreferenceCOSUProfile.NOTIFICATION);
         filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         receiver = new ResponseReceiver();
@@ -404,7 +404,7 @@ public class KioskActivity extends Activity {
         imageViewLogo.setImageResource(R.drawable.wso2);
     }
 
-    private void showDialog(String title, String message, @SuppressWarnings("SameParameterValue") String buttonText) {
+    private void showDialog(final int id, String title, String message, @SuppressWarnings("SameParameterValue") String buttonText) {
         final Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_kiosk);
         dialog.setTitle("New Notification");
@@ -420,6 +420,9 @@ public class KioskActivity extends Activity {
             @Override
             public void onClick(View v) {
                 dialog.dismiss();
+                if (id > -1) {
+                    NotificationService.getInstance(context.getApplicationContext()).updateNotification(id);
+                }
             }
         });
         dialog.show();
@@ -436,7 +439,7 @@ public class KioskActivity extends Activity {
                         Thread.sleep(1000);
                         if (Preference.
                                 getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
-                            showDialog(getResources().getString(R.string.error_title),
+                            showDialog(-1, getResources().getString(R.string.error_title),
                                     getResources().getString(R.string.error_auto_enrollment_fail),
                                     "OK");
                             break;
@@ -1030,27 +1033,16 @@ public class KioskActivity extends Activity {
 
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (ACTION_RESP.equals(intent.getAction())) {
-                String msg = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_MSG);
-                String type = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TYPE);
-                String title = intent.getStringExtra(KioskMsgAlarmService.ACTIVITY_TITLE);
-                switch (type) {
-                    case Constants.Operation.DEVICE_RING: {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            startRing();
-                        }
-                        showRingDialog();
-                        break;
-                    }
-                    case Constants.Operation.NOTIFICATION: {
-                        showDialog(title, msg, "OK");
-                        break;
-                    }
-                }
-            } else if (Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT.equals(intent.getAction())) {
+            if (Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT.equals(intent.getAction())) {
                 refreshAppDrawer();
             } else if (Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT.equals(intent.getAction())) {
                 applyKioskPolicy();
+            } else if (Constants.PreferenceCOSUProfile.NOTIFICATION.equals(intent.getAction())){
+                String msg = intent.getStringExtra(Constants.Operation.ACTIVITY_MSG);
+                String type = intent.getStringExtra(Constants.Operation.ACTIVITY_TYPE);
+                String title = intent.getStringExtra(Constants.Operation.ACTIVITY_TITLE);
+                int id = intent.getIntExtra(Constants.Operation.NOTIFICATION_ID,0);
+                showDialog(id, title, msg, "OK");
             }
         }
     }

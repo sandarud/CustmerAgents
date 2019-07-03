@@ -111,7 +111,8 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
         tools:targetApi="m" >
-        <activity android:name=".activities.RingActivity"/>
+        <activity android:name=".activities.RingActivity"
+                  android:screenOrientation="portrait"/>
         <activity android:name=".activities.KioskVideoActivity" />
         <activity android:name=".activities.RegistrationActivity" />
         <activity
@@ -228,9 +229,6 @@
             android:enabled="true" />
         <service android:name=".services.kiosk.KioskLockDownService" />
         <service android:name=".services.kiosk.KioskUnlockService" />
-        <service
-            android:name=".services.kiosk.KioskMsgAlarmService"
-            android:enabled="true" />
 
         <activity android:name=".activities.AlreadyRegisteredActivity" />
         <activity
