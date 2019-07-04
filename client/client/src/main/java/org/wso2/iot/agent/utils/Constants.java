@@ -738,6 +738,11 @@ public class Constants {
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
         public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
+        public static final String NOTIFICATION = "NOTIFICATION";
+        public static final String ACTIVITY_TYPE = "type";
+        public static final String ACTIVITY_MSG = "msg";
+        public static final String ACTIVITY_TITLE = "title";
+        public static final String NOTIFICATION_ID = "notification_id";
 
         private PreferenceCOSUProfile() {
             throw new AssertionError();
@@ -846,6 +851,8 @@ public class Constants {
     public static final String INTENT_EXTRA_PASSWORD_SETTING = "lock_settings";
     public static final String INTENT_EXTRA_PASSWORD_SETTING_TITLE = "Device Lock Settings";
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
+    public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
+    public static final String INTENT_EXTRA_RING = "ring";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";

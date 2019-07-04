@@ -35,6 +35,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.content.Context;
+import android.content.pm.ActivityInfo;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
