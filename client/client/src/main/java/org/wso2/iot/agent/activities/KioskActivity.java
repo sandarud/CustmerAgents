@@ -1038,10 +1038,10 @@ public class KioskActivity extends Activity {
             } else if (Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT.equals(intent.getAction())) {
                 applyKioskPolicy();
             } else if (Constants.PreferenceCOSUProfile.NOTIFICATION.equals(intent.getAction())){
-                String msg = intent.getStringExtra(Constants.Operation.ACTIVITY_MSG);
-                String type = intent.getStringExtra(Constants.Operation.ACTIVITY_TYPE);
-                String title = intent.getStringExtra(Constants.Operation.ACTIVITY_TITLE);
-                int id = intent.getIntExtra(Constants.Operation.NOTIFICATION_ID,0);
+                String msg = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_MSG);
+                String type = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TYPE);
+                String title = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE);
+                int id = intent.getIntExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID,-1);
                 showDialog(id, title, msg, "OK");
             }
         }

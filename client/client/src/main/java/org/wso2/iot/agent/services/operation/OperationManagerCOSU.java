@@ -854,8 +854,8 @@ public class OperationManagerCOSU extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         Intent ringInt = new Intent(context, RingActivity.class);
-        ringInt.putExtra(context.getString(R.string.intent_extra_type), context.getString(R.string.intent_extra_ring));
-        ringInt.putExtra(context.getString(R.string.intent_extra_message_text), context.getString(R.string.intent_extra_stop_ringing));
+        ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
         ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(ringInt);
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -878,10 +878,10 @@ public class OperationManagerCOSU extends OperationManager {
                 //adding notification to the db
                 notificationService.addNotification(operation.getId(), messageTitle, messageText, Notification.Status.RECEIVED);
                 Intent intent = new Intent(Constants.PreferenceCOSUProfile.NOTIFICATION);
-                intent.putExtra(Constants.Operation.ACTIVITY_TYPE, Constants.Operation.NOTIFICATION);
-                intent.putExtra(Constants.Operation.ACTIVITY_TITLE, messageTitle);
-                intent.putExtra(Constants.Operation.ACTIVITY_MSG, messageText);
-                intent.putExtra(Constants.Operation.NOTIFICATION_ID, messageId);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TYPE, Constants.Operation.NOTIFICATION);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE, messageTitle);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_MSG, messageText);
+                intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID, messageId);
                 context.sendBroadcast(intent);
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);

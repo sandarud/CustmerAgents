@@ -72,7 +72,6 @@ public class RingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ring);
-        this.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         final Animation animation = AnimationUtils.loadAnimation(this, R.anim.pulse);
         Button btnOK = findViewById(R.id.ok_btn);
         btnOK.setAnimation(animation);
