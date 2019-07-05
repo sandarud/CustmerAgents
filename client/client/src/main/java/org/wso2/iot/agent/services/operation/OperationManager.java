@@ -414,8 +414,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         Intent ringInt = new Intent(context, RingActivity.class);
-        ringInt.putExtra(resources.getString(R.string.intent_extra_type), resources.getString(R.string.intent_extra_ring));
-        ringInt.putExtra(resources.getString(R.string.intent_extra_message_text), resources.getString(R.string.intent_extra_stop_ringing));
+        ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
         ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
                          Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
         context.startActivity(ringInt);

@@ -43,9 +43,10 @@
                     android:textColor="@color/colorPrimary"
                     android:gravity="center"
                     android:textSize="30dp"
-                    android:layout_marginBottom="50dp"
-                    android:layout_marginTop="100dp"
+                    android:layout_marginBottom="10dp"
+                    android:layout_marginTop="10dp"
                     android:layout_gravity="center"
+                    android:layout_weight="1"
             />
 
             <TextView
@@ -58,6 +59,7 @@
                     android:textSize="25dp"
                     android:layout_centerInParent="true"
                     android:layout_gravity="center"
+                    android:layout_weight="1"
             />
         </LinearLayout>
 
