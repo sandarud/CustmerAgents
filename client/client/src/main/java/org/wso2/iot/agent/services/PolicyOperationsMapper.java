@@ -68,7 +68,7 @@ public class PolicyOperationsMapper {
 		switch (operation.getCode()) {
 			case Constants.Operation.CAMERA:
 				return buildCameraOperation(operation);
-			case Constants.Operation.SET_BACKUP_SERVICE_ENABLED:
+			case Constants.Operation.BACKUP_SERVICE:
 				return buildBackupOperation(operation);
 			case Constants.Operation.INSTALL_APPLICATION:
 				return buildInstallAppOperation(operation);

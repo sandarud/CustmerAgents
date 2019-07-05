@@ -638,13 +638,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void enableBackupService(Operation operation) {
+    @Override
+    public void enableBackupService(Operation operation) {
         boolean backupFunc = operation.isEnabled();
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
-        }
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        }else
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "backup enabled: " + backupFunc);
         }

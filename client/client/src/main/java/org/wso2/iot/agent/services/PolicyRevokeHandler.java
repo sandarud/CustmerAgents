@@ -94,7 +94,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.CAMERA:
                     revokeCameraPolicy(operation);
                     break;
-                case Constants.Operation.SET_BACKUP_SERVICE_ENABLED:
+                case Constants.Operation.BACKUP_SERVICE:
                     revokeBackupPolicy(operation);
                     break;
                 case Constants.Operation.INSTALL_APPLICATION:
@@ -181,7 +181,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.CAMERA:
                     revokeCameraPolicy(operation);
                     break;
-                case Constants.Operation.SET_BACKUP_SERVICE_ENABLED:
+                case Constants.Operation.BACKUP_SERVICE:
                     revokeBackupPolicy(operation);
                     break;
                 case Constants.Operation.INSTALL_APPLICATION:

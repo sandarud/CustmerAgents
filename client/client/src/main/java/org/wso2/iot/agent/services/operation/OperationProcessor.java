@@ -132,7 +132,7 @@ public class OperationProcessor {
             case Constants.Operation.CAMERA:
                 operationManager.disableCamera(operation);
                 break;
-            case Constants.Operation.SET_BACKUP_SERVICE_ENABLED:
+            case Constants.Operation.BACKUP_SERVICE:
                 operationManager.enableBackupService(operation);
                 break;
             case Constants.Operation.INSTALL_APPLICATION:
