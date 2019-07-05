@@ -454,6 +454,8 @@ public class PolicyRevokeHandler {
         if (!operation.isEnabled()) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
+            } else {
+                Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
             }
         }
     }

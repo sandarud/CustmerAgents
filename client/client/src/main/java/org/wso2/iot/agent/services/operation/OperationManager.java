@@ -645,12 +645,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        }else
+        } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
-
+            operation.setOperationResponse("Operation not supported.");
+            getResultBuilder().build(operation);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+        }
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "backup enabled: " + backupFunc);
         }
@@ -1518,14 +1518,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         boolean backupStatus = false;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
-        }
-
-        if ((operation.isEnabled() && backupStatus) || (!operation.isEnabled() && backupStatus)) {
-            policy.setCompliance(true);
         } else {
-            policy.setCompliance(false);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
         }
-
+        policy.setCompliance(backupStatus);
         return policy;
     }
 
