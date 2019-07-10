@@ -381,18 +381,16 @@ public class DeviceInfo {
 	 */
 	public boolean isEncryptionEnabled() {
         if (CommonUtils.isDeviceAdminActive(context)) {
-			switch (devicePolicyManager.getStorageEncryptionStatus()) {
-				case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE:
-					return true;
-				case DevicePolicyManager.ENCRYPTION_STATUS_INACTIVE:
-					return false;
-				case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVATING:
-					return false;
-				default:
-					return false;
-			}
-		}
-		return false;
+            switch (devicePolicyManager.getStorageEncryptionStatus()) {
+                case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_DEFAULT_KEY:
+                case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE_PER_USER:
+                case DevicePolicyManager.ENCRYPTION_STATUS_ACTIVE:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        return false;
 	}
 
 	/**
