@@ -80,6 +80,8 @@ public class PolicyComplianceChecker {
 
             case Constants.Operation.CAMERA:
                 return operationManager.checkCameraPolicy(operation, policy);
+            case Constants.Operation.BACKUP_SERVICE:
+                return operationManager.checkBackupPolicy(operation, policy);
             case Constants.Operation.INSTALL_APPLICATION:
                 return operationManager.checkInstallAppPolicy(operation, policy);
             case Constants.Operation.UNINSTALL_APPLICATION:

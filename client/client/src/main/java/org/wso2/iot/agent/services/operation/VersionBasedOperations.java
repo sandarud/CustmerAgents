@@ -283,4 +283,11 @@ public interface VersionBasedOperations {
      */
     void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
 
+    /**
+     * Configure backup service
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void enableBackupService(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
+
 }
