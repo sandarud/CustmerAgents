@@ -634,6 +634,29 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Disable/Enable device backup service.
+     *
+     * @param operation - Operation object.
+     */
+    @Override
+    public void enableBackupService(Operation operation) {
+        boolean backupFunc = operation.isEnabled();
+        resultBuilder.build(operation);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Operation not supported.");
+            getResultBuilder().build(operation);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+        }
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "backup enabled: " + backupFunc);
+        }
+    }
+
+    /**
      * Mute the device.
      *
      * @param operation - Operation object.
@@ -1482,6 +1505,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             policy.setCompliance(false);
         }
 
+        return policy;
+    }
+
+    /**
+     * Checks backup policy on the device (backup enabled/disabled).
+     *
+     * @param operation - Operation object.
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
+        boolean backupStatus = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+        } else {
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+        }
+        policy.setCompliance(backupStatus);
         return policy;
     }
 

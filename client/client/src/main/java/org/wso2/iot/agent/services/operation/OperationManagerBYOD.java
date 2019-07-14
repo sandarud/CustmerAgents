@@ -152,6 +152,12 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
+    public void enableBackupService(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);

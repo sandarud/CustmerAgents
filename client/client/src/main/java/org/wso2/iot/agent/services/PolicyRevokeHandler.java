@@ -94,6 +94,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.CAMERA:
                     revokeCameraPolicy(operation);
                     break;
+                case Constants.Operation.BACKUP_SERVICE:
+                    revokeBackupPolicy(operation);
+                    break;
                 case Constants.Operation.INSTALL_APPLICATION:
                     revokeInstallAppPolicy(operation);
                     break;
@@ -177,6 +180,9 @@ public class PolicyRevokeHandler {
             switch (operation.getCode()) {
                 case Constants.Operation.CAMERA:
                     revokeCameraPolicy(operation);
+                    break;
+                case Constants.Operation.BACKUP_SERVICE:
+                    revokeBackupPolicy(operation);
                     break;
                 case Constants.Operation.INSTALL_APPLICATION:
                     revokeInstallAppPolicy(operation);
@@ -436,6 +442,21 @@ public class PolicyRevokeHandler {
     private void revokeCameraPolicy(org.wso2.iot.agent.beans.Operation operation) {
         if (!operation.isEnabled()) {
             devicePolicyManager.setCameraDisabled(deviceAdmin, false);
+        }
+    }
+
+    /**
+     * Revokes backup policy on the device.
+     *
+     * @param operation - Operation object.
+     */
+    private void revokeBackupPolicy(Operation operation) {
+        if (!operation.isEnabled()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
+            } else {
+                Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+            }
         }
     }
 
