@@ -256,7 +256,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
             case Constants.Operation.GET_ENROLLMENT_STATUS:
                 if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
                     sendBroadcast(Constants.Status.SUCCESSFUL,
-                            context.getResources().getString(R.string.error_enrollment_success));
+                            context.getResources().getString(R.string.enrollment_success));
                 } else {
                     sendBroadcast(Constants.Status.INTERNAL_SERVER_ERROR, context.getResources().
                             getString(R.string.error_enrollment_failed));

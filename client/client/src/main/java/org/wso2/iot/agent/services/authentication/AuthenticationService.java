@@ -238,6 +238,8 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     @Override
     public void onFail(int requestCode, String msg) {
         Log.e(TAG, msg);
+        authenticationCallback.onError(msg,
+                Constants.AUTHENTICATION_REQUEST_CODE);
     }
 
     @Override

@@ -44,16 +44,14 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.Ringtone;
-import android.media.RingtoneManager;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -71,6 +69,7 @@ import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
@@ -90,6 +89,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import io.entgra.iot.agent.api.IResultCallback;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -104,8 +104,7 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.AgentForegroundService;
-import org.wso2.iot.agent.services.EnrollmentBroadcastReceiver;
+import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -129,12 +128,13 @@ import java.util.Set;
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public class KioskActivity extends Activity {
-    private static final int DEFAULT_FLAG = 0;
+
+    private final String TAG = KioskActivity.class.getSimpleName();
+
     private static final int BUFFER_SIZE = 1024;
     private static final int READ_FAILED = -1;
     private static final int BUFFER_OFFSET = 0;
     private static InputStreamVolleyRequest volleyDownloadRequest;
-    private final String TAG = KioskActivity.class.getSimpleName();
     private final Set<String> primaryUserApps = new HashSet<>();
     /**
      * Event on which user clicks sign in to login as kiosk multi user.
@@ -142,13 +142,12 @@ public class KioskActivity extends Activity {
     private final View.OnClickListener onClickKioskMultiUserSignIn = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-            Intent intent = new Intent(context, KioskMultipleUserAuthenticationActivity.class);
+            Intent intent = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
             intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
             startActivity(intent);
         }
     };
     private ResponseReceiver receiver;
-    private Context context;
     private ImageView imageViewBatteryPlugged;
     private TextView textViewNoApps;
     private TextView textViewTime;
@@ -159,10 +158,6 @@ public class KioskActivity extends Activity {
     private int kioskExit;
     private GridView gridView;
     private AppDrawerAdapter appDrawerAdapter;
-    private AudioManager audio;
-    private int ringerMode;
-    private int ringerVolume;
-    private Ringtone defaultRingtone;
     private int brightness = 0;
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
@@ -175,14 +170,88 @@ public class KioskActivity extends Activity {
     private String logoName;
     private String appTitle;
     private String ks_app_package = null;
-    private EnrollmentBroadcastReceiver ebReceiver;
     private Runnable idleTimer;
+    private boolean mServiceBound = false;
+    private boolean isInitializing = false;
+
+    private final ServiceConnection mServiceConnection = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mServiceBound = false;
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
+            EnrollmentService enrollmentService = localBinder.getService();
+            mServiceBound = true;
+            try {
+                enrollmentService.registerResultCallBack(new IResultCallback() {
+                    @Override
+                    public IBinder asBinder() {
+                        return null;
+                    }
+
+                    @Override
+                    public void onSuccess(final String msg) {
+                        Log.i(TAG, "Enrollment success: " + msg);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                Toast.makeText(KioskActivity.this, msg, Toast.LENGTH_LONG).show();
+                                isInitializing = true;
+                            }
+                        });
+                        if (mServiceBound) {
+                            unbindService(mServiceConnection);
+                        }
+                    }
+
+                    @Override
+                    public void onFail(final String msg) {
+                        Log.e(TAG, "Enrollment error: " + msg);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                showDialog(-1, getResources().getString(R.string.error_title),
+                                        msg,getResources().getString(R.string.button_ok));
+                                textViewInitializingMsg.setText(msg);
+                                progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
+                            }
+                        });
+                        if (mServiceBound) {
+                            unbindService(mServiceConnection);
+                        }
+                    }
+                });
+            } catch (RemoteException e) {
+                Log.e(TAG, "Exception when registering IResultCallback", e);
+            }
+        }
+    };
+
+    private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if(isInitializing){
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        textViewInitializingMsg.setVisibility(View.INVISIBLE);
+                        progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
+                        refreshAppDrawer();
+                    }
+                });
+                isInitializing = false;
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk);
-        context = this.getApplicationContext();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);
         textViewTime = findViewById(R.id.textTime);
@@ -192,7 +261,6 @@ public class KioskActivity extends Activity {
         imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
         btnKioskMultiUserSignIn.setOnClickListener(onClickKioskMultiUserSignIn);
-        audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         progressBarDeviceInitializing =
                 findViewById(R.id.progressBarDeviceInitializing);
         SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
@@ -225,13 +293,6 @@ public class KioskActivity extends Activity {
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
-
-        //broadcast intent receiver for enrollment service
-        IntentFilter ebFilter = new IntentFilter();
-        ebFilter.addAction(Constants.AGENT_ENROLLMENT_FAILURE_ACTION);
-        ebFilter.addAction(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
-        ebReceiver = new EnrollmentBroadcastReceiver();
-        registerReceiver(ebReceiver, ebFilter);
 
 
         //Brightness seekbar operation
@@ -283,8 +344,7 @@ public class KioskActivity extends Activity {
                             .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
                                 public void onClick(DialogInterface dialog, int whichButton) {
                                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                            getApplicationContext().
-                                                    getSystemService(Context.DEVICE_POLICY_SERVICE);
+                                            getSystemService(DEVICE_POLICY_SERVICE);
                                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                                         devicePolicyManager.
                                                 wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
@@ -301,7 +361,7 @@ public class KioskActivity extends Activity {
 
         gridView = findViewById(R.id.gridview);
         textViewNoApps = findViewById(R.id.textViewNoApps);
-        appDrawerAdapter = new AppDrawerAdapter(context);
+        appDrawerAdapter = new AppDrawerAdapter(KioskActivity.this);
         gridView.setAdapter(appDrawerAdapter);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             public void onItemClick(AdapterView<?> parent, View v,
@@ -310,15 +370,21 @@ public class KioskActivity extends Activity {
             }
         });
 
-        if (!Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
+        IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+        registerReceiver(syncUpdateReceiver, syncFilter);
+
+        if (!Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             textViewNoApps.setVisibility(View.INVISIBLE);
             textViewInitializingMsg.setVisibility(View.VISIBLE);
             progressBarDeviceInitializing.setVisibility(View.VISIBLE);
+
+            Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+            enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
+            bindService(enrollmentServiceIntent, mServiceConnection, BIND_AUTO_CREATE);
         }
         displayDeviceInfo();
-        checkAndDisplayDeviceInitializing();
         installKioskApp();
-        if (Preference.getBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START)) {
+        if (Preference.getBoolean(KioskActivity.this, Constants.AGENT_FRESH_START)) {
             launchKioskAppIfExists();
         }
 
@@ -384,7 +450,7 @@ public class KioskActivity extends Activity {
         if (!TextUtils.isEmpty(singleModeApplication)) {
             if (CommonUtils.isValidJson(singleModeApplication)) {
                 Intent intent = new Intent(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
-                context.sendBroadcast(intent);
+                sendBroadcast(intent);
             }
         }
         singleModeApplication = null;
@@ -404,10 +470,10 @@ public class KioskActivity extends Activity {
         imageViewLogo.setImageResource(R.drawable.wso2);
     }
 
-    private void showDialog(final int id, String title, String message, @SuppressWarnings("SameParameterValue") String buttonText) {
+    private void showDialog(final int id, String title, String message, String buttonText) {
         final Dialog dialog = new Dialog(this);
         dialog.setContentView(R.layout.dialog_kiosk);
-        dialog.setTitle("New Notification");
+        dialog.setTitle(title);
         // set the custom dialog components - text, image and button
         TextView text = dialog.findViewById(R.id.textViewDialog);
         text.setText(message);
@@ -421,53 +487,16 @@ public class KioskActivity extends Activity {
             public void onClick(View v) {
                 dialog.dismiss();
                 if (id > -1) {
-                    NotificationService.getInstance(context.getApplicationContext()).updateNotification(id);
+                    NotificationService.getInstance(KioskActivity.this).updateNotification(id);
                 }
             }
         });
         dialog.show();
     }
 
-    private void checkAndDisplayDeviceInitializing() {
-        Thread thread = new Thread() {
-            @Override
-            public void run() {
-                try {
-                    while (!Preference.
-                            getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                        //Check if the initialization is completed in every one second.
-                        Thread.sleep(1000);
-                        if (Preference.
-                                getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
-                            showDialog(-1, getResources().getString(R.string.error_title),
-                                    getResources().getString(R.string.error_auto_enrollment_fail),
-                                    "OK");
-                            break;
-                        }
-                    }
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            textViewInitializingMsg.setText(R.string.error_auto_enrollment_fail);
-                            if (!Preference.
-                                    getBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED)) {
-                                textViewInitializingMsg.setVisibility(View.INVISIBLE);
-                            }
-                            progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
-                            refreshAppDrawer();
-                        }
-                    });
-                } catch (InterruptedException e) {
-                    Log.e(TAG, "Thread is interrupted");
-                }
-            }
-        };
-        thread.start();
-    }
-
     private void displayDeviceInfo() {
         Thread thread = new Thread() {
-            final DeviceState phoneState = new DeviceState(context);
+            final DeviceState phoneState = new DeviceState(KioskActivity.this);
             Power power = phoneState.getBatteryDetails();
             String time;
             String date;
@@ -476,7 +505,7 @@ public class KioskActivity extends Activity {
             public void run() {
                 try {
                     while (!isInterrupted()) {
-                        Thread.sleep(15000);
+                        Thread.sleep(1000);
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
@@ -487,8 +516,8 @@ public class KioskActivity extends Activity {
                                         Locale.ENGLISH).format(Calendar.getInstance().getTime());
                                 textViewTime.setText(time);
                                 textViewDate.setText(date);
-                                textViewBattery.setText(power.getLevel() +
-                                        Constants.LAUNCHER_PERCENTAGE_MARK);
+                                String batteryStatus = power.getLevel() + Constants.LAUNCHER_PERCENTAGE_MARK;
+                                textViewBattery.setText(batteryStatus);
                                 //Add an icon to indicate charging
                                 String plugged = power.getPlugged();
                                 if (plugged.equals(DeviceState.AC) ||
@@ -522,25 +551,13 @@ public class KioskActivity extends Activity {
         }
     }
 
-    private void startPolling() {
-        if (!Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-            Intent intent = new Intent(this, AgentForegroundService.class);
-            intent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(intent);
-            } else {
-                startService(intent);
-            }
-        }
-    }
-
     /*Checks whether there is an already installed app and if exists the app will be launched*/
     private void launchKioskAppIfExists() {
-        Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, false);
+        Preference.putBoolean(KioskActivity.this, Constants.AGENT_FRESH_START, false);
         String appList = Preference.
-                getString(context.getApplicationContext(), Constants.KIOSK_APP_PACKAGE_NAME);
+                getString(KioskActivity.this, Constants.KIOSK_APP_PACKAGE_NAME);
         if (!TextUtils.isEmpty(appList)) {
-            String[] packageName = appList.split(context.getString(R.string.kiosk_application_package_split_regex));
+            String[] packageName = appList.split(getString(R.string.kiosk_application_package_split_regex));
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
             if (launchIntent != null) {
@@ -557,7 +574,6 @@ public class KioskActivity extends Activity {
         super.onResume();
         refreshAppDrawer();
         startEvents();
-        startPolling();
         startHandler();
     }
 
@@ -568,12 +584,10 @@ public class KioskActivity extends Activity {
     }
 
     private void installKioskApp() {
-        String appUrl = Preference.
-                getString(getApplicationContext(), Constants.KIOSK_APP_DOWNLOAD_URL);
+        String appUrl = Preference.getString(this, Constants.KIOSK_APP_DOWNLOAD_URL);
         if (appUrl != null) {
-            Preference.removePreference(getApplicationContext(), Constants.KIOSK_APP_DOWNLOAD_URL);
-            ApplicationManager applicationManager =
-                    new ApplicationManager(context.getApplicationContext());
+            Preference.removePreference(this, Constants.KIOSK_APP_DOWNLOAD_URL);
+            ApplicationManager applicationManager = new ApplicationManager(KioskActivity.this);
             try {
                 applicationManager.installApp(appUrl, null, null);
             } catch (AndroidAgentException e) {
@@ -607,11 +621,10 @@ public class KioskActivity extends Activity {
                 intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA, kioskProfile);
                 startActivity(intent);
             } else {
-                Intent launchIntent = getApplicationContext().getPackageManager()
-                        .getLaunchIntentForPackage(packageName);
+                Intent launchIntent = getPackageManager().getLaunchIntentForPackage(packageName);
                 if (launchIntent != null) {
                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    getApplicationContext().startActivity(launchIntent);
+                    startActivity(launchIntent);
                     ks_app_package = packageName;
                 } else {
                     Log.e(TAG, "Launch intent is null");
@@ -621,12 +634,19 @@ public class KioskActivity extends Activity {
     }
 
     private void refreshAppDrawer() {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Refreshing app drawer");
+        }
+        if (!Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
+            Log.w(TAG, "Device not registered");
+            return;
+        }
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+                Set<String> existingItems = Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS);
                 if (!TextUtils.isEmpty(singleModeApplication)) {
-                    if (CommonUtils.isAppInstalled(context, singleModeApplication)) {
+                    if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
                         // null checks are not done for kiosk profile since it can be entered to
                         // this condition only if the kiosk profile is not null
                         if (kioskProfile.getDeviceGlobalConfigurations()
@@ -646,10 +666,8 @@ public class KioskActivity extends Activity {
                     existingItems = new HashSet<>(primaryUserApps);
                 }
                 if (existingItems == null || existingItems.isEmpty()) {
-                    if (Preference.getBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                        gridView.setVisibility(View.INVISIBLE);
-                        textViewNoApps.setVisibility(View.VISIBLE);
-                    }
+                    gridView.setVisibility(View.INVISIBLE);
+                    textViewNoApps.setVisibility(View.VISIBLE);
                 } else {
                     existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);
@@ -657,44 +675,16 @@ public class KioskActivity extends Activity {
                     textViewNoApps.setVisibility(View.INVISIBLE);
                     gridView.setVisibility(View.VISIBLE);
                 }
+
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "App drawer refreshed");
+                }
             }
         });
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void startRing() {
-        if (audio != null) {
-            ringerMode = audio.getRingerMode();
-            ringerVolume = audio.getStreamVolume(AudioManager.STREAM_RING);
-            audio.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
-            audio.setStreamVolume(AudioManager.STREAM_RING, audio.getStreamMaxVolume
-                    (AudioManager.STREAM_RING), AudioManager.FLAG_PLAY_SOUND);
-            Uri defaultRingtoneUri = RingtoneManager.getActualDefaultRingtoneUri(this,
-                    RingtoneManager.TYPE_RINGTONE);
-            if (defaultRingtoneUri != null) {
-                defaultRingtone = RingtoneManager.getRingtone(this, defaultRingtoneUri);
-                if (defaultRingtone != null) {
-                    AudioAttributes attributes = new AudioAttributes.Builder().
-                            setUsage(AudioAttributes.USAGE_NOTIFICATION).
-                            setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).
-                            build();
-                    defaultRingtone.setAudioAttributes(attributes);
-                    defaultRingtone.play();
-                }
-            }
-        }
-    }
-
-    private void stopRing() {
-        if (defaultRingtone != null && defaultRingtone.isPlaying()) {
-            defaultRingtone.stop();
-        }
-        audio.setStreamVolume(AudioManager.STREAM_RING, ringerVolume, DEFAULT_FLAG);
-        audio.setRingerMode(ringerMode);
-    }
-
     private KioskProfile getSavedCOSUPolicyOperation() {
-        String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
+        String payload = Preference.getString(this, Constants.PreferenceFlag.APPLIED_POLICY);
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
@@ -729,8 +719,9 @@ public class KioskActivity extends Activity {
         if (receiver != null) {
             unregisterReceiver(receiver);
         }
-        if (ebReceiver != null) {
-            unregisterReceiver(ebReceiver);
+        unregisterReceiver(syncUpdateReceiver);
+        if (mServiceBound) {
+            unbindService(mServiceConnection);
         }
     }
 
@@ -739,23 +730,6 @@ public class KioskActivity extends Activity {
         super.onUserInteraction();
         stopHandler();
         startHandler();
-    }
-
-    private void showRingDialog() {
-        final Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.device_ring_kiosk);
-        dialog.setTitle("Device Ring");
-        Button dialogButton = dialog.findViewById(R.id.deviceRingKioskButton);
-        dialogButton.setText(getResources().getText(R.string.txt_dismiss));
-        // if button is clicked, close the custom dialog
-        dialogButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dialog.dismiss();
-                stopRing();
-            }
-        });
-        dialog.show();
     }
 
     private void stopHandler() {
@@ -775,7 +749,7 @@ public class KioskActivity extends Activity {
                 getDeviceGlobalConfigurations();
         if (globalConfigurations != null) {
             if (globalConfigurations.getIsIdleGraphicsEnabled()) {
-                String mediaFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                String mediaFolderPath = getFilesDir().getAbsolutePath() + File.separator +
                         Constants.KIOSK_MEDIA_DOWNLOAD_DIRECTORY;
                 File mediaFolder = new File(mediaFolderPath);
                 boolean isDirCreated = mediaFolder.exists();
@@ -818,7 +792,7 @@ public class KioskActivity extends Activity {
      */
     private void checkThemeDirectory(KioskProfile kioskProfile) {
 
-        String themeFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+        String themeFolderPath = getFilesDir().getAbsolutePath() + File.separator +
                 Constants.KIOSK_THEME_DIRECTORY;
         File themeFolder = new File(themeFolderPath);
         boolean isDirCreated = themeFolder.exists();
@@ -871,14 +845,14 @@ public class KioskActivity extends Activity {
         }
         if (!TextUtils.isEmpty(globalConfigurations.getKioskBackgroundImage())) {
             ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
-            Bitmap bitmapWall = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
+            Bitmap bitmapWall = BitmapFactory.decodeFile(getFilesDir().getAbsolutePath() +
                     File.separator + Constants.KIOSK_THEME_DIRECTORY +
                     File.separator + wallpaperName);
             imageViewWallpaper.setImageBitmap(bitmapWall);
         }
         if (!TextUtils.isEmpty(globalConfigurations.getKioskLogoImage())) {
             ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
-            Bitmap bitmap = BitmapFactory.decodeFile(context.getFilesDir().getAbsolutePath() +
+            Bitmap bitmap = BitmapFactory.decodeFile(getFilesDir().getAbsolutePath() +
                     File.separator + Constants.KIOSK_THEME_DIRECTORY +
                     File.separator + logoName);
             imageViewLogo.setImageBitmap(bitmap);
@@ -898,35 +872,35 @@ public class KioskActivity extends Activity {
                         Display display = getWindowManager().getDefaultDisplay();
                         Settings.System.putInt(this.getContentResolver(),
                                 Settings.System.ACCELEROMETER_ROTATION, 0);
-                        if (!Preference.getBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
+                        if (!Preference.getBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED)) {
                             if (display.getRotation() == Surface.ROTATION_0 && displayOrientation.
                                     equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
                                 Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                         Surface.ROTATION_90);
-                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                                Preference.putBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                             } else if (display.getRotation() == Surface.ROTATION_90 && displayOrientation.
                                     equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                                 Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                         Surface.ROTATION_0);
-                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                                Preference.putBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                             } else if (display.getRotation() == Surface.ROTATION_270 && displayOrientation.
                                     equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                                 Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                         Surface.ROTATION_0);
-                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                                Preference.putBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                             } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
                                     equals(Constants.KIOSK_ORIENTATION_PORTRAIT)) {
                                 Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                         Surface.ROTATION_0);
-                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                                Preference.putBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                             } else if (display.getRotation() == Surface.ROTATION_180 && displayOrientation.
                                     equals(Constants.KIOSK_ORIENTATION_LANDSCAPE)) {
                                 Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION,
                                         Surface.ROTATION_90);
-                                Preference.putBoolean(context, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
+                                Preference.putBoolean(this, Constants.KIOSK_IS_DISPLAY_ROTATED, true);
                             }
                         } else {
-                            Preference.removePreference(context, Constants.KIOSK_IS_DISPLAY_ROTATED);
+                            Preference.removePreference(this, Constants.KIOSK_IS_DISPLAY_ROTATED);
                         }
                     } else {
                         Settings.System.putInt(this.getContentResolver(),
@@ -1029,7 +1003,6 @@ public class KioskActivity extends Activity {
 
     //Broadcast receiver for Ring and message operations
     public class ResponseReceiver extends BroadcastReceiver {
-        public static final String ACTION_RESP = "org.wso2.iot.agent.activities.KioskActivity.MESSAGE_PROCESSED";
 
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -1039,7 +1012,6 @@ public class KioskActivity extends Activity {
                 applyKioskPolicy();
             } else if (Constants.PreferenceCOSUProfile.NOTIFICATION.equals(intent.getAction())){
                 String msg = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_MSG);
-                String type = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TYPE);
                 String title = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE);
                 int id = intent.getIntExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID,-1);
                 showDialog(id, title, msg, "OK");
@@ -1054,12 +1026,9 @@ public class KioskActivity extends Activity {
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setLockTaskPackages(Set<String> packages) {
         if (packages != null && !packages.isEmpty()) {
-            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                    context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-            ComponentName adminComponent = new ComponentName(context,
-                    AgentDeviceAdminReceiver.class);
-            devicePolicyManager.setLockTaskPackages(adminComponent,
-                    packages.toArray(new String[0]));
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName adminComponent = new ComponentName(this, AgentDeviceAdminReceiver.class);
+            devicePolicyManager.setLockTaskPackages(adminComponent, packages.toArray(new String[0]));
         }
     }
 
@@ -1129,12 +1098,12 @@ public class KioskActivity extends Activity {
                                 } else {
                                     int separatorIndex = app.lastIndexOf(Constants.COLON);
                                     if (separatorIndex == -1) {
-                                        if (CommonUtils.isAppInstalled(context, app)) {
+                                        if (CommonUtils.isAppInstalled(this, app)) {
                                             primaryUserApps.add(app);
                                         }
                                     } else {
                                         String packageName = app.substring(0, separatorIndex);
-                                        if (CommonUtils.isAppInstalled(context, packageName)) {
+                                        if (CommonUtils.isAppInstalled(this, packageName)) {
                                             primaryUserApps.add(packageName);
                                         }
                                     }
@@ -1181,7 +1150,7 @@ public class KioskActivity extends Activity {
                             .getTenantDomainName();
                 }
             }
-            Map<String, String> userAccessTokenMap = Preference.getStringMap(context,
+            Map<String, String> userAccessTokenMap = Preference.getStringMap(this,
                     Constants.PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS);
             if (userAccessTokenMap != null && !userAccessTokenMap.isEmpty()) {
                 for (String key : userAccessTokenMap.keySet()) {
@@ -1197,8 +1166,8 @@ public class KioskActivity extends Activity {
                         userAccessTokenMap.remove(key);
                     }
                 }
-                Preference.putStringMap(context, Constants.PreferenceCOSUProfile
-                        .KIOSK_MULTI_USER_ACCESS_TOKENS, userAccessTokenMap);
+                Preference.putStringMap(this, Constants.PreferenceCOSUProfile.KIOSK_MULTI_USER_ACCESS_TOKENS,
+                        userAccessTokenMap);
             }
         }
     }

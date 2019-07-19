@@ -1100,7 +1100,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
                 if (licenseAgreement != null) {
                     Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_EULA, licenseAgreement);
-                    showAgreement(licenseAgreement, Constants.EULA_TITLE);
+                    showAgreement(licenseAgreement, getString(R.string.txt_policy_agreement));
                 } else {
                     CommonUtils.clearClientCredentials(this);
                     showErrorMessage(
@@ -1463,6 +1463,13 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 getLicense();
             }
         }
+    }
+
+    @Override
+    public void onError(String error, int requestCode) {
+        String msg = "Error occurred while processing the request. \n" + error;
+        Log.e(TAG, msg);
+        showEnrollmentFailedErrorMessage(msg);
     }
 
 

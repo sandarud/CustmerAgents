@@ -687,11 +687,6 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         String responseStatus;
         String response;
         if (requestCode == Constants.NOTIFICATION_REQUEST_CODE) {
-            Preference.putLong(this, Constants.PreferenceFlag.LAST_SERVER_CALL, CommonUtils.currentDate().getTime());
-            Intent intent = new Intent();
-            intent.setAction(Constants.SYNC_BROADCAST_ACTION);
-            this.sendBroadcastAsUser(intent, android.os.Process.myUserHandle());
-
             if (isWipeTriggered) {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(this, Constants.Operation.WIPE_DATA, null, null);
@@ -767,15 +762,13 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 response = result.get(Constants.RESPONSE);
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus) ||
                         Constants.Status.CREATED.equals(responseStatus)) {
+                    Preference.putLong(this, Constants.PreferenceFlag.LAST_SERVER_CALL, CommonUtils.currentDate().getTime());
+                    Intent intent = new Intent();
+                    intent.setAction(Constants.SYNC_BROADCAST_ACTION);
+                    sendBroadcastAsUser(intent, android.os.Process.myUserHandle());
                     if (response != null && !response.isEmpty()) {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Pending Operations List: " + response);
-                        }
-                        //noinspection ConstantConditions
-                        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
-                            if (!Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                                Preference.putBoolean(this, Constants.PreferenceFlag.DEVICE_INITIALIZED, true);
-                            }
                         }
                         performOperation(response);
                     }

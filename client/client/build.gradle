@@ -33,8 +33,8 @@ android {
         targetSdkVersion 28
         multiDexEnabled true
 
-        versionCode 3060004
-        versionName "3.6.4"
+        versionCode 3060005
+        versionName "3.6.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -166,7 +166,6 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "false"
-            buildConfigField "String", "EULA_TITLE", "\"POLICY AGREEMENT\""
             //Minimum Server API version that supported by the agent app
             buildConfigField "float", "MIN_SERVER_API_VERSION", "1.0f"
             //Maximum Server API version that supported by the agent app
@@ -310,7 +309,6 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "false"
-            buildConfigField "String", "EULA_TITLE", "\"POLICY AGREEMENT\""
             //Minimum Server API version that supported by the agent app
             buildConfigField "float", "MIN_SERVER_API_VERSION", "1.0f"
             //Maximum Server API version that supported by the agent app
@@ -454,7 +452,6 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "true"
-            buildConfigField "String", "EULA_TITLE", "\"POLICY AGREEMENT\""
             //Minimum Server API version that supported by the agent app
             buildConfigField "float", "MIN_SERVER_API_VERSION", "1.0f"
             //Maximum Server API version that supported by the agent app
@@ -599,7 +596,6 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "true"
-            buildConfigField "String", "EULA_TITLE", "\"POLICY AGREEMENT\""
             //Minimum Server API version that supported by the agent app
             buildConfigField "float", "MIN_SERVER_API_VERSION", "1.0f"
             //Maximum Server API version that supported by the agent app
