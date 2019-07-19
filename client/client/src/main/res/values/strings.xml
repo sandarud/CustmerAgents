@@ -102,8 +102,12 @@
     <string name="error_registration_failed">Registration Failed</string>
     <string name="error_unregistration_failed">Unregistration Failed</string>
     <string name="error_enrollment_failed">Enrollment Failed</string>
-    <string name="error_enrollment_success">Device is enrolled to IoT Server</string>
+    <string name="enrollment_success">Device is enrolled to IoT Server</string>
+    <string name="unenrollment_success">Device is dis-enrolled from IoT Server</string>
     <string name="error_enrollment_failed_detail">Enrollment failed, please contact administrator.</string>
+    <string name="error_enrollment_failed_no_default_host">Auto enrollment failed, default host is not set.</string>
+    <string name="error_enrollment_failed_network_issues">Auto enrollment failed due to network issues.</string>
+    <string name="error_enrollment_failed_server_unavailable">Auto enrollment failed, server failed to respond to the enrollment request.</string>
     <string name="error_authentication_failed">Incorrect login information. Please try again.</string>
     <string name="error_kiosk_multi_user_login_failed">Login failed</string>
     <string name="error_kiosk_multi_user_authentication_failed">Kiosk multi user login failed.</string>
@@ -122,6 +126,11 @@
     <string name="error_runtime_permission_policy">\n Your current runtime permission policy has been changed from what is requested by the administrator. \n</string>
     <string name="error_title">Error!</string>
     <string name="error_auto_enrollment_fail">Unable to enroll the device</string>
+    <string name="error_enrollment_failed_incorrect_device_info">Error occurred while building the device info payload.</string>
+    <string name="error_enrollment_check_failed">Enrollment check failed. Please contact administrator</string>
+    <string name="error_unenrollment_failed">Unenrollment failed. Please contact administrator</string>
+    <string name="error_unenrollment_no_response">Auto unenrollment failed, server failed to respond to the unenrollment request.</string>
+    <string name="device_admin_canceled">Device admin prompt canceled by the user</string>
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_authenticate">Authenticating</string>
     <string name="dialog_registering">Registering with %1$s</string>
@@ -197,6 +206,11 @@
     <string name="button_cancel">Cancel</string>
     <string name="authentication_failed">Authentication Failed</string>
     <string name="try_again">Try again</string>
+    <string name="txt_registration_id_not_available">Registration ID is not available</string>
+    <string name="txt_gatewayhost_missing">Gateway host not provided or pre-configured</string>
+    <string name="txt_regid_unavailable">Registration ID is not available</string>
+    <string name="txt_license_not_accepted">Canceling enrollment. License not accepted</string>
+    <string name="txt_policy_agreement">Policy Agreement</string>
     <string name="txt_server_address">Server Address</string>
     <string name="txt_organization">Organization</string>
     <string name="txt_username">Username</string>
@@ -289,8 +303,8 @@
     <string name="txt_device_id_message">Show device model, OS version IMEI and other information</string>
     <string name="txt_change_pin">Change PIN</string>
     <string name="txt_change_pin_message">Click here to change PIN code</string>
-    <string name="txt_registration">Unregister</string>
-    <string name="txt_registration_message">Click here to unregister device</string>
+    <string name="txt_unregistration">Unregister</string>
+    <string name="txt_unregistration_message">Click here to unregister device</string>
     <string name="txt_agent_version">Agent Version</string>
     <string name="txt_never">Never synced. Tap here to sync.</string>
     <string name="txt_sync">Synchronizing…</string>

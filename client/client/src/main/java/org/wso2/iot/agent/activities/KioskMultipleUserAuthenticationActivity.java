@@ -281,6 +281,13 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
     }
 
     @Override
+    public void onError(String error, int requestCode) {
+        String msg = "Error occurred while processing the request. \n" + error;
+        Log.e(TAG, msg);
+        Toast.makeText(context, msg, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
     public void onReceiveValidationResult(String result, int requestCode) {
         try {
             JSONObject jsonResult = new JSONObject(result);

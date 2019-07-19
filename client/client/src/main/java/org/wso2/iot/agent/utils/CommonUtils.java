@@ -266,7 +266,6 @@ public class CommonUtils {
             Preference.clearPreferences(context);
             context.deleteDatabase(Constants.EMM_DB);
         }
-        Toast.makeText(context, R.string.toast_message_disenroll, Toast.LENGTH_LONG).show();
     }
 
     /**

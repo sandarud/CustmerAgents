@@ -221,7 +221,10 @@ public class APIController implements TokenCallBack {
 		                                          new Response.ErrorListener() {
 			                                          @Override
 			                                          public void onErrorResponse(VolleyError error) {
-														  Log.e(TAG, error.toString());
+														  Map<String, String> responseParams = new HashMap<>();
+														  responseParams.put(Constants.SERVER_RESPONSE_BODY, error.getMessage());
+														  responseParams.put(Constants.SERVER_RESPONSE_STATUS, "-1");
+														  callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
 			                                          }
 		                                          })
 
@@ -294,7 +297,10 @@ public class APIController implements TokenCallBack {
                                                       new Response.ErrorListener() {
                                                           @Override
                                                           public void onErrorResponse(VolleyError error) {
-                                                              Log.e(TAG, error.toString());
+															  Map<String, String> responseParams = new HashMap<>();
+															  responseParams.put(Constants.SERVER_RESPONSE_BODY, error.getMessage());
+															  responseParams.put(Constants.SERVER_RESPONSE_STATUS, "-1");
+															  callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
 														  }
                                                       })
 
@@ -363,7 +369,10 @@ public class APIController implements TokenCallBack {
 			                                new Response.ErrorListener() {
 				                                @Override
 				                                public void onErrorResponse(VolleyError error) {
-					                                Log.e(TAG, error.toString());
+													Map<String, String> responseParams = new HashMap<>();
+													responseParams.put(Constants.SERVER_RESPONSE_BODY, error.getMessage());
+													responseParams.put(Constants.SERVER_RESPONSE_STATUS, "-1");
+													callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
 				                                }
 			                                })
 
