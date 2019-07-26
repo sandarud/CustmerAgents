@@ -36,6 +36,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import org.wso2.iot.agent.R;
@@ -51,7 +52,7 @@ import java.util.List;
 /**
  * Activity which handles device administrator activation for enrollment service.
  */
-public class EnableDeviceAdminActivity extends Activity {
+public class EnableDeviceAdminActivity extends AppCompatActivity {
 
     private static final String TAG = EnableDeviceAdminActivity.class.getSimpleName();
 
@@ -105,16 +106,9 @@ public class EnableDeviceAdminActivity extends Activity {
             if (resultCode == Activity.RESULT_OK) {
                 CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
                 Log.i(TAG, "Administration enabled!");
-                String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
-                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                        android.Manifest.permission.ACCESS_FINE_LOCATION,
-                        android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                        android.Manifest.permission.RECORD_AUDIO,
-                        android.Manifest.permission.PROCESS_OUTGOING_CALLS,
-                        Manifest.permission.READ_CONTACTS};
 
                 List<String> permissionsNotGranted = new ArrayList<>();
-                for (String permission : requiredPermissions) {
+                for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
                     if (ActivityCompat.checkSelfPermission(this, permission)
                             != PackageManager.PERMISSION_GRANTED) {
                         permissionsNotGranted.add(permission);
@@ -128,7 +122,8 @@ public class EnableDeviceAdminActivity extends Activity {
                         requestDoNotDisturbPermission();
                     }
                 } else {
-                    ActivityCompat.requestPermissions(this, permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
+                    ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
+                            permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
                 }
             } else {
                 Log.i(TAG, "Administration enable FAILED!");
