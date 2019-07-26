@@ -179,7 +179,8 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.i(TAG, "Background enrollment service started with action: " + intent.getAction());
+        Log.i(TAG, "Background enrollment service started with action: " +
+                ((intent != null) ? intent.getAction() : "null"));
         return START_STICKY;
     }
 

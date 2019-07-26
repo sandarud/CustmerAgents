@@ -60,7 +60,6 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
@@ -155,10 +154,6 @@ public class CommonUtils {
             apiUtilities.setRequestParams(requestParams);
         }
 
-        if (endpoint.contains(Constants.NOTIFICATION_ENDPOINT)) {
-            apiUtilities.setIsJSONArrayRequest(true);
-        }
-
         APIController apiController;
 
         //noinspection ConstantConditions
@@ -238,7 +233,7 @@ public class CommonUtils {
                             Log.e(TAG, e.getMessage(), e);
                         }
                     }
-                }, Constants.SCEP_REQUEST_CODE, context, true);
+                }, Constants.SCEP_REQUEST_CODE, context);
 
             } catch (NoSuchAlgorithmException e) {
                 throw new AndroidAgentException("No algorithm for key generation", e);

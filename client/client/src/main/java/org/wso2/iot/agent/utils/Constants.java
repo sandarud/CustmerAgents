@@ -35,6 +35,8 @@
 
 package org.wso2.iot.agent.utils;
 
+import android.Manifest;
+
 import org.wso2.iot.agent.BuildConfig;
 
 /**
@@ -123,11 +125,23 @@ public class Constants {
     public static final boolean SKIP_WORK_PROFILE_CREATION = BuildConfig.SKIP_WORK_PROFILE_CREATION;
     public static final boolean HIDE_ERROR_DIALOG = BuildConfig.HIDE_ERROR_DIALOG;
     //COSU Configurations
-    public static final String[] ANDROID_COSU_PERMISSIONS = {"android.permission.READ_PHONE_STATE",
-            "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_COARSE_LOCATION",
-            "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION",
-            "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_SETTINGS",
-            "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_CONTACTS"};
+    public static final String[] ANDROID_COSU_PERMISSIONS = {
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_SETTINGS,
+            Manifest.permission.WRITE_SECURE_SETTINGS};
+
+    public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS};
+
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
@@ -218,10 +232,6 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
-    public static final String IOTS_URL = "IOTS_URL";
-    public static final String ENTGRA_USERNAME = "ENTGRA_USERNAME";
-    public static final String ENTGRA_PASSWORD = "ENTGRA_PASSWORD";
-    public static final String ENTGRA_TENANT_DOMAIN = "ENTGRA_TENANT_DOMAIN";
 
     /**
      * Device certificates.

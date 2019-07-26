@@ -783,16 +783,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * Retriever configurations from the server.
      */
     private void checkManifestPermissions() {
-        String[] requiredPermissions = new String[]{Manifest.permission.READ_PHONE_STATE,
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.PROCESS_OUTGOING_CALLS,
-                Manifest.permission.READ_CONTACTS};
-
         List<String> permissionsNotGranted = new ArrayList<>();
-        for (String permission : requiredPermissions) {
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
             if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
                     != PackageManager.PERMISSION_GRANTED) {
                 permissionsNotGranted.add(permission);
