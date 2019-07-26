@@ -150,6 +150,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                             public void run() {
                                 if (msg.contains("REMOVED")) {
                                     loadInitialActivity();
+                                    stopPolling();
+                                } else {
+                                    startPolling();
                                 }
                             }
                         });
