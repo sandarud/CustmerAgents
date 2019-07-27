@@ -84,12 +84,16 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
 
-        ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
-        Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-        deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
-        deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                getResources().getString(R.string.device_admin_enable_alert));
-        startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+        if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
+            checkManifestPermissions();
+        } else {
+            ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+            Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    getResources().getString(R.string.device_admin_enable_alert));
+            startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+        }
     }
 
     @Override
@@ -106,25 +110,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             if (resultCode == Activity.RESULT_OK) {
                 CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
                 Log.i(TAG, "Administration enabled!");
-
-                List<String> permissionsNotGranted = new ArrayList<>();
-                for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
-                    if (ActivityCompat.checkSelfPermission(this, permission)
-                            != PackageManager.PERMISSION_GRANTED) {
-                        permissionsNotGranted.add(permission);
-                    }
-                }
-
-                if (permissionsNotGranted.isEmpty()) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        requestDataUsagePermission();
-                    } else {
-                        requestDoNotDisturbPermission();
-                    }
-                } else {
-                    ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
-                            permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
-                }
+                checkManifestPermissions();
             } else {
                 Log.i(TAG, "Administration enable FAILED!");
                 enrollmentService.handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, getString(R.string.device_admin_canceled));
@@ -136,6 +122,27 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             enrollmentService.finishEnrollment();
             finish();
+        }
+    }
+
+    private void checkManifestPermissions() {
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+            if (ActivityCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
+
+        if (permissionsNotGranted.isEmpty()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                requestDataUsagePermission();
+            } else {
+                requestDoNotDisturbPermission();
+            }
+        } else {
+            ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
+                    permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
         }
     }
 

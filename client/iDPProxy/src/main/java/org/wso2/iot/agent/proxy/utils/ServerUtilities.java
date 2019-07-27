@@ -60,14 +60,20 @@ public class ServerUtilities {
 	/**
 	 * Get HTTP client object according to the calling protocol type.
 	 */
-	public static RequestQueue getCertifiedHttpClient() throws IDPTokenManagerException {
+	public static RequestQueue getCertifiedHttpClient(String url) throws IDPTokenManagerException {
 		if (communicationClient == null) {
 			CommunicationClientFactory communicationClientFactory = new CommunicationClientFactory();
 			communicationClient = communicationClientFactory.
 					getClient(Constants.HttpClient.HTTP_CLIENT_IN_USE);
 		}
 		if (requestQueue == null) {
-			requestQueue = communicationClient.getHttpClient();
+			String protocol;
+			if (url.contains(Constants.PROTOCOL_HTTPS)) {
+				protocol = Constants.PROTOCOL_HTTPS;
+			} else {
+				protocol = Constants.PROTOCOL_HTTP;
+			}
+			requestQueue = communicationClient.getHttpClient(protocol);
 		}
 		return requestQueue;
 	}

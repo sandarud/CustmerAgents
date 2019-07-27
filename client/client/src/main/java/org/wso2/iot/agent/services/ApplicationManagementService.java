@@ -35,7 +35,6 @@
 package org.wso2.iot.agent.services;
 
 import android.app.IntentService;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -47,7 +46,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -77,8 +75,6 @@ public class ApplicationManagementService extends IntentService implements APIRe
     private String appName = null;
     private String message = null;
     private int id;
-    private Context context;
-    private ServerConfig utils;
 
     public ApplicationManagementService() {
         super(TAG);
@@ -87,8 +83,6 @@ public class ApplicationManagementService extends IntentService implements APIRe
     @Override
     protected void onHandleIntent(Intent intent) {
         Bundle extras = intent.getExtras();
-        context = this.getApplicationContext();
-        utils = new ServerConfig();
         if (extras != null) {
             operationCode = extras.getString(INTENT_KEY_OPERATION_CODE);
 
@@ -133,7 +127,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
      * @param operation - Operation object.
      */
     private void doTask(String operation) {
-        ApplicationManager applicationManager = new ApplicationManager(context);
+        ApplicationManager applicationManager = new ApplicationManager(this);
         switch (operation) {
             case Constants.Operation.GET_APPLICATION_LIST:
                 getAppListFromServer();
@@ -146,7 +140,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
                         Log.e(TAG, "This is very unlikely to happen since schedule is null.");
                     }
                 } else {
-                    Toast.makeText(context, context.getResources().getString(R.string.toast_app_installation_failed),
+                    Toast.makeText(this, getString(R.string.toast_app_installation_failed),
                             Toast.LENGTH_LONG).show();
                 }
                 break;
@@ -158,112 +152,112 @@ public class ApplicationManagementService extends IntentService implements APIRe
                         Log.e(TAG, "App uninstallation failed." + e);
                     }
                 } else {
-                    Toast.makeText(context, context.getResources().getString(R.string.toast_app_removal_failed),
+                    Toast.makeText(this, getString(R.string.toast_app_removal_failed),
                             Toast.LENGTH_LONG).show();
                 }
                 break;
             case Constants.Operation.WEBCLIP:
                 if (appUri != null && appName != null) {
                     try {
-                        applicationManager.manageWebAppBookmark(appUri, appName, context.getResources().
+                        applicationManager.manageWebAppBookmark(appUri, appName, 
                                 getString(R.string.operation_install));
                     } catch (AndroidAgentException e) {
                         Log.e(TAG, "WebClip creation failed." + e);
                     }
                 } else {
-                    Toast.makeText(context, context.getResources().getString(R.string.toast_app_installation_failed),
+                    Toast.makeText(this, getString(R.string.toast_app_installation_failed),
                             Toast.LENGTH_LONG).show();
                 }
                 break;
             case Constants.Operation.UNINSTALL_WEBCLIP:
                 if (appUri != null && appName != null) {
                     try {
-                        applicationManager.manageWebAppBookmark(appUri, appName, context.getResources().
+                        applicationManager.manageWebAppBookmark(appUri, appName, 
                                 getString(R.string.operation_uninstall));
                     } catch (AndroidAgentException e) {
                         Log.e(TAG, "WebClip creation failed." + e);
                     }
                 } else {
-                    Toast.makeText(context, context.getResources().getString(R.string.toast_app_installation_failed),
+                    Toast.makeText(this, getString(R.string.toast_app_installation_failed),
                             Toast.LENGTH_LONG).show();
                 }
                 break;
             case Constants.Operation.GET_APP_DOWNLOAD_PROGRESS:
-                sendBroadcast(Constants.Status.SUCCESSFUL, Preference.getString(context, context.getResources().
+                sendBroadcast(Constants.Status.SUCCESSFUL, Preference.getString(this, 
                         getString(R.string.app_download_progress)));
                 break;
             case Constants.Operation.FIRMWARE_IMAGE_DOWNLOADING:
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
-                Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
+                Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_PROGRESS);
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_response_id), id);
-                Preference.putBoolean(context, context.getResources().
+                Preference.putBoolean(this, 
                         getString(R.string.firmware_upgrade_retry_pending), false);
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_COMPLETE:
             case Constants.Operation.FIRMWARE_INSTALLATION_CANCELED:
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
-                Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
+                Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_COMPLETED);
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_response_id), id);
-                Preference.putBoolean(context, context.getResources().
+                Preference.putBoolean(this, 
                         getString(R.string.firmware_upgrade_retry_pending), false);
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_FAILURE:
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_retries), 0);
-                Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
-                Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
+                Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_ERROR);
-                Preference.putInt(context, context.getResources().
+                Preference.putInt(this, 
                         getString(R.string.firmware_upgrade_response_id), id);
-                Preference.putBoolean(context, context.getResources().
+                Preference.putBoolean(this, 
                         getString(R.string.firmware_upgrade_retry_pending), false);
                 break;
             case Constants.Operation.FAILED_FIRMWARE_UPGRADE_NOTIFICATION:
-                int retryCount = Preference.getInt(context, context.getResources().
+                int retryCount = Preference.getInt(this, 
                         getString(R.string.firmware_upgrade_retries));
-                boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
+                boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(this, this
                         .getResources().getString(R.string.is_automatic_firmware_upgrade));
                 if (isFirmwareUpgradeAutoRetry && retryCount < Constants.FIRMWARE_UPGRADE_RETRY_COUNT) {
-                    Preference.putInt(context, context.getResources().
+                    Preference.putInt(this, 
                             getString(R.string.firmware_upgrade_retries), ++retryCount);
-                    Preference.putBoolean(context, context.getResources().
+                    Preference.putBoolean(this, 
                             getString(R.string.firmware_upgrade_retry_pending), true);
-                    Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
-                    Preference.putString(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                    Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
+                    Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                             Constants.OPERATION_VALUE_PROGRESS);
-                    Preference.putInt(context, context.getResources().
+                    Preference.putInt(this, 
                             getString(R.string.firmware_upgrade_response_id), id);
                 } else {
-                    Preference.putInt(context, context.getResources().
+                    Preference.putInt(this, 
                             getString(R.string.firmware_upgrade_retries), 0);
-                    Preference.putBoolean(context, context.getResources().
+                    Preference.putBoolean(this, 
                             getString(R.string.firmware_upgrade_retry_pending), false);
-                    Preference.putString(context,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
-                    Preference.putString(context,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                    Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
+                    Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                             Constants.OPERATION_VALUE_ERROR);
-                    Preference.putInt(context, context.getResources().
+                    Preference.putInt(this, 
                             getString(R.string.firmware_upgrade_response_id), id);
                 }
                 break;
             case Constants.Operation.GET_ENROLLMENT_STATUS:
-                if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
+                if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
                     sendBroadcast(Constants.Status.SUCCESSFUL,
-                            context.getResources().getString(R.string.enrollment_success));
+                            getString(R.string.enrollment_success));
                 } else {
-                    sendBroadcast(Constants.Status.INTERNAL_SERVER_ERROR, context.getResources().
+                    sendBroadcast(Constants.Status.INTERNAL_SERVER_ERROR, 
                             getString(R.string.error_enrollment_failed));
                 }
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_AUTOMATIC_RETRY:
-                Preference.putBoolean(context, context.getResources().
+                Preference.putBoolean(this, 
                         getString(R.string.is_automatic_firmware_upgrade), !"false".equals(message));
                 break;
             case Constants.Operation.LOGCAT:
@@ -271,18 +265,18 @@ public class ApplicationManagementService extends IntentService implements APIRe
                 logcatOperation.setId(id);
                 logcatOperation.setCode(Constants.Operation.LOGCAT);
                 try {
-                    logcatOperation.setOperationResponse(OperationManager.getOperationResponseFromLogcat(context, message));
+                    logcatOperation.setOperationResponse(OperationManager.getOperationResponseFromLogcat(this, message));
                     logcatOperation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 } catch (java.io.IOException e) {
                     logcatOperation.setOperationResponse("Unable to get logs. " + e.getMessage());
                     logcatOperation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 }
                 Gson operationGson = new Gson();
-                Preference.putString(context, Constants.Operation.LOGCAT, operationGson.toJson(logcatOperation));
+                Preference.putString(this, Constants.Operation.LOGCAT, operationGson.toJson(logcatOperation));
                 break;
             case Constants.Operation.TRIGGER_HEARTBEAT:
                 Log.i(TAG, "Triggering heartbeat");
-                Intent alarmIntent = new Intent(context, AlarmReceiver.class);
+                Intent alarmIntent = new Intent(this, AlarmReceiver.class);
                 sendBroadcast(alarmIntent);
                 break;
             default:
@@ -295,21 +289,9 @@ public class ApplicationManagementService extends IntentService implements APIRe
      * Retriever application list from the server.
      */
     private void getAppListFromServer() {
-        Context context = this.getApplicationContext();
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            utils.setServerIP(ipSaved);
-            CommonUtils.callSecuredAPI(context, utils.getAPIServerURL(context) + Constants.APP_LIST_ENDPOINT,
+            CommonUtils.callSecuredAPI(this, CommonUtils.getServerURL(this) + Constants.APP_LIST_ENDPOINT,
                     org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET, null,
-                    ApplicationManagementService.this, Constants.APP_LIST_REQUEST_CODE
-            );
-        } else {
-            Log.e(TAG, "There is no valid IP to contact the server");
-        }
+                    ApplicationManagementService.this, Constants.APP_LIST_REQUEST_CODE);
     }
 
     private void sendBroadcast(String status, String payload) {
@@ -318,7 +300,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
         broadcastIntent.addCategory(Intent.CATEGORY_DEFAULT);
         broadcastIntent.putExtra(INTENT_KEY_STATUS, status);
         broadcastIntent.putExtra(INTENT_KEY_PAYLOAD, payload);
-        broadcastIntent.putExtra(INTENT_KEY_SERVER, utils.getAPIServerURL(context));
+        broadcastIntent.putExtra(INTENT_KEY_SERVER, CommonUtils.getServerURL(this));
         sendBroadcastAsUser(broadcastIntent, android.os.Process.myUserHandle());
     }
 

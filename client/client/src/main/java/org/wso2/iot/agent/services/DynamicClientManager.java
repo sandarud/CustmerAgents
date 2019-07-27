@@ -51,7 +51,6 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.IdentityProxy;
@@ -87,18 +86,14 @@ public class DynamicClientManager implements APIResultCallBack {
      * This method is used to register an oauth application in the backend.
      *
      * @param apiRegistrationProfile Payload of the register request.
-     * @param utils Server configurations.
      *
-     * @return returns consumer key and consumer secret if success. Else returns null
-     *         if it fails to register.
      * @throws AndroidAgentException
      */
-    public void getClientCredentials(String username, String password, ServerConfig utils,
-                                     ApiRegistrationProfile apiRegistrationProfile)
+    public void getClientCredentials(String username, String password, ApiRegistrationProfile apiRegistrationProfile)
             throws AndroidAgentException {
         IdentityProxy.getInstance().setContext(context);
         EndPointInfo endPointInfo = new EndPointInfo();
-        String endPoint = utils.getAPIServerURL(context) +
+        String endPoint = CommonUtils.getServerURL(context) +
                 org.wso2.iot.agent.utils.Constants.API_APPLICATION_REGISTRATION_CONTEXT;
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
@@ -112,18 +107,14 @@ public class DynamicClientManager implements APIResultCallBack {
      * COSU mode.
      *
      * @param apiRegistrationProfile Payload of the register request.
-     * @param utils Server configurations.
      *
-     * @return returns consumer key and consumer secret if success. Else returns null
-     *         if it fails to register.
      * @throws AndroidAgentException
      */
-    public void getClientCredentials(String adminAccessToken, ServerConfig utils,
-                                     ApiRegistrationProfile apiRegistrationProfile)
+    public void getClientCredentials(String adminAccessToken, ApiRegistrationProfile apiRegistrationProfile)
             throws AndroidAgentException {
         IdentityProxy.getInstance().setContext(context);
         EndPointInfo endPointInfo = new EndPointInfo();
-        String endPoint = utils.getAPIServerURL(context) +
+        String endPoint = CommonUtils.getServerURL(context) +
                 org.wso2.iot.agent.utils.Constants.API_APPLICATION_REGISTRATION_CONTEXT;
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
@@ -137,12 +128,11 @@ public class DynamicClientManager implements APIResultCallBack {
      * registered at the device authentication.
      *
      * @param profile Payload of the unregister request.
-     * @param utils Server configurations
      *
      * @return true if unregistration success, else false.
      */
-    public boolean unregisterClient(UnregisterProfile profile, ServerConfig utils) {
-        String endPoint = utils.getAPIServerURL(context) +
+    public boolean unregisterClient(UnregisterProfile profile) {
+        String endPoint = CommonUtils.getServerURL(context) +
                 Constants.API_APPLICATION_UNREGISTRATION_CONTEXT +
                 "?" + APPLICATION_NAME + "=" + profile.getApplicationName();
         CommonUtils.callSecuredAPI(context, endPoint,
@@ -173,7 +163,7 @@ public class DynamicClientManager implements APIResultCallBack {
         }
 
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;
@@ -287,7 +277,7 @@ public class DynamicClientManager implements APIResultCallBack {
         }
 
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;

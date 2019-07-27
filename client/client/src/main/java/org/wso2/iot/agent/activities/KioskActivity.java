@@ -920,7 +920,7 @@ public class KioskActivity extends Activity {
         }
         RequestQueue queue = null;
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(url);
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
         }

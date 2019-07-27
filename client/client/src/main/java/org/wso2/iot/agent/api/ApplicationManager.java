@@ -832,7 +832,7 @@ public class ApplicationManager {
     private void downloadApp(final String url, final String fileName) {
         RequestQueue queue = null;
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(url);
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
         }

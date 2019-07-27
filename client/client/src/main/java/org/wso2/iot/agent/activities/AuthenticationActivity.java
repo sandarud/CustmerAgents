@@ -86,7 +86,6 @@ import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.api.TenantResolverCallback;
 import org.wso2.iot.agent.api.TenantResolverHandler;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.proxy.authenticators.AuthenticatorFactory;
@@ -384,6 +383,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
         }
     };
+
     private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
         @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
         @Override
@@ -561,51 +561,40 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * @param clientSecret client secret value to access APIs.
      */
     private void initializeIDPLib(String clientKey, String clientSecret) {
-        String serverIP = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(AuthenticationActivity.this, Constants.PreferenceFlag.IP);
+        String serverURL = CommonUtils.getServerURL(this) + Constants.OAUTH_ENDPOINT;
+        Editable tenantDomain = etDomain.getText();
 
-        if (prefIP != null) {
-            serverIP = prefIP;
+        boolean tenantDomainExists = tenantDomain != null && !tenantDomain.toString().trim().isEmpty();
+        if (tenantDomainExists) {
+            username = etUsername.getText().toString().trim() + Constants.AT_SYMBOL + tenantDomain.toString().trim();
+        } else {
+            username = etUsername.getText().toString().trim();
         }
-        if (serverIP != null && !serverIP.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(serverIP);
-            String serverURL = utils.getServerURL(this) + Constants.OAUTH_ENDPOINT;
-            Editable tenantDomain = etDomain.getText();
 
-            boolean tenantDomainExists = tenantDomain != null && !tenantDomain.toString().trim().isEmpty();
-            if (tenantDomainExists) {
-                username = etUsername.getText().toString().trim() +
-                        Constants.AT_SYMBOL + tenantDomain.toString().trim();
-            } else {
-                username = etUsername.getText().toString().trim();
-            }
+        Preference.putString(this, Constants.CLIENT_ID, clientKey);
+        Preference.putString(this, Constants.CLIENT_SECRET, clientSecret);
 
-            Preference.putString(this, Constants.CLIENT_ID, clientKey);
-            Preference.putString(this, Constants.CLIENT_SECRET, clientSecret);
+        CredentialInfo info = new CredentialInfo();
+        info.setClientID(clientKey);
+        info.setClientSecret(clientSecret);
+        info.setUsername(username);
 
-            CredentialInfo info = new CredentialInfo();
-            info.setClientID(clientKey);
-            info.setClientSecret(clientSecret);
-            info.setUsername(username);
+        info.setPassword(passwordVal);
+        info.setTokenEndPoint(serverURL);
 
-            info.setPassword(passwordVal);
-            info.setTokenEndPoint(serverURL);
-
-            if (adminAccessToken != null) {
-                info.setAdminAccessToken(adminAccessToken);
-            }
-
-            //adding device-specific scope
-            String deviceScope = "device_" + CommonUtils.getAndroidId(this);
-            info.setScopes(deviceScope);
-
-            if (tenantDomainExists) {
-                info.setTenantDomain(tenantDomain.toString().trim());
-            }
-
-            IdentityProxy.getInstance().init(info, AuthenticationActivity.this, this.getApplicationContext());
+        if (adminAccessToken != null) {
+            info.setAdminAccessToken(adminAccessToken);
         }
+
+        //adding device-specific scope
+        String deviceScope = "device_" + CommonUtils.getAndroidId(this);
+        info.setScopes(deviceScope);
+
+        if (tenantDomainExists) {
+            info.setTenantDomain(tenantDomain.toString().trim());
+        }
+
+        IdentityProxy.getInstance().init(info, AuthenticationActivity.this, this.getApplicationContext());
     }
 
 
@@ -760,23 +749,10 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * Retriever license agreement details from the server.
      */
     private void getLicenseFromServer() {
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-            CommonUtils.callSecuredAPI(AuthenticationActivity.this,
-                    utils.getAPIServerURL(this) + Constants.LICENSE_ENDPOINT,
-                    HTTP_METHODS.GET, null, AuthenticationActivity.this,
-                    Constants.LICENSE_REQUEST_CODE
-            );
-        } else {
-            Log.e(TAG, "There is no valid IP to contact the server");
-        }
+        CommonUtils.callSecuredAPI(AuthenticationActivity.this,
+                CommonUtils.getServerURL(this) + Constants.LICENSE_ENDPOINT,
+                HTTP_METHODS.GET, null, AuthenticationActivity.this,
+                Constants.LICENSE_REQUEST_CODE);
     }
 
     /**
@@ -950,23 +926,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
         });
 
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-            CommonUtils.callSecuredAPI(this,
-                    utils.getAPIServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
-                    HTTP_METHODS.GET, null, AuthenticationActivity.this,
-                    Constants.CONFIGURATION_REQUEST_CODE
-            );
-        } else {
-            Log.e(TAG, "There is no valid IP to contact the server");
-        }
+        CommonUtils.callSecuredAPI(this, CommonUtils.getServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
+                HTTP_METHODS.GET, null, AuthenticationActivity.this,
+                Constants.CONFIGURATION_REQUEST_CODE);
     }
 
     @Override
@@ -1221,10 +1183,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     }
 
     private void cancelEntry() {
-        Preference.putBoolean(this, Constants.PreferenceFlag.IS_AGREED, false);
-        Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, false);
-        Preference.putString(this, Constants.PreferenceFlag.IP, null);
-
+        Preference.clearPreferences(this);
         Intent intentIP = new Intent(AuthenticationActivity.this, SplashActivity.class);
         intentIP.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intentIP);
@@ -1384,11 +1343,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * This method is used to retrieve consumer-key and consumer-secret.
      */
     private void getClientCredentials() {
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
         String authenticationTitle;
         if (currentTenant != null) {
             authenticationTitle = String.format(
@@ -1400,34 +1354,24 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
         progressDialog = ProgressDialog.show(this, authenticationTitle, getResources().
                 getString(R.string.dialog_message_please_wait), true);
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-            String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-                    CommonUtils.getAndroidId(this);
-            ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
-            apiRegistrationProfile.setApplicationName(applicationName);
-            apiRegistrationProfile.setIsAllowedToAllDomains(false);
-            apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
-            apiRegistrationProfile.setTags(SUBSCRIBED_API);
-            DynamicClientManager dynamicClientManager = new DynamicClientManager(this, this);
-            try {
-                if (adminAccessToken != null) {
-                    dynamicClientManager.getClientCredentials(adminAccessToken, utils,
-                            apiRegistrationProfile);
-                } else {
-                    dynamicClientManager.getClientCredentials(usernameVal, passwordVal, utils,
-                            apiRegistrationProfile);
-                }
-                Preference.putString(this, Constants.CLIENT_NAME, applicationName);
-            } catch (AndroidAgentException e) {
-                String message = "Client credentials generation failed";
-                Log.e(TAG, message, e);
-                showEnrollmentFailedErrorMessage(message);
+        String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
+                CommonUtils.getAndroidId(this);
+        ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
+        apiRegistrationProfile.setApplicationName(applicationName);
+        apiRegistrationProfile.setIsAllowedToAllDomains(false);
+        apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
+        apiRegistrationProfile.setTags(SUBSCRIBED_API);
+        DynamicClientManager dynamicClientManager = new DynamicClientManager(this, this);
+        try {
+            if (adminAccessToken != null) {
+                dynamicClientManager.getClientCredentials(adminAccessToken, apiRegistrationProfile);
+            } else {
+                dynamicClientManager.getClientCredentials(usernameVal, passwordVal, apiRegistrationProfile);
             }
-        } else {
-            String message = "There is no valid IP to contact the server";
-            Log.e(TAG, message);
+            Preference.putString(this, Constants.CLIENT_NAME, applicationName);
+        } catch (AndroidAgentException e) {
+            String message = "Client credentials generation failed";
+            Log.e(TAG, message, e);
             showEnrollmentFailedErrorMessage(message);
         }
     }

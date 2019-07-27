@@ -65,7 +65,6 @@ import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
@@ -224,14 +223,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private void getMessages() {
         long currentTime = System.currentTimeMillis();
         lastSyncAt = currentTime;
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-        ServerConfig utils = new ServerConfig();
-        utils.setServerIP(ipSaved);
-        String url = utils.getAPIServerURL(this) + Constants.DEVICES_ENDPOINT
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT
                 + CommonUtils.getAndroidId(this) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
@@ -616,15 +608,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             requestParams = null;
         }
 
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            CommonUtils.callSecuredAPI(this, url,
-                    HTTP_METHODS.PUT, requestParams, MessageSyncService.this,
-                    Constants.NOTIFICATION_REQUEST_CODE
-            );
-        } else {
-            isInCriticalPath = false;
-            Log.e(TAG, "There is no valid IP to contact the server");
-        }
+        CommonUtils.callSecuredAPI(this, url, HTTP_METHODS.PUT, requestParams, MessageSyncService.this,
+                Constants.NOTIFICATION_REQUEST_CODE);
 
         // Try to install apps from queue if there is no any ongoing installation operation
         if (appInstallOperationId == 0) {

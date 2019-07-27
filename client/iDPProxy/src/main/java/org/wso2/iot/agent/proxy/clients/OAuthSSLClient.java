@@ -55,7 +55,7 @@ public class OAuthSSLClient implements CommunicationClient {
     private static final String TAG = OAuthSSLClient.class.getName();
 
     @Override
-    public RequestQueue getHttpClient() throws IDPTokenManagerException {
+    public RequestQueue getHttpClient(String protocol) throws IDPTokenManagerException {
         RequestQueue client;
         InputStream inStream = null;
         try {
@@ -65,8 +65,7 @@ public class OAuthSSLClient implements CommunicationClient {
                 Log.e(TAG, message);
                 throw new IDPTokenManagerException(message);
             }
-            //noinspection ConstantConditions
-            if (Constants.SERVER_PROTOCOL.equalsIgnoreCase("https://")) {
+            if (Constants.PROTOCOL_HTTPS.equalsIgnoreCase(protocol)) {
                 KeyStore localTrustStore = KeyStore.getInstance("BKS");
                 if (Constants.TRUSTSTORE_LOCATION != null) {
                     inStream = new FileInputStream(new File(Constants.TRUSTSTORE_LOCATION));
@@ -90,7 +89,7 @@ public class OAuthSSLClient implements CommunicationClient {
                             if (Constants.DEBUG_ENABLED) {
                                 Log.d(TAG, "url: " + url);
                             }
-                            if ("https".equalsIgnoreCase(url.getProtocol())) {
+                            if (Constants.PROTOCOL_HTTPS.equalsIgnoreCase(url.getProtocol())) {
                                 if (Constants.DEBUG_ENABLED) {
                                     Log.d(TAG, "Creating https URL connection");
                                 }
@@ -145,10 +144,10 @@ public class OAuthSSLClient implements CommunicationClient {
         return new HostnameVerifier() {
             @Override
             public boolean verify(String hostname, SSLSession session) {
-//                HostnameVerifier hv = HttpsURLConnection.getDefaultHostnameVerifier();
-//                return hv.verify(hostname, session);
-                Log.i(TAG, "Approving certificate for " + hostname);
-                return true;
+                HostnameVerifier hv = HttpsURLConnection.getDefaultHostnameVerifier();
+                boolean isVerified = hv.verify(hostname, session);
+                Log.i(TAG, "Certificate " + (isVerified ? "" : "not ") + "acceptable for " + hostname);
+                return isVerified;
             }
         };
     }

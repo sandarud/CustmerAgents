@@ -53,7 +53,6 @@ import com.google.firebase.iid.InstanceIdResult;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
@@ -120,31 +119,14 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		// Check network connection availability before calling the API.
 		if (CommonUtils.isNetworkAvailable(context)) {
 			// Call device registration API.
-			String ipSaved = Constants.DEFAULT_HOST;
-			String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-			if (prefIP != null) {
-				ipSaved = prefIP;
-			}
-			if (ipSaved != null && !ipSaved.isEmpty()) {
-				ServerConfig utils = new ServerConfig();
-				utils.setServerIP(ipSaved);
-
-				CommonUtils.callSecuredAPI(RegistrationActivity.this,
-				                           utils.getAPIServerURL(context) + Constants.REGISTER_ENDPOINT,
-				                           HTTP_METHODS.POST,
-				                           deviceInfoBuilder.getDeviceInfoPayload(),
-				                           RegistrationActivity.this,
-				                           Constants.REGISTER_REQUEST_CODE);
-			} else {
-				Log.e(TAG, "There is no valid IP to contact the server");
-				CommonDialogUtils.stopProgressDialog(progressDialog);
-				CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
-			}
+			CommonUtils.callSecuredAPI(RegistrationActivity.this,
+					CommonUtils.getServerURL(context) + Constants.REGISTER_ENDPOINT,
+					HTTP_METHODS.POST, deviceInfoBuilder.getDeviceInfoPayload(),
+					RegistrationActivity.this, Constants.REGISTER_REQUEST_CODE);
 		} else {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
 			CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
 		}
-
 	}
 
 	@Override
@@ -341,7 +323,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	 * Loads Authentication activity.
 	 */
 	private void loadAuthenticationActivity() {
-		Preference.putString(context, Constants.PreferenceFlag.IP, null);
+		Preference.clearPreferences(this);
 		Intent intent = new Intent( RegistrationActivity.this, AuthenticationActivity.class);
 		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity), RegistrationActivity.class.getSimpleName());
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

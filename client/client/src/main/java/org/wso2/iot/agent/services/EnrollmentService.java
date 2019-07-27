@@ -61,7 +61,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.api.DeviceState;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -204,25 +203,11 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         String regId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (regId != null && !regId.isEmpty()) {
             if (CommonUtils.isNetworkAvailable(this)) {
-                String serverIP = Constants.DEFAULT_HOST;
-                String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
-                if (prefIP != null) {
-                    serverIP = prefIP;
-                }
-                if (!serverIP.isEmpty()) {
-                    ServerConfig utils = new ServerConfig();
-                    utils.setServerIP(serverIP);
-
-                    CommonUtils.callSecuredAPI(this,
-                            utils.getAPIServerURL(this) + Constants.DEVICES_ENDPOINT + regId +
-                                    Constants.IS_REGISTERED_ENDPOINT,
-                            org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET,
-                            null, this, Constants.IS_REGISTERED_REQUEST_CODE);
-                } else {
-                    String msg = getString(R.string.txt_gatewayhost_missing);
-                    Log.e(TAG, msg);
-                    handleError(Constants.AGENT_ENROLLMENT_STATUS_FAILURE_ACTION, msg);
-                }
+                CommonUtils.callSecuredAPI(this,
+                        CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT + regId +
+                                Constants.IS_REGISTERED_ENDPOINT,
+                        org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET,
+                        null, this, Constants.IS_REGISTERED_REQUEST_CODE);
             } else {
                 String msg = getString(R.string.error_network_unavailable);
                 Log.e(TAG, msg);
@@ -249,26 +234,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         String regId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (regId != null && !regId.isEmpty()) {
             if (CommonUtils.isNetworkAvailable(this)) {
-                String serverIP = Constants.DEFAULT_HOST;
-                String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
-                if (prefIP != null) {
-                    serverIP = prefIP;
-                }
-                if (!serverIP.isEmpty()) {
-                    stopPolling();
-                    ServerConfig utils = new ServerConfig();
-                    utils.setServerIP(serverIP);
-
-                    CommonUtils.callSecuredAPI(this,
-                            utils.getAPIServerURL(this) + Constants.UNREGISTER_ENDPOINT + regId,
-                            org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.DELETE,
-                            null, EnrollmentService.this,
-                            Constants.UNREGISTER_REQUEST_CODE);
-                } else {
-                    String msg = getString(R.string.txt_gatewayhost_missing);
-                    Log.e(TAG, msg);
-                    handleError(Constants.AGENT_UNENROLLMENT_FAILURE_ACTION, msg);
-                }
+                stopPolling();
+                CommonUtils.callSecuredAPI(this,
+                        CommonUtils.getServerURL(this) + Constants.UNREGISTER_ENDPOINT + regId,
+                        org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.DELETE,
+                        null, EnrollmentService.this,
+                        Constants.UNREGISTER_REQUEST_CODE);
             } else {
                 String msg = getString(R.string.error_network_unavailable);
                 Log.e(TAG, msg);
@@ -281,12 +252,9 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         }
     }
 
-    @SuppressWarnings("ConstantConditions")
     private void saveGatewayHost(String gatewayHost) throws RemoteException {
         if (gatewayHost != null) {
             CommonUtils.saveHostDetails(this, gatewayHost);
-        } else if (Constants.DEFAULT_HOST != null) {
-            CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOST);
         } else {
             throw new RemoteException(getString(R.string.txt_gatewayhost_missing));
         }
@@ -548,26 +516,11 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     private void getConfigurationsFromServer() {
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(this.getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-
-        if (!ipSaved.isEmpty()) {
-            Log.i(TAG, "EMM auto enrollment, retrieving configurations from server.");
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-            CommonUtils.callSecuredAPI(EnrollmentService.this,
-                    utils.getAPIServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
-                    org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET, null, EnrollmentService.this,
-                    Constants.CONFIGURATION_REQUEST_CODE
-            );
-        } else {
-            String msg = getResources().getString(R.string.error_enrollment_failed_no_default_host);
-            Log.e(TAG, msg);
-            handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
-        }
+        Log.i(TAG, "EMM auto enrollment, retrieving configurations from server.");
+        CommonUtils.callSecuredAPI(EnrollmentService.this,
+                CommonUtils.getServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
+                org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET, null, EnrollmentService.this,
+                Constants.CONFIGURATION_REQUEST_CODE);
     }
 
     /**
@@ -698,26 +651,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         // Check network connection availability before calling the API.
         if (CommonUtils.isNetworkAvailable(this)) {
             // Call device registration API.
-            String ipSaved = Constants.DEFAULT_HOST;
-            String prefIP = Preference.getString(this.getApplicationContext(), Constants.PreferenceFlag.IP);
-            if (prefIP != null) {
-                ipSaved = prefIP;
-            }
-            if (!ipSaved.isEmpty()) {
-                ServerConfig utils = new ServerConfig();
-                utils.setServerIP(ipSaved);
-
-                CommonUtils.callSecuredAPI(EnrollmentService.this,
-                        utils.getAPIServerURL(this) + Constants.REGISTER_ENDPOINT,
-                        org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
-                        deviceInfoBuilder.getDeviceInfoPayload(),
-                        EnrollmentService.this,
-                        Constants.REGISTER_REQUEST_CODE);
-            } else {
-                String msg = getResources().getString(R.string.error_enrollment_failed_no_default_host);
-                Log.e(TAG, msg);
-                handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
-            }
+            CommonUtils.callSecuredAPI(EnrollmentService.this,
+                    CommonUtils.getServerURL(this) + Constants.REGISTER_ENDPOINT,
+                    org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
+                    deviceInfoBuilder.getDeviceInfoPayload(),
+                    EnrollmentService.this,
+                    Constants.REGISTER_REQUEST_CODE);
         } else {
             String msg = getResources().getString(R.string.error_enrollment_failed_network_issues);
             Log.e(TAG, msg);
@@ -780,24 +719,9 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         deviceInfoPayload.build();
 
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-        if (!ipSaved.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-
-            String url = utils.getAPIServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(this);
-
-            CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
-                    replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);
-        } else {
-            String msg = getResources().getString(R.string.error_enrollment_failed_no_default_host);
-            Log.e(TAG, msg);
-            handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
-        }
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(this);
+        CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+                replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);
     }
 
     /**

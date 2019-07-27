@@ -34,7 +34,7 @@ public interface CommunicationClient {
      * @return A secured http client.
      * @throws IDPTokenManagerException
      */
-    RequestQueue getHttpClient() throws IDPTokenManagerException;
+    RequestQueue getHttpClient(String protocol) throws IDPTokenManagerException;
 
 
     /**

@@ -38,7 +38,6 @@ import android.content.Context;
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -50,18 +49,10 @@ import java.util.Map;
 public class HttpDataPublisher implements APIResultCallBack, DataPublisher {
 
     private static final String TAG = HttpDataPublisher.class.getName();
-    private final ServerConfig utils;
     private final Context context;
 
     public HttpDataPublisher(Context context) {
         this.context = context;
-        String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
-        String serverIP = Constants.DEFAULT_HOST;
-        if (prefIP != null) {
-            serverIP = prefIP;
-        }
-        utils = new ServerConfig();
-        utils.setServerIP(serverIP);
     }
 
     public void publish(EventPayload eventPayload) {
@@ -71,7 +62,7 @@ public class HttpDataPublisher implements APIResultCallBack, DataPublisher {
             String responsePayload = CommonUtils.toJSON(eventPayload);
             if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
                 CommonUtils.callSecuredAPI(context,
-                        utils.getAPIServerURL(context) +
+                        CommonUtils.getServerURL(context) +
                                 Constants.EVENT_ENDPOINT, org.wso2.iot.agent.proxy.utils.
                                 Constants.HTTP_METHODS.POST,
                         responsePayload, HttpDataPublisher.this,

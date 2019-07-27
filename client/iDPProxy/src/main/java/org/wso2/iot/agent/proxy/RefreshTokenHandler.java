@@ -63,7 +63,7 @@ public class RefreshTokenHandler {
 		}
 		RequestQueue queue;
 		try {
-			queue = ServerUtilities.getCertifiedHttpClient();
+			queue = ServerUtilities.getCertifiedHttpClient(IdentityProxy.getInstance().getAccessTokenURL());
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
 			return;

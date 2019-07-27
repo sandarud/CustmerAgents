@@ -55,7 +55,7 @@ public class UserCredentialHandler {
             Log.d(TAG, "Validating the user credentials.");
         }
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;

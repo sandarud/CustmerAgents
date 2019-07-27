@@ -97,7 +97,7 @@ public class APIController implements TokenCallBack {
 		if (Constants.REQUEST_SUCCESSFUL.equals(status)) {
 			this.token = token;
 			setRequestMethod(apiEndPointInfo.getHttpMethod());
-			sendStringRequest(apiResultCallback, apiEndPointInfo, false);
+			sendRequest(apiResultCallback, apiEndPointInfo, false);
 		} else if (Constants.ACCESS_FAILURE.equals(status)) {
 			Log.w(TAG, "Bad request: " + message);
 			Map<String, String> responseParams = new HashMap<>();
@@ -134,20 +134,20 @@ public class APIController implements TokenCallBack {
 		}
 		setRequestMethod(apiUtilities.getHttpMethod());
 		IdentityProxy.getInstance().setRequestCode(requestCode);
-		sendStringRequest(callBack, apiUtilities, true);
+		sendRequest(callBack, apiUtilities, true);
 	}
 
-	private void sendStringRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
-								   final boolean isSecured) {
+	private void sendRequest(final APIResultCallBack callBack, final EndPointInfo endPointInfo,
+							 final boolean isSecured) {
 		RequestQueue queue;
 		try {
-			queue = ServerUtilities.getCertifiedHttpClient();
+			queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
 			return;
 		}
 
-		StringRequest request = new StringRequest(requestMethod, apiUtilities.getEndPoint(),
+		StringRequest request = new StringRequest(requestMethod, endPointInfo.getEndPoint(),
 		                                          new Response.Listener<String>() {
 			                                          @Override
 			                                          public void onResponse(String response) {
@@ -157,9 +157,15 @@ public class APIController implements TokenCallBack {
 		                                          new Response.ErrorListener() {
 			                                          @Override
 			                                          public void onErrorResponse(VolleyError error) {
+														  String responseBody = error.toString();
+														  String status = "-1";
+														  if (error.networkResponse != null) {
+															  status = String.valueOf(error.networkResponse.statusCode);
+															  responseBody = new String(error.networkResponse.data);
+														  }
 														  Map<String, String> responseParams = new HashMap<>();
-														  responseParams.put(Constants.SERVER_RESPONSE_BODY, error.getMessage());
-														  responseParams.put(Constants.SERVER_RESPONSE_STATUS, "-1");
+														  responseParams.put(Constants.SERVER_RESPONSE_BODY, responseBody);
+														  responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
 														  callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
 			                                          }
 		                                          })
@@ -180,9 +186,9 @@ public class APIController implements TokenCallBack {
 
 			@Override
 			public byte[] getBody() {
-				Map<String, String> params = apiUtilities.getRequestParamsMap();
-				if (apiUtilities.getRequestParams() != null) {
-					return apiUtilities.getRequestParams().getBytes();
+				Map<String, String> params = endPointInfo.getRequestParamsMap();
+				if (endPointInfo.getRequestParams() != null) {
+					return endPointInfo.getRequestParams().getBytes();
 				} else if (params != null && params.size() > 0) {
 					return new JSONObject(params).toString().getBytes();
 				} else {
