@@ -781,6 +781,10 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
+        if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
+            requestWriteSettingsPermission();
+            return;
+        }
         AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
         if (appOps != null) {
             int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
@@ -835,6 +839,10 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     }
 
     private void requestDoNotDisturbPermission() {
+        if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
+            getConfigurationsFromServer();
+            return;
+        }
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
                 && !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)

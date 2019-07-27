@@ -68,7 +68,7 @@ public class Constants {
     public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
-    public static final String AGENT_PACKAGE = BuildConfig.AGENT_PACKAGE;
+    public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
     public final static String ACCESS_TOKEN = "access_token";
     public final static String REFRESH_TOKEN = "refresh_token";
     public static final String EXPIRE_TIME = "expires_on";
@@ -121,7 +121,6 @@ public class Constants {
     public static final boolean HIDE_LOGIN_UI = BuildConfig.HIDE_LOGIN_UI;
     public static final boolean HIDE_UNREGISTER_BUTTON = BuildConfig.HIDE_UNREGISTER_BUTTON;
     public static final boolean SKIP_WORK_PROFILE_CREATION = BuildConfig.SKIP_WORK_PROFILE_CREATION;
-    public static final boolean HIDE_ERROR_DIALOG = BuildConfig.HIDE_ERROR_DIALOG;
     //COSU Configurations
     public static final String[] ANDROID_COSU_PERMISSIONS = {
             Manifest.permission.READ_PHONE_STATE,
@@ -276,6 +275,8 @@ public class Constants {
     public static final String START_TIME = "startTime";
     public static final String END_TIME = "endTime";
     public static final boolean ASK_TO_ENABLE_LOCATION = BuildConfig.ASK_TO_ENABLE_LOCATION;
+    public static final boolean ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS = BuildConfig.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS;
+    public static final boolean ASK_TO_PERMIT_NETWORK_USAGE_ACCESS = BuildConfig.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS;
     public static final boolean LOCATION_PUBLISHING_ENABLED = BuildConfig.LOCATION_PUBLISHING_ENABLED;
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;

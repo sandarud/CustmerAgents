@@ -585,6 +585,15 @@ public class CommonUtils {
         String protocol = Preference.getString(context, Constants.PreferenceFlag.PROTOCOL);
         String host = Preference.getString(context, Constants.PreferenceFlag.IP);
         String port = Preference.getString(context, Constants.PreferenceFlag.SERVER_PORT);
+        // Setting protocol and port if older agent versions doesn't have them
+        if (!StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host)) {
+            protocol = PROTOCOL_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, protocol);
+        }
+        if (!StringUtils.isNoneEmpty(port) && StringUtils.isNoneEmpty(host)) {
+            port = PORT_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, port);
+        }
         if (StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host) && StringUtils.isNoneEmpty(port)) {
             serverUrl = protocol + host + COLON + port;
             return serverUrl;

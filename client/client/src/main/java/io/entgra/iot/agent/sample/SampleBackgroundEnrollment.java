@@ -199,6 +199,7 @@ public class SampleBackgroundEnrollment extends Activity {
         // Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
         // and bind with it.
         Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
+        // This should be the applicationId defined in the build.gradle of the Entgra agent.
         intent.setPackage(Constants.AGENT_PACKAGE);
         startService(intent);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
