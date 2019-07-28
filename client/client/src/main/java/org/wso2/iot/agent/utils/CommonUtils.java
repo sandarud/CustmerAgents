@@ -603,6 +603,7 @@ public class CommonUtils {
     }
 
     public static void saveHostDetails(Context context, String host) {
+        Log.i(TAG, "Setting server url from host: " + host);
         String protocol;
         if (host.contains(PROTOCOL_HTTPS)) {
             protocol = PROTOCOL_HTTPS;
@@ -615,6 +616,7 @@ public class CommonUtils {
         Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
                 getPortFromUrl(host, protocol));
         serverUrl = null;
+        Log.i(TAG, "Server url is set to: " + getServerURL(context));
     }
 
     private static String getHostFromUrl(String url) {

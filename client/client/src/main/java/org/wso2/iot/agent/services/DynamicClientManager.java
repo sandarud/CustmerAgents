@@ -98,6 +98,9 @@ public class DynamicClientManager implements APIResultCallBack {
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
         endPointInfo.setRequestParams(apiRegistrationProfile.toJSON());
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Getting client credentials from: " + endPoint);
+        }
         sendRequest(endPointInfo, this, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
                 username, password);
     }
@@ -119,6 +122,9 @@ public class DynamicClientManager implements APIResultCallBack {
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
         endPointInfo.setRequestParams(apiRegistrationProfile.toJSON());
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Getting client credentials from: " + endPoint);
+        }
         sendRequest(endPointInfo, this, Constants.DYNAMIC_CLIENT_REGISTER_REQUEST_CODE,
                 adminAccessToken);
     }
