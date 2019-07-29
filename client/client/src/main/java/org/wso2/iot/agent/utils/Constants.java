@@ -35,6 +35,8 @@
 
 package org.wso2.iot.agent.utils;
 
+import android.Manifest;
+
 import org.wso2.iot.agent.BuildConfig;
 
 /**
@@ -66,7 +68,7 @@ public class Constants {
     public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
-    public static final String AGENT_PACKAGE = BuildConfig.AGENT_PACKAGE;
+    public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
     public final static String ACCESS_TOKEN = "access_token";
     public final static String REFRESH_TOKEN = "refresh_token";
     public static final String EXPIRE_TIME = "expires_on";
@@ -103,8 +105,6 @@ public class Constants {
     public static final String NOTIFIER_LOCAL = "LOCAL";
     public static final String NOTIFIER_FCM = "FCM";
     public static final String FCM_REG_ID = "fcm_reg_id";
-    public static final String SERVER_PROTOCOL = BuildConfig.SERVER_PROTOCOL;
-    public static final String API_SERVER_PORT = BuildConfig.API_SERVER_PORT;
     public static final int APP_DOWNLOAD_TIMEOUT = 30 * 60 * 1000;
     public static final int APP_INSTALL_TIMEOUT = 10 * 60 * 1000;
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
@@ -121,13 +121,24 @@ public class Constants {
     public static final boolean HIDE_LOGIN_UI = BuildConfig.HIDE_LOGIN_UI;
     public static final boolean HIDE_UNREGISTER_BUTTON = BuildConfig.HIDE_UNREGISTER_BUTTON;
     public static final boolean SKIP_WORK_PROFILE_CREATION = BuildConfig.SKIP_WORK_PROFILE_CREATION;
-    public static final boolean HIDE_ERROR_DIALOG = BuildConfig.HIDE_ERROR_DIALOG;
     //COSU Configurations
-    public static final String[] ANDROID_COSU_PERMISSIONS = {"android.permission.READ_PHONE_STATE",
-            "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_COARSE_LOCATION",
-            "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION",
-            "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_SETTINGS",
-            "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_CONTACTS"};
+    public static final String[] ANDROID_COSU_PERMISSIONS = {
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_SETTINGS,
+            Manifest.permission.WRITE_SECURE_SETTINGS};
+
+    public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS};
+
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
@@ -218,10 +229,6 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
-    public static final String IOTS_URL = "IOTS_URL";
-    public static final String ENTGRA_USERNAME = "ENTGRA_USERNAME";
-    public static final String ENTGRA_PASSWORD = "ENTGRA_PASSWORD";
-    public static final String ENTGRA_TENANT_DOMAIN = "ENTGRA_TENANT_DOMAIN";
 
     /**
      * Device certificates.
@@ -268,6 +275,8 @@ public class Constants {
     public static final String START_TIME = "startTime";
     public static final String END_TIME = "endTime";
     public static final boolean ASK_TO_ENABLE_LOCATION = BuildConfig.ASK_TO_ENABLE_LOCATION;
+    public static final boolean ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS = BuildConfig.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS;
+    public static final boolean ASK_TO_PERMIT_NETWORK_USAGE_ACCESS = BuildConfig.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS;
     public static final boolean LOCATION_PUBLISHING_ENABLED = BuildConfig.LOCATION_PUBLISHING_ENABLED;
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;

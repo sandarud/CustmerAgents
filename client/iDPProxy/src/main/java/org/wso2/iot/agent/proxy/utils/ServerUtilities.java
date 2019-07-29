@@ -17,6 +17,8 @@
  */
 package org.wso2.iot.agent.proxy.utils;
 
+import android.util.Log;
+
 import com.android.volley.RequestQueue;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.clients.CommunicationClient;
@@ -33,7 +35,8 @@ public class ServerUtilities {
 	private final static String TAG = "ServerUtilities";
 
 	private static CommunicationClient communicationClient;
-	private static RequestQueue requestQueue;
+	private static RequestQueue httpRequestQueue;
+	private static RequestQueue httpsRequestQueue;
 
 	/**
 	 * Validate the token expiration date.
@@ -60,16 +63,28 @@ public class ServerUtilities {
 	/**
 	 * Get HTTP client object according to the calling protocol type.
 	 */
-	public static RequestQueue getCertifiedHttpClient() throws IDPTokenManagerException {
+	public static RequestQueue getCertifiedHttpClient(String url) throws IDPTokenManagerException {
 		if (communicationClient == null) {
 			CommunicationClientFactory communicationClientFactory = new CommunicationClientFactory();
 			communicationClient = communicationClientFactory.
 					getClient(Constants.HttpClient.HTTP_CLIENT_IN_USE);
 		}
-		if (requestQueue == null) {
-			requestQueue = communicationClient.getHttpClient();
+		String protocol;
+		if (url.contains(Constants.PROTOCOL_HTTPS)) {
+			protocol = Constants.PROTOCOL_HTTPS;
+			if (httpsRequestQueue == null) {
+				Log.i(TAG, "Getting https request queue.");
+				httpsRequestQueue = communicationClient.getHttpClient(protocol);
+			}
+			return httpsRequestQueue;
+		} else {
+			protocol = Constants.PROTOCOL_HTTP;
+			if (httpRequestQueue == null) {
+				Log.i(TAG, "Getting http request queue.");
+				httpRequestQueue = communicationClient.getHttpClient(protocol);
+			}
+			return httpRequestQueue;
 		}
-		return requestQueue;
 	}
 
 }

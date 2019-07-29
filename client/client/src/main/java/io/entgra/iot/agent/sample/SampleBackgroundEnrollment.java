@@ -179,6 +179,7 @@ public class SampleBackgroundEnrollment extends Activity {
         setContentView(R.layout.activity_background_enrollment_sample);
         txtDetails = findViewById(R.id.textViewSignIn);
         loginFieldsLayout = findViewById(R.id.loginFieldsLayout);
+        final EditText etServerUrl = findViewById(R.id.editTextServerUrl);
         final EditText etDomain = findViewById(R.id.etDomain);
         final EditText etUsername = findViewById(R.id.etUsername);
         final EditText etPassword = findViewById(R.id.etPassword);
@@ -189,8 +190,8 @@ public class SampleBackgroundEnrollment extends Activity {
                 if (isEnrolled) {
                     unenroll();
                 } else {
-                    enrollAgent(etDomain.getText().toString(), etUsername.getText().toString(),
-                            etPassword.getText().toString());
+                    enrollAgent(etServerUrl.getText().toString(), etDomain.getText().toString(),
+                            etUsername.getText().toString(), etPassword.getText().toString());
                 }
             }
         });
@@ -198,6 +199,7 @@ public class SampleBackgroundEnrollment extends Activity {
         // Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
         // and bind with it.
         Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
+        // This should be the applicationId defined in the build.gradle of the Entgra agent.
         intent.setPackage(Constants.AGENT_PACKAGE);
         startService(intent);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
@@ -274,11 +276,12 @@ public class SampleBackgroundEnrollment extends Activity {
     /**
      * Enroll the agent using credentials
      *
+     * @param serverUrl     - Server url
      * @param tenantDomain  - Tenant domain of the user
      * @param username      - Username of the user
      * @param password      - Password of the user
      */
-    private void enrollAgent(String tenantDomain, String username, String password) {
+    private void enrollAgent(String serverUrl, String tenantDomain, String username, String password) {
         if (!mServiceBound) {
             Log.e(TAG, "Enrollment service is not running");
             Toast.makeText(SampleBackgroundEnrollment.this, "Enrollment service not running. Try again.",
@@ -293,7 +296,7 @@ public class SampleBackgroundEnrollment extends Activity {
             // Start enrollment with credentials. We are using ILicenseCallback to prompt license text
             // to user. If ILicenseCallback param set to null, IEnrollmentService will bypass the
             // license prompt and continue the enrollment flow.
-            enrollmentService.enrollWithCredentials(Constants.DEFAULT_HOST, Constants.DEFAULT_OWNERSHIP, tenantDomain,
+            enrollmentService.enrollWithCredentials(serverUrl, Constants.DEFAULT_OWNERSHIP, tenantDomain,
                     username, password, new ILicenseCallback.Stub() {
                         @Override
                         public void onLicensePrompt(final String licenseText) {

@@ -78,11 +78,10 @@ public class MutualSSLClient implements CommunicationClient {
         }
     }
 
-    public RequestQueue getHttpClient() throws IDPTokenManagerException {
+    public RequestQueue getHttpClient(String protocol) throws IDPTokenManagerException {
         RequestQueue client;
         try {
-            //noinspection ConstantConditions
-            if (Constants.SERVER_PROTOCOL.equalsIgnoreCase("https://")) {
+            if (Constants.PROTOCOL_HTTPS.equalsIgnoreCase(protocol)) {
                 AuthenticatorFactory authenticatorFactory = new AuthenticatorFactory();
                 MutualSSLAuthenticator mutualSSLAuthenticator = (MutualSSLAuthenticator)
                         authenticatorFactory.getClient(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR, null,
@@ -139,7 +138,9 @@ public class MutualSSLClient implements CommunicationClient {
             @Override
             public boolean verify(String hostname, SSLSession session) {
                 HostnameVerifier hv = HttpsURLConnection.getDefaultHostnameVerifier();
-                return hv.verify(hostname, session);
+                boolean isVerified = hv.verify(hostname, session);
+                Log.i(TAG, "Certificate " + (isVerified ? "" : "not ") + "acceptable for " + hostname);
+                return isVerified;
             }
         };
     }

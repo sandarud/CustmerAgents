@@ -60,7 +60,6 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
@@ -72,6 +71,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
 import org.bouncycastle.jce.provider.asymmetric.ec.KeyPairGenerator;
 import org.json.JSONArray;
@@ -83,7 +83,6 @@ import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
 import org.wso2.iot.agent.proxy.APIController;
@@ -132,7 +131,11 @@ public class CommonUtils {
     private static final String TAG = CommonUtils.class.getSimpleName();
     private static final String PROTOCOL_HTTPS = "https://";
     private static final String PROTOCOL_HTTP = "http://";
+    private static final String PORT_HTTPS = "443";
+    private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
+
+    private static String serverUrl = null;
 
     /**
      * Calls the secured API.
@@ -147,16 +150,11 @@ public class CommonUtils {
                                       String requestParams,
                                       APIResultCallBack apiResultCallBack, int requestCode) {
 
-        EndPointInfo apiUtilities = new EndPointInfo();
-        ServerConfig utils = new ServerConfig();
-        apiUtilities.setEndPoint(endpoint);
-        apiUtilities.setHttpMethod(methodType);
+        EndPointInfo endPointInfo = new EndPointInfo();
+        endPointInfo.setEndPoint(endpoint);
+        endPointInfo.setHttpMethod(methodType);
         if (requestParams != null) {
-            apiUtilities.setRequestParams(requestParams);
-        }
-
-        if (endpoint.contains(Constants.NOTIFICATION_ENDPOINT)) {
-            apiUtilities.setIsJSONArrayRequest(true);
+            endPointInfo.setRequestParams(requestParams);
         }
 
         APIController apiController;
@@ -166,15 +164,13 @@ public class CommonUtils {
                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
                         MUTUAL_SSL_AUTHENTICATOR)) {
             apiController = new APIController();
-            apiController.securedNetworkCall(apiResultCallBack, requestCode, apiUtilities, context);
+            apiController.securedNetworkCall(apiResultCallBack, requestCode, endPointInfo, context);
         } else {
             String clientKey = Preference.getString(context, Constants.CLIENT_ID);
             String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
-            if (utils.getHostFromPreferences(context) != null
-                    && !utils.getHostFromPreferences(context).isEmpty() &&
-                    clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
+            if (clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
                 apiController = new APIController(clientKey, clientSecret);
-                apiController.invokeAPI(apiUtilities, apiResultCallBack, requestCode,
+                apiController.invokeAPI(endPointInfo, apiResultCallBack, requestCode,
                         context.getApplicationContext());
             }
         }
@@ -196,9 +192,7 @@ public class CommonUtils {
                 Log.e(TAG, e.getMessage());
             }
         } else {
-
             try {
-                ServerConfig utils = new ServerConfig();
                 final KeyPair deviceKeyPair = KeyPairGenerator.getInstance(Constants.DEVICE_KEY_TYPE).generateKeyPair();
                 X500Principal subject = new X500Principal(Constants.DEVICE_CSR_INFO);
                 PKCS10CertificationRequest csr = new PKCS10CertificationRequest
@@ -208,7 +202,7 @@ public class CommonUtils {
 
                 EndPointInfo endPointInfo = new EndPointInfo();
                 endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
-                endPointInfo.setEndPoint(utils.getAPIServerURL(context) + Constants.SCEP_ENDPOINT);
+                endPointInfo.setEndPoint(getServerURL(context) + Constants.SCEP_ENDPOINT);
                 endPointInfo.setRequestParams(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
 
                 new APIController().invokeAPI(endPointInfo, new APIResultCallBack() {
@@ -238,7 +232,7 @@ public class CommonUtils {
                             Log.e(TAG, e.getMessage(), e);
                         }
                     }
-                }, Constants.SCEP_REQUEST_CODE, context, true);
+                }, Constants.SCEP_REQUEST_CODE, context);
 
             } catch (NoSuchAlgorithmException e) {
                 throw new AndroidAgentException("No algorithm for key generation", e);
@@ -310,39 +304,26 @@ public class CommonUtils {
      * @param context Application context
      */
     public static void unRegisterClientApp(Context context, ResultCallBack callback) {
-        String serverIP = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            serverIP = prefIP;
-        }
-        if (serverIP != null && !serverIP.isEmpty()) {
-            String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
-            String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
-            String userId = Preference.getString(context, Constants.USERNAME);
+        String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
+        String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
+        String userId = Preference.getString(context, Constants.USERNAME);
 
-            if (applicationName != null && !applicationName.isEmpty() &&
-                    consumerKey != null && !consumerKey.isEmpty() &&
-                    userId != null && !userId.isEmpty()) {
+        if (applicationName != null && !applicationName.isEmpty() &&
+                consumerKey != null && !consumerKey.isEmpty() &&
+                userId != null && !userId.isEmpty()) {
 
-                UnregisterProfile profile = new UnregisterProfile();
-                profile.setApplicationName(applicationName);
-                profile.setConsumerKey(consumerKey);
-                profile.setUserId(userId);
+            UnregisterProfile profile = new UnregisterProfile();
+            profile.setApplicationName(applicationName);
+            profile.setConsumerKey(consumerKey);
+            profile.setUserId(userId);
+            DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
+            boolean isUnregistered = dynamicClientManager.unregisterClient(profile);
 
-                ServerConfig utils = new ServerConfig();
-                utils.setServerIP(serverIP);
-
-                DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
-                boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils);
-
-                if (!isUnregistered) {
-                    Log.e(TAG, "Error occurred while removing the OAuth client app");
-                }
-            } else {
-                Log.e(TAG, "Client credential is not available");
+            if (!isUnregistered) {
+                Log.e(TAG, "Error occurred while removing the OAuth client app");
             }
         } else {
-            Log.e(TAG, "There is no valid IP to contact the server");
+            Log.e(TAG, "Client credential is not available");
         }
     }
 
@@ -597,48 +578,70 @@ public class CommonUtils {
         return appRestriction;
     }
 
-    public static void saveHostDetails(Context context, String host) {
-        if (host.contains(PROTOCOL_HTTP)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTP.length());
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(hostWithPort));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
-        } else if (host.contains(PROTOCOL_HTTPS)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTPS.length());
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(hostWithPort));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
-        } else if (host.contains(COLON)) {
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(host));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(host, PROTOCOL_HTTP));
+    public static String getServerURL(Context context) {
+        if (serverUrl != null) {
+            return serverUrl;
+        }
+        String protocol = Preference.getString(context, Constants.PreferenceFlag.PROTOCOL);
+        String host = Preference.getString(context, Constants.PreferenceFlag.IP);
+        String port = Preference.getString(context, Constants.PreferenceFlag.SERVER_PORT);
+        // Setting protocol and port if older agent versions doesn't have them
+        if (!StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host)) {
+            protocol = PROTOCOL_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, protocol);
+        }
+        if (!StringUtils.isNoneEmpty(port) && StringUtils.isNoneEmpty(host)) {
+            port = PORT_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, port);
+        }
+        if (StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host) && StringUtils.isNoneEmpty(port)) {
+            serverUrl = protocol + host + COLON + port;
+            return serverUrl;
         } else {
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
+            return null;
         }
     }
 
-    private static String getHostFromUrl(String url) {
-        if (url.contains(COLON)) {
-            return url.substring(0, url.indexOf(COLON));
+    public static void saveHostDetails(Context context, String host) {
+        Log.i(TAG, "Setting server url from host: " + host);
+        String protocol;
+        if (host.contains(PROTOCOL_HTTPS)) {
+            protocol = PROTOCOL_HTTPS;
         } else {
-            return url;
+            protocol = PROTOCOL_HTTP;
+        }
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, protocol);
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
+                getHostFromUrl(host));
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
+                getPortFromUrl(host, protocol));
+        serverUrl = null;
+        Log.i(TAG, "Server url is set to: " + getServerURL(context));
+    }
+
+    private static String getHostFromUrl(String url) {
+        String hostWithPort;
+        if (url.contains(PROTOCOL_HTTPS)) {
+            hostWithPort = url.substring(PROTOCOL_HTTPS.length());
+        } else if (url.contains(PROTOCOL_HTTP)) {
+            hostWithPort = url.substring(PROTOCOL_HTTP.length());
+        } else {
+            hostWithPort = url;
+        }
+        if (hostWithPort.contains(COLON)) {
+            return hostWithPort.substring(0, hostWithPort.indexOf(COLON));
+        } else {
+            return hostWithPort;
         }
     }
 
     private static String getPortFromUrl(String url, String protocol) {
         if (url.contains(COLON)) {
-            return url.substring((url.indexOf(COLON) + 1));
+            return url.substring((url.lastIndexOf(COLON) + 1));
+        } else if (PROTOCOL_HTTPS.equals(protocol)) {
+            return PORT_HTTPS;
         } else {
-            if (protocol.equals(PROTOCOL_HTTP)) {
-                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTP);
-            } else {
-                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTPS);
-            }
+            return PORT_HTTP;
         }
     }
 
@@ -966,7 +969,7 @@ public class CommonUtils {
     /**
      * Checks if the app is already installed on the device.
      *
-     * @param context - Context of the caller.
+     * @param context     - Context of the caller.
      * @param packageName - App package name.
      * @return appInstalled - App installed status.
      */
@@ -1002,7 +1005,7 @@ public class CommonUtils {
             return true;
         } catch (JSONException e) {
             Log.i(TAG, "JSON string " + jsonString + " is not a valid JSON");
-            return  false;
+            return false;
         }
     }
 

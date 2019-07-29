@@ -36,6 +36,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import org.wso2.iot.agent.R;
@@ -51,7 +52,7 @@ import java.util.List;
 /**
  * Activity which handles device administrator activation for enrollment service.
  */
-public class EnableDeviceAdminActivity extends Activity {
+public class EnableDeviceAdminActivity extends AppCompatActivity {
 
     private static final String TAG = EnableDeviceAdminActivity.class.getSimpleName();
 
@@ -83,12 +84,16 @@ public class EnableDeviceAdminActivity extends Activity {
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
 
-        ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
-        Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-        deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
-        deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                getResources().getString(R.string.device_admin_enable_alert));
-        startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+        if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
+            checkManifestPermissions();
+        } else {
+            ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+            Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    getResources().getString(R.string.device_admin_enable_alert));
+            startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+        }
     }
 
     @Override
@@ -105,31 +110,7 @@ public class EnableDeviceAdminActivity extends Activity {
             if (resultCode == Activity.RESULT_OK) {
                 CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
                 Log.i(TAG, "Administration enabled!");
-                String[] requiredPermissions = new String[]{android.Manifest.permission.READ_PHONE_STATE,
-                        android.Manifest.permission.ACCESS_COARSE_LOCATION,
-                        android.Manifest.permission.ACCESS_FINE_LOCATION,
-                        android.Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                        android.Manifest.permission.RECORD_AUDIO,
-                        android.Manifest.permission.PROCESS_OUTGOING_CALLS,
-                        Manifest.permission.READ_CONTACTS};
-
-                List<String> permissionsNotGranted = new ArrayList<>();
-                for (String permission : requiredPermissions) {
-                    if (ActivityCompat.checkSelfPermission(this, permission)
-                            != PackageManager.PERMISSION_GRANTED) {
-                        permissionsNotGranted.add(permission);
-                    }
-                }
-
-                if (permissionsNotGranted.isEmpty()) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        requestDataUsagePermission();
-                    } else {
-                        requestDoNotDisturbPermission();
-                    }
-                } else {
-                    ActivityCompat.requestPermissions(this, permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
-                }
+                checkManifestPermissions();
             } else {
                 Log.i(TAG, "Administration enable FAILED!");
                 enrollmentService.handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, getString(R.string.device_admin_canceled));
@@ -141,6 +122,27 @@ public class EnableDeviceAdminActivity extends Activity {
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             enrollmentService.finishEnrollment();
             finish();
+        }
+    }
+
+    private void checkManifestPermissions() {
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+            if (ActivityCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
+
+        if (permissionsNotGranted.isEmpty()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                requestDataUsagePermission();
+            } else {
+                requestDoNotDisturbPermission();
+            }
+        } else {
+            ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
+                    permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
         }
     }
 
@@ -162,6 +164,10 @@ public class EnableDeviceAdminActivity extends Activity {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
+        if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
+            requestDoNotDisturbPermission();
+            return;
+        }
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
         if (appOps != null) {
             int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
@@ -195,6 +201,11 @@ public class EnableDeviceAdminActivity extends Activity {
     }
 
     private void requestDoNotDisturbPermission() {
+        if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
+            enrollmentService.finishEnrollment();
+            finish();
+            return;
+        }
         NotificationManager notificationManager = (NotificationManager) this
                 .getSystemService(NOTIFICATION_SERVICE);
         DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
