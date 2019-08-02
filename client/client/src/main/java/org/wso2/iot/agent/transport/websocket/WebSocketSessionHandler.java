@@ -43,13 +43,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
 import java.net.URI;
@@ -110,8 +110,7 @@ public class WebSocketSessionHandler {
             return;
         }
         if (serverURL.contains("localhost")) {
-            ServerConfig serverConfig = new ServerConfig();
-            serverURL = serverURL.replace("localhost", serverConfig.getHostFromPreferences(context));
+            serverURL = serverURL.replace("localhost", Preference.getString(context, Constants.PreferenceFlag.IP));
         }
         this.operationId = operationId;
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null) {

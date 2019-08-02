@@ -22,15 +22,19 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
-import androidx.core.app.NotificationCompat;
+import android.os.RemoteException;
 import android.util.Log;
+
+import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -52,8 +56,49 @@ public class AgentForegroundService extends Service {
 
     private final IBinder mBinder = new AgentForegroundService.LocalBinder();
     private volatile boolean isServiceRunning = false;
+    private boolean enrollmentServiceBound = false;
+    private boolean unenrollmentServiceBound = false;
     private Handler mHandler;
     private Intent syncServiceIntent;
+    private String accessToken = null;
+
+    private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            enrollmentServiceBound = false;
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
+            EnrollmentService enrollmentService = localBinder.getService();
+            enrollmentServiceBound = true;
+            try {
+                enrollmentService.startEnrollment(CommonUtils.getServerURL(AgentForegroundService.this), accessToken);
+            } catch (RemoteException e) {
+                Log.e(TAG, "Exception when starting enrollment", e);
+            }
+            stopAgentService();
+        }
+    };
+
+    private final ServiceConnection mUnenrollmentServiceBind = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            unenrollmentServiceBound = false;
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
+            EnrollmentService enrollmentService = localBinder.getService();
+            unenrollmentServiceBound = true;
+            enrollmentService.startUnenrollment();
+            stopAgentService();
+        }
+    };
 
     private final Runnable syncMessages = new Runnable() {
         @Override
@@ -130,10 +175,11 @@ public class AgentForegroundService extends Service {
                 return START_NOT_STICKY;
             } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
                 if (intent.hasExtra(Constants.PROVISIONING_TOKEN)) {
+                    accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
                     Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
-                    enrollmentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN,
-                            intent.getStringExtra(Constants.PROVISIONING_TOKEN));
+                    enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
                     startService(enrollmentServiceIntent);
+                    bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
 
                     //noinspection ConstantConditions
                     if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
@@ -145,8 +191,14 @@ public class AgentForegroundService extends Service {
                     Intent launchAgentIntent = new Intent(this, SplashActivity.class);
                     launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(launchAgentIntent);
+                    stopAgentService();
                 }
-                stopAgentService();
+                return START_NOT_STICKY;
+            } else if (Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION.equals(intent.getAction())) {
+                Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+                enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
+                startService(enrollmentServiceIntent);
+                bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
                 return START_NOT_STICKY;
             }
         }
@@ -187,9 +239,19 @@ public class AgentForegroundService extends Service {
     }
 
     public void stopAgentService() {
-        isServiceRunning = false;
-        stopForeground(true);
-        isServiceRunning = false;
+        Log.i(TAG, "Stopping agent background service");
+        if (enrollmentServiceBound) {
+            unbindService(mEnrollmentServiceBind);
+            enrollmentServiceBound = false;
+        }
+        if (unenrollmentServiceBound) {
+            unbindService(mUnenrollmentServiceBind);
+            unenrollmentServiceBound = false;
+        }
+        if (isServiceRunning) {
+            isServiceRunning = false;
+            stopForeground(true);
+        }
         if (mHandler != null) {
             mHandler.removeCallbacks(syncMessages);
         }

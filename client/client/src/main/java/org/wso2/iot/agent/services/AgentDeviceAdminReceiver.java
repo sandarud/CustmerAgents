@@ -50,7 +50,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -68,7 +67,7 @@ import java.util.Map;
 public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements APIResultCallBack,
         ResultCallBack{
 
-    private static final String TAG = AgentDeviceAdminReceiver.class.getName();
+    private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
     /**
@@ -110,33 +109,19 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
-                String serverIP = Constants.DEFAULT_HOST;
-                String prefIP = Preference.getString(context, Constants.PreferenceFlag.IP);
-                if (prefIP != null) {
-                    serverIP = prefIP;
-                }
-                if (serverIP != null && !serverIP.isEmpty()) {
-                    ServerConfig utils = new ServerConfig();
-                    utils.setServerIP(serverIP);
-
-                    CommonUtils.callSecuredAPI(context,
-                            utils.getAPIServerURL(context) + Constants.UNREGISTER_ENDPOINT + regId,
-                            HTTP_METHODS.DELETE,
-                            null, AgentDeviceAdminReceiver.this,
-                            Constants.UNREGISTER_REQUEST_CODE);
-                    try {
-                        if (!CommonUtils.isServiceNotRunning(context, AgentForegroundService.class)) {
-                            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
-                            serviceIntent.setAction(Constants.AGENT_FOREGROUND_STOP_ACTION);
-                            context.startService(serviceIntent);
-                        }
-                        CommonUtils.unRegisterClientApp(context, AgentDeviceAdminReceiver.this);
-                        CommonUtils.clearAppData(context);
-                    } catch (AndroidAgentException e) {
-                        Log.e(TAG, "Error occurred while removing Oauth application", e);
-                    }
-                } else {
-                    Log.e(TAG, "There is no valid IP to contact the server");
+                CommonUtils.callSecuredAPI(context,
+                        CommonUtils.getServerURL(context) + Constants.UNREGISTER_ENDPOINT + regId,
+                        HTTP_METHODS.DELETE,
+                        null, AgentDeviceAdminReceiver.this,
+                        Constants.UNREGISTER_REQUEST_CODE);
+                try {
+                    Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                    serviceIntent.setAction(Constants.AGENT_FOREGROUND_STOP_ACTION);
+                    context.startService(serviceIntent);
+                    CommonUtils.unRegisterClientApp(context, AgentDeviceAdminReceiver.this);
+                    CommonUtils.clearAppData(context);
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error occurred while removing Oauth application", e);
                 }
             }
         }
@@ -176,6 +161,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
+        if (Constants.DEFAULT_HOST != null) {
+            CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
+        }
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         //noinspection ConstantConditions
@@ -204,7 +192,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 }
             }
             Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 PersistableBundle persistableBundle = intent.getParcelableExtra(
                         DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
@@ -222,8 +210,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     }
                 }
             }
-            Preference.putBoolean(context, Constants.PreferenceFlag.DEVICE_INITIALIZED, false);
-            Preference.putBoolean(context, Constants.PreferenceFlag.ENROLLMENT_FAILED, false);
             agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(agentServiceIntent);

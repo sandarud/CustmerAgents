@@ -30,4 +30,6 @@ public interface AuthenticationCallback {
      * @param requestCode Request code to identify a request uniquely.
      */
     void onAuthenticated(boolean authenticated, int requestCode);
+
+    void onError(String error, int requestCode);
 }

@@ -35,6 +35,8 @@
 
 package org.wso2.iot.agent.utils;
 
+import android.Manifest;
+
 import org.wso2.iot.agent.BuildConfig;
 
 /**
@@ -66,7 +68,7 @@ public class Constants {
     public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
-    public static final String AGENT_PACKAGE = BuildConfig.AGENT_PACKAGE;
+    public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
     public final static String ACCESS_TOKEN = "access_token";
     public final static String REFRESH_TOKEN = "refresh_token";
     public static final String EXPIRE_TIME = "expires_on";
@@ -75,17 +77,25 @@ public class Constants {
     public static final int FIRMWARE_UPGRADE_RETRY_COUNT = BuildConfig.FIRMWARE_UPGRADE_RETRY_COUNT;
     public static final float SERVER_API_VERSION = BuildConfig.SERVER_API_VERSION;
     public static final String SERVER_VERSION = "serverVersion";
+    public static final String LICENSE_TEXT = "androidEula";
     public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String SYSTEM_APP_SERVICE_START_ACTION = "org.wso2.iot.system.service.START_SERVICE";
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.wso2.iot.agent.LOCATION_UPDATE";
     public static final String SYNC_BROADCAST_ACTION = "org.wso2.iot.agent.SERVER_SYNC";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.wso2.iot.agent.APPLICATION_UPDATED";
-    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "org.wso2.iot.agent.ENROLLMENT_SUCCESS";
-    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "org.wso2.iot.agent.ENROLLMENT_FAIL";
+    public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "io.entgra.iot.agent.ENROLLMENT_SUCCESS";
+    public static final String AGENT_UNENROLLMENT_SUCCESS_ACTION = "io.entgra.iot.agent.UNENROLLMENT_SUCCESS";
+    public static final String AGENT_ENROLLMENT_STATUS_SUCCESS_ACTION = "io.entgra.iot.agent.ENROLLMENT_STATUS_SUCCESS";
+    public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.ENROLLMENT_FAIL";
+    public static final String AGENT_UNENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.UNENROLLMENT_FAIL";
+    public static final String AGENT_ENROLLMENT_STATUS_FAILURE_ACTION = "io.entgra..iot.agent.ENROLLMENT_STATUS_FAIL";
     public static final String AGENT_FOREGROUND_START_ACTION = "org.wso2.iot.agent.START_FOREGROUND";
     public static final String AGENT_FOREGROUND_STOP_ACTION = "org.wso2.iot.agent.STOP_FOREGROUND";
     public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "org.wso2.iot.agent.START_ENROLLMENT";
+    public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "org.wso2.iot.agent.START_UNENROLLMENT";
+    public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
+    public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -95,8 +105,6 @@ public class Constants {
     public static final String NOTIFIER_LOCAL = "LOCAL";
     public static final String NOTIFIER_FCM = "FCM";
     public static final String FCM_REG_ID = "fcm_reg_id";
-    public static final String SERVER_PROTOCOL = BuildConfig.SERVER_PROTOCOL;
-    public static final String API_SERVER_PORT = BuildConfig.API_SERVER_PORT;
     public static final int APP_DOWNLOAD_TIMEOUT = 30 * 60 * 1000;
     public static final int APP_INSTALL_TIMEOUT = 10 * 60 * 1000;
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
@@ -113,13 +121,24 @@ public class Constants {
     public static final boolean HIDE_LOGIN_UI = BuildConfig.HIDE_LOGIN_UI;
     public static final boolean HIDE_UNREGISTER_BUTTON = BuildConfig.HIDE_UNREGISTER_BUTTON;
     public static final boolean SKIP_WORK_PROFILE_CREATION = BuildConfig.SKIP_WORK_PROFILE_CREATION;
-    public static final boolean HIDE_ERROR_DIALOG = BuildConfig.HIDE_ERROR_DIALOG;
     //COSU Configurations
-    public static final String[] ANDROID_COSU_PERMISSIONS = {"android.permission.READ_PHONE_STATE",
-            "android.permission.READ_EXTERNAL_STORAGE", "android.permission.ACCESS_COARSE_LOCATION",
-            "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.ACCESS_FINE_LOCATION",
-            "android.permission.ACCESS_FINE_LOCATION", "android.permission.WRITE_SETTINGS",
-            "android.permission.WRITE_SECURE_SETTINGS", "android.permission.READ_CONTACTS"};
+    public static final String[] ANDROID_COSU_PERMISSIONS = {
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_SETTINGS,
+            Manifest.permission.WRITE_SECURE_SETTINGS};
+
+    public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE,
+            Manifest.permission.READ_CONTACTS};
+
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
@@ -163,7 +182,6 @@ public class Constants {
     public static final String ACCESS_TOKEN_VALIDATION_ENDPOINT = "/oauth2/introspect";
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
-    public static final String EULA_TITLE = BuildConfig.EULA_TITLE;
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
@@ -257,12 +275,14 @@ public class Constants {
     public static final String START_TIME = "startTime";
     public static final String END_TIME = "endTime";
     public static final boolean ASK_TO_ENABLE_LOCATION = BuildConfig.ASK_TO_ENABLE_LOCATION;
+    public static final boolean ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS = BuildConfig.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS;
+    public static final boolean ASK_TO_PERMIT_NETWORK_USAGE_ACCESS = BuildConfig.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS;
     public static final boolean LOCATION_PUBLISHING_ENABLED = BuildConfig.LOCATION_PUBLISHING_ENABLED;
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
-    public static final int CERT_INSTALL_ID = 100;
+    public static final int CERT_INSTALL_ID = -1;
 
     /**
      * Log publishers
@@ -584,7 +604,7 @@ public class Constants {
     }
 
     public final class Location {
-        public static final String GEO_ENDPOINT = "http://nominatim.openstreetmap.org/reverse";
+        public static final String GEO_ENDPOINT = "https://nominatim.openstreetmap.org/reverse";
         public static final String RESULT_FORMAT = "format=json";
         public static final String LONGITUDE = "lon";
         public static final String LATITUDE = "lat";
@@ -652,7 +672,6 @@ public class Constants {
         public static final String REG_ID = "regId";
         public static final String REGISTERED = "registered";
         public static final String IP = "ip";
-        public static final String DEVICE_ACTIVE = "deviceActive";
         public static final String SERVER_PORT = "serverPort";
         public static final String PROTOCOL = "serverProtocol";
         public static final String APPLIED_POLICY = "appliedPolicy";
@@ -665,7 +684,6 @@ public class Constants {
         public static final String APP_INSTALLATION_LAST_STATUS = "appInstallationLastStatus";
         public static final String CURRENT_INSTALLING_APP = "installingApplication";
         public static final String LAST_SERVER_CALL = "lastServerCall";
-        public static final String DEVICE_INITIALIZED = "false";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
 
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
@@ -705,7 +723,6 @@ public class Constants {
         public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
-        public static final String ENROLLMENT_FAILED = "enrollmentFailed";
 
         private PreferenceFlag() {
             throw new AssertionError();

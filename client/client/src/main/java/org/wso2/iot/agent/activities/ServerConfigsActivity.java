@@ -47,6 +47,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -64,6 +65,10 @@ public class ServerConfigsActivity extends AppCompatActivity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
+
+		if (Constants.DEFAULT_HOST != null) {
+			CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOST);
+		}
 
 		//noinspection ConstantConditions
 		if(Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
@@ -100,20 +105,10 @@ public class ServerConfigsActivity extends AppCompatActivity {
 
 		btnStartRegistration.setVisibility(View.VISIBLE);
 		editTextServerIP.setVisibility(View.VISIBLE);
-		String ipSaved = Constants.DEFAULT_HOST;
-		String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-		if (prefIP != null) {
-			ipSaved = prefIP;
-		}
-
-		if (Constants.DEFAULT_HOST != null) {
-			ipSaved = Constants.DEFAULT_HOST;
-			CommonUtils.saveHostDetails(context, ipSaved);
-		}
-
+		String serverUrl = CommonUtils.getServerURL(this);
 		// check if we have the IP saved previously.
-		if (ipSaved != null && !ipSaved.isEmpty()) {
-			editTextServerIP.setText(ipSaved);
+		if (StringUtils.isNoneEmpty(serverUrl)) {
+			editTextServerIP.setText(serverUrl);
 			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnStartRegistration.setEnabled(true);

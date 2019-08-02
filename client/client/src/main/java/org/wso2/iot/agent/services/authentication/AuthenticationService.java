@@ -44,7 +44,6 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.ApiRegistrationProfile;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.proxy.beans.CredentialInfo;
@@ -93,44 +92,33 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
      * This method is used to retrieve consumer-key and consumer-secret.
      */
     void obtainClientCredentials() {
-        String ipSaved = Constants.DEFAULT_HOST;
-
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(ipSaved);
-            String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-                    CommonUtils.getAndroidId(context);
-            ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
-            apiRegistrationProfile.setApplicationName(applicationName);
-            apiRegistrationProfile.setIsAllowedToAllDomains(false);
-            apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
-            apiRegistrationProfile.setTags(SUBSCRIBED_API);
-            DynamicClientManager dynamicClientManager = new DynamicClientManager(context, this);
-            try {
-                if (adminAccessToken != null) {
-                    if (!TextUtils.isEmpty(adminAccessToken)) {
-                        Log.i(TAG, "EMM auto enrollment using admin token");
-                        dynamicClientManager.getClientCredentials(adminAccessToken, utils,
-                                apiRegistrationProfile);
-                    } else {
-                        Log.e(TAG, "EMM auto enrollment failed due to missing admin token");
-                    }
+        String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
+                CommonUtils.getAndroidId(context);
+        ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
+        apiRegistrationProfile.setApplicationName(applicationName);
+        apiRegistrationProfile.setIsAllowedToAllDomains(false);
+        apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
+        apiRegistrationProfile.setTags(SUBSCRIBED_API);
+        DynamicClientManager dynamicClientManager = new DynamicClientManager(context, this);
+        try {
+            if (adminAccessToken != null) {
+                if (!TextUtils.isEmpty(adminAccessToken)) {
+                    Log.i(TAG, "EMM auto enrollment using admin token");
+                    dynamicClientManager.getClientCredentials(adminAccessToken, apiRegistrationProfile);
                 } else {
-                    if (!TextUtils.isEmpty(username) && !TextUtils.isEmpty(password)) {
-                        dynamicClientManager.getClientCredentials(username, password, utils,
-                                apiRegistrationProfile);
-                    } else {
-                        Log.e(TAG, "EMM auto enrollment failed due to missing user credentials");
-                    }
+                    Log.e(TAG, "EMM auto enrollment failed due to missing admin token");
                 }
-                Preference.putString(context, Constants.CLIENT_NAME, applicationName);
-            } catch (AndroidAgentException e) {
-                String message = "Client credentials generation failed";
-                Log.e(TAG, message, e);
+            } else {
+                if (!TextUtils.isEmpty(username) && !TextUtils.isEmpty(password)) {
+                    dynamicClientManager.getClientCredentials(username, password, apiRegistrationProfile);
+                } else {
+                    Log.e(TAG, "EMM auto enrollment failed due to missing user credentials");
+                }
             }
-        } else {
-            String message = "There is no valid IP to contact the server";
-            Log.e(TAG, message);
+            Preference.putString(context, Constants.CLIENT_NAME, applicationName);
+        } catch (AndroidAgentException e) {
+            String message = "Client credentials generation failed";
+            Log.e(TAG, message, e);
         }
     }
 
@@ -183,43 +171,36 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
      * client secret.
      */
     private void initializeIDPLib() {
-        String serverIP = Constants.DEFAULT_HOST;
+        String serverURL = CommonUtils.getServerURL(context) + Constants.OAUTH_ENDPOINT;
 
-        if (serverIP != null && !serverIP.isEmpty()) {
-            ServerConfig utils = new ServerConfig();
-            utils.setServerIP(serverIP);
-            String serverURL = utils.getServerURL(context) + Constants.OAUTH_ENDPOINT;
-
-            if (isValidTenant()) {
-                username = username.trim() + "@" +
-                        currentTenant.getTenantDomain().trim();
-            }
-
-            Preference.putString(context, Constants.CLIENT_ID, clientId);
-            Preference.putString(context, Constants.CLIENT_SECRET, clientSecret);
-
-            CredentialInfo info = new CredentialInfo();
-            info.setClientID(clientId);
-            info.setClientSecret(clientSecret);
-            info.setUsername(username);
-
-            info.setPassword(password);
-            info.setTokenEndPoint(serverURL);
-
-            if (adminAccessToken != null) {
-                info.setAdminAccessToken(adminAccessToken);
-            }
-
-            //adding device-specific scope
-            String deviceScope = "device_" + CommonUtils.getAndroidId(context);
-            info.setScopes(deviceScope);
-
-            if (isValidTenant()) {
-                info.setTenantDomain(currentTenant.getTenantDomain().trim());
-            }
-
-            IdentityProxy.getInstance().init(info, this, context);
+        if (isValidTenant()) {
+            username = username.trim() + "@" + currentTenant.getTenantDomain().trim();
         }
+
+        Preference.putString(context, Constants.CLIENT_ID, clientId);
+        Preference.putString(context, Constants.CLIENT_SECRET, clientSecret);
+
+        CredentialInfo info = new CredentialInfo();
+        info.setClientID(clientId);
+        info.setClientSecret(clientSecret);
+        info.setUsername(username);
+
+        info.setPassword(password);
+        info.setTokenEndPoint(serverURL);
+
+        if (adminAccessToken != null) {
+            info.setAdminAccessToken(adminAccessToken);
+        }
+
+        //adding device-specific scope
+        String deviceScope = "device_" + CommonUtils.getAndroidId(context);
+        info.setScopes(deviceScope);
+
+        if (isValidTenant()) {
+            info.setTenantDomain(currentTenant.getTenantDomain().trim());
+        }
+
+        IdentityProxy.getInstance().init(info, this, context);
     }
 
     private boolean isValidTenant() {
@@ -238,6 +219,8 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     @Override
     public void onFail(int requestCode, String msg) {
         Log.e(TAG, msg);
+        authenticationCallback.onError(msg,
+                Constants.AUTHENTICATION_REQUEST_CODE);
     }
 
     @Override

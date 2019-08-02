@@ -450,7 +450,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
         Log.e(TAG, savePath);
         RequestQueue queue = null;
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(url);
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
         }

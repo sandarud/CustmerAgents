@@ -1,0 +1,256 @@
+/*
+ *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ *
+ *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *        http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
+package org.wso2.iot.agent.activities;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AppOpsManager;
+import android.app.NotificationManager;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.IBinder;
+import android.os.Process;
+import android.provider.Settings;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.utils.CommonDialogUtils;
+import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.Constants;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Activity which handles device administrator activation for enrollment service.
+ */
+public class EnableDeviceAdminActivity extends AppCompatActivity {
+
+    private static final String TAG = EnableDeviceAdminActivity.class.getSimpleName();
+
+    private static final int ACTIVATION_REQUEST = 47;
+    private static final int PERMISSION_REQUEST = 48;
+    private EnrollmentService enrollmentService;
+    private boolean mServiceBound = false;
+
+    private final ServiceConnection mServiceConnection = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mServiceBound = false;
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
+            enrollmentService = localBinder.getService();
+            mServiceBound = true;
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        Intent intent = new Intent(this, EnrollmentService.class);
+        intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
+        bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
+
+        if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
+            checkManifestPermissions();
+        } else {
+            ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+            Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
+            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    getResources().getString(R.string.device_admin_enable_alert));
+            startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (mServiceBound) {
+            unbindService(mServiceConnection);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == ACTIVATION_REQUEST) {
+            if (resultCode == Activity.RESULT_OK) {
+                CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
+                Log.i(TAG, "Administration enabled!");
+                checkManifestPermissions();
+            } else {
+                Log.i(TAG, "Administration enable FAILED!");
+                enrollmentService.handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, getString(R.string.device_admin_canceled));
+                finish();
+            }
+        } else if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+            // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+            requestDoNotDisturbPermission();
+        } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+            enrollmentService.finishEnrollment();
+            finish();
+        }
+    }
+
+    private void checkManifestPermissions() {
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+            if (ActivityCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
+
+        if (permissionsNotGranted.isEmpty()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                requestDataUsagePermission();
+            } else {
+                requestDoNotDisturbPermission();
+            }
+        } else {
+            ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
+                    permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        if (requestCode == PERMISSION_REQUEST) {
+            for (int i = 0; i < permissions.length; i++) {
+                if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
+                    Log.w(TAG, permissions[i] + " is not granted");
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                requestDataUsagePermission();
+            } else {
+                requestDoNotDisturbPermission();
+            }
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void requestDataUsagePermission() {
+        if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
+            requestDoNotDisturbPermission();
+            return;
+        }
+        AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+        if (appOps != null) {
+            int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    Process.myUid(), Constants.AGENT_PACKAGE);
+            boolean granted = false;
+            if (mode == AppOpsManager.MODE_DEFAULT) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    granted = (this.checkCallingOrSelfPermission(
+                            Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
+                }
+            } else {
+                granted = (mode == AppOpsManager.MODE_ALLOWED);
+            }
+            if (!granted) {
+                // Seems device is compatible with usage reporting, but its not enabled for the agent.
+                // Requesting to enable it.
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.dialog_read_network_usage_title),
+                        getResources().getString(R.string.dialog_read_network_usage_message),
+                        getResources().getString(R.string.button_ok), readNetworkUsageClickListener);
+                return;
+            } else {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Data usage monitoring permissions granted already");
+                }
+            }
+        } else {
+            Log.w(TAG, "AppOpsManager unavailable.");
+        }
+        requestDoNotDisturbPermission();
+    }
+
+    private void requestDoNotDisturbPermission() {
+        if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
+            enrollmentService.finishEnrollment();
+            finish();
+            return;
+        }
+        NotificationManager notificationManager = (NotificationManager) this
+                .getSystemService(NOTIFICATION_SERVICE);
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
+                && !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                && notificationManager != null
+                && !notificationManager.isNotificationPolicyAccessGranted()) {
+            Intent intent = new Intent(
+                    Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            if (intent.resolveActivity(getPackageManager()) != null) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.dialog_do_not_distrub_title),
+                        getResources().getString(R.string.dialog_do_not_distrub_message),
+                        getResources().getString(R.string.button_ok), doNotDisturbClickListener);
+                return;
+            } else {
+                Log.i(TAG, "Do not disturb permission does not support for this device.");
+            }
+        }
+        enrollmentService.finishEnrollment();
+        finish();
+    }
+
+    private final DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.M)
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android N devices where operations such
+            // as mute that can cause a device to go into "do not disturb" will need additional
+            // permission.
+            Intent intent = new Intent(
+                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
+        }
+    };
+
+    private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+            // usage monitoring.
+            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+    };
+
+}
