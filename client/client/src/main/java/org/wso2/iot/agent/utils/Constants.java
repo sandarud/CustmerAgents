@@ -139,6 +139,7 @@ public class Constants {
             : "/api/device-mgt/android/v" + SERVER_API_VERSION + "/";
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
+    public static final String GOOGLE_USER_REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "enterprise/user";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
     public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
             "/certificates/signcsr";
@@ -247,6 +248,7 @@ public class Constants {
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
+    public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 319;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final String MIME_TYPE = "text/html";
@@ -317,6 +319,7 @@ public class Constants {
         public static final String AUTHENTICATION_FAILED = "400";
         public static final String UNAUTHORIZED = "401";
         public static final String INTERNAL_SERVER_ERROR = "500";
+        public static final String NOT_FOUND = "404";
 
         private Status() {
             throw new AssertionError();
