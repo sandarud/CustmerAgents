@@ -20,6 +20,7 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -39,7 +40,6 @@ import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.Credential;
 import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.KioskProfile.UserAppConfigurations;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.proxy.AccessTokenHandler;
 import org.wso2.iot.agent.proxy.UserCredentialHandler;
@@ -65,7 +65,6 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
 
     private final String TAG = KioskMultipleUserAuthenticationActivity.class.getSimpleName();
     private Context context;
-    private ServerConfig serverConfigUtils;
     private EditText etKioskUsername;
     private EditText etKioskPassword;
     private AuthenticationCallback authenticationCallback;
@@ -88,7 +87,6 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         resultCallBack = this;
         validatorCallback = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        setServerIP();
         Preference.putString(context, Constants.PreferenceCOSUProfile.
                 KIOSK_PRIMARY_USER_ACCESS_TOKEN, Preference.getString(context,
                 Constants.ACCESS_TOKEN));
@@ -101,7 +99,9 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         Intent intent = getIntent();
         kioskProfile = (KioskProfile) intent.
                 getSerializableExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE);
-        startLockTask();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            startLockTask();
+        }
         etKioskUsername = findViewById(R.id.etKioskUsername);
         etKioskPassword = findViewById(R.id.etKioskPassword);
         if (kioskProfile != null) {
@@ -167,48 +167,30 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
         }
     };
 
-    private void setServerIP() {
-        String serverIP = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context.getApplicationContext(),
-                Constants.PreferenceFlag.IP);
-        if (!TextUtils.isEmpty(prefIP)) {
-            serverIP = prefIP;
-        }
-        if (!TextUtils.isEmpty(serverIP)) {
-            serverConfigUtils = new ServerConfig();
-            serverConfigUtils.setServerIP(serverIP);
-        }
-    }
-
     private void validateUser() {
-        if (serverConfigUtils != null) {
-            String endpoint = serverConfigUtils.getAPIServerURL(context) +
-                    Constants.USER_VALIDATION_ENDPOINT;
-            EndPointInfo endPointInfo = new EndPointInfo();
-            endPointInfo.setEndPoint(endpoint);
-            Credential credential = new Credential();
-            credential.setUsername(secondaryUserName);
-            credential.setPassword(secondaryUserPassword);
-            credential.setTenantDomain(tenantDomainName);
-            endPointInfo.setRequestParams(new Gson().toJson(credential));
-            UserCredentialHandler userCredentialHandler =
-                    new UserCredentialHandler(validatorCallback);
-            userCredentialHandler.validateUser(endPointInfo);
-        }
+        String endpoint = CommonUtils.getServerURL(context) + Constants.USER_VALIDATION_ENDPOINT;
+        EndPointInfo endPointInfo = new EndPointInfo();
+        endPointInfo.setEndPoint(endpoint);
+        Credential credential = new Credential();
+        credential.setUsername(secondaryUserName);
+        credential.setPassword(secondaryUserPassword);
+        credential.setTenantDomain(tenantDomainName);
+        endPointInfo.setRequestParams(new Gson().toJson(credential));
+        UserCredentialHandler userCredentialHandler =
+                new UserCredentialHandler(validatorCallback);
+        userCredentialHandler.validateUser(endPointInfo);
     }
 
     private void validateAccessToken(String userAccessToken) {
-        if (serverConfigUtils != null) {
-            String endpoint = serverConfigUtils.getAPIServerURL(context) +
-                    Constants.ACCESS_TOKEN_VALIDATION_ENDPOINT;
-            EndPointInfo endPointInfo = new EndPointInfo();
-            endPointInfo.setEndPoint(endpoint);
-            Map<String, String> requestParams = new HashMap<>();
-            requestParams.put(Constants.COSUProfilePolicy.TOKEN, userAccessToken);
-            endPointInfo.setRequestParamsMap(requestParams);
-            AccessTokenHandler accessTokenHandler = new AccessTokenHandler(validatorCallback);
-            accessTokenHandler.validateAccessToken(endPointInfo);
-        }
+        String endpoint = CommonUtils.getServerURL(context) +
+                Constants.ACCESS_TOKEN_VALIDATION_ENDPOINT;
+        EndPointInfo endPointInfo = new EndPointInfo();
+        endPointInfo.setEndPoint(endpoint);
+        Map<String, String> requestParams = new HashMap<>();
+        requestParams.put(Constants.COSUProfilePolicy.TOKEN, userAccessToken);
+        endPointInfo.setRequestParamsMap(requestParams);
+        AccessTokenHandler accessTokenHandler = new AccessTokenHandler(validatorCallback);
+        accessTokenHandler.validateAccessToken(endPointInfo);
     }
 
     private void showKioskMultiUserLoginErrorMessage(String message) {
@@ -278,6 +260,13 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
     }
 
     @Override
+    public void onError(String error, int requestCode) {
+        String msg = "Error occurred while processing the request. \n" + error;
+        Log.e(TAG, msg);
+        Toast.makeText(context, msg, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
     public void onReceiveValidationResult(String result, int requestCode) {
         try {
             JSONObject jsonResult = new JSONObject(result);
@@ -300,7 +289,7 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
                     } else {
                         String userAccessToken = userAccessTokenMap
                                 .get(tenantDomainName + secondaryUserName);
-                        if (TextUtils.isEmpty(userAccessToken) ) {
+                        if (TextUtils.isEmpty(userAccessToken)) {
                             authenticateUser();
                         } else {
                             validateAccessToken(userAccessToken);

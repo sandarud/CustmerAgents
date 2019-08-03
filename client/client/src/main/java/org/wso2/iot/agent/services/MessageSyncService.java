@@ -65,9 +65,9 @@ import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
+import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
 import org.wso2.iot.agent.services.operation.OperationManagerDeviceOwner;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
@@ -90,7 +90,6 @@ public class MessageSyncService extends Service implements APIResultCallBack {
 
     private static final String TAG = MessageSyncService.class.getSimpleName();
 
-    private static List<Operation> replyPayload;
     private static volatile boolean isInCriticalPath = false;
     private static volatile long lastSyncAt = 0L;
     private OperationProcessor operationProcessor;
@@ -99,6 +98,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private boolean isRebootTriggered = false;
     private boolean isUpgradeTriggered = false;
     private boolean isEnterpriseWipeTriggered = false;
+    private volatile List<Operation> replyPayload;
     private volatile AgentForegroundService agentForegroundService;
     private volatile boolean mServiceBound = false;
 
@@ -167,6 +167,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             mServiceBound = false;
         }
         Log.d(TAG, "Sync service terminated");
+        replyPayload = null;
     }
 
     private void finishSync() {
@@ -222,14 +223,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private void getMessages() {
         long currentTime = System.currentTimeMillis();
         lastSyncAt = currentTime;
-        String ipSaved = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(this, Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            ipSaved = prefIP;
-        }
-        ServerConfig utils = new ServerConfig();
-        utils.setServerIP(ipSaved);
-        String url = utils.getAPIServerURL(this) + Constants.DEVICES_ENDPOINT
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT
                 + CommonUtils.getAndroidId(this) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
@@ -239,12 +233,14 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         int appInstallOperationId;
         int appUninstallOperationId;
         try {
-            if (Preference.getBoolean(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE)) {
+            String rebootOperationStatus = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
+            if (Constants.OPERATION_VALUE_COMPLETED.equals(rebootOperationStatus) ||
+                    Constants.OPERATION_VALUE_ERROR.equals(rebootOperationStatus)) {
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
                 }
-                int lastRebootOperationId = Preference.getInt(this, Constants
-                        .PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                int lastRebootOperationId = Preference.getInt(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
+                //Eliminating chance of having different operation response for the same reboot operation.
                 for (Operation operation : replyPayload) {
                     if (lastRebootOperationId == operation.getId()) {
                         replyPayload.remove(operation);
@@ -252,16 +248,16 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     }
                 }
 
-                JSONObject result = new JSONObject();
-                result.put(this.getResources().getString(R.string.operation_status), Constants.SYSTEM_APP_ENABLED);
                 Operation rebootOperation = new Operation();
                 rebootOperation.setId(lastRebootOperationId);
                 rebootOperation.setCode(Constants.Operation.REBOOT);
-                rebootOperation.setPayLoad(result.toString());
-                rebootOperation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                rebootOperation.setStatus(rebootOperationStatus);
+                rebootOperation.setOperationResponse(Preference.getString(this,
+                        Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT));
                 replyPayload.add(rebootOperation);
 
-                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_DONE);
+                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS);
+                Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT);
                 Preference.removePreference(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_OP_ID);
             }
 
@@ -317,8 +313,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                             && !Constants.OPERATION_VALUE_ERROR.equals(operation.getStatus())) {
                         isWipeTriggered = true;
                     } else if (Constants.Operation.REBOOT.equals(operation.getCode()) &&
-                            Constants.OPERATION_VALUE_PENDING.equals(operation.getStatus())) {
-                        operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                            Constants.OPERATION_VALUE_PENDING.equals(Preference.getString(this,
+                                    Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS))) {
                         isRebootTriggered = true;
                     } else if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation.getCode())
                             && Constants.OPERATION_VALUE_PROGRESS.equals(operation.getStatus())) {
@@ -612,15 +608,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             requestParams = null;
         }
 
-        if (ipSaved != null && !ipSaved.isEmpty()) {
-            CommonUtils.callSecuredAPI(this, url,
-                    HTTP_METHODS.PUT, requestParams, MessageSyncService.this,
-                    Constants.NOTIFICATION_REQUEST_CODE
-            );
-        } else {
-            isInCriticalPath = false;
-            Log.e(TAG, "There is no valid IP to contact the server");
-        }
+        CommonUtils.callSecuredAPI(this, url, HTTP_METHODS.PUT, requestParams, MessageSyncService.this,
+                Constants.NOTIFICATION_REQUEST_CODE);
 
         // Try to install apps from queue if there is no any ongoing installation operation
         if (appInstallOperationId == 0) {
@@ -683,11 +672,6 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         String responseStatus;
         String response;
         if (requestCode == Constants.NOTIFICATION_REQUEST_CODE) {
-            Preference.putLong(this, Constants.PreferenceFlag.LAST_SERVER_CALL, CommonUtils.currentDate().getTime());
-            Intent intent = new Intent();
-            intent.setAction(Constants.SYNC_BROADCAST_ACTION);
-            this.sendBroadcastAsUser(intent, android.os.Process.myUserHandle());
-
             if (isWipeTriggered) {
                 if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(this, Constants.Operation.WIPE_DATA, null, null);
@@ -715,17 +699,25 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             }
 
             if (isRebootTriggered) {
+                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                        Constants.OPERATION_VALUE_PROGRESS);
+                try {
+                    Thread.sleep(1000); //Allow to persist pref values.
+                } catch (InterruptedException e) {
+                    Log.e(TAG, "Wait interrupted.");
+                }
                 if (Constants.SYSTEM_APP_ENABLED) {
-                    CommonUtils.callSystemApp(this, Constants.Operation.REBOOT, null, null);
+                    CommonUtils.callSystemApp(MessageSyncService.this, Constants.Operation.REBOOT, null, null);
                 } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
-                        && operationProcessor.getOperationManager() instanceof OperationManagerDeviceOwner) {
+                        && (operationProcessor.getOperationManager() instanceof OperationManagerDeviceOwner
+                        || operationProcessor.getOperationManager() instanceof OperationManagerCOSU)) {
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                            this.getSystemService(DEVICE_POLICY_SERVICE);
+                            getSystemService(DEVICE_POLICY_SERVICE);
                     if (devicePolicyManager != null) {
-                        devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(this));
+                        devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(MessageSyncService.this));
                     }
-                } else if (CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {
-                    PowerManager pm = (PowerManager) this.getSystemService(POWER_SERVICE);
+                } else if (CommonUtils.hasPermission(MessageSyncService.this, Manifest.permission.REBOOT)) {
+                    PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
                     pm.reboot(null);
                 } else {
                     try {
@@ -734,9 +726,9 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     } catch (Exception ex) {
                         String msg = "Could not reboot.";
                         Log.e(TAG, msg, ex);
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
+                        Preference.putString(MessageSyncService.this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_STATUS,
                                 Constants.OPERATION_VALUE_ERROR);
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
+                        Preference.putString(MessageSyncService.this, Constants.PreferenceFlag.SHARED_PREF_REBOOT_RESULT,
                                 msg + " " + ex.getMessage());
                     }
                 }
@@ -755,15 +747,13 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 response = result.get(Constants.RESPONSE);
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus) ||
                         Constants.Status.CREATED.equals(responseStatus)) {
+                    Preference.putLong(this, Constants.PreferenceFlag.LAST_SERVER_CALL, CommonUtils.currentDate().getTime());
+                    Intent intent = new Intent();
+                    intent.setAction(Constants.SYNC_BROADCAST_ACTION);
+                    sendBroadcastAsUser(intent, android.os.Process.myUserHandle());
                     if (response != null && !response.isEmpty()) {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Pending Operations List: " + response);
-                        }
-                        //noinspection ConstantConditions
-                        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
-                            if (!Preference.getBoolean(this, Constants.PreferenceFlag.DEVICE_INITIALIZED)) {
-                                Preference.putBoolean(this, Constants.PreferenceFlag.DEVICE_INITIALIZED, true);
-                            }
                         }
                         performOperation(response);
                     }

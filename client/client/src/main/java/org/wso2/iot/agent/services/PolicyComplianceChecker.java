@@ -35,10 +35,12 @@
 package org.wso2.iot.agent.services;
 
 import android.content.Context;
+import android.os.Build;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.ComplianceFeature;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -68,7 +70,7 @@ public class PolicyComplianceChecker {
      * @param operation - Operation object.
      * @return policy - ComplianceFeature object.
      */
-    public ComplianceFeature checkPolicyState(org.wso2.iot.agent.beans.Operation operation)
+    public ComplianceFeature checkPolicyState(Operation operation)
             throws AndroidAgentException {
 
         ComplianceFeature policy = new ComplianceFeature();
@@ -78,6 +80,8 @@ public class PolicyComplianceChecker {
 
             case Constants.Operation.CAMERA:
                 return operationManager.checkCameraPolicy(operation, policy);
+            case Constants.Operation.BACKUP_SERVICE:
+                return operationManager.checkBackupPolicy(operation, policy);
             case Constants.Operation.INSTALL_APPLICATION:
                 return operationManager.checkInstallAppPolicy(operation, policy);
             case Constants.Operation.UNINSTALL_APPLICATION:
@@ -154,7 +158,9 @@ public class PolicyComplianceChecker {
             case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
             case Constants.Operation.INSTALL_CERT:
-                return operationManager.checkCertPolicy(operation, policy);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    return operationManager.checkCertPolicy(operation, policy);
+                }
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

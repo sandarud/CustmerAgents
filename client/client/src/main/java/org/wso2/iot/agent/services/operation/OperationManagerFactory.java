@@ -20,6 +20,7 @@ package org.wso2.iot.agent.services.operation;
 
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
+import android.os.Build;
 
 import org.wso2.iot.agent.utils.Constants;
 
@@ -37,19 +38,21 @@ public class OperationManagerFactory {
     }
 
     public OperationManager getOperationManager() {
-        //noinspection ConstantConditions
-        if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)){
-          return new OperationManagerCOSU(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            //noinspection ConstantConditions
+            if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
+                return new OperationManagerCOSU(context);
+            } else if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                return new OperationManagerWorkProfile(context);
+            }
         }
-        else if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-            return new OperationManagerWorkProfile(context);
-        }
-        else if (manager.isDeviceOwnerApp(Constants.SYSTEM_SERVICE_PACKAGE) || manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            if (manager.isDeviceOwnerApp(Constants.SYSTEM_SERVICE_PACKAGE)
+                    || manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
                 return new OperationManagerDeviceOwner(context);
+            }
         }
-        else {
-            return new OperationManagerBYOD(context);
-        }
+        return new OperationManagerBYOD(context);
     }
 
 }

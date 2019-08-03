@@ -113,7 +113,7 @@
         android:largeHeap="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-        tools:targetApi="m">
+        tools:targetApi="m" >
         <activity android:name=".activities.RingActivity"/>
         <activity android:name=".activities.KioskVideoActivity" />
         <activity android:name=".activities.RegistrationActivity" />
@@ -121,7 +121,7 @@
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
         <activity
-            android:name=".EnableDeviceAdminActivity"
+            android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
             android:label="@string/title_activity_display_device_info" />
 
@@ -209,7 +209,7 @@
             android:exported="true"
             android:permission="io.entgra.iot.agent.permission.ACCESS">
             <intent-filter>
-                <action android:name="org.wso2.iot.agent.enrollment.START_SERVICE" />
+                <action android:name="io.entgra.iot.agent.enrollment.START_SERVICE" />
             </intent-filter>
         </service>
         <service
@@ -231,9 +231,6 @@
             android:enabled="true" />
         <service android:name=".services.kiosk.KioskLockDownService" />
         <service android:name=".services.kiosk.KioskUnlockService" />
-        <service
-            android:name=".services.kiosk.KioskMsgAlarmService"
-            android:enabled="true" />
 
         <activity android:name=".activities.AlreadyRegisteredActivity" />
         <activity
@@ -316,6 +313,17 @@
         <activity android:name=".file.browser.FileBrowserActivity" />
         <activity android:name=".activities.OpenVPNPermissionActivity" />
         <activity android:name=".activities.BackgroundActivity" />
+
+        <!--Sample activity showing background enrollment-->
+        <activity android:name="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
+            android:label="Background enrollment sample" >
+            <!--Uncomment below to see alternative UI for background enrollment-->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <receiver
             android:name=".services.LocationUpdateReceiver"

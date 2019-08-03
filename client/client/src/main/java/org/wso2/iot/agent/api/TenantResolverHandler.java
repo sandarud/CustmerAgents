@@ -85,7 +85,7 @@ public class TenantResolverHandler {
 
     public void resolveTenantDomain(String userName, String password) {
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(CLOUD_MANAGER_LOGIN);
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client.", e);
         }

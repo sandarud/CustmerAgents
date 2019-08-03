@@ -42,8 +42,8 @@ import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import android.support.annotation.RequiresApi;
-import android.support.v4.app.NotificationCompat;
+import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -152,6 +152,12 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
+    public void enableBackupService(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);

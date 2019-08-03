@@ -68,6 +68,8 @@ public class PolicyOperationsMapper {
 		switch (operation.getCode()) {
 			case Constants.Operation.CAMERA:
 				return buildCameraOperation(operation);
+			case Constants.Operation.BACKUP_SERVICE:
+				return buildBackupOperation(operation);
 			case Constants.Operation.INSTALL_APPLICATION:
 				return buildInstallAppOperation(operation);
 			case Constants.Operation.UNINSTALL_APPLICATION:
@@ -205,6 +207,18 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildCameraOperation(Operation operation) throws AndroidAgentException {
+		operation.setId(INVALID_FLAG);
+		try {
+			JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+			boolean enabled = payload.getBoolean("enabled");
+			operation.setEnabled(enabled);
+			return operation;
+		} catch (JSONException e) {
+			throw new AndroidAgentException("Error occurred while parsing payload.", e);
+		}
+	}
+
+	private Operation buildBackupOperation(Operation operation) throws AndroidAgentException {
 		operation.setId(INVALID_FLAG);
 		try {
 			JSONObject payload = new JSONObject(operation.getPayLoad().toString());

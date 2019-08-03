@@ -35,6 +35,7 @@ package org.wso2.iot.agent.transport.websocket;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.Log;
 
 import org.java_websocket.drafts.Draft_17;
@@ -42,13 +43,13 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
 import java.net.URI;
@@ -109,8 +110,7 @@ public class WebSocketSessionHandler {
             return;
         }
         if (serverURL.contains("localhost")) {
-            ServerConfig serverConfig = new ServerConfig();
-            serverURL = serverURL.replace("localhost", serverConfig.getHostFromPreferences(context));
+            serverURL = serverURL.replace("localhost", Preference.getString(context, Constants.PreferenceFlag.IP));
         }
         this.operationId = operationId;
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null) {
@@ -151,7 +151,9 @@ public class WebSocketSessionHandler {
                 operation.setId(this.operationId);
                 switch (operation.getCode()) {
                     case Constants.Operation.REMOTE_INPUT:
-                        operationManager.processInputInject(operation);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            operationManager.processInputInject(operation);
+                        }
                         break;
                     case Constants.Operation.REMOTE_SHELL:
                         operationManager.processRemoteShell(operation);
@@ -169,7 +171,13 @@ public class WebSocketSessionHandler {
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.REMOTE_SCREEN:
-                        operationManager.screenCapture(operation);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            operationManager.screenCapture(operation);
+                        } else {
+                            operation.setOperationResponse("Screen sharing not supported on API " + Build.VERSION.SDK_INT);
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        }
                         break;
                     default:
                         operation.setOperationResponse("operation code is not supported");

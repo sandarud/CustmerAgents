@@ -58,11 +58,12 @@ import android.os.Build;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.NotificationCompat;
 import android.util.Base64;
 import android.util.Log;
-import android.widget.Toast;
+
+import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -70,6 +71,7 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
 import org.bouncycastle.jce.provider.asymmetric.ec.KeyPairGenerator;
 import org.json.JSONArray;
@@ -81,7 +83,6 @@ import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
 import org.wso2.iot.agent.proxy.APIController;
@@ -114,13 +115,10 @@ import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import javax.security.auth.x500.X500Principal;
@@ -133,7 +131,11 @@ public class CommonUtils {
     private static final String TAG = CommonUtils.class.getSimpleName();
     private static final String PROTOCOL_HTTPS = "https://";
     private static final String PROTOCOL_HTTP = "http://";
+    private static final String PORT_HTTPS = "443";
+    private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
+
+    private static String serverUrl = null;
 
     /**
      * Calls the secured API.
@@ -148,16 +150,11 @@ public class CommonUtils {
                                       String requestParams,
                                       APIResultCallBack apiResultCallBack, int requestCode) {
 
-        EndPointInfo apiUtilities = new EndPointInfo();
-        ServerConfig utils = new ServerConfig();
-        apiUtilities.setEndPoint(endpoint);
-        apiUtilities.setHttpMethod(methodType);
+        EndPointInfo endPointInfo = new EndPointInfo();
+        endPointInfo.setEndPoint(endpoint);
+        endPointInfo.setHttpMethod(methodType);
         if (requestParams != null) {
-            apiUtilities.setRequestParams(requestParams);
-        }
-
-        if (endpoint.contains(Constants.NOTIFICATION_ENDPOINT)) {
-            apiUtilities.setIsJSONArrayRequest(true);
+            endPointInfo.setRequestParams(requestParams);
         }
 
         APIController apiController;
@@ -167,15 +164,13 @@ public class CommonUtils {
                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
                         MUTUAL_SSL_AUTHENTICATOR)) {
             apiController = new APIController();
-            apiController.securedNetworkCall(apiResultCallBack, requestCode, apiUtilities, context);
+            apiController.securedNetworkCall(apiResultCallBack, requestCode, endPointInfo, context);
         } else {
             String clientKey = Preference.getString(context, Constants.CLIENT_ID);
             String clientSecret = Preference.getString(context, Constants.CLIENT_SECRET);
-            if (utils.getHostFromPreferences(context) != null
-                    && !utils.getHostFromPreferences(context).isEmpty() &&
-                    clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
+            if (clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
                 apiController = new APIController(clientKey, clientSecret);
-                apiController.invokeAPI(apiUtilities, apiResultCallBack, requestCode,
+                apiController.invokeAPI(endPointInfo, apiResultCallBack, requestCode,
                         context.getApplicationContext());
             }
         }
@@ -197,9 +192,7 @@ public class CommonUtils {
                 Log.e(TAG, e.getMessage());
             }
         } else {
-
             try {
-                ServerConfig utils = new ServerConfig();
                 final KeyPair deviceKeyPair = KeyPairGenerator.getInstance(Constants.DEVICE_KEY_TYPE).generateKeyPair();
                 X500Principal subject = new X500Principal(Constants.DEVICE_CSR_INFO);
                 PKCS10CertificationRequest csr = new PKCS10CertificationRequest
@@ -209,7 +202,7 @@ public class CommonUtils {
 
                 EndPointInfo endPointInfo = new EndPointInfo();
                 endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
-                endPointInfo.setEndPoint(utils.getAPIServerURL(context) + Constants.SCEP_ENDPOINT);
+                endPointInfo.setEndPoint(getServerURL(context) + Constants.SCEP_ENDPOINT);
                 endPointInfo.setRequestParams(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
 
                 new APIController().invokeAPI(endPointInfo, new APIResultCallBack() {
@@ -239,7 +232,7 @@ public class CommonUtils {
                             Log.e(TAG, e.getMessage(), e);
                         }
                     }
-                }, Constants.SCEP_REQUEST_CODE, context, true);
+                }, Constants.SCEP_REQUEST_CODE, context);
 
             } catch (NoSuchAlgorithmException e) {
                 throw new AndroidAgentException("No algorithm for key generation", e);
@@ -267,7 +260,6 @@ public class CommonUtils {
             Preference.clearPreferences(context);
             context.deleteDatabase(Constants.EMM_DB);
         }
-        Toast.makeText(context, R.string.toast_message_disenroll, Toast.LENGTH_LONG).show();
     }
 
     /**
@@ -312,39 +304,26 @@ public class CommonUtils {
      * @param context Application context
      */
     public static void unRegisterClientApp(Context context, ResultCallBack callback) {
-        String serverIP = Constants.DEFAULT_HOST;
-        String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-        if (prefIP != null) {
-            serverIP = prefIP;
-        }
-        if (serverIP != null && !serverIP.isEmpty()) {
-            String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
-            String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
-            String userId = Preference.getString(context, Constants.USERNAME);
+        String applicationName = Preference.getString(context, Constants.CLIENT_NAME);
+        String consumerKey = Preference.getString(context, Constants.CLIENT_ID);
+        String userId = Preference.getString(context, Constants.USERNAME);
 
-            if (applicationName != null && !applicationName.isEmpty() &&
-                    consumerKey != null && !consumerKey.isEmpty() &&
-                    userId != null && !userId.isEmpty()) {
+        if (applicationName != null && !applicationName.isEmpty() &&
+                consumerKey != null && !consumerKey.isEmpty() &&
+                userId != null && !userId.isEmpty()) {
 
-                UnregisterProfile profile = new UnregisterProfile();
-                profile.setApplicationName(applicationName);
-                profile.setConsumerKey(consumerKey);
-                profile.setUserId(userId);
+            UnregisterProfile profile = new UnregisterProfile();
+            profile.setApplicationName(applicationName);
+            profile.setConsumerKey(consumerKey);
+            profile.setUserId(userId);
+            DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
+            boolean isUnregistered = dynamicClientManager.unregisterClient(profile);
 
-                ServerConfig utils = new ServerConfig();
-                utils.setServerIP(serverIP);
-
-                DynamicClientManager dynamicClientManager = new DynamicClientManager(context, callback);
-                boolean isUnregistered = dynamicClientManager.unregisterClient(profile, utils);
-
-                if (!isUnregistered) {
-                    Log.e(TAG, "Error occurred while removing the OAuth client app");
-                }
-            } else {
-                Log.e(TAG, "Client credential is not available");
+            if (!isUnregistered) {
+                Log.e(TAG, "Error occurred while removing the OAuth client app");
             }
         } else {
-            Log.e(TAG, "There is no valid IP to contact the server");
+            Log.e(TAG, "Client credential is not available");
         }
     }
 
@@ -599,48 +578,70 @@ public class CommonUtils {
         return appRestriction;
     }
 
-    public static void saveHostDetails(Context context, String host) {
-        if (host.contains(PROTOCOL_HTTP)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTP.length());
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(hostWithPort));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTP);
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(hostWithPort, PROTOCOL_HTTP));
-        } else if (host.contains(PROTOCOL_HTTPS)) {
-            String hostWithPort = host.substring(PROTOCOL_HTTPS.length());
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(hostWithPort));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, PROTOCOL_HTTPS);
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(hostWithPort, PROTOCOL_HTTPS));
-        } else if (host.contains(COLON)) {
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
-                    getHostFromUrl(host));
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
-                    getPortFromUrl(host, PROTOCOL_HTTP));
+    public static String getServerURL(Context context) {
+        if (serverUrl != null) {
+            return serverUrl;
+        }
+        String protocol = Preference.getString(context, Constants.PreferenceFlag.PROTOCOL);
+        String host = Preference.getString(context, Constants.PreferenceFlag.IP);
+        String port = Preference.getString(context, Constants.PreferenceFlag.SERVER_PORT);
+        // Setting protocol and port if older agent versions doesn't have them
+        if (!StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host)) {
+            protocol = PROTOCOL_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, protocol);
+        }
+        if (!StringUtils.isNoneEmpty(port) && StringUtils.isNoneEmpty(host)) {
+            port = PORT_HTTP;
+            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, port);
+        }
+        if (StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host) && StringUtils.isNoneEmpty(port)) {
+            serverUrl = protocol + host + COLON + port;
+            return serverUrl;
         } else {
-            Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP, host);
+            return null;
         }
     }
 
-    private static String getHostFromUrl(String url) {
-        if (url.contains(COLON)) {
-            return url.substring(0, url.indexOf(COLON));
+    public static void saveHostDetails(Context context, String host) {
+        Log.i(TAG, "Setting server url from host: " + host);
+        String protocol;
+        if (host.contains(PROTOCOL_HTTPS)) {
+            protocol = PROTOCOL_HTTPS;
         } else {
-            return url;
+            protocol = PROTOCOL_HTTP;
+        }
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.PROTOCOL, protocol);
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.IP,
+                getHostFromUrl(host));
+        Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
+                getPortFromUrl(host, protocol));
+        serverUrl = null;
+        Log.i(TAG, "Server url is set to: " + getServerURL(context));
+    }
+
+    private static String getHostFromUrl(String url) {
+        String hostWithPort;
+        if (url.contains(PROTOCOL_HTTPS)) {
+            hostWithPort = url.substring(PROTOCOL_HTTPS.length());
+        } else if (url.contains(PROTOCOL_HTTP)) {
+            hostWithPort = url.substring(PROTOCOL_HTTP.length());
+        } else {
+            hostWithPort = url;
+        }
+        if (hostWithPort.contains(COLON)) {
+            return hostWithPort.substring(0, hostWithPort.indexOf(COLON));
+        } else {
+            return hostWithPort;
         }
     }
 
     private static String getPortFromUrl(String url, String protocol) {
         if (url.contains(COLON)) {
-            return url.substring((url.indexOf(COLON) + 1));
+            return url.substring((url.lastIndexOf(COLON) + 1));
+        } else if (PROTOCOL_HTTPS.equals(protocol)) {
+            return PORT_HTTPS;
         } else {
-            if (protocol.equals(PROTOCOL_HTTP)) {
-                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTP);
-            } else {
-                return String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.HTTPS);
-            }
+            return PORT_HTTP;
         }
     }
 
@@ -672,16 +673,17 @@ public class CommonUtils {
             return;
         }
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(icon)
                 .setContentTitle(title)
                 .setContentText(content)
-                .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText(content))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(content))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setContentIntent(pendingIntent)
                 .setAutoCancel(true);
+        if (resultIntent != null) {
+            PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            builder.setContentIntent(pendingIntent);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, title,
                     NotificationManager.IMPORTANCE_DEFAULT);
@@ -744,6 +746,7 @@ public class CommonUtils {
         return Math.round((Math.abs(timeDistance) / 1000) / 60);
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public static void allowUnknownSourcesForProfile(final Context context, final boolean isEnabled) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -801,195 +804,155 @@ public class CommonUtils {
     }
 
     /**
-     * Get the Current Date and Time
-     *
-     * @param pattern get the format pattern
-     * @return - Send the Date and Time with given pattern.
-     */
-    public static String getCurrentDateAndTime(String pattern) {
-        DateFormat dateFormat = new SimpleDateFormat(pattern, Locale.getDefault());
-        Date date = Calendar.getInstance().getTime();
-        return dateFormat.format(date);
-    }
-
-    /**
      * Get relevant policy key for the operation
      *
      * @param code operation code
      * @return - relevant policy key for the operation code
      */
     public static String getPolicyKey(String code) {
-        String key;
-        switch (code) {
-            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
-                } else {
-                    Log.e(TAG,"android version not supported for ALLOW PARENT PROFILE APP LINKING");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_VPN:
-                key = UserManager.DISALLOW_CONFIG_VPN;
-                break;
-            case Constants.Operation.DISALLOW_INSTALL_APPS:
-                key = UserManager.DISALLOW_INSTALL_APPS;
-                break;
-            case Constants.Operation.DISALLOW_ADJUST_VOLUME:
-                key = UserManager.DISALLOW_ADJUST_VOLUME;
-                break;
-            case Constants.Operation.DISALLOW_SMS:
-                key = UserManager.DISALLOW_SMS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
-                key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
-                key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
-                key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_TETHERING:
-                key = UserManager.DISALLOW_CONFIG_TETHERING;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_WIFI:
-                key = UserManager.DISALLOW_CONFIG_WIFI;
-                break;
-            case Constants.Operation.DISALLOW_SAFE_BOOT:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.DISALLOW_SAFE_BOOT;
-                } else {
-                    Log.e(TAG,"android version not supported for DISALLOW SAFE BOOT");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_OUTGOING_CALLS:
-                key = UserManager.DISALLOW_OUTGOING_CALLS;
-                break;
-            case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
-                key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
-                break;
-            case Constants.Operation.DISALLOW_CREATE_WINDOWS:
-                key = UserManager.DISALLOW_CREATE_WINDOWS;
-                break;
-            case Constants.Operation.DISALLOW_FACTORY_RESET:
-                key = UserManager.DISALLOW_FACTORY_RESET;
-                break;
-            case Constants.Operation.DISALLOW_REMOVE_USER:
-                key = UserManager.DISALLOW_REMOVE_USER;
-                break;
-            case Constants.Operation.DISALLOW_ADD_USER:
-                key = UserManager.DISALLOW_ADD_USER;
-                break;
-            case Constants.Operation.DISALLOW_NETWORK_RESET:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    key = UserManager.DISALLOW_NETWORK_RESET;
-                } else {
-                    Log.e(TAG,"Device SDK version not supported for DISALLOW NETWORK RESET ");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-                key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
-                break;
-            case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
-                key = UserManager.DISALLOW_USB_FILE_TRANSFER;
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
-                key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
-                break;
-            case Constants.Operation.DISALLOW_APPS_CONTROL:
-                key = UserManager.DISALLOW_APPS_CONTROL;
-                break;
-            case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
-                key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
-                break;
-            case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-                key = UserManager.DISALLOW_DEBUGGING_FEATURES;
-                break;
-            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-                key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
-                break;
-            case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
-                key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
-                break;
-            case Constants.Operation.DISALLOW_OUTGOING_BEAM:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                    key = UserManager.DISALLOW_OUTGOING_BEAM;
-                } else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW OUTGOING BEAM");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_SHARE_LOCATION:
-                key = UserManager.DISALLOW_SHARE_LOCATION;
-                break;
-            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-                key = UserManager.DISALLOW_UNINSTALL_APPS;
-                break;
-            case Constants.Operation.ENSURE_VERIFY_APPS:
-                key = UserManager.ENSURE_VERIFY_APPS;
-                break;
-            case Constants.Operation.DISALLOW_SET_WALLPAPER:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    key = UserManager.DISALLOW_SET_WALLPAPER;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW SET WALLPAPER");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_SET_USER_ICON:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    key = UserManager.DISALLOW_SET_USER_ICON;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW SET USER ICON");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        String key = null;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                     key = UserManager.DISALLOW_REMOVE_MANAGED_PROFILE;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW REMOVE MANAGEMENT PROFILE");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_AUTOFILL:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_AUTOFILL:
                     key = UserManager.DISALLOW_AUTOFILL;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW AUTOFILL");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_BLUETOOTH:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_BLUETOOTH:
                     key = UserManager.DISALLOW_BLUETOOTH;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    break;
+                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
                     key = UserManager.DISALLOW_BLUETOOTH_SHARING;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW BLUETOOTH SHARING");
-                    key = code;
-                }
-                break;
-            case Constants.Operation.DISALLOW_DATA_ROAMING:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_SET_WALLPAPER:
+                    key = UserManager.DISALLOW_SET_WALLPAPER;
+                    break;
+                case Constants.Operation.DISALLOW_SET_USER_ICON:
+                    key = UserManager.DISALLOW_SET_USER_ICON;
+                    break;
+                case Constants.Operation.DISALLOW_DATA_ROAMING:
                     key = UserManager.DISALLOW_DATA_ROAMING;
-                }else {
-                    Log.e(TAG,"sdk version not supported for DISALLOW DATA ROAMING");
-                    key = code;
-                }
-                break;
-            default:
-                key = code;
-                break;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            switch (code) {
+                case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                    key = UserManager.ALLOW_PARENT_PROFILE_APP_LINKING;
+                    break;
+                case Constants.Operation.DISALLOW_SAFE_BOOT:
+                    key = UserManager.DISALLOW_SAFE_BOOT;
+                    break;
+                case Constants.Operation.DISALLOW_NETWORK_RESET:
+                    key = UserManager.DISALLOW_NETWORK_RESET;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            if (Constants.Operation.DISALLOW_OUTGOING_BEAM.equals(code)) {
+                key = UserManager.DISALLOW_OUTGOING_BEAM;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_CONFIG_VPN:
+                    key = UserManager.DISALLOW_CONFIG_VPN;
+                    break;
+                case Constants.Operation.DISALLOW_ADJUST_VOLUME:
+                    key = UserManager.DISALLOW_ADJUST_VOLUME;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
+                    key = UserManager.DISALLOW_CONFIG_CELL_BROADCASTS;
+                    break;
+                case Constants.Operation.DISALLOW_SMS:
+                    key = UserManager.DISALLOW_SMS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
+                    key = UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_TETHERING:
+                    key = UserManager.DISALLOW_CONFIG_TETHERING;
+                    break;
+                case Constants.Operation.DISALLOW_OUTGOING_CALLS:
+                    key = UserManager.DISALLOW_OUTGOING_CALLS;
+                    break;
+                case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
+                    key = UserManager.DISALLOW_MOUNT_PHYSICAL_MEDIA;
+                    break;
+                case Constants.Operation.DISALLOW_CREATE_WINDOWS:
+                    key = UserManager.DISALLOW_CREATE_WINDOWS;
+                    break;
+                case Constants.Operation.DISALLOW_FACTORY_RESET:
+                    key = UserManager.DISALLOW_FACTORY_RESET;
+                    break;
+                case Constants.Operation.DISALLOW_ADD_USER:
+                    key = UserManager.DISALLOW_ADD_USER;
+                    break;
+                case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
+                    key = UserManager.DISALLOW_UNMUTE_MICROPHONE;
+                    break;
+                case Constants.Operation.DISALLOW_APPS_CONTROL:
+                    key = UserManager.DISALLOW_APPS_CONTROL;
+                    break;
+                case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
+                    key = UserManager.DISALLOW_CROSS_PROFILE_COPY_PASTE;
+                    break;
+                case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
+                    key = UserManager.DISALLOW_DEBUGGING_FEATURES;
+                    break;
+                case Constants.Operation.ENSURE_VERIFY_APPS:
+                    key = UserManager.ENSURE_VERIFY_APPS;
+                    break;
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            switch (code) {
+                case Constants.Operation.DISALLOW_INSTALL_APPS:
+                    key = UserManager.DISALLOW_INSTALL_APPS;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
+                    key = UserManager.DISALLOW_CONFIG_BLUETOOTH;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                    key = UserManager.DISALLOW_CONFIG_WIFI;
+                    break;
+                case Constants.Operation.DISALLOW_REMOVE_USER:
+                    key = UserManager.DISALLOW_REMOVE_USER;
+                    break;
+                case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
+                    key = UserManager.DISALLOW_USB_FILE_TRANSFER;
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
+                    key = UserManager.DISALLOW_CONFIG_CREDENTIALS;
+                    break;
+                case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                    key = UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES;
+                    break;
+                case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
+                    key = UserManager.DISALLOW_MODIFY_ACCOUNTS;
+                    break;
+                case Constants.Operation.DISALLOW_SHARE_LOCATION:
+                    key = UserManager.DISALLOW_SHARE_LOCATION;
+                    break;
+                case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+                    key = UserManager.DISALLOW_UNINSTALL_APPS;
+                    break;
+            }
+        }
+
+        if (key == null) {
+            Log.w(TAG, "Device SDK version " + Build.VERSION.SDK_INT + " is not supporting for policy " + code);
         }
         return key;
     }
@@ -1006,7 +969,7 @@ public class CommonUtils {
     /**
      * Checks if the app is already installed on the device.
      *
-     * @param context - Context of the caller.
+     * @param context     - Context of the caller.
      * @param packageName - App package name.
      * @return appInstalled - App installed status.
      */
@@ -1042,7 +1005,7 @@ public class CommonUtils {
             return true;
         } catch (JSONException e) {
             Log.i(TAG, "JSON string " + jsonString + " is not a valid JSON");
-            return  false;
+            return false;
         }
     }
 

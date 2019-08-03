@@ -76,7 +76,7 @@ public class OpenStreetMapService implements ReverseGeoCodingService {
     private void sendRequest(EndPointInfo endPointInfo) {
         RequestQueue queue;
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;

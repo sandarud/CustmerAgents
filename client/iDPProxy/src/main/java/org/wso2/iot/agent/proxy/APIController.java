@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -27,14 +27,9 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 
-import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 import org.wso2.iot.agent.proxy.beans.EndPointInfo;
 import org.wso2.iot.agent.proxy.beans.Token;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -48,7 +43,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * This class includes the functionality related to invoking APIs and 
+ * This class includes the functionality related to invoking APIs and
  * return API results to the client.
  */
 public class APIController implements TokenCallBack {
@@ -58,8 +53,7 @@ public class APIController implements TokenCallBack {
 	private APIResultCallBack apiResultCallback;
 	private EndPointInfo apiEndPointInfo;
 	private int requestMethod;
-	private boolean isStringRequest = false;
-	
+
 	public APIController(String clientKey, String clientSecret){
 		this.clientKey = clientKey;
 		this.clientSecret = clientSecret;
@@ -93,69 +87,23 @@ public class APIController implements TokenCallBack {
 		}
 
 		IdentityProxy.getInstance().setRequestCode(requestCode);
-
 		IdentityProxy.getInstance().requestToken(IdentityProxy.getInstance().getContext(), this,
 		                                         this.clientKey,
 		                                         this.clientSecret);
 	}
-
-	public void invokeAPI(EndPointInfo apiEndPointInfo, APIResultCallBack apiResultCallBack,
-						  int requestCode, Context context, boolean isString) {
-		this.isStringRequest = isString;
-		this.apiResultCallback = apiResultCallBack;
-		this.apiEndPointInfo = apiEndPointInfo;
-
-		if (IdentityProxy.getInstance().getContext() == null) {
-			IdentityProxy.getInstance().setContext(context);
-		}
-
-		IdentityProxy.getInstance().setRequestCode(requestCode);
-
-		IdentityProxy.getInstance().requestToken(IdentityProxy.getInstance().getContext(), this,
-				this.clientKey,
-				this.clientSecret);
-	}
-
 
 	@Override
 	public void onReceiveTokenResult(Token token, String status, String message) {
 		if (Constants.REQUEST_SUCCESSFUL.equals(status)) {
 			this.token = token;
 			setRequestMethod(apiEndPointInfo.getHttpMethod());
-			if (isStringRequest) {
-				sendStringRequest(apiResultCallback, apiEndPointInfo, false);
-			} else {
-				if (apiEndPointInfo.getRequestParamsMap() != null) {
-					sendStringRequest(apiResultCallback, apiEndPointInfo, false);
-				} else if (apiEndPointInfo.getRequestParams() != null) {
-					if (isJSONObject(apiEndPointInfo.getRequestParams())) {
-						sendJsonObjectRequest(apiResultCallback, apiEndPointInfo, false);
-					} else {
-						sendJsonArrayRequest(apiResultCallback, apiEndPointInfo, false);
-					}
-				} else if (apiEndPointInfo.isJSONArrayRequest()) {
-					sendJsonArrayRequest(apiResultCallback, apiEndPointInfo, false);
-				} else {
-					sendJsonObjectRequest(apiResultCallback, apiEndPointInfo, false);
-				}
-			}
+			sendRequest(apiResultCallback, apiEndPointInfo, false);
 		} else if (Constants.ACCESS_FAILURE.equals(status)) {
 			Log.w(TAG, "Bad request: " + message);
 			Map<String, String> responseParams = new HashMap<>();
 			responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
 			responseParams.put(Constants.SERVER_RESPONSE_BODY, message);
 			apiResultCallback.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
-		}
-	}
-
-	private boolean isJSONObject (String data) {
-		Object json;
-		try {
-			json = new JSONTokener(data).nextValue();
-			return (json instanceof JSONObject);
-		} catch (JSONException e) {
-			Log.e(TAG, "Failed to parse response JSON", e);
-			return false;
 		}
 	}
 
@@ -186,32 +134,20 @@ public class APIController implements TokenCallBack {
 		}
 		setRequestMethod(apiUtilities.getHttpMethod());
 		IdentityProxy.getInstance().setRequestCode(requestCode);
-		if (apiUtilities.getRequestParamsMap() != null) {
-			sendStringRequest(callBack, apiUtilities, true);
-		} else if (apiUtilities.getRequestParams() != null) {
-			if (isJSONObject(apiUtilities.getRequestParams())) {
-				sendJsonObjectRequest(callBack, apiUtilities, true);
-			} else {
-				sendJsonArrayRequest(callBack, apiUtilities, true);
-			}
-		} else if (apiUtilities.isJSONArrayRequest()) {
-			sendJsonArrayRequest(callBack, apiUtilities, true);
-		} else {
-			sendJsonObjectRequest(callBack, apiUtilities, true);
-		}
+		sendRequest(callBack, apiUtilities, true);
 	}
 
-	private void sendStringRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
-								   final boolean isSecured) {
+	private void sendRequest(final APIResultCallBack callBack, final EndPointInfo endPointInfo,
+							 final boolean isSecured) {
 		RequestQueue queue;
 		try {
-			queue = ServerUtilities.getCertifiedHttpClient();
+			queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
 		} catch (IDPTokenManagerException e) {
 			Log.e(TAG, "Failed to retrieve HTTP client", e);
 			return;
 		}
 
-		StringRequest request = new StringRequest(requestMethod, apiUtilities.getEndPoint(),
+		StringRequest request = new StringRequest(requestMethod, endPointInfo.getEndPoint(),
 		                                          new Response.Listener<String>() {
 			                                          @Override
 			                                          public void onResponse(String response) {
@@ -221,7 +157,16 @@ public class APIController implements TokenCallBack {
 		                                          new Response.ErrorListener() {
 			                                          @Override
 			                                          public void onErrorResponse(VolleyError error) {
-														  Log.e(TAG, error.toString());
+														  String responseBody = error.toString();
+														  String status = "-1";
+														  if (error.networkResponse != null) {
+															  status = String.valueOf(error.networkResponse.statusCode);
+															  responseBody = new String(error.networkResponse.data);
+														  }
+														  Map<String, String> responseParams = new HashMap<>();
+														  responseParams.put(Constants.SERVER_RESPONSE_BODY, responseBody);
+														  responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
+														  callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
 			                                          }
 		                                          })
 
@@ -241,19 +186,21 @@ public class APIController implements TokenCallBack {
 
 			@Override
 			public byte[] getBody() {
-				return apiUtilities.getRequestParams().getBytes();
-			}
-
-			@Override
-			protected Map<String, String> getParams() {
-				return apiUtilities.getRequestParamsMap();
+				Map<String, String> params = endPointInfo.getRequestParamsMap();
+				if (endPointInfo.getRequestParams() != null) {
+					return endPointInfo.getRequestParams().getBytes();
+				} else if (params != null && params.size() > 0) {
+					return new JSONObject(params).toString().getBytes();
+				} else {
+					return null;
+				}
 			}
 
 			@Override
 			public Map<String, String> getHeaders() {
 				Map<String, String> headers = new HashMap<>();
-				headers.put("Content-Type", "text/plain");
-				headers.put("Accept", "text/plain");
+				headers.put("Content-Type", "application/json");
+				headers.put("Accept", "*/*");
 				headers.put("User-Agent", "Mozilla/5.0 ( compatible ), Android");
 				if(!isSecured) {
 					String accessToken = getToken().getAccessToken();
@@ -268,143 +215,6 @@ public class APIController implements TokenCallBack {
 				DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
 				DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 		queue.add(request);
-	}
-
-	private void sendJsonObjectRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
-	                                   final boolean isSecured) {
-		RequestQueue queue;
-		try {
-			queue = ServerUtilities.getCertifiedHttpClient();
-		} catch (IDPTokenManagerException e) {
-			Log.e(TAG, "Failed to retrieve HTTP client", e);
-			return;
-		}
-
-		JsonObjectRequest request;
-		try {
-			request = new JsonObjectRequest(requestMethod, apiUtilities.getEndPoint(),
-			                                (apiUtilities.getRequestParams() != null) ?
-			                                new JSONObject(apiUtilities.getRequestParams()) : null,
-                                                      new Response.Listener<JSONObject>() {
-                                                          @Override
-                                                          public void onResponse(JSONObject response) {
-                                                              Log.d(TAG, response.toString());
-                                                          }
-                                                      },
-                                                      new Response.ErrorListener() {
-                                                          @Override
-                                                          public void onErrorResponse(VolleyError error) {
-                                                              Log.e(TAG, error.toString());
-														  }
-                                                      })
-
-            {
-                @Override
-                protected Response<JSONObject> parseNetworkResponse(NetworkResponse response) {
-                    String result = new String(response.data);
-                    if(Constants.DEBUG_ENABLED) {
-                        if(!result.isEmpty()) {
-                            Log.d(TAG, "Result :" + result);
-                        }
-                    }
-                    Map<String, String> responseParams = new HashMap<>();
-                    responseParams.put(Constants.SERVER_RESPONSE_BODY, result);
-                    responseParams.put(Constants.SERVER_RESPONSE_STATUS, String.valueOf(response.statusCode));
-                    callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
-                    return super.parseNetworkResponse(response);
-                }
-
-                @Override
-                public Map<String, String> getHeaders() {
-                    Map<String, String> headers = new HashMap<>();
-                    headers.put("Content-Type", "application/json");
-                    headers.put("Accept", "*/*");
-                    headers.put("User-Agent", "Mozilla/5.0 ( compatible ), Android");
-                    if(!isSecured) {
-                        String accessToken = getToken().getAccessToken();
-                        headers.put("Authorization", "Bearer " + accessToken);
-                    }
-	                ServerUtilities.addHeaders(headers);
-                    return headers;
-                }
-            };
-			request.setRetryPolicy(new DefaultRetryPolicy(
-					Constants.HttpClient.DEFAULT_TIME_OUT,
-					DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-					DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-			queue.add(request);
-		} catch (JSONException e) {
-			Log.e(TAG, "Failed to parse request JSON", e);
-		}
-	}
-
-	private void sendJsonArrayRequest(final APIResultCallBack callBack, final EndPointInfo apiUtilities,
-	                                   final boolean isSecured) {
-		RequestQueue queue;
-		try {
-			queue = ServerUtilities.getCertifiedHttpClient();
-		} catch (IDPTokenManagerException e) {
-			Log.e(TAG, "Failed to retrieve HTTP client", e);
-			return;
-		}
-
-		JsonArrayRequest request;
-		try {
-			request = new JsonArrayRequest(requestMethod, apiUtilities.getEndPoint(),
-			                                (apiUtilities.getRequestParams() != null) ?
-			                                new JSONArray(apiUtilities.getRequestParams()) : null,
-			                                new Response.Listener<JSONArray>() {
-				                                @Override
-				                                public void onResponse(JSONArray response) {
-					                                Log.d(TAG, response.toString());
-				                                }
-			                                },
-			                                new Response.ErrorListener() {
-				                                @Override
-				                                public void onErrorResponse(VolleyError error) {
-					                                Log.e(TAG, error.toString());
-				                                }
-			                                })
-
-			{
-				@Override
-				protected Response<JSONArray> parseNetworkResponse(NetworkResponse response) {
-					String result = new String(response.data);
-					if(Constants.DEBUG_ENABLED) {
-						if(!result.isEmpty()) {
-							Log.d(TAG, "Result :" + result);
-						}
-					}
-					Map<String, String> responseParams = new HashMap<>();
-					responseParams.put(Constants.SERVER_RESPONSE_BODY, result);
-					responseParams.put(Constants.SERVER_RESPONSE_STATUS, String.valueOf(response.statusCode));
-					callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
-					return super.parseNetworkResponse(response);
-				}
-
-				@Override
-				public Map<String, String> getHeaders() {
-					Map<String, String> headers = new HashMap<>();
-					headers.put("Content-Type", "application/json");
-					headers.put("Accept", "*/*");
-					headers.put("User-Agent", "Mozilla/5.0 ( compatible ), Android");
-					if(!isSecured) {
-						String accessToken = getToken().getAccessToken();
-						headers.put("Authorization", "Bearer " + accessToken);
-					}
-					ServerUtilities.addHeaders(headers);
-					return headers;
-				}
-			};
-			request.setRetryPolicy(new DefaultRetryPolicy(
-					Constants.HttpClient.DEFAULT_TIME_OUT,
-					DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
-					DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-			queue.add(request);
-		} catch (JSONException e) {
-			Log.e(TAG, "Failed to parse request JSON", e);
-		}
 	}
 
 	private Token getToken(){

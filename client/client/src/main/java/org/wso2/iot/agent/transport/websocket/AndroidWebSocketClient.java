@@ -36,7 +36,7 @@ package org.wso2.iot.agent.transport.websocket;
 
 import android.content.Context;
 import android.os.Build;
-import android.support.annotation.RequiresApi;
+import androidx.annotation.RequiresApi;
 import android.util.Log;
 
 import org.java_websocket.client.WebSocketClient;

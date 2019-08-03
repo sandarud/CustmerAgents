@@ -40,11 +40,12 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.support.annotation.RequiresApi;
+import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -55,6 +56,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -65,7 +67,6 @@ import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
-import org.wso2.iot.agent.services.kiosk.KioskMsgAlarmService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -79,6 +80,7 @@ import java.util.Set;
 
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 
+@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class OperationManagerCOSU extends OperationManager {
     private static final String TAG = OperationManagerCOSU.class.getSimpleName();
     private final Context context = super.getContext();
@@ -591,25 +593,6 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void handleOwnersRestriction(Operation operation) {
-        boolean isEnable = operation.isEnabled();
-        String key = operation.getCode();
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
-        if (isEnable) {
-            getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction added: " + key);
-            }
-        } else {
-            getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), CommonUtils.getPolicyKey(operation.getCode()));
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restriction cleared: " + key);
-            }
-        }
-    }
-
-    @Override
     public void handleDeviceOwnerRestriction(Operation operation) {
         handleOwnersRestriction(operation);
     }
@@ -870,9 +853,11 @@ public class OperationManagerCOSU extends OperationManager {
     public void ringDevice(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        Intent msgIntent = new Intent(context, KioskMsgAlarmService.class);
-        msgIntent.putExtra(KioskMsgAlarmService.ACTIVITY_TYPE, Constants.Operation.DEVICE_RING);
-        context.startService(msgIntent);
+        Intent ringInt = new Intent(context, RingActivity.class);
+        ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
+        ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(ringInt);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Ringing is activated on the device");
         }
@@ -887,15 +872,17 @@ public class OperationManagerCOSU extends OperationManager {
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
             String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
             String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            int messageId = operation.getId();
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
                 //adding notification to the db
                 notificationService.addNotification(operation.getId(), messageTitle, messageText, Notification.Status.RECEIVED);
-                Intent msgIntent = new Intent(context, KioskMsgAlarmService.class);
-                msgIntent.putExtra(KioskMsgAlarmService.ACTIVITY_TYPE, Constants.Operation.NOTIFICATION);
-                msgIntent.putExtra(KioskMsgAlarmService.ACTIVITY_TITLE, messageTitle);
-                msgIntent.putExtra(KioskMsgAlarmService.ACTIVITY_MSG, messageText);
-                context.startService(msgIntent);
+                Intent intent = new Intent(Constants.PreferenceCOSUProfile.NOTIFICATION);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TYPE, Constants.Operation.NOTIFICATION);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE, messageTitle);
+                intent.putExtra(Constants.PreferenceCOSUProfile.ACTIVITY_MSG, messageText);
+                intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID, messageId);
+                context.sendBroadcast(intent);
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Message title/text is empty. Please retry with valid inputs";

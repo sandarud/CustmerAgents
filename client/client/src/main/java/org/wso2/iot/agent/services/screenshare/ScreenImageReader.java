@@ -22,9 +22,12 @@ import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.media.Image;
 import android.media.ImageReader;
+import android.os.Build;
 import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
+
+import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.utils.Constants;
 
@@ -35,6 +38,7 @@ import java.nio.ByteBuffer;
 /**
  * Class for listen to screen images and transform and send via session
  */
+@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
 
     private static final String TAG = ScreenImageReader.class.getSimpleName();

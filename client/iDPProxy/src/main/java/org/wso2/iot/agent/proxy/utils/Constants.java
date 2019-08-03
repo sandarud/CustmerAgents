@@ -58,7 +58,6 @@ public class Constants {
 		public static final int TOKEN_VALIDITY_PERCENTAGE = 90;
 	}
 
-	public static final String SERVER_PROTOCOL = BuildConfig.SERVER_PROTOCOL;
 	public static final String TRUSTSTORE_PASSWORD = BuildConfig.TRUSTSTORE_PASSWORD;
 	public static final String KEYSTORE_PASSWORD = BuildConfig.KEYSTORE_PASSWORD;
 	public static final String TRUSTSTORE_LOCATION = BuildConfig.TRUSTSTORE_LOCATION;
@@ -99,10 +98,10 @@ public class Constants {
 	public static final String INTERNAL_SERVER_ERROR = "500";
 	public static final String ACCESS_FAILURE = "400";
 	public static final String REQUEST_SUCCESSFUL = "200";
-	public static final int HTTP = BuildConfig.API_HTTP_SERVER_PORT;
-	public static final int HTTPS = BuildConfig.API_HTTPS_SERVER_PORT;
 	public static final String BKS = "BKS";
 	public static final String REFRESH_TOKEN_EXPIRED = "Refresh token is expired.";
+	public static final String PROTOCOL_HTTP = "http://";
+	public static final String PROTOCOL_HTTPS = "https://";
 
 	public static final int ADD_HEADER_CALLBACK = 5001;
 

@@ -37,8 +37,11 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.utils.Constants;
@@ -46,6 +49,7 @@ import org.wso2.iot.agent.utils.Constants;
 /**
  * Activity which is used to show alerts throughout the application.
  */
+@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
 public class ScreenShareActivity extends Activity {
 
     private static final String TAG = ScreenShareActivity.class.getSimpleName();
@@ -99,7 +103,8 @@ public class ScreenShareActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             stopLockTask();
         }
     }

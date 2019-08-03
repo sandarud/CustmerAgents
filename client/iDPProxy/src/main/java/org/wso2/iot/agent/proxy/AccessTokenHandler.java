@@ -101,7 +101,7 @@ public class AccessTokenHandler {
             Log.d(TAG, "Fetching a new tokens.");
         }
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(info.getTokenEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;
@@ -192,7 +192,7 @@ public class AccessTokenHandler {
             Log.d(TAG, "Validating the access token.");
         }
         try {
-            queue = ServerUtilities.getCertifiedHttpClient();
+            queue = ServerUtilities.getCertifiedHttpClient(endPointInfo.getEndPoint());
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
             return;

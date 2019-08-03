@@ -46,9 +46,10 @@ import android.content.pm.ActivityInfo;
 import android.database.ContentObserver;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.WindowManager;
@@ -64,7 +65,6 @@ import com.google.firebase.iid.InstanceIdResult;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.EnterpriseUserDevice;
-import org.wso2.iot.agent.beans.ServerConfig;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -122,41 +122,26 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				getResources().getString(R.string.dialog_enrolling),
 				getResources().getString(R.string.dialog_please_wait),
 				null);
-		if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
 			androidForWorkAccountSupport.ensureWorkingEnvironment(new WorkingEnvironmentCallback() {
 				@Override
 				public void onSuccess() {
 					Log.i(TAG, "Device supports work profiles");
 					if (CommonUtils.isNetworkAvailable(context)) {
-						// Call device registration API.
-						String ipSaved = Constants.DEFAULT_HOST;
-						String prefIP = Preference.getString(context.getApplicationContext(),
-								Constants.PreferenceFlag.IP);
-						if (prefIP != null) {
-							ipSaved = prefIP;
-						}
-						if (ipSaved != null && !ipSaved.isEmpty()) {
-							ServerConfig utils = new ServerConfig();
-							utils.setServerIP(ipSaved);
-
-							EnterpriseUserDevice user = new EnterpriseUserDevice();
-							user.setAndroidPlayDeviceId(getGoogleAndroidId(RegistrationActivity.this));
-							user.setEmmDeviceIdentifier(CommonUtils.getAndroidId(context));
-							try {
-								String userData = CommonUtils.toJSON(user);
-								CommonUtils.callSecuredAPI(RegistrationActivity.this,
-										utils.getAPIServerURL(context)
-												+ Constants.GOOGLE_USER_REGISTER_ENDPOINT,
-										HTTP_METHODS.POST, userData, RegistrationActivity.this,
-										Constants.GOOGLE_USER_REGISTER_REQUEST_CODE);
-							} catch (AndroidAgentException e) {
-								Log.e(TAG, "Could not covert enterprise user object.");
-								displayInternalServerError();
-							}
-						} else {
-							Log.e(TAG, "There is no valid IP to contact the server");
-							CommonDialogUtils.stopProgressDialog(progressDialog);
-							CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
+						EnterpriseUserDevice user = new EnterpriseUserDevice();
+						user.setAndroidPlayDeviceId(getGoogleAndroidId(RegistrationActivity.this));
+						user.setEmmDeviceIdentifier(CommonUtils.getAndroidId(context));
+						try {
+							String userData = CommonUtils.toJSON(user);
+							CommonUtils.callSecuredAPI(RegistrationActivity.this,
+									CommonUtils.getServerURL(context)
+											+ Constants.GOOGLE_USER_REGISTER_ENDPOINT,
+									HTTP_METHODS.POST, userData, RegistrationActivity.this,
+									Constants.GOOGLE_USER_REGISTER_REQUEST_CODE);
+						} catch (AndroidAgentException e) {
+							Log.e(TAG, "Could not covert enterprise user object.");
+							displayInternalServerError();
 						}
 					} else {
 						CommonDialogUtils.stopProgressDialog(progressDialog);
@@ -233,31 +218,14 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		// Check network connection availability before calling the API.
 		if (CommonUtils.isNetworkAvailable(context)) {
 			// Call device registration API.
-			String ipSaved = Constants.DEFAULT_HOST;
-			String prefIP = Preference.getString(context.getApplicationContext(), Constants.PreferenceFlag.IP);
-			if (prefIP != null) {
-				ipSaved = prefIP;
-			}
-			if (ipSaved != null && !ipSaved.isEmpty()) {
-				ServerConfig utils = new ServerConfig();
-				utils.setServerIP(ipSaved);
-
-				CommonUtils.callSecuredAPI(RegistrationActivity.this,
-				                           utils.getAPIServerURL(context) + Constants.REGISTER_ENDPOINT,
-				                           HTTP_METHODS.POST,
-				                           deviceInfoBuilder.getDeviceInfoPayload(),
-				                           RegistrationActivity.this,
-				                           Constants.REGISTER_REQUEST_CODE);
-			} else {
-				Log.e(TAG, "There is no valid IP to contact the server");
-				CommonDialogUtils.stopProgressDialog(progressDialog);
-				CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
-			}
+			CommonUtils.callSecuredAPI(RegistrationActivity.this,
+					CommonUtils.getServerURL(context) + Constants.REGISTER_ENDPOINT,
+					HTTP_METHODS.POST, deviceInfoBuilder.getDeviceInfoPayload(),
+					RegistrationActivity.this, Constants.REGISTER_REQUEST_CODE);
 		} else {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
 			CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
 		}
-
 	}
 
 	@Override
@@ -492,7 +460,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	 * Loads Authentication activity.
 	 */
 	private void loadAuthenticationActivity() {
-		Preference.putString(context, Constants.PreferenceFlag.IP, null);
+		Preference.clearPreferences(this);
 		Intent intent = new Intent( RegistrationActivity.this, AuthenticationActivity.class);
 		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity), RegistrationActivity.class.getSimpleName());
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
