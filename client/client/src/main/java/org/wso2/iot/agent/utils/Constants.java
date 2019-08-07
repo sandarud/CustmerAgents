@@ -551,6 +551,9 @@ public class Constants {
         public static final String PASSCODE_STATUS = "PASSCODE_ENABLED";
         public static final String MOBILE_DEVICE_LATITUDE = "LATITUDE";
         public static final String MOBILE_DEVICE_LONGITUDE = "LONGITUDE";
+        public static final String MOBILE_DEVICE_SPEED = "SPEED";
+        public static final String MOBILE_DEVICE_BEARING = "BEARING";
+        public static final String MOBILE_DEVICE_ALTITUDE = "ALTITUDE";
         public static final String MEMORY_INFO_INTERNAL_TOTAL = "INTERNAL_TOTAL_MEMORY";
         public static final String MEMORY_INFO_EXTERNAL_TOTAL = "EXTERNAL_TOTAL_MEMORY";
         public static final String MEMORY_INFO_INTERNAL_AVAILABLE = "INTERNAL_AVAILABLE_MEMORY";
@@ -634,6 +637,9 @@ public class Constants {
         public static final String STATE = "state";
         public static final String LONGITUDE = "longitude";
         public static final String LATITUDE = "latitude";
+        public static final String SPEED = "speed";
+        public static final String BEARING = "bearing";
+        public static final String ALTITUDE = "altitude";
         public static final String TIME_STAMP = "timeStamp";
 
         private LocationInfo() {
