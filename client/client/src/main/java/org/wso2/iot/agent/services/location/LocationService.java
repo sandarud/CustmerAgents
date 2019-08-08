@@ -283,8 +283,8 @@ public class LocationService extends Service implements LocationListener {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Location changed> lat:" + location.getLatitude()
                         + " lon:" + location.getLongitude() + " provider:" + location.getProvider()+
-                        "speed: " + location.getSpeed() + "bearing: "+ location.getBearing() +
-                        "altitude: "+ location.getAltitude());
+                        "speed: " + location.getSpeed() + "bearing: "+ location.bearingTo(location) +
+                        "altitude: "+ location.getAltitude() + "distance: " + location.distanceTo(location));
             }
             publishLocationInfo(location);
         }
@@ -353,8 +353,9 @@ public class LocationService extends Service implements LocationListener {
         double latitude = deviceLocation.getLatitude();
         double longitude = deviceLocation.getLongitude();
         float speed = deviceLocation.getSpeed();
-        float bearing = deviceLocation.getBearing();
+        float bearing = deviceLocation.bearingTo(deviceLocation);
         double altitude = deviceLocation.getAltitude();
+        double distance = deviceLocation.distanceTo(deviceLocation);
         if (latitude != 0 && longitude != 0) {
             JSONObject locationObject = new JSONObject();
             try {
@@ -364,6 +365,7 @@ public class LocationService extends Service implements LocationListener {
                 locationObject.put(Constants.LocationInfo.SPEED, speed);
                 locationObject.put(Constants.LocationInfo.BEARING, bearing);
                 locationObject.put(Constants.LocationInfo.ALTITUDE, altitude);
+                locationObject.put(Constants.LocationInfo.DISTANCE, distance);
                 locationString = locationObject.toString();
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location payload for location " +

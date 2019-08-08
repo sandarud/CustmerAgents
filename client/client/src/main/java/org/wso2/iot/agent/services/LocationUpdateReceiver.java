@@ -42,7 +42,8 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                         + "Alt:" + location.getAltitude()
                         + " Provider:" + location.getProvider()
                         + "Speed:" + location.getSpeed()
-                        + "Bearing:" + location.getBearing());
+                        + "Bearing:" + location.bearingTo(location)
+                        + "Distance:" + location.distanceTo(location));
             }
         }
     }

@@ -302,8 +302,9 @@ public class DeviceInfoPayload {
             double latitude = deviceLocation.getLatitude();
             double longitude = deviceLocation.getLongitude();
             float speed = deviceLocation.getSpeed();
-            float bearing = deviceLocation.getBearing();
+            float bearing = deviceLocation.bearingTo(deviceLocation);
             double altitude = deviceLocation.getAltitude();
+            double distance = deviceLocation.distanceTo(deviceLocation);
 
             if (latitude != 0 && longitude != 0) {
                 property = new Device.Property();
@@ -329,6 +330,11 @@ public class DeviceInfoPayload {
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_ALTITUDE);
                 property.setValue(String.valueOf(altitude));
+                properties.add(property);
+
+                property = new Device.Property();
+                property.setName(Constants.Device.MOBILE_DEVICE_DISTANCE);
+                property.setValue(String.valueOf(distance));
                 properties.add(property);
             }
         }

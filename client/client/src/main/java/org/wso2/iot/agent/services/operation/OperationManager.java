@@ -254,7 +254,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 result.put(Constants.LocationInfo.LONGITUDE, currentLocation.getLongitude());
                 result.put(Constants.LocationInfo.ALTITUDE, currentLocation.getAltitude());
                 result.put(Constants.LocationInfo.SPEED, currentLocation.getSpeed());
-                result.put(Constants.LocationInfo.BEARING, currentLocation.getBearing());
+                result.put(Constants.LocationInfo.BEARING, currentLocation.bearingTo(currentLocation));
+                result.put(Constants.LocationInfo.DISTANCE, currentLocation.distanceTo(currentLocation));
 
                 if (currentAddress != null) {
                     result.put(Constants.LocationInfo.CITY, currentAddress.getCity());
