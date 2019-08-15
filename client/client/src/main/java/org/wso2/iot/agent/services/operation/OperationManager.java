@@ -148,6 +148,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
+    private static double latitude1, longitude1, latitude2, longitude2;
     private final PowerManager powerManager;
 
     public OperationManager(Context context) {
@@ -248,14 +249,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Address currentAddress = deviceLocation.getCurrentAddress();
 
         JSONObject result = new JSONObject();
+        float[] results = new float[2];
+        double distance = 0;
         try {
             if (currentLocation != null) {
-                result.put(Constants.LocationInfo.LATITUDE, currentLocation.getLatitude());
-                result.put(Constants.LocationInfo.LONGITUDE, currentLocation.getLongitude());
-                result.put(Constants.LocationInfo.ALTITUDE, currentLocation.getAltitude());
-                result.put(Constants.LocationInfo.SPEED, currentLocation.getSpeed());
-                result.put(Constants.LocationInfo.BEARING, currentLocation.bearingTo(currentLocation));
-                result.put(Constants.LocationInfo.DISTANCE, currentLocation.distanceTo(currentLocation));
+                if (latitude1 == 0 && longitude1 == 0) {
+                    latitude1 = currentLocation.getLatitude();
+                    longitude1 = currentLocation.getLongitude();
+                    latitude2 = currentLocation.getLatitude();
+                    longitude2 = currentLocation.getLongitude();
+                    currentLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+                    distance = results[0];
+                }else{
+                    latitude2 = currentLocation.getLatitude();
+                    longitude2 = currentLocation.getLongitude();
+                    try {
+                        currentLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+                        distance = results[0];
+                    }catch (NullPointerException e){
+                        Log.e(TAG, "Error occurred while retrieving the location points", e);
+                    }
+                }
+                float speed = currentLocation.getSpeed();
+                float bearing = currentLocation.getBearing();
+                double altitude = currentLocation.getAltitude();
+
+                if (latitude2 != 0 && longitude2 != 0) {
+                    result.put(Constants.LocationInfo.LATITUDE, latitude2);
+                    result.put(Constants.LocationInfo.LONGITUDE, longitude2);
+                    result.put(Constants.LocationInfo.ALTITUDE, altitude);
+                    result.put(Constants.LocationInfo.SPEED, speed);
+                    result.put(Constants.LocationInfo.BEARING, bearing);
+                    result.put(Constants.LocationInfo.DISTANCE, distance);
+                }
 
                 if (currentAddress != null) {
                     result.put(Constants.LocationInfo.CITY, currentAddress.getCity());
