@@ -47,6 +47,7 @@ import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 /**
  * This class handles device lock-down functionality.
@@ -82,7 +83,7 @@ public class KioskRestrictionActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if(Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
+        if( Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP).equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON){
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override

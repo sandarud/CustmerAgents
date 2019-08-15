@@ -19,139 +19,139 @@
   -->
 
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical"
-    tools:context="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
-    android:id="@+id/relavtiveLayoutSampleBackgroundEnrollment">
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                xmlns:tools="http://schemas.android.com/tools"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?android:attr/colorBackground"
+                android:orientation="vertical"
+                tools:context="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
+                android:id="@+id/relavtiveLayoutSampleBackgroundEnrollment">
 
     <include
-        android:id="@+id/top_banner"
-        layout="@layout/top_banner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+            android:id="@+id/top_banner"
+            layout="@layout/top_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
     <ScrollView
-        android:layout_width="fill_parent"
-        android:layout_height="fill_parent"
-        android:layout_below="@+id/top_banner"
-        android:fillViewport="true">
+            android:layout_width="fill_parent"
+            android:layout_height="fill_parent"
+            android:layout_below="@+id/top_banner"
+            android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/loginLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="10dp"
-            android:gravity="center_horizontal">
+                android:id="@+id/loginLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="10dp"
+                android:gravity="center_horizontal">
 
             <TextView
-                android:id="@+id/textViewSignIn"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:gravity="center"
-                android:text="@string/txt_sign_in"
-                android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
-                android:textColor="@android:color/black" />
+                    android:id="@+id/textViewSignIn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center"
+                    android:text="@string/txt_sign_in"
+                    android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium"
+                    android:textColor="@android:color/black" />
 
             <LinearLayout
-                android:id="@+id/loginFieldsLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical">
-
-                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/loginFieldsLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:theme="@style/InputText">
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
 
-                    <EditText
-                        android:id="@+id/editTextServerUrl"
+                <com.google.android.material.textfield.TextInputLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_margin="5dp"
-                        android:cursorVisible="true"
-                        android:ems="10"
-                        android:hint="@string/txt_server_address"
-                        android:inputType="textUri"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textCursorDrawable="@null" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:theme="@style/InputText">
+                        android:theme="@style/InputText">
 
                     <EditText
-                        android:id="@+id/etDomain"
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="5dp"
-                        android:cursorVisible="true"
-                        android:hint="@string/txt_organization"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textCursorDrawable="@null" />
+                            android:id="@+id/editTextServerUrl"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:cursorVisible="true"
+                            android:ems="10"
+                            android:hint="@string/txt_server_address"
+                            android:inputType="textUri"
+                            android:maxLines="1"
+                            android:textColor="@android:color/black"
+                            android:textCursorDrawable="@null" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:theme="@style/InputText">
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/InputText">
 
                     <EditText
-                        android:id="@+id/etUsername"
-                        android:layout_width="fill_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="5dp"
-                        android:cursorVisible="true"
-                        android:hint="@string/txt_username"
-                        android:inputType="textEmailAddress"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textCursorDrawable="@null" />
+                            android:id="@+id/etDomain"
+                            android:layout_width="fill_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:cursorVisible="true"
+                            android:hint="@string/txt_organization"
+                            android:inputType="text"
+                            android:maxLines="1"
+                            android:textColor="@android:color/black"
+                            android:textCursorDrawable="@null" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:theme="@style/InputText"
-                    app:passwordToggleEnabled="true"
-                    app:passwordToggleTint="@color/light_grey">
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/InputText">
+
+                    <EditText
+                            android:id="@+id/etUsername"
+                            android:layout_width="fill_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:cursorVisible="true"
+                            android:hint="@string/txt_username"
+                            android:inputType="textEmailAddress"
+                            android:maxLines="1"
+                            android:textColor="@android:color/black"
+                            android:textCursorDrawable="@null" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:theme="@style/InputText"
+                        app:passwordToggleEnabled="true"
+                        app:passwordToggleTint="@color/light_grey">
 
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etPassword"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="5dp"
-                        android:cursorVisible="true"
-                        android:ems="10"
-                        android:hint="@string/txt_password"
-                        android:inputType="textPassword"
-                        android:textColor="@android:color/black"
-                        android:textCursorDrawable="@null" />
+                            android:id="@+id/etPassword"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="5dp"
+                            android:cursorVisible="true"
+                            android:ems="10"
+                            android:hint="@string/txt_password"
+                            android:inputType="textPassword"
+                            android:textColor="@android:color/black"
+                            android:textCursorDrawable="@null" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
             <Button
-                android:id="@+id/btnSignIn"
-                style="@style/ButtonText"
-                android:layout_width="125dp"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                android:layout_marginLeft="10dp"
-                android:layout_marginRight="10dp"
-                android:layout_marginTop="30dp"
-                android:background="@drawable/btn_orange"
-                android:text="@string/btn_sign_in" />
+                    android:id="@+id/btnSignIn"
+                    style="@style/ButtonText"
+                    android:layout_width="125dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:layout_marginLeft="10dp"
+                    android:layout_marginRight="10dp"
+                    android:layout_marginTop="30dp"
+                    android:background="@drawable/btn_orange"
+                    android:text="@string/btn_sign_in" />
 
         </LinearLayout>
 

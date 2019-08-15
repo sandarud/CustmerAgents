@@ -147,7 +147,7 @@
     <string name="dialog_select_tenant">Select an Organization to register your device with.</string>
     <string name="dialog_do_not_distrub_title">Permission for do not disturb mode change</string>
     <string name="dialog_read_network_usage_title">Permission for read Network Usage</string>
-    <string name="dialog_write_settings_title">Permission for enable Write Settings </string>
+    <string name="dialog_write_settings_title">Permission for enable Write Settings</string>
     <string name="dialog_do_not_distrub_message">Some operations such as mute, requires agent
         application to be able to control do not disturb mode, please enable it from
         the next screen. After ticking, please press back and return to the agent</string>
@@ -245,6 +245,20 @@
 \n\nAll remote operations can only be triggered from the Device Management Console in the Entgra IoT Server and can only be performed by authorized user.
 \n\nAll data sent to the Entgra IoT Server is only accessible to the authorized user and can be permanently removed if needed.
     </string>
+
+    <string name="txt_enable_device_owner">
+        1. Connect your mobile device to your PC via a USB cable.\n\n
+        2. Enable USB debugging on your mobile device.\n\n
+        -  Navigate to Settings to view the Build Number of the device.\n\n
+        -  Tap the Build Number 7 times, if successful a message stating ‘You’re now a developer’ shall be displayed\n\n
+        - Navigate back and select ‘Developer Options’\n\n
+        - Select the option ‘Enable USB debugging’\n\n
+        - Navigate back Select ‘Security’ and select ‘ Install from unknown sources’\n\n
+        - Avail the Device owner provisioning content to a folder on your computer\n\n
+        3. Open the command prompt and execute the following command\n\n\n
+        adb shell dpm set-device-owner io.entgra.iot.agent/.services.AgentDeviceAdminReceiver
+    </string>
+
     <string name="hint_retype_pin">Retype PIN Code</string>
     <!-- APPLICATION MANAGER -->
     <string name="downloader_message_title">Entgra Agent is downloading an application</string>
@@ -332,7 +346,7 @@
     <string name="date_util_suffix">ago</string>
 
     <!--File Transfer-->
-    <string name="NOTIFICATION_TITLE"> is requested by Entgra IoT agent.</string>
+    <string name="NOTIFICATION_TITLE">is requested by Entgra IoT agent.</string>
     <string name="NOTIFICATION_TICKER">Entgra IoT agent</string>
     <string name="NOTIFICATION_ALLOW">Allow</string>
     <string name="NOTIFICATION_CANCEL">Cancel</string>

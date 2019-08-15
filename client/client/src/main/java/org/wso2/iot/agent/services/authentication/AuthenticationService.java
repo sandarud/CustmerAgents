@@ -126,7 +126,7 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
      * Start authentication process.
      */
     private void startAuthentication() {
-        Preference.putString(context, Constants.DEVICE_TYPE, Constants.DEFAULT_OWNERSHIP);
+        Preference.putString(context, Constants.DEVICE_TYPE, Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP));
 
         // Check network connection availability before calling the API.
         if (CommonUtils.isNetworkAvailable(context)) {

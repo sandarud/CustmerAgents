@@ -71,7 +71,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		}
 
 		//noinspection ConstantConditions
-		if(Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+		if(Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 			Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
@@ -117,7 +117,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 
         if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
 			//noinspection ConstantConditions
-			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 				Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 				startActivity(intent);

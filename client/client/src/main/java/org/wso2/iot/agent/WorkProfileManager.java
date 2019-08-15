@@ -18,13 +18,19 @@
 package org.wso2.iot.agent;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.PersistableBundle;
 import android.util.Log;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.utils.Constants;
+
+import java.io.IOException;
+import java.io.StringWriter;
+import java.util.Properties;
 
 public class WorkProfileManager extends Activity {
 
@@ -44,6 +50,20 @@ public class WorkProfileManager extends Activity {
         intent.putExtra(android.app.admin.
                         DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME,
                 Constants.AGENT_PACKAGE);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            Bundle extras = getIntent().getExtras();
+            if (extras != null) {
+                if (extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR)){
+                PersistableBundle bundle = new PersistableBundle();
+                bundle.putString(Constants.PROVISIONING_TOKEN, extras.getString(Constants.PROVISIONING_TOKEN));
+                bundle.putString(Constants.PROVISIONING_DEFAULT_OWNERSHIP, extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
+                bundle.putString(Constants.PROVISIONING_SERVER_IP, extras.getString(Constants.PROVISIONING_SERVER_IP));
+                intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, bundle);
+                }
+            }
+        }
+
         // Once the provisioning is done, user is prompted to uninstall the agent in personal profile.
         ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
         try {

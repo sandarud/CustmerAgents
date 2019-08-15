@@ -43,6 +43,7 @@ import android.widget.Button;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 /**
@@ -59,12 +60,12 @@ public class DisclaimerActivity extends Activity {
             @Override
             public void onClick(View v) {
                 Class<?> nextActivityClass;
-                if (Constants.IS_CLOUD) {
-                    nextActivityClass = AuthenticationActivity.class;
-                } else if (hasWorkProfileCapability()) {
-                    nextActivityClass = WorkProfileSelectionActivity.class;
+                if (Constants.OWNERSHIP_COSU.equals(Preference.getString(getApplicationContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                    nextActivityClass = KioskActivity.class;
+                } else if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
+                    nextActivityClass = AlreadyRegisteredActivity.class;
                 } else {
-                    nextActivityClass = ServerConfigsActivity.class;
+                    nextActivityClass = QrScanActivity.class;
                 }
                 Intent intent = new Intent(getApplicationContext(), nextActivityClass);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

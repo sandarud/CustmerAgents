@@ -154,7 +154,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         RelativeLayout relativeLayout = this.findViewById(R.id.relavtiveLayoutAuthentication);
 
         //noinspection ConstantConditions
-        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
+        if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP).equals(Constants.OWNERSHIP_COSU)) {
             relativeLayout.setVisibility(RelativeLayout.GONE);
         }
         etDomain = findViewById(R.id.etDomain);
@@ -227,11 +227,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
         //noinspection ConstantConditions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+                Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             startLockTask();
         }
 
-        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             TextView textViewWipeData = findViewById(R.id.textViewWipeData);
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new OnClickListener() {
@@ -321,15 +321,15 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
         //This is an override to ownership type.
         //noinspection ConstantConditions
-        if (Constants.DEFAULT_OWNERSHIP != null) {
-            deviceType = Constants.DEFAULT_OWNERSHIP;
+        if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) != null) {
+            deviceType = Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
             Preference.putString(this, Constants.DEVICE_TYPE, deviceType);
         } else {
             deviceType = Constants.OWNERSHIP_BYOD;
         }
 
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             Intent intent = getIntent();
             if (intent.hasExtra("android.app.extra.token")) {
                 adminAccessToken = intent.getStringExtra("android.app.extra.token");
@@ -693,7 +693,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         deviceType = Preference.getString(this, Constants.DEVICE_TYPE);
 
         if (deviceType == null) {
-            deviceType = Constants.DEFAULT_OWNERSHIP;
+            deviceType = Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
             Preference.putString(this, Constants.DEVICE_TYPE, deviceType);
         }
 
@@ -819,7 +819,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     private void requestWriteSettingsPermission() {
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(this)) {
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
                         getResources().getString(R.string.dialog_write_settings_title),
