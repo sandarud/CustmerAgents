@@ -78,6 +78,10 @@ public class DeviceInfoPayload {
     private final ObjectMapper mapper;
     private final DeviceState phoneState;
     private final String registrationId;
+    private static double latitude1;
+    private static double longitude1;
+    private static double latitude2;
+    private static double longitude2;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
@@ -299,22 +303,39 @@ public class DeviceInfoPayload {
         properties.add(property);
 
         if (deviceLocation != null) {
-            double latitude = deviceLocation.getLatitude();
-            double longitude = deviceLocation.getLongitude();
-            float speed = deviceLocation.getSpeed();
-            float bearing = deviceLocation.bearingTo(deviceLocation);
-            double altitude = deviceLocation.getAltitude();
-            double distance = deviceLocation.distanceTo(deviceLocation);
 
-            if (latitude != 0 && longitude != 0) {
+            float[] results = new float[2];
+            double distance = 0;
+
+            if (latitude1 == 0 && longitude1 == 0) {
+                latitude1 = deviceLocation.getLatitude();
+                longitude1 = deviceLocation.getLongitude();
+                latitude2 = deviceLocation.getLatitude();
+                longitude2 = deviceLocation.getLongitude();
+                distance = deviceLocation.distanceTo(deviceLocation);
+            } else {
+                latitude2 = deviceLocation.getLatitude();
+                longitude2 = deviceLocation.getLongitude();
+                try {
+                    deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+                    distance = results[0];
+                } catch (NullPointerException e) {
+                    Log.e(TAG, "Error occurred while retrieving the location points", e);
+                }
+            }
+            float speed = deviceLocation.getSpeed();
+            float bearing = deviceLocation.getBearing();
+            double altitude = deviceLocation.getAltitude();
+
+            if (latitude2 != 0 && longitude2 != 0) {
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LATITUDE);
-                property.setValue(String.valueOf(latitude));
+                property.setValue(String.valueOf(latitude2));
                 properties.add(property);
 
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LONGITUDE);
-                property.setValue(String.valueOf(longitude));
+                property.setValue(String.valueOf(longitude2));
                 properties.add(property);
 
                 property = new Device.Property();

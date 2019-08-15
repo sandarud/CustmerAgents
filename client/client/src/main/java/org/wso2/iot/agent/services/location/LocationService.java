@@ -73,6 +73,7 @@ public class LocationService extends Service implements LocationListener {
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
+    private static double latitude1, longitude1, latitude2, longitude2;
 
     private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
@@ -350,17 +351,34 @@ public class LocationService extends Service implements LocationListener {
      */
     private String getLocationPayload(Location deviceLocation) {
         String locationString = null;
-        double latitude = deviceLocation.getLatitude();
-        double longitude = deviceLocation.getLongitude();
+        float[] results = new float[2];
+        double distance = 0;
+
+        if (latitude1 == 0 && longitude1 == 0) {
+            latitude1 = deviceLocation.getLatitude();
+            longitude1 = deviceLocation.getLongitude();
+            latitude2 = deviceLocation.getLatitude();
+            longitude2 = deviceLocation.getLongitude();
+            deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+            distance = results[0];
+        }else{
+            latitude2 = deviceLocation.getLatitude();
+            longitude2 = deviceLocation.getLongitude();
+            try {
+                deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+                distance = results[0];
+            }catch (NullPointerException e){
+                Log.e(TAG, "Error occurred while retrieving the location points", e);
+            }
+        }
         float speed = deviceLocation.getSpeed();
-        float bearing = deviceLocation.bearingTo(deviceLocation);
+        float bearing = deviceLocation.getBearing();
         double altitude = deviceLocation.getAltitude();
-        double distance = deviceLocation.distanceTo(deviceLocation);
-        if (latitude != 0 && longitude != 0) {
+        if (latitude2 != 0 && longitude2 != 0) {
             JSONObject locationObject = new JSONObject();
             try {
-                locationObject.put(Constants.LocationInfo.LATITUDE, latitude);
-                locationObject.put(Constants.LocationInfo.LONGITUDE, longitude);
+                locationObject.put(Constants.LocationInfo.LATITUDE, latitude2);
+                locationObject.put(Constants.LocationInfo.LONGITUDE, longitude2);
                 locationObject.put(Constants.LocationInfo.TIME_STAMP, new Date().getTime());
                 locationObject.put(Constants.LocationInfo.SPEED, speed);
                 locationObject.put(Constants.LocationInfo.BEARING, bearing);
@@ -374,6 +392,7 @@ public class LocationService extends Service implements LocationListener {
         }
         return locationString;
     }
+
 
     private void displayPermissionMissingNotification() {
         Intent resultIntent = new Intent(this, AlreadyRegisteredActivity.class);
