@@ -66,8 +66,8 @@ public class ServerConfigsActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
-		if (Constants.DEFAULT_HOST != null) {
-			CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOST);
+		if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
+			CommonUtils.saveHostDetails(this, Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_HOST));
 		}
 
 		//noinspection ConstantConditions
@@ -76,7 +76,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
 			finish();
-		} else if (Constants.DEFAULT_HOST != null) {
+		} else if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
 			startAuthenticationActivity();
 			finish();
 		}

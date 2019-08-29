@@ -1,6 +1,5 @@
 package org.wso2.iot.agent.activities;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
@@ -15,7 +14,6 @@ import android.content.ServiceConnection;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.os.PersistableBundle;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -26,33 +24,31 @@ import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
-import android.widget.TabHost;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
-import io.entgra.iot.agent.api.IEnrollmentService;
-import io.entgra.iot.agent.api.ILicenseCallback;
-import io.entgra.iot.agent.api.IResultCallback;
-import io.entgra.iot.agent.sample.SampleBackgroundEnrollment;
-import org.json.JSONException;
+
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.AgentForegroundService;
-import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
-import java.util.Timer;
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.ILicenseCallback;
+import io.entgra.iot.agent.api.IResultCallback;
+
 
 public class QrScanActivity extends AppCompatActivity {
 
@@ -283,7 +279,7 @@ public class QrScanActivity extends AppCompatActivity {
 
         IntentResult scanningResult = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
         if (requestCode == 123) {
-            if (data.getExtras().getBoolean(Constants.IS_DEVICE_OWNER_ENABLED)) {
+            if (data != null && data.getExtras().getBoolean(Constants.IS_DEVICE_OWNER_ENABLED)) {
                 bckEnrollAgent(serverIp, enrollmentType, token);
             }
         }
@@ -305,6 +301,8 @@ public class QrScanActivity extends AppCompatActivity {
                     Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
                                          enrollmentType);
                 }
+                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST,
+                                     serverIp);
 
                 if (enrollmentType.equals(Constants.WORK_PROFILE) && hasWorkProfileCapability()) {
                     Intent workProfileIntent = new Intent(this, WorkProfileManager.class);
@@ -330,6 +328,7 @@ public class QrScanActivity extends AppCompatActivity {
 
             } catch (Exception e) {
                 Log.e(TAG, "Get values from QR json ERROR" + e);
+                Toast.makeText(this,"Invalid QR Code",Toast.LENGTH_SHORT).show();
             }
         }
     }

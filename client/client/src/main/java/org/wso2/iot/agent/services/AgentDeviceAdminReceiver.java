@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -39,11 +39,9 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.media.ExifInterface;
 import android.os.Build;
 import android.os.PersistableBundle;
 import android.util.Log;
-import android.widget.TabHost;
 import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
@@ -51,7 +49,6 @@ import androidx.annotation.RequiresApi;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
-import org.wso2.iot.agent.activities.QrScanActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
@@ -165,54 +162,51 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
 
-        if (Constants.DEFAULT_HOST != null) {
-            CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
-        }
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
 
-        PersistableBundle persistableBundle = null;
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            persistableBundle = intent.getParcelableExtra(
-                    DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
-        }
-
         //noinspection ConstantConditions
         if (devicePolicyManager != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            PersistableBundle persistableBundle = null;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                persistableBundle = intent.getParcelableExtra(
+                        DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
-                String ownerShip = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
-                    if (Constants.WORK_PROFILE.equals(ownerShip)) {
+                    String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+                    String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                         ownership);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST,
+                                         defaultHost);
+                    CommonUtils.saveHostDetails(context, defaultHost);
+
+                    if (Constants.WORK_PROFILE.equals(ownership)) {
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
                         intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
                         intentEnableProfile.putExtra(Constants.PROVISIONING_TOKEN, persistableBundle.getString(Constants.PROVISIONING_TOKEN));
-                        intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, persistableBundle.getString(Constants.PROVISIONING_SERVER_IP));
+                        intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
                         context.startActivity(intentEnableProfile);
-
-
                     }
-                }
-                if (Constants.OWNERSHIP_COSU.equals(Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
-                    ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
-                    if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
-                        startDeviceAdminPrompt(context, cdmDeviceAdmin);
-                    }
-                    // Setting Agent App to Lock Task mode
-                    devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
-
-                    // Disallowing Safe Boot
-                    setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
-                    //Setting permissions
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                            devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                                                                        Constants.AGENT_PACKAGE, permission,
-                                                                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                    if (Constants.OWNERSHIP_COSU.equals(ownership)) {
+                        ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                        if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
+                            startDeviceAdminPrompt(context, cdmDeviceAdmin);
                         }
-                    }
-                    Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-                    if (persistableBundle != null) {
+                        // Setting Agent App to Lock Task mode
+                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+
+                        // Disallowing Safe Boot
+                        setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                        //Setting permissions
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                                                                            Constants.AGENT_PACKAGE, permission,
+                                                                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                            }
+                        }
+                        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
                         if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
                             String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
@@ -220,17 +214,16 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                                 agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
                             }
                         }
-
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
                         if (kioskAppURL != null && !kioskAppURL.equals("")) {
                             Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
                         }
-                    }
-                    agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        context.startForegroundService(agentServiceIntent);
-                    } else {
-                        context.startService(agentServiceIntent);
+                        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            context.startForegroundService(agentServiceIntent);
+                        } else {
+                            context.startService(agentServiceIntent);
+                        }
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
                     Intent launch = new Intent(context, EnableProfileActivity.class);

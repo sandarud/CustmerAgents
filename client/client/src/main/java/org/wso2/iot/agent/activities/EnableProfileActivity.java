@@ -81,8 +81,10 @@ public class EnableProfileActivity extends Activity {
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
+    private boolean isFromQR = false;
     private ProgressDialog progressDialog;
     private boolean isInitializing = false;
+    private String token = null;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -163,16 +165,21 @@ public class EnableProfileActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            isFromQR = extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR,false);
+            token = extras.getString(Constants.PROVISIONING_TOKEN);
+            if (isFromQR) {
+                Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
+                intent.setPackage(Constants.AGENT_PACKAGE);
+                startService(intent);
+                bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
 
-        Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
-        intent.setPackage(Constants.AGENT_PACKAGE);
-        startService(intent);
-        bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
-
-        // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
-        IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
-        registerReceiver(syncUpdateReceiver, syncFilter);
-
+                // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
+                IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+                registerReceiver(syncUpdateReceiver, syncFilter);
+            }
+        }
         if (savedInstanceState == null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 enableProfile();
@@ -195,30 +202,23 @@ public class EnableProfileActivity extends Activity {
                 Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
                                      Constants.OWNERSHIP_BYOD);
             }
-
-            final Handler handler = new Handler();
-            handler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (mServiceBound) {
-                        startEnrollment();
-                    } else {
-                        handler.postDelayed(this, 1000);
+            if(isFromQR) {
+                final Handler handler = new Handler();
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (mServiceBound) {
+                            bckEnrollAgent(Preference.getString(getApplicationContext(),
+                                                                Constants.PreferenceFlag.SHARED_DEFAULT_HOST), Constants.OWNERSHIP_BYOD, token);
+                        } else {
+                            handler.postDelayed(this, 1000);
+                        }
                     }
-                }
-            }, 1000);
-        }
-    }
-
-    private void startEnrollment() {
-        Bundle extras = getIntent().getExtras();
-        if (extras != null) {
-            if (extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, false)) {
-                bckEnrollAgent(extras.getString(Constants.PROVISIONING_SERVER_IP), Constants.OWNERSHIP_BYOD, extras.getString(Constants.PROVISIONING_TOKEN));
+                }, 1000);
+            }else {
+                Intent intent = new Intent(this, ServerConfigsActivity.class);
+                startActivity(intent);
             }
-        } else {
-            Intent intent = new Intent(this, ServerConfigsActivity.class);
-            startActivity(intent);
         }
     }
 

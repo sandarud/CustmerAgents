@@ -59,7 +59,6 @@ public class Constants {
 
     // This is set to override the server host name retrieving screen. If overriding is not
     // needed, set this to null.
-    public static final String DEFAULT_HOST = BuildConfig.DEFAULT_HOST;
     public static final String APP_MANAGER_HOST = BuildConfig.APP_MANAGER_HOST;
     public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
@@ -708,6 +707,7 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
         public static final String SHARED_DEFAULT_OWNERSHIP = "DefaultOwnership";
+        public static final String SHARED_DEFAULT_HOST = "DefaultHost";
 
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
         public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
