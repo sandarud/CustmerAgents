@@ -73,7 +73,7 @@ public class LocationService extends Service implements LocationListener {
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
-    private static double latitude1, longitude1, latitude2, longitude2;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
 
     private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
@@ -347,38 +347,39 @@ public class LocationService extends Service implements LocationListener {
     /**
      * Returns the location payload.
      *
-     * @return - Location info payload as a string
+     * @param deviceLocation Location object
+     * @return locationString
      */
     private String getLocationPayload(Location deviceLocation) {
         String locationString = null;
         float[] results = new float[2];
-        double distance = 0;
+        double distance;
 
-        if (latitude1 == 0 && longitude1 == 0) {
-            latitude1 = deviceLocation.getLatitude();
-            longitude1 = deviceLocation.getLongitude();
-            latitude2 = deviceLocation.getLatitude();
-            longitude2 = deviceLocation.getLongitude();
-            deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
+        if (preLatitude == 0 && preLongitude == 0) {
+            preLatitude = deviceLocation.getLatitude();
+            preLongitude = deviceLocation.getLongitude();
+            currLatitude = deviceLocation.getLatitude();
+            currLongitude = deviceLocation.getLongitude();
+            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    currLongitude, results);
             distance = results[0];
-        }else{
-            latitude2 = deviceLocation.getLatitude();
-            longitude2 = deviceLocation.getLongitude();
-            try {
-                deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
-                distance = results[0];
-            }catch (NullPointerException e){
-                Log.e(TAG, "Error occurred while retrieving the location points", e);
-            }
+        } else {
+            currLatitude = deviceLocation.getLatitude();
+            currLongitude = deviceLocation.getLongitude();
+            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    currLongitude, results);
+            distance = results[0];
+            preLatitude = currLatitude;
+            preLongitude = currLongitude;
         }
         float speed = deviceLocation.getSpeed();
         float bearing = deviceLocation.getBearing();
         double altitude = deviceLocation.getAltitude();
-        if (latitude2 != 0 && longitude2 != 0) {
+        if (currLatitude != 0 && currLongitude != 0) {
             JSONObject locationObject = new JSONObject();
             try {
-                locationObject.put(Constants.LocationInfo.LATITUDE, latitude2);
-                locationObject.put(Constants.LocationInfo.LONGITUDE, longitude2);
+                locationObject.put(Constants.LocationInfo.LATITUDE, currLatitude);
+                locationObject.put(Constants.LocationInfo.LONGITUDE, currLongitude);
                 locationObject.put(Constants.LocationInfo.TIME_STAMP, new Date().getTime());
                 locationObject.put(Constants.LocationInfo.SPEED, speed);
                 locationObject.put(Constants.LocationInfo.BEARING, bearing);

@@ -78,10 +78,7 @@ public class DeviceInfoPayload {
     private final ObjectMapper mapper;
     private final DeviceState phoneState;
     private final String registrationId;
-    private static double latitude1;
-    private static double longitude1;
-    private static double latitude2;
-    private static double longitude2;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
@@ -305,37 +302,36 @@ public class DeviceInfoPayload {
         if (deviceLocation != null) {
 
             float[] results = new float[2];
-            double distance = 0;
+            double distance;
 
-            if (latitude1 == 0 && longitude1 == 0) {
-                latitude1 = deviceLocation.getLatitude();
-                longitude1 = deviceLocation.getLongitude();
-                latitude2 = deviceLocation.getLatitude();
-                longitude2 = deviceLocation.getLongitude();
+            if (preLatitude == 0 && preLongitude == 0) {
+                preLatitude = deviceLocation.getLatitude();
+                preLongitude = deviceLocation.getLongitude();
+                currLatitude = deviceLocation.getLatitude();
+                currLongitude = deviceLocation.getLongitude();
                 distance = deviceLocation.distanceTo(deviceLocation);
             } else {
-                latitude2 = deviceLocation.getLatitude();
-                longitude2 = deviceLocation.getLongitude();
-                try {
-                    deviceLocation.distanceBetween(latitude1, longitude1, latitude2, longitude2, results);
-                    distance = results[0];
-                } catch (NullPointerException e) {
-                    Log.e(TAG, "Error occurred while retrieving the location points", e);
-                }
+                currLatitude = deviceLocation.getLatitude();
+                currLongitude = deviceLocation.getLongitude();
+                deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude, currLongitude, results);
+                distance = results[0];
+                preLatitude = currLatitude;
+                preLongitude = currLongitude;
             }
+
             float speed = deviceLocation.getSpeed();
             float bearing = deviceLocation.getBearing();
             double altitude = deviceLocation.getAltitude();
 
-            if (latitude2 != 0 && longitude2 != 0) {
+            if (currLatitude != 0 && currLongitude != 0) {
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LATITUDE);
-                property.setValue(String.valueOf(latitude2));
+                property.setValue(String.valueOf(currLatitude));
                 properties.add(property);
 
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LONGITUDE);
-                property.setValue(String.valueOf(longitude2));
+                property.setValue(String.valueOf(currLongitude));
                 properties.add(property);
 
                 property = new Device.Property();
