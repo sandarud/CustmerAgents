@@ -138,7 +138,7 @@ public class SplashActivity extends Activity {
         } else if (hasWorkProfileCapability()) {
             instantiatedActivityClass = WorkProfileSelectionActivity.class;
         } else {
-            instantiatedActivityClass = QrScanActivity.class;
+            instantiatedActivityClass = EnrollmetSelectionActivity.class;
         }
         Intent intent = new Intent(getApplicationContext(), instantiatedActivityClass);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

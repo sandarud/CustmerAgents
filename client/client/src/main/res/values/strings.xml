@@ -221,6 +221,10 @@
     <string name="txt_new_pin">Set PIN Code</string>
     <string name="txt_start_reg">Start Registration</string>
     <string name="txt_start_enable_work_profile">Setup Work-Profile</string>
+    <string name="txt_byod_enrollment">BYOD Enrollment</string>
+    <string name="txt_cope_enrollment">COPE Enrollment</string>
+    <string name="txt_enroll_with_qr">ENROLL WITH QR CODE</string>
+    <string name="txt_namual_enrollment">MANUAL ENROLLMENT</string>
     <string name="txt_skip_to_enrolling">Skip and go to Enrollment</string>
     <string name="toast_app_installation_failed">Application installation failed, please contact administrator</string>
     <string name="toast_app_removal_failed">Application removal failed, please contact administrator</string>
@@ -268,6 +272,19 @@
     <!-- Headings -->
     <string name="registration_info">If your server runs on a different port, server address should be like www.abc.com:8280</string>
     <string name="enable_work_profile_heading">Your device supports Android For Work. Set-up the work-profile first and let the Agent Control the Work Profile.</string>
+    <string name="enroll_qr_code_instructions">Your device supports Android For Work. Set-up the work-profile first and let the Agent Control the Work Profile.\n
+    step1  \n step2 \n step3</string>
+    <string name="byod_selection_instructions">Entgra IoT Server supports multiple ownership profiles.
+    Select the configuration of your choice for manual setup.</string>
+    <string name="qr_enrollment_instructions_hading">Follow the below steps to for automated QR enrollment.\n</string>
+    <string name="qr_enrollment_instructions_1">Login to server and head over to the Enroll Device page.</string>
+    <string name="qr_enrollment_instructions_2">Select to enroll a device of Android device type.</string>
+    <string name="qr_enrollment_instructions_3">In the subsequent page go to the Enroll using QR option located below the QR code.</string>
+    <string name="qr_enrollment_instructions_4">Select the enrollment profile type from the drop down (BYOD, COPE).</string>
+    <string name="qr_enrollment_instructions_5">Scan QR.</string>
+    <string name="enrollment_selection_instructions_hading">Setup your device with Entgra IoT Server.</string>
+    <string name="enrollment_selection_instructions"> You could choose to automate enrollment with the QR reader (recommended) or manually configure via the wizard.\n</string>
+
 
     <!-- Validation Errors -->
 

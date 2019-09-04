@@ -65,7 +65,7 @@ public class DisclaimerActivity extends Activity {
                 } else if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
                     nextActivityClass = AlreadyRegisteredActivity.class;
                 } else {
-                    nextActivityClass = QrScanActivity.class;
+                    nextActivityClass = EnrollmetSelectionActivity.class;
                 }
                 Intent intent = new Intent(getApplicationContext(), nextActivityClass);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

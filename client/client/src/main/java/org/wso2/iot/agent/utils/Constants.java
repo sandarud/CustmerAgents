@@ -874,6 +874,7 @@ public class Constants {
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
     public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";
+    public static final String ENROLLMENT_TYPE = "ENROLLMENT_TYPE";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";

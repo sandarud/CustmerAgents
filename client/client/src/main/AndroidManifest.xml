@@ -112,6 +112,8 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m" >
         <activity android:name=".activities.RingActivity"/>
+        <activity android:name=".activities.EnrollmetSelectionActivity"/>
+        <activity android:name=".activities.Enrollment_instructions" />
         <activity android:name=".activities.KioskVideoActivity"/>
         <activity android:name=".activities.QrScanActivity"/>
         <activity android:name=".activities.RegistrationActivity"/>

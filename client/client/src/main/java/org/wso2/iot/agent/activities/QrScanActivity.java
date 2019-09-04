@@ -165,48 +165,14 @@ public class QrScanActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
 
-        final Button btn_manual = findViewById(R.id.qr_manual);
-        btn_manual.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                PopupMenu popup = new PopupMenu(QrScanActivity.this, btn_manual);
-                popup.getMenu().add(Menu.NONE, 2, Menu.NONE, "BYOD Enrollment ");
-                popup.getMenu().add(Menu.NONE, 1, Menu.NONE, "COPE Enrollment ");
-
-                popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                    @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        if (item.getItemId() == 1) {
-                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                                 Constants.OWNERSHIP_COPE);
-                            startActivity(Constants.OWNERSHIP_COPE);
-                        } else {
-                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                                 Constants.OWNERSHIP_BYOD);
-                            startActivity(Constants.OWNERSHIP_BYOD);
-                        }
-                        return true;
-                    }
-                });
-                popup.show();
-            }
-        });
-        Button buttonScn = findViewById(R.id.qr_search);
-        buttonScn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                LinearLayout layout = findViewById(R.id.scn);
-                IntentIntegrator scanIntegrator = new IntentIntegrator(QrScanActivity.this);
-                scanIntegrator.setPrompt("Scan");
-                scanIntegrator.setBeepEnabled(true);
-                scanIntegrator.setCameraId(0);
-                scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
-                scanIntegrator.setOrientationLocked(false);
-                scanIntegrator.setBarcodeImageEnabled(true);
-                scanIntegrator.initiateScan();
-            }
-        });
+        IntentIntegrator scanIntegrator = new IntentIntegrator(QrScanActivity.this);
+        scanIntegrator.setPrompt("Scan");
+        scanIntegrator.setBeepEnabled(true);
+        scanIntegrator.setCameraId(0);
+        scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
+        scanIntegrator.setOrientationLocked(false);
+        scanIntegrator.setBarcodeImageEnabled(true);
+        scanIntegrator.initiateScan();
        startService();
     }
 
@@ -252,25 +218,6 @@ public class QrScanActivity extends AppCompatActivity {
         } catch (Exception e) {
             Log.i(TAG, "IResultCallback registering failed " + e);
         }
-    }
-
-    private void startActivity(String ownership) {
-        //noinspection ConstantConditions
-        if (ownership.equals(Constants.OWNERSHIP_COPE)) {
-            instantiatedActivityClass = ServerConfigsActivity.class;
-        } else if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
-            instantiatedActivityClass = AlreadyRegisteredActivity.class;
-        } else if (Preference.hasPreferenceKey(this, Constants.TOKEN_EXPIRED) || Constants.IS_CLOUD) {
-            instantiatedActivityClass = AuthenticationActivity.class;
-        } else if (hasWorkProfileCapability()) {
-            instantiatedActivityClass = WorkProfileSelectionActivity.class;
-        } else {
-            instantiatedActivityClass = ServerConfigsActivity.class;
-        }
-        Intent intent = new Intent(getApplicationContext(), instantiatedActivityClass);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        startActivity(intent);
-        finish();
     }
 
     @Override
