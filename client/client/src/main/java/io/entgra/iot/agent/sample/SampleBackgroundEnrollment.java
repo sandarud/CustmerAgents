@@ -299,7 +299,8 @@ public class SampleBackgroundEnrollment extends Activity {
             // Start enrollment with credentials. We are using ILicenseCallback to prompt license text
             // to user. If ILicenseCallback param set to null, IEnrollmentService will bypass the
             // license prompt and continue the enrollment flow.
-            enrollmentService.enrollWithCredentials(serverUrl, Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP), tenantDomain,
+            enrollmentService.enrollWithCredentials(serverUrl,
+                    Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP), tenantDomain,
                     username, password, new ILicenseCallback.Stub() {
                         @Override
                         public void onLicensePrompt(final String licenseText) {

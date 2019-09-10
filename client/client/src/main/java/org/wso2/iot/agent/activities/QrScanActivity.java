@@ -1,3 +1,37 @@
+/*
+ * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ *
+ * WSO2 Inc. licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied. See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ *
+ *  Copyright (c) 2019, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ *
+ *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
+ *  Version 2.0 (the "License"); you may not use this file except
+ *  in compliance with the License.
+ *  You may obtain a copy of the License at
+ *
+ *  http://www.apache.org/licenses/LICENSE-2.0
+ *
+ *  Unless required by applicable law or agreed to in writing,
+ *  software distributed under the License is distributed on an
+ *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ *  KIND, either express or implied. See the License for the
+ *  specific language governing permissions and limitations
+ *  under the License.
+ */
 package org.wso2.iot.agent.activities;
 
 import android.app.AlertDialog;
@@ -45,7 +79,9 @@ import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
 
-
+/**
+ * Activity that reads the qr code and enroll the android agent
+ */
 public class QrScanActivity extends AppCompatActivity {
 
     private static final String TAG = QrScanActivity.class.getSimpleName();
@@ -61,41 +97,30 @@ public class QrScanActivity extends AppCompatActivity {
     private boolean isEnrolled = false;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
+        @Override public void onServiceDisconnected(ComponentName name) {
             mServiceBound = false;
             Log.i(TAG, "Service disconnected");
         }
 
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder service) {
+        @Override public void onServiceConnected(ComponentName name, IBinder service) {
             Log.i(TAG, "Service connected");
             mServiceBound = true;
             enrollmentService = IEnrollmentService.Stub.asInterface(service);
 
             try {
                 enrollmentService.enrollmentStatus(new IResultCallback.Stub() {
-                    @Override
-                    public void onSuccess(String msg) {
-                        if (msg.contains("REMOVED")) {
-                            isEnrolled = false;
-                        } else {
-                            isEnrolled = true;
-                        }
+                    @Override public void onSuccess(String msg) {
+                        isEnrolled = !msg.contains("REMOVED");
                     }
 
-                    @Override
-                    public void onFail(final String msg) {
+                    @Override public void onFail(final String msg) {
                         Log.e(TAG, msg);
                         runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                        QrScanActivity.this,
-                                        getResources().getString(R.string.error_registration_failed),
-                                        msg,
-                                        getResources().getString(R.string.button_ok),
-                                        null);
+                            @Override public void run() {
+                                AlertDialog.Builder alertDialog = CommonDialogUtils
+                                        .getAlertDialogWithOneButtonAndTitle(QrScanActivity.this,
+                                                getResources().getString(R.string.error_registration_failed), msg,
+                                                getResources().getString(R.string.button_ok), null);
                                 alertDialog.show();
                             }
                         });
@@ -103,12 +128,10 @@ public class QrScanActivity extends AppCompatActivity {
                 });
             } catch (Exception e) {
                 Log.e(TAG, "Exception when registering IResultCallback", e);
-                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                        QrScanActivity.this,
-                        getResources().getString(R.string.error_registration_failed),
-                        e.getMessage(),
-                        getResources().getString(R.string.button_ok),
-                        null);
+                AlertDialog.Builder alertDialog = CommonDialogUtils
+                        .getAlertDialogWithOneButtonAndTitle(QrScanActivity.this,
+                                getResources().getString(R.string.error_registration_failed), e.getMessage(),
+                                getResources().getString(R.string.button_ok), null);
                 alertDialog.show();
             }
         }
@@ -116,12 +139,10 @@ public class QrScanActivity extends AppCompatActivity {
     private ProgressDialog progressDialog;
     private boolean isInitializing = false;
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(final Context context, Intent intent) {
+        @Override public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
                 runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
+                    @Override public void run() {
                         if (progressDialog != null && progressDialog.isShowing()) {
                             progressDialog.dismiss();
                         }
@@ -149,8 +170,7 @@ public class QrScanActivity extends AppCompatActivity {
         }
     };
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
 
@@ -162,7 +182,7 @@ public class QrScanActivity extends AppCompatActivity {
         scanIntegrator.setOrientationLocked(false);
         scanIntegrator.setBarcodeImageEnabled(true);
         scanIntegrator.initiateScan();
-       startService();
+        startService();
     }
 
     private void EnrollAgent(String host, String type, String token) {
@@ -170,17 +190,15 @@ public class QrScanActivity extends AppCompatActivity {
             Log.e(TAG, "Enrollment service not running");
             return;
         }
-        progressDialog = ProgressDialog.show(QrScanActivity.this,
-                                             getResources().getString(R.string.dialog_authenticate),
-                                             getResources().getString(R.string.dialog_message_please_wait), true);
+        progressDialog = ProgressDialog
+                .show(QrScanActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
         try {
             enrollmentService.enrollWithToken(host, type, token, new ILicenseCallback.Stub() {
-                @Override
-                public void onLicensePrompt(final String licenseText) {
+                @Override public void onLicensePrompt(final String licenseText) {
                     Log.i(TAG, "Prompting accept licence");
                     runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
+                        @Override public void run() {
                             if (progressDialog != null && progressDialog.isShowing()) {
                                 progressDialog.dismiss();
 
@@ -191,15 +209,13 @@ public class QrScanActivity extends AppCompatActivity {
 
                 }
             }, new IResultCallback.Stub() {
-                @Override
-                public void onSuccess(String msg) {
+                @Override public void onSuccess(String msg) {
                     Log.i(TAG, "Enrollment success: " + msg);
                     isInitializing = true;
 
                 }
 
-                @Override
-                public void onFail(String msg) {
+                @Override public void onFail(String msg) {
                     Log.i(TAG, "Enrollment failed: " + msg);
 
                 }
@@ -209,8 +225,7 @@ public class QrScanActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+    @Override protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
         IntentResult scanningResult = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
@@ -232,13 +247,11 @@ public class QrScanActivity extends AppCompatActivity {
 
                 if (enrollmentType.equals(Constants.WORK_PROFILE)) {
                     Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                         Constants.OWNERSHIP_BYOD);
+                            Constants.OWNERSHIP_BYOD);
                 } else {
-                    Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                         enrollmentType);
+                    Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, enrollmentType);
                 }
-                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST,
-                                     serverIp);
+                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
 
                 if (enrollmentType.equals(Constants.WORK_PROFILE) && hasWorkProfileCapability()) {
                     Intent workProfileIntent = new Intent(this, WorkProfileManager.class);
@@ -250,26 +263,29 @@ public class QrScanActivity extends AppCompatActivity {
                     startActivity(workProfileIntent);
                     finish();
 
-                } else if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType.equals(Constants.OWNERSHIP_COPE)) {
-                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
-                    startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
-
                 } else {
-                    if (isEnrolled) {
-                        Log.i(TAG, "The device is already enrolled ");
+                    if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
+                            .equals(Constants.OWNERSHIP_COPE)) {
+                        Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
+                        startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
+
                     } else {
-                        EnrollAgent(serverIp, enrollmentType, token);
+                        if (isEnrolled) {
+                            Log.i(TAG, "The device is already enrolled ");
+                        } else {
+                            EnrollAgent(serverIp, enrollmentType, token);
+                        }
                     }
                 }
 
             } catch (Exception e) {
                 Log.e(TAG, "Get values from QR json ERROR" + e);
-                Toast.makeText(this,"Invalid QR Code",Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Invalid QR Code", Toast.LENGTH_SHORT).show();
             }
         }
     }
 
-    private void startService(){
+    private void startService() {
         //Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
         //and bind with it.
         Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
@@ -291,15 +307,13 @@ public class QrScanActivity extends AppCompatActivity {
     private void showAgreement(final String licenseText, @SuppressWarnings("SameParameterValue") final String title) {
 
         QrScanActivity.this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+            @Override public void run() {
                 final Dialog dialog = new Dialog(QrScanActivity.this, R.style.Dialog);
                 dialog.setContentView(R.layout.dialog_license);
                 dialog.setCancelable(false);
 
                 WebView webView = dialog.findViewById(R.id.webViewLicense);
-                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE,
-                                            Constants.ENCODING_METHOD, null);
+                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE, Constants.ENCODING_METHOD, null);
 
                 TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
                 textViewTitle.setText(title);
@@ -308,8 +322,7 @@ public class QrScanActivity extends AppCompatActivity {
                 Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
 
                 btnAgree.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                    @Override public void onClick(View v) {
                         Preference.putBoolean(QrScanActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
                         dialog.dismiss();
                         //load the next intent based on ownership type
@@ -322,8 +335,7 @@ public class QrScanActivity extends AppCompatActivity {
                 });
 
                 btnCancel.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                    @Override public void onClick(View v) {
                         dialog.dismiss();
                         CommonUtils.clearClientCredentials(QrScanActivity.this);
                         Intent intentSplash = new Intent(QrScanActivity.this, SplashActivity.class);
@@ -339,14 +351,13 @@ public class QrScanActivity extends AppCompatActivity {
                 });
 
                 dialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
-                    @Override
-                    public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
-                        if (keyCode == KeyEvent.KEYCODE_SEARCH &&
-                            event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
+                    @Override public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                        if (keyCode == KeyEvent.KEYCODE_SEARCH
+                                && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
                             return true;
                         } else {
-                            return keyCode == KeyEvent.KEYCODE_BACK &&
-                                   event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+                            return keyCode == KeyEvent.KEYCODE_BACK
+                                    && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
                         }
                     }
                 });
@@ -366,13 +377,13 @@ public class QrScanActivity extends AppCompatActivity {
 
     public void enableKioskActivity() {
 
-        DevicePolicyManager devicePolicyManager =
-                (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) this
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             // Setting Agent App to Lock Task mode
-            devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+            devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
 
             // Disallowing Safe Boot
             setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
@@ -380,9 +391,8 @@ public class QrScanActivity extends AppCompatActivity {
         //Setting permissions
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                                                            Constants.AGENT_PACKAGE, permission,
-                                                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin, Constants.AGENT_PACKAGE, permission,
+                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
             }
         }
         Intent intent = new Intent(this, KioskActivity.class);
@@ -390,9 +400,9 @@ public class QrScanActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void setUserRestriction(DevicePolicyManager devicePolicyManager,
-                                    ComponentName adminComponentName, String restriction, boolean disallow) {
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP) private void setUserRestriction(
+            DevicePolicyManager devicePolicyManager, ComponentName adminComponentName, String restriction,
+            boolean disallow) {
         if (disallow) {
             devicePolicyManager.addUserRestriction(adminComponentName, restriction);
         } else {
@@ -400,8 +410,7 @@ public class QrScanActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onDestroy() {
+    @Override protected void onDestroy() {
         super.onDestroy();
         unregisterReceiver(syncUpdateReceiver);
         if (mServiceBound) {
@@ -409,16 +418,14 @@ public class QrScanActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onResume() {
+    @Override protected void onResume() {
         super.onResume();
         if (progressDialog != null) {
             progressDialog.show();
         }
     }
 
-    @Override
-    protected void onPause() {
+    @Override protected void onPause() {
         super.onPause();
         if (progressDialog != null && progressDialog.isShowing()) {
             progressDialog.dismiss();

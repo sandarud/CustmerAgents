@@ -154,7 +154,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         RelativeLayout relativeLayout = this.findViewById(R.id.relavtiveLayoutAuthentication);
 
         //noinspection ConstantConditions
-        if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP).equals(Constants.OWNERSHIP_COSU)) {
+        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                .equals(Constants.OWNERSHIP_COSU)) {
             relativeLayout.setVisibility(RelativeLayout.GONE);
         }
         etDomain = findViewById(R.id.etDomain);

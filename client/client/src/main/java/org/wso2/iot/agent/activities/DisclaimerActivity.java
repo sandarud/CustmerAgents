@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -51,21 +51,22 @@ import org.wso2.iot.agent.utils.Response;
  */
 public class DisclaimerActivity extends Activity {
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_disclaimer);
         Button btnContinue = findViewById(R.id.btn_continue);
         btnContinue.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 Class<?> nextActivityClass;
-                if (Constants.OWNERSHIP_COSU.equals(Preference.getString(getApplicationContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                if (Constants.OWNERSHIP_COSU.equals(Preference
+                        .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
                     nextActivityClass = KioskActivity.class;
-                } else if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
-                    nextActivityClass = AlreadyRegisteredActivity.class;
                 } else {
-                    nextActivityClass = EnrollmentSelectionActivity.class;
+                    if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
+                        nextActivityClass = AlreadyRegisteredActivity.class;
+                    } else {
+                        nextActivityClass = EnrollmentSelectionActivity.class;
+                    }
                 }
                 Intent intent = new Intent(getApplicationContext(), nextActivityClass);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -75,8 +76,7 @@ public class DisclaimerActivity extends Activity {
         });
         Button btnExit = findViewById(R.id.btn_exit);
         btnExit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
+            @Override public void onClick(View v) {
                 finish();
             }
         });
