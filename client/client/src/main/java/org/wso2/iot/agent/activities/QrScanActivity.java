@@ -17,13 +17,9 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.webkit.WebView;
 import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -52,16 +48,9 @@ import io.entgra.iot.agent.api.IResultCallback;
 
 public class QrScanActivity extends AppCompatActivity {
 
-    static final int ACTIVATION_REQUEST = 47; //Request ID for Device Administrator
     private static final String TAG = QrScanActivity.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
-    private static Class<?> instantiatedActivityClass = null;
-    private final BroadcastReceiver syncReciver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
 
-        }
-    };
     String content;
     Context context;
     private String token;
@@ -176,7 +165,7 @@ public class QrScanActivity extends AppCompatActivity {
        startService();
     }
 
-    private void bckEnrollAgent(String host, String type, String token) {
+    private void EnrollAgent(String host, String type, String token) {
         if (!mServiceBound) {
             Log.e(TAG, "Enrollment service not running");
             return;
@@ -225,9 +214,9 @@ public class QrScanActivity extends AppCompatActivity {
         super.onActivityResult(requestCode, resultCode, data);
 
         IntentResult scanningResult = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-        if (requestCode == 123) {
+        if (requestCode == Constants.ADMIN_ENABLE_INFO_REQUEST_CODE) {
             if (data != null && data.getExtras().getBoolean(Constants.IS_DEVICE_OWNER_ENABLED)) {
-                bckEnrollAgent(serverIp, enrollmentType, token);
+                EnrollAgent(serverIp, enrollmentType, token);
             }
         }
         if (scanningResult != null) {
@@ -262,14 +251,14 @@ public class QrScanActivity extends AppCompatActivity {
                     finish();
 
                 } else if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType.equals(Constants.OWNERSHIP_COPE)) {
-                    Intent intentCope = new Intent(this, AdminEnableInfo.class);
-                    startActivityForResult(intentCope, 123);
+                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
+                    startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
 
                 } else {
                     if (isEnrolled) {
                         Log.i(TAG, "The device is already enrolled ");
                     } else {
-                        bckEnrollAgent(serverIp, enrollmentType, token);
+                        EnrollAgent(serverIp, enrollmentType, token);
                     }
                 }
 

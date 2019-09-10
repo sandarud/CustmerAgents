@@ -4,20 +4,13 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.nfc.Tag;
 import android.os.Build;
 import android.os.Handler;
-import android.service.trust.TrustAgentService;
-import android.util.Log;
-import android.util.TimedRemoteCaller;
-import android.view.View;
-import android.widget.Button;
-import android.widget.Toast;
+
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
-import com.android.internal.telephony.SmsHeader;
-import org.wso2.iot.agent.BuildConfig;
+
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.Constants;
@@ -26,9 +19,9 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.Timer;
 import java.util.TimerTask;
 
-public class AdminEnableInfo extends AppCompatActivity {
+public class DeviceOwnerEnableInfo extends AppCompatActivity {
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
-    private static final String TAG = AdminEnableInfo.class.getSimpleName();
+    private static final String TAG = DeviceOwnerEnableInfo.class.getSimpleName();
     private Handler handler = new Handler();
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmDeviceAdmin;

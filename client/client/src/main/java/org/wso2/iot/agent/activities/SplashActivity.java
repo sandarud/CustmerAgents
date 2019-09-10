@@ -45,8 +45,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
-import android.widget.Toast;
-import io.entgra.iot.agent.sample.SampleBackgroundEnrollment;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
@@ -138,7 +136,7 @@ public class SplashActivity extends Activity {
         } else if (hasWorkProfileCapability()) {
             instantiatedActivityClass = WorkProfileSelectionActivity.class;
         } else {
-            instantiatedActivityClass = EnrollmetSelectionActivity.class;
+            instantiatedActivityClass = EnrollmentSelectionActivity.class;
         }
         Intent intent = new Intent(getApplicationContext(), instantiatedActivityClass);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

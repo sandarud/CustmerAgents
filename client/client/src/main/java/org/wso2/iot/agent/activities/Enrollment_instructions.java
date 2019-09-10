@@ -83,7 +83,7 @@ public class Enrollment_instructions extends AppCompatActivity {
         qrLayout.setVisibility(View.GONE);
 
         if (extras != null) {
-            if (extras.getString(Constants.ENROLLMENT_TYPE).equals("QR")){
+            if (extras.getBoolean(Constants.IS_ENROLLMENT_TYPE_QR)){
                 qrLayout.setVisibility(View.VISIBLE);
             }else {
                 manualLayout.setVisibility(View.VISIBLE);

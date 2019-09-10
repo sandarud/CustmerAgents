@@ -10,28 +10,28 @@ import android.widget.Button;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
-public class EnrollmetSelectionActivity extends AppCompatActivity {
+public class EnrollmentSelectionActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_enrollmet_selection);
 
-        Button qr_button = findViewById(R.id.qr_enroll);
-        qr_button.setOnClickListener(new View.OnClickListener() {
+        Button qrButton = findViewById(R.id.qr_enroll);
+        qrButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent qrIntent = new Intent(getApplicationContext(),Enrollment_instructions.class);
-                qrIntent.putExtra(Constants.ENROLLMENT_TYPE,"QR");
+                qrIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR,true);
                 startActivity(qrIntent);
             }
         });
-        Button manual_enroll = findViewById(R.id.enroll_manual);
-        manual_enroll.setOnClickListener(new View.OnClickListener() {
+        final Button manualEnroll = findViewById(R.id.enroll_manual);
+        manualEnroll.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent manualIntent = new Intent(getApplicationContext(),Enrollment_instructions.class);
-                manualIntent.putExtra(Constants.ENROLLMENT_TYPE,"manual");
+                manualIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR,false);
                 startActivity(manualIntent);
             }
         });

@@ -266,6 +266,7 @@ public class Constants {
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
+    public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final String MIME_TYPE = "text/html";
@@ -283,6 +284,7 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final int CERT_INSTALL_ID = -1;
+    public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
     /**
      * Log publishers
