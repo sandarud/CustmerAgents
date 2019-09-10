@@ -31,6 +31,7 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
         @Override
         public void run() {
             // post a runnable to the handler
+            // waiting until user enables the device owner using ADB
             handler.post(new Runnable() {
                 @Override
                 public void run() {
