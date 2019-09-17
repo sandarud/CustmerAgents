@@ -74,7 +74,8 @@ public class ScreenShareActivity extends Activity {
             Log.e(TAG, "Medial Projection Manager unavailable");
         }
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             startLockTask();
         }
     }
@@ -93,7 +94,8 @@ public class ScreenShareActivity extends Activity {
             }
         }
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             Intent i = new Intent(this, KioskActivity.class);
             startActivity(i);
         }
@@ -104,8 +106,9 @@ public class ScreenShareActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)) &&
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             stopLockTask();
         }
     }

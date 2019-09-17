@@ -59,14 +59,15 @@ import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.RequiresApi;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
+
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -81,10 +82,6 @@ public class EnableProfileActivity extends Activity {
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
-    private boolean isFromQR = false;
-    private ProgressDialog progressDialog;
-    private boolean isInitializing = false;
-    private String token = null;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -102,25 +99,18 @@ public class EnableProfileActivity extends Activity {
                 enrollmentService.enrollmentStatus(new IResultCallback.Stub() {
                     @Override
                     public void onSuccess(String msg) {
-                        if (msg.contains("REMOVED")) {
-                            isEnrolled = false;
-                        } else {
-                            isEnrolled = true;
-                        }
+                        isEnrolled = !msg.contains("REMOVED");
                     }
 
                     @Override
                     public void onFail(final String msg) {
                         Log.e(TAG, msg);
                         runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                        EnableProfileActivity.this,
-                                        getResources().getString(R.string.error_registration_failed),
-                                        msg,
-                                        getResources().getString(R.string.button_ok),
-                                        null);
+                            @Override public void run() {
+                                AlertDialog.Builder alertDialog = CommonDialogUtils
+                                        .getAlertDialogWithOneButtonAndTitle(EnableProfileActivity.this,
+                                                getResources().getString(R.string.error_registration_failed), msg,
+                                                getResources().getString(R.string.button_ok), null);
                                 alertDialog.show();
                             }
                         });
@@ -128,24 +118,22 @@ public class EnableProfileActivity extends Activity {
                 });
             } catch (Exception e) {
                 Log.e(TAG, "Exception when registering IResultCallback", e);
-                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                        EnableProfileActivity.this,
-                        getResources().getString(R.string.error_registration_failed),
-                        e.getMessage(),
-                        getResources().getString(R.string.button_ok),
-                        null);
+                AlertDialog.Builder alertDialog = CommonDialogUtils
+                        .getAlertDialogWithOneButtonAndTitle(EnableProfileActivity.this,
+                                getResources().getString(R.string.error_registration_failed), e.getMessage(),
+                                getResources().getString(R.string.button_ok), null);
                 alertDialog.show();
             }
         }
     };
-
+    private boolean isFromQR = false;
+    private ProgressDialog progressDialog;
+    private boolean isInitializing = false;
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(final Context context, Intent intent) {
+        @Override public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
                 runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
+                    @Override public void run() {
                         if (progressDialog != null && progressDialog.isShowing()) {
                             progressDialog.dismiss();
                         }
@@ -161,16 +149,17 @@ public class EnableProfileActivity extends Activity {
             }
         }
     };
+    private String token = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            isFromQR = extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR,false);
+            isFromQR = extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, false);
             token = extras.getString(Constants.PROVISIONING_TOKEN);
             if (isFromQR) {
-                Intent intent = new Intent("io.entgra.iot.agent.enrollment.START_SERVICE");
+                Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
                 intent.setPackage(Constants.AGENT_PACKAGE);
                 startService(intent);
                 bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
@@ -189,8 +178,7 @@ public class EnableProfileActivity extends Activity {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void enableProfile() {
-        DevicePolicyManager manager =
-                (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        DevicePolicyManager manager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         ComponentName componentName = AgentDeviceAdminReceiver.getComponentName(this);
         if (manager != null) {
             // This is the name for the newly created managed profile.
@@ -198,46 +186,43 @@ public class EnableProfileActivity extends Activity {
             // Enable the profile.
             manager.setProfileEnabled(componentName);
 
-            if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) == null){
-                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                     Constants.OWNERSHIP_BYOD);
+            if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) == null) {
+                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
             }
-            if(isFromQR) {
+            if (isFromQR) {
                 final Handler handler = new Handler();
                 handler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
+                    @Override public void run() {
                         if (mServiceBound) {
-                            bckEnrollAgent(Preference.getString(getApplicationContext(),
-                                                                Constants.PreferenceFlag.SHARED_DEFAULT_HOST), Constants.OWNERSHIP_BYOD, token);
+                            enrollAgent(Preference
+                                            .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_HOST),
+                                    Constants.OWNERSHIP_BYOD, token);
                         } else {
                             handler.postDelayed(this, 1000);
                         }
                     }
                 }, 1000);
-            }else {
+            } else {
                 Intent intent = new Intent(this, ServerConfigsActivity.class);
                 startActivity(intent);
             }
         }
     }
 
-    private void bckEnrollAgent(String host, String type, String token) {
+    private void enrollAgent(String host, String type, String token) {
         if (!mServiceBound) {
             Log.e(TAG, "Enrollment service not running");
             return;
         }
-        progressDialog = ProgressDialog.show(EnableProfileActivity.this,
-                                             getResources().getString(R.string.dialog_authenticate),
-                                             getResources().getString(R.string.dialog_message_please_wait), true);
+        progressDialog = ProgressDialog
+                .show(EnableProfileActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
         try {
             enrollmentService.enrollWithToken(host, type, token, new ILicenseCallback.Stub() {
-                @Override
-                public void onLicensePrompt(final String licenseText) {
+                @Override public void onLicensePrompt(final String licenseText) {
                     Log.i(TAG, "Prompting accept licence");
                     runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
+                        @Override public void run() {
                             if (progressDialog != null && progressDialog.isShowing()) {
                                 progressDialog.dismiss();
 
@@ -246,8 +231,7 @@ public class EnableProfileActivity extends Activity {
                         }
                     });
                 }
-            },
-            new IResultCallback.Stub() {
+            }, new IResultCallback.Stub() {
                 @Override
                 public void onSuccess(String msg) {
                     Log.i(TAG, "Enrollment success: " + msg);
@@ -258,8 +242,7 @@ public class EnableProfileActivity extends Activity {
                 public void onFail(String msg) {
                     Log.i(TAG, "Enrollment failed: " + msg);
                 }
-            }
-            );
+            });
         } catch (Exception e) {
             Log.i(TAG, "IResultCallback registering failed " + e);
         }
@@ -274,15 +257,13 @@ public class EnableProfileActivity extends Activity {
     private void showAgreement(final String licenseText, @SuppressWarnings("SameParameterValue") final String title) {
 
         EnableProfileActivity.this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+            @Override public void run() {
                 final Dialog dialog = new Dialog(EnableProfileActivity.this, R.style.Dialog);
                 dialog.setContentView(R.layout.dialog_license);
                 dialog.setCancelable(false);
 
                 WebView webView = dialog.findViewById(R.id.webViewLicense);
-                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE,
-                                            Constants.ENCODING_METHOD, null);
+                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE, Constants.ENCODING_METHOD, null);
 
                 TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
                 textViewTitle.setText(title);
@@ -291,8 +272,7 @@ public class EnableProfileActivity extends Activity {
                 Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
 
                 btnAgree.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                    @Override public void onClick(View v) {
                         Preference.putBoolean(EnableProfileActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
                         dialog.dismiss();
                         //load the next intent based on ownership type
@@ -305,8 +285,7 @@ public class EnableProfileActivity extends Activity {
                 });
 
                 btnCancel.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
+                    @Override public void onClick(View v) {
                         dialog.dismiss();
                         CommonUtils.clearClientCredentials(EnableProfileActivity.this);
                         Intent intentSplash = new Intent(EnableProfileActivity.this, SplashActivity.class);
@@ -322,14 +301,13 @@ public class EnableProfileActivity extends Activity {
                 });
 
                 dialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
-                    @Override
-                    public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
-                        if (keyCode == KeyEvent.KEYCODE_SEARCH &&
-                            event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
+                    @Override public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                        if (keyCode == KeyEvent.KEYCODE_SEARCH
+                                && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
                             return true;
                         } else {
-                            return keyCode == KeyEvent.KEYCODE_BACK &&
-                                   event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+                            return keyCode == KeyEvent.KEYCODE_BACK
+                                    && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
                         }
                     }
                 });
@@ -338,6 +316,7 @@ public class EnableProfileActivity extends Activity {
             }
         });
     }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();

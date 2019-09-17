@@ -136,7 +136,8 @@ public class ApplicationManager {
                 String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
                         Constants.APP_FILE_SUFFIX;
                 //noinspection ConstantConditions
-                if (Constants.OWNERSHIP_COSU.equals(Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                if (Constants.OWNERSHIP_COSU
+                        .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
                     fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
                 }
                 File file = new File(downloadDirectoryPath, fileName);
@@ -456,7 +457,8 @@ public class ApplicationManager {
         Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_STARTED);
         String fileName;
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             if (appUrl.lastIndexOf("/") > 0) {
                 fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);
                 Preference.putString(context, Constants.COSU_APP_FILE_NAME, fileName);

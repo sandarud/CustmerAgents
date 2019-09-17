@@ -81,14 +81,4 @@ public class DisclaimerActivity extends Activity {
             }
         });
     }
-
-    /**
-     * Check capability to have a separate managed profile.
-     */
-    private boolean hasWorkProfileCapability() {
-        DeviceState state = new DeviceState(this);
-        Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
-        return androidForWorkCompatibility.getCode();
-    }
-
 }

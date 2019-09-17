@@ -45,6 +45,7 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
+import android.util.Log;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -67,11 +68,13 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
     private Timer timer = null;
     // this will run when timer elapses
     final TimerTask ownerCheckTimer = new TimerTask() {
-        @Override public void run() {
+        @Override
+        public void run() {
             // post a runnable to the handler
             // waiting until user enables the device owner using ADB
             handler.post(new Runnable() {
-                @Override public void run() {
+                @Override
+                public void run() {
                     timer = null;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                         if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
@@ -79,6 +82,7 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
                             Intent intent = new Intent();
                             intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);
                             setResult(RESULT_OK, intent);
+                            Log.d(TAG, "Device owner enabled");
                             finish();
                         }
                     }
@@ -87,25 +91,23 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
         }
     };
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_enable_info);
         devicePolicyManager = (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
-
         timer = new Timer();
         timer.schedule(ownerCheckTimer, 0, 1000);
-
     }
 
     public void enableActivity() {
-
         if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
                 .equals(Constants.OWNERSHIP_COSU)) {
-
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 // Setting Agent App to Lock Task mode
                 devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
+                Log.d(TAG, "Agent lock task mode enabled");
 
                 // Disallowing Safe Boot
                 setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
@@ -115,13 +117,13 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
                 for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
                     devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin, Constants.AGENT_PACKAGE, permission,
                             DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-
                 }
             }
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP) private void setUserRestriction(
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setUserRestriction(
             DevicePolicyManager devicePolicyManager, ComponentName adminComponentName, String restriction,
             boolean disallow) {
         if (disallow) {
@@ -131,7 +133,8 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
         }
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         super.onDestroy();
         if (timer != null) {
             timer.cancel();

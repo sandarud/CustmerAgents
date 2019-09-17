@@ -87,7 +87,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         super.onDisabled(context, intent);
 
         //noinspection ConstantConditions
-        if (!Constants.OWNERSHIP_COSU.equals(Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (!Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             Toast.makeText(context, R.string.device_admin_disabled,
                     Toast.LENGTH_LONG).show();
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
@@ -106,7 +107,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
      */
     private void startUnRegistration(Context context) {
         //noinspection ConstantConditions
-        if (!Constants.OWNERSHIP_COSU.equals(Preference.getString(context,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (!Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
                 CommonUtils.callSecuredAPI(context,
@@ -169,22 +171,21 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle = null;
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-                persistableBundle = intent.getParcelableExtra(
-                        DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
+                persistableBundle = intent
+                        .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
                     String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
-                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                         ownership);
-                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST,
-                                         defaultHost);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, ownership);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
                     if (Constants.WORK_PROFILE.equals(ownership)) {
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
                         intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
-                        intentEnableProfile.putExtra(Constants.PROVISIONING_TOKEN, persistableBundle.getString(Constants.PROVISIONING_TOKEN));
+                        intentEnableProfile.putExtra(Constants.PROVISIONING_TOKEN,
+                                persistableBundle.getString(Constants.PROVISIONING_TOKEN));
                         intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
                         context.startActivity(intentEnableProfile);
                     }

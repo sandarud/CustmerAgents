@@ -58,6 +58,8 @@
     <string name="toast_message_reboot_failed">Device reboot failed due to insufficient privileges</string>
     <string name="toast_message_disenroll">Device disenrolled</string>
     <string name="toast_message_disabled_reload">Admin has disabled page reload</string>
+    <string name="toast_message_invalid_QR_code">Invalid QR Code.Please check android configurations and retry again.</string>
+    <string name="toast_message_reading_QR_code_error">QR reader failed.Please try again.</string>
 
 
     <!-- INTENT EXTRAS -->

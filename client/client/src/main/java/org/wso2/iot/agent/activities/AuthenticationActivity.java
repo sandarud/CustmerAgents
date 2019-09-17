@@ -227,12 +227,14 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         //noinspection ConstantConditions
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             startLockTask();
         }
 
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))
+                && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             TextView textViewWipeData = findViewById(R.id.textViewWipeData);
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new OnClickListener() {
@@ -330,7 +332,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             Intent intent = getIntent();
             if (intent.hasExtra("android.app.extra.token")) {
                 adminAccessToken = intent.getStringExtra("android.app.extra.token");
@@ -820,7 +823,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     private void requestWriteSettingsPermission() {
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(this)) {
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
                         getResources().getString(R.string.dialog_write_settings_title),

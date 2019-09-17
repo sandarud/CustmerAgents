@@ -125,7 +125,8 @@ public class SplashActivity extends Activity {
 
     private void startActivity() {
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             instantiatedActivityClass = KioskActivity.class;
         } else if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = AlreadyRegisteredActivity.class;
@@ -133,7 +134,7 @@ public class SplashActivity extends Activity {
             instantiatedActivityClass = AuthenticationActivity.class;
         } else if (Constants.DISCLAIMER_ENABLED) {
             instantiatedActivityClass = DisclaimerActivity.class;
-        } else if (hasWorkProfileCapability()) {
+        } else if (CommonUtils.hasWorkProfileCapability(this)) {
             instantiatedActivityClass = WorkProfileSelectionActivity.class;
         } else {
             instantiatedActivityClass = EnrollmentSelectionActivity.class;
@@ -142,15 +143,6 @@ public class SplashActivity extends Activity {
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
         finish();
-    }
-
-    /**
-     * Check capability to have a separate managed profile.
-     */
-    private boolean hasWorkProfileCapability() {
-        DeviceState state = new DeviceState(this);
-        Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
-        return androidForWorkCompatibility.getCode();
     }
 
 }

@@ -144,6 +144,7 @@ public class Constants {
     public static final String PROVISIONING_TOKEN = "android.app.extra.token";
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String PROVISIONING_DEFAULT_OWNERSHIP = "android.app.extra.defaultOwner";
+    public static final String PROVISIONING_ADMIN_EXTRAS_BUNDLE = "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE";
     public static final String PROVISIONING_WORK_PROFILE = "android.app.extra.workProfile";
     public static final String PROVISIONING_SERVER_IP = "android.app.extra.serverIp";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";

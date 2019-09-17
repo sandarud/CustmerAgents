@@ -54,12 +54,14 @@ public class WorkProfileManager extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
             Bundle extras = getIntent().getExtras();
             if (extras != null) {
-                if (extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR)){
-                PersistableBundle bundle = new PersistableBundle();
-                bundle.putString(Constants.PROVISIONING_TOKEN, extras.getString(Constants.PROVISIONING_TOKEN));
-                bundle.putString(Constants.PROVISIONING_DEFAULT_OWNERSHIP, extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
-                bundle.putString(Constants.PROVISIONING_SERVER_IP, extras.getString(Constants.PROVISIONING_SERVER_IP));
-                intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, bundle);
+                if (extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR)) {
+                    PersistableBundle bundle = new PersistableBundle();
+                    bundle.putString(Constants.PROVISIONING_TOKEN, extras.getString(Constants.PROVISIONING_TOKEN));
+                    bundle.putString(Constants.PROVISIONING_DEFAULT_OWNERSHIP,
+                            extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
+                    bundle.putString(Constants.PROVISIONING_SERVER_IP,
+                            extras.getString(Constants.PROVISIONING_SERVER_IP));
+                    intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, bundle);
                 }
             }
         }

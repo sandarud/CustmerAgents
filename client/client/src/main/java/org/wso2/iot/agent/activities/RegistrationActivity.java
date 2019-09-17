@@ -241,7 +241,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 					CommonDialogUtils.stopProgressDialog(progressDialog);
 					//noinspection ConstantConditions //Ignore as this is set by build.prop
-					if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+					if (Constants.OWNERSHIP_COSU
+							.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 						loadKioskActivity();
 					} else {
 						loadAlreadyRegisteredActivity();

@@ -80,6 +80,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Operation;
@@ -1019,6 +1020,18 @@ public class CommonUtils {
             Log.w(TAG, "Device policy manager unavailable.");
             return false;
         }
+    }
+
+    /**
+     * Check capability to have a separate managed profile.
+     *
+     * @param context - Context of the caller.
+     * @return - has work profile capability or not
+     */
+    public static boolean hasWorkProfileCapability(Context context) {
+        DeviceState state = new DeviceState(context);
+        Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
+        return androidForWorkCompatibility.getCode();
     }
 
 }
