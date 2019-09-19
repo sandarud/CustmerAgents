@@ -41,6 +41,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.PersistableBundle;
+import android.os.UserManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -181,6 +182,10 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
                 // Disallowing Safe Boot
                 setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                    setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
+                    setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                }
             }
 
             //Setting permissions
