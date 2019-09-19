@@ -55,6 +55,7 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
+import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 import com.google.android.gms.tasks.OnFailureListener;
@@ -86,6 +87,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	private Context context;
 	private ProgressDialog progressDialog;
 	AndroidForWorkAccountSupport androidForWorkAccountSupport;
+	ComponentName cdmAdmin;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -95,7 +97,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
-		ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+		cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
 		androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);
 	}
 
@@ -124,7 +126,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				null);
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-			androidForWorkAccountSupport.ensureWorkingEnvironment(new WorkingEnvironmentCallback() {
+
+			WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
 				@Override
 				public void onSuccess() {
 					Log.i(TAG, "Device supports work profiles");
@@ -155,7 +158,13 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
 					registerDevices();
 				}
-			});
+			};
+
+			ManagedConfigurationsSupport managedConfigurationsSupport
+					= new ManagedConfigurationsSupport(this, cdmAdmin);
+			managedConfigurationsSupport.enableManagedConfigurations();
+			androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
+
 		} else {
 			registerDevices();
 		}
