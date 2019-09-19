@@ -176,7 +176,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 if (persistableBundle != null) {
                     String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
-                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, ownership);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
                     Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
                     CommonUtils.saveHostDetails(context, defaultHost);
 

@@ -41,22 +41,22 @@ import android.view.View;
 import android.widget.Button;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
-import org.wso2.iot.agent.utils.Response;
 
 /**
  * Activity which displays device information.
  */
 public class DisclaimerActivity extends Activity {
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_disclaimer);
         Button btnContinue = findViewById(R.id.btn_continue);
         btnContinue.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
+            @Override
+            public void onClick(View v) {
                 Class<?> nextActivityClass;
                 if (Constants.OWNERSHIP_COSU.equals(Preference
                         .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
@@ -76,7 +76,8 @@ public class DisclaimerActivity extends Activity {
         });
         Button btnExit = findViewById(R.id.btn_exit);
         btnExit.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
+            @Override
+            public void onClick(View v) {
                 finish();
             }
         });
