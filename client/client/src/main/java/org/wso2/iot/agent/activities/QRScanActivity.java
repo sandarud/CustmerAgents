@@ -227,52 +227,75 @@ public class QRScanActivity extends AppCompatActivity {
         if (scanningResult != null) {
             if (scanningResult.getContents() != null) {
                 content = scanningResult.getContents();
-            }
-            try {
-                JSONObject qrCodeData = new JSONObject(content);
-                JSONObject provisioningData = qrCodeData.getJSONObject(Constants.PROVISIONING_ADMIN_EXTRAS_BUNDLE);
-                token = provisioningData.getString(Constants.PROVISIONING_TOKEN);
-                serverIp = provisioningData.getString(Constants.PROVISIONING_SERVER_IP);
-                enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
-                if (!serverIp.isEmpty() && !enrollmentType.isEmpty() && !token.isEmpty() && !TextUtils.isEmpty(serverIp)
-                        && Patterns.WEB_URL.matcher(serverIp).matches()) {
+                try {
+                    JSONObject qrCodeData = new JSONObject(content);
+                    JSONObject provisioningData = qrCodeData.getJSONObject(Constants.PROVISIONING_ADMIN_EXTRAS_BUNDLE);
+                    if (!provisioningData.getString(Constants.PROVISIONING_SERVER_IP).isEmpty()
+                            && !provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP).isEmpty()
+                            && !provisioningData.getString(Constants.PROVISIONING_TOKEN).isEmpty()
+                            && !TextUtils.isEmpty(provisioningData.getString(Constants.PROVISIONING_SERVER_IP))) {
 
-                    if (enrollmentType.equals(Constants.WORK_PROFILE)) {
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
-                                Constants.OWNERSHIP_BYOD);
-                    } else {
-                        Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, enrollmentType);
-                    }
-                    Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
+                        token = provisioningData.getString(Constants.PROVISIONING_TOKEN);
+                        serverIp = provisioningData.getString(Constants.PROVISIONING_SERVER_IP);
+                        enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+                        if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
-                    if (enrollmentType.equals(Constants.WORK_PROFILE) && CommonUtils.hasWorkProfileCapability(this)) {
-                        startWorkProfileManager();
-
-                    } else {
-                        if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
-                                .equals(Constants.OWNERSHIP_COPE)) {
-                            Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
-                            startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
-
-                        } else {
-                            if (isEnrolled) {
-                                Log.i(TAG, "The device is already enrolled ");
+                            if (enrollmentType.equals(Constants.WORK_PROFILE)) {
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                        Constants.OWNERSHIP_BYOD);
                             } else {
-                                enrollAgent(serverIp, enrollmentType, token);
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                        enrollmentType);
                             }
+                            Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
+
+                            if (enrollmentType.equals(Constants.WORK_PROFILE) && CommonUtils
+                                    .hasWorkProfileCapability(this)) {
+                                startWorkProfileManager();
+
+                            } else {
+                                if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
+                                        .equals(Constants.OWNERSHIP_COPE)) {
+                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
+                                    startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
+
+                                } else {
+                                    if (isEnrolled) {
+                                        Log.i(TAG, "The device is already enrolled ");
+                                    } else {
+                                        enrollAgent(serverIp, enrollmentType, token);
+                                    }
+                                }
+                            }
+                        } else {
+                            Log.e(TAG, "Invalid server IP from QR code" + provisioningData);
+                            Toast.makeText(this, R.string.toast_message_invalid_server_address_from_QR_code,
+                                    Toast.LENGTH_LONG).show();
+                            startEnrollmentSelectionActivity();
                         }
+                    } else {
+                        Log.e(TAG, "Invalid configurations from QR code" + provisioningData);
+                        Toast.makeText(this, R.string.toast_message_invalid_configurations, Toast.LENGTH_LONG).show();
+                        startEnrollmentSelectionActivity();
                     }
-                } else {
-                    Log.e(TAG, "Invalid configurations from QR code" + provisioningData);
-                    Toast.makeText(this, R.string.toast_message_invalid_QR_code,
-                            Toast.LENGTH_LONG).show();
+
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                    Log.e(TAG, "Invalid QR code " + e);
+                    Toast.makeText(this, R.string.toast_message_invalid_QR_code, Toast.LENGTH_LONG).show();
+                    startEnrollmentSelectionActivity();
                 }
-            } catch (JSONException e) {
-                e.printStackTrace();
-                Log.e(TAG, "Reading QR code data ERROR" + e);
-                Toast.makeText(this, R.string.toast_message_reading_QR_code_error, Toast.LENGTH_LONG).show();
+            } else {
+                startEnrollmentSelectionActivity();
             }
         }
+    }
+
+    private void startEnrollmentSelectionActivity(){
+        Intent enrollInstructions = new Intent(this, EnrollmentSelectionActivity.class);
+        enrollInstructions.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(enrollInstructions);
+        finishAffinity();
     }
 
     private void startWorkProfileManager() {
