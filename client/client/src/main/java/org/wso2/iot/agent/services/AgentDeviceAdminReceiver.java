@@ -182,7 +182,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
                 // Disallowing Safe Boot
                 setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
-                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                        && Constants.GOOGLE_ENTERPRISE_ENABLED) {
                     setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
                     setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_DEBUGGING_FEATURES, true);
                 }

@@ -185,6 +185,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -321,6 +323,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -457,6 +461,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "true"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -594,6 +600,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }

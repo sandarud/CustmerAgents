@@ -47,6 +47,8 @@ public class Constants {
     public static final boolean IS_CLOUD = false;
     public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
+
+    public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
@@ -208,11 +210,13 @@ public class Constants {
     public static final String TOKEN_FAILURE_ATTEMPTS = "token_failures";
     public static final String PERMISSION_MISSING = "permission_missing";
     public static final String CHANGE_PASSCODE = "change passcode";
+    public static final String CHANGE_PASSCODE_WP = "change passcode wp";
     public static final String LOCATION_DISABLED = "location_disabled";
     public static final int SIGN_IN_NOTIFICATION_ID = 0;
     public static final int PERMISSION_MISSING_NOTIFICATION_ID = 1;
     public static final int LOCATION_DISABLED_NOTIFICATION_ID = 2;
-    public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 3;
+    public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 4;
+    public static final int CHANGE_PASSCODE_NOTIFICATION_ID_WP = 5;
     public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
@@ -857,6 +861,8 @@ public class Constants {
     public static final String POLICY_PASSWORD_REQUIRE_ALPHANUMERIC = "requireAlphanumeric";
     public static final String POLICY_PASSWORD_ALLOW_SIMPLE = "allowSimple";
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
+    public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
+    public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";
@@ -870,7 +876,6 @@ public class Constants {
     // Intent Extras
     public static final String INTENT_EXTRA_TYPE = "type";
     public static final String INTENT_EXTRA_PASSWORD_SETTING = "lock_settings";
-    public static final String INTENT_EXTRA_PASSWORD_SETTING_TITLE = "Device Lock Settings";
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
     public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";

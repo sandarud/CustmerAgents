@@ -125,7 +125,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				getResources().getString(R.string.dialog_please_wait),
 				null);
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
-				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+				&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
 
 			WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
 				@Override

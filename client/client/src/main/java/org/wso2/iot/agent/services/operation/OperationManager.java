@@ -184,6 +184,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return devicePolicyManager;
     }
 
+    /* Retrieve parent profile devicePolicyManager. */
+    public DevicePolicyManager getParentDevicePolicyManager() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            return devicePolicyManager.getParentProfileInstance(cdmDeviceAdmin);
+        }
+        return null;
+    }
+
     /* Retrieve cdmDeviceAdmin */
     ComponentName getCdmDeviceAdmin() {
         return cdmDeviceAdmin;
@@ -205,7 +214,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve Day Milliseconds Multiplier */
-    private long getDayMillisecondsMultiplier() {
+    public long getDayMillisecondsMultiplier() {
         return DAY_MILLISECONDS_MULTIPLIER;
     }
 
@@ -1647,9 +1656,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
+        boolean isPrarentProfileComplient = true;
+        if (getParentDevicePolicyManager() != null) {
+            if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
+                isPrarentProfileComplient = false;
+            }
+        }
         if (getDevicePolicyManager().isActivePasswordSufficient()) {
             policy.setCompliance(true);
         } else {
+            policy.setCompliance(false);
+        }
+
+        if (!isPrarentProfileComplient) {
             policy.setCompliance(false);
         }
 
@@ -1833,7 +1852,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 CommonUtils.displayNotification(getContext(),
                                                 R.drawable.ic_warning_white_24dp,
-                                                Constants.INTENT_EXTRA_PASSWORD_SETTING_TITLE,
+                                                getContextResources().getString(R.string.policy_violation_title),
                                                 getContextResources().getString(R.string.policy_violation_password_tail),
                                                 pass_intent,
                                                 Constants.CHANGE_PASSCODE,

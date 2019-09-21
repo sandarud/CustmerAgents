@@ -104,7 +104,7 @@ public class PolicyRevokeHandler {
                     revokeEncryptPolicy(operation);
                     break;
                 case Constants.Operation.PASSCODE_POLICY:
-                    revokePasswordPolicy();
+                    revokePasswordPolicy(devicePolicyManager);
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
@@ -191,7 +191,10 @@ public class PolicyRevokeHandler {
                     revokeEncryptPolicy(operation);
                     break;
                 case Constants.Operation.PASSCODE_POLICY:
-                    revokePasswordPolicy();
+                    revokePasswordPolicy(devicePolicyManager);
+                    if (getParentDevicePolicyManager() != null) {
+                        revokePasswordPolicy(getParentDevicePolicyManager());
+                    }
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
@@ -540,10 +543,19 @@ public class PolicyRevokeHandler {
         }
     }
 
+    /* Retrieve parent profile devicePolicyManager. */
+    public DevicePolicyManager getParentDevicePolicyManager() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            return devicePolicyManager.getParentProfileInstance(deviceAdmin);
+        }
+        return null;
+    }
+
     /**
      * Revokes screen lock password policy on the device.
      */
-    private void revokePasswordPolicy() {
+    private void revokePasswordPolicy(DevicePolicyManager devicePolicyManager) {
         devicePolicyManager.setPasswordQuality(deviceAdmin, DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
         devicePolicyManager.setMaximumFailedPasswordsForWipe(deviceAdmin, 0);
         devicePolicyManager.setPasswordExpirationTimeout(deviceAdmin, 0);
