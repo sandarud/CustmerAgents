@@ -66,17 +66,18 @@ public class ServerConfigsActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
-		if (Constants.DEFAULT_HOST != null) {
-			CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOST);
+		if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
+			CommonUtils.saveHostDetails(this, Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST));
 		}
 
 		//noinspection ConstantConditions
-		if(Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+		if (Constants.OWNERSHIP_COSU
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 			Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
 			finish();
-		} else if (Constants.DEFAULT_HOST != null) {
+		} else if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
 			startAuthenticationActivity();
 			finish();
 		}
@@ -117,7 +118,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 
         if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
 			//noinspection ConstantConditions
-			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 				Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 				startActivity(intent);

@@ -108,7 +108,8 @@ public class PinCodeActivity extends AppCompatActivity {
 		inputLayoutOldPinCode = findViewById(R.id.inputLayoutOldPinCode);
 
 		//noinspection ConstantConditions
-		if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+		if (Constants.OWNERSHIP_COSU
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 				startLockTask();
 			}

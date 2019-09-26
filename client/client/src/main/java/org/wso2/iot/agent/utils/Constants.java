@@ -57,13 +57,8 @@ public class Constants {
     public static final boolean ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE =
             BuildConfig.ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE;
 
-    // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
-    // OWNERSHIP_BYOD or OWNERSHIP_COPE. If you are using the mutual SSL authentication
-    // This value must be set to a value other than null.
-    public static final String DEFAULT_OWNERSHIP = BuildConfig.DEFAULT_OWNERSHIP;
     // This is set to override the server host name retrieving screen. If overriding is not
     // needed, set this to null.
-    public static final String DEFAULT_HOST = BuildConfig.DEFAULT_HOST;
     public static final String APP_MANAGER_HOST = BuildConfig.APP_MANAGER_HOST;
     public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
@@ -100,6 +95,8 @@ public class Constants {
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
+    public static final String WORK_PROFILE = "WORK_PROFILE";
+    public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
     public static final String PENDING_APP_UNINSTALLATIONS = "PENDING_APP_UNINSTALLATIONS";
     public static final String NOTIFIER_LOCAL = "LOCAL";
@@ -146,6 +143,10 @@ public class Constants {
     public static final String AGENT_FRESH_START = "agentFreshStart";
     public static final String PROVISIONING_TOKEN = "android.app.extra.token";
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
+    public static final String PROVISIONING_DEFAULT_OWNERSHIP = "android.app.extra.defaultOwner";
+    public static final String PROVISIONING_ADMIN_EXTRAS_BUNDLE = "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE";
+    public static final String PROVISIONING_WORK_PROFILE = "android.app.extra.workProfile";
+    public static final String PROVISIONING_SERVER_IP = "android.app.extra.serverIp";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
@@ -266,6 +267,7 @@ public class Constants {
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
     public static final int VALIDATE_USER_CODE = 317;
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
+    public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final String MIME_TYPE = "text/html";
@@ -283,6 +285,7 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final int CERT_INSTALL_ID = -1;
+    public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
     /**
      * Log publishers
@@ -666,6 +669,7 @@ public class Constants {
                 "Device provisioning is not enabled. Stopping.";
         public static final String PROVISIONING_DONE = "Provisioning Done.";
         public static final String PROVISIONING_FAILED = "Provisioning Failed.";
+        public static final String IS_WORKPROFILE_ENABLED_QR = "IS_WORKPROFILE_ENABLED_QR";
     }
 
     public final class PreferenceFlag {
@@ -705,6 +709,8 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
+        public static final String SHARED_DEFAULT_OWNERSHIP = "DefaultOwnership";
+        public static final String SHARED_DEFAULT_HOST = "DefaultHost";
 
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
         public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
@@ -871,6 +877,7 @@ public class Constants {
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
     public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";
+    public static final String ENROLLMENT_TYPE = "ENROLLMENT_TYPE";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";

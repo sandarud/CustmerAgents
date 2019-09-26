@@ -356,8 +356,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONObject result = new JSONObject();
         String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
         //noinspection ConstantConditions
-        if (Constants.DEFAULT_OWNERSHIP != null) {
-            ownershipType = Constants.DEFAULT_OWNERSHIP;
+        if (Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) != null) {
+            ownershipType = Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
         }
         try {
             JSONObject wipeKey;

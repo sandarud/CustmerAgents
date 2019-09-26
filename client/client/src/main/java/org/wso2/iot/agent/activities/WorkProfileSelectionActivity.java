@@ -51,6 +51,7 @@ import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
 public class WorkProfileSelectionActivity extends AppCompatActivity {
@@ -92,7 +93,8 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
                 skipToEnrollment();
             }
             //noinspection ConstantConditions
-            if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+            if (Constants.OWNERSHIP_COSU
+                    .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
                 skipToEnrollment();
             } else if (androidForWorkCompatibility.getCode()) {
                 manageAndroidForWorkReception();
