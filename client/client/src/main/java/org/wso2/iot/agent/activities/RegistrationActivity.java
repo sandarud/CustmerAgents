@@ -161,9 +161,6 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				}
 			};
 
-			ManagedConfigurationsSupport managedConfigurationsSupport
-					= new ManagedConfigurationsSupport(this, cdmAdmin);
-			managedConfigurationsSupport.enableManagedConfigurations();
 			androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
 
 		} else {
@@ -361,6 +358,10 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 									Log.d(TAG, "acc prov success: " + account.type);
 									Log.d(TAG, "acc prov success: " + account.toString());
 								}
+
+								ManagedConfigurationsSupport managedConfigurationsSupport
+										= new ManagedConfigurationsSupport(context, cdmAdmin);
+								managedConfigurationsSupport.enableManagedConfigurations();
 								registerDevices();
 							}
 
