@@ -568,10 +568,6 @@ public class KioskActivity extends Activity {
             } else {
                 Log.e(TAG, "Launch intent is null");
             }
-        }else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                startLockTask();
-            }
         }
     }
 
