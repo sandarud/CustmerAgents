@@ -59,7 +59,8 @@ public class DisclaimerActivity extends Activity {
             public void onClick(View v) {
                 Class<?> nextActivityClass;
                 if (Constants.OWNERSHIP_COSU.equals(Preference
-                        .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                        .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))
+                        && Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
                     nextActivityClass = KioskActivity.class;
                 } else {
                     if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
