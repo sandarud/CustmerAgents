@@ -41,6 +41,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.PersistableBundle;
+import android.os.UserManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -166,7 +167,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-
         //noinspection ConstantConditions
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle = null;
@@ -198,7 +198,16 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
 
                         // Disallowing Safe Boot
-                        setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                        setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT,
+                                true);
+                        if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                                && Constants.GOOGLE_ENTERPRISE_ENABLED) {
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                        }
+
                         //Setting permissions
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {

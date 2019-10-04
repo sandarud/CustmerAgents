@@ -22,6 +22,9 @@ repositories {
     maven {
         url "https://mint.splunk.com/gradle/"
     }
+    flatDir {
+        dirs 'dependancies'
+    }
 }
 
 android {
@@ -182,6 +185,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -318,6 +323,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -454,6 +461,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "true"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -584,6 +593,8 @@ android {
             //Disable device enabling admin. So agent can install without device admin capabilities
             //This configuration only applicable to BYOD scenarios
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
+            // Disable this, if the server version does not support Google  enterprise
+            buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -642,6 +653,8 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.0.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.scottyab:rootbeer-lib:0.0.7'
+    implementation fileTree(include: ['*.jar', '*.aar'], dir: 'dependancies')
+    implementation 'com.google.android.gms:play-services-auth:16.0.1'
     implementation 'com.journeyapps:zxing-android-embedded:3.1.0@aar'
     implementation 'com.google.zxing:core:3.2.0'
 }

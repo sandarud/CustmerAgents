@@ -75,7 +75,7 @@ public class Constants {
 	public final static String SCOPE = "scope";
 	public final static String SCOPES = "default appm:read" +
 			" perm:android:enroll perm:android:disenroll" +
-			" perm:android:view-configuration perm:android:manage-configuration";
+			" perm:android:view-configuration perm:android:manage-configuration perm:enterprise:modify";
 
 	public static final String EXPIRE_TIME = "expires_on";
 	public final static String SERVER_RESPONSE_BODY = "response";
