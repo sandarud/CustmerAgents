@@ -765,6 +765,7 @@ public class Constants {
         public static final String REVOKE_KIOSK_POLICY = "REVOKE_KIOSK_POLICY";
         public static final String WEB_CLIP_UPDATED_INTENT = "WEB_CLIP_UPDATED_INTENT";
         public static final String KIOSK_PROFILE_DATA = "KIOSK_PROFILE_DATA";
+        public static final String PUBLIC_APP_INSTALL_ON_KIOSK = "PUBLIC_APP_INSTALL_ON_KIOSK";
         public static final String KIOSK_PRIMARY_USER_ACCESS_TOKEN = "kioskPrimaryUserAccessToken";
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";

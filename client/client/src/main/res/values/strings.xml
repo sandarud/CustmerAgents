@@ -326,6 +326,8 @@
     <string name="title_app_install_request">Install Enterprise App</string>
     <string name="msg_app_install_request">Your organization admin wants to install an Enterprise application on
         your mobile.</string>
+    <string name="msg_public_app_install_request">Your organization admin wants to install an public application on
+        your KIOSK device.Please install the app from notification.</string>
     <string name="title_app_uninstall_request">Uninstall App</string>
     <string name="msg_app_uninstall_request">Your organization admin wants to uninstall an application from
         your mobile.</string>

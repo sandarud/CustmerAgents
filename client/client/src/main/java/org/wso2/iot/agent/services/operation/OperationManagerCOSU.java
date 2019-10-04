@@ -40,14 +40,14 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import com.google.gson.Gson;
 
@@ -208,6 +208,8 @@ public class OperationManagerCOSU extends OperationManager {
                     getApplicationManager().installApp(appUrl, schedule, operation);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                    Intent intent = new Intent(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
+                    context.sendBroadcast(intent);
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
