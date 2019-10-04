@@ -65,7 +65,8 @@ public class ApplicationStateListenerService extends IntentService implements Al
         switch (intent.getAction()) {
             case Intent.ACTION_PACKAGE_ADDED:
                 //noinspection ConstantConditions
-                if (!Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
+                if (!Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                        .equals(Constants.OWNERSHIP_COSU)) {
                     applyEnforcement(intent.getData().getEncodedSchemeSpecificPart());
                 }
                 break;

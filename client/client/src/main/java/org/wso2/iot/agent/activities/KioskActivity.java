@@ -333,7 +333,8 @@ public class KioskActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override

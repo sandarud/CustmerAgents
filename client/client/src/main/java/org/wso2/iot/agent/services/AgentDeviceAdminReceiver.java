@@ -1,13 +1,13 @@
 /*
  * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
+ *
  * WSO2 Inc. licenses this file to you under the Apache License,
  * Version 2.0 (the "License"); you may not use this file except
  * in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
@@ -88,7 +88,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         super.onDisabled(context, intent);
 
         //noinspection ConstantConditions
-        if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (!Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             Toast.makeText(context, R.string.device_admin_disabled,
                     Toast.LENGTH_LONG).show();
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
@@ -107,7 +108,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
      */
     private void startUnRegistration(Context context) {
         //noinspection ConstantConditions
-        if (!Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (!Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
                 CommonUtils.callSecuredAPI(context,
@@ -162,70 +164,83 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
-        if (Constants.DEFAULT_HOST != null) {
-            CommonUtils.saveHostDetails(context, Constants.DEFAULT_HOST);
-        }
+
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         //noinspection ConstantConditions
-        if (devicePolicyManager != null &&
-                Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
-            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
-
-            if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
-                startDeviceAdminPrompt(context, cdmDeviceAdmin);
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                // Setting Agent App to Lock Task mode
-                devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
-
-                // Disallowing Safe Boot
-                setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
-                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                        && Constants.GOOGLE_ENTERPRISE_ENABLED) {
-                    setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
-                    setUserRestriction(devicePolicyManager, cdmDeviceAdmin, UserManager.DISALLOW_DEBUGGING_FEATURES, true);
-                }
-            }
-
-            //Setting permissions
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                for(String permission: Constants.ANDROID_COSU_PERMISSIONS){
-                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                            Constants.AGENT_PACKAGE, permission,
-                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-                }
-            }
-            Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                PersistableBundle persistableBundle = intent.getParcelableExtra(
-                        DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
+        if (devicePolicyManager != null) {
+            PersistableBundle persistableBundle = null;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                persistableBundle = intent
+                        .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
-                    if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                            equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-                        if (token != null && !token.equals("")) {
-                            agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+                    String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+                    String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
+                    Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
+                    CommonUtils.saveHostDetails(context, defaultHost);
+
+                    if (Constants.WORK_PROFILE.equals(ownership)) {
+                        Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
+                        intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
+                        intentEnableProfile.putExtra(Constants.PROVISIONING_TOKEN,
+                                persistableBundle.getString(Constants.PROVISIONING_TOKEN));
+                        intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
+                        context.startActivity(intentEnableProfile);
+                    }
+                    if (Constants.OWNERSHIP_COSU.equals(ownership)) {
+                        ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                        if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
+                            startDeviceAdminPrompt(context, cdmDeviceAdmin);
+                        }
+                        // Setting Agent App to Lock Task mode
+                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+
+                        // Disallowing Safe Boot
+                        setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT,
+                                true);
+                        if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                                && Constants.GOOGLE_ENTERPRISE_ENABLED) {
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                        }
+
+                        //Setting permissions
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                                                                            Constants.AGENT_PACKAGE, permission,
+                                                                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                            }
+                        }
+                        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
+                        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
+                            String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
+                            if (token != null && !token.equals("")) {
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+                            }
+                        }
+                        String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
+                        if (kioskAppURL != null && !kioskAppURL.equals("")) {
+                            Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
+                        }
+                        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            context.startForegroundService(agentServiceIntent);
+                        } else {
+                            context.startService(agentServiceIntent);
                         }
                     }
-
-                    String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
-                    if (kioskAppURL != null && !kioskAppURL.equals("")) {
-                        Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
-                    }
+                } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
+                    Intent launch = new Intent(context, EnableProfileActivity.class);
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(launch);
                 }
             }
-            agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(agentServiceIntent);
-            } else {
-                context.startService(agentServiceIntent);
-            }
-        } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)){
-            Intent launch = new Intent(context, EnableProfileActivity.class);
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(launch);
         }
     }
 

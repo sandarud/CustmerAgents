@@ -23,6 +23,7 @@ import android.content.Context;
 import android.os.Build;
 
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 /**
  * This class produce the matching Operation Manager according to the Device Configurations.
@@ -40,7 +41,8 @@ public class OperationManagerFactory {
     public OperationManager getOperationManager() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             //noinspection ConstantConditions
-            if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU)) {
+            if (Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                    .equals(Constants.OWNERSHIP_COSU)) {
                 return new OperationManagerCOSU(context);
             } else if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                 return new OperationManagerWorkProfile(context);

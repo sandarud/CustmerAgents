@@ -115,8 +115,17 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m" >
         <activity android:name=".activities.RingActivity"/>
-        <activity android:name=".activities.KioskVideoActivity" />
-        <activity android:name=".activities.RegistrationActivity" />
+        <activity android:name=".activities.EnrollmentSelectionActivity"/>
+        <activity android:name=".activities.EnrollmentInstructions" />
+        <activity android:name=".activities.KioskVideoActivity"/>
+        <activity android:name=".activities.QRScanActivity"/>
+        <activity android:name=".activities.RegistrationActivity"/>
+        <activity android:name=".activities.DeviceOwnerEnableInfo"/>
+        <activity
+                android:name="com.journeyapps.barcodescanner.CaptureActivity"
+                android:screenOrientation="portrait"
+                tools:replace="android:screenOrientation"
+                android:stateNotNeeded="true"/>
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
