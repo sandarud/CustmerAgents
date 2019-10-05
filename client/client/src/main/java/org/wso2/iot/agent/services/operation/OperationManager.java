@@ -1524,13 +1524,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
-        boolean backupStatus = false;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+            boolean backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+            if (((!backupStatus && !operation.isEnabled()) || (backupStatus && operation.isEnabled()))) {
+                policy.setCompliance(true);
+            } else {
+                policy.setCompliance(false);
+            }
         } else {
+            policy.setCompliance(true);
             Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
         }
-        policy.setCompliance(backupStatus);
         return policy;
     }
 
