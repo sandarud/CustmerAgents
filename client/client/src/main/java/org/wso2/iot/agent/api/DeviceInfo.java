@@ -59,6 +59,7 @@ import com.google.gson.JsonObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.PolicyRevokeHandler;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -218,6 +219,23 @@ public class DeviceInfo {
 			return telephonyManager.getSubscriberId();
 		}
 		return null;
+	}
+
+	@SuppressLint({ "MissingPermission", "HardwareIds" })
+	public Boolean isSimChanged() throws AndroidAgentException {
+
+		if (telephonyManager == null) {
+			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+		}
+		else if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+			if (Preference.getString(context,"simID") == null) {
+				Preference.putString(context, "simID", telephonyManager.getSubscriberId());
+			}else if(!Preference.getString(context,"simID").equals( telephonyManager.getSubscriberId())){
+				Preference.putString(context, "simID", telephonyManager.getSubscriberId());
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

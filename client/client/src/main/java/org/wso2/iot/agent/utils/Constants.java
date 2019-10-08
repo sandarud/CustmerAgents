@@ -592,6 +592,7 @@ public class Constants {
         public static final String PHONE_NUMBER = "PHONE_NUMBER";
         public static final String MOBILE_DATA_USAGE = "MOBILE_DATA_USAGE";
         public static final String WIFI_DATA_USAGE = "WIFI_DATA_USAGE";
+        public static final String SIM_CHANGE_DATA = "SIM_CHANGE_DATA";
 
         private Device() {
             throw new AssertionError();
