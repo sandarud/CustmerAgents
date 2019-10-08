@@ -180,6 +180,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
                     if (Constants.WORK_PROFILE.equals(ownership)) {
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
+                        Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
                         intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
