@@ -197,8 +197,6 @@ public class EnableProfileActivity extends Activity {
                     @Override public void run() {
                         if (mServiceBound) {
                             enrollAgent(defaultHost, Constants.OWNERSHIP_BYOD, token);
-                            Log.e(TAG,"sdr2000"+token+Preference
-                                    .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_HOST));
                         } else {
                             handler.postDelayed(this, 1000);
                         }
