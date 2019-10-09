@@ -63,6 +63,9 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
 
     <!-- System permissions used to function when signed with platform signing key -->
     <uses-permission
@@ -112,8 +115,17 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="m" >
         <activity android:name=".activities.RingActivity"/>
-        <activity android:name=".activities.KioskVideoActivity" />
-        <activity android:name=".activities.RegistrationActivity" />
+        <activity android:name=".activities.EnrollmentSelectionActivity"/>
+        <activity android:name=".activities.EnrollmentInstructions" />
+        <activity android:name=".activities.KioskVideoActivity"/>
+        <activity android:name=".activities.QRScanActivity"/>
+        <activity android:name=".activities.RegistrationActivity"/>
+        <activity android:name=".activities.DeviceOwnerEnableInfo"/>
+        <activity
+                android:name="com.journeyapps.barcodescanner.CaptureActivity"
+                android:screenOrientation="portrait"
+                tools:replace="android:screenOrientation"
+                android:stateNotNeeded="true"/>
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
@@ -318,7 +330,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!--<category android:name="android.intent.category.LAUNCHER" />-->
             </intent-filter>
         </activity>
 

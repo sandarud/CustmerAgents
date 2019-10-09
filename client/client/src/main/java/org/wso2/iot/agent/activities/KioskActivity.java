@@ -291,6 +291,7 @@ public class KioskActivity extends Activity {
         filter.addAction(Constants.PreferenceCOSUProfile.NOTIFICATION);
         filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
+        filter.addAction(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
@@ -333,7 +334,8 @@ public class KioskActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if (Constants.DEFAULT_OWNERSHIP.equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1015,6 +1017,12 @@ public class KioskActivity extends Activity {
                 String title = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE);
                 int id = intent.getIntExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID,-1);
                 showDialog(id, title, msg, "OK");
+            }else if (Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK.equals(intent.getAction())){
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    stopLockTask();
+                    Toast.makeText(KioskActivity.this,R.string.msg_public_app_install_request, Toast.LENGTH_LONG).show();
+                    Log.i(TAG,"Lock task stopped");
+                }
             }
         }
     }

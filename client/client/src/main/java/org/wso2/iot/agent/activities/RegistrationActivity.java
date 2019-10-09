@@ -34,18 +34,30 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.accounts.Account;
 import android.app.Activity;
 import android.app.ProgressDialog;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 
+import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
+import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
+import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
+import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
@@ -53,8 +65,10 @@ import com.google.firebase.iid.InstanceIdResult;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.beans.EnterpriseUserDevice;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -72,6 +86,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 
 	private Context context;
 	private ProgressDialog progressDialog;
+	AndroidForWorkAccountSupport androidForWorkAccountSupport;
+	ComponentName cdmAdmin;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +97,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_NOSENSOR);
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
+		cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+		androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);
 	}
 
 	@Override
@@ -89,7 +107,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		if (Constants.NOTIFIER_FCM.equals(Preference.getString(context, Constants.PreferenceFlag.NOTIFIER_TYPE))) {
 			registerFCM();
 		} else {
-			registerDevice();
+			createGoogleAccount();
 		}
 	}
 
@@ -99,11 +117,99 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		CommonDialogUtils.stopProgressDialog(progressDialog);
 	}
 
-	private void registerDevice() {
+	private void createGoogleAccount() {
+		DevicePolicyManager devicePolicyManager =
+				(DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
 		progressDialog = CommonDialogUtils.showProgressDialog(RegistrationActivity.this,
 				getResources().getString(R.string.dialog_enrolling),
 				getResources().getString(R.string.dialog_please_wait),
 				null);
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+				&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
+
+			WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
+				@Override
+				public void onSuccess() {
+					Log.i(TAG, "Device supports work profiles");
+					if (CommonUtils.isNetworkAvailable(context)) {
+						EnterpriseUserDevice user = new EnterpriseUserDevice();
+						user.setAndroidPlayDeviceId(getGoogleAndroidId(RegistrationActivity.this));
+						user.setEmmDeviceIdentifier(CommonUtils.getAndroidId(context));
+						try {
+							String userData = CommonUtils.toJSON(user);
+							CommonUtils.callSecuredAPI(RegistrationActivity.this,
+									CommonUtils.getServerURL(context)
+											+ Constants.GOOGLE_USER_REGISTER_ENDPOINT,
+									HTTP_METHODS.POST, userData, RegistrationActivity.this,
+									Constants.GOOGLE_USER_REGISTER_REQUEST_CODE);
+						} catch (AndroidAgentException e) {
+							Log.e(TAG, "Could not covert enterprise user object.");
+							displayInternalServerError();
+						}
+					} else {
+						CommonDialogUtils.stopProgressDialog(progressDialog);
+						CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
+					}
+				}
+
+				@Override
+				public void onFailure(Error error) {
+					// Notify user, handle error (check network connection)
+					Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
+					registerDevices();
+				}
+			};
+
+			androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
+
+		} else {
+			registerDevices();
+		}
+	}
+
+	private String getGoogleAndroidId(Context context) {
+		//register the
+		AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
+		context.getContentResolver().registerContentObserver
+				(Uri.parse("content://com.google.android.gsf.gservices"),
+						false, androidIdObserver);
+		return androidIdObserver.getGsfAndroidId(context);
+	}
+
+	class AndroidIdObserver extends ContentObserver {
+		public AndroidIdObserver(Handler handler) {
+			super(handler);
+		}
+
+		@Override
+		public void onChange(boolean selfChange, Uri uri) {
+			// note : it may happen that this code is called,
+			// but that the android id has not been set yet.
+			// So we should check if the android id is not null at this point.
+			// display the android id
+			String id = getGsfAndroidId(RegistrationActivity.this);
+			Log.d(TAG, "android id: " + id);
+		}
+
+		// get the android id
+		private String getGsfAndroidId(Context context) {
+			Uri URI = Uri.parse("content://com.google.android.gsf.gservices");
+			String ID_KEY = "android_id";
+			String params[] = {ID_KEY};
+			Cursor c = context.getContentResolver().query(URI, null, null,
+					params, null);
+			if (!c.moveToFirst() || c.getColumnCount() < 2)
+				return null;
+			try {
+				return Long.toHexString(Long.parseLong(c.getString(1)));
+			} catch (NumberFormatException e) {
+				return null;
+			}
+		}
+	}
+
+	private void registerDevices() {
 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
 		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
@@ -158,7 +264,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
                 @Override
                 public void onClick(DialogInterface arg0, int arg1) {
                     CommonDialogUtils.stopProgressDialog(progressDialog);
-                    registerDevice();
+					createGoogleAccount();
                 }
             };
 	
@@ -233,7 +339,49 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 
 	@Override
 	public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-		if (Constants.REGISTER_REQUEST_CODE == requestCode) {
+		if (Constants.GOOGLE_USER_REGISTER_REQUEST_CODE == requestCode) {
+			String responseStatus;
+			if (result != null) {
+				responseStatus = result.get(Constants.STATUS);
+				String token = result.get(Constants.RESPONSE);
+				if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+					// End point may not be present in older versions of the server
+					androidForWorkAccountSupport.addAndroidForWorkAccount(token.replaceAll("\"",""),
+						new WorkAccountAddedCallback() {
+							@Override
+							public void onAccountReady(Account account, String deviceHint) {
+								// Device account was successfully added to the device
+								// and is ready to be used.
+								Log.e(TAG, "acc prov success: " + deviceHint);
+								if(account != null) {
+									Log.d(TAG, "acc prov success: " + account.name);
+									Log.d(TAG, "acc prov success: " + account.type);
+									Log.d(TAG, "acc prov success: " + account.toString());
+								}
+
+								ManagedConfigurationsSupport managedConfigurationsSupport
+										= new ManagedConfigurationsSupport(context, cdmAdmin);
+								managedConfigurationsSupport.enableManagedConfigurations();
+								registerDevices();
+							}
+
+							@Override
+							public void onFailure(Error error) {
+								// The account was not successfully added. Check that the token
+								// provided was valid (it expires after a certain period of time).
+								displayInternalServerError();
+								Log.e(TAG, error.toString());
+							}
+						});
+				} else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
+					displayInternalServerError();
+				} else {
+					registerDevices();
+				}
+			} else {
+				displayConnectionError();
+			}
+		} else if (Constants.REGISTER_REQUEST_CODE == requestCode) {
 			String responseStatus;
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
@@ -241,7 +389,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 					CommonDialogUtils.stopProgressDialog(progressDialog);
 					//noinspection ConstantConditions //Ignore as this is set by build.prop
-					if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+					if (Constants.OWNERSHIP_COSU
+							.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 						loadKioskActivity();
 					} else {
 						loadAlreadyRegisteredActivity();
@@ -256,7 +405,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		} else if (Constants.POLICY_REQUEST_CODE == requestCode) {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
 			//noinspection ConstantConditions //Ignore as this is set by build.prop
-			if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 				loadKioskActivity();
 			} else {
 				loadAlreadyRegisteredActivity();
@@ -268,7 +417,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			} else {
 				CommonDialogUtils.stopProgressDialog(progressDialog);
 				//noinspection ConstantConditions //Ignore as this is set by build.prop
-				if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+				if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
 					loadKioskActivity();
 				} else {
 					loadAlreadyRegisteredActivity();
@@ -291,7 +440,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			if (Constants.DEBUG_MODE_ENABLED){
 				Log.d(TAG, "FCM Token: " + token);
 			}
-			registerDevice();
+			createGoogleAccount();
 		} else {
 			Log.w(TAG, "FCM Token is null. Will depend on FCMInstanceIdService.");
 			Preference.removePreference(context, Constants.FCM_REG_ID);
@@ -307,7 +456,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					String token = instanceIdResult.getToken();
 					Preference.putString(context, Constants.FCM_REG_ID, token);
 					CommonDialogUtils.stopProgressDialog(progressDialog);
-					registerDevice();
+					createGoogleAccount();
 				}
 			}).addOnFailureListener(RegistrationActivity.this, new OnFailureListener() {
 				@Override

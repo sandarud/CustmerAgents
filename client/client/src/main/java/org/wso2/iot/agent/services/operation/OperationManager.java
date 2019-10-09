@@ -185,6 +185,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return devicePolicyManager;
     }
 
+    /* Retrieve parent profile devicePolicyManager. */
+    public DevicePolicyManager getParentDevicePolicyManager() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            return devicePolicyManager.getParentProfileInstance(cdmDeviceAdmin);
+        }
+        return null;
+    }
+
     /* Retrieve cdmDeviceAdmin */
     ComponentName getCdmDeviceAdmin() {
         return cdmDeviceAdmin;
@@ -206,7 +215,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve Day Milliseconds Multiplier */
-    private long getDayMillisecondsMultiplier() {
+    public long getDayMillisecondsMultiplier() {
         return DAY_MILLISECONDS_MULTIPLIER;
     }
 
@@ -384,8 +393,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONObject result = new JSONObject();
         String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
         //noinspection ConstantConditions
-        if (Constants.DEFAULT_OWNERSHIP != null) {
-            ownershipType = Constants.DEFAULT_OWNERSHIP;
+        if (Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) != null) {
+            ownershipType = Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
         }
         try {
             JSONObject wipeKey;
@@ -1543,13 +1552,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
-        boolean backupStatus = false;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+            boolean backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
+            if (((!backupStatus && !operation.isEnabled()) || (backupStatus && operation.isEnabled()))) {
+                policy.setCompliance(true);
+            } else {
+                policy.setCompliance(false);
+            }
         } else {
+            policy.setCompliance(true);
             Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
         }
-        policy.setCompliance(backupStatus);
         return policy;
     }
 
@@ -1675,9 +1688,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
+        boolean isPrarentProfileComplient = true;
+        if (getParentDevicePolicyManager() != null) {
+            if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
+                isPrarentProfileComplient = false;
+            }
+        }
         if (getDevicePolicyManager().isActivePasswordSufficient()) {
             policy.setCompliance(true);
         } else {
+            policy.setCompliance(false);
+        }
+
+        if (!isPrarentProfileComplient) {
             policy.setCompliance(false);
         }
 
@@ -1861,7 +1884,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 CommonUtils.displayNotification(getContext(),
                                                 R.drawable.ic_warning_white_24dp,
-                                                Constants.INTENT_EXTRA_PASSWORD_SETTING_TITLE,
+                                                getContextResources().getString(R.string.policy_violation_title),
                                                 getContextResources().getString(R.string.policy_violation_password_tail),
                                                 pass_intent,
                                                 Constants.CHANGE_PASSCODE,

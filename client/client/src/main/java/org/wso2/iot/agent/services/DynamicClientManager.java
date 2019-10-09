@@ -95,6 +95,11 @@ public class DynamicClientManager implements APIResultCallBack {
         EndPointInfo endPointInfo = new EndPointInfo();
         String endPoint = CommonUtils.getServerURL(context) +
                 org.wso2.iot.agent.utils.Constants.API_APPLICATION_REGISTRATION_CONTEXT;
+
+        //adding these to resolve issue 141
+        apiRegistrationProfile.setUsername(username);
+        apiRegistrationProfile.setPassword(password);
+        
         endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
         endPointInfo.setEndPoint(endPoint);
         endPointInfo.setRequestParams(apiRegistrationProfile.toJSON());

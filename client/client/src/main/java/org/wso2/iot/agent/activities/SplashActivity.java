@@ -58,7 +58,7 @@ import java.util.Calendar;
 
 /**
  * An example full-screen activity that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
+ * status bar and navigation/system bar) with user interaction.  sharedPreferences
  */
 public class SplashActivity extends Activity {
 
@@ -79,8 +79,7 @@ public class SplashActivity extends Activity {
         );
         TextView textViewFooter = findViewById(R.id.textViewFooter);
         textViewFooter.setText(footerText);
-
-        DeviceState state = new DeviceState(this);
+                 DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
         if (!deviceCompatibility.getCode() && deviceCompatibility != Response.ANDROID_FOR_WORK_INCOMPATIBLE) {
             AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
@@ -126,7 +125,9 @@ public class SplashActivity extends Activity {
 
     private void startActivity() {
         //noinspection ConstantConditions
-        if (Constants.OWNERSHIP_COSU.equals(Constants.DEFAULT_OWNERSHIP)) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)) && Preference
+                .getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = KioskActivity.class;
         } else if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = AlreadyRegisteredActivity.class;
@@ -134,24 +135,15 @@ public class SplashActivity extends Activity {
             instantiatedActivityClass = AuthenticationActivity.class;
         } else if (Constants.DISCLAIMER_ENABLED) {
             instantiatedActivityClass = DisclaimerActivity.class;
-        } else if (hasWorkProfileCapability()) {
+        } else if (CommonUtils.hasWorkProfileCapability(this)) {
             instantiatedActivityClass = WorkProfileSelectionActivity.class;
         } else {
-            instantiatedActivityClass = ServerConfigsActivity.class;
+            instantiatedActivityClass = EnrollmentSelectionActivity.class;
         }
         Intent intent = new Intent(getApplicationContext(), instantiatedActivityClass);
         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
         finish();
-    }
-
-    /**
-     * Check capability to have a separate managed profile.
-     */
-    private boolean hasWorkProfileCapability() {
-        DeviceState state = new DeviceState(this);
-        Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
-        return androidForWorkCompatibility.getCode();
     }
 
 }
