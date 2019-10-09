@@ -73,6 +73,7 @@ public class LocationService extends Service implements LocationListener {
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
 
     private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
@@ -282,7 +283,9 @@ public class LocationService extends Service implements LocationListener {
         if (location != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Location changed> lat:" + location.getLatitude()
-                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider());
+                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider()+
+                        "speed: " + location.getSpeed() + "bearing: "+ location.bearingTo(location) +
+                        "altitude: "+ location.getAltitude() + "distance: " + location.distanceTo(location));
             }
             publishLocationInfo(location);
         }
@@ -344,18 +347,44 @@ public class LocationService extends Service implements LocationListener {
     /**
      * Returns the location payload.
      *
-     * @return - Location info payload as a string
+     * @param deviceLocation Location object
+     * @return locationString
      */
     private String getLocationPayload(Location deviceLocation) {
         String locationString = null;
-        double latitude = deviceLocation.getLatitude();
-        double longitude = deviceLocation.getLongitude();
-        if (latitude != 0 && longitude != 0) {
+        float[] results = new float[2];
+        double distance;
+
+        if (preLatitude == 0 && preLongitude == 0) {
+            preLatitude = deviceLocation.getLatitude();
+            preLongitude = deviceLocation.getLongitude();
+            currLatitude = deviceLocation.getLatitude();
+            currLongitude = deviceLocation.getLongitude();
+            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    currLongitude, results);
+            distance = results[0];
+        } else {
+            currLatitude = deviceLocation.getLatitude();
+            currLongitude = deviceLocation.getLongitude();
+            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    currLongitude, results);
+            distance = results[0];
+            preLatitude = currLatitude;
+            preLongitude = currLongitude;
+        }
+        float speed = deviceLocation.getSpeed();
+        float bearing = deviceLocation.getBearing();
+        double altitude = deviceLocation.getAltitude();
+        if (currLatitude != 0 && currLongitude != 0) {
             JSONObject locationObject = new JSONObject();
             try {
-                locationObject.put(Constants.LocationInfo.LATITUDE, latitude);
-                locationObject.put(Constants.LocationInfo.LONGITUDE, longitude);
+                locationObject.put(Constants.LocationInfo.LATITUDE, currLatitude);
+                locationObject.put(Constants.LocationInfo.LONGITUDE, currLongitude);
                 locationObject.put(Constants.LocationInfo.TIME_STAMP, new Date().getTime());
+                locationObject.put(Constants.LocationInfo.SPEED, speed);
+                locationObject.put(Constants.LocationInfo.BEARING, bearing);
+                locationObject.put(Constants.LocationInfo.ALTITUDE, altitude);
+                locationObject.put(Constants.LocationInfo.DISTANCE, distance);
                 locationString = locationObject.toString();
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location payload for location " +
@@ -364,6 +393,7 @@ public class LocationService extends Service implements LocationListener {
         }
         return locationString;
     }
+
 
     private void displayPermissionMissingNotification() {
         Intent resultIntent = new Intent(this, AlreadyRegisteredActivity.class);

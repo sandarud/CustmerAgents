@@ -148,6 +148,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
     private final PowerManager powerManager;
 
     public OperationManager(Context context) {
@@ -249,7 +250,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Retrieve location device information.
      *
-     * @param operation - Operation object.
+     * @param operation Operation object
+     * @throws AndroidAgentException
      */
     void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceLocation deviceLocation = new DeviceLocation(context);
@@ -257,11 +259,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Address currentAddress = deviceLocation.getCurrentAddress();
 
         JSONObject result = new JSONObject();
+        float[] results = new float[2];
+        double distance;
         try {
             if (currentLocation != null) {
-                result.put(Constants.LocationInfo.LATITUDE, currentLocation.getLatitude());
-                result.put(Constants.LocationInfo.LONGITUDE, currentLocation.getLongitude());
+                if (preLatitude == 0 && preLongitude == 0) {
+                    preLatitude = currentLocation.getLatitude();
+                    preLongitude = currentLocation.getLongitude();
+                    currLatitude = currentLocation.getLatitude();
+                    currLongitude = currentLocation.getLongitude();
+                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                            currLongitude, results);
+                    distance = results[0];
+                } else {
+                    currLatitude = currentLocation.getLatitude();
+                    currLongitude = currentLocation.getLongitude();
+                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                            currLongitude, results);
+                    distance = results[0];
+                    preLatitude = currLatitude;
+                    preLongitude = currLongitude;
+                }
+                float speed = currentLocation.getSpeed();
+                float bearing = currentLocation.getBearing();
+                double altitude = currentLocation.getAltitude();
 
+                if (currLatitude != 0 && currLongitude != 0) {
+                    result.put(Constants.LocationInfo.LATITUDE, currLatitude);
+                    result.put(Constants.LocationInfo.LONGITUDE, currLongitude);
+                    result.put(Constants.LocationInfo.ALTITUDE, altitude);
+                    result.put(Constants.LocationInfo.SPEED, speed);
+                    result.put(Constants.LocationInfo.BEARING, bearing);
+                    result.put(Constants.LocationInfo.DISTANCE, distance);
+                }
                 if (currentAddress != null) {
                     result.put(Constants.LocationInfo.CITY, currentAddress.getCity());
                     result.put(Constants.LocationInfo.COUNTRY, currentAddress.getCountry());
@@ -272,7 +302,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 } else {
                     Log.e(TAG, "Address is not available for the given coordinates");
                 }
-
                 operation.setOperationResponse(result.toString());
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 resultBuilder.build(operation);
@@ -280,7 +309,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Device location sent");
                 }
-
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Location service is not enabled in the device";

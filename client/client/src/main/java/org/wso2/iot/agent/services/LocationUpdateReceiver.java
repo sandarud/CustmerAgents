@@ -38,8 +38,7 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
             }
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Location> Lat:" + location.getLatitude()
-                        + " Lon:" + location.getLongitude()
-                        + " Provider:" + location.getProvider());
+                        + " Lon:" + location.getLongitude());
             }
         }
     }
