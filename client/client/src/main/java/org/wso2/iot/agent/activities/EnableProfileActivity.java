@@ -82,6 +82,8 @@ public class EnableProfileActivity extends Activity {
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
+    private String token = null;
+    private String defaultHost = null;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -149,7 +151,6 @@ public class EnableProfileActivity extends Activity {
             }
         }
     };
-    private String token = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -158,6 +159,7 @@ public class EnableProfileActivity extends Activity {
         if (extras != null) {
             isFromQR = extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, false);
             token = extras.getString(Constants.PROVISIONING_TOKEN);
+            defaultHost = extras.getString(Constants.PROVISIONING_SERVER_IP);
             if (isFromQR) {
                 Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
                 intent.setPackage(Constants.AGENT_PACKAGE);
@@ -194,9 +196,7 @@ public class EnableProfileActivity extends Activity {
                 handler.postDelayed(new Runnable() {
                     @Override public void run() {
                         if (mServiceBound) {
-                            enrollAgent(Preference
-                                            .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_HOST),
-                                    Constants.OWNERSHIP_BYOD, token);
+                            enrollAgent(defaultHost, Constants.OWNERSHIP_BYOD, token);
                         } else {
                             handler.postDelayed(this, 1000);
                         }
