@@ -221,18 +221,27 @@ public class DeviceInfo {
 		return null;
 	}
 
+	/**
+	 * Returns true if the SIM changed
+	 * @return returns SIM change status
+	 */
 	@SuppressLint({ "MissingPermission", "HardwareIds" })
 	public Boolean isSimChanged() throws AndroidAgentException {
-
 		if (telephonyManager == null) {
 			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		}
-		else if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			if (Preference.getString(context,"simID") == null) {
-				Preference.putString(context, "simID", telephonyManager.getSubscriberId());
-			}else if(!Preference.getString(context,"simID").equals( telephonyManager.getSubscriberId())){
-				Preference.putString(context, "simID", telephonyManager.getSubscriberId());
-				return true;
+		} else {
+			if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+				if (telephonyManager.getSubscriberId() != null) {
+					if (Preference.getString(context, Constants.Device.IMSI) == null) {
+						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
+					}
+					if (!Preference.getString(context, Constants.Device.IMSI)
+							.equals(telephonyManager.getSubscriberId())) {
+						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
+						return true;
+					}
+				}
+
 			}
 		}
 		return false;

@@ -197,7 +197,6 @@ public class DeviceInfoPayload {
         }
 
         if (deviceInfo.isSimChanged()){
-
             @SuppressLint("SimpleDateFormat")
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String dateTime = dateFormat.format(c.getTime());
