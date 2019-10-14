@@ -204,12 +204,17 @@ public class DeviceInfoPayload {
 
             List<Device.Property> simChangedProperties = new ArrayList<>();
             property = new Device.Property();
-            property.setName("NewSimIMSI");
+            property.setName(Constants.Device.NEW_SIM_IMSI);
             property.setValue(String.valueOf(deviceInfo.getIMSINumber()));
             simChangedProperties.add(property);
 
             property = new Device.Property();
-            property.setName("SimChangedDate");
+            property.setName(Constants.Device.NEW_SIM_NUMBER);
+            property.setValue(String.valueOf(deviceInfo.getPhoneNumber()));
+            simChangedProperties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.Device.SIM_CHANGE_DATE);
             property.setValue(String.valueOf(dateTime));
             simChangedProperties.add(property);
 
