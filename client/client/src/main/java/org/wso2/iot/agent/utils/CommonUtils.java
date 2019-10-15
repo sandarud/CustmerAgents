@@ -479,6 +479,19 @@ public class CommonUtils {
         return systemAppInstalled;
     }
 
+    public static List<String> getAllLaunchableApplications(Context context) {
+        PackageManager packageManager = context.getPackageManager();
+        List<ApplicationInfo> installedApps = packageManager
+                .getInstalledApplications(PackageManager.PERMISSION_GRANTED);
+        List<String> launchableInstalledApps = new ArrayList<>();
+        for (ApplicationInfo app : installedApps) {
+            if(packageManager.getLaunchIntentForPackage(app.packageName) != null){
+                launchableInstalledApps.add(app.packageName);
+            }
+        }
+        return launchableInstalledApps;
+    }
+
     private static Intent createExplicitFromImplicitIntent(Context context, Intent implicitIntent) {
         //Retrieve all services that can match the given intent
         PackageManager pm = context.getPackageManager();

@@ -690,7 +690,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void validateInstalledApps() {
-        List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
+        List<String> alreadyInstalledApps = CommonUtils.getAllLaunchableApplications(getContext());
         JSONObject permittedApp;
         String permissionName;
         boolean isAllowed = false;
