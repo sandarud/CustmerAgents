@@ -484,6 +484,8 @@ public class Constants {
         public static final String CERT_LIST = "CERT_LIST";
         public static final String DEFAULT_CERT_NAME = "User Certificate";
 
+        public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
+
         private Operation() {
             throw new AssertionError();
         }
@@ -736,6 +738,8 @@ public class Constants {
         public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
+
+        public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
 
         private PreferenceFlag() {
             throw new AssertionError();
