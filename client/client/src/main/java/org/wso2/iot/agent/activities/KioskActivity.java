@@ -292,7 +292,7 @@ public class KioskActivity extends Activity {
         filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
-        filter.addAction(Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE);
+        filter.addAction(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
@@ -1026,7 +1026,7 @@ public class KioskActivity extends Activity {
                     Toast.makeText(KioskActivity.this,R.string.msg_public_app_install_request, Toast.LENGTH_LONG).show();
                     Log.i(TAG,"Lock task stopped");
                 }
-            }else if (Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE.equals(intent.getAction())){
+            }else if (Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE.equals(intent.getAction())){
                 if (!Preference.getBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED)){
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);

@@ -675,7 +675,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         resultBuilder.build(operation);
         if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
                 .equals(Constants.OWNERSHIP_COSU)) {
-            Intent intent = new Intent(Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE);
+            Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);
         }
     }
