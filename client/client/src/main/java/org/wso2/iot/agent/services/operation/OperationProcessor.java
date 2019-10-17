@@ -158,6 +158,9 @@ public class OperationProcessor {
             case Constants.Operation.DEVICE_MUTE:
                 operationManager.muteDevice(operation);
                 break;
+            case Constants.Operation.CHANGE_LOCK_TASK_MODE:
+                operationManager.changeLockTaskMode(operation);
+                break;
             case Constants.Operation.WEBCLIP:
                 operationManager.manageWebClip(operation);
                 break;

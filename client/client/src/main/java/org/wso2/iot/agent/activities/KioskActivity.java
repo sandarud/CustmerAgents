@@ -292,6 +292,7 @@ public class KioskActivity extends Activity {
         filter.addAction(Constants.PreferenceCOSUProfile.WEB_CLIP_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
         filter.addAction(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
+        filter.addAction(Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
@@ -327,6 +328,7 @@ public class KioskActivity extends Activity {
 
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
                 startLockTask();
             }
         } catch (Exception e) {
@@ -659,6 +661,7 @@ public class KioskActivity extends Activity {
                         } else {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                 startLockTask();
+                                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
                             }
                         }
                         launchKioskApp(singleModeApplication);
@@ -1023,6 +1026,21 @@ public class KioskActivity extends Activity {
                     Toast.makeText(KioskActivity.this,R.string.msg_public_app_install_request, Toast.LENGTH_LONG).show();
                     Log.i(TAG,"Lock task stopped");
                 }
+            }else if (Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE.equals(intent.getAction())){
+                if (!Preference.getBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED)){
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
+                        Toast.makeText(KioskActivity.this,R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
+                        stopLockTask();
+                    }
+                }else {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
+                        Toast.makeText(KioskActivity.this,R.string.toast_message_lock_task_enabled, Toast.LENGTH_LONG).show();
+                        Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
+                        startLockTask();
+                    }
+                }
             }
         }
     }
@@ -1081,6 +1099,7 @@ public class KioskActivity extends Activity {
                 }
             } else {
                 startLockTask();
+                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
             }
         }
     }

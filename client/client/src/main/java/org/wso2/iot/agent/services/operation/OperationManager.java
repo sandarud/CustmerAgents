@@ -666,6 +666,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Enable/Disable LockTask mode of KIOSK device
+     *
+     * @param operation - Operation object
+     */
+    public void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        resultBuilder.build(operation);
+        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                .equals(Constants.OWNERSHIP_COSU)) {
+            Intent intent = new Intent(Constants.PreferenceCOSUProfile.CHANGE_LOCK_TASK_MODE);
+            context.sendBroadcast(intent);
+        }
+    }
+
+    /**
      * Mute the device.
      *
      * @param operation - Operation object.

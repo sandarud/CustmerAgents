@@ -329,6 +329,8 @@
     <string name="msg_public_app_install_request">Your organization admin wants to install an public application on
         your KIOSK device.Please install the app from notification.</string>
     <string name="title_app_uninstall_request">Uninstall App</string>
+    <string name="toast_message_lock_task_disabled">LockTask mode disabled</string>
+    <string name="toast_message_lock_task_enabled">LockTask mode enabled</string>
     <string name="msg_app_uninstall_request">Your organization admin wants to uninstall an application from
         your mobile.</string>
     <string name="title_need_permissions">Permissions Missing</string>
