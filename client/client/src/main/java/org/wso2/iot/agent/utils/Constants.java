@@ -469,6 +469,7 @@ public class Constants {
         public static final String DISALLOW_BLUETOOTH = "DISALLOW_BLUETOOTH";
         public static final String DISALLOW_BLUETOOTH_SHARING = "DISALLOW_BLUETOOTH_SHARING";
         public static final String DISALLOW_DATA_ROAMING = "DISALLOW_DATA_ROAMING";
+        public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -782,6 +783,8 @@ public class Constants {
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
         public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
+        public static final String LOCK_TASK_MODE_CHANGE = "LOCK_TASK_MODE_CHANGE";
+        public static final String LOCK_TASK_REMOVED = "LOCK_TASK_REMOVED";
         public static final String NOTIFICATION = "NOTIFICATION";
         public static final String ACTIVITY_TYPE = "type";
         public static final String ACTIVITY_MSG = "msg";
