@@ -280,7 +280,7 @@ public class OperationManagerBYOD extends OperationManager {
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
                     triggerGooglePlayApp(operation.getId(), appUrl);
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
+                } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP) ){
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
                     appUrl = data.getString(getContextResources().getString(R.string.app_url));
                     operationType = getContextResources().getString(R.string.operation_install);

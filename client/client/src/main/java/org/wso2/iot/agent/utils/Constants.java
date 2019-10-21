@@ -921,6 +921,8 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
+    public static final String WEB_CLIP = "WEB_CLIP";
+    public static final String WEB_APP = "webapp";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";

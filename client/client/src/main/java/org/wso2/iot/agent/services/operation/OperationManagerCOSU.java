@@ -219,7 +219,7 @@ public class OperationManagerCOSU extends OperationManager {
                             operation.getCode());
                     triggerGooglePlayApp(operation.getId(), appUrl);
 
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_web))) {
+                } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
                     appUrl = data.getString(getContextResources().getString(R.string.app_url));
                     operationType = getContextResources().getString(R.string.operation_install);
@@ -269,7 +269,7 @@ public class OperationManagerCOSU extends OperationManager {
             type = appData.getString(getContextResources().getString(R.string.app_type));
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
-            if (getContextResources().getString(R.string.intent_extra_web).equalsIgnoreCase(type)) {
+            if (Constants.WEB_APP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);

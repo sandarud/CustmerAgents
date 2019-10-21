@@ -948,7 +948,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             type = appData.getString(getContextResources().getString(R.string.app_type));
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
-            if (getContextResources().getString(R.string.intent_extra_web).equalsIgnoreCase(type)) {
+            if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
