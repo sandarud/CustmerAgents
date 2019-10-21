@@ -85,7 +85,7 @@ public class OperationProcessor {
      *
      * @param operation - Operation object.
      */
-    public void doTask(Operation operation) throws AndroidAgentException {
+    public void  doTask(Operation operation) throws AndroidAgentException {
         switch (operation.getCode()) {
             case Constants.Operation.DEVICE_INFO:
                 operationManager.getDeviceInfo(operation);
@@ -317,6 +317,17 @@ public class OperationProcessor {
                     operationManager.getResultPayload().add(operation);
                 }
                 break;
+            case Constants.Operation.ENROLLMENT_APP_INSTALL:
+                operation.setOperationResponse("This is already added in plugin level");
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operationManager.getResultPayload().add(operation);
+                break;
+            case Constants.Operation.CORRECTIVE_POLICY:
+                Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                        operation.getPayLoad().toString());
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operationManager.getResultPayload().add(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
@@ -359,10 +370,6 @@ public class OperationProcessor {
                                 constructCollectionType(List.class, org.wso2.iot.agent.beans.Operation.class));
 
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
-                    if (Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
-                        op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                        continue;
-                    }
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
                 }
@@ -384,6 +391,36 @@ public class OperationProcessor {
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");
         }
+    }
+
+    /**
+     * Apply corrective policy bundle
+     * @param correctivePolicy to apply
+     * @throws AndroidAgentException when there is an error while applying corrective policy
+     */
+    public void setCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        try {
+            List<Operation> correctivePolicyOperations = mapper.readValue(correctivePolicy,
+                    mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
+            for (Operation op : correctivePolicyOperations) {
+                if (Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                    op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    continue;
+                }
+                op = operationsMapper.getOperation(op);
+                this.doTask(op);
+            }
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                    "apply corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+        Preference.putString(context, "APPLIED_CORRECTIVE_POLICY", correctivePolicy);
     }
 
     /**

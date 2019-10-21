@@ -161,6 +161,8 @@ public class PolicyComplianceChecker {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     return operationManager.checkCertPolicy(operation, policy);
                 }
+            case Constants.Operation.CORRECTIVE_POLICY:
+                return operationManager.monitorCorrectivePolicy(policy);
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

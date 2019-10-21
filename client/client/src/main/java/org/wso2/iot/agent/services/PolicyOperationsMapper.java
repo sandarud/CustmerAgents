@@ -135,8 +135,8 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.RUNTIME_PERMISSION_POLICY:
 				return buildRunTimePermissionPolicyOperation(operation);
 			case Constants.Operation.VPN:
-				return operation;
 			case Constants.Operation.ENROLLMENT_APP_INSTALL:
+			case Constants.Operation.CORRECTIVE_POLICY:
 				return operation;
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
