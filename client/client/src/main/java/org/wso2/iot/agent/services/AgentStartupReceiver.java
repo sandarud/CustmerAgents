@@ -139,10 +139,6 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                                     constructCollectionType(List.class, Operation.class));
                     OperationProcessor operationProcessor = new OperationProcessor(context);
                     for (org.wso2.iot.agent.beans.Operation op : operations) {
-                        if (Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
-                            op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                            continue;
-                        }
                         op = operationsMapper.getOperation(op);
                         operationProcessor.doTask(op);
                     }
