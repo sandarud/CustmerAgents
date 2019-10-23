@@ -319,14 +319,16 @@ public class OperationProcessor {
                 break;
             case Constants.Operation.ENROLLMENT_APP_INSTALL:
                 operation.setOperationResponse("This is already added in plugin level");
+                //operation response is not built cause the operation is alredy
+                // added in device type level
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operationManager.getResultPayload().add(operation);
                 break;
             case Constants.Operation.CORRECTIVE_POLICY:
                 Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
                         operation.getPayLoad().toString());
+                //operation response is not built cause the operation depends on policy bundle
+                // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operationManager.getResultPayload().add(operation);
                 break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
