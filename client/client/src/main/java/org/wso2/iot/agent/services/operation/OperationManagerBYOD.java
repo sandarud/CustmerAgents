@@ -158,6 +158,7 @@ public class OperationManagerBYOD extends OperationManager {
         getResultBuilder().build(operation);
         Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
+
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);

@@ -454,12 +454,12 @@ public class PolicyRevokeHandler {
      * @param operation - Operation object.
      */
     private void revokeBackupPolicy(Operation operation) {
-        if (!operation.isEnabled()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
-            } else {
-                Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                        || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
+            devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
+        } else {
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
         }
     }
 
