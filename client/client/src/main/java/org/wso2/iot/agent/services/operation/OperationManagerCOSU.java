@@ -40,6 +40,7 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -208,8 +209,6 @@ public class OperationManagerCOSU extends OperationManager {
                     getApplicationManager().installApp(appUrl, schedule, operation);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
-                    Intent intent = new Intent(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
-                    context.sendBroadcast(intent);
                     appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
@@ -218,6 +217,14 @@ public class OperationManagerCOSU extends OperationManager {
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
                     triggerGooglePlayApp(operation.getId(), appUrl);
+                    PackageManager pm = context.getPackageManager();
+                    try {
+                        pm.getPackageInfo(appUrl, PackageManager.GET_ACTIVITIES);
+                        Log.i(TAG,"public app already installed");
+                    } catch (PackageManager.NameNotFoundException e) {
+                        Intent intent = new Intent(Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK);
+                        context.sendBroadcast(intent);
+                    }
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));

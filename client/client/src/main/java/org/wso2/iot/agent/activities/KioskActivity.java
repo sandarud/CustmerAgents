@@ -273,6 +273,7 @@ public class KioskActivity extends Activity {
                     if (kioskExit == 6) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                             stopLockTask();
+                            Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                         }
                     }
                 }
@@ -657,6 +658,7 @@ public class KioskActivity extends Activity {
                                 .getIsSingleModeAppBuiltForKiosk()) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                 stopLockTask();
+                                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                             }
                         } else {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -720,6 +722,7 @@ public class KioskActivity extends Activity {
         super.onDestroy();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             stopLockTask();
+            Preference.putBoolean(this, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
         }
         if (receiver != null) {
             unregisterReceiver(receiver);
@@ -1023,14 +1026,16 @@ public class KioskActivity extends Activity {
             }else if (Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK.equals(intent.getAction())){
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     stopLockTask();
+                    Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                     Toast.makeText(KioskActivity.this,R.string.msg_public_app_install_request, Toast.LENGTH_LONG).show();
-                    Log.i(TAG,"Lock task stopped");
+                    Log.i(TAG,"Lock task disabled");
                 }
             }else if (Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE.equals(intent.getAction())){
                 if (!Preference.getBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED)){
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                         Toast.makeText(KioskActivity.this,R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
+                        Log.i(TAG,"Lock task disabled");
                         stopLockTask();
                     }
                 }else {
@@ -1038,6 +1043,7 @@ public class KioskActivity extends Activity {
                         Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
                         Toast.makeText(KioskActivity.this,R.string.toast_message_lock_task_enabled, Toast.LENGTH_LONG).show();
                         Preference.putBoolean(context, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
+                        Log.i(TAG,"Lock task enabled");
                         startLockTask();
                     }
                 }
