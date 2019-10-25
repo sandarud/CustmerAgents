@@ -1524,7 +1524,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
             boolean backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
             if (((!backupStatus && !operation.isEnabled()) || (backupStatus && operation.isEnabled()))) {
                 policy.setCompliance(true);
