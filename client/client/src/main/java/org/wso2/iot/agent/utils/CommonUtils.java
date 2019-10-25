@@ -1029,6 +1029,21 @@ public class CommonUtils {
         return mIntent != null;
     }
 
+    public static boolean isHiddenApplication(Context context, String packageName) {
+        DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                        || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+            return devicePolicyManager.isApplicationHidden(AgentDeviceAdminReceiver
+                    .getComponentName(context),packageName);
+        }
+        return false;
+    }
+
+    public static DevicePolicyManager getDevicePolicyManager(Context context) {
+        return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+    }
+
     /**
      * Get server version code
      *
