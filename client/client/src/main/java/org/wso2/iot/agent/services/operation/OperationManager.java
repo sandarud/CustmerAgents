@@ -1737,7 +1737,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         for (JsonElement appElement : appListArray) {
             String packageName = appElement.getAsJsonObject()
                     .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
-            if (!CommonUtils.isAppInstalled(context, packageName)) {
+            if (!CommonUtils.isAppInstalled(context, packageName)
+                    && !CommonUtils.isHiddenApplication(context, packageName)) {
                 appNames.add(appElement.getAsJsonObject()
                         .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
                 compliance = false;
