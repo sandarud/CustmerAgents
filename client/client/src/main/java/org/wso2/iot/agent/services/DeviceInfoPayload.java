@@ -60,6 +60,7 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -78,6 +79,7 @@ public class DeviceInfoPayload {
     private final ObjectMapper mapper;
     private final DeviceState phoneState;
     private final String registrationId;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
@@ -195,6 +197,42 @@ public class DeviceInfoPayload {
             properties.add(property);
         }
 
+        if (deviceInfo.isSimChanged()){
+            @SuppressLint("SimpleDateFormat")
+            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            String dateTime = dateFormat.format(c.getTime());
+
+            List<Device.Property> simChangedProperties = new ArrayList<>();
+            property = new Device.Property();
+            property.setName(Constants.Device.NEW_SIM_IMSI);
+            property.setValue(String.valueOf(deviceInfo.getIMSINumber()));
+            simChangedProperties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.Device.NEW_SIM_NUMBER);
+            property.setValue(String.valueOf(deviceInfo.getPhoneNumber()));
+            simChangedProperties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.Device.SIM_CHANGE_DATE);
+            property.setValue(String.valueOf(dateTime));
+            simChangedProperties.add(property);
+
+            String simChangeInfoPayload;
+            try {
+                simChangeInfoPayload = mapper.writeValueAsString(simChangedProperties);
+            } catch (JsonProcessingException e) {
+                String errorMsg = "Error occurred while parsing property SIM change info object to json.";
+                Log.e(TAG, errorMsg, e);
+                throw new AndroidAgentException(errorMsg, e);
+            }
+
+            property = new Device.Property();
+            property.setName(Constants.Device.SIM_CHANGE_DATA);
+            property.setValue(simChangeInfoPayload);
+            properties.add(property);
+        }
+
         String imsiString = null;
         try{
             imsiString = deviceInfo.getIMSINumber();
@@ -299,18 +337,58 @@ public class DeviceInfoPayload {
         properties.add(property);
 
         if (deviceLocation != null) {
-            double latitude = deviceLocation.getLatitude();
-            double longitude = deviceLocation.getLongitude();
 
-            if (latitude != 0 && longitude != 0) {
+            float[] results = new float[2];
+            double distance;
+
+            if (preLatitude == 0 && preLongitude == 0) {
+                preLatitude = deviceLocation.getLatitude();
+                preLongitude = deviceLocation.getLongitude();
+                currLatitude = deviceLocation.getLatitude();
+                currLongitude = deviceLocation.getLongitude();
+                distance = deviceLocation.distanceTo(deviceLocation);
+            } else {
+                currLatitude = deviceLocation.getLatitude();
+                currLongitude = deviceLocation.getLongitude();
+                deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude, currLongitude, results);
+                distance = results[0];
+                preLatitude = currLatitude;
+                preLongitude = currLongitude;
+            }
+
+            float speed = deviceLocation.getSpeed();
+            float bearing = deviceLocation.getBearing();
+            double altitude = deviceLocation.getAltitude();
+
+            if (currLatitude != 0 && currLongitude != 0) {
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LATITUDE);
-                property.setValue(String.valueOf(latitude));
+                property.setValue(String.valueOf(currLatitude));
                 properties.add(property);
 
                 property = new Device.Property();
                 property.setName(Constants.Device.MOBILE_DEVICE_LONGITUDE);
-                property.setValue(String.valueOf(longitude));
+                property.setValue(String.valueOf(currLongitude));
+                properties.add(property);
+
+                property = new Device.Property();
+                property.setName(Constants.Device.MOBILE_DEVICE_SPEED);
+                property.setValue(String.valueOf(speed));
+                properties.add(property);
+
+                property = new Device.Property();
+                property.setName(Constants.Device.MOBILE_DEVICE_BEARING);
+                property.setValue(String.valueOf(bearing));
+                properties.add(property);
+
+                property = new Device.Property();
+                property.setName(Constants.Device.MOBILE_DEVICE_ALTITUDE);
+                property.setValue(String.valueOf(altitude));
+                properties.add(property);
+
+                property = new Device.Property();
+                property.setName(Constants.Device.MOBILE_DEVICE_DISTANCE);
+                property.setValue(String.valueOf(distance));
                 properties.add(property);
             }
         }

@@ -469,6 +469,7 @@ public class Constants {
         public static final String DISALLOW_BLUETOOTH = "DISALLOW_BLUETOOTH";
         public static final String DISALLOW_BLUETOOTH_SHARING = "DISALLOW_BLUETOOTH_SHARING";
         public static final String DISALLOW_DATA_ROAMING = "DISALLOW_DATA_ROAMING";
+        public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -483,6 +484,8 @@ public class Constants {
         public static final String CERT_NAME = "CERT_NAME";
         public static final String CERT_LIST = "CERT_LIST";
         public static final String DEFAULT_CERT_NAME = "User Certificate";
+
+        public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
 
         private Operation() {
             throw new AssertionError();
@@ -561,6 +564,10 @@ public class Constants {
         public static final String PASSCODE_STATUS = "PASSCODE_ENABLED";
         public static final String MOBILE_DEVICE_LATITUDE = "LATITUDE";
         public static final String MOBILE_DEVICE_LONGITUDE = "LONGITUDE";
+        public static final String MOBILE_DEVICE_SPEED = "SPEED";
+        public static final String MOBILE_DEVICE_BEARING = "BEARING";
+        public static final String MOBILE_DEVICE_ALTITUDE = "ALTITUDE";
+        public static final String MOBILE_DEVICE_DISTANCE = "DISTANCE";
         public static final String MEMORY_INFO_INTERNAL_TOTAL = "INTERNAL_TOTAL_MEMORY";
         public static final String MEMORY_INFO_EXTERNAL_TOTAL = "EXTERNAL_TOTAL_MEMORY";
         public static final String MEMORY_INFO_INTERNAL_AVAILABLE = "INTERNAL_AVAILABLE_MEMORY";
@@ -592,6 +599,10 @@ public class Constants {
         public static final String PHONE_NUMBER = "PHONE_NUMBER";
         public static final String MOBILE_DATA_USAGE = "MOBILE_DATA_USAGE";
         public static final String WIFI_DATA_USAGE = "WIFI_DATA_USAGE";
+        public static final String SIM_CHANGE_DATA = "SIM_CHANGE_DATA";
+        public static final String NEW_SIM_IMSI = "NEW_SIM_IMSI";
+        public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
+        public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
 
         private Device() {
             throw new AssertionError();
@@ -644,7 +655,11 @@ public class Constants {
         public static final String STATE = "state";
         public static final String LONGITUDE = "longitude";
         public static final String LATITUDE = "latitude";
+        public static final String SPEED = "speed";
+        public static final String BEARING = "bearing";
+        public static final String ALTITUDE = "altitude";
         public static final String TIME_STAMP = "timeStamp";
+        public static final String DISTANCE = "distance";
 
         private LocationInfo() {
             throw new AssertionError();
@@ -737,6 +752,8 @@ public class Constants {
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -770,6 +787,8 @@ public class Constants {
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
         public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
+        public static final String LOCK_TASK_MODE_CHANGE = "LOCK_TASK_MODE_CHANGE";
+        public static final String LOCK_TASK_REMOVED = "LOCK_TASK_REMOVED";
         public static final String NOTIFICATION = "NOTIFICATION";
         public static final String ACTIVITY_TYPE = "type";
         public static final String ACTIVITY_MSG = "msg";
@@ -902,6 +921,8 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
+    public static final String WEB_CLIP = "WEB_CLIP";
+    public static final String WEB_APP = "webapp";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";

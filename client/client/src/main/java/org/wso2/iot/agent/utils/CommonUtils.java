@@ -381,6 +381,43 @@ public class CommonUtils {
     }
 
     /**
+     * Revoke any corrective policy bundle when policy becomes complaint
+     * @param context application context
+     * @param appliedCorrectivePolicy applied corrective policy bundle to be revoked
+     * @throws AndroidAgentException is thrown when there is an error while revoking applied
+     * corrective policy bundle
+     */
+    public static void revokeCorrectivePolicy(Context context, String appliedCorrectivePolicy)
+            throws AndroidAgentException {
+        PolicyRevokeHandler revokeHandler = new PolicyRevokeHandler(context);
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        try {
+            List<Operation> appliedCorrectivePolicyOperations = mapper.
+                    readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
+                            constructCollectionType(List.class, Operation.class));
+            for (Operation op : appliedCorrectivePolicyOperations) {
+                if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())
+                        && !Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                    op = operationsMapper.getOperation(op);
+                    revokeHandler.revokeExistingPolicy(op);
+                }
+            }
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                    "revoke corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+
+        }
+        Preference.removePreference(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+        Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                appliedCorrectivePolicy);
+    }
+
+    /**
      * Clear client credentials.
      *
      * @param context - Application context.
@@ -477,6 +514,19 @@ public class CommonUtils {
             systemAppInstalled = false;
         }
         return systemAppInstalled;
+    }
+
+    public static List<String> getAllLaunchableApplications(Context context) {
+        PackageManager packageManager = context.getPackageManager();
+        List<ApplicationInfo> installedApps = packageManager
+                .getInstalledApplications(PackageManager.PERMISSION_GRANTED);
+        List<String> launchableInstalledApps = new ArrayList<>();
+        for (ApplicationInfo app : installedApps) {
+            if(packageManager.getLaunchIntentForPackage(app.packageName) != null){
+                launchableInstalledApps.add(app.packageName);
+            }
+        }
+        return launchableInstalledApps;
     }
 
     private static Intent createExplicitFromImplicitIntent(Context context, Intent implicitIntent) {
@@ -977,6 +1027,21 @@ public class CommonUtils {
     public static boolean isAppInstalled(Context context, String packageName) {
         Intent mIntent = context.getPackageManager().getLaunchIntentForPackage(packageName);
         return mIntent != null;
+    }
+
+    public static boolean isHiddenApplication(Context context, String packageName) {
+        DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                        || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+            return devicePolicyManager.isApplicationHidden(AgentDeviceAdminReceiver
+                    .getComponentName(context),packageName);
+        }
+        return false;
+    }
+
+    public static DevicePolicyManager getDevicePolicyManager(Context context) {
+        return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
     }
 
     /**

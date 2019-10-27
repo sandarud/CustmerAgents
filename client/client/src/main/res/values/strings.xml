@@ -86,7 +86,6 @@
     <string name="intent_extra_not_violated">notviolated</string>
     <string name="intent_extra_enterprise">enterprise</string>
     <string name="intent_extra_public">public</string>
-    <string name="intent_extra_web">webapp</string>
     <string name="intent_extra_stop_ringing">Your phone is ringing</string>
     <string name="intent_extra_ring">ring</string>
     <string name="intent_extra_profile_name">profileName</string>
@@ -329,6 +328,8 @@
     <string name="msg_public_app_install_request">Your organization admin wants to install an public application on
         your KIOSK device.Please install the app from notification.</string>
     <string name="title_app_uninstall_request">Uninstall App</string>
+    <string name="toast_message_lock_task_disabled">LockTask mode disabled</string>
+    <string name="toast_message_lock_task_enabled">LockTask mode enabled</string>
     <string name="msg_app_uninstall_request">Your organization admin wants to uninstall an application from
         your mobile.</string>
     <string name="title_need_permissions">Permissions Missing</string>

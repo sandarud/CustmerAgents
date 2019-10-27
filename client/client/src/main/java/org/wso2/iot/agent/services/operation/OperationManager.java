@@ -148,6 +148,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
+    private static double preLatitude, preLongitude, currLatitude, currLongitude;
     private final PowerManager powerManager;
 
     public OperationManager(Context context) {
@@ -249,7 +250,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Retrieve location device information.
      *
-     * @param operation - Operation object.
+     * @param operation Operation object
+     * @throws AndroidAgentException
      */
     void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceLocation deviceLocation = new DeviceLocation(context);
@@ -257,11 +259,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Address currentAddress = deviceLocation.getCurrentAddress();
 
         JSONObject result = new JSONObject();
+        float[] results = new float[2];
+        double distance;
         try {
             if (currentLocation != null) {
-                result.put(Constants.LocationInfo.LATITUDE, currentLocation.getLatitude());
-                result.put(Constants.LocationInfo.LONGITUDE, currentLocation.getLongitude());
+                if (preLatitude == 0 && preLongitude == 0) {
+                    preLatitude = currentLocation.getLatitude();
+                    preLongitude = currentLocation.getLongitude();
+                    currLatitude = currentLocation.getLatitude();
+                    currLongitude = currentLocation.getLongitude();
+                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                            currLongitude, results);
+                    distance = results[0];
+                } else {
+                    currLatitude = currentLocation.getLatitude();
+                    currLongitude = currentLocation.getLongitude();
+                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                            currLongitude, results);
+                    distance = results[0];
+                    preLatitude = currLatitude;
+                    preLongitude = currLongitude;
+                }
+                float speed = currentLocation.getSpeed();
+                float bearing = currentLocation.getBearing();
+                double altitude = currentLocation.getAltitude();
 
+                if (currLatitude != 0 && currLongitude != 0) {
+                    result.put(Constants.LocationInfo.LATITUDE, currLatitude);
+                    result.put(Constants.LocationInfo.LONGITUDE, currLongitude);
+                    result.put(Constants.LocationInfo.ALTITUDE, altitude);
+                    result.put(Constants.LocationInfo.SPEED, speed);
+                    result.put(Constants.LocationInfo.BEARING, bearing);
+                    result.put(Constants.LocationInfo.DISTANCE, distance);
+                }
                 if (currentAddress != null) {
                     result.put(Constants.LocationInfo.CITY, currentAddress.getCity());
                     result.put(Constants.LocationInfo.COUNTRY, currentAddress.getCountry());
@@ -272,7 +302,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 } else {
                     Log.e(TAG, "Address is not available for the given coordinates");
                 }
-
                 operation.setOperationResponse(result.toString());
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 resultBuilder.build(operation);
@@ -280,7 +309,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Device location sent");
                 }
-
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Location service is not enabled in the device";
@@ -666,6 +694,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Enable/Disable LockTask mode of KIOSK device
+     *
+     * @param operation - Operation object
+     */
+    public void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        resultBuilder.build(operation);
+        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                .equals(Constants.OWNERSHIP_COSU)) {
+            Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+            context.sendBroadcast(intent);
+        }
+    }
+
+    /**
      * Mute the device.
      *
      * @param operation - Operation object.
@@ -750,6 +793,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
+        boolean isPolicyCompliant = true;
         String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -765,9 +809,38 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         payload,
                         mapper.getTypeFactory().constructCollectionType(List.class,
                                 org.wso2.iot.agent.beans.Operation.class));
+                ComplianceFeature complianceFeature;
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
-                    result.add(policyChecker.checkPolicyState(op));
+                    complianceFeature = policyChecker.checkPolicyState(op);
+                    result.add(complianceFeature);
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                        if (!complianceFeature.isCompliance()) {
+                            isPolicyCompliant = false;
+                        }
+                    }
+                }
+            }
+            if (!isPolicyCompliant) {
+                String correctivePolicy = Preference.getString(context,
+                        Constants.Operation.CORRECTIVE_POLICY);
+                if (correctivePolicy != null) {
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Policy is not compliant, hence applying corrective " +
+                                "policy bundle");
+                    }
+                    OperationProcessor operationProcessor = new OperationProcessor(context);
+                    operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
+                }
+            } else {
+                String appliedCorrectivePolicy = Preference.getString(context,
+                        Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                if (appliedCorrectivePolicy != null) {
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Policy is compliant. There is an applied corrective " +
+                                "policy bundle, hence revoking the corrective policy bundle");
+                    }
+                    CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
                 }
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -783,6 +856,53 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             Log.d(TAG, "monitorPolicy completed.");
         }
     }
+
+    /**
+     * Monitor applied corrective policy bundle
+     * @param policy to set the compliance status
+     * @return {@link ComplianceFeature} which has policy status
+     * @throws AndroidAgentException is thrown when there is an error while monitoring
+     * corrective policy bundle
+     */
+    public ComplianceFeature monitorCorrectivePolicy(ComplianceFeature policy)
+            throws AndroidAgentException {
+        String appliedCorrectivePolicy = Preference.getString(context,
+                Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+        if (appliedCorrectivePolicy != null) {
+            PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
+            try {
+                List<Operation> correctivePolicyOperations = mapper.
+                        readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
+                                constructCollectionType(List.class, Operation.class));
+                for (Operation op : correctivePolicyOperations) {
+                    //corrective policy cannot have a corrective policy to monitor
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                        op = operationsMapper.getOperation(op);
+                        if (!policyChecker.checkPolicyState(op).isCompliance()) {
+                            policy.setCompliance(false);
+                            return policy;
+                        }
+                    }
+                }
+                policy.setCompliance(true);
+            } catch (IOException e) {
+                String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                        "monitor corrective policy.";
+                Log.e(TAG, msg);
+                throw new AndroidAgentException(msg, e);
+            }
+        } else {
+            // rare case: cannot enter this state if there aren't any applied corrective policy
+            policy.setMessage("Applied corrective policy bundle cannot be found.");
+            policy.setCompliance(false);
+        }
+        return policy;
+    }
+
 
     /**
      * Revoke currently enforced policy.
@@ -828,7 +948,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             type = appData.getString(getContextResources().getString(R.string.app_type));
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
-            if (getContextResources().getString(R.string.intent_extra_web).equalsIgnoreCase(type)) {
+            if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
@@ -1619,7 +1739,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         for (JsonElement appElement : appListArray) {
             String packageName = appElement.getAsJsonObject()
                     .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
-            if (!CommonUtils.isAppInstalled(context, packageName)) {
+            if (!CommonUtils.isAppInstalled(context, packageName)
+                    && !CommonUtils.isHiddenApplication(context, packageName)) {
                 appNames.add(appElement.getAsJsonObject()
                         .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
                 compliance = false;

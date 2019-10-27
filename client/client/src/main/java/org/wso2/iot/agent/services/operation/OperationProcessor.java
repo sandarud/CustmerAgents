@@ -85,7 +85,7 @@ public class OperationProcessor {
      *
      * @param operation - Operation object.
      */
-    public void doTask(Operation operation) throws AndroidAgentException {
+    public void  doTask(Operation operation) throws AndroidAgentException {
         switch (operation.getCode()) {
             case Constants.Operation.DEVICE_INFO:
                 operationManager.getDeviceInfo(operation);
@@ -157,6 +157,9 @@ public class OperationProcessor {
                 break;
             case Constants.Operation.DEVICE_MUTE:
                 operationManager.muteDevice(operation);
+                break;
+            case Constants.Operation.CHANGE_LOCK_TASK_MODE:
+                operationManager.changeLockTaskMode(operation);
                 break;
             case Constants.Operation.WEBCLIP:
                 operationManager.manageWebClip(operation);
@@ -261,6 +264,19 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_DATA_ROAMING:
                 operationManager.handleDeviceOwnerRestriction(operation);
                 break;
+            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    Preference.putBoolean(context,
+                            Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
+                    CommonUtils.allowUnknownSourcesForProfile(context, !operation.isEnabled());
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    operationManager.getResultPayload().add(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultPayload().add(operation);
+                }
+                break;
             case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
             case Constants.Operation.DISALLOW_APPS_CONTROL:
             case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
@@ -269,17 +285,6 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_OUTGOING_BEAM:
             case Constants.Operation.DISALLOW_SHARE_LOCATION:
             case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    Preference.putBoolean(context,
-                            Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
-                    CommonUtils.allowUnknownSourcesForProfile(context, false);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
-                }
-                break;
             case Constants.Operation.ENSURE_VERIFY_APPS:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     operationManager.handleOwnersRestriction(operation);
@@ -311,6 +316,19 @@ public class OperationProcessor {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operationManager.getResultPayload().add(operation);
                 }
+                break;
+            case Constants.Operation.ENROLLMENT_APP_INSTALL:
+                operation.setOperationResponse("This is already added in plugin level");
+                //operation response is not built cause the operation is alredy
+                // added in device type level
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                break;
+            case Constants.Operation.CORRECTIVE_POLICY:
+                Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                        operation.getPayLoad().toString());
+                //operation response is not built cause the operation depends on policy bundle
+                // and gets applied when policy bundle gets non compliant during monitoring
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
@@ -354,10 +372,6 @@ public class OperationProcessor {
                                 constructCollectionType(List.class, org.wso2.iot.agent.beans.Operation.class));
 
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
-                    if (Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())) {
-                        op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                        continue;
-                    }
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
                 }
@@ -379,6 +393,36 @@ public class OperationProcessor {
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");
         }
+    }
+
+    /**
+     * Apply corrective policy bundle
+     * @param correctivePolicy to apply
+     * @throws AndroidAgentException when there is an error while applying corrective policy
+     */
+    public void setCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        try {
+            List<Operation> correctivePolicyOperations = mapper.readValue(correctivePolicy,
+                    mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
+            for (Operation op : correctivePolicyOperations) {
+                if (Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                    op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    continue;
+                }
+                op = operationsMapper.getOperation(op);
+                this.doTask(op);
+            }
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                    "apply corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+        Preference.putString(context, "APPLIED_CORRECTIVE_POLICY", correctivePolicy);
     }
 
     /**
