@@ -187,9 +187,9 @@ public class OperationManagerCOSU extends OperationManager {
                     if (data.has(getContextResources().getString(R.string.app_schedule))) {
                         schedule = data.getString(getContextResources().getString(R.string.app_schedule));
                     }
-                    if (data.has(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME)) {
+                    if (data.has(Constants.APP_IDENTIFIER)) {
                         String packageName =
-                                data.getString(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME);
+                                data.getString(Constants.APP_IDENTIFIER);
                         Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
                         Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 
@@ -209,7 +209,7 @@ public class OperationManagerCOSU extends OperationManager {
                     getApplicationManager().installApp(appUrl, schedule, operation);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
+                    appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
@@ -226,7 +226,8 @@ public class OperationManagerCOSU extends OperationManager {
                         context.sendBroadcast(intent);
                     }
 
-                } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
+                } else if (type.equalsIgnoreCase(Constants.WEB_APP) ||
+                        type.equalsIgnoreCase(Constants.WEB_CLIP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
                     appUrl = data.getString(getContextResources().getString(R.string.app_url));
                     operationType = getContextResources().getString(R.string.operation_install);
@@ -276,7 +277,8 @@ public class OperationManagerCOSU extends OperationManager {
             type = appData.getString(getContextResources().getString(R.string.app_type));
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
-            if (Constants.WEB_APP.equalsIgnoreCase(type)) {
+            if (Constants.WEB_APP.equalsIgnoreCase(type) ||
+                    Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
@@ -289,7 +291,7 @@ public class OperationManagerCOSU extends OperationManager {
                 resultBuilder.build(operation);
                 handleWebClip(payload.toString(),operationType);
             } else {
-                packageName = appData.getString(getContextResources().getString(R.string.app_identifier));
+                packageName = appData.getString(Constants.APP_IDENTIFIER);
                 if (appData.has(getContextResources().getString(R.string.app_schedule))) {
                     schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
@@ -340,9 +342,7 @@ public class OperationManagerCOSU extends OperationManager {
             }
         } else {
             String replacedPayload = payload.replace(UNINSTALL_CODE, INSTALL_CODE);
-            if (existingItems.size() > 1) {
-                existingItems.remove(replacedPayload);
-            }
+            existingItems.remove(replacedPayload);
             updatedItems = existingItems;
         }
         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);

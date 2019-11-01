@@ -959,7 +959,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setPayLoad(payload.toString());
                 manageWebClip(operation);
             } else {
-                packageName = appData.getString(getContextResources().getString(R.string.app_identifier));
+                packageName = appData.getString(Constants.APP_IDENTIFIER);
                 if (appData.has(getContextResources().getString(R.string.app_schedule))) {
                     schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
@@ -1673,11 +1673,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
 
-            if (!appData.isNull(getContextResources().getString(R.string.app_identifier))) {
-                appIdentifier = appData.getString(getContextResources().getString(R.string.app_identifier));
+            if (!appData.isNull(Constants.APP_IDENTIFIER)) {
+                appIdentifier = appData.getString(Constants.APP_IDENTIFIER);
             }
 
-            if (!appData.isNull(getContextResources().getString(R.string.app_identifier))) {
+            if (!appData.isNull(Constants.APP_IDENTIFIER)) {
                 name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
             }
 
@@ -1708,11 +1708,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
 
-            if (!appData.isNull(getContextResources().getString(R.string.app_identifier))) {
-                appIdentifier = appData.getString(getContextResources().getString(R.string.app_identifier));
+            if (!appData.isNull(Constants.APP_IDENTIFIER)) {
+                appIdentifier = appData.getString(Constants.APP_IDENTIFIER);
             }
 
-            if (!appData.isNull(getContextResources().getString(R.string.app_identifier))) {
+            if (!appData.isNull(Constants.APP_IDENTIFIER)) {
                 name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
             }
 

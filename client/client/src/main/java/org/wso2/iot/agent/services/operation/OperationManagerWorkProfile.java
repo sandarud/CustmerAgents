@@ -164,7 +164,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                         getResultBuilder().build(operation);
                     }
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
+                    appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     triggerGooglePlayApp(operation.getId(), appUrl);

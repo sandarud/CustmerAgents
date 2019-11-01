@@ -273,7 +273,7 @@ public class OperationManagerBYOD extends OperationManager {
                     getResultBuilder().build(operation);
                     getApplicationManager().installApp(appUrl, schedule, operation);
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_identifier));
+                    appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
@@ -419,8 +419,8 @@ public class OperationManagerBYOD extends OperationManager {
         String identity;
         try {
             JSONObject resultApp = new JSONObject(operation.getPayLoad().toString());
-            if (!resultApp.isNull(getContextResources().getString(R.string.app_identifier))) {
-                blacklistApps = resultApp.getJSONArray(getContextResources().getString(R.string.app_identifier));
+            if (!resultApp.isNull(Constants.APP_IDENTIFIER)) {
+                blacklistApps = resultApp.getJSONArray(Constants.APP_IDENTIFIER);
             }
 
         } catch (JSONException e) {

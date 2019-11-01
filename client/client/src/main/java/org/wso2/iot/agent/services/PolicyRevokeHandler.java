@@ -475,8 +475,8 @@ public class PolicyRevokeHandler {
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
 
-            if (!appData.isNull(resources.getString(R.string.app_identifier))) {
-                appIdentifier = appData.getString(resources.getString(R.string.app_identifier));
+            if (!appData.isNull(Constants.APP_IDENTIFIER)) {
+                appIdentifier = appData.getString(Constants.APP_IDENTIFIER);
             }
 
             if (CommonUtils.isAppInstalled(context, appIdentifier)) {
