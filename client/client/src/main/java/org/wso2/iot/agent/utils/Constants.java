@@ -923,6 +923,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
+    public static final String APP_IDENTIFIER = "appIdentifier";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";
