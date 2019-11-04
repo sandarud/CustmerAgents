@@ -153,7 +153,7 @@ public class BackgroundActivity extends Activity {
             finish();
         }
 
-        if (isCertInstallOperation) {
+        if (this.isCertInstallOperation) {
             if (resultCode == RESULT_OK) {
                 Log.i(TAG, "Certificate Installation Success");
                 if (certList.size() > certListNextItemIndex) {
@@ -169,6 +169,7 @@ public class BackgroundActivity extends Activity {
                 Log.e(TAG, "Certificate Installation Failed");
                 finish();
             }
+            this.isCertInstallOperation = false;
         }
     }
 
