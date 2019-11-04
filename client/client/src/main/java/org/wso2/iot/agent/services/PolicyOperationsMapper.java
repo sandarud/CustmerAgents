@@ -63,6 +63,7 @@ public class PolicyOperationsMapper {
 	// invalid flag is used to denote operations that are built within agent
 	// thus, it does not have to send to server
 	private static final int INVALID_FLAG = -1;
+	private static int certPolicyId = -1;
 
 	public Operation getOperation(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
 		switch (operation.getCode()) {
@@ -155,7 +156,7 @@ public class PolicyOperationsMapper {
      */
     private Operation buildCertAddOperation(Operation operation) throws AndroidAgentException {
         JSONObject payload = null;
-        operation.setId(INVALID_FLAG);
+        operation.setId(--certPolicyId);
         String content = null;
         List<SSLCertificate> certificates = new ArrayList<>();
         try {
