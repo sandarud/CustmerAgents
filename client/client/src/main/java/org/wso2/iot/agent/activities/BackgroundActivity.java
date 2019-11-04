@@ -163,13 +163,13 @@ public class BackgroundActivity extends Activity {
                         Log.e(TAG, e.getMessage(), e);
                     }
                 } else {
+                    this.isCertInstallOperation = false;
                     finish();
                 }
             } else {
                 Log.e(TAG, "Certificate Installation Failed");
                 finish();
             }
-            this.isCertInstallOperation = false;
         }
     }
 
