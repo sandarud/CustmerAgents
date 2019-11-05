@@ -321,9 +321,8 @@ public class KioskActivity extends Activity {
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                WindowManager.LayoutParams settings = getWindow().getAttributes();
-                settings.screenBrightness = brightness;
-                getWindow().setAttributes(settings);
+                Settings.System.putInt(getApplicationContext().getContentResolver(), Settings.System.SCREEN_BRIGHTNESS,
+                        brightness);
             }
         });
 
@@ -408,6 +407,11 @@ public class KioskActivity extends Activity {
             }
         };
         applyKioskPolicy();
+        //getting write settings permission
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(this)) {
+            Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+            startActivityForResult(permissionIntent,Constants.WRITE_SETTINGS_REQUEST_CODE);
+        }
     }
 
     private void applyKioskPolicy() {

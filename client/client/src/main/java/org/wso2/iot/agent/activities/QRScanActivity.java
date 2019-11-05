@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
@@ -139,7 +140,7 @@ public class QRScanActivity extends AppCompatActivity {
                             enableKioskActivity();
                             finish();
                         }
-                        if (Constants.OWNERSHIP_COPE.equals(enrollmentType)) {
+                        else if (Constants.OWNERSHIP_COPE.equals(enrollmentType)) {
                             Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             startActivity(intent);
@@ -256,6 +257,7 @@ public class QRScanActivity extends AppCompatActivity {
                             } else {
                                 if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
                                         .equals(Constants.OWNERSHIP_COPE)) {
+
                                     Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
                                     startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
 
