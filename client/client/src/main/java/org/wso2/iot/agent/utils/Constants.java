@@ -752,6 +752,10 @@ public class Constants {
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+
+        public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
+        public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
+
         public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
 
         private PreferenceFlag() {
@@ -906,6 +910,7 @@ public class Constants {
     public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";
     public static final String ENROLLMENT_TYPE = "ENROLLMENT_TYPE";
+    public static final String FROM_ACTIVITY_NAME = "from_activity_name";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";

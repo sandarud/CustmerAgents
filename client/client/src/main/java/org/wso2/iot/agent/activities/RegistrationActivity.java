@@ -88,6 +88,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	private ProgressDialog progressDialog;
 	AndroidForWorkAccountSupport androidForWorkAccountSupport;
 	ComponentName cdmAdmin;
+	DevicePolicyManager devicePolicyManager;
+	boolean skipGoogleRegistration = false;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -98,7 +100,22 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 		getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN);
 		cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+		devicePolicyManager =
+				(DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
 		androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);
+		Bundle extras = getIntent().getExtras();
+		if (extras != null) {
+			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
+				String fromActivity = extras.getString(Constants.FROM_ACTIVITY_NAME);
+				if(Constants.GOOGLE_ENTERPRISE_ENABLED
+						&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+						&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+						&& PinCodeActivity.class.getSimpleName().equals(fromActivity)){
+					skipGoogleRegistration = true;
+				}
+			}
+		}
+
 	}
 
 	@Override
@@ -118,63 +135,69 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	}
 
 	private void createGoogleAccount() {
-		DevicePolicyManager devicePolicyManager =
-				(DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
 		progressDialog = CommonDialogUtils.showProgressDialog(RegistrationActivity.this,
 				getResources().getString(R.string.dialog_enrolling),
 				getResources().getString(R.string.dialog_please_wait),
 				null);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
-				&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-				&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
-
-			WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
-				@Override
-				public void onSuccess() {
-					Log.i(TAG, "Device supports work profiles");
-					if (CommonUtils.isNetworkAvailable(context)) {
-						EnterpriseUserDevice user = new EnterpriseUserDevice();
-						user.setAndroidPlayDeviceId(getGoogleAndroidId(RegistrationActivity.this));
-						user.setEmmDeviceIdentifier(CommonUtils.getAndroidId(context));
-						try {
-							String userData = CommonUtils.toJSON(user);
-							CommonUtils.callSecuredAPI(RegistrationActivity.this,
-									CommonUtils.getServerURL(context)
-											+ Constants.GOOGLE_USER_REGISTER_ENDPOINT,
-									HTTP_METHODS.POST, userData, RegistrationActivity.this,
-									Constants.GOOGLE_USER_REGISTER_REQUEST_CODE);
-						} catch (AndroidAgentException e) {
-							Log.e(TAG, "Could not covert enterprise user object.");
-							displayInternalServerError();
-						}
-					} else {
-						CommonDialogUtils.stopProgressDialog(progressDialog);
-						CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
-					}
-				}
-
-				@Override
-				public void onFailure(Error error) {
-					// Notify user, handle error (check network connection)
-					Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
-					registerDevices();
-				}
-			};
-
-			androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
-
-		} else {
+		if (skipGoogleRegistration) {
+			Log.i(TAG, "Skip Google registration as it is already done");
 			registerDevices();
-		}
-	}
+		} else {
+			Log.i(TAG, "Attempt to create a Google account");
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+					&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+					&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
 
-	private String getGoogleAndroidId(Context context) {
-		//register the
-		AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
-		context.getContentResolver().registerContentObserver
-				(Uri.parse("content://com.google.android.gsf.gservices"),
-						false, androidIdObserver);
-		return androidIdObserver.getGsfAndroidId(context);
+				WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
+					@Override
+					public void onSuccess() {
+						Log.i(TAG, "Device supports work profiles");
+						if (CommonUtils.isNetworkAvailable(context)) {
+
+							AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
+							context.getContentResolver().registerContentObserver
+									(Uri.parse("content://com.google.android.gsf.gservices"),
+											false, androidIdObserver);
+							String androidPlayId = androidIdObserver
+									.getGsfAndroidId(RegistrationActivity.this);
+							while (androidPlayId == null) {
+								try {
+									Log.i(TAG, "Trying to fetch Android play EMM Id");
+									Thread.sleep(1000);
+									androidPlayId = androidIdObserver
+											.getGsfAndroidId(RegistrationActivity.this);
+								} catch (InterruptedException e) {
+									Log.i(TAG, "Error while getting Android play EMM Id");
+								}
+
+							}
+
+							Preference.putString(RegistrationActivity.this,
+									Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+							Preference.putString(RegistrationActivity.this,
+									Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+									CommonUtils.getAndroidId(context));
+							registerDevices();
+						} else {
+							Log.e(TAG, "Lost network during Google account creation.");
+							CommonDialogUtils.stopProgressDialog(progressDialog);
+							CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
+						}
+					}
+
+					@Override
+					public void onFailure(Error error) {
+						// Notify user, handle error (check network connection)
+						Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
+					}
+				};
+
+				androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
+
+			} else {
+				registerDevices();
+			}
+		}
 	}
 
 	class AndroidIdObserver extends ContentObserver {
@@ -340,11 +363,14 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	@Override
 	public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
 		if (Constants.GOOGLE_USER_REGISTER_REQUEST_CODE == requestCode) {
+			Log.i(TAG, "Google user register call back.");
 			String responseStatus;
 			if (result != null) {
+				Log.i(TAG, "Google user register call back. Found response");
 				responseStatus = result.get(Constants.STATUS);
 				String token = result.get(Constants.RESPONSE);
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+					Log.i(TAG, "Google user register call back. Success");
 					// End point may not be present in older versions of the server
 					androidForWorkAccountSupport.addAndroidForWorkAccount(token.replaceAll("\"",""),
 						new WorkAccountAddedCallback() {
@@ -376,9 +402,11 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				} else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
 					displayInternalServerError();
 				} else {
+					Log.i(TAG, "Google user register call back. Failed");
 					registerDevices();
 				}
 			} else {
+				Log.e(TAG, "Google user register call back. Response not found.");
 				displayConnectionError();
 			}
 		} else if (Constants.REGISTER_REQUEST_CODE == requestCode) {
@@ -387,13 +415,50 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				responseStatus = result.get(Constants.STATUS);
 				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
+
 					CommonDialogUtils.stopProgressDialog(progressDialog);
-					//noinspection ConstantConditions //Ignore as this is set by build.prop
-					if (Constants.OWNERSHIP_COSU
-							.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
-						loadKioskActivity();
+
+					String responseText = result.get(Constants.RESPONSE);
+					if (responseText.contains("Google response token")) {
+						String token = responseText.split("Google response token")[1];
+
+						final ComponentName cdmAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+						AndroidForWorkAccountSupport androidForWorkAccountSupport = new AndroidForWorkAccountSupport(this, cdmAdmin);
+						androidForWorkAccountSupport.addAndroidForWorkAccount(token.replaceAll("\"", ""),
+								new WorkAccountAddedCallback() {
+									@Override
+									public void onAccountReady(Account account, String deviceHint) {
+										// Device account was successfully added to the device
+										// and is ready to be used.
+										Log.e(TAG, "acc prov success: " + deviceHint);
+										if (account != null) {
+											Log.d(TAG, "acc prov success: " + account.name);
+											Log.d(TAG, "acc prov success: " + account.type);
+											Log.d(TAG, "acc prov success: " + account.toString());
+										}
+
+										ManagedConfigurationsSupport managedConfigurationsSupport
+												= new ManagedConfigurationsSupport(RegistrationActivity.this, cdmAdmin);
+										managedConfigurationsSupport.enableManagedConfigurations();
+										loadAlreadyRegisteredActivity();
+									}
+
+									@Override
+									public void onFailure(Error error) {
+										// The account was not successfully added. Check that the token
+										// provided was valid (it expires after a certain period of time).
+										Log.e(TAG, error.toString());
+									}
+								});
+
 					} else {
-						loadAlreadyRegisteredActivity();
+						//noinspection ConstantConditions //Ignore as this is set by build.prop
+						if (Constants.OWNERSHIP_COSU
+								.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+							loadKioskActivity();
+						} else {
+							loadAlreadyRegisteredActivity();
+						}
 					}
 
 				} else {

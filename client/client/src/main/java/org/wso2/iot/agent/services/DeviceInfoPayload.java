@@ -565,6 +565,23 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfoPayload);
         properties.add(property);
 
+        String afwAndroidId = Preference.getString(context, Constants
+                .PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID);
+        String afwDeviceId = Preference.getString(context, Constants
+                .PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
+
+        if (afwAndroidId != null && afwDeviceId != null) {
+            property = new Device.Property();
+            property.setName(Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID);
+            property.setValue(afwAndroidId);
+            properties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
+            property.setValue(afwDeviceId);
+            properties.add(property);
+        }
+
         device.setProperties(properties);
     }
 

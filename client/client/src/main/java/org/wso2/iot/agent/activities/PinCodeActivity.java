@@ -187,6 +187,7 @@ public class PinCodeActivity extends AppCompatActivity {
 	};
 
 	private void savePin() {
+
 		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {
 			String pin = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_PIN);
 			if (!evOldPin.getText().toString().trim().equals(pin.trim())) {
@@ -209,6 +210,9 @@ public class PinCodeActivity extends AppCompatActivity {
 			intent.putExtra(getResources().getString(R.string.intent_extra_regid), registrationId);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			intent.putExtra(getResources().getString(R.string.intent_extra_username), username);
+			if (EnableProfileActivity.class.getSimpleName().equals(fromActivity)) {
+				intent.putExtra(Constants.FROM_ACTIVITY_NAME, PinCodeActivity.class.getSimpleName());
+			}
 			startActivity(intent);
 		}
 		Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_PIN,
