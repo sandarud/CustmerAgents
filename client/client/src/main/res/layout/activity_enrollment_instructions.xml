@@ -110,7 +110,7 @@
                     android:layout_gravity="center"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/btn_orange"
-                    android:text="Enroll With QR Code"
+                    android:text="Scan QR Code"
                     android:textColor="@color/white" />
 
             <ImageView
