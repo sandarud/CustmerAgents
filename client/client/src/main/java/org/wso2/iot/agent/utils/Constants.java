@@ -290,7 +290,7 @@ public class Constants {
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
-    public static final int CERT_INSTALL_ID = -1;
+    public static final int CERT_INSTALL_ID = 10;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
     /**

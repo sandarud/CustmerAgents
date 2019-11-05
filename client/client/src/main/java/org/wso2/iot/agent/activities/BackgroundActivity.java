@@ -47,6 +47,7 @@ public class BackgroundActivity extends Activity {
     private String appUri;
     private List<SSLCertificate> certList;
     private int certListNextItemIndex = 0;
+    private boolean isCertInstallOperation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,6 +67,7 @@ public class BackgroundActivity extends Activity {
             startActivity(uninstallIntent);
             finish();
         } else if (getIntent().hasExtra(Constants.Operation.CERT_LIST)) {
+            this.isCertInstallOperation = true;
             Serializable serializableExtra = getIntent().getSerializableExtra(Constants.Operation.CERT_LIST);
             if (serializableExtra instanceof CertList) {
                 certList = ((CertList) serializableExtra).getCertList();
@@ -149,7 +151,9 @@ public class BackgroundActivity extends Activity {
                 outputFile.delete();
             }
             finish();
-        } else if (requestCode == Constants.CERT_INSTALL_ID) {
+        }
+
+        if (this.isCertInstallOperation) {
             if (resultCode == RESULT_OK) {
                 Log.i(TAG, "Certificate Installation Success");
                 if (certList.size() > certListNextItemIndex) {
@@ -159,9 +163,9 @@ public class BackgroundActivity extends Activity {
                         Log.e(TAG, e.getMessage(), e);
                     }
                 } else {
+                    this.isCertInstallOperation = false;
                     finish();
                 }
-
             } else {
                 Log.e(TAG, "Certificate Installation Failed");
                 finish();
