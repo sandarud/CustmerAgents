@@ -1052,7 +1052,8 @@ public class CommonUtils {
      */
     public static int getServerVersionCode(String versionName) {
         try {
-            return Integer.parseInt(versionName.replace(".", ""));
+            return Integer.parseInt(versionName.replace(".", "")
+                    .replace("-SNAPSHOT", ""));
         } catch (Exception e) {
             Log.e(TAG, "Error occurred while getting version code from string '" + versionName + "'", e);
             return 0;

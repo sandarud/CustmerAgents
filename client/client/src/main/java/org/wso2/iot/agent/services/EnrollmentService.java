@@ -35,6 +35,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.accounts.Account;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -49,6 +50,9 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
+import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
+import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
@@ -395,11 +399,50 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)
                         || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
-                    if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
-                            Constants.PreferenceFlag.NOTIFIER_TYPE))) {
-                        registerFCM();
+                    String responseText = result.get(Constants.RESPONSE);
+                    if (responseText.contains("Google response token")) {
+                        String token = responseText.split("Google response token")[1];
+
+                        final ComponentName cdmAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+                        AndroidForWorkAccountSupport androidForWorkAccountSupport = new AndroidForWorkAccountSupport(this, cdmAdmin);
+                        androidForWorkAccountSupport.addAndroidForWorkAccount(token.replaceAll("\"", ""),
+                                new WorkAccountAddedCallback() {
+                                    @Override
+                                    public void onAccountReady(Account account, String deviceHint) {
+                                        // Device account was successfully added to the device
+                                        // and is ready to be used.
+                                        Log.e(TAG, "acc prov success: " + deviceHint);
+                                        if (account != null) {
+                                            Log.d(TAG, "acc prov success: " + account.name);
+                                            Log.d(TAG, "acc prov success: " + account.type);
+                                            Log.d(TAG, "acc prov success: " + account.toString());
+                                        }
+
+                                        ManagedConfigurationsSupport managedConfigurationsSupport
+                                                = new ManagedConfigurationsSupport(EnrollmentService.this, cdmAdmin);
+                                        managedConfigurationsSupport.enableManagedConfigurations();
+                                        if (Constants.NOTIFIER_FCM.equals(Preference.getString(EnrollmentService.this,
+                                                Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                                            registerFCM();
+                                        } else {
+                                            finishRegistration();
+                                        }
+                                    }
+
+                                    @Override
+                                    public void onFailure(Error error) {
+                                        // The account was not successfully added. Check that the token
+                                        // provided was valid (it expires after a certain period of time).
+                                        Log.e(TAG, error.toString());
+                                    }
+                                });
                     } else {
-                        finishRegistration();
+                        if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
+                                Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                            registerFCM();
+                        } else {
+                            finishRegistration();
+                        }
                     }
                 } else {
                     String msg = getResources().getString(R.string.error_enrollment_failed_detail);

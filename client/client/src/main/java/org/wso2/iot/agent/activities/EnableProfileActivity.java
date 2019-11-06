@@ -34,6 +34,7 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.accounts.Account;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -46,6 +47,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
@@ -62,28 +66,65 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
+import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
+import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
+import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
+
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.util.Map;
+
 /**
  * This activity is started after the provisioning is complete in {@link AgentDeviceAdminReceiver}.
  */
 public class EnableProfileActivity extends Activity {
 
-    private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
+    private static final String TAG = EnableProfileActivity.class.getSimpleName();
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
     private String token = null;
     private String defaultHost = null;
+    private boolean isFromQR = false;
+    private ProgressDialog progressDialog;
+    private boolean isInitializing = false;
+    private Context context;
+    ComponentName cdmAdmin;
+    AndroidForWorkAccountSupport androidForWorkAccountSupport;
+    DevicePolicyManager manager;
+
+    private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(final Context context, Intent intent) {
+            if (isInitializing) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        CommonDialogUtils.stopProgressDialog(progressDialog);
+                        Toast.makeText(EnableProfileActivity.this, "Device synced", Toast.LENGTH_LONG).show();
+                        isEnrolled = true;
+                        Intent intent = new Intent(getApplicationContext(), PinCodeActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        intent.putExtra(Constants.FROM_ACTIVITY_NAME,
+                                EnableProfileActivity.class.getSimpleName());
+                        startActivity(intent);
+                        finish();
+                    }
+                });
+                isInitializing = false;
+            }
+        }
+    };
+
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -128,47 +169,32 @@ public class EnableProfileActivity extends Activity {
             }
         }
     };
-    private boolean isFromQR = false;
-    private ProgressDialog progressDialog;
-    private boolean isInitializing = false;
-    private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(final Context context, Intent intent) {
-            if (isInitializing) {
-                runOnUiThread(new Runnable() {
-                    @Override public void run() {
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
-                        Toast.makeText(EnableProfileActivity.this, "Device synced", Toast.LENGTH_LONG).show();
-                        isEnrolled = true;
-                        Intent intent = new Intent(getApplicationContext(), PinCodeActivity.class);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        startActivity(intent);
-                        finish();
-                    }
-                });
-                isInitializing = false;
-            }
-        }
-    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Bundle extras = getIntent().getExtras();
+        context = this;
+        manager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+
+        progressDialog = CommonDialogUtils.showProgressDialog(EnableProfileActivity.this,
+                getResources().getString(R.string.dialog_enrolling),
+                getResources().getString(R.string.dialog_please_wait),
+                null);
         if (extras != null) {
             isFromQR = extras.getBoolean(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, false);
             token = extras.getString(Constants.PROVISIONING_TOKEN);
             defaultHost = extras.getString(Constants.PROVISIONING_SERVER_IP);
             if (isFromQR) {
-                Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
-                intent.setPackage(Constants.AGENT_PACKAGE);
-                startService(intent);
-                bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
-
-                // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
-                IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
-                registerReceiver(syncUpdateReceiver, syncFilter);
+                if (Constants.GOOGLE_ENTERPRISE_ENABLED
+                        && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                        && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                    androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);
+                    createGoogleAccount();
+                } else {
+                    startRegistration();
+                }
             }
         }
         if (savedInstanceState == null) {
@@ -178,15 +204,24 @@ public class EnableProfileActivity extends Activity {
         }
     }
 
+    private void startRegistration() {
+        Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
+        intent.setPackage(Constants.AGENT_PACKAGE);
+        startService(intent);
+        bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
+
+        // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
+        IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+        registerReceiver(syncUpdateReceiver, syncFilter);
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void enableProfile() {
-        DevicePolicyManager manager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        ComponentName componentName = AgentDeviceAdminReceiver.getComponentName(this);
         if (manager != null) {
             // This is the name for the newly created managed profile.
-            manager.setProfileName(componentName, Constants.TAG);
+            manager.setProfileName(cdmAdmin, Constants.TAG);
             // Enable the profile.
-            manager.setProfileEnabled(componentName);
+            manager.setProfileEnabled(cdmAdmin);
 
             if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) == null) {
                 Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
@@ -317,9 +352,92 @@ public class EnableProfileActivity extends Activity {
         });
     }
 
+    private void createGoogleAccount() {
+        Log.i(TAG, "Attempt to create a Google account");
+        WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
+            @Override
+            public void onSuccess() {
+                Log.i(TAG, "Device supports work profiles");
+                if (CommonUtils.isNetworkAvailable(context)) {
+
+                    AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
+                    context.getContentResolver().registerContentObserver
+                            (Uri.parse("content://com.google.android.gsf.gservices"),
+                                    false, androidIdObserver);
+                    String androidPlayId = androidIdObserver
+                            .getGsfAndroidId(EnableProfileActivity.this);
+                    while (androidPlayId == null) {
+                        try {
+                            Log.i(TAG, "Trying to fetch Android play EMM Id");
+                            Thread.sleep(1000);
+                            androidPlayId =  androidIdObserver
+                                    .getGsfAndroidId(EnableProfileActivity.this);
+                        } catch (InterruptedException e) {
+                            Log.i(TAG, "Error while getting Android play EMM Id");
+                        }
+
+                    }
+
+                    Preference.putString(EnableProfileActivity.this,
+                            Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+                    Preference.putString(EnableProfileActivity.this,
+                            Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+                            CommonUtils.getAndroidId(context));
+                    startRegistration();
+                } else {
+                    Log.e(TAG, "Lost network during Google account creation.");
+                    CommonDialogUtils.stopProgressDialog(progressDialog);
+                    CommonDialogUtils.showNetworkUnavailableMessage(EnableProfileActivity.this);
+                }
+            }
+
+            @Override
+            public void onFailure(Error error) {
+                // Notify user, handle error (check network connection)
+                Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
+            }
+        };
+
+        androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
+    }
+
+
+    class AndroidIdObserver extends ContentObserver {
+        public AndroidIdObserver(Handler handler) {
+            super(handler);
+        }
+
+        @Override
+        public void onChange(boolean selfChange, Uri uri) {
+            // note : it may happen that this code is called,
+            // but that the android id has not been set yet.
+            // So we should check if the android id is not null at this point.
+            // display the android id
+            String id = getGsfAndroidId(EnableProfileActivity.this);
+            Log.d(TAG, "android id: " + id);
+        }
+
+        // get the android id
+        private String getGsfAndroidId(Context context) {
+            Uri URI = Uri.parse("content://com.google.android.gsf.gservices");
+            String ID_KEY = "android_id";
+            String params[] = {ID_KEY};
+            Cursor c = context.getContentResolver().query(URI, null, null,
+                    params, null);
+            if (!c.moveToFirst() || c.getColumnCount() < 2)
+                return null;
+            try {
+                return Long.toHexString(Long.parseLong(c.getString(1)));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        CommonDialogUtils.stopProgressDialog(progressDialog);
         unregisterReceiver(syncUpdateReceiver);
         if (mServiceBound) {
             unbindService(mServiceConnection);

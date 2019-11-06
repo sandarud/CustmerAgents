@@ -171,6 +171,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle = null;
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
@@ -178,7 +179,15 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
-                    if (Constants.WORK_PROFILE.equals(ownership)) {
+                    if (Constants.WORK_PROFILE.equals(ownership)
+                            && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                        if (Constants.GOOGLE_ENTERPRISE_ENABLED) {
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                                    UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                        }
+                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
@@ -191,32 +200,14 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     }
                     if (Constants.OWNERSHIP_COSU.equals(ownership)) {
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_COSU);
-                        ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
                         }
                         // Setting Agent App to Lock Task mode
                         devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
 
-                        // Disallowing Safe Boot
-                        setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT,
-                                true);
-                        if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                                && Constants.GOOGLE_ENTERPRISE_ENABLED) {
-                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
-                                    UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
-                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
-                                    UserManager.DISALLOW_DEBUGGING_FEATURES, true);
-                        }
 
-                        //Setting permissions
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                                                                            Constants.AGENT_PACKAGE, permission,
-                                                                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-                            }
-                        }
                         Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
                         if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
@@ -241,6 +232,18 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(launch);
                 }
+            }
+        }
+    }
+
+    private void setPermissions(DevicePolicyManager devicePolicyManager,
+                                ComponentName cdmDeviceAdmin) {
+        //Setting permissions
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                        Constants.AGENT_PACKAGE, permission,
+                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
             }
         }
     }

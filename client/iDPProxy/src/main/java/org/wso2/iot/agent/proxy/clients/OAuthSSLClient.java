@@ -89,7 +89,7 @@ public class OAuthSSLClient implements CommunicationClient {
                             if (Constants.DEBUG_ENABLED) {
                                 Log.d(TAG, "url: " + url);
                             }
-                            if (Constants.PROTOCOL_HTTPS.equalsIgnoreCase(url.getProtocol())) {
+                            if (Constants.PROTOCOL_HTTPS.replace("://", "").equalsIgnoreCase(url.getProtocol())) {
                                 if (Constants.DEBUG_ENABLED) {
                                     Log.d(TAG, "Creating https URL connection");
                                 }
