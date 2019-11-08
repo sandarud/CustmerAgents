@@ -211,6 +211,23 @@ public class OperationManagerCOSU extends OperationManager {
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        String packageName =
+                                data.getString(Constants.APP_IDENTIFIER);
+                        Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
+                        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+                        if (existingItems != null && !existingItems.isEmpty()) {
+                            existingItems.add(packageName);
+                            updatedItems.addAll(existingItems);
+                        } else {
+                            updatedItems.add(packageName);
+                        }
+                        getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(),
+                                updatedItems.toArray(new String[0]));
+                        updatedItems.remove(Constants.AGENT_PACKAGE);
+                        Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+                    }
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
                             operation.getId());
