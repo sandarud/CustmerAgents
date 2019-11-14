@@ -141,7 +141,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				null);
 		if (skipGoogleRegistration) {
 			Log.i(TAG, "Skip Google registration as it is already done");
-			registerDevices();
+			loadAlreadyRegisteredActivity();
 		} else {
 			Log.i(TAG, "Attempt to create a Google account");
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP

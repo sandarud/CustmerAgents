@@ -607,8 +607,10 @@ public class KioskActivity extends Activity {
 
     private void launchKioskApp(String packageName) {
         String appUrl = null;
+        Log.i(TAG, "Clicked");
         if ((packageName != null && !packageName.equals(""))) {
 
+            Log.i(TAG, "Clicked " + packageName);
             try {
                 JSONObject webClipData = new JSONObject(packageName);
                 appUrl = webClipData.getString(Constants.COSUProfilePolicy.IDENTITY);
@@ -616,6 +618,7 @@ public class KioskActivity extends Activity {
                 Log.i(TAG, "Package: " + packageName + " is not a web clip");
             }
             if (appUrl != null) {
+                Log.i(TAG, "Clicked webclip");
                 BrowserProperties browserProperties = null;
                 KioskProfile kioskProfile = getSavedCOSUPolicyOperation();
                 if (kioskProfile != null) {
@@ -630,9 +633,21 @@ public class KioskActivity extends Activity {
                 intent.putExtra(Constants.KIOSK.KIOSK_BROWSER_IDLE_MEDIA_DATA, kioskProfile);
                 startActivity(intent);
             } else {
+                Log.i(TAG, "Clicked not a webclip");
+                Log.i(TAG, "SDK int " + Build.VERSION.SDK_INT);
+                Set<String> appList = new HashSet<>();
+                appList.add(Constants.AGENT_PACKAGE);
+                appList.add(packageName);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    Log.i(TAG, "Calling set lock task");
+                    setLockTaskPackages(appList);
+                }
+
                 Intent launchIntent = getPackageManager().getLaunchIntentForPackage(packageName);
                 if (launchIntent != null) {
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    }
                     startActivity(launchIntent);
                     ks_app_package = packageName;
                 } else {
@@ -1062,9 +1077,13 @@ public class KioskActivity extends Activity {
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setLockTaskPackages(Set<String> packages) {
         if (packages != null && !packages.isEmpty()) {
+            Log.i(TAG, "setLockTaskPackages");
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             ComponentName adminComponent = new ComponentName(this, AgentDeviceAdminReceiver.class);
             devicePolicyManager.setLockTaskPackages(adminComponent, packages.toArray(new String[0]));
+            for(String packageName: packages) {
+                Log.i(TAG, "setLockTaskPackages success for " + devicePolicyManager.isLockTaskPermitted(packageName));
+            }
         }
     }
 
