@@ -49,6 +49,12 @@ public class Constants {
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
 
     public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
+    public static final String DEFAULT_OWNERSHIP = BuildConfig.DEFAULT_OWNERSHIP;
+    public static final String DEFAULT_HOSTNAME = BuildConfig.DEFAULT_HOSTNAME;
+    public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
+    public static final String DEFAULT_TENANT = BuildConfig.DEFAULT_TENANT;
+    public static final String DEFAULT_PASSWORD = BuildConfig.DEFAULT_PASSWORD;
+
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
