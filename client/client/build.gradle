@@ -67,7 +67,11 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"BYOD\""
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -205,7 +209,12 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"COPE\""
+
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -343,7 +352,12 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"COPE\""
+
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -474,6 +488,11 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // DISCLAIMER_ENABLED: Show disclaimer activity before start registrations.
             buildConfigField "boolean", "DISCLAIMER_ENABLED", "true"
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"

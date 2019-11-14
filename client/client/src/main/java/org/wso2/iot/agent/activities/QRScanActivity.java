@@ -122,6 +122,13 @@ public class QRScanActivity extends AppCompatActivity {
                                 getResources().getString(R.string.button_ok), null);
                 alertDialog.show();
             }
+
+            if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
+                    && Constants.DEFAULT_OWNERSHIP != null && !Constants.DEFAULT_OWNERSHIP.isEmpty()) {
+                enrollAgentCredentials(Constants.DEFAULT_HOSTNAME, Constants.DEFAULT_OWNERSHIP,
+                        Constants.DEFAULT_TENANT, Constants.DEFAULT_USERNAME,
+                        Constants.DEFAULT_PASSWORD);
+            }
         }
     };
     private ProgressDialog progressDialog;
@@ -162,15 +169,21 @@ public class QRScanActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
-        IntentIntegrator scanIntegrator = new IntentIntegrator(QRScanActivity.this);
-        scanIntegrator.setPrompt("Scan");
-        scanIntegrator.setBeepEnabled(true);
-        scanIntegrator.setCameraId(0);
-        scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
-        scanIntegrator.setOrientationLocked(false);
-        scanIntegrator.setBarcodeImageEnabled(true);
-        scanIntegrator.initiateScan();
-        startService();
+
+        if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
+                && Constants.DEFAULT_OWNERSHIP != null) {
+            startService();
+        } else {
+            IntentIntegrator scanIntegrator = new IntentIntegrator(QRScanActivity.this);
+            scanIntegrator.setPrompt("Scan");
+            scanIntegrator.setBeepEnabled(true);
+            scanIntegrator.setCameraId(0);
+            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
+            scanIntegrator.setOrientationLocked(false);
+            scanIntegrator.setBarcodeImageEnabled(true);
+            scanIntegrator.initiateScan();
+            startService();
+        }
     }
 
     private void enrollAgent(String host, String type, String token) {
@@ -208,6 +221,48 @@ public class QRScanActivity extends AppCompatActivity {
                 public void onFail(String msg) {
                     Log.i(TAG, "Enrollment failed: " + msg);
 
+                }
+            });
+        } catch (Exception e) {
+            Log.i(TAG, "IResultCallback registering failed " + e);
+        }
+    }
+
+    private void enrollAgentCredentials(String host, String type, String tenantDomain,
+                                        String username, String password) {
+        if (!mServiceBound) {
+            Log.e(TAG, "Enrollment service not running");
+            return;
+        }
+        progressDialog = ProgressDialog
+                .show(QRScanActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
+        try {
+            enrollmentService.enrollWithCredentials(host, type, tenantDomain, username,
+                    password, new ILicenseCallback.Stub() {
+                @Override public void onLicensePrompt(final String licenseText) {
+                    Log.i(TAG, "Prompting accept licence");
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            if (progressDialog != null && progressDialog.isShowing()) {
+                                progressDialog.dismiss();
+
+                            }
+                            showAgreement(licenseText, getString(R.string.txt_policy_agreement));
+                        }
+                    });
+
+                }
+            }, new IResultCallback.Stub() {
+                @Override
+                public void onSuccess(String msg) {
+                    Log.i(TAG, "Enrollment success: " + msg);
+                    isInitializing = true;
+                }
+
+                @Override
+                public void onFail(String msg) {
+                    Log.i(TAG, "Enrollment failed: " + msg);
                 }
             });
         } catch (Exception e) {
