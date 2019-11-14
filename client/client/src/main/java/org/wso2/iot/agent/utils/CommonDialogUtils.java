@@ -39,10 +39,13 @@ import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.DialogInterface.OnCancelListener;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Html;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /**
  * The CommonDialogUtils class contains the all dialog templates.
@@ -217,6 +220,14 @@ public abstract class CommonDialogUtils {
 	public static void stopProgressDialog(ProgressDialog progressDialog) {
 		if (progressDialog != null && progressDialog.isShowing()) {
 			progressDialog.dismiss();
+		}
+	}
+
+	public static void setTextAsHtml(TextView textView, String text) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+			textView.setText(Html.fromHtml(text, Html.FROM_HTML_MODE_COMPACT));
+		} else {
+			textView.setText(Html.fromHtml(text));
 		}
 	}
 

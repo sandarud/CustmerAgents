@@ -1134,9 +1134,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 dialog.setContentView(R.layout.dialog_license);
                 dialog.setCancelable(false);
 
-                WebView webView = dialog.findViewById(R.id.webViewLicense);
-                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE,
-                        Constants.ENCODING_METHOD, null);
+                TextView textView = dialog.findViewById(R.id.webViewLicense);
+                CommonDialogUtils.setTextAsHtml(textView, licenseText);
 
                 TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
                 textViewTitle.setText(title);
