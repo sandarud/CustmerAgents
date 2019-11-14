@@ -227,6 +227,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_NETWORK_RESET:
                 case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
                 case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
+                case Constants.Operation.DISALLOW_BLUETOOTH:
+                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
+                case Constants.Operation.DISALLOW_DATA_ROAMING:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         revokeDeviceOwnerRestrictionPolicy(operation);
                     }
@@ -245,9 +248,6 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_SET_USER_ICON:
                 case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                 case Constants.Operation.DISALLOW_AUTOFILL:
-                case Constants.Operation.DISALLOW_BLUETOOTH:
-                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
-                case Constants.Operation.DISALLOW_DATA_ROAMING:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -455,8 +455,8 @@ public class PolicyRevokeHandler {
      */
     private void revokeBackupPolicy(Operation operation) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
-                        || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                        ) {
             devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
         } else {
             Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");

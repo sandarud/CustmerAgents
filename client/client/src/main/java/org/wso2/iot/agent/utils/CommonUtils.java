@@ -809,9 +809,9 @@ public class CommonUtils {
                     || manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                 final ComponentName cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
                 if (!isEnabled) {
-                    manager.addUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+                    manager.addUserRestriction(cdmAdmin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
                 } else {
-                    manager.clearUserRestriction(cdmAdmin, UserManager.DISALLOW_UNINSTALL_APPS);
+                    manager.clearUserRestriction(cdmAdmin, UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES);
                 }
             } else {
                 Log.e(TAG, "Unable to set unknown sources [" + isEnabled +

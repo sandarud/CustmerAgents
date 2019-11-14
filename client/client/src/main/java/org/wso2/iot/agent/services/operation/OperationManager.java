@@ -679,7 +679,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void enableBackupService(Operation operation) {
         boolean backupFunc = operation.isEnabled();
         resultBuilder.build(operation);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         } else {
@@ -1645,8 +1646,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
-                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
-                || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             boolean backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
             if (((!backupStatus && !operation.isEnabled()) || (backupStatus && operation.isEnabled()))) {
                 policy.setCompliance(true);
