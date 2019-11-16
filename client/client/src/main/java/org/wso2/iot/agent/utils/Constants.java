@@ -389,6 +389,7 @@ public class Constants {
         public static final String DEVICE_RING = "DEVICE_RING";
         public static final String PASSCODE_POLICY = "PASSCODE_POLICY";
         public static final String NOTIFICATION = "NOTIFICATION";
+        public static final String DISPLAY_MESSAGE_CONFIGURATION = "DISPLAY_MESSAGE_CONFIGURATION";
         public static final String INSTALL_APPLICATION_BUNDLE = "INSTALL_APPLICATION_BUNDLE";
         public static final String WEBCLIP = "WEBCLIP";
         public static final String INSTALL_GOOGLE_APP = "INSTALL_GOOGLE_APP";

@@ -117,6 +117,9 @@ public class OperationProcessor {
             case Constants.Operation.NOTIFICATION:
                 operationManager.displayNotification(operation);
                 break;
+            case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+                operationManager.displayMessage(operation);
+                break;
             case Constants.Operation.WIFI:
                 operationManager.configureWifi(operation);
                 break;

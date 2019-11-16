@@ -48,6 +48,13 @@ public interface VersionBasedOperations {
     void displayNotification(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
 
     /**
+     * Display-message policy for show the messages on the specific areas in the devices.
+     *
+     * @param operation - Operation object.
+     */
+    void displayMessage(final Operation operation) throws AndroidAgentException;
+
+    /**
      * Ring the device.
      *
      * @param operation - Operation object.

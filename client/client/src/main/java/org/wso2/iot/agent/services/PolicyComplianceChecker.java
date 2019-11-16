@@ -98,6 +98,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkRuntimePermissionPolicy(operation, policy);
             case Constants.Operation.ENROLLMENT_APP_INSTALL:
                 return operationManager.checkEnrollmentAppInstallPolicy(operation, policy);
+            case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+                return operationManager.checkDisplayMessagePolicy(operation, policy);
             case Constants.Operation.VPN:
                 policy.setCompliance("CONNECTED".equals(
                         Preference.getString(context, Constants.PreferenceFlag.VPN_STATUS)));
