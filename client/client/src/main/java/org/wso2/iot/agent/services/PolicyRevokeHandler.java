@@ -288,6 +288,10 @@ public class PolicyRevokeHandler {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         revokeCertificate(operation);
                     }
+                    break;
+                case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+                    revokeDisplayMessage();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -683,6 +687,16 @@ public class PolicyRevokeHandler {
                 devicePolicyManager.setPermissionPolicy(deviceAdmin, DevicePolicyManager.PERMISSION_POLICY_PROMPT);
                 Preference.putString(context, Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA, "");
             }
+        }
+    }
+
+    private void revokeDisplayMessage() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                devicePolicyManager.setDeviceOwnerLockScreenInfo(deviceAdmin, null);
+            }
+            devicePolicyManager.setLongSupportMessage(deviceAdmin, null);
+            devicePolicyManager.setShortSupportMessage(deviceAdmin, null);
         }
     }
 

@@ -1414,6 +1414,57 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Display Messages.
+     *
+     * @param operation - Operation object.
+     */
+    public void displayMessage(final Operation operation) throws AndroidAgentException {
+
+        try {
+            JSONObject messageData = new JSONObject(operation.getPayLoad().toString());
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!messageData.isNull("lockScreenMessage")) {
+                    if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        devicePolicyManager.setDeviceOwnerLockScreenInfo(cdmDeviceAdmin,
+                                    messageData.getString("lockScreenMessage"));
+                    } else {
+                        Log.e(TAG, "Unable to set the lock screen message." +
+                                   "Because device owner is not enabled.");
+                    }
+                }
+                if (!messageData.isNull("settingAppSupportMessage")) {
+                    devicePolicyManager.setLongSupportMessage(cdmDeviceAdmin,
+                                    messageData.getString("settingAppSupportMessage"));
+
+                }
+                if (!messageData.isNull("disabledSettingSupportMessage")) {
+                    devicePolicyManager.setShortSupportMessage(cdmDeviceAdmin,
+                                    messageData.getString("disabledSettingSupportMessage"));
+                }
+            } else {
+                String msg = "Not supported in API " + Build.VERSION.SDK_INT +
+                             "for display message policy";
+                Log.e(TAG, msg);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing display message configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
+        }
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "displayMessage executed.");
+        }
+    }
+
+    /**
      * Connect to remote session
      *
      * @param operation Operation received to start session
@@ -1826,6 +1877,76 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        return policy;
+    }
+
+    /**
+     * Checks display message policy on the device.
+     *
+     * @param operation - Operation object.
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkDisplayMessagePolicy(Operation operation,
+                                                       ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        try {
+            JSONObject messageData = new JSONObject(operation.getPayLoad().toString());
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!messageData.isNull("lockScreenMessage")) {
+                    if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        String lockScreenMessage = messageData.getString("lockScreenMessage");
+                        CharSequence deviceOwnerLockScreenInfo = devicePolicyManager.
+                                getDeviceOwnerLockScreenInfo();
+                        if (deviceOwnerLockScreenInfo.equals(lockScreenMessage)) {
+                            policy.setCompliance(true);
+                        } else {
+                            policy.setCompliance(false);
+                        }
+                    } else {
+                        Log.e(TAG, "The lock screen message didn't applied. "
+                                   + "Device policy manager does not have Device Owner.");
+                    }
+                }
+                if (!messageData.isNull("settingAppSupportMessage")) {
+                    String settingAppSupportMessage = messageData.
+                                getString("settingAppSupportMessage");
+                    CharSequence longSupportMessage = devicePolicyManager.
+                                getLongSupportMessage(cdmDeviceAdmin);
+                    if (longSupportMessage.equals(settingAppSupportMessage)) {
+                        policy.setCompliance(true);
+                    } else {
+                        policy.setCompliance(false);
+                    }
+                }
+                if (!messageData.isNull("disabledSettingSupportMessage")) {
+                    String disabledSettingSupportMessage = messageData.
+                                getString("disabledSettingSupportMessage");
+                    CharSequence shortSupportMessage = devicePolicyManager.
+                                getShortSupportMessage(cdmDeviceAdmin);
+                    if (shortSupportMessage.equals(disabledSettingSupportMessage)) {
+                        policy.setCompliance(true);
+                    } else {
+                        policy.setCompliance(false);
+                    }
+                }
+            } else {
+                String msg = "Not supported in API " + Build.VERSION.SDK_INT +
+                             "for display message policy";
+                Log.e(TAG, msg);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing display message configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
         }
         return policy;
     }
