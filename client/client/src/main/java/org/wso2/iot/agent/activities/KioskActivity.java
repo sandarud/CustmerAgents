@@ -265,6 +265,7 @@ public class KioskActivity extends Activity {
                 findViewById(R.id.progressBarDeviceInitializing);
         SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
         seekBarBrightness.setMax(255);
+        keepDisplayAwake();
         if (Constants.COSU_SECRET_EXIT) {
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -279,13 +280,6 @@ public class KioskActivity extends Activity {
                 }
             });
         }
-
-        final Window window = getWindow();
-        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
-                        WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD |
-                        WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON |
-                        WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
-                        WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON );
 
         //broadcast intent receiver
         IntentFilter filter = new IntentFilter();
@@ -428,6 +422,9 @@ public class KioskActivity extends Activity {
                         provisionKioskMultiUser();
                     }
                     if (kioskProfile.isDeviceGlobalConfigEnabled()) {
+                        if(!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()){
+                            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        }
                         BrowserProperties properties = kioskProfile.getEffectiveBrowserProperties(null);
                         if (properties != null && properties.isBrowserPropertyEnabled()
                                 && properties.isLockedToBrowser()
@@ -451,6 +448,7 @@ public class KioskActivity extends Activity {
 
     private void revokePolicy() {
         isIdleGraphicsEnabled = false;
+        keepDisplayAwake();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             loadDefaultTheme();
         }
@@ -477,6 +475,16 @@ public class KioskActivity extends Activity {
         textViewAppName.setText(getString(R.string.app_name));
         imageViewWallpaper.setImageResource(android.R.color.white);
         imageViewLogo.setImageResource(R.drawable.wso2);
+    }
+
+    private void keepDisplayAwake(){
+        final Window window = getWindow();
+        window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
+                        | WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD
+                        | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                        | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                        | WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
     }
 
     private void showDialog(final int id, String title, String message, String buttonText) {
