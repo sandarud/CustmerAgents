@@ -32,13 +32,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -79,6 +77,7 @@ public class QRScanActivity extends AppCompatActivity {
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
+    private boolean isGoogleWorkProfile = false;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -296,7 +295,7 @@ public class QRScanActivity extends AppCompatActivity {
                         enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                         if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
-                            if (enrollmentType.equals(Constants.WORK_PROFILE)) {
+                            if (enrollmentType.equals(Constants.WORK_PROFILE) || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {
                                 Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
                                         Constants.OWNERSHIP_BYOD);
                             } else {
@@ -305,8 +304,14 @@ public class QRScanActivity extends AppCompatActivity {
                             }
                             Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
 
-                            if (enrollmentType.equals(Constants.WORK_PROFILE) && CommonUtils
+                            if (enrollmentType.equals(Constants.WORK_PROFILE)
+                                    || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE) && CommonUtils
                                     .hasWorkProfileCapability(this)) {
+
+                                if (enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {
+                                    isGoogleWorkProfile = true;
+                                }
+
                                 startWorkProfileManager();
 
                             } else {
@@ -361,6 +366,7 @@ public class QRScanActivity extends AppCompatActivity {
         workProfileIntent.putExtra(Constants.PROVISIONING_SERVER_IP, serverIp);
         workProfileIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, enrollmentType);
         workProfileIntent.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
+        workProfileIntent.putExtra(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED, isGoogleWorkProfile);
         workProfileIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(workProfileIntent);
         finish();

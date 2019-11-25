@@ -34,7 +34,6 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.accounts.Account;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -52,14 +51,12 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -67,23 +64,18 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
-import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
-import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 
-import io.entgra.iot.agent.api.IEnrollmentService;
-import io.entgra.iot.agent.api.ILicenseCallback;
-import io.entgra.iot.agent.api.IResultCallback;
-
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.Map;
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.ILicenseCallback;
+import io.entgra.iot.agent.api.IResultCallback;
 
 /**
  * This activity is started after the provisioning is complete in {@link AgentDeviceAdminReceiver}.
@@ -187,7 +179,7 @@ public class EnableProfileActivity extends Activity {
             token = extras.getString(Constants.PROVISIONING_TOKEN);
             defaultHost = extras.getString(Constants.PROVISIONING_SERVER_IP);
             if (isFromQR) {
-                if (Constants.GOOGLE_ENTERPRISE_ENABLED
+                if (Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)
                         && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
                         && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                     androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);

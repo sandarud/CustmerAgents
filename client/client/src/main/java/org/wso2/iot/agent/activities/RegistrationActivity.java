@@ -107,7 +107,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		if (extras != null) {
 			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
 				String fromActivity = extras.getString(Constants.FROM_ACTIVITY_NAME);
-				if(Constants.GOOGLE_ENTERPRISE_ENABLED
+				if(Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)
 						&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 						&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
 						&& PinCodeActivity.class.getSimpleName().equals(fromActivity)){
@@ -146,7 +146,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			Log.i(TAG, "Attempt to create a Google account");
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 					&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
+					&& Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
 
 				WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
 					@Override
