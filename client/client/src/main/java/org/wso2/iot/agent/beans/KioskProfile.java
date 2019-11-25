@@ -154,6 +154,7 @@ public class KioskProfile implements Serializable {
         private String singleModeApp;
         private boolean isSingleModeAppBuiltForKiosk;
         private String displayOrientation;
+        private boolean keepDisplayAwake;
 
         // Getter Methods
 
@@ -213,6 +214,10 @@ public class KioskProfile implements Serializable {
             return displayOrientation;
         }
 
+        public boolean getKeepDisplayAwake(){
+            return keepDisplayAwake;
+        }
+
         // Setter Methods
 
         public void setIdleMediaURL(String idleMediaURL) {
@@ -269,6 +274,10 @@ public class KioskProfile implements Serializable {
 
         public void setDisplayOrientation(String displayOrientation){
             this.displayOrientation = displayOrientation;
+        }
+
+        public void setKeepDisplayAwake(boolean keepDisplayAwake){
+            this.keepDisplayAwake = keepDisplayAwake;
         }
     }
 
