@@ -252,8 +252,8 @@ public class KioskActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         textViewTime = findViewById(R.id.textTime);
         textViewDate = findViewById(R.id.textViewDate);
         textViewBattery = findViewById(R.id.textViewBattery);
@@ -646,6 +646,7 @@ public class KioskActivity extends Activity {
                 Set<String> appList = new HashSet<>();
                 appList.add(Constants.AGENT_PACKAGE);
                 appList.add(packageName);
+                appList.addAll(Preference.getStringSet(KioskActivity.this,Constants.KIOSK_ITEMS));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     Log.i(TAG, "Calling set lock task");
                     setLockTaskPackages(appList);
@@ -655,8 +656,11 @@ public class KioskActivity extends Activity {
                 if (launchIntent != null) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(launchIntent);
+                    }else {
+                        launchIntent.setFlags(0);
+                        startActivityForResult(launchIntent,154);
                     }
-                    startActivity(launchIntent);
                     ks_app_package = packageName;
                 } else {
                     Log.e(TAG, "Launch intent is null");
@@ -676,7 +680,7 @@ public class KioskActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                Set<String> existingItems = Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS);
+                Set<String> existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
                 if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
                         // null checks are not done for kiosk profile since it can be entered to
@@ -703,6 +707,9 @@ public class KioskActivity extends Activity {
                     gridView.setVisibility(View.INVISIBLE);
                     textViewNoApps.setVisibility(View.VISIBLE);
                 } else {
+                    if(existingItems.contains(Constants.PLAY_STORE_PACKAGE)){
+                        existingItems.remove(Constants.PLAY_STORE_PACKAGE);
+                    }
                     existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);
                     appDrawerAdapter.notifyDataSetChanged();
