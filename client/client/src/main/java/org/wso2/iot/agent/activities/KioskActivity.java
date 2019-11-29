@@ -680,7 +680,10 @@ public class KioskActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                Set<String> existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
+                Set<String> existingItems = null;
+                if (Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS) != null) {
+                     existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
+                }
                 if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
                         // null checks are not done for kiosk profile since it can be entered to
@@ -709,6 +712,9 @@ public class KioskActivity extends Activity {
                 } else {
                     if(existingItems.contains(Constants.PLAY_STORE_PACKAGE)){
                         existingItems.remove(Constants.PLAY_STORE_PACKAGE);
+                    }
+                    if(existingItems.contains(Constants.ANDROID_SETTINGS_PACKAGE)){
+                        existingItems.remove(Constants.ANDROID_SETTINGS_PACKAGE);
                     }
                     existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);

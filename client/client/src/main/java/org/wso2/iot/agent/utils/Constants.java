@@ -73,6 +73,7 @@ public class Constants {
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
     public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
     public static final String PLAY_STORE_PACKAGE = "com.android.vending";
+    public static final String ANDROID_SETTINGS_PACKAGE = "com.android.settings";
     public final static String ACCESS_TOKEN = "access_token";
     public final static String REFRESH_TOKEN = "refresh_token";
     public static final String EXPIRE_TIME = "expires_on";
