@@ -48,7 +48,7 @@ public class Constants {
     public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
 
-    public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
+    //public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
     public static final String DEFAULT_OWNERSHIP = BuildConfig.DEFAULT_OWNERSHIP;
     public static final String DEFAULT_HOSTNAME = BuildConfig.DEFAULT_HOSTNAME;
     public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
@@ -104,6 +104,7 @@ public class Constants {
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
     public static final String WORK_PROFILE = "WORK_PROFILE";
+    public static final String GOOGLE_ENTERPRISE = "GOOGLE_ENTERPRISE";
     public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
     public static final String PENDING_APP_UNINSTALLATIONS = "PENDING_APP_UNINSTALLATIONS";
@@ -699,6 +700,7 @@ public class Constants {
         public static final String PROVISIONING_DONE = "Provisioning Done.";
         public static final String PROVISIONING_FAILED = "Provisioning Failed.";
         public static final String IS_WORKPROFILE_ENABLED_QR = "IS_WORKPROFILE_ENABLED_QR";
+        public static final String GOOGLE_ENTERPRISE_ENABLED = "GOOGLE_ENTERPRISE_ENABLED";
     }
 
     public final class PreferenceFlag {

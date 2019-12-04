@@ -20,6 +20,7 @@ package org.wso2.iot.agent;
 import android.app.Activity;
 import android.app.admin.DevicePolicyManager;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.PersistableBundle;
 import android.util.Log;
@@ -61,6 +62,10 @@ public class WorkProfileManager extends Activity {
                             extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
                     bundle.putString(Constants.PROVISIONING_SERVER_IP,
                             extras.getString(Constants.PROVISIONING_SERVER_IP));
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                        bundle.putBoolean(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED,
+                                extras.getBoolean(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED));
+                    }
                     intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, bundle);
                 }
             }
