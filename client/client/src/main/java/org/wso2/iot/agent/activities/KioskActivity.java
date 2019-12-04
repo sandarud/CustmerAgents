@@ -712,7 +712,9 @@ public class KioskActivity extends Activity {
                     if (Constants.APPS_HIDE_ON_KIOSK.length < 0) {
                         int size = Constants.APPS_HIDE_ON_KIOSK.length;
                         for (int i = 0; i < size; i++) {
-                            existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
+                            if (existingItems.contains(Constants.APPS_HIDE_ON_KIOSK[i])) {
+                                existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
+                            }
                         }
                     }
                     existingItems.remove(Constants.AGENT_PACKAGE);
