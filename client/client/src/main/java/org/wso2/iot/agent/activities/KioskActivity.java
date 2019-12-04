@@ -709,9 +709,8 @@ public class KioskActivity extends Activity {
                     gridView.setVisibility(View.INVISIBLE);
                     textViewNoApps.setVisibility(View.VISIBLE);
                 } else {
-                    if (Constants.APPS_HIDE_ON_KIOSK.length < 0) {
-                        int size = Constants.APPS_HIDE_ON_KIOSK.length;
-                        for (int i = 0; i < size; i++) {
+                    if (Constants.APPS_HIDE_ON_KIOSK.length > 0) {
+                        for (int i = 0; i < Constants.APPS_HIDE_ON_KIOSK.length; i++) {
                             if (existingItems.contains(Constants.APPS_HIDE_ON_KIOSK[i])) {
                                 existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
                             }

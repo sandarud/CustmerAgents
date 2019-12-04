@@ -500,11 +500,7 @@ android {
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //The apps that need to hide from KIOSK app drawer
-            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK",
-                             "{" +
-                             "\"com.android.settings\"," +
-                             "\"com.android.vending\"," +
-                             "}"
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", ""
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
