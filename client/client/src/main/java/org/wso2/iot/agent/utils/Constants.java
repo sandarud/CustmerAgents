@@ -54,6 +54,7 @@ public class Constants {
     public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
     public static final String DEFAULT_TENANT = BuildConfig.DEFAULT_TENANT;
     public static final String DEFAULT_PASSWORD = BuildConfig.DEFAULT_PASSWORD;
+    public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;

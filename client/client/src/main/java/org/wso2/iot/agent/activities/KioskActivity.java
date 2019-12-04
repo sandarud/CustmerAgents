@@ -680,8 +680,10 @@ public class KioskActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                Set<String> existingItems = Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS);
-                if (!TextUtils.isEmpty(singleModeApplication)) {
+                Set<String> existingItems = null;
+                if (Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS) != null) {
+                    existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
+                }                if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
                         // null checks are not done for kiosk profile since it can be entered to
                         // this condition only if the kiosk profile is not null
@@ -707,6 +709,13 @@ public class KioskActivity extends Activity {
                     gridView.setVisibility(View.INVISIBLE);
                     textViewNoApps.setVisibility(View.VISIBLE);
                 } else {
+                    if (Constants.APPS_HIDE_ON_KIOSK.length > 0) {
+                        for (int i = 0; i < Constants.APPS_HIDE_ON_KIOSK.length; i++) {
+                            if (existingItems.contains(Constants.APPS_HIDE_ON_KIOSK[i])) {
+                                existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
+                            }
+                        }
+                    }
                     existingItems.remove(Constants.AGENT_PACKAGE);
                     appDrawerAdapter.setAppList(existingItems);
                     appDrawerAdapter.notifyDataSetChanged();
