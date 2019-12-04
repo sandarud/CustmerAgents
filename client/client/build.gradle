@@ -36,8 +36,8 @@ android {
         targetSdkVersion 28
         multiDexEnabled true
 
-        versionCode 4000001
-        versionName "4.0.1"
+        versionCode 4000003
+        versionName "4.0.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -73,7 +73,7 @@ android {
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //The apps that need to hide from KIOSK app drawer
-            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", ""
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -218,7 +218,7 @@ android {
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //The apps that need to hide from KIOSK app drawer
-            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", ""
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -363,7 +363,7 @@ android {
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //The apps that need to hide from KIOSK app drawer
-            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", ""
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -500,7 +500,7 @@ android {
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
             //The apps that need to hide from KIOSK app drawer
-            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", ""
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
