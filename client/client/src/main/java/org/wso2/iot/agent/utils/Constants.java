@@ -959,5 +959,6 @@ public class Constants {
 
     public final class ServerVersion {
         public static final int IOTS_350 = 350;
+        public static final int IOTS_380 = 380;
     }
 }

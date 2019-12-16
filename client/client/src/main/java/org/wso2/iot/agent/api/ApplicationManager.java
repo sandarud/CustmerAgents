@@ -443,8 +443,14 @@ public class ApplicationManager {
         Preference.putInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID, operationId);
         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, operationCode);
 
+        if (url.contains("localhost")) {
+            url = url.replace("localhost", Preference.getString(context, Constants.PreferenceFlag.IP));
+        }
+
         String appUrl;
-        if (url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
+        int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
+        if (serverVersion < Constants.ServerVersion.IOTS_380
+                && url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
             url = url.substring(url.lastIndexOf("/"));
             appUrl = Constants.APP_MANAGER_HOST + Constants.APP_DOWNLOAD_ENDPOINT + url;
         } else {
