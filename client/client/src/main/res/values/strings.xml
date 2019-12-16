@@ -403,4 +403,5 @@
     <string name="title_cert_install_request">Install Certificate</string>
     <string name="msg_cert_install_request">Your organization admin wants to install a certificate on
         your mobile.</string>
+    <string name="txt_cli_provision">Please wait until the device is provisioned via ADB</string>
 </resources>
