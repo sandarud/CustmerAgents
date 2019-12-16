@@ -37,7 +37,6 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 
@@ -62,15 +61,14 @@ public class DisclaimerActivity extends Activity {
                 if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
                         && Constants.DEFAULT_OWNERSHIP != null && !Constants.DEFAULT_OWNERSHIP.isEmpty()) {
                     Preference.putString(DisclaimerActivity.this,
-                            Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                             Constants.DEFAULT_OWNERSHIP);
                     Intent intent = new Intent(DisclaimerActivity.this, QRScanActivity.class);
                     startActivity(intent);
                     finish();
                 } else {
-
                     if (Constants.OWNERSHIP_COSU.equals(Preference
-                            .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))
+                            .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
                             && Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
                         nextActivityClass = KioskActivity.class;
                     } else {

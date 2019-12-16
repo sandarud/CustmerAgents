@@ -330,7 +330,7 @@ public class KioskActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
             textViewWipeData.setOnClickListener(new View.OnClickListener() {
@@ -711,9 +711,7 @@ public class KioskActivity extends Activity {
                 } else {
                     if (Constants.APPS_HIDE_ON_KIOSK.length > 0) {
                         for (int i = 0; i < Constants.APPS_HIDE_ON_KIOSK.length; i++) {
-                            if (existingItems.contains(Constants.APPS_HIDE_ON_KIOSK[i])) {
-                                existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
-                            }
+                            existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
                         }
                     }
                     existingItems.remove(Constants.AGENT_PACKAGE);

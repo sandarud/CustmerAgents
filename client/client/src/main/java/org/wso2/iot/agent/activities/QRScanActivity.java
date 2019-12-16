@@ -70,7 +70,6 @@ public class QRScanActivity extends AppCompatActivity {
     private static final String TAG = QRScanActivity.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
-    private String content;
     private String token;
     private String serverIp;
     private String enrollmentType;
@@ -281,7 +280,7 @@ public class QRScanActivity extends AppCompatActivity {
         }
         if (scanningResult != null) {
             if (scanningResult.getContents() != null) {
-                content = scanningResult.getContents();
+                String content = scanningResult.getContents();
                 try {
                     JSONObject qrCodeData = new JSONObject(content);
                     JSONObject provisioningData = qrCodeData.getJSONObject(Constants.PROVISIONING_ADMIN_EXTRAS_BUNDLE);
@@ -296,13 +295,13 @@ public class QRScanActivity extends AppCompatActivity {
                         if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
                             if (enrollmentType.equals(Constants.WORK_PROFILE) || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {
-                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                         Constants.OWNERSHIP_BYOD);
                             } else {
-                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                         enrollmentType);
                             }
-                            Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
+                            CommonUtils.saveHostDetails(this, serverIp);
 
                             if (enrollmentType.equals(Constants.WORK_PROFILE)
                                     || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE) && CommonUtils

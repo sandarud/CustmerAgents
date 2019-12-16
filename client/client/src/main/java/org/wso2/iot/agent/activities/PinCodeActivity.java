@@ -107,9 +107,8 @@ public class PinCodeActivity extends AppCompatActivity {
 		btnPin.setTextColor(ContextCompat.getColor(this, R.color.black));
 		inputLayoutOldPinCode = findViewById(R.id.inputLayoutOldPinCode);
 
-		//noinspection ConstantConditions
 		if (Constants.OWNERSHIP_COSU
-				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 				startLockTask();
 			}

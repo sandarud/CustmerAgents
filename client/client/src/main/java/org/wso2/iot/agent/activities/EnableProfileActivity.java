@@ -215,9 +215,6 @@ public class EnableProfileActivity extends Activity {
             // Enable the profile.
             manager.setProfileEnabled(cdmAdmin);
 
-            if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) == null) {
-                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
-            }
             if (isFromQR) {
                 final Handler handler = new Handler();
                 handler.postDelayed(new Runnable() {

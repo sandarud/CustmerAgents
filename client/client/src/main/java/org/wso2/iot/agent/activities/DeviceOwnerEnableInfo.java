@@ -85,8 +85,8 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
     }
 
     public void enableActivity() {
-        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
-                .equals(Constants.OWNERSHIP_COSU)) {
+        if (Constants.OWNERSHIP_COSU.equals(Preference
+                .getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 // Setting Agent App to Lock Task mode
                 devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });

@@ -663,7 +663,7 @@ dependencies {
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.1.0'
     implementation 'com.google.android.gms:play-services-location:17.0.0'
-    implementation 'com.google.firebase:firebase-messaging:20.0.0'
+    implementation 'com.google.firebase:firebase-messaging:20.0.1'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.8.7'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.6.4'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.6.4'
@@ -677,7 +677,7 @@ dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'org.apache.commons:commons-lang3:3.6'
     implementation 'com.github.lzyzsd:circleprogress:1.2.1'
-    implementation 'androidx.recyclerview:recyclerview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.scottyab:rootbeer-lib:0.0.7'
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'dependancies')
