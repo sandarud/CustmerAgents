@@ -23,6 +23,7 @@ import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.io.filefilter.WildcardFileFilter;
 import org.json.JSONObject;
 
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import java.io.BufferedReader;
@@ -57,15 +58,12 @@ public class Main {
     private static String ADB_TOOL = "adb";
 
     public static void main(String[] args) throws Exception {
-        if (args.length > 1) {
-            System.err.println("Missing or unexpected arguments.");
-            return;
-        }
         String recordsFile = null;
         String gwUrl = null;
         String ownership = null;
         String adminUserName = null;
         String adminPassword = null;
+        HashMap<String, Enrollment> records = null;
         switch (args.length) {
             case 6:
                 ownership = args[5];
@@ -81,27 +79,21 @@ public class Main {
                 recordsFile = args[0];
         }
 
-        while (recordsFile == null) {
+        if (recordsFile != null) {
             File dir = new File(".");
             FileFilter fileFilter = new WildcardFileFilter("*.csv");
             File[] files = dir.listFiles(fileFilter);
             if (files != null && files.length > 0) {
                 recordsFile = files[0].getName();
-                break;
-            } else {
-                System.out.println("\nRecords csv not found");
-                System.out.println("Copy records csv in to '" + Paths.get("").toAbsolutePath().toString() +
-                        "' and press enter key to continue...");
-                System.in.read();
+                records = getRecords(recordsFile);
+                System.out.println("\nLoading enrollments...");
+            }
+            if (records == null || records.isEmpty()) {
+                System.err.println("No valid set of records available to enroll.");
+                return;
             }
         }
 
-        HashMap<String, Enrollment> records = getRecords(recordsFile);
-        System.out.println("\nLoading enrollments...");
-        if (records.isEmpty()) {
-            System.err.println("No valid set of records available to enroll.");
-            return;
-        }
         System.out.println("Selected OS: " + OS);
         File toolsDistribution = new File(TOOLS_DISTRIBUTION);
         if (!toolsDistribution.exists()) {
@@ -163,29 +155,33 @@ public class Main {
             adminPassword = System.console().readLine();
         }
 
-        String apkName;
-        while (true) {
-            File dir = new File(".");
-            FileFilter fileFilter = new WildcardFileFilter("*.apk");
-            File[] files = dir.listFiles(fileFilter);
-            if (files != null && files.length > 0) {
-                apkName = files[0].getName();
-                break;
-            } else {
-                System.out.println("\nAgent apk not found");
-                System.out.println("Copy agent apk in to '" + Paths.get("").toAbsolutePath().toString() +
-                        "' and press enter key to continue...");
-                System.in.read();
-            }
+        String apkName = "agent.apk";
+        File dir = new File(".");
+        FileFilter fileFilter = new WildcardFileFilter("*.apk");
+        File[] files = dir.listFiles(fileFilter);
+        if (files != null && files.length > 0) {
+            apkName = files[0].getName();
+        } else {
+            System.out.println("\nAgent apk not found. Downloading from server");
+            SSLContext sslCtx = SSLContext.getInstance("TLS");
+            sslCtx.init(null, new TrustManager[]{new TrustAllTrustManager()}, null);
+            HttpsURLConnection.setDefaultSSLSocketFactory(sslCtx.getSocketFactory());
+            HttpsURLConnection.setDefaultHostnameVerifier((s, sslSession) -> true);
+            URL url = new URL(kmUrl + "/devicemgt/public/cdmf.unit.device.type.android.type-view/assets/android-agent.apk");
+            ReadableByteChannel readableByteChannel = Channels.newChannel(url.openStream());
+            FileOutputStream fileOutputStream = new FileOutputStream(apkName);
+            fileOutputStream.getChannel().transferFrom(readableByteChannel, 0, Long.MAX_VALUE);
         }
 
         UserAdminStub userAdminStub = getInitializedStub(adminUserName, adminPassword);
 
         while (true) {
             System.out.println("\n\n=======================================");
-            System.out.println("\t* Enable USB debugging in the device.");
-            System.out.println("\t* Connect device via USB");
-            System.out.println("\t* Allow fingerprint for debugging");
+            System.out.println("* Allow unknown sources.");
+            System.out.println("* Enable USB debugging in the device.");
+            System.out.println("* Connect device via USB");
+            System.out.println("* Allow fingerprint for debugging");
+            System.out.println("=======================================");
             System.out.print(">> Press enter key to continue...");
             System.in.read();
             System.out.println();
@@ -202,8 +198,8 @@ public class Main {
 
             System.out.println("Agent installing...");
             respLines = executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
-                    selectedDeviceId, "install", apkName).split("\n");
-            if (respLines.length != 2 || !"Success".equals(respLines[1])) {
+                    selectedDeviceId, "install", "-r", apkName).split("\n");
+            if (respLines.length == 0 || !"Success".equals(respLines[respLines.length - 1])) {
                 System.err.println("Agent installation failed");
                 continue;
             }
@@ -216,25 +212,48 @@ public class Main {
 
             respLines = executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
                     "broadcast", "-a", "io.entgra.iot.agent.cliprovision.GET_IMEI").split("\n");
+            boolean noIMEI = false;
             if (respLines.length != 2 || !respLines[1].contains("Broadcast completed: result=0, data=")) {
-                System.err.println("IMEI retrieval failed");
-                continue;
+                System.out.print("IMEI retrieval failed! Do you want to enroll manually? (Y/[n]): ");
+                String option = System.console().readLine();
+                if ("Y".equalsIgnoreCase(option)) {
+                    noIMEI = true;
+                } else {
+                    continue;
+                }
+            }
+            JSONObject result = new JSONObject();
+            if (!noIMEI) {
+                result = new JSONObject(respLines[1].substring(37, respLines[1].length() - 1));
+                if (!result.has("success")) {
+                    System.out.print("IMEI retrieval failed! Do you want to enroll manually? (Y/[n]) : ");
+                    String option = System.console().readLine();
+                    if ("Y".equalsIgnoreCase(option)) {
+                        noIMEI = true;
+                    } else {
+                        continue;
+                    }
+                }
             }
 
-            JSONObject result = new JSONObject(respLines[1].substring(37, respLines[1].length() - 1));
-            if (!result.has("success")) {
-                System.err.println("IMEI retrieval failed");
-                continue;
+            Enrollment enrollment;
+            if (noIMEI) {
+                enrollment = new Enrollment();
+                System.out.print("\nEnter username: ");
+                enrollment.setUserName(System.console().readLine());
+                System.out.print("\nEnter role: ");
+                enrollment.setRole(System.console().readLine());
+            } else {
+                String imei = result.getString("success");
+                enrollment = records.get(imei);
+                if (enrollment == null) {
+                    System.err.println("This device is not in the enrollment list. Uninstalling agent");
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "uninstall", "io.entgra.iot.agent");
+                    continue;
+                }
             }
-            String imei = result.getString("success");
-            Enrollment enrollment = records.get(imei);
-            if (enrollment == null) {
-                System.err.println("This device is not in the enrollment list. Uninstalling agent");
-                executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
-                        selectedDeviceId, "uninstall", "io.entgra.iot.agent");
-                continue;
-            }
-            System.out.println("Checking existence of user: " + enrollment.getUserName());
+            System.out.println("\nChecking existence of user: " + enrollment.getUserName());
             UserAdminStub.ListUsers listUsers = new UserAdminStub.ListUsers();
             listUsers.setFilter(enrollment.getUserName());
             listUsers.setLimit(100);
@@ -253,9 +272,10 @@ public class Main {
             }
             String password;
             if (isUserExists) {
-                System.out.println("\nUser '" + enrollment.getUserName() + "' already exists. Do you want to [E]nter password or [R]eset?");
-                int option = System.in.read();
-                if ('R' == option || 'r' == option) {
+                System.out.print("\nUser '" + enrollment.getUserName() + "' already exists. " +
+                        "Do you want to [E]nter password or [R]eset? ");
+                String option = System.console().readLine();
+                if ("R".equalsIgnoreCase(option)) {
                     password = randomAlphaNumeric(8);
                     UserAdminStub.ChangePassword changePassword = new UserAdminStub.ChangePassword();
                     changePassword.setUserName(enrollment.getUserName());
@@ -265,9 +285,31 @@ public class Main {
                     System.out.print("\nEnter password: ");
                     password = System.console().readLine();
                 }
-                System.in.read();
             } else {
                 password = addUser(userAdminStub, enrollment);
+            }
+
+            if ("COPE".equalsIgnoreCase(ownership)) {
+                System.out.print("\nDo you want to configure app as a system app? (Y/[n]): ");
+                String option = System.console().readLine();
+                if ("Y".equalsIgnoreCase(option)) {
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "uninstall", "io.entgra.iot.agent");
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "remount");
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "push", apkName, "/system/app/");
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "shell", "chmod", "644", "/system/app/" + apkName);
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                            selectedDeviceId, "reboot");
+                    System.out.print("\n>>> Press enter key to continue once device is rebooted...");
+                    System.in.read();
+                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
+                            "start", "-n", "io.entgra.iot.agent/io.entgra.iot.agent.CLIProvisioningActivity");
+                    System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue...");
+                    System.in.read();
+                }
             }
 
             if ("COSU".equalsIgnoreCase(ownership) || "COPE".equalsIgnoreCase(ownership)) {
@@ -300,7 +342,6 @@ public class Main {
                     new BufferedReader(new InputStreamReader(process.getInputStream()));
             String line;
             while ((line = reader.readLine()) != null) {
-                System.out.println(line);
                 sb.append(line);
                 sb.append("\n");
             }

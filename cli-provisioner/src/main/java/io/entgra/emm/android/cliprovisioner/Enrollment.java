@@ -15,6 +15,9 @@ public class Enrollment {
     private String userName;
     private String role;
 
+    public Enrollment() {
+    }
+
     public Enrollment(String[] split) {
         if (split.length != 3) {
             throw new IllegalArgumentException("Record does not have all 4 parameters");
