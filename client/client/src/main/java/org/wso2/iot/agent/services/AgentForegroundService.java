@@ -174,7 +174,10 @@ public class AgentForegroundService extends Service {
                 stopAgentService();
                 return START_NOT_STICKY;
             } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
-                if (intent.hasExtra(Constants.PROVISIONING_TOKEN)) {
+                if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
+                        .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
+                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                            intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
                     accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
                     Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
                     enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);

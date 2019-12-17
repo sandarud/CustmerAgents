@@ -213,8 +213,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
                             String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-                            if (token != null && !token.equals("")) {
+                            if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
                                 agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP,ownership);
                             }
                         }
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
