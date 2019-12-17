@@ -92,9 +92,8 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
             if (CommonUtils.isDeviceAdminActive(context) || Constants.SKIP_WORK_PROFILE_CREATION) {
                 skipToEnrollment();
             }
-            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COSU
-                    .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                    .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                 skipToEnrollment();
             } else if (androidForWorkCompatibility.getCode()) {
                 manageAndroidForWorkReception();

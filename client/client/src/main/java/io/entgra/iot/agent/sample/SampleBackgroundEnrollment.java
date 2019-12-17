@@ -40,15 +40,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
-import org.wso2.iot.agent.activities.PinCodeActivity;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
-import org.wso2.iot.agent.utils.Preference;
 
 /**
  * This activity explains how to consume IEnrollmentService from 3rd part application in order to
@@ -299,8 +296,7 @@ public class SampleBackgroundEnrollment extends Activity {
             // Start enrollment with credentials. We are using ILicenseCallback to prompt license text
             // to user. If ILicenseCallback param set to null, IEnrollmentService will bypass the
             // license prompt and continue the enrollment flow.
-            enrollmentService.enrollWithCredentials(serverUrl,
-                    Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP), tenantDomain,
+            enrollmentService.enrollWithCredentials(serverUrl,Constants.OWNERSHIP_BYOD, tenantDomain,
                     username, password, new ILicenseCallback.Stub() {
                         @Override
                         public void onLicensePrompt(final String licenseText) {

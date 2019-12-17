@@ -89,7 +89,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
         //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             Toast.makeText(context, R.string.device_admin_disabled,
                     Toast.LENGTH_LONG).show();
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
@@ -109,7 +109,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     private void startUnRegistration(Context context) {
         //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
             if (regId != null && !regId.isEmpty()) {
                 CommonUtils.callSecuredAPI(context,
@@ -192,8 +192,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                                     UserManager.DISALLOW_DEBUGGING_FEATURES, true);
                         }
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
-                        Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
-                        Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, defaultHost);
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
                         intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
@@ -203,7 +201,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         context.startActivity(intentEnableProfile);
                     }
                     if (Constants.OWNERSHIP_COSU.equals(ownership)) {
-                        Preference.putString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_COSU);
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);

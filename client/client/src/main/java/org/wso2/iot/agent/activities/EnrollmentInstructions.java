@@ -17,26 +17,23 @@
  */
 package org.wso2.iot.agent.activities;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
-import org.wso2.iot.agent.utils.Response;
 
 /**
  * Activity that shows agent enrolling instructions to the user.
  */
 public class EnrollmentInstructions extends AppCompatActivity {
-    private static Class<?> instantiatedActivityClass = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,14 +54,14 @@ public class EnrollmentInstructions extends AppCompatActivity {
         });
         byodButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                         Constants.OWNERSHIP_BYOD);
                 startActivity();
             }
         });
         copeButton.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                         Constants.OWNERSHIP_COPE);
                 startActivity();
             }
@@ -72,9 +69,9 @@ public class EnrollmentInstructions extends AppCompatActivity {
     }
 
     private void startActivity() {
-        //noinspection ConstantConditions
+        Class<?> instantiatedActivityClass;
         if (Constants.OWNERSHIP_COPE
-                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             instantiatedActivityClass = ServerConfigsActivity.class;
         } else {
             if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

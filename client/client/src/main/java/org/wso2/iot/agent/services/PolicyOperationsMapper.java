@@ -144,7 +144,12 @@ public class PolicyOperationsMapper {
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
 			default:
-				throw new AndroidAgentException("Invalid operation code received");
+				String msg = "Operation '" + operation.getCode() + "' is not supported";
+				operation.setId(INVALID_FLAG);
+				operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+				operation.setOperationResponse(msg);
+				Log.w(TAG, msg);
+				return operation;
 		}
 	}
 

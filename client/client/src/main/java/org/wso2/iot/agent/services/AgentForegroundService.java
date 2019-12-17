@@ -181,9 +181,8 @@ public class AgentForegroundService extends Service {
                     startService(enrollmentServiceIntent);
                     bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
 
-                    //noinspection ConstantConditions
-                    if (Constants.OWNERSHIP_COSU
-                            .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                    if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
+                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                         Intent kioskIntent = new Intent(this, KioskActivity.class);
                         kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(kioskIntent);

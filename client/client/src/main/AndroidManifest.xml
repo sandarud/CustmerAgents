@@ -333,6 +333,9 @@
                 <!--<category android:name="android.intent.category.LAUNCHER" />-->
             </intent-filter>
         </activity>
+        <activity
+            android:name="io.entgra.iot.agent.CLIProvisioningActivity"
+            android:exported="true"/>
 
         <receiver
             android:name=".services.LocationUpdateReceiver"

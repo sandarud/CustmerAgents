@@ -391,11 +391,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String inputPin = null;
         String savedPin = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_PIN);
         JSONObject result = new JSONObject();
-        String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
-        //noinspection ConstantConditions
-        if (Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) != null) {
-            ownershipType = Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
-        }
+        String ownershipType = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
         try {
             JSONObject wipeKey;
             String status;
@@ -406,7 +402,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
 
-            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(getContextResources().getString(R.string.operation_status), status);
@@ -702,7 +697,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU)) {
             Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);

@@ -135,9 +135,8 @@ public class ApplicationManager {
                         DIRECTORY_DOWNLOADS).getPath();
                 String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
                         Constants.APP_FILE_SUFFIX;
-                //noinspection ConstantConditions
                 if (Constants.OWNERSHIP_COSU
-                        .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                        .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                     fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
                 }
                 File file = new File(downloadDirectoryPath, fileName);
@@ -444,8 +443,14 @@ public class ApplicationManager {
         Preference.putInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID, operationId);
         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_CODE, operationCode);
 
+        if (url.contains("localhost")) {
+            url = url.replace("localhost", Preference.getString(context, Constants.PreferenceFlag.IP));
+        }
+
         String appUrl;
-        if (url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
+        int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
+        if (serverVersion < Constants.ServerVersion.IOTS_380
+                && url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
             url = url.substring(url.lastIndexOf("/"));
             appUrl = Constants.APP_MANAGER_HOST + Constants.APP_DOWNLOAD_ENDPOINT + url;
         } else {
@@ -456,9 +461,8 @@ public class ApplicationManager {
                 Calendar.getInstance().getTimeInMillis());
         Preference.putString(context,Constants.PreferenceFlag.APP_INSTALL_STATUS, Constants.AppState.DOWNLOAD_STARTED);
         String fileName;
-        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             if (appUrl.lastIndexOf("/") > 0) {
                 fileName = appUrl.substring(appUrl.lastIndexOf("/") + 1);
                 Preference.putString(context, Constants.COSU_APP_FILE_NAME, fileName);
@@ -698,21 +702,9 @@ public class ApplicationManager {
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                 operation.setOperationResponse("Application download completed");
                 break;
-            case Constants.AppState.DOWNLOAD_FAILED:
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse(message);
-                break;
-            case Constants.AppState.INSTALL_FAILED:
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse(message);
-                break;
             case Constants.AppState.INSTALLED:
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse("Application installation completed");
-                break;
-            case Constants.AppState.UNINSTALL_FAILED:
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse(message);
                 break;
             case Constants.AppState.UNINSTALLED:
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);

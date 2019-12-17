@@ -44,11 +44,9 @@ import org.wso2.iot.agent.BuildConfig;
  */
 public class Constants {
 
-    public static final boolean IS_CLOUD = false;
     public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
 
-    //public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
     public static final String DEFAULT_OWNERSHIP = BuildConfig.DEFAULT_OWNERSHIP;
     public static final String DEFAULT_HOSTNAME = BuildConfig.DEFAULT_HOSTNAME;
     public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
@@ -155,7 +153,6 @@ public class Constants {
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String PROVISIONING_DEFAULT_OWNERSHIP = "android.app.extra.defaultOwner";
     public static final String PROVISIONING_ADMIN_EXTRAS_BUNDLE = "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE";
-    public static final String PROVISIONING_WORK_PROFILE = "android.app.extra.workProfile";
     public static final String PROVISIONING_SERVER_IP = "android.app.extra.serverIp";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
@@ -169,7 +166,6 @@ public class Constants {
             : "/api/device-mgt/android/v" + SERVER_API_VERSION + "/";
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
-    public static final String GOOGLE_USER_REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "enterprise/user";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
     public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
             "/certificates/signcsr";
@@ -284,8 +280,6 @@ public class Constants {
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
 
     public static final String TAG = "EntgraIoTAgent";
-    public static final String MIME_TYPE = "text/html";
-    public static final String ENCODING_METHOD = "utf-8";
     public static final int DEFAULT_REPEAT_COUNT = 0;
     public static final int NOTIFIER_TYPE_FCM = 2;
     public static final String START_TIME = "startTime";
@@ -741,8 +735,6 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
-        public static final String SHARED_DEFAULT_OWNERSHIP = "DefaultOwnership";
-        public static final String SHARED_DEFAULT_HOST = "DefaultHost";
 
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
         public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
@@ -967,5 +959,6 @@ public class Constants {
 
     public final class ServerVersion {
         public static final int IOTS_350 = 350;
+        public static final int IOTS_380 = 380;
     }
 }
