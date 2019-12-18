@@ -51,6 +51,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RuntimeInfo;
@@ -581,6 +582,11 @@ public class DeviceInfoPayload {
             property.setValue(afwDeviceId);
             properties.add(property);
         }
+
+        property = new Device.Property();
+        property.setName(Constants.Device.AGENT_VERSION);
+        property.setValue(BuildConfig.VERSION_NAME);
+        properties.add(property);
 
         device.setProperties(properties);
     }

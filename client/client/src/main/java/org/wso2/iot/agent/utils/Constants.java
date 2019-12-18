@@ -606,6 +606,7 @@ public class Constants {
         public static final String NEW_SIM_IMSI = "NEW_SIM_IMSI";
         public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
+        public static final String AGENT_VERSION = "AGENT_VERSION";
 
         private Device() {
             throw new AssertionError();
