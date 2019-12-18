@@ -166,7 +166,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         btnSignIn.setEnabled(false);
 
         // change button color background till user enters a valid input
-        btnSignIn.setBackgroundResource(R.drawable.btn_grey);
+        btnSignIn.setBackgroundResource(R.drawable.btn_disabled);
         btnSignIn.setTextColor(ContextCompat.getColor(this, R.color.black));
         TextView textViewSignIn = findViewById(R.id.textViewSignIn);
         LinearLayout loginLayout = findViewById(R.id.loginLayout);
@@ -868,7 +868,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 @Override
                 public void onClick(DialogInterface dialog,
                                     int which) {
-                    btnSignIn.setBackgroundResource(R.drawable.btn_orange);
+                    btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
                     btnSignIn.setTextColor(ContextCompat.getColor(AuthenticationActivity.this, R.color.white));
                     btnSignIn.setEnabled(true);
                 }
@@ -1193,11 +1193,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (isReady) {
-            btnSignIn.setBackgroundResource(R.drawable.btn_orange);
+            btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
             btnSignIn.setTextColor(ContextCompat.getColor(this, R.color.white));
             btnSignIn.setEnabled(true);
         } else {
-            btnSignIn.setBackgroundResource(R.drawable.btn_grey);
+            btnSignIn.setBackgroundResource(R.drawable.btn_disabled);
             btnSignIn.setTextColor(ContextCompat.getColor(this, R.color.black));
             btnSignIn.setEnabled(false);
         }

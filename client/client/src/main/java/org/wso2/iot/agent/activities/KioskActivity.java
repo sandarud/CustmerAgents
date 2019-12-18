@@ -474,7 +474,7 @@ public class KioskActivity extends Activity {
         ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
         textViewAppName.setText(getString(R.string.app_name));
         imageViewWallpaper.setImageResource(android.R.color.white);
-        imageViewLogo.setImageResource(R.drawable.wso2);
+        imageViewLogo.setImageResource(R.drawable.logo);
     }
 
     private void keepDisplayAwake(){

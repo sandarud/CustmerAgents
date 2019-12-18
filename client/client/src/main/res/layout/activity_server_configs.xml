@@ -61,7 +61,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/btn_grey"
+                android:background="@drawable/btn_disabled"
                 android:enabled="false"
                 android:text="@string/txt_start_reg"
                 android:textColor="@color/black" />

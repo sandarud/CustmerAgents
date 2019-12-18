@@ -37,7 +37,7 @@
         android:layout_centerHorizontal="true"
         android:layout_marginTop="32dp"
         android:contentDescription="@string/app_name"
-        android:src="@drawable/wso2" />
+        android:src="@drawable/logo" />
 
     <TextView
         android:layout_width="wrap_content"

@@ -147,7 +147,7 @@ public class AgentForegroundService extends Service {
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this,
                 Constants.NOTIFICATION_CHANNEL_ID).setOngoing(true)
-                .setSmallIcon(R.drawable.ic_stat_entgra_logo)
+                .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(getResources().getString(R.string.app_name))
                 .setContentText(getResources().getString(R.string.background_service_message))
                 .setPriority(NotificationCompat.PRIORITY_LOW);

@@ -109,7 +109,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		// check if we have the IP saved previously.
 		if (StringUtils.isNoneEmpty(serverUrl)) {
 			editTextServerIP.setText(serverUrl);
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_prominent);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnStartRegistration.setEnabled(true);
 			btnStartRegistration.invalidate();
@@ -158,11 +158,11 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		}
 
 		if (isReady) {
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_prominent);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnStartRegistration.setEnabled(true);
 		} else {
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_grey);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_disabled);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.black));
 			btnStartRegistration.setEnabled(false);
 		}

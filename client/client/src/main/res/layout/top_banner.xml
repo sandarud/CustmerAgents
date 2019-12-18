@@ -19,7 +19,7 @@
         android:layout_above="@+id/textViewSubTitle"
         android:layout_centerHorizontal="true"
         android:contentDescription="@string/app_name"
-        android:src="@drawable/wso2" />
+        android:src="@drawable/logo" />
 
     <TextView
         android:id="@+id/textViewSubTitle"
