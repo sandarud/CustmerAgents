@@ -228,6 +228,27 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         } else {
                             context.startService(agentServiceIntent);
                         }
+                    }if (Constants.OWNERSHIP_COPE.equals(ownership)) {
+                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
+                        if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
+                            startDeviceAdminPrompt(context, cdmDeviceAdmin);
+                        }
+
+                        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
+                        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
+                            String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
+                            if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP,ownership);
+                            }
+                        }
+                        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            context.startForegroundService(agentServiceIntent);
+                        } else {
+                            context.startService(agentServiceIntent);
+                        }
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
                     Intent launch = new Intent(context, EnableProfileActivity.class);
