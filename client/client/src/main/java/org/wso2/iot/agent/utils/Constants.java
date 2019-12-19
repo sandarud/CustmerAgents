@@ -201,7 +201,9 @@ public class Constants {
     public static final String CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret";
     public static final String CLIENT_NAME = "client_name";
-    public static final String USER_AGENT = "Mozilla/5.0 ( compatible ), Android";
+    private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
+    public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
+            "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
     public static final String ADMIN_MESSAGE = "message";
     public static final String IS_LOCKED = "lock";
     public static final String LOCK_MESSAGE = "lockMessage";

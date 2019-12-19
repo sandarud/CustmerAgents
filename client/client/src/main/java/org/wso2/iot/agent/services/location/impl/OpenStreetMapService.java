@@ -106,7 +106,7 @@ public class OpenStreetMapService implements ReverseGeoCodingService {
                 Map<String, String> responseParams = new HashMap<>();
                 responseParams.put(Constants.RESPONSE, result);
                 responseParams.put(Constants.STATUS, String.valueOf(response.statusCode));
-                processTokenResponse(responseParams);
+                processResponse(responseParams);
                 return super.parseNetworkResponse(response);
             }
 
@@ -125,7 +125,7 @@ public class OpenStreetMapService implements ReverseGeoCodingService {
     }
 
 
-    private void processTokenResponse(Map<String, String> result) {
+    private void processResponse(Map<String, String> result) {
         if (result != null) {
             String responseCode = result.get(org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS);
             if (Constants.Status.SUCCESSFUL.equals(responseCode)) {
