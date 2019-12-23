@@ -187,9 +187,14 @@ public class OperationManagerCOSU extends OperationManager {
                     if (data.has(getContextResources().getString(R.string.app_schedule))) {
                         schedule = data.getString(getContextResources().getString(R.string.app_schedule));
                     }
+                    String packageName = null;
                     if (data.has(Constants.APP_IDENTIFIER)) {
-                        String packageName =
-                                data.getString(Constants.APP_IDENTIFIER);
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    } else if (data.has(Constants.AppRestriction.PACKAGE_NAME)) {
+                        packageName = data.getString(Constants.AppRestriction.PACKAGE_NAME);
+                    }
+
+                    if (packageName != null) {
                         Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
                         Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
 

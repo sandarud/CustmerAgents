@@ -683,7 +683,8 @@ public class KioskActivity extends Activity {
                 Set<String> existingItems = null;
                 if (Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS) != null) {
                     existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
-                }                if (!TextUtils.isEmpty(singleModeApplication)) {
+                }
+                if (!TextUtils.isEmpty(singleModeApplication)) {
                     if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
                         // null checks are not done for kiosk profile since it can be entered to
                         // this condition only if the kiosk profile is not null
