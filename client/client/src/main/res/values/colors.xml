@@ -23,10 +23,10 @@
     <color name="kioskBackground">#212121</color>
 
     <color name="black_overlay">#66000000</color>
-    <color name="colorPrimary">#25bed5</color>//#ef6c00
-    <color name="colorPrimaryDark">#008ba6</color>//#bf360c
-    <color name="colorButton">#007e97</color>
-    <color name="colorButtonPressed">#00b5d9</color>
+    <color name="colorPrimary">#25bed5</color>
+    <color name="colorPrimaryDark">#008ba6</color>
+    <color name="colorButton">#A8DEF8</color>//007e97
+    <color name="colorButtonPressed">#AED8E0</color>//00b5d9
     <color name="colorButtonBorder">#cc00b5d9</color>
     <color name="topBannerText">#ffffffff</color>
     <color name="unfinished_color">#e7e7e7</color>
@@ -35,6 +35,9 @@
     <color name="disable_gray">#bababa</color>
     <color name="disable_gray2">#D8CECECE</color>
     <color name="red">#FF4700</color>
+    <color name="brightness_yellow">#FFFFFF</color>
+    <color name="brightness_bar">#B7FFFFFF</color>
+    <color name="colorPrimary2">#CE25A1B5</color>
 
     <!-- google's material design colours from
 http://www.google.com/design/spec/style/color.html#color-ui-color-palette -->
