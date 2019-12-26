@@ -75,7 +75,7 @@
         android:id="@+id/textViewKiosk"
         android:textColor="@color/white"
         android:gravity="center"
-        android:background="@color/colorButtonPressed"
+        android:background="@color/colorPrimary"
         android:layout_alignParentBottom="true" />
 
     <TextView

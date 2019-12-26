@@ -66,6 +66,7 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -465,9 +466,6 @@ public class KioskActivity extends Activity {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void loadDefaultTheme() {
-        ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
-        imageViewBanner.setImageAlpha(200);
-        imageViewBanner.setImageDrawable(getDrawable(R.drawable.banner));
 
         TextView textViewAppName = findViewById(R.id.textViewKiosk);
         ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
@@ -883,14 +881,14 @@ public class KioskActivity extends Activity {
     private void setTheme() {
         KioskProfile.DeviceGlobalConfigurations globalConfigurations = kioskProfile.
                 getDeviceGlobalConfigurations();
-        ImageView imageViewBanner = findViewById(R.id.imageViewBanner1);
-        imageViewBanner.setImageAlpha(170);
         if (!TextUtils.isEmpty(globalConfigurations.getKioskAppName())) {
             TextView textViewAppName = findViewById(R.id.textViewKiosk);
             textViewAppName.setText(appTitle);
             textViewAppName.getBackground().setAlpha(180);
         }
         if (!TextUtils.isEmpty(globalConfigurations.getKioskBackgroundImage())) {
+            LinearLayout bannerLayout = findViewById(R.id.main_layout);
+            bannerLayout.getBackground().setAlpha(170);
             ImageView imageViewWallpaper = findViewById(R.id.wallpaperimage);
             Bitmap bitmapWall = BitmapFactory.decodeFile(getFilesDir().getAbsolutePath() +
                     File.separator + Constants.KIOSK_THEME_DIRECTORY +
