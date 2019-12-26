@@ -63,8 +63,11 @@ public class Main {
         String ownership = null;
         String adminUserName = null;
         String adminPassword = null;
+        String appIdentifier = "io.entgra.iot.agent";
         HashMap<String, Enrollment> records = null;
         switch (args.length) {
+            case 7:
+                appIdentifier = args[6];
             case 6:
                 ownership = args[5];
             case 5:
@@ -173,6 +176,12 @@ public class Main {
             fileOutputStream.getChannel().transferFrom(readableByteChannel, 0, Long.MAX_VALUE);
         }
 
+        System.out.print("\nPlease enter app identifier? (Press [enter] to continue with default '" + appIdentifier + "')?: ");
+        String newAppId = System.console().readLine();
+        if (!newAppId.isEmpty()) {
+            appIdentifier = newAppId;
+        }
+
         UserAdminStub userAdminStub = getInitializedStub(adminUserName, adminPassword);
 
         while (true) {
@@ -204,7 +213,7 @@ public class Main {
                 continue;
             }
             executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
-                    "start", "-n", "io.entgra.iot.agent/io.entgra.iot.agent.CLIProvisioningActivity");
+                    "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
 
             System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue");
             System.in.read();
@@ -238,24 +247,31 @@ public class Main {
 
             Enrollment enrollment;
             if (noIMEI) {
-                enrollment = new Enrollment();
-                System.out.print("\nEnter username: ");
-                enrollment.setUserName(System.console().readLine());
-                System.out.print("\nEnter role: ");
-                enrollment.setRole(System.console().readLine());
+                enrollment = manualEnrollment();
             } else {
                 String imei = result.getString("success");
-                enrollment = records.get(imei);
+                if (records != null) {
+                    enrollment = records.get(imei);
+                } else {
+                    enrollment = null;
+                }
                 if (enrollment == null) {
-                    System.err.println("This device is not in the enrollment list. Uninstalling agent");
-                    executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
-                            selectedDeviceId, "uninstall", "io.entgra.iot.agent");
-                    continue;
+                    System.err.print("This device is not in the enrollment list. Do you want to enroll manually? ([Y]/n): ");
+                    String option = System.console().readLine();
+                    if ("n".equalsIgnoreCase(option)) {
+                        System.out.println("\nUninstalling agent...");
+                        executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
+                                selectedDeviceId, "uninstall", appIdentifier);
+                        continue;
+                    } else {
+                        enrollment = manualEnrollment();
+                    }
                 }
             }
             System.out.println("\nChecking existence of user: " + enrollment.getUserName());
             UserAdminStub.ListUsers listUsers = new UserAdminStub.ListUsers();
-            listUsers.setFilter(enrollment.getUserName());
+            String localUsername = enrollment.getUserName().split("@")[0];
+            listUsers.setFilter(localUsername);
             listUsers.setLimit(100);
             UserAdminStub.ListUsersResponse listUsersResponse = userAdminStub.listUsers(listUsers);
             boolean isUserExists = false;
@@ -263,7 +279,7 @@ public class Main {
                 String[] matchingUsers = listUsersResponse.get_return();
                 if (matchingUsers != null) {
                     for (String user : matchingUsers) {
-                        if (enrollment.getUserName().equals(user)) {
+                        if (localUsername.equals(user)) {
                             isUserExists = true;
                             break;
                         }
@@ -278,7 +294,7 @@ public class Main {
                 if ("R".equalsIgnoreCase(option)) {
                     password = randomAlphaNumeric(8);
                     UserAdminStub.ChangePassword changePassword = new UserAdminStub.ChangePassword();
-                    changePassword.setUserName(enrollment.getUserName());
+                    changePassword.setUserName(enrollment.getUserName().split("@")[0]);
                     changePassword.setNewPassword(password);
                     userAdminStub.changePassword(changePassword);
                 } else {
@@ -294,7 +310,7 @@ public class Main {
                 String option = System.console().readLine();
                 if ("Y".equalsIgnoreCase(option)) {
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
-                            selectedDeviceId, "uninstall", "io.entgra.iot.agent");
+                            selectedDeviceId, "uninstall", appIdentifier);
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
                             selectedDeviceId, "remount");
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
@@ -306,7 +322,7 @@ public class Main {
                     System.out.print("\n>>> Press enter key to continue once device is rebooted...");
                     System.in.read();
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
-                            "start", "-n", "io.entgra.iot.agent/io.entgra.iot.agent.CLIProvisioningActivity");
+                            "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
                     System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue...");
                     System.in.read();
                 }
@@ -316,7 +332,7 @@ public class Main {
                 System.out.println("\nEnabling device owner...");
                 executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId,
                         "shell", "dpm", "set-device-owner",
-                        "io.entgra.iot.agent/org.wso2.iot.agent.services.AgentDeviceAdminReceiver");
+                        appIdentifier + "/org.wso2.iot.agent.services.AgentDeviceAdminReceiver");
             }
 
             String apiCredentials = OauthUtil.createApiApplication(gwUrl + "/api-application-registration/register", enrollment.getUserName(), password);
@@ -330,6 +346,16 @@ public class Main {
                     "--es", "ownership", "\"" + ownership.toUpperCase() + "\"");
             System.out.println("------------------------------\n\n");
         }
+    }
+
+    private static Enrollment manualEnrollment() {
+        Enrollment enrollment;
+        enrollment = new Enrollment();
+        System.out.print("\nEnter username: ");
+        enrollment.setUserName(System.console().readLine());
+        System.out.print("\nEnter role: ");
+        enrollment.setRole(System.console().readLine());
+        return enrollment;
     }
 
     private static String executeCommand(String... cmd) {
@@ -387,7 +413,7 @@ public class Main {
     private static String addUser(UserAdminStub userAdminStub, Enrollment enrollment) throws Exception {
         System.out.println("Adding user: " + enrollment.getUserName());
         UserAdminStub.AddUser addUserRequest = new UserAdminStub.AddUser();
-        addUserRequest.setUserName(enrollment.getUserName());
+        addUserRequest.setUserName(enrollment.getUserName().split("@")[0]);
         addUserRequest.setPassword(randomAlphaNumeric(8));
         addUserRequest.setRoles(new String[]{enrollment.getRole()});
         userAdminStub.addUser(addUserRequest);
