@@ -66,10 +66,9 @@ import java.util.Map;
  * method onEnabled().
  */
 public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements APIResultCallBack,
-        ResultCallBack{
+        ResultCallBack {
 
     private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
-    private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
     /**
      * Called when this application is approved to be a device administrator.
@@ -87,7 +86,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     public void onDisabled(Context context, Intent intent) {
         super.onDisabled(context, intent);
 
-        //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             Toast.makeText(context, R.string.device_admin_disabled,
@@ -107,7 +105,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
      * @param context - Application context.
      */
     private void startUnRegistration(Context context) {
-        //noinspection ConstantConditions
         if (!Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             String regId = Preference.getString(context, Constants.PreferenceFlag.REG_ID);
@@ -167,9 +164,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        //noinspection ConstantConditions
         if (devicePolicyManager != null) {
-            PersistableBundle persistableBundle = null;
+            PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
@@ -185,7 +181,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
                     if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                        if (Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
+                        if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
                             setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
                                     UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
                             setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
@@ -199,8 +195,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                                 persistableBundle.getString(Constants.PROVISIONING_TOKEN));
                         intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
                         context.startActivity(intentEnableProfile);
-                    }
-                    if (Constants.OWNERSHIP_COSU.equals(ownership)) {
+                    } else if (Constants.OWNERSHIP_COSU.equals(ownership)) {
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
@@ -215,7 +210,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
                             if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
                                 agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP,ownership);
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, ownership);
                             }
                         }
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
@@ -228,7 +223,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         } else {
                             context.startService(agentServiceIntent);
                         }
-                    }if (Constants.OWNERSHIP_COPE.equals(ownership)) {
+                    } else if (Constants.OWNERSHIP_COPE.equals(ownership)) {
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
@@ -240,7 +235,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
                             if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
                                 agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP,ownership);
+                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, ownership);
                             }
                         }
                         agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
@@ -309,4 +304,5 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     public void onFail(int requestCode, String msg) {
         Log.e(TAG, "Dynamic client un-registration failed. " + msg);
     }
+
 }

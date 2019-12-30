@@ -474,13 +474,9 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             Preference.putString(this, Constants.PreferenceFlag.REG_ID, registrationId);
         }
         Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
-        if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
-            finishEnrollment();
-        } else {
-            Intent intent = new Intent(EnrollmentService.this, EnableDeviceAdminActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-        }
+        Intent intent = new Intent(EnrollmentService.this, EnableDeviceAdminActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
     }
 
     public void finishEnrollment() {

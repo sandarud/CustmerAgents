@@ -44,14 +44,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.ServiceConnection;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.IBinder;
-import android.os.RemoteException;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -90,7 +87,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import io.entgra.iot.agent.api.IResultCallback;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -105,7 +101,6 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -137,17 +132,6 @@ public class KioskActivity extends Activity {
     private static final int BUFFER_OFFSET = 0;
     private static InputStreamVolleyRequest volleyDownloadRequest;
     private final Set<String> primaryUserApps = new HashSet<>();
-    /**
-     * Event on which user clicks sign in to login as kiosk multi user.
-     */
-    private final View.OnClickListener onClickKioskMultiUserSignIn = new View.OnClickListener() {
-        @Override
-        public void onClick(View v) {
-            Intent intent = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
-            intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
-            startActivity(intent);
-        }
-    };
     private ResponseReceiver receiver;
     private ImageView imageViewBatteryPlugged;
     private TextView textViewNoApps;
@@ -172,65 +156,7 @@ public class KioskActivity extends Activity {
     private String appTitle;
     private String ks_app_package = null;
     private Runnable idleTimer;
-    private boolean mServiceBound = false;
     private boolean isInitializing = false;
-
-    private final ServiceConnection mServiceConnection = new ServiceConnection() {
-
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            mServiceBound = false;
-        }
-
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder service) {
-            EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
-            EnrollmentService enrollmentService = localBinder.getService();
-            mServiceBound = true;
-            try {
-                enrollmentService.registerResultCallBack(new IResultCallback() {
-                    @Override
-                    public IBinder asBinder() {
-                        return null;
-                    }
-
-                    @Override
-                    public void onSuccess(final String msg) {
-                        Log.i(TAG, "Enrollment success: " + msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                Toast.makeText(KioskActivity.this, msg, Toast.LENGTH_LONG).show();
-                                isInitializing = true;
-                            }
-                        });
-                        if (mServiceBound) {
-                            unbindService(mServiceConnection);
-                        }
-                    }
-
-                    @Override
-                    public void onFail(final String msg) {
-                        Log.e(TAG, "Enrollment error: " + msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                showDialog(-1, getResources().getString(R.string.error_title),
-                                        msg,getResources().getString(R.string.button_ok));
-                                textViewInitializingMsg.setText(msg);
-                                progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
-                            }
-                        });
-                        if (mServiceBound) {
-                            unbindService(mServiceConnection);
-                        }
-                    }
-                });
-            } catch (RemoteException e) {
-                Log.e(TAG, "Exception when registering IResultCallback", e);
-            }
-        }
-    };
 
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
         @Override
@@ -260,8 +186,18 @@ public class KioskActivity extends Activity {
         textViewBattery = findViewById(R.id.textViewBattery);
         textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
         imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
+        /*
+         * Event on which user clicks sign in to login as kiosk multi user.
+         */
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
-        btnKioskMultiUserSignIn.setOnClickListener(onClickKioskMultiUserSignIn);
+        btnKioskMultiUserSignIn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
+                intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
+                startActivity(intent);
+            }
+        });
         progressBarDeviceInitializing =
                 findViewById(R.id.progressBarDeviceInitializing);
         SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
@@ -376,10 +312,6 @@ public class KioskActivity extends Activity {
             textViewNoApps.setVisibility(View.INVISIBLE);
             textViewInitializingMsg.setVisibility(View.VISIBLE);
             progressBarDeviceInitializing.setVisibility(View.VISIBLE);
-
-            Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
-            enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
-            bindService(enrollmentServiceIntent, mServiceConnection, BIND_AUTO_CREATE);
         }
         displayDeviceInfo();
         installKioskApp();
@@ -407,6 +339,7 @@ public class KioskActivity extends Activity {
             Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
             startActivityForResult(permissionIntent,Constants.WRITE_SETTINGS_REQUEST_CODE);
         }
+
     }
 
     private void applyKioskPolicy() {
@@ -765,9 +698,6 @@ public class KioskActivity extends Activity {
             unregisterReceiver(receiver);
         }
         unregisterReceiver(syncUpdateReceiver);
-        if (mServiceBound) {
-            unbindService(mServiceConnection);
-        }
     }
 
     @Override
