@@ -23,6 +23,7 @@ import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
@@ -45,6 +46,7 @@ import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,6 +61,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
     private EnrollmentService enrollmentService;
+    private ComponentName cdmDeviceAdmin;
     private boolean mServiceBound = false;
 
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
@@ -79,6 +82,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
 
         Intent intent = new Intent(this, EnrollmentService.class);
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
@@ -87,7 +91,6 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
             checkManifestPermissions();
         } else {
-            ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
             Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
             deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
             deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
@@ -127,8 +130,30 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     }
 
     private void checkManifestPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            DevicePolicyManager devicePolicyManager =
+                    (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                            Constants.AGENT_PACKAGE, permission,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                }
+            }
+        }
+
+        String ownership = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
+        String[] requiredPermissions;
+        if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
+                || Constants.OWNERSHIP_COSU.equals(ownership)) {
+            requiredPermissions = Constants.ANDROID_COSU_PERMISSIONS;
+        } else {
+            requiredPermissions = Constants.ANDROID_GENERAL_PERMISSIONS;
+        }
+
         List<String> permissionsNotGranted = new ArrayList<>();
-        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+        for (String permission : requiredPermissions) {
             if (ActivityCompat.checkSelfPermission(this, permission)
                     != PackageManager.PERMISSION_GRANTED) {
                 permissionsNotGranted.add(permission);
