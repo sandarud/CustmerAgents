@@ -929,6 +929,7 @@ public class Constants {
     public static final String COSU_APP_FILE_NAME = "cosuAppFileName";
     public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
+    public static final String APPLICATION_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String WEB_CLIP = "WEB_CLIP";

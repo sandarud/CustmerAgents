@@ -182,16 +182,19 @@ public class KioskActivity extends Activity {
 
             try {
                 enrollmentService.enrollWithToken(defaultHost, Constants.OWNERSHIP_COSU, token, null, new IResultCallback() {
-                    @Override public void onSuccess(String msg) {
+                    @Override
+                    public void onSuccess(String msg) {
                         isInitializing = true;
                         Toast.makeText(KioskActivity.this, "Device Enrolled", Toast.LENGTH_LONG).show();
                     }
 
-                    @Override public void onFail(String msg) {
-                        Log.e(TAG,"Enrollment failed" + msg);
+                    @Override
+                    public void onFail(String msg) {
+                        Log.e(TAG, "Enrollment failed" + msg);
                     }
 
-                    @Override public IBinder asBinder() {
+                    @Override
+                    public IBinder asBinder() {
                         return null;
                     }
                 });
@@ -226,7 +229,7 @@ public class KioskActivity extends Activity {
         Intent intent = getIntent();
 
         if (intent.hasExtra(Constants.IS_ENROLLMENT_TYPE_QR) && intent
-                .getBooleanExtra(Constants.IS_ENROLLMENT_TYPE_QR,false)) {
+                .getBooleanExtra(Constants.IS_ENROLLMENT_TYPE_QR, false)) {
             defaultHost = intent.getStringExtra(Constants.PROVISIONING_SERVER_IP);
             token = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
             Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE, Constants.OWNERSHIP_COSU);
@@ -353,7 +356,7 @@ public class KioskActivity extends Activity {
         gridView.setAdapter(appDrawerAdapter);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             public void onItemClick(AdapterView<?> parent, View v,
-                    int position, long id) {
+                                    int position, long id) {
                 launchKioskApp((String) appDrawerAdapter.getItem(position));
             }
         });
