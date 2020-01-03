@@ -44,11 +44,13 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -121,6 +123,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.IResultCallback;
+
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public class KioskActivity extends Activity {
@@ -157,6 +162,44 @@ public class KioskActivity extends Activity {
     private String ks_app_package = null;
     private Runnable idleTimer;
     private boolean isInitializing = false;
+    private String token;
+    private boolean mServiceBound = false;
+    private IEnrollmentService enrollmentService;
+    private String defaultHost;
+    private final ServiceConnection mServiceConnection = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mServiceBound = false;
+            Log.i(TAG, "Service disconnected");
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            Log.i(TAG, "Service connected");
+            mServiceBound = true;
+            enrollmentService = IEnrollmentService.Stub.asInterface(service);
+
+            try {
+                enrollmentService.enrollWithToken(defaultHost, Constants.OWNERSHIP_COSU, token, null, new IResultCallback() {
+                    @Override public void onSuccess(String msg) {
+                        isInitializing = true;
+                        Toast.makeText(KioskActivity.this, "Device Enrolled", Toast.LENGTH_LONG).show();
+                    }
+
+                    @Override public void onFail(String msg) {
+                        Log.e(TAG,"Enrollment failed" + msg);
+                    }
+
+                    @Override public IBinder asBinder() {
+                        return null;
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Exception when registering IResultCallback", e);
+            }
+        }
+    };
 
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
         @Override
@@ -168,6 +211,7 @@ public class KioskActivity extends Activity {
                         textViewInitializingMsg.setVisibility(View.INVISIBLE);
                         progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
                         refreshAppDrawer();
+                        Toast.makeText(KioskActivity.this, "Device synced", Toast.LENGTH_LONG).show();
                     }
                 });
                 isInitializing = false;
@@ -179,6 +223,15 @@ public class KioskActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk);
+        Intent intent = getIntent();
+
+        if (intent.hasExtra(Constants.IS_ENROLLMENT_TYPE_QR) && intent
+                .getBooleanExtra(Constants.IS_ENROLLMENT_TYPE_QR,false)) {
+            defaultHost = intent.getStringExtra(Constants.PROVISIONING_SERVER_IP);
+            token = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
+            Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE, Constants.OWNERSHIP_COSU);
+            startService();
+        }
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         textViewTime = findViewById(R.id.textTime);
@@ -300,7 +353,7 @@ public class KioskActivity extends Activity {
         gridView.setAdapter(appDrawerAdapter);
         gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             public void onItemClick(AdapterView<?> parent, View v,
-                                    int position, long id) {
+                    int position, long id) {
                 launchKioskApp((String) appDrawerAdapter.getItem(position));
             }
         });
@@ -339,7 +392,19 @@ public class KioskActivity extends Activity {
             Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
             startActivityForResult(permissionIntent,Constants.WRITE_SETTINGS_REQUEST_CODE);
         }
+    }
 
+    private void startService() {
+        //Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
+        //and bind with it.
+        Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
+        intent.setPackage(Constants.AGENT_PACKAGE);
+        startService(intent);
+        bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
+
+        // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
+        IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+        registerReceiver(syncUpdateReceiver, syncFilter);
     }
 
     private void applyKioskPolicy() {
@@ -698,6 +763,9 @@ public class KioskActivity extends Activity {
             unregisterReceiver(receiver);
         }
         unregisterReceiver(syncUpdateReceiver);
+        if (mServiceBound) {
+            unbindService(mServiceConnection);
+        }
     }
 
     @Override
