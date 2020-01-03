@@ -50,6 +50,7 @@ import androidx.annotation.RequiresApi;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
+import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
@@ -202,27 +203,21 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         }
                         // Setting Agent App to Lock Task mode
                         devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
 
-
-                        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-                        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                            String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-                            if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, ownership);
-                            }
-                        }
+                        //save lock task applications
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
                         if (kioskAppURL != null && !kioskAppURL.equals("")) {
                             Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
                         }
-                        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            context.startForegroundService(agentServiceIntent);
-                        } else {
-                            context.startService(agentServiceIntent);
-                        }
+
+                        Intent kioskIntent = new Intent(context, KioskActivity.class);
+                        kioskIntent.putExtra(Constants.PROVISIONING_TOKEN,token);
+                        kioskIntent.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
+                        kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR,true);
+                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(kioskIntent);
+
                     } else if (Constants.OWNERSHIP_COPE.equals(ownership)) {
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
