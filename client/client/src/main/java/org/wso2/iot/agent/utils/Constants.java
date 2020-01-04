@@ -201,6 +201,13 @@ public class Constants {
     public static final String CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret";
     public static final String CLIENT_NAME = "client_name";
+    public static final String EXTRA_PACKAGE_NAME = "packageName";
+    public static final String EXTRA_URL = "url";
+    public static final String EXTRA_TYPE = "type";
+    public static final String EXTRA_SCHEDULE = "schedule";
+    public static final String EXTRA_SCHEDULED_OPERATION = "scheduledOperation";
+    public static final String EXTRA_SCHEDULED_OPERATION_PAYLOAD = "scheduledOperationPayload";
+    public static final String EXTRA_ACTION = "action";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -740,7 +747,6 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
 
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
-        public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
         public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
         public static final String APP_INSTALL_OPERATION_ID = "appInstallOperationId";
@@ -930,6 +936,7 @@ public class Constants {
     public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
     public static final String APPLICATION_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_RESULT";
+    public static final String APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.UNINSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String WEB_CLIP = "WEB_CLIP";

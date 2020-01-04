@@ -135,7 +135,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
             case Constants.Operation.INSTALL_APPLICATION:
                 if (appUri != null) {
                     try {
-                        applicationManager.installApp(appUri, null, null);
+                        applicationManager.installApp(appUri, null, null, null);
                     } catch (AndroidAgentException e) {
                         Log.e(TAG, "This is very unlikely to happen since schedule is null.");
                     }

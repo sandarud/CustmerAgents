@@ -148,7 +148,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
-    private static double preLatitude, preLongitude, currLatitude, currLongitude;
+    private static double preLatitude;
+    private static double preLongitude;
     private final PowerManager powerManager;
 
     public OperationManager(Context context) {
@@ -186,7 +187,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve parent profile devicePolicyManager. */
-    public DevicePolicyManager getParentDevicePolicyManager() {
+    DevicePolicyManager getParentDevicePolicyManager() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                 && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             return devicePolicyManager.getParentProfileInstance(cdmDeviceAdmin);
@@ -263,18 +264,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         double distance;
         try {
             if (currentLocation != null) {
+                double currLatitude;
+                double currLongitude;
                 if (preLatitude == 0 && preLongitude == 0) {
                     preLatitude = currentLocation.getLatitude();
                     preLongitude = currentLocation.getLongitude();
                     currLatitude = currentLocation.getLatitude();
                     currLongitude = currentLocation.getLongitude();
-                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                             currLongitude, results);
                     distance = results[0];
                 } else {
                     currLatitude = currentLocation.getLatitude();
                     currLongitude = currentLocation.getLongitude();
-                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                             currLongitude, results);
                     distance = results[0];
                     preLatitude = currLatitude;
@@ -941,11 +944,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            type = appData.getString(getContextResources().getString(R.string.app_type));
+            type = appData.getString(Constants.EXTRA_TYPE);
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
-                String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
+                String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
                 JSONObject payload = new JSONObject();
@@ -956,8 +959,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 manageWebClip(operation);
             } else {
                 packageName = appData.getString(Constants.APP_IDENTIFIER);
-                if (appData.has(getContextResources().getString(R.string.app_schedule))) {
-                    schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
+                if (appData.has(Constants.EXTRA_SCHEDULE)) {
+                    schedule = appData.getString(Constants.EXTRA_SCHEDULE);
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);

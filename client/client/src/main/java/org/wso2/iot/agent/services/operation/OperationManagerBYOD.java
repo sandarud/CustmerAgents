@@ -261,17 +261,21 @@ public class OperationManagerBYOD extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
-                    getApplicationManager().installApp(appUrl, schedule, operation);
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    }
+                    getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -283,7 +287,7 @@ public class OperationManagerBYOD extends OperationManager {
                     triggerGooglePlayApp(operation.getId(), appUrl);
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP) ){
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);

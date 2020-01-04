@@ -633,7 +633,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             Log.d(TAG, "Try to start app installation from queue. Operation Id " +
                     appInstallRequest.getApplicationOperationId());
             try {
-                applicationManager.installApp(appInstallRequest.getAppUrl(), null, applicationOperation);
+                applicationManager.installApp(appInstallRequest.getAppUrl(), null,
+                        applicationOperation, appInstallRequest.getPackageName());
             } catch (AndroidAgentException e) {
                 Log.e(TAG, "This is very unlikely to happen since schedule is null");
             }

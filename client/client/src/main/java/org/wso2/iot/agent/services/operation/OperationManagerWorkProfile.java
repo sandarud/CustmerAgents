@@ -145,19 +145,23 @@ public class OperationManagerWorkProfile extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                         operation.setOperationResponse("Scheduling to execute at " + schedule);
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    }
                     try {
-                        getApplicationManager().installApp(appUrl, schedule, operation);
+                        getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                     } catch (AndroidAgentException e) {
                         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                         operation.setOperationResponse(e.getMessage());
@@ -171,7 +175,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);

@@ -179,13 +179,13 @@ public class OperationManagerCOSU extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                     }
                     String packageName = null;
                     if (data.has(Constants.APP_IDENTIFIER)) {
@@ -211,7 +211,7 @@ public class OperationManagerCOSU extends OperationManager {
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
-                    getApplicationManager().installApp(appUrl, schedule, operation);
+                    getApplicationManager().installApp(appUrl, schedule, operation, packageName);
 
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
@@ -251,7 +251,7 @@ public class OperationManagerCOSU extends OperationManager {
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) ||
                         type.equalsIgnoreCase(Constants.WEB_CLIP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
@@ -296,12 +296,12 @@ public class OperationManagerCOSU extends OperationManager {
         }
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            type = appData.getString(getContextResources().getString(R.string.app_type));
+            type = appData.getString(Constants.EXTRA_TYPE);
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) ||
                     Constants.WEB_CLIP.equalsIgnoreCase(type)) {
-                String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
+                String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
                 JSONObject payload = new JSONObject();
@@ -314,8 +314,8 @@ public class OperationManagerCOSU extends OperationManager {
                 handleWebClip(payload.toString(),operationType);
             } else {
                 packageName = appData.getString(Constants.APP_IDENTIFIER);
-                if (appData.has(getContextResources().getString(R.string.app_schedule))) {
-                    schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
+                if (appData.has(Constants.EXTRA_SCHEDULE)) {
+                    schedule = appData.getString(Constants.EXTRA_SCHEDULE);
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
 

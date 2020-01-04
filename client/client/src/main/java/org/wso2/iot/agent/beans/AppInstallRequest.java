@@ -28,6 +28,7 @@ public class AppInstallRequest implements Serializable {
     private int applicationOperationId;
     private String applicationOperationCode;
     private String appUrl;
+    private String packageName;
 
     public int getApplicationOperationId() {
         return applicationOperationId;
@@ -51,5 +52,13 @@ public class AppInstallRequest implements Serializable {
 
     public void setAppUrl(String appUrl) {
         this.appUrl = appUrl;
+    }
+
+    public String getPackageName() {
+        return packageName;
+    }
+
+    public void setPackageName(String packageName) {
+        this.packageName = packageName;
     }
 }

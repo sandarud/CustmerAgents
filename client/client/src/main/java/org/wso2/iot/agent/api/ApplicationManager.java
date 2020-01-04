@@ -148,7 +148,7 @@ public class ApplicationManager {
                     PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + fileName,
                             PackageManager.GET_ACTIVITIES);
                     if (info != null && info.packageName != null) {
-                        Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_APP,
+                        Preference.putString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP,
                                 info.packageName);
                     }
                     Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_FILE,
@@ -336,7 +336,8 @@ public class ApplicationManager {
             in.close();
             out.close();
 
-            session.commit(createIntentSender(context, sessionId));
+            session.commit(createIntentSender(context, Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION,
+                    sessionId, packageName));
         } catch (Exception e) {
             String msg = "Error occurred while installing application '" + packageName + "': " + e.getMessage();
             Log.e(TAG, msg, e);
@@ -345,9 +346,11 @@ public class ApplicationManager {
         }
     }
 
-    private static IntentSender createIntentSender(Context context, int sessionId) {
+    private static IntentSender createIntentSender(Context context, String action, int sessionId, String packageName) {
         Intent intent = new Intent(context, ApplicationStateReceiver.class);
-        intent.setAction(Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION);
+        intent.setAction(action);
+        intent.putExtra(Constants.OPERATION_ID, sessionId);
+        intent.putExtra(Constants.EXTRA_PACKAGE_NAME, packageName);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
                 sessionId,
@@ -373,12 +376,13 @@ public class ApplicationManager {
      * @param schedule  - If update/installation is scheduled, schedule information should be passed.
      * @param operation - App installation operation.
      */
-    public void installApp(String url, String schedule, Operation operation) throws AndroidAgentException {
+    public void installApp(String url, String schedule, Operation operation, String packageName)
+            throws AndroidAgentException {
         if (schedule != null && !schedule.trim().isEmpty() && !schedule.equals("undefined")
                 && !schedule.equals("false")) {
             try {
                 AlarmUtils.setOneTimeAlarm(context, schedule, Constants.Operation.INSTALL_APPLICATION,
-                        operation, url, null);
+                        operation, url, packageName);
             } catch (ParseException e) {
                 String message = "Scheduling failed due to " + e.getMessage();
                 Log.e(TAG, message, e);
@@ -408,6 +412,7 @@ public class ApplicationManager {
                 appInstallRequest.setApplicationOperationId(operation.getId());
                 appInstallRequest.setApplicationOperationCode(operation.getCode());
                 appInstallRequest.setAppUrl(url);
+                appInstallRequest.setPackageName(packageName);
                 //Add installation operation to pending queue
                 AppManagementRequestUtil.addPendingInstall(context, appInstallRequest);
                 if (Constants.DEBUG_MODE_ENABLED) {
@@ -418,6 +423,11 @@ public class ApplicationManager {
             }
             operationId = operation.getId();
             operationCode = operation.getCode();
+        }
+        if (packageName != null) {
+            Preference.putString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP, packageName);
+        } else {
+            Preference.removePreference(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         }
         setupAppDownload(url, operationId, operationCode);
     }
@@ -573,17 +583,7 @@ public class ApplicationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                 (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                         CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES))) {
-            boolean isUninstalled = silentlyUninstallApplication(packageName);
-            if (operation != null) {
-                if (isUninstalled) {
-                    Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
-                            Constants.AppState.UNINSTALLED);
-                } else {
-                    Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
-                            Constants.AppState.UNINSTALL_FAILED);
-                }
-                Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, null);
-            }
+            silentlyUninstallApplication(packageName);
         } else if (Constants.SYSTEM_APP_ENABLED) {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
         } else {
@@ -618,19 +618,21 @@ public class ApplicationManager {
      * @param packageName - Application package name should be passed in as a String.
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public boolean silentlyUninstallApplication(String packageName) {
+    public void silentlyUninstallApplication(String packageName) {
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         params.setAppPackageName(packageName);
         int sessionId;
         try {
             sessionId = packageManager.getPackageInstaller().createSession(params);
+            packageManager.getPackageInstaller().uninstall(packageName, createIntentSender(context,
+                    Constants.APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION, sessionId, packageName));
         } catch (IOException e) {
-            return false;
+            Log.e(TAG, "App uninstalling failed");
+            Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                    Constants.AppState.UNINSTALL_FAILED);
+            Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, e.getMessage());
         }
-        packageManager.getPackageInstaller().uninstall(packageName, PendingIntent.getBroadcast(context,
-                sessionId, new Intent("android.intent.action.MAIN"), 0).getIntentSender());
-        return true;
     }
 
     /**
