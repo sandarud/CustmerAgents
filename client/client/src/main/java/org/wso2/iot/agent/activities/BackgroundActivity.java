@@ -19,25 +19,34 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.security.KeyChain;
+
 import androidx.core.content.FileProvider;
+
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.SSLCertificate;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
 import java.io.Serializable;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class BackgroundActivity extends Activity {
 
@@ -48,24 +57,38 @@ public class BackgroundActivity extends Activity {
     private List<SSLCertificate> certList;
     private int certListNextItemIndex = 0;
     private boolean isCertInstallOperation;
+    private String packageName = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         operationId = getIntent().getIntExtra(Constants.OPERATION_ID, 0);
-
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (Constants.OWNERSHIP_COSU
+                    .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                //Set lock task mode enabled before toggle it
+                Preference.putBoolean(this, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
+                Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                sendBroadcast(intent);
+            }
+        }
         if (getIntent().hasExtra(Constants.APP_INSTALL_PUBLIC_PACKAGE)) {
             installFromGooglePlay(getIntent().getStringExtra(Constants.APP_INSTALL_PUBLIC_PACKAGE));
         } else if (getIntent().hasExtra(Constants.APP_INSTALL_URI)) {
             appUri = getIntent().getStringExtra(Constants.APP_INSTALL_URI);
             installEnterpriseApp();
+        } else if (getIntent().hasExtra(Intent.EXTRA_INTENT)) {
+            packageName = getIntent().getStringExtra(Constants.EXTRA_PACKAGE_NAME);
+            Intent userActionIntent = getIntent().getParcelableExtra(Intent.EXTRA_INTENT);
+            userActionIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            startActivityForResult(userActionIntent, operationId);
         } else if (getIntent().hasExtra(Constants.APP_UNINSTALL_PACKAGE)) {
             Uri packageURI = Uri.parse(getIntent().getStringExtra(Constants.APP_UNINSTALL_PACKAGE));
             Intent uninstallIntent = new Intent(Intent.ACTION_DELETE, packageURI);
             uninstallIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(uninstallIntent);
-            finish();
+            uninstallIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+            startActivityForResult(uninstallIntent, operationId);
         } else if (getIntent().hasExtra(Constants.Operation.CERT_LIST)) {
             this.isCertInstallOperation = true;
             Serializable serializableExtra = getIntent().getSerializableExtra(Constants.Operation.CERT_LIST);
@@ -124,31 +147,91 @@ public class BackgroundActivity extends Activity {
 
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == operationId) {
-            if (resultCode == RESULT_OK) {
-                Log.i(TAG, "Package Installation Success");
-                Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                        Constants.AppState.INSTALLED);
-            } else if (resultCode == RESULT_FIRST_USER) {
-                String message = "Package Installation Cancelled by USER";
-                Log.w(TAG, message);
-                Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                        Constants.AppState.INSTALL_FAILED);
-                Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
+            if (Constants.APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION
+                    .equals(getIntent().getStringExtra(Constants.EXTRA_ACTION))) {
+                if (resultCode == 0) {
+                    Log.i(TAG, "Package Uninstalling Success");
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                            Constants.AppState.UNINSTALLED);
+                } else {
+                    String message = "Error in Package Uninstalling";
+                    Log.e(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                            Constants.AppState.UNINSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, message);
+                    updateAppDrawer(packageName);
+                }
+            } else if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION
+                    .equals(getIntent().getStringExtra(Constants.EXTRA_ACTION))) {
+                if (resultCode == 0) {
+                    Log.i(TAG, "Package Installation Success");
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.INSTALLED);
+                } else {
+                    String message = "Error in Package Installation";
+                    Log.e(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.INSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
+                    updateAppDrawer(packageName);
+                }
+            } else if (getIntent().hasExtra(Constants.APP_UNINSTALL_PACKAGE)) {
+                if (resultCode == RESULT_OK) {
+                    Log.i(TAG, "Package Uninstalling Success");
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                            Constants.AppState.UNINSTALLED);
+                } else if (resultCode == RESULT_FIRST_USER || resultCode == RESULT_CANCELED) {
+                    String message = "Package Uninstalling Cancelled by User";
+                    Log.w(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                            Constants.AppState.UNINSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, message);
+                } else {
+                    String message = "Error in Package Uninstalling";
+                    Log.e(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
+                            Constants.AppState.UNINSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_UNINSTALL_FAILED_MESSAGE, message);
+                }
             } else {
-                String message = "Error in Package Installation";
-                Log.e(TAG, message);
-                Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                        Constants.AppState.INSTALL_FAILED);
-                Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
+                if (resultCode == RESULT_OK) {
+                    Log.i(TAG, "Package Installation Success");
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.INSTALLED);
+                } else if (resultCode == RESULT_FIRST_USER || resultCode == RESULT_CANCELED) {
+                    String message = "Package Installation Cancelled by User";
+                    Log.w(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.INSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
+                } else {
+                    String message = "Error in Package Installation";
+                    Log.e(TAG, message);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.INSTALL_FAILED);
+                    Preference.putString(this, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, message);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Preference.getBoolean(this,
+                        Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
+                    CommonUtils.allowUnknownSourcesForProfile(this, false);
+                }
+                if (appUri != null) {
+                    File outputFile = new File(appUri);
+                    if (outputFile.exists()) {
+                        //noinspection ResultOfMethodCallIgnored
+                        outputFile.delete();
+                    }
+                }
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Preference.getBoolean(this,
-                    Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES)) {
-                CommonUtils.allowUnknownSourcesForProfile(this, false);
-            }
-            File outputFile = new File(appUri);
-            if (outputFile.exists()) {
-                //noinspection ResultOfMethodCallIgnored
-                outputFile.delete();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (Constants.OWNERSHIP_COSU
+                        .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                    //Set lock task mode disabled before toggle it
+                    Preference.putBoolean(this, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
+                    Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                    sendBroadcast(intent);
+                }
             }
             finish();
         }
@@ -173,6 +256,33 @@ public class BackgroundActivity extends Activity {
         }
     }
 
+    private void updateAppDrawer(String packageName) {
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+            Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
+            Set<String> existingItems = Preference.getStringSet(this, Constants.KIOSK_ITEMS);
+            if (existingItems == null) {
+                existingItems = new HashSet<>();
+            }
+            if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION
+                    .equals(getIntent().getStringExtra(Constants.EXTRA_ACTION))) {
+                existingItems.remove(packageName);
+            } else if (Constants.APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION
+                    .equals(getIntent().getStringExtra(Constants.EXTRA_ACTION))) {
+                existingItems.add(packageName);
+            }
+            updatedItems.addAll(existingItems);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                DevicePolicyManager devicePolicyManager =
+                        (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+                ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+                devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, updatedItems.toArray(new String[0]));
+            }
+            updatedItems.remove(Constants.AGENT_PACKAGE);
+            Preference.putStringSet(this, Constants.KIOSK_ITEMS, updatedItems);
+        }
+    }
+
     private void installCertFromList() throws AndroidAgentException {
         SSLCertificate sslCertificate = certList.get(certListNextItemIndex++);
         if (sslCertificate != null && sslCertificate.getCertContent() != null) {
@@ -181,7 +291,7 @@ public class BackgroundActivity extends Activity {
             installIntent.putExtra(KeyChain.EXTRA_CERTIFICATE, certBuffer);
             String certName;
             if (sslCertificate.getCertName() == null
-                || sslCertificate.getCertName().equals(Constants.EMPTY_STRING)) {
+                    || sslCertificate.getCertName().equals(Constants.EMPTY_STRING)) {
                 certName = Constants.Operation.DEFAULT_CERT_NAME;
             } else {
                 certName = sslCertificate.getCertName();

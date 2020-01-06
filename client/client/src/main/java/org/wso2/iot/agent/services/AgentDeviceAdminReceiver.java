@@ -212,9 +212,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         }
 
                         Intent kioskIntent = new Intent(context, KioskActivity.class);
-                        kioskIntent.putExtra(Constants.PROVISIONING_TOKEN,token);
+                        kioskIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
                         kioskIntent.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
-                        kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR,true);
+                        kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR, true);
                         kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         context.startActivity(kioskIntent);
 

@@ -42,7 +42,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AlarmReceiver;
 
@@ -72,17 +71,17 @@ public class AlarmUtils {
         Date date = formatter.parse(time);
         long startTime = date.getTime();
         Intent alarmIntent = new Intent(context, AlarmReceiver.class);
-        alarmIntent.putExtra(context.getResources().getString(R.string.alarm_scheduled_operation), operationCode);
+        alarmIntent.putExtra(Constants.EXTRA_SCHEDULED_OPERATION, operationCode);
         if (operation != null) {
             Bundle bundle = new Bundle();
-            bundle.putSerializable(context.getResources().getString(R.string.alarm_scheduled_operation_payload), operation);
-            alarmIntent.putExtra(context.getResources().getString(R.string.alarm_scheduled_operation_payload), bundle);
+            bundle.putSerializable(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD, operation);
+            alarmIntent.putExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD, bundle);
         }
         if (appUrl != null) {
-            alarmIntent.putExtra(context.getResources().getString(R.string.app_url), appUrl);
+            alarmIntent.putExtra(Constants.EXTRA_URL, appUrl);
         }
         if (packageUri != null) {
-            alarmIntent.putExtra(context.getResources().getString(R.string.app_uri), packageUri);
+            alarmIntent.putExtra(Constants.EXTRA_PACKAGE_NAME, packageUri);
         }
         int requestCode = 0;
         if(operation != null){

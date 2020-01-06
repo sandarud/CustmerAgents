@@ -134,6 +134,7 @@ public class AgentForegroundService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        mHandler = new Handler();
         Log.i(TAG, "Creating agent foreground service");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -223,7 +224,6 @@ public class AgentForegroundService extends Service {
         }
 
         isServiceRunning = true;
-        mHandler = new Handler();
         mHandler.post(syncMessages);
         return START_STICKY;
     }
@@ -282,10 +282,14 @@ public class AgentForegroundService extends Service {
     }
 
     public void requestImmediateSync() {
-        isServiceRunning = false;
-        mHandler.removeCallbacks(syncMessages);
-        isServiceRunning = true;
-        mHandler.postDelayed(syncMessages, 5000);
+        if (mHandler != null) {
+            isServiceRunning = false;
+            mHandler.removeCallbacks(syncMessages);
+            isServiceRunning = true;
+            mHandler.postDelayed(syncMessages, 5000);
+        } else {
+            Log.e(TAG, "mHandler is null");
+        }
     }
 
     public class LocalBinder extends Binder {

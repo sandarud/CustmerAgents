@@ -658,7 +658,7 @@ dependencies {
     implementation('com.googlecode.json-simple:json-simple:1.1.1') {
         exclude module: 'junit'
     }
-    implementation 'androidx.appcompat:appcompat:1.1.0'
+    implementation 'androidx.appcompat:appcompat:1.1.0-rc01'
     implementation 'com.google.android.material:material:1.0.0'
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.1.0'
