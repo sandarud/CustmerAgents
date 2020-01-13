@@ -352,6 +352,8 @@ public class CommonUtils {
      */
     public static void revokePolicy(Context context) throws AndroidAgentException {
         String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
+        String correctivePolicyPayload = Preference.getString(context,
+                Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
         mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
@@ -374,6 +376,9 @@ public class CommonUtils {
                 Preference.putString(context, Constants.PreferenceFlag.APPLIED_POLICY, null);
                 Intent intent = new Intent(Constants.PreferenceCOSUProfile.COSU_PROFILE_UPDATED_INTENT);
                 context.sendBroadcast(intent);
+            }
+            if (correctivePolicyPayload != null) {
+                revokeCorrectivePolicy(context, correctivePolicyPayload);
             }
         } catch (IOException e) {
             throw new AndroidAgentException("Error occurred while parsing stream", e);
