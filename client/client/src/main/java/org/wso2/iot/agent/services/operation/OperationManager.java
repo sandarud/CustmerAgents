@@ -895,9 +895,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 throw new AndroidAgentException(msg, e);
             }
         } else {
-            // rare case: cannot enter this state if there aren't any applied corrective policy
-            policy.setMessage("Applied corrective policy bundle cannot be found.");
-            policy.setCompliance(false);
+            policy.setMessage("Corrective policy has not been applied yet. " +
+                    "This could be due to no policy violation yet.");
+            policy.setCompliance(true);
         }
         return policy;
     }

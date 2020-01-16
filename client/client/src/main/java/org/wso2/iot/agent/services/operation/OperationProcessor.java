@@ -357,7 +357,19 @@ public class OperationProcessor {
     private void setPolicyBundle(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (CommonUtils.isDeviceAdminActive(context)) {
             if (Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY) != null) {
+                String appliedCorrectivePolicy = Preference.getString(context,
+                        Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                Preference.removePreference(context,
+                        Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
                 operationManager.revokePolicy(operation);
+                // Applied corrective policy is removed from the shared pref and then applied
+                // back in the shared pref because inside revoke policy, corrective policy will
+                // also be revoked. But corrective policy should only be revoked during device
+                // dis-enrollment.
+                if (appliedCorrectivePolicy != null) {
+                    Preference.putString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY,
+                            appliedCorrectivePolicy);
+                }
             }
             String payload = operation.getPayLoad().toString();
             if (Constants.DEBUG_MODE_ENABLED) {
