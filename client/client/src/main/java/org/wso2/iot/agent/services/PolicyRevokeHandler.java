@@ -198,6 +198,11 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
+                    //to clear the shared preference when wifi policy revoking
+                    Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                    serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+                    context.startService(serviceIntent);
+                    Preference.removePreference(context, Constants.PreferenceFlag.AUTHORIZED_SSID);
                     break;
                 case Constants.Operation.GLOBAL_PROXY:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
