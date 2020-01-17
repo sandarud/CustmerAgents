@@ -94,6 +94,7 @@ import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
@@ -511,6 +512,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
             if (!wifiData.isNull(WifiProfile.SSID)) {
                 wifiProfile.setSsid(wifiData.getString(WifiProfile.SSID));
+            }
+            if ((Object) true == wifiData.get(Constants.PreferenceFlag.FORCE_CONNECT_ENABLED)) {
+                String authorizedSsid = (String) wifiData.get(Constants.PreferenceFlag.SSID);
+                Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.AUTHORIZED_SSID, authorizedSsid);
+                Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+                context.startService(serviceIntent);
             }
             if (!wifiData.isNull(WifiProfile.TYPE)) {
                 wifiProfile.setType(WifiProfile.Type.getByValue(wifiData.getString(WifiProfile.TYPE)));

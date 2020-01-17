@@ -482,6 +482,8 @@ public class Constants {
         public static final String DISALLOW_BLUETOOTH_SHARING = "DISALLOW_BLUETOOTH_SHARING";
         public static final String DISALLOW_DATA_ROAMING = "DISALLOW_DATA_ROAMING";
         public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
+        public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
+        public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -768,6 +770,10 @@ public class Constants {
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
 
         public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
+
+        public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
+        public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
+        public static final String SSID ="ssid";
 
         private PreferenceFlag() {
             throw new AssertionError();
