@@ -54,6 +54,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Device;
 import org.wso2.iot.agent.beans.Power;
@@ -177,6 +178,12 @@ public class DeviceInfoPayload {
         property = new Device.Property();
         property.setName(Constants.Device.WIFI_DATA_USAGE);
         property.setValue(String.valueOf(wifiDataUsage));
+        properties.add(property);
+
+        RootChecker rootChecker = new RootChecker(context);
+        property = new Device.Property();
+        property.setName(Constants.Device.IS_ROOTED);
+        property.setValue(String.valueOf(rootChecker.isDeviceRooted()));
         properties.add(property);
 
         property = new Device.Property();
