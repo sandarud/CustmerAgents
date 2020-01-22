@@ -911,6 +911,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
     public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
+    public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";

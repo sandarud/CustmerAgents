@@ -572,6 +572,7 @@ public class PolicyRevokeHandler {
         devicePolicyManager.setPasswordMinimumLetters(deviceAdmin, 0);
         devicePolicyManager.setPasswordMinimumSymbols(deviceAdmin, 0);
         devicePolicyManager.setPasswordMinimumNumeric(deviceAdmin, 0);
+        devicePolicyManager.setMaximumTimeToLock(deviceAdmin, 0);
     }
 
     /**

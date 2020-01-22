@@ -1840,19 +1840,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
-        boolean isPrarentProfileComplient = true;
+        boolean isParentProfileCompliant = true;
+        // If the device has a parent profile
         if (getParentDevicePolicyManager() != null) {
             if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
-                isPrarentProfileComplient = false;
+                isParentProfileCompliant = false;
             }
         }
+
+        // Child profile(work profile) or current profile
         if (getDevicePolicyManager().isActivePasswordSufficient()) {
             policy.setCompliance(true);
         } else {
             policy.setCompliance(false);
         }
 
-        if (!isPrarentProfileComplient) {
+        if (!isParentProfileCompliant) {
             policy.setCompliance(false);
         }
 
@@ -2100,6 +2103,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     getDevicePolicyManager().setPasswordExpirationTimeout(getCdmDeviceAdmin(),
                             daysOfExp * getDayMillisecondsMultiplier());
                 }
+            }
+
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
+                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
+                int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
+                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                        maxTimeToLockInSecs * 1000);
             }
 
             if (!getDevicePolicyManager().isActivePasswordSufficient()) {
