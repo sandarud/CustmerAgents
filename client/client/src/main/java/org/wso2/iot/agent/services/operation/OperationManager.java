@@ -35,6 +35,8 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -141,8 +143,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_VERSION = "version";
     private static final String APP_INFO_TAG_SYSTEM = "isSystemApp";
     private static final String APP_INFO_TAG_RUNNING = "isActive";
+    private static final String APP_INFO_TAG_USAGE_TIME = "appUsageTimeOfLast24h";
+    private static final String APP_INFO_LAST_APP_USAGE_TIME = "lastAppUsageTime";
+    private static final String APP_INFO_TAG_USAGE_LAUNCH_COUNT = "appLaunchCount";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
+    private long startTime;
+    private long endTime;
 
     private static final int DEFAULT_PASSWORD_LENGTH = 0;
     private static final int DEFAULT_VOLUME = 0;
@@ -343,6 +350,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
+        UsageStatsManager usageStatsManager ;
+        Map<String, UsageStats> stats24Hr = null;
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+
+            Calendar calendar = Calendar.getInstance();
+            endTime = calendar.getTimeInMillis();
+            calendar.add(Calendar.DATE, -1);
+            startTime = calendar.getTimeInMillis();
+            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, endTime);
+        }
+
         for (DeviceAppInfo infoApp : apps) {
             JSONObject app = new JSONObject();
             try {
@@ -355,8 +375,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (application != null) {
                     app.put(Constants.Device.USS, application.getUss());
                 }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && !stats24Hr.equals(null)) {
+                    UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
+                    if (usageStats != null) {
+                        app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
+                        app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
+                        app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                    }
+                }
                 result.put(app);
-            } catch (JSONException e) {
+            } catch (JSONException e){
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error in parsing application list.");
                 resultBuilder.build(operation);
