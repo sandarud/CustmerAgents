@@ -235,16 +235,18 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_BLUETOOTH:
                 case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
                 case Constants.Operation.DISALLOW_DATA_ROAMING:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        revokeDeviceOwnerRestrictionPolicy(operation);
-                    }
+                    revokeDeviceOwnerRestrictionPolicy(operation);
+                    break;
+                case Constants.Operation.DISALLOW_INSTALL_APPS:
+                    revokeOwnersRestrictionPolicy(operation);
+                    Preference.removePreference(context,
+                            Constants.PreferenceFlag.DISALLOW_INSTALL_APPS);
                     break;
                 case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
                 case Constants.Operation.DISALLOW_APPS_CONTROL:
                 case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
                 case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-                case Constants.Operation.DISALLOW_INSTALL_APPS:
                 case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
                 case Constants.Operation.DISALLOW_OUTGOING_BEAM:
                 case Constants.Operation.DISALLOW_SHARE_LOCATION:
@@ -255,9 +257,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_AUTOFILL:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        revokeOwnersRestrictionPolicy(operation);
-                    }
+                    revokeOwnersRestrictionPolicy(operation);
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
@@ -611,17 +611,17 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeOwnersRestrictionPolicy(Operation operation) {
-        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeDeviceOwnerRestrictionPolicy(Operation operation) {
-        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
         }
     }

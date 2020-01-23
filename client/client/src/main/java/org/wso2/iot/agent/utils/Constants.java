@@ -728,6 +728,8 @@ public class Constants {
         public static final String CURRENT_INSTALLING_APP = "installingApplication";
         public static final String LAST_SERVER_CALL = "lastServerCall";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
+        public static final String DISALLOW_INSTALL_APPS = "DISALLOW_INSTALL_APPS";
+        public static final String DISALLOW_UNINSTALL_APPS = "DISALLOW_UNINSTALL_APPS";
 
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";

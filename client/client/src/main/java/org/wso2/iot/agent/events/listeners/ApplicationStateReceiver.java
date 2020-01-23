@@ -31,6 +31,7 @@ import android.util.Log;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.ApplicationStateListenerService;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -45,9 +46,11 @@ import java.util.Set;
 public class ApplicationStateReceiver extends BroadcastReceiver {
 
     private static final String TAG = ApplicationStateReceiver.class.getSimpleName();
+    Context context;
 
     @Override
     public void onReceive(Context context, final Intent intent) {
+        this.context = context;
         if (intent == null || intent.getAction() == null) {
             Log.w(TAG, "Invalid app state intent");
             return;
@@ -57,6 +60,8 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.i(TAG, "Silent app install result received");
             Bundle extras = intent.getExtras();
             if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                         Constants.AppState.INSTALLED);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
@@ -68,6 +73,8 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                 appInstaller.putExtra(Constants.EXTRA_ACTION, intent.getAction());
                 context.startActivity(appInstaller);
             } else {
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                         Constants.AppState.INSTALL_FAILED);
                 Log.e(TAG, "Silent app installation failed.");

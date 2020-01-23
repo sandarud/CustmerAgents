@@ -1050,6 +1050,26 @@ public class CommonUtils {
     }
 
     /**
+     * Generates a {@link ComponentName} that is used throughout the app.
+     *
+     * @return a {@link ComponentName}
+     */
+    public static ComponentName getComponentName(Context context) {
+        return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
+    }
+
+
+    public static void addRestrictionWithPreference(Context context, String preferenceName, String restrictionKey) {
+        boolean disallowInstall = Preference.getBoolean(context, preferenceName);
+        if (disallowInstall && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            CommonUtils.getDevicePolicyManager(context)
+                    .addUserRestriction(CommonUtils
+                            .getComponentName(context), CommonUtils
+                            .getPolicyKey(restrictionKey));
+        }
+    }
+
+    /**
      * Get server version code
      *
      * @param versionName - Server version name.

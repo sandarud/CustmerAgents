@@ -317,6 +317,14 @@ public class ApplicationManager {
         OutputStream out;
         String packageName = Preference.getString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         try {
+            boolean disallowInstall = Preference
+                    .getBoolean(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS);
+            if (disallowInstall) {
+                CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                        .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                        .Operation.DISALLOW_INSTALL_APPS));
+            }
+
             File application = new File(fileUri.getPath());
             in = new FileInputStream(application);
             PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
