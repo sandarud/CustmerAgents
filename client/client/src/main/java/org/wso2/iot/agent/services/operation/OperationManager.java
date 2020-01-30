@@ -148,8 +148,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_USAGE_LAUNCH_COUNT = "appLaunchCount";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
-    private long startTime;
-    private long endTime;
 
     private static final int DEFAULT_PASSWORD_LENGTH = 0;
     private static final int DEFAULT_VOLUME = 0;
@@ -224,7 +222,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve Day Milliseconds Multiplier */
-    public long getDayMillisecondsMultiplier() {
+    long getDayMillisecondsMultiplier() {
         return DAY_MILLISECONDS_MULTIPLIER;
     }
 
@@ -260,7 +258,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Retrieve location device information.
      *
      * @param operation Operation object
-     * @throws AndroidAgentException
      */
     void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceLocation deviceLocation = new DeviceLocation(context);
@@ -353,13 +350,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         UsageStatsManager usageStatsManager ;
         Map<String, UsageStats> stats24Hr = null;
 
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
 
             Calendar calendar = Calendar.getInstance();
-            endTime = calendar.getTimeInMillis();
+            long endTime = calendar.getTimeInMillis();
             calendar.add(Calendar.DATE, -1);
-            startTime = calendar.getTimeInMillis();
+            long startTime = calendar.getTimeInMillis();
             stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, endTime);
         }
 
@@ -376,12 +373,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     app.put(Constants.Device.USS, application.getUss());
                 }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && !stats24Hr.equals(null)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && stats24Hr != null) {
                     UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
                     if (usageStats != null) {
                         app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
                         app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
-                        app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                        }
                     }
                 }
                 result.put(app);
@@ -734,7 +733,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object
      */
-    public void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
+    void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
@@ -1027,7 +1026,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) {
         boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
                 || this instanceof OperationManagerCOSU))
@@ -2225,7 +2224,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object
      * @throws AndroidAgentException if vpnPackage is not installed.
      */
-    public void setAlwaysOnVpnPackage(Operation operation) throws AndroidAgentException {
+    void setAlwaysOnVpnPackage(Operation operation) throws AndroidAgentException {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
@@ -2237,10 +2236,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (vpnPackageName != null && !vpnPackageName.isEmpty()) {
                     getDevicePolicyManager().
                             setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, true);
-                } else if (vpnPackageName == null) {
+                } else {
                     // this is to disable the restriction
                     getDevicePolicyManager().
-                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, false);
+                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), null, false);
                 }
             } catch (PackageManager.NameNotFoundException e) {
                 throw new AndroidAgentException("Provided VPN package name does not exist", e);

@@ -317,7 +317,7 @@ public class QRScanActivity extends AppCompatActivity {
                                 if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
                                         .equals(Constants.OWNERSHIP_COPE)) {
 
-                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
+                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
                                     startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
 
                                 } else {
