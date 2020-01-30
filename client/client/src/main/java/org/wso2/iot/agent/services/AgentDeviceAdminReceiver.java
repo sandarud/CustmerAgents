@@ -180,7 +180,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
-                    if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
+                    Log.i(TAG, "Device ownership: " + ownership);
+                    if ((Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership))
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
                             setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
@@ -241,6 +242,10 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         }
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
+                    if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                        Preference.putString(context, Constants.PreferenceFlag
+                                .SHARED_PREF_REG_TYPE, Constants.WORK_PROFILE);
+                    }
                     Intent launch = new Intent(context, EnableProfileActivity.class);
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(launch);

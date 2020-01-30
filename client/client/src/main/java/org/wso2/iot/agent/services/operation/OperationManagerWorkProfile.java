@@ -354,7 +354,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     + appendToKey).toString().isEmpty()) {
                 int maxTimeToLockInSecs = policyData.getInt(Constants
                         .POLICY_PASSWORD_MAX_TIME_TO_LOCK + appendToKey);
-                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                devicePolicyManager.setMaximumTimeToLock(getCdmDeviceAdmin(),
                         maxTimeToLockInSecs * 1000);
             }
 

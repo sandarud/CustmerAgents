@@ -34,6 +34,7 @@
  */
 package org.wso2.iot.agent.services.operation;
 
+import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -1853,6 +1854,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             policy.setCompliance(true);
         } else {
             policy.setCompliance(false);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            KeyguardManager keyguardManager = (KeyguardManager) context
+                    .getSystemService(Context.KEYGUARD_SERVICE);
+            if (!keyguardManager.isDeviceSecure()){
+                policy.setCompliance(false);
+            }
         }
 
         if (!isParentProfileCompliant) {
