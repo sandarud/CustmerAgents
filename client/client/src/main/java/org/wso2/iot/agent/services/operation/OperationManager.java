@@ -2348,11 +2348,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction added: " + key);
                 }
+                Preference.upsertStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             } else {
                 getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction cleared: " + key);
                 }
+                Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);

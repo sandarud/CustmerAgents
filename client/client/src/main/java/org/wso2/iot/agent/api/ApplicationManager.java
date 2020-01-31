@@ -318,8 +318,10 @@ public class ApplicationManager {
         String packageName = Preference.getString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         try {
             boolean disallowInstall = Preference
-                    .getBoolean(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS);
+                    .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_APPS);
             if (disallowInstall) {
+                Log.i(TAG, "Temporarily disabling all install restrictions.");
                 CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
                         .getComponentName(context), CommonUtils.getPolicyKey(Constants
                         .Operation.DISALLOW_INSTALL_APPS));

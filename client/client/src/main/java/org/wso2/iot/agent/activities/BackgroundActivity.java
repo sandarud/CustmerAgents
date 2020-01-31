@@ -163,7 +163,7 @@ public class BackgroundActivity extends Activity {
                 }
             } else if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION
                     .equals(getIntent().getStringExtra(Constants.EXTRA_ACTION))) {
-                CommonUtils.addRestrictionWithPreference(BackgroundActivity.this, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS,
+                CommonUtils.addRestrictionWithPreference(BackgroundActivity.this, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                         Constants.Operation.DISALLOW_INSTALL_APPS);
                 if (resultCode == 0) {
                     Log.i(TAG, "Package Installation Success");

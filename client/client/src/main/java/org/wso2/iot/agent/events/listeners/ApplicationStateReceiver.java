@@ -46,11 +46,9 @@ import java.util.Set;
 public class ApplicationStateReceiver extends BroadcastReceiver {
 
     private static final String TAG = ApplicationStateReceiver.class.getSimpleName();
-    Context context;
 
     @Override
     public void onReceive(Context context, final Intent intent) {
-        this.context = context;
         if (intent == null || intent.getAction() == null) {
             Log.w(TAG, "Invalid app state intent");
             return;
@@ -60,7 +58,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.i(TAG, "Silent app install result received");
             Bundle extras = intent.getExtras();
             if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
-                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS,
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                         Constants.Operation.DISALLOW_INSTALL_APPS);
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                         Constants.AppState.INSTALLED);
@@ -73,7 +71,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                 appInstaller.putExtra(Constants.EXTRA_ACTION, intent.getAction());
                 context.startActivity(appInstaller);
             } else {
-                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.DISALLOW_INSTALL_APPS,
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                         Constants.Operation.DISALLOW_INSTALL_APPS);
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                         Constants.AppState.INSTALL_FAILED);

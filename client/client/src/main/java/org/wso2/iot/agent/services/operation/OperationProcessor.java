@@ -212,18 +212,6 @@ public class OperationProcessor {
             case Constants.Operation.RUNTIME_PERMISSION_POLICY:
                 operationManager.setRuntimePermissionPolicy(operation);
                 break;
-            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-            case Constants.Operation.DISALLOW_CONFIG_VPN:
-            case Constants.Operation.DISALLOW_INSTALL_APPS:
-                addRestriction(operation);
-                Preference.putBoolean(context,
-                        Constants.PreferenceFlag.DISALLOW_INSTALL_APPS, true);
-                break;
-            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-                Preference.putBoolean(context,
-                        Constants.PreferenceFlag.DISALLOW_UNINSTALL_APPS, true);
-                addRestriction(operation);
-                break;
             case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     Preference.putBoolean(context,
@@ -251,6 +239,7 @@ public class OperationProcessor {
             case Constants.Operation.NOTIFIER_FREQUENCY:
                 operationManager.setNotifierFrequency(operation);
                 break;
+            case Constants.Operation.DISALLOW_CONFIG_VPN:
             case Constants.Operation.DISALLOW_ADJUST_VOLUME:
             case Constants.Operation.DISALLOW_SMS:
             case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
@@ -277,6 +266,7 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_DATA_ROAMING:
                 operationManager.handleDeviceOwnerRestriction(operation);
                 break;
+            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
             case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
             case Constants.Operation.DISALLOW_APPS_CONTROL:
             case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
@@ -285,6 +275,8 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_OUTGOING_BEAM:
             case Constants.Operation.DISALLOW_SHARE_LOCATION:
             case Constants.Operation.ENSURE_VERIFY_APPS:
+            case Constants.Operation.DISALLOW_INSTALL_APPS:
+            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     operationManager.handleOwnersRestriction(operation);
                 } else {
@@ -338,20 +330,6 @@ public class OperationProcessor {
                     operationManager.getResultPayload().add(operation);
                 }
                 break;
-        }
-    }
-
-    private void addRestriction(Operation operation) {
-        if (Constants.SYSTEM_APP_ENABLED) {
-            operationManager.passOperationToSystemApp(operation);
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                operationManager.handleOwnersRestriction(operation);
-            } else {
-                operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operationManager.getResultPayload().add(operation);
-            }
         }
     }
 

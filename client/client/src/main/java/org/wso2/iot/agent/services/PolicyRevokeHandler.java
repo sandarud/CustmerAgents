@@ -238,10 +238,6 @@ public class PolicyRevokeHandler {
                     revokeDeviceOwnerRestrictionPolicy(operation);
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_APPS:
-                    revokeOwnersRestrictionPolicy(operation);
-                    Preference.removePreference(context,
-                            Constants.PreferenceFlag.DISALLOW_INSTALL_APPS);
-                    break;
                 case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
                 case Constants.Operation.DISALLOW_APPS_CONTROL:
@@ -616,6 +612,8 @@ public class PolicyRevokeHandler {
                 && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
+            Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                    .USER_RESTRICTIONS_LIST, operation.getCode());
         }
     }
 
@@ -623,6 +621,8 @@ public class PolicyRevokeHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
                 && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
+            Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                    .USER_RESTRICTIONS_LIST, operation.getCode());
         }
     }
 

@@ -1058,14 +1058,24 @@ public class CommonUtils {
         return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
     }
 
-
-    public static void addRestrictionWithPreference(Context context, String preferenceName, String restrictionKey) {
-        boolean disallowInstall = Preference.getBoolean(context, preferenceName);
-        if (disallowInstall && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+    /**
+     * Check if a particular restriction(with a previously stored shared pref) exit via a policy
+     * and add it again. Example: when an app install needs to happen and an user restriction is
+     * added to block app install, the restriction is temporally disabled to install the app and
+     * this method is called to enabled the restriction again.
+     * @param context app context.
+     * @param preferenceName Name of the shared preference key that holds the value if
+     *                       it was enabled or not.
+     * @param operationCode Operation Code of the user restriction.
+     */
+    public static void addRestrictionWithPreference(Context context, String preferenceName, String operationCode) {
+        boolean isRestrictionSet = Preference.isValueInStringSet(context, preferenceName, operationCode);
+        if (isRestrictionSet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Log.i(TAG, "Adding back the temporally disabled restriction " + operationCode);
             CommonUtils.getDevicePolicyManager(context)
                     .addUserRestriction(CommonUtils
                             .getComponentName(context), CommonUtils
-                            .getPolicyKey(restrictionKey));
+                            .getPolicyKey(operationCode));
         }
     }
 
