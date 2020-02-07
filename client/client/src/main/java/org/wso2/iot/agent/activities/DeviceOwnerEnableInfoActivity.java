@@ -42,9 +42,9 @@ import java.util.TimerTask;
  * Activity that holds enrollment until user enable device
  * device owner using ADB.
  */
-public class DeviceOwnerEnableInfo extends AppCompatActivity {
+public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
-    private static final String TAG = DeviceOwnerEnableInfo.class.getSimpleName();
+    private static final String TAG = DeviceOwnerEnableInfoActivity.class.getSimpleName();
     private Handler handler = new Handler();
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmDeviceAdmin;
@@ -58,7 +58,6 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    timer = null;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                         if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                             enableActivity();
@@ -66,6 +65,8 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
                             intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);
                             setResult(RESULT_OK, intent);
                             Log.d(TAG, "Device owner enabled");
+                            timer.cancel();
+                            timer = null;
                             finish();
                         }
                     }

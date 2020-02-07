@@ -60,10 +60,9 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void wipeDevice(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+        getDevicePolicyManager().wipeData(0);
     }
 
     @Override

@@ -367,12 +367,14 @@ public class PolicyRevokeHandler {
      * This method is used to remove an existing always-on VPN configuration.
      */
     private void disableAlwaysOnVpnPackage() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                try {
+                    devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
+                } catch (PackageManager.NameNotFoundException e) {
+                    // this will never happen since null is used to clear the restriction
+                }
             }
-        } catch (PackageManager.NameNotFoundException e) {
-            // this will never happen since null is used to clear the restriction
         }
     }
 
