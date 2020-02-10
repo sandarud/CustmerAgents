@@ -50,6 +50,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.telephony.TelephonyManager;
+import android.telephony.data.ApnSetting;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Display;
@@ -84,6 +86,7 @@ import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.Address;
+import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -116,6 +119,8 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -522,6 +527,69 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Preference.putInt(context, Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
+    }
+
+    /**
+     * Apn configurations
+     * @param operation Operation object
+     */
+
+
+    public void configureAPN(final Operation operation){
+        ApnProfile apnProfile;
+        try {
+            JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
+            apnProfile = new ApnProfile();
+            if(!apnData.isNull(ApnProfile.APN_NAME)){
+                apnProfile.setApnName(apnData.getString(ApnProfile.APN_NAME));
+            }
+            if(!apnData.isNull(ApnProfile.APN_APN)){
+                apnProfile.setApnApn(apnData.getString(ApnProfile.APN_APN));
+            }
+        } catch (JSONException e) {
+            Log.e(TAG, "Json exception" + e);
+        }
+
+        String host = "mms.google.com";
+        byte[] ipAddress = new byte[4];
+        InetAddress mmsProxy;
+        try {
+            mmsProxy = InetAddress.getByAddress(host, ipAddress);
+        } catch (UnknownHostException e) {
+            e.printStackTrace();
+            return;
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            ApnSetting apn = new ApnSetting.Builder()
+                    .setApnName("Airtel Srilanka")
+                    .setEntryName("AirtelLive")
+                    .setMmsc(Uri.parse("http://mmsc"))
+                    .setMmsProxyAddress(mmsProxy)
+                    .setMmsProxyPort(8080)
+                    .setOperatorNumeric("123456789")
+                    .setRoamingProtocol(ApnSetting.PROTOCOL_IPV4V6)
+                    .setProxyPort(111)
+                    .setUser("airtel")
+                    .setPassword("airtel")
+                    .setAuthType(ApnSetting.AUTH_TYPE_CHAP)
+                    .setApnTypeBitmask(ApnSetting.TYPE_DEFAULT | ApnSetting.TYPE_EMERGENCY)
+                    .setProtocol(ApnSetting.PROTOCOL_IPV4V6)
+                    .setRoamingProtocol(ApnSetting.PROTOCOL_IPV4V6)
+                    .setNetworkTypeBitmask(TelephonyManager.NETWORK_TYPE_CDMA)
+                    .setMvnoType(ApnSetting.MVNO_TYPE_GID)
+                    .setCarrierEnabled(true)
+                    .build();
+
+            DevicePolicyManager pm = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            //ComponentName cm = new ComponentName(context, org.wso2.iot.agent.services.AgentDeviceAdminReceiver.class);
+            ComponentName componentName = new ComponentName(context, AgentDeviceAdminReceiver.class);
+            int insertedId = pm.addOverrideApn(componentName,apn);
+            if (insertedId == -1) {
+                Log.e(TAG,"apn unsuccess");
+            } else {
+                Log.i(TAG,"apn success" + insertedId);
+            }
+        }
     }
 
     /**
@@ -1446,7 +1514,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
-
     /**
      * Display Messages.
      *

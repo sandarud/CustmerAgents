@@ -109,6 +109,8 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
                     break;
+                case Constants.Operation.APN:
+                    revokeAPNPolicy(operation);
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     revokeCOSUProfilePolicy(operation);
                     break;
@@ -120,6 +122,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_CONFIG_TETHERING:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
                 case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                case Constants.Operation.DISALLOW_CONFIG_APN:
                 case Constants.Operation.DISALLOW_APPS_CONTROL:
                 case Constants.Operation.DISALLOW_CREATE_WINDOWS:
                 case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
@@ -215,6 +218,8 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.VPN:
                     revokeVPNPolicy(operation);
                     break;
+                case Constants.Operation.APN:
+                    revokeAPNPolicy(operation);
                 case Constants.Operation.DISALLOW_ADJUST_VOLUME:
                 case Constants.Operation.DISALLOW_SMS:
                 case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
@@ -594,6 +599,19 @@ public class PolicyRevokeHandler {
             if (config.findWifiConfigurationBySsid(SSID)) {
                 config.removeWifiConfigurationBySsid(SSID);
             }
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
+    /**
+     * Revoke APN policy on the device
+     * @param operation Operation object.
+     * @throws AndroidAgentException json exception
+     */
+    private void revokeAPNPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        try {
+            JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
