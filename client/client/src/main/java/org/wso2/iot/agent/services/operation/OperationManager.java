@@ -534,9 +534,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation Operation object
      */
 
-
     public void configureAPN(final Operation operation){
-        ApnProfile apnProfile;
+        ApnProfile apnProfile = null;
         try {
             JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
             apnProfile = new ApnProfile();
@@ -546,50 +545,144 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if(!apnData.isNull(ApnProfile.APN_APN)){
                 apnProfile.setApnApn(apnData.getString(ApnProfile.APN_APN));
             }
+            if(!apnData.isNull(ApnProfile.APN_PROXY_ADDRESS)){
+                InetAddress apnProxy = null;
+                try {
+                    apnProxy= generateProxyAddress(apnData.getString(ApnProfile.APN_PROXY_ADDRESS));
+                } catch (UnknownHostException e) {
+                    Log.e(TAG,"Proxy is not correct, recheck and try again");
+                }
+                apnProfile.setApnProxyAddress(apnProxy);
+            }
+            if(!apnData.isNull(ApnProfile.APN_PROXY_PORT)){
+                apnProfile.setApnProxyPort(apnData.getInt(ApnProfile.APN_PROXY_PORT));
+            }
+            if(!apnData.isNull(ApnProfile.APN_USERNAME)){
+                apnProfile.setApnUserName(apnData.getString(ApnProfile.APN_USERNAME));
+            }
+            if(!apnData.isNull(ApnProfile.APN_PASSWORD)){
+                apnProfile.setApnPassword(apnData.getString(ApnProfile.APN_PASSWORD));
+            }
+            if(!apnData.isNull(ApnProfile.APN_MMSC)){
+                apnProfile.setApnMMSC(Uri.parse(apnData.getString(ApnProfile.APN_MMSC)));
+            }
+            if(!apnData.isNull(ApnProfile.APN_MMS_PROXY_ADDRESS)){
+                InetAddress mmsProxyAddress = null;
+                try {
+                    mmsProxyAddress = generateProxyAddress(apnData.getString(ApnProfile.APN_MMS_PROXY_ADDRESS));
+                } catch (UnknownHostException e) {
+                    e.printStackTrace();
+                }
+                apnProfile.setApnMMSProxyAddress(mmsProxyAddress);
+            }
+            if(!apnData.isNull(ApnProfile.APN_MMS_PORT)){
+                apnProfile.setApnMMSProxyPort(apnData.getInt(ApnProfile.APN_MMS_PORT));
+            }
+            if(!apnData.isNull(ApnProfile.APN_AUTHENTICATION_TYPE)){
+                apnProfile.setAuthenticationType(apnData.getInt(ApnProfile.APN_AUTHENTICATION_TYPE));
+            }
+            if(!apnData.isNull(ApnProfile.APN_MCC)){
+                apnProfile.setApnMCC(apnData.getString(ApnProfile.APN_MCC));
+            }
+            if(!apnData.isNull(ApnProfile.APN_MNC)){
+                apnProfile.setApnMNC(apnData.getString(ApnProfile.APN_MNC));
+            }
+            if(!apnData.isNull(ApnProfile.APN_TYPE)){
+                apnProfile.setApnType(apnData.getInt(ApnProfile.APN_TYPE));
+            }
+            if(!apnData.isNull(ApnProfile.APN_PROTOCOL)){
+                apnProfile.setApnProtocol(apnData.getInt(ApnProfile.APN_PROTOCOL));
+            }
+            if(!apnData.isNull(ApnProfile.APN_ROAMING_PROTOCOL)){
+                apnProfile.setApnRoamingProtocol(apnData.getInt(ApnProfile.APN_ROAMING_PROTOCOL));
+            }
+            if(!apnData.isNull(ApnProfile.APN_IS_ENABLE)){
+                apnProfile.setIsEnable(apnData.getBoolean(ApnProfile.APN_IS_ENABLE));
+            }
+            if(!apnData.isNull(ApnProfile.APN_BEARER)){
+                apnProfile.setApnBearer(apnData.getString(ApnProfile.APN_BEARER));
+            }
+            if(!apnData.isNull(ApnProfile.APN_MVNO_TYPE)){
+                apnProfile.setApnMvnoType(apnData.getInt(ApnProfile.APN_MVNO_TYPE));
+            }
         } catch (JSONException e) {
             Log.e(TAG, "Json exception" + e);
         }
+        addNewApn(apnProfile);
+    }
 
-        String host = "mms.google.com";
-        byte[] ipAddress = new byte[4];
-        InetAddress mmsProxy;
-        try {
-            mmsProxy = InetAddress.getByAddress(host, ipAddress);
-        } catch (UnknownHostException e) {
-            e.printStackTrace();
-            return;
-        }
+    /**
+     * To add new APN
+     * @param apnProfile apn settings properties
+     */
+    public void addNewApn(ApnProfile apnProfile){
+        //This method added in API 28
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            ApnSetting apn = new ApnSetting.Builder()
-                    .setApnName("Airtel Srilanka")
-                    .setEntryName("AirtelLive")
-                    .setMmsc(Uri.parse("http://mmsc"))
-                    .setMmsProxyAddress(mmsProxy)
-                    .setMmsProxyPort(8080)
-                    .setOperatorNumeric("123456789")
-                    .setRoamingProtocol(ApnSetting.PROTOCOL_IPV4V6)
-                    .setProxyPort(111)
-                    .setUser("airtel")
-                    .setPassword("airtel")
+            ApnSetting apnSetting = new ApnSetting.Builder()
+                    .setApnName(apnProfile.getApnName())
+                    .setEntryName(apnProfile.getApnApn())
+                    .setProxyAddress(apnProfile.getApnMMSProxyAddress())
+                    .setProxyPort(apnProfile.getApnProxyPort())
+                    .setUser(apnProfile.getApnUserName())
+                    .setPassword(apnProfile.getApnPassword())
+                    //set server
+                    .setMmsc(apnProfile.getApnMMSC())
+                    .setMmsProxyAddress(apnProfile.getApnMMSProxyAddress())
+                    .setMmsProxyPort(apnProfile.getApnMMSProxyPort())
+                    .setOperatorNumeric(apnProfile.getApnMCC()+apnProfile.getApnMNC())
                     .setAuthType(ApnSetting.AUTH_TYPE_CHAP)
                     .setApnTypeBitmask(ApnSetting.TYPE_DEFAULT | ApnSetting.TYPE_EMERGENCY)
                     .setProtocol(ApnSetting.PROTOCOL_IPV4V6)
                     .setRoamingProtocol(ApnSetting.PROTOCOL_IPV4V6)
-                    .setNetworkTypeBitmask(TelephonyManager.NETWORK_TYPE_CDMA)
+                    .setCarrierEnabled(apnProfile.getIsEnable())//new
+                    //set bearer
                     .setMvnoType(ApnSetting.MVNO_TYPE_GID)
-                    .setCarrierEnabled(true)
+                    .setNetworkTypeBitmask(TelephonyManager.NETWORK_TYPE_CDMA)
                     .build();
 
-            DevicePolicyManager pm = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-            //ComponentName cm = new ComponentName(context, org.wso2.iot.agent.services.AgentDeviceAdminReceiver.class);
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
             ComponentName componentName = new ComponentName(context, AgentDeviceAdminReceiver.class);
-            int insertedId = pm.addOverrideApn(componentName,apn);
+            int insertedId = devicePolicyManager.addOverrideApn(componentName, apnSetting);
             if (insertedId == -1) {
-                Log.e(TAG,"apn unsuccess");
+                Log.e(TAG,"Apn Setting conflicts with an existing override APN");
             } else {
-                Log.i(TAG,"apn success" + insertedId);
+                Log.i(TAG,"Apn setting success" + insertedId);
             }
+
+            List<ApnSetting> list =  devicePolicyManager.getOverrideApns (componentName);
+            int len = list.size();
+            String name = list.get(1).getApnName();
+            String ap  = list.get(1).getEntryName();
+            InetAddress inetAddress = list.get(1).getProxyAddress();
+            int proxyPort = list.get(1).getProxyPort();
+            String user = list.get(1).getUser();
+            String pass = list.get(1).getPassword();
+            //set server
+            Uri uri = list.get(1).getMmsc();
+            InetAddress inetAddress1 = list.get(1).getMmsProxyAddress();
+            int mmscp =list.get(1).getProxyPort();
+            //set mcc
+            //set mnc
+            int setAuth = list.get(1).getAuthType();
+            int setApnType = list.get(1).getApnTypeBitmask();
+            int protocol = list.get(1).getProtocol();
+            int roaming  = list.get(1).getRoamingProtocol();
+            //boolean carrer = list.get(9).get;
+            int mnvo = list.get(1).getMvnoType();
+            int bitmask = list.get(1).getNetworkTypeBitmask();
         }
+    }
+
+    /**
+     * to generate proxy address
+     * @param host host
+     * @return proxy address
+     * @throws UnknownHostException when unknown host receiving
+     */
+    public InetAddress generateProxyAddress(String host) throws UnknownHostException {
+        byte[] proxyIp = new byte[4];
+        InetAddress proxyAddress = InetAddress.getByAddress(host, proxyIp);
+        return proxyAddress;
     }
 
     /**

@@ -10,22 +10,22 @@ public class ApnProfile {
     public static final String APN_APN  = "apn";
     public static final String APN_PROXY_ADDRESS ="proxyAddress";
     public static final String APN_PROXY_PORT= "proxyPort";
-    public static final String APN_USERNAME = "userName";
+    public static final String APN_USERNAME = "username";
     public static final String APN_PASSWORD= "password";
     public static final String APN_SERVER = "server";
-    public static final String APN_MMSC  = "mmsc";
+    public static final String APN_MMSC  = "mMSC";
     public static final String APN_MMS_PROXY_ADDRESS = "mmsProxyAddress";
-    public static final String APN_MMS_PORT = "mmsPort";
-    public static final String APN_MCC = "mcc";
-    public static final String APN_MNC = "mnc";
+    public static final String APN_MMS_PORT = "mMSProxyPort";
+    public static final String APN_MCC = "mCC";
+    public static final String APN_MNC = "mNC";
     public static final String APN_AUTHENTICATION_TYPE = "authenticationType";
     public static final String APN_TYPE = "type";
     public static final String APN_PROTOCOL = "protocol";
     public static final String APN_ROAMING_PROTOCOL = "roamingProtocol";
-    public static final String APN_ENABLE_DISABLE = "enableDisable";
+    public static final String APN_IS_ENABLE = "isEnable";
     public static final String APN_BEARER = "bearer";
-    public static final String APN_MVNO_TYPE = "mnvoType";
-    public static final String APN_MVNO_VALUE = "mnvoValue";
+    public static final String APN_MVNO_TYPE = "mVNOType";
+    public static final String APN_MVNO_VALUE = "mVNOValue";
 
     private String apnName;
     private String apnApn;
@@ -37,8 +37,8 @@ public class ApnProfile {
     private Uri apnMMSC;
     private InetAddress apnMMSProxyAddress;
     private int apnMMSProxyPort;
-    private int apnMCC;
-    private int apnMNC;
+    private String apnMCC;
+    private String apnMNC;
     private int authenticationType;
     private int apnType;
     private int apnProtocol;
@@ -128,19 +128,19 @@ public class ApnProfile {
         this.apnMMSProxyPort = apnMMSProxyPort;
     }
 
-    public int getApnMCC() {
+    public String getApnMCC() {
         return apnMCC;
     }
 
-    public void setApnMCC(int apnMCC) {
+    public void setApnMCC(String apnMCC) {
         this.apnMCC = apnMCC;
     }
 
-    public int getApnMNC() {
+    public String getApnMNC() {
         return apnMNC;
     }
 
-    public void setApnMNC(int apnMNC) {
+    public void setApnMNC(String apnMNC) {
         this.apnMNC = apnMNC;
     }
 
@@ -176,11 +176,11 @@ public class ApnProfile {
         this.apnRoamingProtocol = apnRoamingProtocol;
     }
 
-    public boolean isApnIsEnable() {
+    public boolean getIsEnable() {
         return apnIsEnable;
     }
 
-    public void setApnIsEnable(boolean apnIsEnable) {
+    public void setIsEnable(boolean apnIsEnable) {
         this.apnIsEnable = apnIsEnable;
     }
 
@@ -208,4 +208,3 @@ public class ApnProfile {
         this.apnMvnoValue = apnMvnoValue;
     }
 }
-
