@@ -242,7 +242,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         RelativeLayout relativeLayoutRegistration = findViewById(R.id.layoutRegistration);
-        if (Constants.HIDE_UNREGISTER_BUTTON) {
+        if (Constants.HIDE_UNREGISTER_BUTTON || Preference
+                .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
+                .equals(Constants.OWNERSHIP_COPE)) {
             relativeLayoutRegistration.setVisibility(View.GONE);
         } else {
             relativeLayoutRegistration.setOnClickListener(new View.OnClickListener() {
