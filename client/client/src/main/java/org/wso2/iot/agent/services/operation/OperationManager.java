@@ -579,7 +579,27 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 apnProfile.setApnMMSProxyPort(apnData.getInt(ApnProfile.APN_MMS_PORT));
             }
             if(!apnData.isNull(ApnProfile.APN_AUTHENTICATION_TYPE)){
-                apnProfile.setAuthenticationType(apnData.getInt(ApnProfile.APN_AUTHENTICATION_TYPE));
+                String authenticationType = apnData.getString(ApnProfile.APN_AUTHENTICATION_TYPE);
+                int authenticationTypeToInt = 0;
+                if(authenticationType!=null){
+                    switch (authenticationType){
+                        case  "none":
+                            authenticationTypeToInt =ApnSetting.AUTH_TYPE_NONE; //return 0
+                            break;
+                        case"pap":
+                            authenticationTypeToInt =ApnSetting.AUTH_TYPE_PAP; //return 1
+                            break;
+                        case "chap":
+                            authenticationTypeToInt =ApnSetting.AUTH_TYPE_CHAP;//return 2
+                            break;
+                        case "pap_or_chap":
+                            authenticationTypeToInt =ApnSetting.AUTH_TYPE_PAP_OR_CHAP;//return 3
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + authenticationType);
+                    }
+                }
+                apnProfile.setAuthenticationType(authenticationTypeToInt);
             }
             if(!apnData.isNull(ApnProfile.APN_MCC)){
                 apnProfile.setApnMCC(apnData.getString(ApnProfile.APN_MCC));
@@ -588,22 +608,172 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 apnProfile.setApnMNC(apnData.getString(ApnProfile.APN_MNC));
             }
             if(!apnData.isNull(ApnProfile.APN_TYPE)){
-                apnProfile.setApnType(apnData.getInt(ApnProfile.APN_TYPE));
+                String apnType = apnData.getString(ApnProfile.APN_TYPE);
+                int apnTypeToInt = 0;
+                if(apnType!=null){
+                    switch (apnType){
+                        case  "default":
+                            apnTypeToInt =ApnSetting.TYPE_DEFAULT;
+                            break;
+                        case"cbs":
+                            apnTypeToInt =ApnSetting.TYPE_CBS;
+                            break;
+                        case "dun":
+                            apnTypeToInt =ApnSetting.TYPE_DUN;
+                            break;
+                        case "ims":
+                            apnTypeToInt =ApnSetting.TYPE_IMS;
+                            break;
+                        case "mms":
+                            apnTypeToInt =ApnSetting.TYPE_MMS;
+                            break;
+                        case "supl":
+                            apnTypeToInt =ApnSetting.TYPE_SUPL;
+                            break;
+                        case "ia":
+                            apnTypeToInt =ApnSetting.TYPE_IA;
+                            break;
+                        case "hipri":
+                            apnTypeToInt =ApnSetting.TYPE_HIPRI;
+                            break;
+                        case "fota":
+                            apnTypeToInt =ApnSetting.TYPE_FOTA;
+                            break;
+                        case "emergency":
+                            apnTypeToInt =ApnSetting.TYPE_EMERGENCY;
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + apnType);
+                    }
+                }
+                apnProfile.setApnType(apnTypeToInt);
             }
             if(!apnData.isNull(ApnProfile.APN_PROTOCOL)){
-                apnProfile.setApnProtocol(apnData.getInt(ApnProfile.APN_PROTOCOL));
+                String apnProtocol = apnData.getString(ApnProfile.APN_PROTOCOL);
+                int apnProtocolToInt = 0;
+                if(apnProtocol!=null){
+                    switch (apnProtocol){
+                        case  "ip":
+                            apnProtocolToInt =ApnSetting.PROTOCOL_IP; //return 0
+                            break;
+                        case"ipv6":
+                            apnProtocolToInt =ApnSetting.PROTOCOL_IPV6; //return 1
+                            break;
+                        case "ipv4v6":
+                            apnProtocolToInt =ApnSetting.PROTOCOL_IPV4V6;//return 2
+                            break;
+                        case "ppp":
+                            apnProtocolToInt =ApnSetting.PROTOCOL_PPP;//return 3
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + apnProtocol);
+                    }
+                }
+                apnProfile.setApnProtocol(apnProtocolToInt);
             }
             if(!apnData.isNull(ApnProfile.APN_ROAMING_PROTOCOL)){
-                apnProfile.setApnRoamingProtocol(apnData.getInt(ApnProfile.APN_ROAMING_PROTOCOL));
+                String apnRoamingProtocol = apnData.getString(ApnProfile.APN_ROAMING_PROTOCOL);
+                int apnRoamingProtocolToInt = 0;
+                if(apnRoamingProtocol!=null){
+                    switch (apnRoamingProtocol){
+                        case  "ip":
+                            apnRoamingProtocolToInt =ApnSetting.PROTOCOL_IP; //return 0
+                            break;
+                        case"ipv6":
+                            apnRoamingProtocolToInt =ApnSetting.PROTOCOL_IPV6; //return 1
+                            break;
+                        case "ipv4v6":
+                            apnRoamingProtocolToInt =ApnSetting.PROTOCOL_IPV4V6;//return 2
+                            break;
+                        case "ppp":
+                            apnRoamingProtocolToInt =ApnSetting.PROTOCOL_PPP;//return 3
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + apnRoamingProtocol);
+                    }
+                }
+                apnProfile.setApnRoamingProtocol(apnRoamingProtocolToInt);
+            }
+            if(!apnData.isNull(ApnProfile.APN_BEARER)){
+                String apnBearer = apnData.getString(ApnProfile.APN_BEARER);
+                int apnBearerToInt = 0;
+                if(apnBearer!=null){
+                    switch (apnBearer){
+                        case  "unspecified":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_UNKNOWN;
+                            break;
+                        case"cdma":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_CDMA;
+                            break;
+                        case "lte":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_LTE;
+                            break;
+                        case "hspa":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_HSPA;
+                            break;
+                        case "hsupa":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_HSUPA;
+                            break;
+                        case "hsdpa":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_HSDPA;
+                            break;
+                        case "gprs":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_GPRS;
+                            break;
+                        case "edge":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_EDGE;
+                            break;
+                        case "ehrpd":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_EHRPD;
+                            break;
+                        case "evdo_a":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_EVDO_A;
+                            break;
+                        case "evdo_b":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_EVDO_B;
+                            break;
+                        case "evdo_0":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_EVDO_0;
+                            break;
+                        case "1xrtt":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_1xRTT;
+                            break;
+                        case "iwlan":
+                            apnBearerToInt =TelephonyManager.NETWORK_TYPE_IWLAN;
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + apnBearer);
+                    }
+                }
+
+                apnProfile.setApnBearer(apnBearerToInt);
+
             }
             if(!apnData.isNull(ApnProfile.APN_IS_ENABLE)){
                 apnProfile.setIsEnable(apnData.getBoolean(ApnProfile.APN_IS_ENABLE));
             }
-            if(!apnData.isNull(ApnProfile.APN_BEARER)){
-                apnProfile.setApnBearer(apnData.getString(ApnProfile.APN_BEARER));
-            }
             if(!apnData.isNull(ApnProfile.APN_MVNO_TYPE)){
-                apnProfile.setApnMvnoType(apnData.getInt(ApnProfile.APN_MVNO_TYPE));
+                String apnMVNOType= apnData.getString(ApnProfile.APN_MVNO_TYPE);
+                int apnMVNOTypeToInt = 0;
+                if(apnMVNOType!=null){
+                    switch (apnMVNOType){
+                        case  "spn":
+                            apnMVNOTypeToInt =ApnSetting.MVNO_TYPE_SPN; //return 0
+                            break;
+                        case"imsi":
+                            apnMVNOTypeToInt =ApnSetting.MVNO_TYPE_IMSI; //return 1
+                            break;
+                        case "gid":
+                            apnMVNOTypeToInt =ApnSetting.MVNO_TYPE_GID;//return 2
+                            break;
+                        case "iccid":
+                            apnMVNOTypeToInt =ApnSetting.MVNO_TYPE_ICCID;//return 3
+                            break;
+                        default:
+                            throw new IllegalStateException("Unexpected value: " + apnMVNOType);
+                    }
+                }
+                apnProfile.setApnMvnoType(apnMVNOTypeToInt);
             }
         } catch (JSONException e) {
             Log.e(TAG, "Json exception" + e);
@@ -618,58 +788,64 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void addNewApn(ApnProfile apnProfile){
         //This method added in API 28
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            ApnSetting apnSetting = new ApnSetting.Builder()
-                    .setApnName(apnProfile.getApnName())
-                    .setEntryName(apnProfile.getApnApn())
-                    .setProxyAddress(apnProfile.getApnMMSProxyAddress())
-                    .setProxyPort(apnProfile.getApnProxyPort())
-                    .setUser(apnProfile.getApnUserName())
-                    .setPassword(apnProfile.getApnPassword())
-                    //set server
-                    .setMmsc(apnProfile.getApnMMSC())
-                    .setMmsProxyAddress(apnProfile.getApnMMSProxyAddress())
-                    .setMmsProxyPort(apnProfile.getApnMMSProxyPort())
-                    .setOperatorNumeric(apnProfile.getApnMCC()+apnProfile.getApnMNC())
-                    .setAuthType(ApnSetting.AUTH_TYPE_CHAP)
-                    .setApnTypeBitmask(ApnSetting.TYPE_DEFAULT | ApnSetting.TYPE_EMERGENCY)
-                    .setProtocol(ApnSetting.PROTOCOL_IPV4V6)
-                    .setRoamingProtocol(ApnSetting.PROTOCOL_IPV4V6)
-                    .setCarrierEnabled(apnProfile.getIsEnable())//new
-                    //set bearer
-                    .setMvnoType(ApnSetting.MVNO_TYPE_GID)
-                    .setNetworkTypeBitmask(TelephonyManager.NETWORK_TYPE_CDMA)
-                    .build();
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                ApnSetting apnSetting = new ApnSetting.Builder()
+                        .setApnName(apnProfile.getApnName())
+                        .setEntryName(apnProfile.getApnApn())
+                        .setProxyAddress(apnProfile.getApnMMSProxyAddress())
+                        .setProxyPort(apnProfile.getApnProxyPort())
+                        .setUser(apnProfile.getApnUserName())
+                        .setPassword(apnProfile.getApnPassword())
+                        .setMmsc(apnProfile.getApnMMSC())
+                        .setMmsProxyAddress(apnProfile.getApnMMSProxyAddress())
+                        .setMmsProxyPort(apnProfile.getApnMMSProxyPort())
+                        .setOperatorNumeric(apnProfile.getApnMCC()+apnProfile.getApnMNC())
+                        .setAuthType(apnProfile.getApnType())
+                        .setApnTypeBitmask(apnProfile.getApnType())
+                        .setProtocol(apnProfile.getApnProtocol())
+                        .setRoamingProtocol(apnProfile.getApnRoamingProtocol())
+                        .setCarrierEnabled(apnProfile.getIsEnable())
+                        .setMvnoType(apnProfile.getApnMvnoType())
+                        .setNetworkTypeBitmask(apnProfile.getApnBearer())
+                        .build();
 
-            DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-            ComponentName componentName = new ComponentName(context, AgentDeviceAdminReceiver.class);
-            int insertedId = devicePolicyManager.addOverrideApn(componentName, apnSetting);
-            if (insertedId == -1) {
-                Log.e(TAG,"Apn Setting conflicts with an existing override APN");
-            } else {
-                Log.i(TAG,"Apn setting success" + insertedId);
+                int apnIdNumber = devicePolicyManager.addOverrideApn(cdmDeviceAdmin, apnSetting);
+                if (apnIdNumber == -1) {
+                    Log.e(TAG,"***i currently id"+devicePolicyManager.getOverrideApns (cdmDeviceAdmin).get(0).getId()+"overrided list size :"+devicePolicyManager.getOverrideApns (cdmDeviceAdmin).size()+" ***");
+                    Log.e(TAG,"Apn Setting conflicts with an existing override APN");
+                } else {
+                    Preference.putInt(context.getApplicationContext(), Constants.PreferenceFlag.APN_ID_NUMBER, apnIdNumber);
+                    Log.e(TAG,"***iApn setting success. Apn Id number:***" + apnIdNumber);
+                    Log.i(TAG,"Apn setting success. Apn Id number:" + apnIdNumber);
+                }
+
+
+                //todo remove
+                List<ApnSetting> list =  devicePolicyManager.getOverrideApns (cdmDeviceAdmin);
+                int len = list.size();
+                String name = list.get(0).getApnName();
+                int id = list.get(0).getId();
+                String ap  = list.get(0).getEntryName();
+                InetAddress inetAddress = list.get(0).getProxyAddress();
+                int proxyPort = list.get(0).getProxyPort();
+                String user = list.get(0).getUser();
+                String pass = list.get(0).getPassword();
+                //set server
+                Uri uri = list.get(0).getMmsc();
+                InetAddress inetAddress1 = list.get(0).getMmsProxyAddress();
+                int mmscp =list.get(0).getProxyPort();
+                int setAuth = list.get(0).getAuthType();
+                int setApnType = list.get(0).getApnTypeBitmask();
+                int protocol = list.get(0).getProtocol();
+                int roaming  = list.get(0).getRoamingProtocol();
+                //boolean carrer = list.get(9).get;
+                int mnvo = list.get(0).getMvnoType();
+                int bitmask = list.get(0).getNetworkTypeBitmask();//todo :import
+            }else {
+                Log.e(TAG, "Need the Device Owner permissions to add the APN policy");
             }
-
-            List<ApnSetting> list =  devicePolicyManager.getOverrideApns (componentName);
-            int len = list.size();
-            String name = list.get(1).getApnName();
-            String ap  = list.get(1).getEntryName();
-            InetAddress inetAddress = list.get(1).getProxyAddress();
-            int proxyPort = list.get(1).getProxyPort();
-            String user = list.get(1).getUser();
-            String pass = list.get(1).getPassword();
-            //set server
-            Uri uri = list.get(1).getMmsc();
-            InetAddress inetAddress1 = list.get(1).getMmsProxyAddress();
-            int mmscp =list.get(1).getProxyPort();
-            //set mcc
-            //set mnc
-            int setAuth = list.get(1).getAuthType();
-            int setApnType = list.get(1).getApnTypeBitmask();
-            int protocol = list.get(1).getProtocol();
-            int roaming  = list.get(1).getRoamingProtocol();
-            //boolean carrer = list.get(9).get;
-            int mnvo = list.get(1).getMvnoType();
-            int bitmask = list.get(1).getNetworkTypeBitmask();
+        }else{
+            Log.e(TAG,"This APN policy does only support Andoid 9 onwords only");
         }
     }
 
@@ -2055,7 +2231,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public ComplianceFeature checkWifiPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
         String ssid = null;
-
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
             if (!wifiData.isNull(getContextResources().getString(R.string.intent_extra_ssid))) {
@@ -2073,6 +2248,55 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
         return policy;
+    }
+
+    /**
+     * Checks APN policy on the device
+     * @param policy policy
+     * @return ComplianceFeature object.
+     */
+    public ComplianceFeature checkAPNPolicy(ComplianceFeature policy) {
+        Log.e(TAG,"***apn policy compilance***");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            int apnId = Preference.getInt(context,
+                    Constants.PreferenceFlag.APN_ID_NUMBER);
+            Log.e(TAG,"***apn policy compilance id number"+apnId+"***");
+            if(findAPNByID(apnId)){
+                policy.setCompliance(true);
+                Log.e(TAG,"***apn policy compilance true***");
+            } else {
+                policy.setCompliance(false);
+                Log.e(TAG,"***apn policy compilance fail***");
+            }
+        }
+        return policy;
+    }
+
+    /**
+     * to retrieve the active apn id number
+     * @param apnId apn id number from the shared preference
+     * @return availability of the given APN
+     */
+    public boolean findAPNByID(int apnId) {
+        boolean isAPNAvailable = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                int apnIdFromList;
+                List<ApnSetting> apnList =  devicePolicyManager.getOverrideApns (cdmDeviceAdmin);
+                for (ApnSetting apnSetting : apnList) {
+                    apnIdFromList = apnSetting.getId();
+                    if (apnIdFromList == apnId) {
+                        isAPNAvailable = true;
+                        break;
+                    }
+                }
+            }else {
+                Log.e(TAG, "Need the Device Owner permissions to monitor the APN policy");
+            }
+        }else{
+            Log.e(TAG,"This APN policy does only support Andoid 9 onwords only");
+        }
+        return isAPNAvailable;
     }
 
     /**

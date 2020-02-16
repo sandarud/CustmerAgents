@@ -782,6 +782,7 @@ public class Constants {
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
 
+        public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
         private PreferenceFlag() {
             throw new AssertionError();
         }

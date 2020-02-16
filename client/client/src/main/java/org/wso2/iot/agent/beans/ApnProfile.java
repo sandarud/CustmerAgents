@@ -44,7 +44,7 @@ public class ApnProfile {
     private int apnProtocol;
     private int apnRoamingProtocol;
     private boolean apnIsEnable;
-    private String apnBearer;
+    private int apnBearer;
     private int apnMvnoType;
     private String apnMvnoValue;
 
@@ -184,11 +184,11 @@ public class ApnProfile {
         this.apnIsEnable = apnIsEnable;
     }
 
-    public String getApnBearer() {
+    public int getApnBearer() {
         return apnBearer;
     }
 
-    public void setApnBearer(String apnBearer) {
+    public void setApnBearer(int apnBearer) {
         this.apnBearer = apnBearer;
     }
 

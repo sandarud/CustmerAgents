@@ -465,6 +465,28 @@ public class PolicyRevokeHandler {
     }
 
     /**
+     * Revoke APN policy on the device
+     * @param operation Operation object.
+     */
+    private void revokeAPNPolicy(Operation operation) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                int apnIdNumber = Preference.getInt(context,
+                        Constants.PreferenceFlag.APN_ID_NUMBER);
+                Log.i(TAG,"***id number"+apnIdNumber+"***");
+                devicePolicyManager.removeOverrideApn(deviceAdmin,apnIdNumber);
+                Log.e(TAG,"***apn removed***");
+                Preference.removePreference(context, Constants.PreferenceFlag.APN_ID_NUMBER);
+                Log.e(TAG,"***preference removed***");
+            }else {
+                Log.e(TAG, "Need the Device Owner permissions to revoke the APN policy");
+            }
+        }else{
+            Log.e(TAG,"This APN policy does only support Andoid 9 onwords only");
+        }
+    }
+
+    /**
      * Revokes backup policy on the device.
      *
      * @param operation - Operation object.
@@ -599,23 +621,13 @@ public class PolicyRevokeHandler {
             if (config.findWifiConfigurationBySsid(SSID)) {
                 config.removeWifiConfigurationBySsid(SSID);
             }
+            Log.e(TAG,"***wifi removed***");
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
 
-    /**
-     * Revoke APN policy on the device
-     * @param operation Operation object.
-     * @throws AndroidAgentException json exception
-     */
-    private void revokeAPNPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        try {
-            JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
-        } catch (JSONException e) {
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
+
 
     /**
      * Revokes global proxy policy on the device
