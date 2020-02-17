@@ -208,6 +208,9 @@ public class Constants {
     public static final String EXTRA_SCHEDULED_OPERATION = "scheduledOperation";
     public static final String EXTRA_SCHEDULED_OPERATION_PAYLOAD = "scheduledOperationPayload";
     public static final String EXTRA_ACTION = "action";
+    public static final String LOCK_TOKEN = "lockToken";
+    public static final String CONFIRM_INTENT = "confirmIntent";
+    public static final String LOCK_CODE = "lockCode";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -261,6 +264,7 @@ public class Constants {
     public static final String DEVICE_CSR_INFO = "CN=WSO2 Device";
     public static final String APP_LOCK_SERVICE = "AppLockService";
     public static final String CERT_INSTALL_NOTIFICATION_TAG = "cert_install_request";
+    public static final String PWD_REQUEST_NOTIFICATION_TAG = "pwd_request";
 
     /**
      * Request codes.
@@ -302,6 +306,7 @@ public class Constants {
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final int CERT_INSTALL_ID = 10;
+    public static final int UNLOCK_REQUEST_ID = 11;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
     /**
@@ -619,6 +624,7 @@ public class Constants {
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
         public static final String AGENT_VERSION = "AGENT_VERSION";
         public static final String IS_ROOTED = "IS_ROOTED";
+        public static final String LOCK_TOKEN = "LOCK_TOKEN";
 
         private Device() {
             throw new AssertionError();

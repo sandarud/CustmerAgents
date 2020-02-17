@@ -41,11 +41,11 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.ConnectivityManager;
-import androidx.core.app.ActivityCompat;
-
 import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+
+import androidx.core.app.ActivityCompat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -595,6 +595,16 @@ public class DeviceInfoPayload {
         property.setValue(BuildConfig.VERSION_NAME);
         properties.add(property);
 
+        if (Preference.hasPreferenceKey(this.context, Constants.LOCK_TOKEN)) {
+            String lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
+            if (null != lockToken) {
+                property = new Device.Property();
+                property.setName(Constants.Device.LOCK_TOKEN);
+                property.setValue(lockToken);
+                properties.add(property);
+                Preference.removePreference(this.context, Constants.LOCK_TOKEN);
+            }
+        }
         device.setProperties(properties);
     }
 

@@ -76,7 +76,6 @@
     <string name="intent_extra_server_port">serverPort</string>
     <string name="intent_extra_shared_secret">sharedSecret</string>
     <string name="intent_extra_dns">dnsServer</string>
-    <string name="intent_extra_lock_code">lockCode</string>
     <string name="intent_extra_identity">identity</string>
     <string name="intent_extra_title">title</string>
     <string name="intent_extra_type">type</string>

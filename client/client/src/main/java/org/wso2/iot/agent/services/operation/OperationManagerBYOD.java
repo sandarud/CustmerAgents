@@ -44,6 +44,8 @@ import android.content.Intent;
 import android.os.Build;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
+
+import android.util.Base64;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -195,7 +197,48 @@ public class OperationManagerBYOD extends OperationManager {
 
     @Override
     public void clearPassword(Operation operation) {
-        try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+            && getDevicePolicyManager().isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            getDevicePolicyManager()
+                    .setPasswordQuality(getCdmDeviceAdmin(),
+                                        DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+            getDevicePolicyManager()
+                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
+            String lockToken = null;
+            try {
+                JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
+                if (!lockData.isNull(Constants.LOCK_TOKEN)) {
+                    lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                if (lockToken != null && !lockToken.isEmpty()) {
+                    byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
+                    DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
+
+                    if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
+                        devicePolicyManager.resetPasswordWithToken
+                                (getCdmDeviceAdmin(), null, token, DevicePolicyManager
+                                        .RESET_PASSWORD_REQUIRE_ENTRY);
+                    }
+                }
+
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Password cleared");
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing CLEAR_PASSWORD payload.");
+                getResultBuilder().build(operation);
+            }
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            String msg = "Clear password operation cannot be executed on this android version : "
+                         + Build.VERSION.SDK_INT;
+            Log.e(TAG, msg);
+            getResultBuilder().build(operation);
+        }
+        /*try {
             getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
                     DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
             getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
@@ -217,7 +260,7 @@ public class OperationManagerBYOD extends OperationManager {
                 operation.setOperationResponse(getContextResources().getString(R.string.error_clear_passcode));
             }
             getResultBuilder().build(operation);
-        }
+        }*/
     }
 
     @Override
@@ -371,41 +414,51 @@ public class OperationManagerBYOD extends OperationManager {
 
     @Override
     public void changeLockCode(Operation operation) throws AndroidAgentException {
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-        String password = null;
-
-        try {
-            JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
-            if (!lockData.isNull(getContextResources().getString(R.string.intent_extra_lock_code))) {
-                password =
-                        (String) lockData.get(getContextResources().getString(R.string.intent_extra_lock_code));
-            }
-
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-            if (password != null && !password.isEmpty()) {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || getDevicePolicyManager()
-                        .isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                    getDevicePolicyManager().resetPassword(password,
-                            DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                    getDevicePolicyManager().lockNow();
-                } else {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Operation not supported.");
-                    getResultBuilder().build(operation);
-                    Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && getDevicePolicyManager()
+                .isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            getDevicePolicyManager()
+                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
+            String password = null;
+            String lockToken = null;
+            try {
+                JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
+                if (!lockData.isNull(Constants.LOCK_CODE)) {
+                    password = (String) lockData.get(Constants.LOCK_CODE);
                 }
-            }
+                if (!lockData.isNull(Constants.LOCK_TOKEN)) {
+                    lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                if (password != null && !password.isEmpty()
+                    && lockToken != null && !lockToken.isEmpty()) {
+                    byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
+                    DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
 
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Lock code changed");
+                    if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
+                        devicePolicyManager.resetPasswordWithToken
+                                (getCdmDeviceAdmin(), password, token, DevicePolicyManager
+                                        .RESET_PASSWORD_REQUIRE_ENTRY);
+                        getDevicePolicyManager().lockNow();
+                    }
+                }
+
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Lock code changed");
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException("Invalid JSON format.", e);
             }
-        } catch (JSONException e) {
+        } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
+            String msg = "Lock reset operation cannot be executed on this android version : "
+                         + Build.VERSION.SDK_INT;
+            Log.e(TAG, msg);
             getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
+            throw new AndroidAgentException(msg);
         }
     }
 
