@@ -28,10 +28,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.security.KeyChain;
-
-import androidx.core.content.FileProvider;
-
+import android.util.Base64;
 import android.util.Log;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.CertList;
@@ -43,6 +44,8 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
 import java.io.Serializable;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -58,6 +61,7 @@ public class BackgroundActivity extends Activity {
     private int certListNextItemIndex = 0;
     private boolean isCertInstallOperation;
     private String packageName = "";
+    private byte[] token;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,6 +106,34 @@ public class BackgroundActivity extends Activity {
                     }
                 } else {
                     finish();
+                }
+            }
+        } else if (getIntent().hasExtra(Constants.CONFIRM_INTENT)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                DevicePolicyManager dpm =
+                        (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+                ComponentName admin = AgentDeviceAdminReceiver.getComponentName(this);
+                try {
+                    token = SecureRandom.getInstance("SHA1PRNG").generateSeed(32);
+                    boolean isTokenRegistered = dpm.setResetPasswordToken(admin, token);
+                    if (isTokenRegistered) {
+                        Intent promptPwdIntent = getIntent()
+                                .getParcelableExtra(Constants.CONFIRM_INTENT);
+                        if (promptPwdIntent != null) {
+                            Log.i(TAG, "Device is password protected and prompting " +
+                                       "password for token activation");
+                            startActivityForResult(promptPwdIntent, Constants.UNLOCK_REQUEST_ID);
+                        } else {
+                            Log.i(TAG, "Device is not password protected, token " +
+                                       "activated successfully!");
+                            String tokenString = Base64.encodeToString(token, Base64.DEFAULT);
+                            Preference.putString(this, Constants.LOCK_TOKEN, tokenString);
+                            finish();
+                        }
+                    }
+                } catch (NoSuchAlgorithmException e) {
+                    String msg = "Error while generating secured token";
+                    Log.e(TAG, msg, e);
                 }
             }
         }
@@ -234,6 +266,15 @@ public class BackgroundActivity extends Activity {
                 }
             }
             finish();
+        }
+
+        if (requestCode == Constants.UNLOCK_REQUEST_ID) {
+            if (resultCode == AppCompatActivity.RESULT_OK) {
+                String tokenStr = Base64.encodeToString(this.token, Base64.DEFAULT);
+                Preference.putString(this, Constants.LOCK_TOKEN, tokenStr);
+                token = null;
+                finish();
+            }
         }
 
         if (this.isCertInstallOperation) {

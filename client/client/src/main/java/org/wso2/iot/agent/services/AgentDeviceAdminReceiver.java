@@ -34,6 +34,7 @@
  */
 package org.wso2.iot.agent.services;
 
+import android.app.KeyguardManager;
 import android.app.admin.DeviceAdminReceiver;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -49,6 +50,7 @@ import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
@@ -77,6 +79,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onEnabled(final Context context, Intent intent) {
         super.onEnabled(context, intent);
+        generateLockResetToken(context);
         Log.i(TAG, "Device administrator enabled");
     }
 
@@ -162,7 +165,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
-
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (devicePolicyManager != null) {
@@ -246,6 +248,22 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     context.startActivity(launch);
                 }
             }
+        }
+    }
+
+    private void generateLockResetToken(Context context) {
+        Log.i(TAG, "Generating secured token for lock reset operation");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            KeyguardManager keyguardManager =
+                    (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+            Intent promptPwdIntent = keyguardManager
+                    .createConfirmDeviceCredentialIntent(null, null);
+            Intent wrapper = new Intent(context, BackgroundActivity.class);
+            wrapper.putExtra(Constants.CONFIRM_INTENT, promptPwdIntent);
+            context.startActivity(wrapper);
+        } else {
+            Log.i(TAG,"No token is generated since the SDK version is below to target SDK " +
+                      "version : "+ Build.VERSION_CODES.O);
         }
     }
 
