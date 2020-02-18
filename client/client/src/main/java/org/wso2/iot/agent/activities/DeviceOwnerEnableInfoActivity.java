@@ -22,13 +22,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
-
-import android.os.Bundle;
-import android.util.Log;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -65,8 +64,6 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
                             intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);
                             setResult(RESULT_OK, intent);
                             Log.d(TAG, "Device owner enabled");
-                            timer.cancel();
-                            timer = null;
                             finish();
                         }
                     }
