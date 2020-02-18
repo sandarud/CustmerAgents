@@ -533,12 +533,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Apn configurations
      * @param operation Operation object
      */
-
-    void configureAPN(final Operation operation) {
+    void configureAPN(final Operation operation) throws AndroidAgentException {
         ApnProfile apnProfile = null;
         try {
             JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
             apnProfile = new ApnProfile();
+            if(apnData.isNull(ApnProfile.APN_NAME) || apnData.isNull(ApnProfile.APN_APN)){
+                String message = "APN or Name cannot be empty";
+                Log.e(TAG, message);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(message);
+                resultBuilder.build(operation);
+                throw new AndroidAgentException(message);
+            }
             if (!apnData.isNull(ApnProfile.APN_NAME)) {
                 apnProfile.setApnName(apnData.getString(ApnProfile.APN_NAME));
             }
@@ -546,13 +553,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 apnProfile.setApnApn(apnData.getString(ApnProfile.APN_APN));
             }
             if (!apnData.isNull(ApnProfile.APN_PROXY_ADDRESS)) {
-                InetAddress apnProxy = null;
+                InetAddress apnProxy;
                 try {
                     apnProxy = generateProxyAddress(apnData.getString(ApnProfile.APN_PROXY_ADDRESS));
+                    apnProfile.setApnProxyAddress(apnProxy);
                 } catch (UnknownHostException e) {
-                    Log.e(TAG, "APN proxy address is not valid, recheck and try again");
+                    String message = "APN proxy address is not valid";
+                    Log.e(TAG, message, e);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse(message);
+                    resultBuilder.build(operation);
+                    throw new AndroidAgentException(message);
                 }
-                apnProfile.setApnProxyAddress(apnProxy);
             }
             if (!apnData.isNull(ApnProfile.APN_PROXY_PORT)) {
                 apnProfile.setApnProxyPort(apnData.getInt(ApnProfile.APN_PROXY_PORT));
@@ -581,7 +593,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (!apnData.isNull(ApnProfile.APN_AUTHENTICATION_TYPE)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     String authenticationType = apnData.getString(ApnProfile.APN_AUTHENTICATION_TYPE);
-                    int authenticationTypeToInt = Integer.MIN_VALUE;
+                    int authenticationTypeToInt = 0;
                     if (authenticationType != null) {
                         switch (authenticationType) {
                             case "none":
@@ -597,7 +609,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 authenticationTypeToInt = ApnSetting.AUTH_TYPE_PAP_OR_CHAP;//return 3
                                 break;
                             default:
-                                throw new IllegalStateException("Unexpected value: " + authenticationType);
+                                String message = "APN autheticaion type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
                         }
                     }
                     apnProfile.setAuthenticationType(authenticationTypeToInt);
@@ -614,7 +631,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (!apnData.isNull(ApnProfile.APN_TYPE)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     String apnType = apnData.getString(ApnProfile.APN_TYPE);
-                    int apnTypeToInt = Integer.MIN_VALUE;
+                    int apnTypeToInt = 0;
                     if (apnType != null) {
                         switch (apnType) {
                             case "default":
@@ -648,7 +665,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 apnTypeToInt = ApnSetting.TYPE_EMERGENCY;
                                 break;
                             default:
-                                throw new IllegalStateException("Unexpected value: " + apnType);
+                                String message = "APN type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
                         }
                     }
                     apnProfile.setApnType(apnTypeToInt);
@@ -659,7 +681,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (!apnData.isNull(ApnProfile.APN_PROTOCOL)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     String apnProtocol = apnData.getString(ApnProfile.APN_PROTOCOL);
-                    int apnProtocolToInt = Integer.MIN_VALUE;
+                    int apnProtocolToInt = 0;
                     if (apnProtocol != null) {
                         switch (apnProtocol) {
                             case "ip":
@@ -675,7 +697,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 apnProtocolToInt = ApnSetting.PROTOCOL_PPP;//return 3
                                 break;
                             default:
-                                throw new IllegalStateException("Unexpected value: " + apnProtocol);
+                                String message = "APN protocol is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
                         }
                     }
                     apnProfile.setApnProtocol(apnProtocolToInt);
@@ -686,7 +713,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (!apnData.isNull(ApnProfile.APN_ROAMING_PROTOCOL)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     String apnRoamingProtocol = apnData.getString(ApnProfile.APN_ROAMING_PROTOCOL);
-                    int apnRoamingProtocolToInt = Integer.MIN_VALUE;
+                    int apnRoamingProtocolToInt = 0;
                     if (apnRoamingProtocol != null) {
                         switch (apnRoamingProtocol) {
                             case "ip":
@@ -702,7 +729,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 apnRoamingProtocolToInt = ApnSetting.PROTOCOL_PPP;//return 3
                                 break;
                             default:
-                                throw new IllegalStateException("Unexpected value: " + apnRoamingProtocol);
+                                String message = "APN roaming protocol is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
                         }
                     }
                     apnProfile.setApnRoamingProtocol(apnRoamingProtocolToInt);
@@ -712,7 +744,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
             if (!apnData.isNull(ApnProfile.APN_BEARER)) {
                 String apnBearer = apnData.getString(ApnProfile.APN_BEARER);
-                int apnBearerToInt = Integer.MIN_VALUE;
+                int apnBearerToInt = 0;
                 if (apnBearer != null) {
                     switch (apnBearer) {
                         case "unspecified":
@@ -765,7 +797,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             }
                             break;
                         default:
-                            throw new IllegalStateException("Unexpected value: " + apnBearer);
+                            String message = "APN bearer is not valid";
+                            Log.e(TAG, message);
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            operation.setOperationResponse(message);
+                            resultBuilder.build(operation);
+                            throw new AndroidAgentException(message);
                     }
                 }
 
@@ -776,7 +813,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 apnProfile.setIsEnable(apnData.getBoolean(ApnProfile.APN_IS_ENABLE));
             }
             if (!apnData.isNull(ApnProfile.APN_MVNO_TYPE)) {
-                int apnMVNOTypeToInt = Integer.MIN_VALUE;
+                int apnMVNOTypeToInt = 0;
                 String apnMVNOType = apnData.getString(ApnProfile.APN_MVNO_TYPE);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     if (apnMVNOType != null) {
@@ -794,7 +831,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 apnMVNOTypeToInt = ApnSetting.MVNO_TYPE_ICCID;//return 3
                                 break;
                             default:
-                                throw new IllegalStateException("Unexpected value: " + apnMVNOType);
+                                String message = "APN Mobile virtual network operator type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
                         }
                     }
                     apnProfile.setApnMvnoType(apnMVNOTypeToInt);
@@ -803,9 +845,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
         } catch (JSONException e) {
-            Log.e(TAG, "Json exception" + e);
+            String msg = "Error in parsing APN policy payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
         }
-        addNewApn(apnProfile);
+        if(apnProfile != null){
+            addNewApn(apnProfile);
+        }
     }
 
     /**
@@ -2265,10 +2314,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             Log.i(TAG, "apn id number" + apnId);
             if (findAPNByID(apnId)) {
                 policy.setCompliance(true);
-                Log.i(TAG, "apn policy compilance pass");
             } else {
                 policy.setCompliance(false);
-                Log.i(TAG, "apn policy compilance fail");
             }
         }
         return policy;
@@ -2281,16 +2328,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return availability of the given APN
      */
     public boolean findAPNByID(int apnId) {
-        boolean isAPNAvailable = false;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                int apnIdFromList;
                 List<ApnSetting> apnList = devicePolicyManager.getOverrideApns(cdmDeviceAdmin);
                 for (ApnSetting apnSetting : apnList) {
-                    apnIdFromList = apnSetting.getId();
-                    if (apnIdFromList == apnId) {
-                        isAPNAvailable = true;
-                        break;
+                    if (apnId == apnSetting.getId()) {
+                        return true;
                     }
                 }
             } else {
@@ -2299,7 +2342,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } else {
             Log.i(TAG, "This APN policy does only support Andoid 9 onwords only");
         }
-        return isAPNAvailable;
+        return false;
     }
 
     /**
