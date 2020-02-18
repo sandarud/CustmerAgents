@@ -7,13 +7,13 @@ import java.net.InetAddress;
 public class ApnProfile {
 
     public static final String APN_NAME = "name";
-    public static final String APN_APN  = "apn";
-    public static final String APN_PROXY_ADDRESS ="proxyAddress";
-    public static final String APN_PROXY_PORT= "proxyPort";
+    public static final String APN_APN = "apn";
+    public static final String APN_PROXY_ADDRESS = "proxyAddress";
+    public static final String APN_PROXY_PORT = "proxyPort";
     public static final String APN_USERNAME = "username";
-    public static final String APN_PASSWORD= "password";
+    public static final String APN_PASSWORD = "password";
     public static final String APN_SERVER = "server";
-    public static final String APN_MMSC  = "mMSC";
+    public static final String APN_MMSC = "mMSC";
     public static final String APN_MMS_PROXY_ADDRESS = "mmsProxyAddress";
     public static final String APN_MMS_PORT = "mMSProxyPort";
     public static final String APN_MCC = "mCC";

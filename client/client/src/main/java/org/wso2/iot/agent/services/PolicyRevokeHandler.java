@@ -110,7 +110,7 @@ public class PolicyRevokeHandler {
                     revokeWifiPolicy(operation);
                     break;
                 case Constants.Operation.APN:
-                    revokeAPNPolicy(operation);
+                    revokeAPNPolicy();
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     revokeCOSUProfilePolicy(operation);
                     break;
@@ -219,7 +219,7 @@ public class PolicyRevokeHandler {
                     revokeVPNPolicy(operation);
                     break;
                 case Constants.Operation.APN:
-                    revokeAPNPolicy(operation);
+                    revokeAPNPolicy();
                 case Constants.Operation.DISALLOW_ADJUST_VOLUME:
                 case Constants.Operation.DISALLOW_SMS:
                 case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
@@ -466,23 +466,21 @@ public class PolicyRevokeHandler {
 
     /**
      * Revoke APN policy on the device
-     * @param operation Operation object.
      */
-    private void revokeAPNPolicy(Operation operation) {
+    private void revokeAPNPolicy() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
                 int apnIdNumber = Preference.getInt(context,
                         Constants.PreferenceFlag.APN_ID_NUMBER);
-                Log.i(TAG,"***id number"+apnIdNumber+"***");
-                devicePolicyManager.removeOverrideApn(deviceAdmin,apnIdNumber);
-                Log.e(TAG,"***apn removed***");
+                devicePolicyManager.removeOverrideApn(deviceAdmin, apnIdNumber);
+                Log.i(TAG, "apn " + apnIdNumber + " removed");
                 Preference.removePreference(context, Constants.PreferenceFlag.APN_ID_NUMBER);
-                Log.e(TAG,"***preference removed***");
-            }else {
+                Log.i(TAG, "apn shared preference removed");
+            } else {
                 Log.e(TAG, "Need the Device Owner permissions to revoke the APN policy");
             }
-        }else{
-            Log.e(TAG,"This APN policy does only support Andoid 9 onwords only");
+        } else {
+            Log.e(TAG, "This APN policy does only support Andoid 9 onwords only");
         }
     }
 
