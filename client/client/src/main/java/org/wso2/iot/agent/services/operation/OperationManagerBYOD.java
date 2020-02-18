@@ -42,11 +42,11 @@ import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
-import androidx.annotation.RequiresApi;
-import androidx.core.app.NotificationCompat;
-
 import android.util.Base64;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -210,16 +210,15 @@ public class OperationManagerBYOD extends OperationManager {
                 if (!lockData.isNull(Constants.LOCK_TOKEN)) {
                     lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
                 }
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 getResultBuilder().build(operation);
                 if (lockToken != null && !lockToken.isEmpty()) {
                     byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
                     DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
-
                     if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
-                        devicePolicyManager.resetPasswordWithToken
-                                (getCdmDeviceAdmin(), null, token, DevicePolicyManager
-                                        .RESET_PASSWORD_REQUIRE_ENTRY);
+                        devicePolicyManager.resetPasswordWithToken(
+                                getCdmDeviceAdmin(), null, token,
+                                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     }
                 }
 
@@ -238,29 +237,6 @@ public class OperationManagerBYOD extends OperationManager {
             Log.e(TAG, msg);
             getResultBuilder().build(operation);
         }
-        /*try {
-            getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-            getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-            getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                    DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-            getDevicePolicyManager().lockNow();
-            getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Password cleared");
-            }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-        } catch (SecurityException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                operation.setOperationResponse(getContextResources().getString(R.string.error_clear_passcode_nougat));
-            } else {
-                operation.setOperationResponse(getContextResources().getString(R.string.error_clear_passcode));
-            }
-            getResultBuilder().build(operation);
-        }*/
     }
 
     @Override
@@ -441,6 +417,12 @@ public class OperationManagerBYOD extends OperationManager {
                                         .RESET_PASSWORD_REQUIRE_ENTRY);
                         getDevicePolicyManager().lockNow();
                     }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token or Lock code is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
+                    throw new AndroidAgentException(msg);
                 }
 
                 if (Constants.DEBUG_MODE_ENABLED) {

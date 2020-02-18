@@ -170,6 +170,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                /*if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                    generateLockResetToken(context);
+                }*/
                 ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
@@ -181,7 +184,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     }
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
-
                     if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
@@ -259,6 +261,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             Intent promptPwdIntent = keyguardManager
                     .createConfirmDeviceCredentialIntent(null, null);
             Intent wrapper = new Intent(context, BackgroundActivity.class);
+            wrapper.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             wrapper.putExtra(Constants.CONFIRM_INTENT, promptPwdIntent);
             context.startActivity(wrapper);
         } else {

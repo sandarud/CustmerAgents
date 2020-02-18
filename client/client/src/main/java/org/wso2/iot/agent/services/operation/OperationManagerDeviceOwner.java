@@ -114,17 +114,21 @@ public class OperationManagerDeviceOwner extends OperationManager {
                 if (!lockData.isNull(Constants.LOCK_TOKEN)) {
                     lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
                 }
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 getResultBuilder().build(operation);
                 if (lockToken != null && !lockToken.isEmpty()) {
                     byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
                     DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
-
                     if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
-                        devicePolicyManager.resetPasswordWithToken
-                                (getCdmDeviceAdmin(), null, token, DevicePolicyManager
-                                        .RESET_PASSWORD_REQUIRE_ENTRY);
+                        devicePolicyManager.resetPasswordWithToken(
+                                getCdmDeviceAdmin(), null, token,
+                                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
                 }
 
                 if (Constants.DEBUG_MODE_ENABLED) {
@@ -325,6 +329,12 @@ public class OperationManagerDeviceOwner extends OperationManager {
                                         .RESET_PASSWORD_REQUIRE_ENTRY);
                         getDevicePolicyManager().lockNow();
                     }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token or Lock code is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
+                    throw new AndroidAgentException(msg);
                 }
 
                 if (Constants.DEBUG_MODE_ENABLED) {
