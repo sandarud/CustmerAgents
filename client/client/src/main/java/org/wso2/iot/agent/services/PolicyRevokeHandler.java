@@ -111,6 +111,7 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.APN:
                     revokeAPNPolicy();
+                    break;
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     revokeCOSUProfilePolicy(operation);
                     break;
@@ -473,14 +474,14 @@ public class PolicyRevokeHandler {
                 int apnIdNumber = Preference.getInt(context,
                         Constants.PreferenceFlag.APN_ID_NUMBER);
                 devicePolicyManager.removeOverrideApn(deviceAdmin, apnIdNumber);
-                Log.i(TAG, "apn " + apnIdNumber + " removed");
                 Preference.removePreference(context, Constants.PreferenceFlag.APN_ID_NUMBER);
                 Log.i(TAG, "apn shared preference removed");
+                Log.i(TAG, "apn " + apnIdNumber + " removed");
             } else {
                 Log.e(TAG, "Need the Device Owner permissions to revoke the APN policy");
             }
         } else {
-            Log.e(TAG, "This APN policy does only support Andoid 9 onwords only");
+            Log.e(TAG, "APN policy is supported Android 9 upwards only");
         }
     }
 
@@ -619,7 +620,6 @@ public class PolicyRevokeHandler {
             if (config.findWifiConfigurationBySsid(SSID)) {
                 config.removeWifiConfigurationBySsid(SSID);
             }
-            Log.e(TAG,"***wifi removed***");
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }

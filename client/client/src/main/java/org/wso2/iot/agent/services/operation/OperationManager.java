@@ -2340,7 +2340,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Log.i(TAG, "Need the Device Owner permissions");
             }
         } else {
-            Log.i(TAG, "This APN policy does only support Andoid 9 onwords only");
+            Log.i(TAG, "APN policy is supported Android 9 upwards only");
         }
         return false;
     }
