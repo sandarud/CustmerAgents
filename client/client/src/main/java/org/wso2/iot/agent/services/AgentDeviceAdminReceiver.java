@@ -43,6 +43,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.PersistableBundle;
 import android.os.UserManager;
+import android.util.Base64;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -60,6 +61,8 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.util.Map;
 
 /**
@@ -170,9 +173,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                /*if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                     generateLockResetToken(context);
-                }*/
+                }
                 ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
@@ -245,6 +248,10 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         }
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
+                    if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                        Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                Constants.WORK_PROFILE);
+                    }
                     Intent launch = new Intent(context, EnableProfileActivity.class);
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     context.startActivity(launch);
@@ -254,19 +261,46 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     }
 
     private void generateLockResetToken(Context context) {
-        Log.i(TAG, "Generating secured token for lock reset operation");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            KeyguardManager keyguardManager =
-                    (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
-            Intent promptPwdIntent = keyguardManager
-                    .createConfirmDeviceCredentialIntent(null, null);
-            Intent wrapper = new Intent(context, BackgroundActivity.class);
-            wrapper.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            wrapper.putExtra(Constants.CONFIRM_INTENT, promptPwdIntent);
-            context.startActivity(wrapper);
+            Log.i(TAG, "Generating secured token for lock reset operation");
+            DevicePolicyManager devicePolicyManager =
+                    (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                try {
+                    byte[] token = SecureRandom.getInstance("SHA1PRNG").generateSeed(32);
+                    boolean isTokenRegistered = devicePolicyManager.setResetPasswordToken(cdmDeviceAdmin, token);
+                    if (isTokenRegistered) {
+                        KeyguardManager keyguardManager =
+                                (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+                        Intent promptPwdIntent = keyguardManager.createConfirmDeviceCredentialIntent(
+                                context.getString(R.string.txt_pswd_reset_authorization_title),
+                                context.getString(R.string.txt_pswd_reset_authorization_msg));
+                        if (promptPwdIntent != null) {
+                            Intent wrapper = new Intent(context, BackgroundActivity.class);
+                            wrapper.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            wrapper.putExtra(Constants.CONFIRM_INTENT, promptPwdIntent);
+                            context.startActivity(wrapper);
+                        } else {
+                            Log.i(TAG, "Device is not password protected, token " +
+                                    "activated successfully!");
+                            String tokenString = Base64.encodeToString(token, Base64.DEFAULT);
+                            Preference.putString(context, Constants.LOCK_TOKEN, tokenString);
+                        }
+                    } else {
+                        Log.w(TAG, "Token registration failed");
+                    }
+                } catch (NoSuchAlgorithmException e) {
+                    Log.e(TAG, "Error occurred when generating secure random", e);
+                }
+            } else {
+                Log.w(TAG, "Agent is not device owner or profile owner");
+            }
         } else {
-            Log.i(TAG,"No token is generated since the SDK version is below to target SDK " +
-                      "version : "+ Build.VERSION_CODES.O);
+            Log.w(TAG, "No token is generated since the current SDK version (" +
+                    Build.VERSION.SDK_INT + ") is below to target SDK version : " +
+                    Build.VERSION_CODES.O);
         }
     }
 

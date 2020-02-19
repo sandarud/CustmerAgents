@@ -394,9 +394,13 @@
     <string name="txt_start">Start</string>
     <string name="txt_launch">Launch</string>
     <string name="txt_no_apps_available">No apps available</string>
-    <string name="txt_device_initializing">Your device is being initialized. This may take several minutes.</string>
+    <string name="txt_device_initializing">Your device is being initialized.
+        This may take several minutes.</string>
     <string name="txt_launch_the_app">Please click here to launch the app</string>
     <string name="txt_dismiss">Dismiss</string>
+    <string name="txt_pswd_reset_authorization_title">Authorize remote password reset</string>
+    <string name="txt_pswd_reset_authorization_msg">Please provide your password to authorize remote
+        password reset via Entgra Device Management Agent</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Install Certificate</string>

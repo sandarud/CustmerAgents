@@ -60,6 +60,7 @@ public class BackgroundActivity extends Activity {
     private List<SSLCertificate> certList;
     private int certListNextItemIndex = 0;
     private boolean isCertInstallOperation;
+    private boolean isUnlockRequest;
     private String packageName = "";
     private byte[] token;
 
@@ -120,9 +121,10 @@ public class BackgroundActivity extends Activity {
                         Intent promptPwdIntent = getIntent()
                                 .getParcelableExtra(Constants.CONFIRM_INTENT);
                         if (promptPwdIntent != null) {
+                            isUnlockRequest = true;
                             Log.i(TAG, "Device is password protected and prompting " +
                                        "password for token activation");
-                            startActivityForResult(promptPwdIntent, Constants.UNLOCK_REQUEST_ID);
+                            startActivityForResult(promptPwdIntent, 0);
                         } else {
                             Log.i(TAG, "Device is not password protected, token " +
                                        "activated successfully!");
@@ -268,11 +270,13 @@ public class BackgroundActivity extends Activity {
             finish();
         }
 
-        if (requestCode == Constants.UNLOCK_REQUEST_ID) {
+        if (this.isUnlockRequest) {
             if (resultCode == AppCompatActivity.RESULT_OK) {
                 String tokenStr = Base64.encodeToString(this.token, Base64.DEFAULT);
                 Preference.putString(this, Constants.LOCK_TOKEN, tokenStr);
                 token = null;
+                this.isUnlockRequest = false;
+                Log.i(TAG, "Token activated");
                 finish();
             }
         }
@@ -338,7 +342,7 @@ public class BackgroundActivity extends Activity {
                 certName = sslCertificate.getCertName();
             }
             installIntent.putExtra(KeyChain.EXTRA_NAME, certName);
-            startActivityForResult(installIntent, Constants.CERT_INSTALL_ID);
+            startActivityForResult(installIntent, 0);
         } else {
             Log.w(TAG, "Cert or cert content not found");
             throw new AndroidAgentException("Cert or cert content not found");
