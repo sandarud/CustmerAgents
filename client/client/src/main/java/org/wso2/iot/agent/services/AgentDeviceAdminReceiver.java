@@ -250,7 +250,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
                     if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
-                                Constants.WORK_PROFILE);
+                                Constants.OWNERSHIP_BYOD);
                     }
                     Intent launch = new Intent(context, EnableProfileActivity.class);
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

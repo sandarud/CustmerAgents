@@ -101,14 +101,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void clearPassword(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-    }
-
-    @Override
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
@@ -369,14 +361,6 @@ public class OperationManagerWorkProfile extends OperationManager {
             Log.e(TAG, e.getMessage());
             throw new AndroidAgentException(e.getMessage());
         }
-    }
-
-    @Override
-    public void changeLockCode(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

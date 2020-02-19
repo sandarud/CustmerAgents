@@ -597,12 +597,12 @@ public class DeviceInfoPayload {
 
         if (Preference.hasPreferenceKey(this.context, Constants.LOCK_TOKEN)) {
             String lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
-            if (null != lockToken) {
+            if (lockToken != null) {
                 property = new Device.Property();
                 property.setName(Constants.Device.LOCK_TOKEN);
                 property.setValue(lockToken);
                 properties.add(property);
-                Preference.removePreference(this.context, Constants.LOCK_TOKEN);
+                //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
             }
         }
         device.setProperties(properties);
