@@ -476,7 +476,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             getDevicePolicyManager()
                     .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
             String password = null;
-            String lockToken = null;
+            String lockToken;
             try {
                 JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
                 if (!lockData.isNull(Constants.LOCK_CODE)) {
@@ -499,6 +499,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 (getCdmDeviceAdmin(), password, token, DevicePolicyManager
                                         .RESET_PASSWORD_REQUIRE_ENTRY);
                         getDevicePolicyManager().lockNow();
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Lock code changed");
+                        }
+                    } else {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        String msg = "Reset Password Token is not active";
+                        Log.e(TAG, msg);
+                        getResultBuilder().build(operation);
+                        throw new AndroidAgentException(msg);
                     }
                 } else {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -506,10 +515,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     Log.e(TAG, msg);
                     getResultBuilder().build(operation);
                     throw new AndroidAgentException(msg);
-                }
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Lock code changed");
                 }
             } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -529,14 +534,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     @Override
     public void clearPassword(Operation operation) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && getDevicePolicyManager().isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getDevicePolicyManager()
                     .setPasswordQuality(getCdmDeviceAdmin(),
                             DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
             getDevicePolicyManager()
                     .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-            String lockToken = null;
+            String lockToken;
             try {
                 JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
                 if (!lockData.isNull(Constants.LOCK_TOKEN)) {
@@ -553,11 +557,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 getCdmDeviceAdmin(), null, token,
                                 DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Password cleared");
+                        }
+                    } else {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        String msg = "Reset Password Token is not active";
+                        Log.e(TAG, msg);
+                        getResultBuilder().build(operation);
                     }
-                }
-
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Password cleared");
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
                 }
             } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
