@@ -34,6 +34,7 @@
  */
 package org.wso2.iot.agent.services.operation;
 
+import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
@@ -1985,19 +1986,30 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
-        boolean isPrarentProfileComplient = true;
+        boolean isParentProfileCompliant = true;
+        // If the device has a parent profile
         if (getParentDevicePolicyManager() != null) {
             if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
-                isPrarentProfileComplient = false;
+                isParentProfileCompliant = false;
             }
         }
+
+        // Child profile(work profile) or current profile
         if (getDevicePolicyManager().isActivePasswordSufficient()) {
             policy.setCompliance(true);
         } else {
             policy.setCompliance(false);
         }
 
-        if (!isPrarentProfileComplient) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            KeyguardManager keyguardManager = (KeyguardManager) context
+                    .getSystemService(Context.KEYGUARD_SERVICE);
+            if (!keyguardManager.isDeviceSecure()){
+                policy.setCompliance(false);
+            }
+        }
+
+        if (!isParentProfileCompliant) {
             policy.setCompliance(false);
         }
 
@@ -2247,6 +2259,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
 
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
+                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
+                int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
+                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                        maxTimeToLockInSecs * 1000);
+            }
+
             if (!getDevicePolicyManager().isActivePasswordSufficient()) {
                 Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 CommonUtils.displayNotification(getContext(),
@@ -2474,11 +2493,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction added: " + key);
                 }
+                Preference.upsertStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             } else {
                 getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction cleared: " + key);
                 }
+                Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);

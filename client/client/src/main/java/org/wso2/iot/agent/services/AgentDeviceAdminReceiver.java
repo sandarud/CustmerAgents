@@ -182,6 +182,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     }
                     String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
+
+                    Log.i(TAG, "Device ownership: " + ownership);
                     if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {

@@ -340,6 +340,15 @@ public class OperationManagerWorkProfile extends OperationManager {
                 }
             }
 
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK + appendToKey)
+                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK
+                    + appendToKey).toString().isEmpty()) {
+                int maxTimeToLockInSecs = policyData.getInt(Constants
+                        .POLICY_PASSWORD_MAX_TIME_TO_LOCK + appendToKey);
+                devicePolicyManager.setMaximumTimeToLock(getCdmDeviceAdmin(),
+                        maxTimeToLockInSecs * 1000);
+            }
+
             if (!devicePolicyManager.isActivePasswordSufficient()) {
                 Intent passIntent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 String title = getContextResources().getString(R.string.policy_violation_title_wp);

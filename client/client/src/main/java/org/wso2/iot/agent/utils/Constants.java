@@ -622,6 +622,7 @@ public class Constants {
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
         public static final String AGENT_VERSION = "AGENT_VERSION";
         public static final String IS_ROOTED = "IS_ROOTED";
+        public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
         public static final String LOCK_TOKEN = "LOCK_TOKEN";
 
         private Device() {
@@ -732,6 +733,7 @@ public class Constants {
         public static final String CURRENT_INSTALLING_APP = "installingApplication";
         public static final String LAST_SERVER_CALL = "lastServerCall";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
+        public static final String USER_RESTRICTIONS_LIST = "USER_RESTRICTIONS_LIST";
 
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
@@ -915,6 +917,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
     public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
+    public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";

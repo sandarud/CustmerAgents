@@ -56,11 +56,13 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
+import org.wso2.iot.agent.beans.DataUsage;
 import org.wso2.iot.agent.beans.Device;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.DateUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -178,6 +180,12 @@ public class DeviceInfoPayload {
         property = new Device.Property();
         property.setName(Constants.Device.WIFI_DATA_USAGE);
         property.setValue(String.valueOf(wifiDataUsage));
+        properties.add(property);
+
+        //Mobile Data Usage
+        property = new Device.Property();
+        property.setName(Constants.Device.DATA_USAGE_SUMMERY);
+        property.setValue(buildDataUsagePayload(telephonyManager));
         properties.add(property);
 
         RootChecker rootChecker = new RootChecker(context);
@@ -623,6 +631,52 @@ public class DeviceInfoPayload {
             Log.e(TAG, "Error occurred while building device info payload.", e);
         }
         return null;
+    }
+
+    private String buildDataUsagePayload(TelephonyManager telephonyManager) throws AndroidAgentException {
+        long lastHourStart = DateUtils.getLastHourMinute(0, 0);
+        long lastHourEnd = DateUtils.getLastHourMinute(59, 59);
+        long lastDayStart = DateUtils.getMinuteOfADay(-1,  0, 0, 0);
+        long lastDayEnd = DateUtils.getMinuteOfADay(-1, 23, 59, 59);
+        long lastHourMobileUse = getDataUsageHistory(telephonyManager, lastHourStart, lastHourEnd);
+        long lastDayMobileUse = getDataUsageHistory(telephonyManager, lastDayStart, lastDayEnd);
+        long lastHourWiFiUse = getWiFiUsageHistory(lastHourStart, lastHourEnd);
+        long lastDayWiFiUse = getWiFiUsageHistory(lastDayStart, lastDayEnd);
+
+        DataUsage dataUsage = new DataUsage();
+        dataUsage.setDailyWifiData(lastDayWiFiUse);
+        dataUsage.setHourlyWifiData(lastHourWiFiUse);
+        dataUsage.setDailyMobileData(lastDayMobileUse);
+        dataUsage.setHourlyMobileData(lastHourMobileUse);
+        return CommonUtils.toJSON(dataUsage);
+
+    }
+
+    private long getDataUsageHistory(TelephonyManager telephonyManager, long start, long end) {
+        long mobileDataUsage = 0;
+        if (telephonyManager != null
+                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
+                == PackageManager.PERMISSION_GRANTED) {
+            String subscriberId = telephonyManager.getSubscriberId();
+            mobileDataUsage = CommonUtils.getDataUsageSummery(
+                    context,
+                    ConnectivityManager.TYPE_MOBILE,
+                    subscriberId,
+                    start,
+                    end
+            );
+        }
+        return mobileDataUsage;
+    }
+
+    private long getWiFiUsageHistory(long start, long end) {
+        return CommonUtils.getDataUsageSummery(
+                context,
+                ConnectivityManager.TYPE_WIFI,
+                "",
+                start,
+                end
+        );
     }
 
 }

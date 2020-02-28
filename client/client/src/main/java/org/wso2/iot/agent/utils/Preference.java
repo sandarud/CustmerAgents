@@ -7,7 +7,9 @@ import android.content.SharedPreferences.Editor;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -130,6 +132,55 @@ public class Preference {
 		Editor editor = mainPref.edit();
 		editor.putStringSet(key, value);
 		editor.apply();
+	}
+
+	/**
+	 * Insert or update string set
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param preferenceKey     - Used to identify the set.
+	 * @param value   - The actual value to be saved.
+	 */
+	public static void upsertStringSet(Context context, String preferenceKey, String value) {
+		Set<String> savedSet = getStringSet(context, preferenceKey);
+		if (savedSet == null) {
+			Set<String> set = new HashSet<>(Arrays.asList(value));
+			putStringSet(context, preferenceKey, set);
+		} else {
+			if (savedSet.add(value)) {
+				putStringSet(context, preferenceKey, savedSet);
+			}
+		}
+	}
+
+	/**
+	 * Remove from string set
+	 * @param context - The context of activity which is requesting to remove data.
+	 * @param preferenceKey     - Used to identify the set.
+	 * @param value   - The actual value to be removed.
+	 */
+	public static void removeFromStringSet(Context context, String preferenceKey, String value) {
+		Set<String> savedSet = getStringSet(context, preferenceKey);
+		if (savedSet != null) {
+			if (savedSet.remove(value)) {
+				putStringSet(context, preferenceKey, savedSet);
+			}
+		}
+	}
+
+	/**
+	 * Retrieve String Set data from shared preferences
+	 * @param context - The context of activity which is requesting to put data.
+	 * @param key     - Used to identify the set to be checked.
+	 * @param value   - Used to identify the value to to be retrieved.
+	 */
+	public static boolean isValueInStringSet(Context context, String key, String value) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		Set<String> set = mainPref.getStringSet(key, null);
+		if(set != null && set.contains(value)) {
+			return true;
+		}
+		return false;
 	}
 
 	/**
