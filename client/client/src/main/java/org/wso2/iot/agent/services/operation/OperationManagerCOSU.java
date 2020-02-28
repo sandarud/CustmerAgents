@@ -46,6 +46,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 
 import androidx.annotation.RequiresApi;
@@ -118,24 +119,6 @@ public class OperationManagerCOSU extends OperationManager {
             operation.setOperationResponse("Error in parsing WIPE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
-
-    @Override
-    public void clearPassword(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
-
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-        getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-        getDevicePolicyManager().lockNow();
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Password cleared");
         }
     }
 
@@ -454,38 +437,6 @@ public class OperationManagerCOSU extends OperationManager {
         getResultBuilder().build(operation);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Encryption process started");
-        }
-    }
-
-    @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-        String password = null;
-
-        try {
-            JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
-            if (!lockData.isNull(getContextResources().getString(R.string.intent_extra_lock_code))) {
-                password =
-                        (String) lockData.get(getContextResources().getString(R.string.intent_extra_lock_code));
-            }
-
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-            if (password != null && !password.isEmpty()) {
-                getDevicePolicyManager().resetPassword(password,
-                        DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                getDevicePolicyManager().lockNow();
-            }
-
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Lock code changed");
-            }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
 

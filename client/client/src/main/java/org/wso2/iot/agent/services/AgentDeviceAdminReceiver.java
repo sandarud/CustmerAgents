@@ -77,6 +77,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onEnabled(final Context context, Intent intent) {
         super.onEnabled(context, intent);
+        CommonUtils.generateLockResetToken(context);
         Log.i(TAG, "Device administrator enabled");
     }
 
@@ -162,12 +163,14 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "Profile provisioning completed");
-
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                    CommonUtils.generateLockResetToken(context);
+                }
                 ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
@@ -181,7 +184,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     CommonUtils.saveHostDetails(context, defaultHost);
 
                     Log.i(TAG, "Device ownership: " + ownership);
-                    if ((Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership))
+                    if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
                             setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
@@ -243,8 +246,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
                     if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                        Preference.putString(context, Constants.PreferenceFlag
-                                .SHARED_PREF_REG_TYPE, Constants.WORK_PROFILE);
+                        Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                Constants.OWNERSHIP_BYOD);
                     }
                     Intent launch = new Intent(context, EnableProfileActivity.class);
                     launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
