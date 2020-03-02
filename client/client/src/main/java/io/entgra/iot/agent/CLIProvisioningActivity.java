@@ -22,6 +22,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -38,6 +39,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 
 import org.json.JSONException;
@@ -45,9 +47,11 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,11 +65,14 @@ public class CLIProvisioningActivity extends Activity {
     private static final String ACTION_CLIPROVISION_GET_IMEI = "io.entgra.iot.agent.cliprovision.GET_IMEI";
     private static final String ACTION_CLIPROVISION_START_ENROLLMENT = "io.entgra.iot.agent.cliprovision.START_ENROLLMENT";
     private static final int PERMISSION_REQUEST = 48;
+    private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
+
 
     private boolean mServiceBound = false;
     private boolean isInitializing = false;
     private ProgressDialog progressDialog;
     private IEnrollmentService enrollmentService;
+    DevicePolicyManager devicePolicyManager;
 
     //Service connection to bind with the IEnrollmentService.
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
@@ -204,7 +211,7 @@ public class CLIProvisioningActivity extends Activity {
     // server, It will send org.wso2.iot.agent.SERVER_SYNC broadcast.
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
         @Override
-        public void onReceive(Context context, Intent intent) {
+        public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
                 runOnUiThread(new Runnable() {
                     @Override
@@ -212,6 +219,19 @@ public class CLIProvisioningActivity extends Activity {
                         if (progressDialog != null && progressDialog.isShowing()) {
                             progressDialog.dismiss();
                         }
+                        if (Constants.OWNERSHIP_COSU
+                                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                // Setting Agent App to Lock Task mode
+                                devicePolicyManager
+                                        .setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
+
+                                // Disallowing Safe Boot
+                                setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                            }
+                        }
+
                         Toast.makeText(CLIProvisioningActivity.this, "Device synced", Toast.LENGTH_LONG).show();
                         Intent splashActivityIntent = new Intent(CLIProvisioningActivity.this, SplashActivity.class);
                         startActivity(splashActivityIntent);
@@ -221,11 +241,22 @@ public class CLIProvisioningActivity extends Activity {
             }
         }
     };
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setUserRestriction(
+            DevicePolicyManager devicePolicyManager, ComponentName adminComponentName, String restriction,
+            boolean disallow) {
+        if (disallow) {
+            devicePolicyManager.addUserRestriction(adminComponentName, restriction);
+        } else {
+            devicePolicyManager.clearUserRestriction(adminComponentName, restriction);
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cli_enrollment);
+        devicePolicyManager = (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
 
         // Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
         // and bind with it.
