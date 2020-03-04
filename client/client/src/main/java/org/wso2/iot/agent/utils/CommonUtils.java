@@ -138,6 +138,7 @@ public class CommonUtils {
     private static final String PORT_HTTPS = "443";
     private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
+    private static final String ANDROID_ID = "ANDROID_ID";
 
     private static String serverUrl = null;
 
@@ -1018,7 +1019,13 @@ public class CommonUtils {
 
     @SuppressLint("HardwareIds") //We need to identify device profile uniquely
     public static String getAndroidId(Context context) {
-        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        String androidId = Preference.getString(context, ANDROID_ID);
+        if (StringUtils.isBlank(androidId)) {
+            androidId = Settings.Secure.getString(context.getContentResolver(),
+                    Settings.Secure.ANDROID_ID);
+            Preference.putString(context, ANDROID_ID, androidId);
+        }
+        return androidId;
     }
 
     public static boolean hasPermission(Context context, String permission) {
