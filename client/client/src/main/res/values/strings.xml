@@ -263,7 +263,8 @@
         - Navigate back Select ‘Security’ and select ‘ Install from unknown sources’\n\n
         - Avail the Device owner provisioning content to a folder on your computer\n\n
         3. Open the command prompt and execute the following command\n\n\n
-        adb shell dpm set-device-owner io.entgra.iot.agent/.services.AgentDeviceAdminReceiver
+        adb shell dpm set-device-owner
+
     </string>
 
     <string name="hint_retype_pin">Retype PIN Code</string>
