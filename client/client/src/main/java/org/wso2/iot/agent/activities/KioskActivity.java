@@ -263,16 +263,18 @@ public class KioskActivity extends Activity {
         seekBarBrightness.setMax(255);
         keepDisplayAwake();
 
-        if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
-                && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
-            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                    getResources().getString(R.string.accessibility_service_label),
-                    getResources().getString(R.string.accessibility_service_description),
-                    getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
-        } else {
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Accessibility service is already enabled or " +
-                        "enabling accessibility service is disabled from build config");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
+                    && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.accessibility_service_label),
+                        getResources().getString(R.string.accessibility_service_description),
+                        getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
+            } else {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Accessibility service is already enabled or " +
+                            "enabling accessibility service is disabled from build config");
+                }
             }
         }
 
@@ -1288,8 +1290,7 @@ public class KioskActivity extends Activity {
         @RequiresApi(api = Build.VERSION_CODES.N)
         @Override
         public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
-            // usage monitoring.
+            // This is to enable accessibility service for remote touch inputs
             Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
             startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
         }

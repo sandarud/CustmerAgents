@@ -95,14 +95,16 @@ public class ScreenShareActivity extends Activity {
                         .putExtra(Constants.MAX_WIDTH, maxWidth)
                         .putExtra(Constants.MAX_HEIGHT, maxHeight);
                 startService(i);
-                if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
-                        && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
-                    Toast.makeText(
-                            this,
-                            "Please turn on Accessibility Service",
-                            Toast.LENGTH_LONG).show();
-                    Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                    startActivity(intent);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
+                            && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+                        Toast.makeText(
+                                this,
+                                "Please turn on Accessibility Service",
+                                Toast.LENGTH_LONG).show();
+                        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                        startActivity(intent);
+                    }
                 }
             }
         }
