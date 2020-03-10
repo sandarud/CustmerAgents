@@ -34,6 +34,8 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
@@ -50,6 +52,7 @@ import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
 import android.location.Location;
 import android.net.ConnectivityManager;
@@ -60,6 +63,7 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
+import android.view.accessibility.AccessibilityManager;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
@@ -1098,6 +1102,27 @@ public class CommonUtils {
         DeviceState state = new DeviceState(context);
         Response androidForWorkCompatibility = state.evaluateAndroidForWorkCompatibility();
         return androidForWorkCompatibility.getCode();
+    }
+
+    /**
+     * Check if a given accessibility service has enabled
+     * @param context Context of the caller.
+     * @param service Service class which needs to check
+     * @return true if service is enabled, false if service is not enabled
+     */
+    public static boolean checkAccessibilityServiceEnabled(
+            Context context, Class<? extends AccessibilityService> service) {
+        AccessibilityManager am = (AccessibilityManager) context
+                .getSystemService(Context.ACCESSIBILITY_SERVICE);
+        List<AccessibilityServiceInfo> enabledServices = am
+                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK);
+        for (AccessibilityServiceInfo enabledService : enabledServices) {
+            ServiceInfo enabledServiceInfo = enabledService.getResolveInfo().serviceInfo;
+            if (enabledServiceInfo.packageName.equals(context.getPackageName())
+                    && enabledServiceInfo.name.equals(service.getName()))
+                return true;
+        }
+        return false;
     }
 
 }

@@ -34,6 +34,7 @@
  */
 package org.wso2.iot.agent.services.operation;
 
+import android.Manifest;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -97,6 +98,7 @@ import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
@@ -150,6 +152,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
     private static double preLatitude, preLongitude, currLatitude, currLongitude;
     private final PowerManager powerManager;
+
+    private float xPrev;
+    private float yPrev;
 
     public OperationManager(Context context) {
         this.context = context;
@@ -1537,17 +1542,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws TransportHandlerException - Throws when session connection has an error
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
+    public void processInputInject(Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
-                if (CommonUtils.hasPermission(context, android.Manifest.permission.INJECT_EVENTS)) {
-                    injectInput(operation.getPayLoad().toString());
+                injectInput(operation.getPayLoad().toString(), false);
+                if (CommonUtils.hasPermission(context, Manifest.permission.INJECT_EVENTS)) {
+                    injectInput(operation.getPayLoad().toString(), true);
                 } else if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(context, Constants.Operation.REMOTE_INPUT, operation.getPayLoad().toString(),
                             null);
                 }
                 return;
             }
+
         }
         operation.setStatus("ERROR");
         operation.setOperationResponse("Remote Input does not support");
@@ -1557,7 +1564,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Inject input to device
      */
-    private void injectInput(String command) {
+    private void injectInput(String command, boolean isSystemApp) {
         float x, y;
         int duration = -1, motionAction = -1;
         String action = null;
@@ -1587,28 +1594,51 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (inputData.has("action")) {
                 action = inputData.get("action").toString();
             }
-            if (action != null) {
-                switch (action) {
-                    case "move":
-                        motionAction = MotionEvent.ACTION_MOVE;
-                        break;
-                    case "up":
-                        motionAction = MotionEvent.ACTION_UP;
-                        break;
-                    case "down":
-                        motionAction = MotionEvent.ACTION_DOWN;
-                        break;
-                    case "cancel":
-                        motionAction = MotionEvent.ACTION_CANCEL;
-                        break;
-                    default:
-                        Log.w(TAG, "Input manager does not support action: " + action);
-                        break;
-                }
-                if (motionAction != -1) {
-                    InputEventHandler.getInstance(context).injectTouchEvent(x, y, motionAction, duration);
-                }
+            if (isSystemApp) {
+                if (action != null) {
+                    switch (action) {
+                        case "move":
+                            motionAction = MotionEvent.ACTION_MOVE;
+                            break;
+                        case "up":
+                            motionAction = MotionEvent.ACTION_UP;
+                            break;
+                        case "down":
+                            motionAction = MotionEvent.ACTION_DOWN;
+                            break;
+                        case "cancel":
+                            motionAction = MotionEvent.ACTION_CANCEL;
+                            break;
+                        default:
+                            Log.w(TAG, "Input manager does not support action: " + action);
+                            break;
+                    }
+                    if (motionAction != -1) {
+                        InputEventHandler.getInstance(context).injectTouchEvent(x, y, motionAction, duration);
+                    }
 
+                }
+            } else {
+                if (action != null) {
+                    switch (action) {
+                        case "move":
+                            break;
+                        case "up":
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                GestureDispatchService.swipe(xPrev, yPrev, x, y, duration);
+                            }
+                            break;
+                        case "down":
+                            xPrev = x;
+                            yPrev = y;
+                            break;
+                        case "cancel":
+                            break;
+                        default:
+                            Log.w(TAG, "Input manager does not support action: " + action);
+                            break;
+                    }
+                }
             }
         } catch (JSONException e) {
             Log.e(TAG, "Unable to parse command string", e);

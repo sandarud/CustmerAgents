@@ -39,13 +39,18 @@ import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 /**
  * Activity which is used to show alerts throughout the application.
@@ -86,11 +91,20 @@ public class ScreenShareActivity extends Activity {
         if (requestCode == REQUEST_SCREEN_CAST) {
             if (resultCode == RESULT_OK) {
                 Intent i = new Intent(this, ScreenSharingService.class)
-                                .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, resultCode)
-                                .putExtra(ScreenSharingService.EXTRA_RESULT_INTENT, data)
-                                .putExtra(Constants.MAX_WIDTH, maxWidth)
-                                .putExtra(Constants.MAX_HEIGHT, maxHeight);
+                        .putExtra(ScreenSharingService.EXTRA_RESULT_CODE, resultCode)
+                        .putExtra(ScreenSharingService.EXTRA_RESULT_INTENT, data)
+                        .putExtra(Constants.MAX_WIDTH, maxWidth)
+                        .putExtra(Constants.MAX_HEIGHT, maxHeight);
                 startService(i);
+                if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
+                        && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+                    Toast.makeText(
+                            this,
+                            "Please turn on Accessibility Service",
+                            Toast.LENGTH_LONG).show();
+                    Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                    startActivity(intent);
+                }
             }
         }
         //noinspection ConstantConditions

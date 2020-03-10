@@ -403,4 +403,9 @@
     <string name="title_cert_install_request">Install Certificate</string>
     <string name="msg_cert_install_request">Your organization admin wants to install a certificate on
         your mobile.</string>
+
+    <!--    Accessibility Service    -->
+    <string name="accessibility_service_label">Entgra IoT Remote Touch</string>
+    <string name="accessibility_service_description">Turn on this service to enable remote touch inputs</string>
+
 </resources>

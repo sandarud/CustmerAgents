@@ -220,6 +220,11 @@ public class AgentForegroundService extends Service {
             startService(serviceIntent);
         }
 
+        if (CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
+            Intent serviceIntent = new Intent(this, GestureDispatchService.class);
+            startService(serviceIntent);
+        }
+
         isServiceRunning = true;
         mHandler = new Handler();
         mHandler.post(syncMessages);
@@ -274,6 +279,11 @@ public class AgentForegroundService extends Service {
 
         if (!CommonUtils.isServiceNotRunning(this, NetworkSateInfoService.class)) {
             Intent serviceIntent = new Intent(this, NetworkSateInfoService.class);
+            stopService(serviceIntent);
+        }
+
+        if (CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
+            Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             stopService(serviceIntent);
         }
         stopSelf();

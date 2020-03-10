@@ -105,7 +105,9 @@ import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -126,6 +128,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 public class KioskActivity extends Activity {
 
@@ -265,6 +268,20 @@ public class KioskActivity extends Activity {
                 findViewById(R.id.progressBarDeviceInitializing);
         SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
         seekBarBrightness.setMax(255);
+
+        if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
+                && Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                    getResources().getString(R.string.accessibility_service_label),
+                    getResources().getString(R.string.accessibility_service_description),
+                    getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
+        } else {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Accessibility service is already enabled or " +
+                        "enabling accessibility service is disabled from build config");
+            }
+        }
+
         if (Constants.COSU_SECRET_EXIT) {
             textViewKiosk.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -1208,5 +1225,16 @@ public class KioskActivity extends Activity {
             }
         }
     }
+
+    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.N)
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+            // usage monitoring.
+            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
+        }
+    };
 
 }

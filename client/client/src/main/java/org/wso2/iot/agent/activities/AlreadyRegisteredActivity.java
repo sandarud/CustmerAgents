@@ -35,6 +35,8 @@
 package org.wso2.iot.agent.activities;
 
 import android.Manifest;
+import android.accessibilityservice.AccessibilityService;
+import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
@@ -49,6 +51,7 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
@@ -60,6 +63,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityManager;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
@@ -77,6 +81,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -89,6 +94,8 @@ import java.util.TimerTask;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.IResultCallback;
+
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 /**
  * Activity which handles user un-registration from the MDM server.
@@ -294,7 +301,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
         if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
-            requestDoNotDisturbPermission();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
+                enableAccessibilityService();
+            }else{
+                requestDoNotDisturbPermission();
+            }
             return;
         }
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
@@ -325,6 +336,31 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             }
         } else {
             Log.w(TAG, "AppOpsManager unavailable.");
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
+            enableAccessibilityService();
+        }else{
+            requestDoNotDisturbPermission();
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void enableAccessibilityService() {
+        if (!Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+            requestDoNotDisturbPermission();
+            return;
+        }
+        if(!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)){
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                    getResources().getString(R.string.accessibility_service_label),
+                    getResources().getString(R.string.accessibility_service_description),
+                    getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
+            Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
+            return;
+        }else{
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Accessibility service is already enabled");
+            }
         }
         requestDoNotDisturbPermission();
     }
@@ -393,6 +429,16 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             // usage monitoring.
             Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
+        }
+    };
+
+    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = new DialogInterface.OnClickListener() {
+        @RequiresApi(api = Build.VERSION_CODES.N)
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to enable accessibility service for remote touch inputs
+            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+            startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
         }
     };
 
@@ -737,6 +783,15 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+            // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                enableAccessibilityService();
+            }else{
+                requestDoNotDisturbPermission();
+            }
+        }
+
+        if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
             requestDoNotDisturbPermission();
         }

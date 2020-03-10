@@ -168,6 +168,8 @@ android {
             buildConfigField "boolean", "ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS", "true"
             //Show dialog to permit network Usage access
             buildConfigField "boolean", "ASK_TO_PERMIT_NETWORK_USAGE_ACCESS", "true"
+            //Show dialog to enable accessibility service
+            buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
@@ -306,6 +308,8 @@ android {
             buildConfigField "boolean", "ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS", "true"
             //Show dialog to permit network Usage access
             buildConfigField "boolean", "ASK_TO_PERMIT_NETWORK_USAGE_ACCESS", "true"
+            //Show dialog to enable accessibility service
+            buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
@@ -444,6 +448,8 @@ android {
             buildConfigField "boolean", "ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS", "true"
             //Show dialog to permit network Usage access
             buildConfigField "boolean", "ASK_TO_PERMIT_NETWORK_USAGE_ACCESS", "true"
+            //Show dialog to enable accessibility service
+            buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results
@@ -576,6 +582,8 @@ android {
             buildConfigField "boolean", "ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS", "true"
             //Show dialog to permit network Usage access
             buildConfigField "boolean", "ASK_TO_PERMIT_NETWORK_USAGE_ACCESS", "true"
+            //Show dialog to enable accessibility service
+            buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
             buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
             //Collect WiFi scan results

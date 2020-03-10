@@ -274,6 +274,7 @@ public class Constants {
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
+    public static final int ACCESSIBILITY_REQUEST_CODE = 321;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final String MIME_TYPE = "text/html";
@@ -285,6 +286,7 @@ public class Constants {
     public static final boolean ASK_TO_ENABLE_LOCATION = BuildConfig.ASK_TO_ENABLE_LOCATION;
     public static final boolean ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS = BuildConfig.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS;
     public static final boolean ASK_TO_PERMIT_NETWORK_USAGE_ACCESS = BuildConfig.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS;
+    public static final boolean ASK_TO_ENABLE_ACCESSIBILITY_SERVICE = BuildConfig.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE;
     public static final boolean LOCATION_PUBLISHING_ENABLED = BuildConfig.LOCATION_PUBLISHING_ENABLED;
     public static final boolean WIFI_SCANNING_ENABLED = BuildConfig.WIFI_SCANNING_ENABLED;
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
@@ -932,6 +934,9 @@ public class Constants {
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";
+
+    //Remote touch input Accessibility Service check
+    public static final String ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT = "ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT";
 
     public final class CallerUtils {
         public static final String FOLDER_NAME = "CALLRECORDS";
