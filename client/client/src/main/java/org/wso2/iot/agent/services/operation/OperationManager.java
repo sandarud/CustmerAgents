@@ -35,7 +35,10 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
+import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -50,6 +53,7 @@ import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
@@ -95,6 +99,7 @@ import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
@@ -142,6 +147,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_VERSION = "version";
     private static final String APP_INFO_TAG_SYSTEM = "isSystemApp";
     private static final String APP_INFO_TAG_RUNNING = "isActive";
+    private static final String APP_INFO_TAG_USAGE_TIME = "appUsageTimeOfLast24h";
+    private static final String APP_INFO_LAST_APP_USAGE_TIME = "lastAppUsageTime";
+    private static final String APP_INFO_TAG_USAGE_LAUNCH_COUNT = "appLaunchCount";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
 
@@ -150,7 +158,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int DEFAULT_FLAG = 0;
     private static final int DEFAULT_PASSWORD_MIN_LENGTH = 4;
     private static final long DAY_MILLISECONDS_MULTIPLIER = 24 * 60 * 60 * 1000;
-    private static double preLatitude, preLongitude, currLatitude, currLongitude;
+    private static double preLatitude;
+    private static double preLongitude;
     private final PowerManager powerManager;
 
     private float xPrev;
@@ -191,7 +200,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve parent profile devicePolicyManager. */
-    public DevicePolicyManager getParentDevicePolicyManager() {
+    DevicePolicyManager getParentDevicePolicyManager() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
                 && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
             return devicePolicyManager.getParentProfileInstance(cdmDeviceAdmin);
@@ -220,7 +229,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /* Retrieve Day Milliseconds Multiplier */
-    public long getDayMillisecondsMultiplier() {
+    long getDayMillisecondsMultiplier() {
         return DAY_MILLISECONDS_MULTIPLIER;
     }
 
@@ -256,7 +265,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * Retrieve location device information.
      *
      * @param operation Operation object
-     * @throws AndroidAgentException
      */
     void getLocationInfo(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         DeviceLocation deviceLocation = new DeviceLocation(context);
@@ -268,18 +276,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         double distance;
         try {
             if (currentLocation != null) {
+                double currLatitude;
+                double currLongitude;
                 if (preLatitude == 0 && preLongitude == 0) {
                     preLatitude = currentLocation.getLatitude();
                     preLongitude = currentLocation.getLongitude();
                     currLatitude = currentLocation.getLatitude();
                     currLongitude = currentLocation.getLongitude();
-                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                             currLongitude, results);
                     distance = results[0];
                 } else {
                     currLatitude = currentLocation.getLatitude();
                     currLongitude = currentLocation.getLongitude();
-                    currentLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+                    Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                             currLongitude, results);
                     distance = results[0];
                     preLatitude = currLatitude;
@@ -344,6 +354,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
+        UsageStatsManager usageStatsManager ;
+        Map<String, UsageStats> stats24Hr = null;
+
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+
+            Calendar calendar = Calendar.getInstance();
+            long endTime = calendar.getTimeInMillis();
+            calendar.add(Calendar.DATE, -1);
+            long startTime = calendar.getTimeInMillis();
+            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, endTime);
+        }
+
         for (DeviceAppInfo infoApp : apps) {
             JSONObject app = new JSONObject();
             try {
@@ -356,8 +379,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (application != null) {
                     app.put(Constants.Device.USS, application.getUss());
                 }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && stats24Hr != null) {
+                    UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
+                    if (usageStats != null) {
+                        app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
+                        app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                        }
+                    }
+                }
                 result.put(app);
-            } catch (JSONException e) {
+            } catch (JSONException e){
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error in parsing application list.");
                 resultBuilder.build(operation);
@@ -396,11 +430,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String inputPin = null;
         String savedPin = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_PIN);
         JSONObject result = new JSONObject();
-        String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
-        //noinspection ConstantConditions
-        if (Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) != null) {
-            ownershipType = Preference.getString(getContext(),Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP);
-        }
+        String ownershipType = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
         try {
             JSONObject wipeKey;
             String status;
@@ -411,7 +441,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
 
-            //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(getContextResources().getString(R.string.operation_status), status);
@@ -444,6 +473,122 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Error in parsing WIPE payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
+    @Override
+    public void changeLockCode(Operation operation) throws AndroidAgentException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getDevicePolicyManager()
+                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
+            String password = null;
+            String lockToken;
+            try {
+                JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
+                if (!lockData.isNull(Constants.LOCK_CODE)) {
+                    password = (String) lockData.get(Constants.LOCK_CODE);
+                }
+                if (!lockData.isNull(Constants.LOCK_TOKEN)) {
+                    lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
+                } else {
+                    lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                if (password != null && !password.isEmpty()
+                        && lockToken != null && !lockToken.isEmpty()) {
+                    byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
+                    DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
+
+                    if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
+                        devicePolicyManager.resetPasswordWithToken
+                                (getCdmDeviceAdmin(), password, token, DevicePolicyManager
+                                        .RESET_PASSWORD_REQUIRE_ENTRY);
+                        getDevicePolicyManager().lockNow();
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Lock code changed");
+                        }
+                    } else {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        String msg = "Reset Password Token is not active";
+                        Log.e(TAG, msg);
+                        getResultBuilder().build(operation);
+                        throw new AndroidAgentException(msg);
+                    }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token or Lock code is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
+                    throw new AndroidAgentException(msg);
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            }
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            String msg = "Lock reset operation cannot be executed on this android version : "
+                    + Build.VERSION.SDK_INT;
+            Log.e(TAG, msg);
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException(msg);
+        }
+    }
+
+    @Override
+    public void clearPassword(Operation operation) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getDevicePolicyManager()
+                    .setPasswordQuality(getCdmDeviceAdmin(),
+                            DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+            getDevicePolicyManager()
+                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
+            String lockToken;
+            try {
+                JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
+                if (!lockData.isNull(Constants.LOCK_TOKEN)) {
+                    lockToken = (String) lockData.get(Constants.LOCK_TOKEN);
+                } else {
+                    lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
+                }
+                getResultBuilder().build(operation);
+                if (lockToken != null && !lockToken.isEmpty()) {
+                    byte[] token = Base64.decode(lockToken, Base64.DEFAULT);
+                    DevicePolicyManager devicePolicyManager = getDevicePolicyManager();
+                    if (devicePolicyManager.isResetPasswordTokenActive(getCdmDeviceAdmin())) {
+                        devicePolicyManager.resetPasswordWithToken(
+                                getCdmDeviceAdmin(), null, token,
+                                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Password cleared");
+                        }
+                    } else {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        String msg = "Reset Password Token is not active";
+                        Log.e(TAG, msg);
+                        getResultBuilder().build(operation);
+                    }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    String msg = "Lock token is not found";
+                    Log.e(TAG, msg);
+                    getResultBuilder().build(operation);
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing CLEAR_PASSWORD payload.");
+                getResultBuilder().build(operation);
+            }
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            String msg = "Clear password operation cannot be executed on this android version : "
+                    + Build.VERSION.SDK_INT;
+            Log.e(TAG, msg);
+            getResultBuilder().build(operation);
         }
     }
 
@@ -518,6 +663,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
             if (!wifiData.isNull(WifiProfile.SSID)) {
                 wifiProfile.setSsid(wifiData.getString(WifiProfile.SSID));
+            }
+            if ((Object) true == wifiData.get(Constants.PreferenceFlag.FORCE_CONNECT_ENABLED)) {
+                String authorizedSsid = (String) wifiData.get(Constants.PreferenceFlag.SSID);
+                Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.AUTHORIZED_SSID, authorizedSsid);
+                Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+                context.startService(serviceIntent);
             }
             if (!wifiData.isNull(WifiProfile.TYPE)) {
                 wifiProfile.setType(WifiProfile.Type.getByValue(wifiData.getString(WifiProfile.TYPE)));
@@ -684,7 +836,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void enableBackupService(Operation operation) {
         boolean backupFunc = operation.isEnabled();
         resultBuilder.build(operation);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.setBackupServiceEnabled(cdmDeviceAdmin, backupFunc);
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         } else {
@@ -703,10 +856,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object
      */
-    public void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
+    void changeLockTaskMode(org.wso2.iot.agent.beans.Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+        if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU)) {
             Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);
@@ -901,9 +1054,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 throw new AndroidAgentException(msg, e);
             }
         } else {
-            // rare case: cannot enter this state if there aren't any applied corrective policy
-            policy.setMessage("Applied corrective policy bundle cannot be found.");
-            policy.setCompliance(false);
+            policy.setMessage("Corrective policy has not been applied yet. " +
+                    "This could be due to no policy violation yet.");
+            policy.setCompliance(true);
         }
         return policy;
     }
@@ -950,11 +1103,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            type = appData.getString(getContextResources().getString(R.string.app_type));
+            type = appData.getString(Constants.EXTRA_TYPE);
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
-                String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
+                String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
                 JSONObject payload = new JSONObject();
@@ -965,8 +1118,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 manageWebClip(operation);
             } else {
                 packageName = appData.getString(Constants.APP_IDENTIFIER);
-                if (appData.has(getContextResources().getString(R.string.app_schedule))) {
-                    schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
+                if (appData.has(Constants.EXTRA_SCHEDULE)) {
+                    schedule = appData.getString(Constants.EXTRA_SCHEDULE);
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
@@ -996,7 +1149,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    public void rebootDevice(org.wso2.iot.agent.beans.Operation operation) {
         boolean isRebootPossible = Constants.SYSTEM_APP_ENABLED
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && (this instanceof OperationManagerDeviceOwner
                 || this instanceof OperationManagerCOSU))
@@ -1418,6 +1571,57 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Display Messages.
+     *
+     * @param operation - Operation object.
+     */
+    public void displayMessage(final Operation operation) throws AndroidAgentException {
+
+        try {
+            JSONObject messageData = new JSONObject(operation.getPayLoad().toString());
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!messageData.isNull("lockScreenMessage")) {
+                    if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        devicePolicyManager.setDeviceOwnerLockScreenInfo(cdmDeviceAdmin,
+                                    messageData.getString("lockScreenMessage"));
+                    } else {
+                        Log.e(TAG, "Unable to set the lock screen message." +
+                                   "Because device owner is not enabled.");
+                    }
+                }
+                if (!messageData.isNull("settingAppSupportMessage")) {
+                    devicePolicyManager.setLongSupportMessage(cdmDeviceAdmin,
+                                    messageData.getString("settingAppSupportMessage"));
+
+                }
+                if (!messageData.isNull("disabledSettingSupportMessage")) {
+                    devicePolicyManager.setShortSupportMessage(cdmDeviceAdmin,
+                                    messageData.getString("disabledSettingSupportMessage"));
+                }
+            } else {
+                String msg = "Not supported in API " + Build.VERSION.SDK_INT +
+                             "for display message policy";
+                Log.e(TAG, msg);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing display message configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
+        }
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "displayMessage executed.");
+        }
+    }
+
+    /**
      * Connect to remote session
      *
      * @param operation Operation received to start session
@@ -1675,8 +1879,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public ComplianceFeature checkBackupPolicy(Operation operation, ComplianceFeature policy) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
-                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
-                || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             boolean backupStatus = getDevicePolicyManager().isBackupServiceEnabled(getCdmDeviceAdmin());
             if (((!backupStatus && !operation.isEnabled()) || (backupStatus && operation.isEnabled()))) {
                 policy.setCompliance(true);
@@ -1813,19 +2016,30 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
-        boolean isPrarentProfileComplient = true;
+        boolean isParentProfileCompliant = true;
+        // If the device has a parent profile
         if (getParentDevicePolicyManager() != null) {
             if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
-                isPrarentProfileComplient = false;
+                isParentProfileCompliant = false;
             }
         }
+
+        // Child profile(work profile) or current profile
         if (getDevicePolicyManager().isActivePasswordSufficient()) {
             policy.setCompliance(true);
         } else {
             policy.setCompliance(false);
         }
 
-        if (!isPrarentProfileComplient) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            KeyguardManager keyguardManager = (KeyguardManager) context
+                    .getSystemService(Context.KEYGUARD_SERVICE);
+            if (!keyguardManager.isDeviceSecure()){
+                policy.setCompliance(false);
+            }
+        }
+
+        if (!isParentProfileCompliant) {
             policy.setCompliance(false);
         }
 
@@ -1856,6 +2070,76 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        return policy;
+    }
+
+    /**
+     * Checks display message policy on the device.
+     *
+     * @param operation - Operation object.
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkDisplayMessagePolicy(Operation operation,
+                                                       ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        try {
+            JSONObject messageData = new JSONObject(operation.getPayLoad().toString());
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!messageData.isNull("lockScreenMessage")) {
+                    if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        String lockScreenMessage = messageData.getString("lockScreenMessage");
+                        CharSequence deviceOwnerLockScreenInfo = devicePolicyManager.
+                                getDeviceOwnerLockScreenInfo();
+                        if (deviceOwnerLockScreenInfo.equals(lockScreenMessage)) {
+                            policy.setCompliance(true);
+                        } else {
+                            policy.setCompliance(false);
+                        }
+                    } else {
+                        Log.e(TAG, "The lock screen message didn't applied. "
+                                   + "Device policy manager does not have Device Owner.");
+                    }
+                }
+                if (!messageData.isNull("settingAppSupportMessage")) {
+                    String settingAppSupportMessage = messageData.
+                                getString("settingAppSupportMessage");
+                    CharSequence longSupportMessage = devicePolicyManager.
+                                getLongSupportMessage(cdmDeviceAdmin);
+                    if (longSupportMessage.equals(settingAppSupportMessage)) {
+                        policy.setCompliance(true);
+                    } else {
+                        policy.setCompliance(false);
+                    }
+                }
+                if (!messageData.isNull("disabledSettingSupportMessage")) {
+                    String disabledSettingSupportMessage = messageData.
+                                getString("disabledSettingSupportMessage");
+                    CharSequence shortSupportMessage = devicePolicyManager.
+                                getShortSupportMessage(cdmDeviceAdmin);
+                    if (shortSupportMessage.equals(disabledSettingSupportMessage)) {
+                        policy.setCompliance(true);
+                    } else {
+                        policy.setCompliance(false);
+                    }
+                }
+            } else {
+                String msg = "Not supported in API " + Build.VERSION.SDK_INT +
+                             "for display message policy";
+                Log.e(TAG, msg);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing display message configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
         }
         return policy;
     }
@@ -2005,6 +2289,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
 
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
+                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
+                int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
+                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                        maxTimeToLockInSecs * 1000);
+            }
+
             if (!getDevicePolicyManager().isActivePasswordSufficient()) {
                 Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 CommonUtils.displayNotification(getContext(),
@@ -2099,7 +2390,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation operation object
      * @throws AndroidAgentException if vpnPackage is not installed.
      */
-    public void setAlwaysOnVpnPackage(Operation operation) throws AndroidAgentException {
+    void setAlwaysOnVpnPackage(Operation operation) throws AndroidAgentException {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
@@ -2111,10 +2402,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (vpnPackageName != null && !vpnPackageName.isEmpty()) {
                     getDevicePolicyManager().
                             setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, true);
-                } else if (vpnPackageName == null) {
+                } else {
                     // this is to disable the restriction
                     getDevicePolicyManager().
-                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), vpnPackageName, false);
+                            setAlwaysOnVpnPackage(getCdmDeviceAdmin(), null, false);
                 }
             } catch (PackageManager.NameNotFoundException e) {
                 throw new AndroidAgentException("Provided VPN package name does not exist", e);
@@ -2232,11 +2523,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction added: " + key);
                 }
+                Preference.upsertStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             } else {
                 getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(), key);
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Restriction cleared: " + key);
                 }
+                Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);

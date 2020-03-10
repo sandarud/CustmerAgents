@@ -124,9 +124,8 @@ public class SplashActivity extends Activity {
     }
 
     private void startActivity() {
-        //noinspection ConstantConditions
         if (Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)) && Preference
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) && Preference
                 .getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = KioskActivity.class;
         } else if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

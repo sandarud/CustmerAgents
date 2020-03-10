@@ -18,6 +18,7 @@
 
 package org.wso2.iot.agent.services.location;
 
+import android.annotation.SuppressLint;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -29,7 +30,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
+
 import androidx.core.content.ContextCompat;
+
 import android.util.Log;
 
 import com.google.android.gms.common.ConnectionResult;
@@ -73,7 +76,8 @@ public class LocationService extends Service implements LocationListener {
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
-    private static double preLatitude, preLongitude, currLatitude, currLongitude;
+    private static double preLatitude;
+    private static double preLongitude;
 
     private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
@@ -128,7 +132,7 @@ public class LocationService extends Service implements LocationListener {
             displayPermissionMissingNotification();
             return START_NOT_STICKY;
         }
-        if (locationManager == null && mFusedLocationClient != null) {
+        if (mFusedLocationClient != null) {
             mFusedLocationClient.getLastLocation()
                     .addOnSuccessListener(new OnSuccessListener<Location>() {
                         @Override
@@ -137,32 +141,43 @@ public class LocationService extends Service implements LocationListener {
                             if (location != null) {
                                 publishLocationInfo(location);
                             } else {
-                                Log.w(TAG, "No last known location found");
+                                Log.w(TAG, "No last known location found from Fused Client");
+                                if (locationManager != null) {
+                                    Log.i(TAG, "Falling back to location Manager");
+                                    getLastKnownViaLocationManager();
+                                }
                             }
                         }
                     });
-        } else if (locationManager != null && mFusedLocationClient == null) {
-            Location location = null;
-            long locationTime = 0;
-            //We are trying for all enabled providers
-            List<String> _providers = locationManager.getProviders(true);
-            for (String p : _providers) {
-                Location l = locationManager.getLastKnownLocation(p);
-                if (l != null && l.getTime() > locationTime) {
-                    locationTime = l.getTime();
-                    location = l;
-                } else if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Last known location from provider " + p
-                            + " is not found or too old.");
-                }
-            }
-            if (location != null) {
-                publishLocationInfo(location);
-            } else {
-                Log.w(TAG, "No last known location found");
-            }
+        } else if (locationManager != null) {
+            getLastKnownViaLocationManager();
+        } else {
+            Log.e(TAG, "Location manager and Fused Location Client are not available.");
         }
         return START_STICKY;
+    }
+
+    private void getLastKnownViaLocationManager() {
+        Location location = null;
+        long locationTime = 0;
+        //We are trying for all enabled providers
+        List<String> _providers = locationManager.getProviders(true);
+        for (String p : _providers) {
+            @SuppressLint("MissingPermission") //This method will not call if location permissions not granted
+            Location l = locationManager.getLastKnownLocation(p);
+            if (l != null && l.getTime() > locationTime) {
+                locationTime = l.getTime();
+                location = l;
+            } else if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Last known location from provider " + p
+                        + " is not found or too old.");
+            }
+        }
+        if (location != null) {
+            publishLocationInfo(location);
+        } else {
+            Log.w(TAG, "No last known location found");
+        }
     }
 
     private void broadcastLocation(Location location) {
@@ -227,7 +242,25 @@ public class LocationService extends Service implements LocationListener {
             displayPermissionMissingNotification();
             return;
         }
-        if (locationManager != null) {
+        if (mFusedLocationClient != null) {
+            LocationRequest mLocationRequest = new LocationRequest();
+            mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+            mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
+            mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+
+            // Create LocationSettingsRequest object using location request
+            LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
+            builder.addLocationRequest(mLocationRequest);
+            LocationSettingsRequest locationSettingsRequest = builder.build();
+
+            // Check whether location settings are satisfied
+            // https://developers.google.com/android/reference/com/google/android/gms/location/SettingsClient
+            SettingsClient settingsClient = LocationServices.getSettingsClient(this);
+            settingsClient.checkLocationSettings(locationSettingsRequest);
+
+            mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, null);
+            isUpdateRequested = true;
+        } else if (locationManager != null) {
             try {
                 providers = locationManager.getProviders(true);
                 if (providers != null && !providers.isEmpty()) {
@@ -248,27 +281,8 @@ public class LocationService extends Service implements LocationListener {
             } catch (RuntimeException e) {
                 Log.e(TAG, "No network or GPS Switched off.", e);
             }
-        } else if (mFusedLocationClient != null) {
-            LocationRequest mLocationRequest = new LocationRequest();
-            mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-            mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
-            mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
-
-            // Create LocationSettingsRequest object using location request
-            LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
-            builder.addLocationRequest(mLocationRequest);
-            LocationSettingsRequest locationSettingsRequest = builder.build();
-
-            // Check whether location settings are satisfied
-            // https://developers.google.com/android/reference/com/google/android/gms/location/SettingsClient
-            SettingsClient settingsClient = LocationServices.getSettingsClient(this);
-            settingsClient.checkLocationSettings(locationSettingsRequest);
-
-            mFusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback,
-                    null /* Looper */);
-            isUpdateRequested = true;
         } else {
-            Log.e(TAG, "Location manager or Fused Location Client is not available.");
+            Log.e(TAG, "Location manager and Fused Location Client are not available.");
             stopSelf();
         }
     }
@@ -283,9 +297,9 @@ public class LocationService extends Service implements LocationListener {
         if (location != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Location changed> lat:" + location.getLatitude()
-                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider()+
-                        "speed: " + location.getSpeed() + "bearing: "+ location.bearingTo(location) +
-                        "altitude: "+ location.getAltitude() + "distance: " + location.distanceTo(location));
+                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider() +
+                        "speed: " + location.getSpeed() + "bearing: " + location.bearingTo(location) +
+                        "altitude: " + location.getAltitude() + "distance: " + location.distanceTo(location));
             }
             publishLocationInfo(location);
         }
@@ -355,18 +369,20 @@ public class LocationService extends Service implements LocationListener {
         float[] results = new float[2];
         double distance;
 
+        double currLatitude;
+        double currLongitude;
         if (preLatitude == 0 && preLongitude == 0) {
             preLatitude = deviceLocation.getLatitude();
             preLongitude = deviceLocation.getLongitude();
             currLatitude = deviceLocation.getLatitude();
             currLongitude = deviceLocation.getLongitude();
-            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+            Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                     currLongitude, results);
             distance = results[0];
         } else {
             currLatitude = deviceLocation.getLatitude();
             currLongitude = deviceLocation.getLongitude();
-            deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude,
+            Location.distanceBetween(preLatitude, preLongitude, currLatitude,
                     currLongitude, results);
             distance = results[0];
             preLatitude = currLatitude;
@@ -393,7 +409,6 @@ public class LocationService extends Service implements LocationListener {
         }
         return locationString;
     }
-
 
     private void displayPermissionMissingNotification() {
         Intent resultIntent = new Intent(this, AlreadyRegisteredActivity.class);

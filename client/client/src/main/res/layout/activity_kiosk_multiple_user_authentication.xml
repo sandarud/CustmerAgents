@@ -93,7 +93,7 @@
                 android:layout_marginLeft="10dp"
                 android:layout_marginRight="10dp"
                 android:layout_marginTop="30dp"
-                android:background="@drawable/btn_orange"
+                android:background="@drawable/btn_prominent"
                 android:text="@string/btn_sign_in" />
 
         </LinearLayout>

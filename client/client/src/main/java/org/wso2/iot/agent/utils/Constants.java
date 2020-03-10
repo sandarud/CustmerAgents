@@ -44,11 +44,16 @@ import org.wso2.iot.agent.BuildConfig;
  */
 public class Constants {
 
-    public static final boolean IS_CLOUD = false;
     public static final boolean SKIP_DEVICE_ADMIN = BuildConfig.SKIP_DEVICE_ADMIN;
     public static final boolean DEBUG_MODE_ENABLED = BuildConfig.DEBUG_MODE_ENABLED;
 
-    public static final boolean GOOGLE_ENTERPRISE_ENABLED = BuildConfig.GOOGLE_ENTERPRISE_ENABLED;
+    public static final String DEFAULT_OWNERSHIP = BuildConfig.DEFAULT_OWNERSHIP;
+    public static final String DEFAULT_HOSTNAME = BuildConfig.DEFAULT_HOSTNAME;
+    public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
+    public static final String DEFAULT_TENANT = BuildConfig.DEFAULT_TENANT;
+    public static final String DEFAULT_PASSWORD = BuildConfig.DEFAULT_PASSWORD;
+    public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
+
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
@@ -98,6 +103,7 @@ public class Constants {
     public static final String OWNERSHIP_COPE = "COPE";
     public static final String OWNERSHIP_COSU = "COSU";
     public static final String WORK_PROFILE = "WORK_PROFILE";
+    public static final String GOOGLE_ENTERPRISE = "GOOGLE_ENTERPRISE";
     public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
     public static final String PENDING_APP_UNINSTALLATIONS = "PENDING_APP_UNINSTALLATIONS";
@@ -147,7 +153,6 @@ public class Constants {
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String PROVISIONING_DEFAULT_OWNERSHIP = "android.app.extra.defaultOwner";
     public static final String PROVISIONING_ADMIN_EXTRAS_BUNDLE = "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE";
-    public static final String PROVISIONING_WORK_PROFILE = "android.app.extra.workProfile";
     public static final String PROVISIONING_SERVER_IP = "android.app.extra.serverIp";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
@@ -161,7 +166,6 @@ public class Constants {
             : "/api/device-mgt/android/v" + SERVER_API_VERSION + "/";
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
-    public static final String GOOGLE_USER_REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "enterprise/user";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
     public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
             "/certificates/signcsr";
@@ -197,7 +201,19 @@ public class Constants {
     public static final String CLIENT_ID = "client_id";
     public static final String CLIENT_SECRET = "client_secret";
     public static final String CLIENT_NAME = "client_name";
-    public static final String USER_AGENT = "Mozilla/5.0 ( compatible ), Android";
+    public static final String EXTRA_PACKAGE_NAME = "packageName";
+    public static final String EXTRA_URL = "url";
+    public static final String EXTRA_TYPE = "type";
+    public static final String EXTRA_SCHEDULE = "schedule";
+    public static final String EXTRA_SCHEDULED_OPERATION = "scheduledOperation";
+    public static final String EXTRA_SCHEDULED_OPERATION_PAYLOAD = "scheduledOperationPayload";
+    public static final String EXTRA_ACTION = "action";
+    public static final String LOCK_TOKEN = "lockToken";
+    public static final String CONFIRM_INTENT = "confirmIntent";
+    public static final String LOCK_CODE = "lockCode";
+    private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
+    public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
+            "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
     public static final String ADMIN_MESSAGE = "message";
     public static final String IS_LOCKED = "lock";
     public static final String LOCK_MESSAGE = "lockMessage";
@@ -248,6 +264,7 @@ public class Constants {
     public static final String DEVICE_CSR_INFO = "CN=WSO2 Device";
     public static final String APP_LOCK_SERVICE = "AppLockService";
     public static final String CERT_INSTALL_NOTIFICATION_TAG = "cert_install_request";
+    public static final String PWD_REQUEST_NOTIFICATION_TAG = "pwd_request";
 
     /**
      * Request codes.
@@ -277,8 +294,6 @@ public class Constants {
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
 
     public static final String TAG = "EntgraIoTAgent";
-    public static final String MIME_TYPE = "text/html";
-    public static final String ENCODING_METHOD = "utf-8";
     public static final int DEFAULT_REPEAT_COUNT = 0;
     public static final int NOTIFIER_TYPE_FCM = 2;
     public static final String START_TIME = "startTime";
@@ -292,7 +307,6 @@ public class Constants {
     public static final int DEFAULT_INTERVAL = BuildConfig.DEFAULT_INTERVAL;
     public static final int DEFAULT_FCM_INTERVAL = BuildConfig.DEFAULT_FCM_INTERVAL;
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
-    public static final int CERT_INSTALL_ID = 10;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
     /**
@@ -385,6 +399,7 @@ public class Constants {
         public static final String DEVICE_RING = "DEVICE_RING";
         public static final String PASSCODE_POLICY = "PASSCODE_POLICY";
         public static final String NOTIFICATION = "NOTIFICATION";
+        public static final String DISPLAY_MESSAGE_CONFIGURATION = "DISPLAY_MESSAGE_CONFIGURATION";
         public static final String INSTALL_APPLICATION_BUNDLE = "INSTALL_APPLICATION_BUNDLE";
         public static final String WEBCLIP = "WEBCLIP";
         public static final String INSTALL_GOOGLE_APP = "INSTALL_GOOGLE_APP";
@@ -472,6 +487,8 @@ public class Constants {
         public static final String DISALLOW_BLUETOOTH_SHARING = "DISALLOW_BLUETOOTH_SHARING";
         public static final String DISALLOW_DATA_ROAMING = "DISALLOW_DATA_ROAMING";
         public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
+        public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
+        public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -605,6 +622,10 @@ public class Constants {
         public static final String NEW_SIM_IMSI = "NEW_SIM_IMSI";
         public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
+        public static final String AGENT_VERSION = "AGENT_VERSION";
+        public static final String IS_ROOTED = "IS_ROOTED";
+        public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
+        public static final String LOCK_TOKEN = "LOCK_TOKEN";
 
         private Device() {
             throw new AssertionError();
@@ -694,6 +715,7 @@ public class Constants {
         public static final String PROVISIONING_DONE = "Provisioning Done.";
         public static final String PROVISIONING_FAILED = "Provisioning Failed.";
         public static final String IS_WORKPROFILE_ENABLED_QR = "IS_WORKPROFILE_ENABLED_QR";
+        public static final String GOOGLE_ENTERPRISE_ENABLED = "GOOGLE_ENTERPRISE_ENABLED";
     }
 
     public final class PreferenceFlag {
@@ -713,6 +735,7 @@ public class Constants {
         public static final String CURRENT_INSTALLING_APP = "installingApplication";
         public static final String LAST_SERVER_CALL = "lastServerCall";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
+        public static final String USER_RESTRICTIONS_LIST = "USER_RESTRICTIONS_LIST";
 
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
@@ -733,11 +756,8 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
-        public static final String SHARED_DEFAULT_OWNERSHIP = "DefaultOwnership";
-        public static final String SHARED_DEFAULT_HOST = "DefaultHost";
 
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
-        public static final String SHARED_PREF_INSTALLED_APP = "appPackageName";
         public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
         public static final String APP_INSTALL_OPERATION_ID = "appInstallOperationId";
@@ -759,6 +779,10 @@ public class Constants {
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
 
         public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
+
+        public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
+        public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
+        public static final String SSID ="ssid";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -895,6 +919,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_PIN_AGE_IN_DAYS = "maxPINAgeInDays";
     public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
+    public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";
@@ -926,6 +951,8 @@ public class Constants {
     public static final String COSU_APP_FILE_NAME = "cosuAppFileName";
     public static final String APPLICATION_MGR_MIME = "application/vnd.android.package-archive";
     public static final String APPLICATION_PACKAGE_PREFIX = "package:";
+    public static final String APPLICATION_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_RESULT";
+    public static final String APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.UNINSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String WEB_CLIP = "WEB_CLIP";
@@ -962,5 +989,6 @@ public class Constants {
 
     public final class ServerVersion {
         public static final int IOTS_350 = 350;
+        public static final int IOTS_380 = 380;
     }
 }

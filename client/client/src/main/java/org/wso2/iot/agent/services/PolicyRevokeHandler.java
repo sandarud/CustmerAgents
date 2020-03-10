@@ -198,6 +198,11 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
+                    //to clear the shared preference when wifi policy revoking
+                    Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                    serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+                    context.startService(serviceIntent);
+                    Preference.removePreference(context, Constants.PreferenceFlag.AUTHORIZED_SSID);
                     break;
                 case Constants.Operation.GLOBAL_PROXY:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -227,16 +232,17 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_NETWORK_RESET:
                 case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
                 case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        revokeDeviceOwnerRestrictionPolicy(operation);
-                    }
+                case Constants.Operation.DISALLOW_BLUETOOTH:
+                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
+                case Constants.Operation.DISALLOW_DATA_ROAMING:
+                    revokeDeviceOwnerRestrictionPolicy(operation);
                     break;
+                case Constants.Operation.DISALLOW_INSTALL_APPS:
                 case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
                 case Constants.Operation.DISALLOW_APPS_CONTROL:
                 case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
                 case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-                case Constants.Operation.DISALLOW_INSTALL_APPS:
                 case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
                 case Constants.Operation.DISALLOW_OUTGOING_BEAM:
                 case Constants.Operation.DISALLOW_SHARE_LOCATION:
@@ -245,14 +251,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_SET_USER_ICON:
                 case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                 case Constants.Operation.DISALLOW_AUTOFILL:
-                case Constants.Operation.DISALLOW_BLUETOOTH:
-                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
-                case Constants.Operation.DISALLOW_DATA_ROAMING:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        revokeOwnersRestrictionPolicy(operation);
-                    }
+                    revokeOwnersRestrictionPolicy(operation);
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
@@ -288,6 +289,10 @@ public class PolicyRevokeHandler {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         revokeCertificate(operation);
                     }
+                    break;
+                case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+                    revokeDisplayMessage();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -362,12 +367,14 @@ public class PolicyRevokeHandler {
      * This method is used to remove an existing always-on VPN configuration.
      */
     private void disableAlwaysOnVpnPackage() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                try {
+                    devicePolicyManager.setAlwaysOnVpnPackage(deviceAdmin, null, false);
+                } catch (PackageManager.NameNotFoundException e) {
+                    // this will never happen since null is used to clear the restriction
+                }
             }
-        } catch (PackageManager.NameNotFoundException e) {
-            // this will never happen since null is used to clear the restriction
         }
     }
 
@@ -455,8 +462,8 @@ public class PolicyRevokeHandler {
      */
     private void revokeBackupPolicy(Operation operation) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
-                        || devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)
+                        ) {
             devicePolicyManager.setBackupServiceEnabled(deviceAdmin, false);
         } else {
             Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
@@ -563,6 +570,7 @@ public class PolicyRevokeHandler {
         devicePolicyManager.setPasswordMinimumLetters(deviceAdmin, 0);
         devicePolicyManager.setPasswordMinimumSymbols(deviceAdmin, 0);
         devicePolicyManager.setPasswordMinimumNumeric(deviceAdmin, 0);
+        devicePolicyManager.setMaximumTimeToLock(deviceAdmin, 0);
     }
 
     /**
@@ -601,18 +609,22 @@ public class PolicyRevokeHandler {
      *
      * @param operation - Operation object.
      */
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeOwnersRestrictionPolicy(Operation operation) {
-        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
-                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
+            Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                    .USER_RESTRICTIONS_LIST, operation.getCode());
         }
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeDeviceOwnerRestrictionPolicy(Operation operation) {
-        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
             devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
+            Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                    .USER_RESTRICTIONS_LIST, operation.getCode());
         }
     }
 
@@ -683,6 +695,16 @@ public class PolicyRevokeHandler {
                 devicePolicyManager.setPermissionPolicy(deviceAdmin, DevicePolicyManager.PERMISSION_POLICY_PROMPT);
                 Preference.putString(context, Constants.RuntimePermissionPolicy.PERMITTED_APP_DATA, "");
             }
+        }
+    }
+
+    private void revokeDisplayMessage() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                devicePolicyManager.setDeviceOwnerLockScreenInfo(deviceAdmin, null);
+            }
+            devicePolicyManager.setLongSupportMessage(deviceAdmin, null);
+            devicePolicyManager.setShortSupportMessage(deviceAdmin, null);
         }
     }
 

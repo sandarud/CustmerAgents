@@ -32,13 +32,11 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -72,13 +70,13 @@ public class QRScanActivity extends AppCompatActivity {
     private static final String TAG = QRScanActivity.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
-    private String content;
     private String token;
     private String serverIp;
     private String enrollmentType;
     private boolean mServiceBound = false;
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
+    private boolean isGoogleWorkProfile = false;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -122,6 +120,13 @@ public class QRScanActivity extends AppCompatActivity {
                                 getResources().getString(R.string.button_ok), null);
                 alertDialog.show();
             }
+
+            if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
+                    && Constants.DEFAULT_OWNERSHIP != null && !Constants.DEFAULT_OWNERSHIP.isEmpty()) {
+                enrollAgentCredentials(Constants.DEFAULT_HOSTNAME, Constants.DEFAULT_OWNERSHIP,
+                        Constants.DEFAULT_TENANT, Constants.DEFAULT_USERNAME,
+                        Constants.DEFAULT_PASSWORD);
+            }
         }
     };
     private ProgressDialog progressDialog;
@@ -162,15 +167,21 @@ public class QRScanActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
-        IntentIntegrator scanIntegrator = new IntentIntegrator(QRScanActivity.this);
-        scanIntegrator.setPrompt("Scan");
-        scanIntegrator.setBeepEnabled(true);
-        scanIntegrator.setCameraId(0);
-        scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
-        scanIntegrator.setOrientationLocked(false);
-        scanIntegrator.setBarcodeImageEnabled(true);
-        scanIntegrator.initiateScan();
-        startService();
+
+        if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
+                && Constants.DEFAULT_OWNERSHIP != null) {
+            startService();
+        } else {
+            IntentIntegrator scanIntegrator = new IntentIntegrator(QRScanActivity.this);
+            scanIntegrator.setPrompt("Scan");
+            scanIntegrator.setBeepEnabled(true);
+            scanIntegrator.setCameraId(0);
+            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
+            scanIntegrator.setOrientationLocked(false);
+            scanIntegrator.setBarcodeImageEnabled(true);
+            scanIntegrator.initiateScan();
+            startService();
+        }
     }
 
     private void enrollAgent(String host, String type, String token) {
@@ -215,6 +226,48 @@ public class QRScanActivity extends AppCompatActivity {
         }
     }
 
+    private void enrollAgentCredentials(String host, String type, String tenantDomain,
+                                        String username, String password) {
+        if (!mServiceBound) {
+            Log.e(TAG, "Enrollment service not running");
+            return;
+        }
+        progressDialog = ProgressDialog
+                .show(QRScanActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
+        try {
+            enrollmentService.enrollWithCredentials(host, type, tenantDomain, username,
+                    password, new ILicenseCallback.Stub() {
+                @Override public void onLicensePrompt(final String licenseText) {
+                    Log.i(TAG, "Prompting accept licence");
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            if (progressDialog != null && progressDialog.isShowing()) {
+                                progressDialog.dismiss();
+
+                            }
+                            showAgreement(licenseText, getString(R.string.txt_policy_agreement));
+                        }
+                    });
+
+                }
+            }, new IResultCallback.Stub() {
+                @Override
+                public void onSuccess(String msg) {
+                    Log.i(TAG, "Enrollment success: " + msg);
+                    isInitializing = true;
+                }
+
+                @Override
+                public void onFail(String msg) {
+                    Log.i(TAG, "Enrollment failed: " + msg);
+                }
+            });
+        } catch (Exception e) {
+            Log.i(TAG, "IResultCallback registering failed " + e);
+        }
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -227,7 +280,7 @@ public class QRScanActivity extends AppCompatActivity {
         }
         if (scanningResult != null) {
             if (scanningResult.getContents() != null) {
-                content = scanningResult.getContents();
+                String content = scanningResult.getContents();
                 try {
                     JSONObject qrCodeData = new JSONObject(content);
                     JSONObject provisioningData = qrCodeData.getJSONObject(Constants.PROVISIONING_ADMIN_EXTRAS_BUNDLE);
@@ -241,24 +294,30 @@ public class QRScanActivity extends AppCompatActivity {
                         enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                         if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
-                            if (enrollmentType.equals(Constants.WORK_PROFILE)) {
-                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                            if (enrollmentType.equals(Constants.WORK_PROFILE) || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                         Constants.OWNERSHIP_BYOD);
                             } else {
-                                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP,
+                                Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                         enrollmentType);
                             }
-                            Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST, serverIp);
+                            CommonUtils.saveHostDetails(this, serverIp);
 
-                            if (enrollmentType.equals(Constants.WORK_PROFILE) && CommonUtils
+                            if (enrollmentType.equals(Constants.WORK_PROFILE)
+                                    || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE) && CommonUtils
                                     .hasWorkProfileCapability(this)) {
+
+                                if (enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {
+                                    isGoogleWorkProfile = true;
+                                }
+
                                 startWorkProfileManager();
 
                             } else {
                                 if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
                                         .equals(Constants.OWNERSHIP_COPE)) {
 
-                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfo.class);
+                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
                                     startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
 
                                 } else {
@@ -306,6 +365,7 @@ public class QRScanActivity extends AppCompatActivity {
         workProfileIntent.putExtra(Constants.PROVISIONING_SERVER_IP, serverIp);
         workProfileIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, enrollmentType);
         workProfileIntent.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
+        workProfileIntent.putExtra(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED, isGoogleWorkProfile);
         workProfileIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(workProfileIntent);
         finish();
@@ -339,8 +399,8 @@ public class QRScanActivity extends AppCompatActivity {
                 dialog.setContentView(R.layout.dialog_license);
                 dialog.setCancelable(false);
 
-                WebView webView = dialog.findViewById(R.id.webViewLicense);
-                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE, Constants.ENCODING_METHOD, null);
+                TextView textView = dialog.findViewById(R.id.webViewLicense);
+                CommonDialogUtils.setTextAsHtml(textView, licenseText);
 
                 TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
                 textViewTitle.setText(title);

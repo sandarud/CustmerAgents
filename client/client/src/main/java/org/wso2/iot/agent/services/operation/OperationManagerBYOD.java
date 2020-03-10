@@ -42,9 +42,11 @@ import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.util.Base64;
+import android.util.Log;
+
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
-import android.util.Log;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -195,29 +197,10 @@ public class OperationManagerBYOD extends OperationManager {
 
     @Override
     public void clearPassword(Operation operation) {
-        try {
-            getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-            getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-            getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                    DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-            getDevicePolicyManager().lockNow();
-            getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                    DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Password cleared");
-            }
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-        } catch (SecurityException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                operation.setOperationResponse(getContextResources().getString(R.string.error_clear_passcode_nougat));
-            } else {
-                operation.setOperationResponse(getContextResources().getString(R.string.error_clear_passcode));
-            }
-            getResultBuilder().build(operation);
-        }
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override
@@ -261,17 +244,21 @@ public class OperationManagerBYOD extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
-                    getApplicationManager().installApp(appUrl, schedule, operation);
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    }
+                    getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                 } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -283,7 +270,7 @@ public class OperationManagerBYOD extends OperationManager {
                     triggerGooglePlayApp(operation.getId(), appUrl);
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP) ){
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
@@ -366,43 +353,11 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-        String password = null;
-
-        try {
-            JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
-            if (!lockData.isNull(getContextResources().getString(R.string.intent_extra_lock_code))) {
-                password =
-                        (String) lockData.get(getContextResources().getString(R.string.intent_extra_lock_code));
-            }
-
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-            if (password != null && !password.isEmpty()) {
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || getDevicePolicyManager()
-                        .isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                    getDevicePolicyManager().resetPassword(password,
-                            DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                    getDevicePolicyManager().lockNow();
-                } else {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Operation not supported.");
-                    getResultBuilder().build(operation);
-                    Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-                }
-            }
-
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Lock code changed");
-            }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
+    public void changeLockCode(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

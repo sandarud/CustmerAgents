@@ -163,6 +163,7 @@ public class NotificationService extends BroadcastReceiver {
                     .setSmallIcon(R.drawable.ic_notifications_white_24dp)   // required
                     .setContentText(context.getString(R.string.app_name)) // required
                     .setDefaults(android.app.Notification.DEFAULT_ALL)
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(messageText))
                     .setAutoCancel(true)
                     .setContentIntent(pendingIntent)
                     .setTicker(messageText)
@@ -181,6 +182,7 @@ public class NotificationService extends BroadcastReceiver {
                             .setDefaults(android.app.Notification.DEFAULT_VIBRATE)
                             .setDefaults(android.app.Notification.DEFAULT_SOUND)
                             .setCategory(android.app.Notification.CATEGORY_CALL)
+                            .setStyle(new NotificationCompat.BigTextStyle().bigText(messageText))
                             .setOngoing(true)
                             .setOnlyAlertOnce(true)
                             .setTicker(context.getResources().getString(R.string.txt_notification))

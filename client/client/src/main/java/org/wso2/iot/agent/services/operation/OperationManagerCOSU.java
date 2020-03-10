@@ -46,6 +46,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
 
 import androidx.annotation.RequiresApi;
@@ -122,24 +123,6 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void clearPassword(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
-
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-        getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-        getDevicePolicyManager().lockNow();
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Password cleared");
-        }
-    }
-
-    @Override
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
@@ -179,14 +162,43 @@ public class OperationManagerCOSU extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                     }
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    } else if (data.has(Constants.AppRestriction.PACKAGE_NAME)) {
+                        packageName = data.getString(Constants.AppRestriction.PACKAGE_NAME);
+                    }
+
+                    if (packageName != null) {
+                        Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
+                        Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+
+                        if (existingItems != null && !existingItems.isEmpty()) {
+                            existingItems.add(packageName);
+                            updatedItems.addAll(existingItems);
+                        } else {
+                            updatedItems.add(packageName);
+                        }
+                        getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(),
+                                updatedItems.toArray(new String[0]));
+                        updatedItems.remove(Constants.AGENT_PACKAGE);
+                        Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+                    }
+                    operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                    getResultBuilder().build(operation);
+                    getApplicationManager().installApp(appUrl, schedule, operation, packageName);
+
+                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                    appUrl = data.getString(Constants.APP_IDENTIFIER);
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     if (data.has(Constants.APP_IDENTIFIER)) {
                         String packageName =
                                 data.getString(Constants.APP_IDENTIFIER);
@@ -204,13 +216,6 @@ public class OperationManagerCOSU extends OperationManager {
                         updatedItems.remove(Constants.AGENT_PACKAGE);
                         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
                     }
-                    operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                    getResultBuilder().build(operation);
-                    getApplicationManager().installApp(appUrl, schedule, operation);
-
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
-                    appUrl = data.getString(Constants.APP_IDENTIFIER);
-                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
                             operation.getId());
@@ -229,7 +234,7 @@ public class OperationManagerCOSU extends OperationManager {
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) ||
                         type.equalsIgnoreCase(Constants.WEB_CLIP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
@@ -274,12 +279,12 @@ public class OperationManagerCOSU extends OperationManager {
         }
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            type = appData.getString(getContextResources().getString(R.string.app_type));
+            type = appData.getString(Constants.EXTRA_TYPE);
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) ||
                     Constants.WEB_CLIP.equalsIgnoreCase(type)) {
-                String appUrl = appData.getString(getContextResources().getString(R.string.app_url));
+                String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
                 JSONObject payload = new JSONObject();
@@ -292,8 +297,8 @@ public class OperationManagerCOSU extends OperationManager {
                 handleWebClip(payload.toString(),operationType);
             } else {
                 packageName = appData.getString(Constants.APP_IDENTIFIER);
-                if (appData.has(getContextResources().getString(R.string.app_schedule))) {
-                    schedule = appData.getString(getContextResources().getString(R.string.app_schedule));
+                if (appData.has(Constants.EXTRA_SCHEDULE)) {
+                    schedule = appData.getString(Constants.EXTRA_SCHEDULE);
                     operation.setOperationResponse("Scheduling to execute at " + schedule);
                 }
 
@@ -432,38 +437,6 @@ public class OperationManagerCOSU extends OperationManager {
         getResultBuilder().build(operation);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Encryption process started");
-        }
-    }
-
-    @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-        String password = null;
-
-        try {
-            JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
-            if (!lockData.isNull(getContextResources().getString(R.string.intent_extra_lock_code))) {
-                password =
-                        (String) lockData.get(getContextResources().getString(R.string.intent_extra_lock_code));
-            }
-
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-            if (password != null && !password.isEmpty()) {
-                getDevicePolicyManager().resetPassword(password,
-                        DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                getDevicePolicyManager().lockNow();
-            }
-
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Lock code changed");
-            }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
 

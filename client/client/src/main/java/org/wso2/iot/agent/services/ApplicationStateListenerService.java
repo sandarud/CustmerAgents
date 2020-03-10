@@ -48,7 +48,7 @@ import java.util.Calendar;
 
 public class ApplicationStateListenerService extends IntentService implements AlertEventListener {
 
-    private static final String TAG = ApplicationStateListenerService.class.getName();
+    private static final String TAG = ApplicationStateListenerService.class.getSimpleName();
 
     public ApplicationStateListenerService() {
         super(TAG);
@@ -64,8 +64,7 @@ public class ApplicationStateListenerService extends IntentService implements Al
         }
         switch (intent.getAction()) {
             case Intent.ACTION_PACKAGE_ADDED:
-                //noinspection ConstantConditions
-                if (!Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
+                if (!Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                         .equals(Constants.OWNERSHIP_COSU)) {
                     applyEnforcement(intent.getData().getEncodedSchemeSpecificPart());
                 }

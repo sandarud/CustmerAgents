@@ -27,12 +27,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkRequest;
+import android.net.wifi.WifiInfo;
+import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.core.app.NotificationCompat;
 
@@ -61,9 +67,10 @@ public class AgentForegroundService extends Service {
     private Handler mHandler;
     private Intent syncServiceIntent;
     private String accessToken = null;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private ConnectivityManager connectivityManager;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
-
         @Override
         public void onServiceDisconnected(ComponentName name) {
             enrollmentServiceBound = false;
@@ -131,9 +138,61 @@ public class AgentForegroundService extends Service {
         }
     };
 
+    public void registerNetworkCallbackMethod() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+                    Constants.PreferenceFlag.AUTHORIZED_SSID);
+            if (authorizedSsid != null) {
+                connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+                NetworkRequest networkRequest = new NetworkRequest.Builder().build();
+                networkCallback = new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onAvailable(Network network) {
+                        String authorizedSsid = Preference.getString(AgentForegroundService.this,
+                                Constants.PreferenceFlag.AUTHORIZED_SSID);
+                        if (authorizedSsid != null) {
+                            WifiManager wifiManager;
+                            String connectedSsid;
+                            wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                            WifiInfo info = wifiManager.getConnectionInfo();
+                            connectedSsid = info.getSSID();
+                            String authorizedSsidToCompare = "\"" + authorizedSsid + "\"";
+                            if (!authorizedSsidToCompare.equals(connectedSsid)) {
+                                //to restrict the other unauthorized wifi networks
+                                wifiManager.disconnect();
+                                Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
+                                        + authorizedSsid + "\"", Toast.LENGTH_SHORT).show();
+                                Log.i(TAG, "Disconnected from the unauthorized wifi network");
+                            } else {
+                                Toast.makeText(getApplicationContext(), "Connected", Toast.LENGTH_SHORT).show();
+                                Log.i(TAG, "Connected to the authorized wifi network");
+                            }
+                        }
+                    }
+                };
+                connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
+                Log.i(TAG, "Register the network callback");
+            }
+        }
+    }
+
+    public void unregisterNetworkCallbackMethod() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+                    Constants.PreferenceFlag.AUTHORIZED_SSID);
+            if (authorizedSsid != null) {
+                connectivityManager.unregisterNetworkCallback(networkCallback);
+                Log.i(TAG, "Unregister the network callback");
+            }
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        //register the network callback to force connect to authorized wifi network connection
+        registerNetworkCallbackMethod();
+        mHandler = new Handler();
         Log.i(TAG, "Creating agent foreground service");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -147,11 +206,11 @@ public class AgentForegroundService extends Service {
 
         NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this,
                 Constants.NOTIFICATION_CHANNEL_ID).setOngoing(true)
-                .setSmallIcon(R.drawable.ic_stat_entgra_logo)
+                .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(getResources().getString(R.string.app_name))
                 .setContentText(getResources().getString(R.string.background_service_message))
                 .setPriority(NotificationCompat.PRIORITY_LOW);
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             notificationBuilder.setCategory(Notification.CATEGORY_SERVICE);
         }
         Notification notification = notificationBuilder.build();
@@ -174,16 +233,18 @@ public class AgentForegroundService extends Service {
                 stopAgentService();
                 return START_NOT_STICKY;
             } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
-                if (intent.hasExtra(Constants.PROVISIONING_TOKEN)) {
+                if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
+                        .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
+                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                            intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
                     accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
                     Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
                     enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
                     startService(enrollmentServiceIntent);
                     bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
 
-                    //noinspection ConstantConditions
-                    if (Constants.OWNERSHIP_COSU
-                            .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+                    if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
+                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                         Intent kioskIntent = new Intent(this, KioskActivity.class);
                         kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(kioskIntent);
@@ -202,6 +263,10 @@ public class AgentForegroundService extends Service {
                 startService(enrollmentServiceIntent);
                 bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
                 return START_NOT_STICKY;
+            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION.equals(intent.getAction())) {
+                registerNetworkCallbackMethod();
+            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION.equals(intent.getAction())) {
+                unregisterNetworkCallbackMethod();
             }
         }
 
@@ -226,7 +291,6 @@ public class AgentForegroundService extends Service {
         }
 
         isServiceRunning = true;
-        mHandler = new Handler();
         mHandler.post(syncMessages);
         return START_STICKY;
     }
@@ -243,6 +307,8 @@ public class AgentForegroundService extends Service {
         }
         super.onDestroy();
         Log.i(TAG, "Destroyed agent background service");
+        //unregister the network callback
+        unregisterNetworkCallbackMethod();
     }
 
     public void stopAgentService() {
@@ -290,10 +356,14 @@ public class AgentForegroundService extends Service {
     }
 
     public void requestImmediateSync() {
-        isServiceRunning = false;
-        mHandler.removeCallbacks(syncMessages);
-        isServiceRunning = true;
-        mHandler.postDelayed(syncMessages, 5000);
+        if (mHandler != null) {
+            isServiceRunning = false;
+            mHandler.removeCallbacks(syncMessages);
+            isServiceRunning = true;
+            mHandler.postDelayed(syncMessages, 5000);
+        } else {
+            Log.e(TAG, "mHandler is null");
+        }
     }
 
     public class LocalBinder extends Binder {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?><!--
- ~ Copyright (c) 2014, Entgra Inc. (http://www.Entgra.org) All Rights Reserved.
+ ~ Copyright (c) 2014, Entgra.io. (http://entgra.io) All Rights Reserved.
  ~
- ~ Entgra Inc. licenses this file to you under the Apache License,
+ ~ Entgra (pvt) Ltd licenses this file to you under the Apache License,
  ~ Version 2.0 (the "License"); you may not use this file except
  ~ in compliance with the License.
  ~ You may obtain a copy of the License at
@@ -76,7 +76,6 @@
     <string name="intent_extra_server_port">serverPort</string>
     <string name="intent_extra_shared_secret">sharedSecret</string>
     <string name="intent_extra_dns">dnsServer</string>
-    <string name="intent_extra_lock_code">lockCode</string>
     <string name="intent_extra_identity">identity</string>
     <string name="intent_extra_title">title</string>
     <string name="intent_extra_type">type</string>
@@ -395,14 +394,19 @@
     <string name="txt_start">Start</string>
     <string name="txt_launch">Launch</string>
     <string name="txt_no_apps_available">No apps available</string>
-    <string name="txt_device_initializing">Your device is being initialized. This may take several minutes.</string>
+    <string name="txt_device_initializing">Your device is being initialized.
+        This may take several minutes.</string>
     <string name="txt_launch_the_app">Please click here to launch the app</string>
     <string name="txt_dismiss">Dismiss</string>
+    <string name="txt_pswd_reset_authorization_title">Authorize remote password reset</string>
+    <string name="txt_pswd_reset_authorization_msg">Please provide your password to authorize remote
+        password reset via Entgra Device Management Agent</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Install Certificate</string>
     <string name="msg_cert_install_request">Your organization admin wants to install a certificate on
         your mobile.</string>
+    <string name="txt_cli_provision">Please wait until the device is provisioned via ADB</string>
 
     <!--    Accessibility Service    -->
     <string name="accessibility_service_label">Entgra IoT Remote Touch</string>

@@ -139,10 +139,17 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.ENROLLMENT_APP_INSTALL:
 			case Constants.Operation.CORRECTIVE_POLICY:
 				return operation;
+			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+				return buildDisplayMessageOperation(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
 			default:
-				throw new AndroidAgentException("Invalid operation code received");
+				String msg = "Operation '" + operation.getCode() + "' is not supported";
+				operation.setId(INVALID_FLAG);
+				operation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+				operation.setOperationResponse(msg);
+				Log.w(TAG, msg);
+				return operation;
 		}
 	}
 
@@ -288,6 +295,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildCOSUProfileConfigurationOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildDisplayMessageOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

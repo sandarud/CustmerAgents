@@ -21,7 +21,7 @@
         android:layout_below="@+id/textViewDeviceNameTitle"
         android:layout_margin="10dp">
 
-        <WebView
+        <TextView
             android:id="@+id/webViewLicense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />

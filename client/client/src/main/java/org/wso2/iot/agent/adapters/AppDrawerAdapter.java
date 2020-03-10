@@ -100,9 +100,10 @@ public class AppDrawerAdapter extends BaseAdapter {
             String title = null;
             try {
                 JSONObject webClipData = new JSONObject(packageName);
-                title = webClipData.getString(context.getResources().getString(R.string.intent_extra_title));
+                if (webClipData.has(context.getResources().getString(R.string.intent_extra_title))) {
+                    title = webClipData.getString(context.getResources().getString(R.string.intent_extra_title));
+                }
             } catch (JSONException e) {
-                Log.e(TAG, "Issue occurred with getting JSONObject from package name '" + packageName + "'");
             }
 
             ApplicationInfo applicationInfo = null;

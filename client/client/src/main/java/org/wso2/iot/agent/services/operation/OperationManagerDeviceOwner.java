@@ -26,9 +26,11 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import androidx.annotation.RequiresApi;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.Log;
+
+import androidx.annotation.RequiresApi;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -99,24 +101,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void clearPassword(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        getResultBuilder().build(operation);
-
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-        getDevicePolicyManager().resetPassword(Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STRING,
-                DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-        getDevicePolicyManager().lockNow();
-        getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(),
-                DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Password cleared");
-        }
-    }
-
-    @Override
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION)||
@@ -156,19 +140,23 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if(data.has(getContextResources().getString(R.string.app_schedule))){
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if(data.has(Constants.EXTRA_SCHEDULE)){
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                         operation.setOperationResponse("Scheduling to execute at " + schedule);
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    }
                     try {
-                        getApplicationManager().installApp(appUrl, schedule, operation);
+                        getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                     } catch (AndroidAgentException e) {
                         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                         operation.setOperationResponse(e.getMessage());
@@ -182,7 +170,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
@@ -262,38 +250,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
         getResultBuilder().build(operation);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Encryption process started");
-        }
-    }
-
-    @Override
-    public void changeLockCode(Operation operation) throws AndroidAgentException {
-        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-        String password = null;
-
-        try {
-            JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
-            if (!lockData.isNull(getContextResources().getString(R.string.intent_extra_lock_code))) {
-                password =
-                        (String) lockData.get(getContextResources().getString(R.string.intent_extra_lock_code));
-            }
-
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-            if (password != null && !password.isEmpty()) {
-                getDevicePolicyManager().resetPassword(password,
-                                                       DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY);
-                getDevicePolicyManager().lockNow();
-            }
-
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Lock code changed");
-            }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing CHANGE_LOCK_CODE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
 

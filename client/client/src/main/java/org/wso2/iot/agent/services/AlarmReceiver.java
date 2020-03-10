@@ -41,7 +41,6 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.Constants;
@@ -59,34 +58,31 @@ public class AlarmReceiver extends BroadcastReceiver {
 			Log.d(TAG, "Recurring alarm; requesting alarm service.");
 		}
 
-		if (intent.hasExtra(context.getResources().getString(R.string.alarm_scheduled_operation))) {
-			String operationCode = intent.getStringExtra(context.getResources()
-					.getString(R.string.alarm_scheduled_operation));
+		if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION)) {
+			String operationCode = intent.getStringExtra(Constants.EXTRA_SCHEDULED_OPERATION);
 			ApplicationManager applicationManager = new ApplicationManager(context
 					.getApplicationContext());
 			if (Constants.DEBUG_MODE_ENABLED) {
 				Log.d(TAG, "Triggering scheduled operation: " + operationCode);
 			}
 			if(operationCode != null && operationCode.trim().equals(Constants.Operation.INSTALL_APPLICATION)) {
-				String appUrl = intent.getStringExtra(context.getResources().getString(R.string.app_url));
+				String appUrl = intent.getStringExtra(Constants.EXTRA_URL);
 				Operation operation = null;
-                if (intent.hasExtra(context.getResources().getString(R.string.alarm_scheduled_operation_payload)))				{
-                    Bundle bundle = intent.getBundleExtra(context.getResources()
-                            .getString(R.string.alarm_scheduled_operation_payload));
-                    operation = (Operation) bundle.getSerializable(context.getResources()
-                            .getString(R.string.alarm_scheduled_operation_payload));
+                if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD)) {
+                    Bundle bundle = intent.getBundleExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD);
+                    operation = (Operation) bundle.getSerializable(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD);
                 }
 				try {
-					applicationManager.installApp(appUrl, null, operation);
+					applicationManager.installApp(appUrl, null, operation, 
+							intent.getStringExtra(Constants.EXTRA_URL));
 				} catch (AndroidAgentException e) {
 					Log.e(TAG, "This is very unlikely to happen since schedule is null");
 				}
 			} else if(operationCode != null && operationCode.trim().equals(Constants.Operation.UNINSTALL_APPLICATION)) {
-				String packageUri = intent.getStringExtra(context.getResources().getString(R.string.app_uri));
+				String packageUri = intent.getStringExtra(Constants.EXTRA_PACKAGE_NAME);
                 Operation operation = null;
-                if (intent.hasExtra(context.getResources().getString(R.string.alarm_scheduled_operation_payload))) {
-                    operation = (Operation) intent.getSerializableExtra(context.getResources()
-							.getString(R.string.alarm_scheduled_operation_payload));
+                if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD)) {
+                    operation = (Operation) intent.getSerializableExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD);
                 }
                 try {
                     applicationManager.uninstallApplication(packageUri, operation, null);

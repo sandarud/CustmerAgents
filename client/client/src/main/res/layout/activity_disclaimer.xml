@@ -67,7 +67,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="0.5"
-            android:background="@drawable/btn_orange_non_prominent"
+            android:background="@drawable/btn_non_prominent"
             android:text="@string/button_exit"
             android:textColor="@color/non_prominent_button_text" />
 
@@ -80,7 +80,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="0.5"
-            android:background="@drawable/btn_orange"
+            android:background="@drawable/btn_prominent"
             android:text="@string/button_continue"
             android:textColor="@color/white" />
     </LinearLayout>

@@ -58,21 +58,31 @@ public class DisclaimerActivity extends Activity {
             @Override
             public void onClick(View v) {
                 Class<?> nextActivityClass;
-                if (Constants.OWNERSHIP_COSU.equals(Preference
-                        .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))
-                        && Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
-                    nextActivityClass = KioskActivity.class;
+                if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
+                        && Constants.DEFAULT_OWNERSHIP != null && !Constants.DEFAULT_OWNERSHIP.isEmpty()) {
+                    Preference.putString(DisclaimerActivity.this,
+                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                            Constants.DEFAULT_OWNERSHIP);
+                    Intent intent = new Intent(DisclaimerActivity.this, QRScanActivity.class);
+                    startActivity(intent);
+                    finish();
                 } else {
-                    if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
-                        nextActivityClass = AlreadyRegisteredActivity.class;
+                    if (Constants.OWNERSHIP_COSU.equals(Preference
+                            .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
+                            && Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
+                        nextActivityClass = KioskActivity.class;
                     } else {
-                        nextActivityClass = EnrollmentSelectionActivity.class;
+                        if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
+                            nextActivityClass = AlreadyRegisteredActivity.class;
+                        } else {
+                            nextActivityClass = EnrollmentSelectionActivity.class;
+                        }
                     }
+                    Intent intent = new Intent(getApplicationContext(), nextActivityClass);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(intent);
+                    finish();
                 }
-                Intent intent = new Intent(getApplicationContext(), nextActivityClass);
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                startActivity(intent);
-                finish();
             }
         });
         Button btnExit = findViewById(R.id.btn_exit);

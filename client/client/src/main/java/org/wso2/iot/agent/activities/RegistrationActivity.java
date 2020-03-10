@@ -49,10 +49,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import androidx.annotation.NonNull;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.WindowManager;
+
+import androidx.annotation.NonNull;
 
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
@@ -65,7 +66,6 @@ import com.google.firebase.iid.InstanceIdResult;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.beans.EnterpriseUserDevice;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -107,7 +107,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		if (extras != null) {
 			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
 				String fromActivity = extras.getString(Constants.FROM_ACTIVITY_NAME);
-				if(Constants.GOOGLE_ENTERPRISE_ENABLED
+				if(Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)
 						&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 						&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
 						&& PinCodeActivity.class.getSimpleName().equals(fromActivity)){
@@ -141,12 +141,12 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				null);
 		if (skipGoogleRegistration) {
 			Log.i(TAG, "Skip Google registration as it is already done");
-			registerDevices();
+			loadAlreadyRegisteredActivity();
 		} else {
 			Log.i(TAG, "Attempt to create a Google account");
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 					&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& Constants.GOOGLE_ENTERPRISE_ENABLED) {
+					&& Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
 
 				WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
 					@Override
@@ -419,7 +419,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					CommonDialogUtils.stopProgressDialog(progressDialog);
 
 					String responseText = result.get(Constants.RESPONSE);
-					if (responseText.contains("Google response token")) {
+					if (responseText != null && responseText.contains("Google response token")) {
 						String token = responseText.split("Google response token")[1];
 
 						final ComponentName cdmAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
@@ -452,9 +452,8 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 								});
 
 					} else {
-						//noinspection ConstantConditions //Ignore as this is set by build.prop
 						if (Constants.OWNERSHIP_COSU
-								.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+								.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 							loadKioskActivity();
 						} else {
 							loadAlreadyRegisteredActivity();
@@ -469,8 +468,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			}
 		} else if (Constants.POLICY_REQUEST_CODE == requestCode) {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
-			//noinspection ConstantConditions //Ignore as this is set by build.prop
-			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 				loadKioskActivity();
 			} else {
 				loadAlreadyRegisteredActivity();
@@ -481,8 +479,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				displayConnectionError();
 			} else {
 				CommonDialogUtils.stopProgressDialog(progressDialog);
-				//noinspection ConstantConditions //Ignore as this is set by build.prop
-				if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+				if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 					loadKioskActivity();
 				} else {
 					loadAlreadyRegisteredActivity();

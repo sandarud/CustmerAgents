@@ -36,8 +36,8 @@ android {
         targetSdkVersion 28
         multiDexEnabled true
 
-        versionCode 4000001
-        versionName "4.0.1"
+        versionCode 4000007
+        versionName "4.0.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -67,7 +67,13 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"BYOD\""
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            //The apps that need to hide from KIOSK app drawer
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -207,7 +213,14 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"COPE\""
+
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            //The apps that need to hide from KIOSK app drawer
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -347,7 +360,14 @@ android {
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
             // BYOD or COPE. If you are using the mutual SSL authentication
             // This value must be set to a value other than null.
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"COPE\""
+
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            //The apps that need to hide from KIOSK app drawer
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -480,6 +500,13 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // DISCLAIMER_ENABLED: Show disclaimer activity before start registrations.
             buildConfigField "boolean", "DISCLAIMER_ENABLED", "true"
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+            buildConfigField "String", "DEFAULT_USERNAME", "null"
+            buildConfigField "String", "DEFAULT_TENANT", "null"
+            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            //The apps that need to hide from KIOSK app drawer
+            buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
@@ -639,12 +666,12 @@ dependencies {
     implementation('com.googlecode.json-simple:json-simple:1.1.1') {
         exclude module: 'junit'
     }
-    implementation 'androidx.appcompat:appcompat:1.1.0'
+    implementation 'androidx.appcompat:appcompat:1.1.0-rc01'
     implementation 'com.google.android.material:material:1.0.0'
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.1.0'
     implementation 'com.google.android.gms:play-services-location:17.0.0'
-    implementation 'com.google.firebase:firebase-messaging:20.0.0'
+    implementation 'com.google.firebase:firebase-messaging:20.1.0'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.8.7'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.6.4'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.6.4'
@@ -658,7 +685,7 @@ dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'org.apache.commons:commons-lang3:3.6'
     implementation 'com.github.lzyzsd:circleprogress:1.2.1'
-    implementation 'androidx.recyclerview:recyclerview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.scottyab:rootbeer-lib:0.0.7'
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'dependancies')

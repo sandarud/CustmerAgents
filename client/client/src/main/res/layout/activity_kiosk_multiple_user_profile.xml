@@ -42,7 +42,7 @@
             android:layout_width="75dp"
             android:layout_height="35dp"
             android:layout_alignParentEnd="true"
-            android:background="@drawable/btn_orange"
+            android:background="@drawable/btn_prominent"
             android:text="@string/btn_sign_out"
             android:textSize="12sp" />
 

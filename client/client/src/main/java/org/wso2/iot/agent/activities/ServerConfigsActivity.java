@@ -66,18 +66,17 @@ public class ServerConfigsActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 
-		if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
-			CommonUtils.saveHostDetails(this, Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_HOST));
+		if (Constants.DEFAULT_HOSTNAME != null) {
+			CommonUtils.saveHostDetails(this, Constants.DEFAULT_HOSTNAME);
 		}
 
-		//noinspection ConstantConditions
 		if (Constants.OWNERSHIP_COSU
-				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 			Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
 			finish();
-		} else if (Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_HOST) != null) {
+		} else if (Constants.DEFAULT_HOSTNAME != null) {
 			startAuthenticationActivity();
 			finish();
 		}
@@ -110,15 +109,14 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		// check if we have the IP saved previously.
 		if (StringUtils.isNoneEmpty(serverUrl)) {
 			editTextServerIP.setText(serverUrl);
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_prominent);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnStartRegistration.setEnabled(true);
 			btnStartRegistration.invalidate();
 		}
 
         if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-			//noinspection ConstantConditions
-			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+			if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 				Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 				intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 				startActivity(intent);
@@ -160,11 +158,11 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		}
 
 		if (isReady) {
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_orange);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_prominent);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnStartRegistration.setEnabled(true);
 		} else {
-			btnStartRegistration.setBackgroundResource(R.drawable.btn_grey);
+			btnStartRegistration.setBackgroundResource(R.drawable.btn_disabled);
 			btnStartRegistration.setTextColor(ContextCompat.getColor(this, R.color.black));
 			btnStartRegistration.setEnabled(false);
 		}

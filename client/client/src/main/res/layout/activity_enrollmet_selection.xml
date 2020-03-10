@@ -62,7 +62,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/btn_orange"
+                    android:background="@drawable/btn_prominent"
                     android:text="@string/txt_enroll_with_qr"
                     android:textColor="@color/white" />
 
@@ -72,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/btn_orange_non_prominent"
+                    android:background="@drawable/btn_non_prominent"
                     android:text="@string/txt_namual_enrollment"
                     android:textColor="@color/non_prominent_button_text" />
 

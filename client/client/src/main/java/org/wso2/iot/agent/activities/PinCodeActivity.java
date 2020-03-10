@@ -103,13 +103,12 @@ public class PinCodeActivity extends AppCompatActivity {
 		btnPin.setTag(TAG_BTN_SET_PIN);
 		btnPin.setOnClickListener(onClickListenerButtonClicked);
 		btnPin.setEnabled(false);
-		btnPin.setBackgroundResource(R.drawable.btn_grey);
+		btnPin.setBackgroundResource(R.drawable.btn_disabled);
 		btnPin.setTextColor(ContextCompat.getColor(this, R.color.black));
 		inputLayoutOldPinCode = findViewById(R.id.inputLayoutOldPinCode);
 
-		//noinspection ConstantConditions
 		if (Constants.OWNERSHIP_COSU
-				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP))) {
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 				startLockTask();
 			}
@@ -230,11 +229,11 @@ public class PinCodeActivity extends AppCompatActivity {
 		}
 
 		if (isReady) {
-			btnPin.setBackgroundResource(R.drawable.btn_orange);
+			btnPin.setBackgroundResource(R.drawable.btn_prominent);
 			btnPin.setTextColor(ContextCompat.getColor(this, R.color.white));
 			btnPin.setEnabled(true);
 		} else {
-			btnPin.setBackgroundResource(R.drawable.btn_grey);
+			btnPin.setBackgroundResource(R.drawable.btn_disabled);
 			btnPin.setTextColor(ContextCompat.getColor(this, R.color.black));
 			btnPin.setEnabled(false);
 		}

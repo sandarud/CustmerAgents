@@ -60,10 +60,9 @@ public class OperationManagerWorkProfile extends OperationManager {
 
     @Override
     public void wipeDevice(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+        getDevicePolicyManager().wipeData(0);
     }
 
     @Override
@@ -102,14 +101,6 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override
-    public void clearPassword(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-    }
-
-    @Override
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
@@ -145,19 +136,23 @@ public class OperationManagerWorkProfile extends OperationManager {
         String schedule = null;
 
         try {
-            if (!data.isNull(getContextResources().getString(R.string.app_type))) {
-                type = data.getString(getContextResources().getString(R.string.app_type));
+            if (!data.isNull(Constants.EXTRA_TYPE)) {
+                type = data.getString(Constants.EXTRA_TYPE);
 
                 if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
-                    if (data.has(getContextResources().getString(R.string.app_schedule))) {
-                        schedule = data.getString(getContextResources().getString(R.string.app_schedule));
+                    appUrl = data.getString(Constants.EXTRA_URL);
+                    if (data.has(Constants.EXTRA_SCHEDULE)) {
+                        schedule = data.getString(Constants.EXTRA_SCHEDULE);
                         operation.setOperationResponse("Scheduling to execute at " + schedule);
                     }
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
+                    String packageName = null;
+                    if (data.has(Constants.APP_IDENTIFIER)) {
+                        packageName = data.getString(Constants.APP_IDENTIFIER);
+                    }
                     try {
-                        getApplicationManager().installApp(appUrl, schedule, operation);
+                        getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                     } catch (AndroidAgentException e) {
                         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                         operation.setOperationResponse(e.getMessage());
@@ -171,7 +166,7 @@ public class OperationManagerWorkProfile extends OperationManager {
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(getContextResources().getString(R.string.intent_extra_name));
-                    appUrl = data.getString(getContextResources().getString(R.string.app_url));
+                    appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
                     payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
@@ -345,6 +340,15 @@ public class OperationManagerWorkProfile extends OperationManager {
                 }
             }
 
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK + appendToKey)
+                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK
+                    + appendToKey).toString().isEmpty()) {
+                int maxTimeToLockInSecs = policyData.getInt(Constants
+                        .POLICY_PASSWORD_MAX_TIME_TO_LOCK + appendToKey);
+                devicePolicyManager.setMaximumTimeToLock(getCdmDeviceAdmin(),
+                        maxTimeToLockInSecs * 1000);
+            }
+
             if (!devicePolicyManager.isActivePasswordSufficient()) {
                 Intent passIntent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
                 String title = getContextResources().getString(R.string.policy_violation_title_wp);
@@ -366,14 +370,6 @@ public class OperationManagerWorkProfile extends OperationManager {
             Log.e(TAG, e.getMessage());
             throw new AndroidAgentException(e.getMessage());
         }
-    }
-
-    @Override
-    public void changeLockCode(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

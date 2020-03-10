@@ -22,16 +22,16 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.os.Bundle;
-import android.util.Log;
-
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -42,9 +42,9 @@ import java.util.TimerTask;
  * Activity that holds enrollment until user enable device
  * device owner using ADB.
  */
-public class DeviceOwnerEnableInfo extends AppCompatActivity {
+public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
-    private static final String TAG = DeviceOwnerEnableInfo.class.getSimpleName();
+    private static final String TAG = DeviceOwnerEnableInfoActivity.class.getSimpleName();
     private Handler handler = new Handler();
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmDeviceAdmin;
@@ -58,9 +58,9 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
             handler.post(new Runnable() {
                 @Override
                 public void run() {
-                    timer = null;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                         if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                            CommonUtils.generateLockResetToken(DeviceOwnerEnableInfoActivity.this);
                             enableActivity();
                             Intent intent = new Intent();
                             intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);
@@ -85,8 +85,8 @@ public class DeviceOwnerEnableInfo extends AppCompatActivity {
     }
 
     public void enableActivity() {
-        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP)
-                .equals(Constants.OWNERSHIP_COSU)) {
+        if (Constants.OWNERSHIP_COSU.equals(Preference
+                .getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 // Setting Agent App to Lock Task mode
                 devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });

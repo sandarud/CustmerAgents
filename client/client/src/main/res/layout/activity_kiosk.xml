@@ -3,7 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:keepScreenOn="true"
     android:launchMode="singleTask"
     android:background="@color/white"
     tools:context="org.wso2.iot.agent.activities.KioskActivity">
@@ -56,7 +55,7 @@
         android:layout_height="match_parent"
         android:columnWidth="90dp"
         android:numColumns="auto_fit"
-        android:verticalSpacing="10dp"
+        android:verticalSpacing="30dp"
         android:horizontalSpacing="10dp"
         android:stretchMode="columnWidth"
         android:gravity="center"
@@ -76,7 +75,7 @@
         android:id="@+id/textViewKiosk"
         android:textColor="@color/white"
         android:gravity="center"
-        android:background="@color/colorButtonPressed"
+        android:background="@color/colorPrimary"
         android:layout_alignParentBottom="true" />
 
     <TextView

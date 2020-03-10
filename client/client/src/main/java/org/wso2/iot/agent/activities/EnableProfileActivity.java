@@ -34,7 +34,6 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.accounts.Account;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -52,14 +51,12 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -67,23 +64,18 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
-import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
-import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 
-import io.entgra.iot.agent.api.IEnrollmentService;
-import io.entgra.iot.agent.api.ILicenseCallback;
-import io.entgra.iot.agent.api.IResultCallback;
-
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.Map;
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.ILicenseCallback;
+import io.entgra.iot.agent.api.IResultCallback;
 
 /**
  * This activity is started after the provisioning is complete in {@link AgentDeviceAdminReceiver}.
@@ -187,7 +179,7 @@ public class EnableProfileActivity extends Activity {
             token = extras.getString(Constants.PROVISIONING_TOKEN);
             defaultHost = extras.getString(Constants.PROVISIONING_SERVER_IP);
             if (isFromQR) {
-                if (Constants.GOOGLE_ENTERPRISE_ENABLED
+                if (Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)
                         && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
                         && manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                     androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmAdmin);
@@ -223,9 +215,6 @@ public class EnableProfileActivity extends Activity {
             // Enable the profile.
             manager.setProfileEnabled(cdmAdmin);
 
-            if (Preference.getString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP) == null) {
-                Preference.putString(this, Constants.PreferenceFlag.SHARED_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_BYOD);
-            }
             if (isFromQR) {
                 final Handler handler = new Handler();
                 handler.postDelayed(new Runnable() {
@@ -297,8 +286,8 @@ public class EnableProfileActivity extends Activity {
                 dialog.setContentView(R.layout.dialog_license);
                 dialog.setCancelable(false);
 
-                WebView webView = dialog.findViewById(R.id.webViewLicense);
-                webView.loadDataWithBaseURL(null, licenseText, Constants.MIME_TYPE, Constants.ENCODING_METHOD, null);
+                TextView textView = dialog.findViewById(R.id.webViewLicense);
+                CommonDialogUtils.setTextAsHtml(textView, licenseText);
 
                 TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
                 textViewTitle.setText(title);
