@@ -1746,7 +1746,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws TransportHandlerException - Throws when session connection has an error
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void processInputInject(Operation operation) throws TransportHandlerException {
+    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
                 injectInput(operation.getPayLoad().toString(), false);
