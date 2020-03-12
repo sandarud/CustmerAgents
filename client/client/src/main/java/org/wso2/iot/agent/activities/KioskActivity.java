@@ -103,7 +103,6 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
