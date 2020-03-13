@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.activities;
 
+import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -25,6 +26,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
+import android.widget.TextView;
 
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
@@ -74,6 +76,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         }
     };
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,6 +85,10 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
         timer = new Timer();
         timer.schedule(ownerCheckTimer, 0, 1000);
+        TextView adminComponentTextView = findViewById(R.id.adminComponent);
+        adminComponentTextView.setText(
+                this.getResources().getString(R.string.txt_enable_device_owner) + " " + this.getBasePackageName() + "/"
+                        + AgentDeviceAdminReceiver.getComponentName(this).getShortClassName());
     }
 
     public void enableActivity() {
