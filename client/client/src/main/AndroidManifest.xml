@@ -261,6 +261,7 @@
         <activity
             android:name=".activities.LockActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:label="@string/title_activity_lock" />
         <!-- Managed Profile Manifest items -->
         <activity

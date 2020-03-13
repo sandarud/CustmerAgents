@@ -18,9 +18,14 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
@@ -28,6 +33,7 @@ import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 /**
  * This activity is used to lock the device.
@@ -37,6 +43,7 @@ import org.wso2.iot.agent.utils.Constants;
 public class LockActivity extends Activity {
 
     private static final String TAG = LockActivity.class.getSimpleName();
+    private ResponseReceiver receiver;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,8 +53,19 @@ public class LockActivity extends Activity {
                              WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_lock);
 
-        Bundle extras = getIntent().getExtras();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+        receiver = new ResponseReceiver();
+        registerReceiver(receiver, filter);
 
+        Bundle extras = getIntent().getExtras();
+        View decorView = getWindow().getDecorView();
+        decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         enablePinnedActivity();
 
         TextView adminMessage = findViewById(R.id.admin_message);
@@ -64,10 +82,30 @@ public class LockActivity extends Activity {
             Log.d(TAG, "Hard lock is enabled");
         }
     }
+    public class ResponseReceiver extends BroadcastReceiver{
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                Preference.putBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED,false);
+                Toast.makeText(LockActivity.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
+                Log.i(TAG, "Lock task disabled");
+                stopLockTask();
+                finish();
+                Intent splashActivityIntent = new Intent(LockActivity.this, SplashActivity.class);
+                startActivity(splashActivityIntent);
+            }
+        }
+    }
 
     @Override
     public void onBackPressed() {
         Toast.makeText(this, "Device is locked", Toast.LENGTH_LONG).show();
     }
 
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        if (receiver != null) {
+            unregisterReceiver(receiver);
+        }
+    }
 }

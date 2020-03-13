@@ -124,7 +124,10 @@ public class SplashActivity extends Activity {
     }
 
     private void startActivity() {
-        if (Constants.OWNERSHIP_COSU
+        if (Preference.getBoolean(this,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)){
+            instantiatedActivityClass = LockActivity.class;
+        } else if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) && Preference
                 .getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = KioskActivity.class;

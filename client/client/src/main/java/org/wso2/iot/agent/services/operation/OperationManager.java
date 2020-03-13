@@ -855,7 +855,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
-                .equals(Constants.OWNERSHIP_COSU)) {
+                .equals(Constants.OWNERSHIP_COSU) || Preference
+                .getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
+                .equals(Constants.OWNERSHIP_COPE)) {
             Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);
         }
@@ -2176,10 +2178,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             getDevicePolicyManager()
                     .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
             JSONObject policyData = new JSONObject(operation.getPayLoad().toString());
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS).toString().isEmpty()) {
+            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE)) {
+                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE).toString().isEmpty()) {
                     getDevicePolicyManager().setMaximumFailedPasswordsForWipe(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS));
+                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE));
+                }
+            }if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
+                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK).toString().isEmpty()) {
+                    Preference.putInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK,
+                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK));
                 }
             }
 
