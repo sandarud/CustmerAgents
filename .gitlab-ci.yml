@@ -7,5 +7,3 @@ build:
     - ./gradlew assemble
   tags:
     - Android
-  only:
-    - master@entgra/android-agent
