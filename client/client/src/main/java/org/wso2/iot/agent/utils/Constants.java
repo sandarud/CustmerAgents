@@ -909,6 +909,8 @@ public class Constants {
 
     // Passcode Policy Keys
     public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS = "maxFailedAttempts";
+    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK = "maxFailedAttemptsDeviceLock";
+    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE= "maxFailedAttemptsDeviceWipe";
     public static final String POLICY_PASSWORD_MIN_LENGTH = "minLength";
     public static final String POLICY_PASSWORD_PIN_HISTORY = "pinHistory";
     public static final String POLICY_PASSWORD_MIN_COMPLEX_CHARS = "minComplexChars";
@@ -918,6 +920,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
     public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
+    public static final String POLICY_PASSWORD_IS_DEVICE_LOCKED = "POLICY_PASSWORD_IS_DEVICE_LOCKED";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";
