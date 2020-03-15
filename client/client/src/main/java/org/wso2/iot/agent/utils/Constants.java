@@ -408,6 +408,7 @@ public class Constants {
         public static final String UPGRADE_FIRMWARE = "UPGRADE_FIRMWARE";
         public static final String REBOOT = "REBOOT";
         public static final String VPN = "VPN";
+        public static final String APN = "APN";
         public static final String EXECUTE_SHELL_COMMAND = "SHELL_COMMAND";
         public static final String DISALLOW_ADJUST_VOLUME = "DISALLOW_ADJUST_VOLUME";
         public static final String DISALLOW_CONFIG_BLUETOOTH = "DISALLOW_CONFIG_BLUETOOTH";
@@ -418,6 +419,7 @@ public class Constants {
                 "DISALLOW_CONFIG_MOBILE_NETWORKS";
         public static final String DISALLOW_CONFIG_TETHERING = "DISALLOW_CONFIG_TETHERING";
         public static final String DISALLOW_CONFIG_VPN = "DISALLOW_CONFIG_VPN";
+        public static final String DISALLOW_CONFIG_APN = "DISALLOW_CONFIG_APN";
         public static final String DISALLOW_CONFIG_WIFI = "DISALLOW_CONFIG_WIFI";
         public static final String DISALLOW_APPS_CONTROL = "DISALLOW_APPS_CONTROL";
         public static final String DISALLOW_CREATE_WINDOWS = "DISALLOW_CREATE_WINDOWS";
@@ -782,6 +784,7 @@ public class Constants {
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
 
+        public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
         private PreferenceFlag() {
             throw new AssertionError();
         }

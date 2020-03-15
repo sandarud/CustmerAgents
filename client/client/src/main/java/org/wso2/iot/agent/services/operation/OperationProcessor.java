@@ -123,6 +123,9 @@ public class OperationProcessor {
             case Constants.Operation.WIFI:
                 operationManager.configureWifi(operation);
                 break;
+            case Constants.Operation.APN:
+                operationManager.configureAPN(operation);
+                break;
             case Constants.Operation.GLOBAL_PROXY:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     operationManager.setRecommendedGlobalProxy(operation);
