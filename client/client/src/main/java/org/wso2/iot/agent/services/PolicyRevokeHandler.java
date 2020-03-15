@@ -109,6 +109,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
                     break;
+                case Constants.Operation.APN:
+                    revokeAPNPolicy();
+                    break;
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     revokeCOSUProfilePolicy(operation);
                     break;
@@ -120,6 +123,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_CONFIG_TETHERING:
                 case Constants.Operation.DISALLOW_CONFIG_VPN:
                 case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                case Constants.Operation.DISALLOW_CONFIG_APN:
                 case Constants.Operation.DISALLOW_APPS_CONTROL:
                 case Constants.Operation.DISALLOW_CREATE_WINDOWS:
                 case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
@@ -215,6 +219,8 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.VPN:
                     revokeVPNPolicy(operation);
                     break;
+                case Constants.Operation.APN:
+                    revokeAPNPolicy();
                 case Constants.Operation.DISALLOW_ADJUST_VOLUME:
                 case Constants.Operation.DISALLOW_SMS:
                 case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
@@ -456,6 +462,26 @@ public class PolicyRevokeHandler {
     }
 
     /**
+     * Revoke APN policy on the device
+     */
+    private void revokeAPNPolicy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                int apnIdNumber = Preference.getInt(context,
+                        Constants.PreferenceFlag.APN_ID_NUMBER);
+                devicePolicyManager.removeOverrideApn(deviceAdmin, apnIdNumber);
+                Preference.removePreference(context, Constants.PreferenceFlag.APN_ID_NUMBER);
+                Log.i(TAG, "apn shared preference removed");
+                Log.i(TAG, "apn " + apnIdNumber + " removed");
+            } else {
+                Log.e(TAG, "Need the Device Owner permissions to revoke the APN policy");
+            }
+        } else {
+            Log.e(TAG, "APN policy is supported Android 9 upwards only");
+        }
+    }
+
+    /**
      * Revokes backup policy on the device.
      *
      * @param operation - Operation object.
@@ -595,6 +621,8 @@ public class PolicyRevokeHandler {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
+
+
 
     /**
      * Revokes global proxy policy on the device

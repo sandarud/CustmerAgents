@@ -92,6 +92,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkPasswordPolicy(policy);
             case Constants.Operation.WIFI:
                 return operationManager.checkWifiPolicy(operation, policy);
+            case Constants.Operation.APN:
+                return operationManager.checkAPNPolicy(policy);
             case Constants.Operation.WORK_PROFILE:
                 return operationManager.checkWorkProfilePolicy(operation, policy);
             case Constants.Operation.RUNTIME_PERMISSION_POLICY:
@@ -112,6 +114,7 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
             case Constants.Operation.DISALLOW_CONFIG_TETHERING:
             case Constants.Operation.DISALLOW_CONFIG_VPN:
+            case Constants.Operation.DISALLOW_CONFIG_APN:
             case Constants.Operation.DISALLOW_CONFIG_WIFI:
             case Constants.Operation.DISALLOW_APPS_CONTROL:
             case Constants.Operation.DISALLOW_CREATE_WINDOWS:

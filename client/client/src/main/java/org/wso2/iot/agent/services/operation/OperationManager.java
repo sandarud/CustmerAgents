@@ -51,6 +51,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.telephony.TelephonyManager;
+import android.telephony.data.ApnSetting;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
@@ -86,6 +88,7 @@ import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.Address;
+import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
@@ -118,6 +121,8 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -640,6 +645,389 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Preference.putInt(context, Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
+    }
+
+    /**
+     * Apn configurations
+     * @param operation Operation object
+     */
+    void configureAPN(final Operation operation) throws AndroidAgentException {
+        ApnProfile apnProfile = null;
+        try {
+            JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
+            apnProfile = new ApnProfile();
+            if(apnData.isNull(ApnProfile.APN_NAME) || apnData.isNull(ApnProfile.APN_APN)){
+                String message = "APN or Name cannot be empty";
+                Log.e(TAG, message);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(message);
+                resultBuilder.build(operation);
+                throw new AndroidAgentException(message);
+            }
+            if (!apnData.isNull(ApnProfile.APN_NAME)) {
+                apnProfile.setApnName(apnData.getString(ApnProfile.APN_NAME));
+            }
+            if (!apnData.isNull(ApnProfile.APN_APN)) {
+                apnProfile.setApnApn(apnData.getString(ApnProfile.APN_APN));
+            }
+            if (!apnData.isNull(ApnProfile.APN_PROXY_ADDRESS)) {
+                InetAddress apnProxy;
+                try {
+                    apnProxy = generateProxyAddress(apnData.getString(ApnProfile.APN_PROXY_ADDRESS));
+                    apnProfile.setApnProxyAddress(apnProxy);
+                } catch (UnknownHostException e) {
+                    String message = "APN proxy address is not valid";
+                    Log.e(TAG, message, e);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse(message);
+                    resultBuilder.build(operation);
+                    throw new AndroidAgentException(message);
+                }
+            }
+            if (!apnData.isNull(ApnProfile.APN_PROXY_PORT)) {
+                apnProfile.setApnProxyPort(apnData.getInt(ApnProfile.APN_PROXY_PORT));
+            }
+            if (!apnData.isNull(ApnProfile.APN_USERNAME)) {
+                apnProfile.setApnUserName(apnData.getString(ApnProfile.APN_USERNAME));
+            }
+            if (!apnData.isNull(ApnProfile.APN_PASSWORD)) {
+                apnProfile.setApnPassword(apnData.getString(ApnProfile.APN_PASSWORD));
+            }
+            if (!apnData.isNull(ApnProfile.APN_MMSC)) {
+                apnProfile.setApnMMSC(Uri.parse(apnData.getString(ApnProfile.APN_MMSC)));
+            }
+            if (!apnData.isNull(ApnProfile.APN_MMS_PROXY_ADDRESS)) {
+                InetAddress mmsProxyAddress = null;
+                try {
+                    mmsProxyAddress = generateProxyAddress(apnData.getString(ApnProfile.APN_MMS_PROXY_ADDRESS));
+                } catch (UnknownHostException e) {
+                    e.printStackTrace();
+                }
+                apnProfile.setApnMMSProxyAddress(mmsProxyAddress);
+            }
+            if (!apnData.isNull(ApnProfile.APN_MMS_PORT)) {
+                apnProfile.setApnMMSProxyPort(apnData.getInt(ApnProfile.APN_MMS_PORT));
+            }
+            if (!apnData.isNull(ApnProfile.APN_AUTHENTICATION_TYPE)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    String authenticationType = apnData.getString(ApnProfile.APN_AUTHENTICATION_TYPE);
+                    int authenticationTypeToInt = 0;
+                    if (authenticationType != null) {
+                        switch (authenticationType) {
+                            case "none":
+                                authenticationTypeToInt = ApnSetting.AUTH_TYPE_NONE; //return 0
+                                break;
+                            case "pap":
+                                authenticationTypeToInt = ApnSetting.AUTH_TYPE_PAP; //return 1
+                                break;
+                            case "chap":
+                                authenticationTypeToInt = ApnSetting.AUTH_TYPE_CHAP;//return 2
+                                break;
+                            case "pap_or_chap":
+                                authenticationTypeToInt = ApnSetting.AUTH_TYPE_PAP_OR_CHAP;//return 3
+                                break;
+                            default:
+                                String message = "APN autheticaion type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
+                        }
+                    }
+                    apnProfile.setAuthenticationType(authenticationTypeToInt);
+                } else {
+                    Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+                }
+            }
+            if (!apnData.isNull(ApnProfile.APN_MCC)) {
+                apnProfile.setApnMCC(apnData.getString(ApnProfile.APN_MCC));
+            }
+            if (!apnData.isNull(ApnProfile.APN_MNC)) {
+                apnProfile.setApnMNC(apnData.getString(ApnProfile.APN_MNC));
+            }
+            if (!apnData.isNull(ApnProfile.APN_TYPE)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    String apnType = apnData.getString(ApnProfile.APN_TYPE);
+                    int apnTypeToInt = 0;
+                    if (apnType != null) {
+                        switch (apnType) {
+                            case "default":
+                                apnTypeToInt = ApnSetting.TYPE_DEFAULT;
+                                break;
+                            case "cbs":
+                                apnTypeToInt = ApnSetting.TYPE_CBS;
+                                break;
+                            case "dun":
+                                apnTypeToInt = ApnSetting.TYPE_DUN;
+                                break;
+                            case "ims":
+                                apnTypeToInt = ApnSetting.TYPE_IMS;
+                                break;
+                            case "mms":
+                                apnTypeToInt = ApnSetting.TYPE_MMS;
+                                break;
+                            case "supl":
+                                apnTypeToInt = ApnSetting.TYPE_SUPL;
+                                break;
+                            case "ia":
+                                apnTypeToInt = ApnSetting.TYPE_IA;
+                                break;
+                            case "hipri":
+                                apnTypeToInt = ApnSetting.TYPE_HIPRI;
+                                break;
+                            case "fota":
+                                apnTypeToInt = ApnSetting.TYPE_FOTA;
+                                break;
+                            case "emergency":
+                                apnTypeToInt = ApnSetting.TYPE_EMERGENCY;
+                                break;
+                            default:
+                                String message = "APN type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
+                        }
+                    }
+                    apnProfile.setApnType(apnTypeToInt);
+                } else {
+                    Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+                }
+            }
+            if (!apnData.isNull(ApnProfile.APN_PROTOCOL)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    String apnProtocol = apnData.getString(ApnProfile.APN_PROTOCOL);
+                    int apnProtocolToInt = 0;
+                    if (apnProtocol != null) {
+                        switch (apnProtocol) {
+                            case "ip":
+                                apnProtocolToInt = ApnSetting.PROTOCOL_IP; //return 0
+                                break;
+                            case "ipv6":
+                                apnProtocolToInt = ApnSetting.PROTOCOL_IPV6; //return 1
+                                break;
+                            case "ipv4v6":
+                                apnProtocolToInt = ApnSetting.PROTOCOL_IPV4V6;//return 2
+                                break;
+                            case "ppp":
+                                apnProtocolToInt = ApnSetting.PROTOCOL_PPP;//return 3
+                                break;
+                            default:
+                                String message = "APN protocol is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
+                        }
+                    }
+                    apnProfile.setApnProtocol(apnProtocolToInt);
+                } else {
+                    Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+                }
+            }
+            if (!apnData.isNull(ApnProfile.APN_ROAMING_PROTOCOL)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    String apnRoamingProtocol = apnData.getString(ApnProfile.APN_ROAMING_PROTOCOL);
+                    int apnRoamingProtocolToInt = 0;
+                    if (apnRoamingProtocol != null) {
+                        switch (apnRoamingProtocol) {
+                            case "ip":
+                                apnRoamingProtocolToInt = ApnSetting.PROTOCOL_IP; //return 0
+                                break;
+                            case "ipv6":
+                                apnRoamingProtocolToInt = ApnSetting.PROTOCOL_IPV6; //return 1
+                                break;
+                            case "ipv4v6":
+                                apnRoamingProtocolToInt = ApnSetting.PROTOCOL_IPV4V6;//return 2
+                                break;
+                            case "ppp":
+                                apnRoamingProtocolToInt = ApnSetting.PROTOCOL_PPP;//return 3
+                                break;
+                            default:
+                                String message = "APN roaming protocol is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
+                        }
+                    }
+                    apnProfile.setApnRoamingProtocol(apnRoamingProtocolToInt);
+                } else {
+                    Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+                }
+            }
+            if (!apnData.isNull(ApnProfile.APN_BEARER)) {
+                String apnBearer = apnData.getString(ApnProfile.APN_BEARER);
+                int apnBearerToInt = 0;
+                if (apnBearer != null) {
+                    switch (apnBearer) {
+                        case "unspecified":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_UNKNOWN;
+                            break;
+                        case "lte":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_LTE;
+                            break;
+                        case "hspa":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_HSPA;
+                            break;
+                        case "hsupa":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_HSUPA;
+                            break;
+                        case "hsdpa":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_HSDPA;
+                            break;
+                        case "umts":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_UMTS;
+                            break;
+                        case "edge":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_EDGE;
+                            break;
+                        case "gprs":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_GPRS;
+                            break;
+                        case "ehrpd":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_EHRPD;
+                            break;
+                        case "evdo_a":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_EVDO_A;
+                            break;
+                        case "evdo_b":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_EVDO_B;
+                            break;
+                        case "evdo_0":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_EVDO_0;
+                            break;
+                        case "1xrtt":
+                            apnBearerToInt = TelephonyManager.NETWORK_TYPE_1xRTT;
+                            break;
+                        case "gsm":
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                                apnBearerToInt = TelephonyManager.NETWORK_TYPE_GSM;
+                            }
+                            break;
+                        case "iwlan":
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                                apnBearerToInt = TelephonyManager.NETWORK_TYPE_IWLAN;
+                            }
+                            break;
+                        default:
+                            String message = "APN bearer is not valid";
+                            Log.e(TAG, message);
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            operation.setOperationResponse(message);
+                            resultBuilder.build(operation);
+                            throw new AndroidAgentException(message);
+                    }
+                }
+
+                apnProfile.setApnBearer(apnBearerToInt);
+
+            }
+            if (!apnData.isNull(ApnProfile.APN_IS_ENABLE)) {
+                apnProfile.setIsEnable(apnData.getBoolean(ApnProfile.APN_IS_ENABLE));
+            }
+            if (!apnData.isNull(ApnProfile.APN_MVNO_TYPE)) {
+                int apnMVNOTypeToInt = 0;
+                String apnMVNOType = apnData.getString(ApnProfile.APN_MVNO_TYPE);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (apnMVNOType != null) {
+                        switch (apnMVNOType) {
+                            case "spn":
+                                apnMVNOTypeToInt = ApnSetting.MVNO_TYPE_SPN; //return 0
+                                break;
+                            case "imsi":
+                                apnMVNOTypeToInt = ApnSetting.MVNO_TYPE_IMSI; //return 1
+                                break;
+                            case "gid":
+                                apnMVNOTypeToInt = ApnSetting.MVNO_TYPE_GID;//return 2
+                                break;
+                            case "iccid":
+                                apnMVNOTypeToInt = ApnSetting.MVNO_TYPE_ICCID;//return 3
+                                break;
+                            default:
+                                String message = "APN Mobile virtual network operator type is not valid";
+                                Log.e(TAG, message);
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                operation.setOperationResponse(message);
+                                resultBuilder.build(operation);
+                                throw new AndroidAgentException(message);
+                        }
+                    }
+                    apnProfile.setApnMvnoType(apnMVNOTypeToInt);
+                } else {
+                    Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+                }
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing APN policy payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+            throw new AndroidAgentException(msg, e);
+        }
+        if(apnProfile != null){
+            addNewApn(apnProfile);
+        }
+    }
+
+    /**
+     * To add new APN
+     *
+     * @param apnProfile apn settings properties
+     */
+    private void addNewApn(ApnProfile apnProfile) {
+        //This method added in API 28
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                ApnSetting apnSetting = new ApnSetting.Builder()
+                        .setApnName(apnProfile.getApnName())
+                        .setEntryName(apnProfile.getApnApn())
+                        .setProxyAddress(apnProfile.getApnMMSProxyAddress())
+                        .setProxyPort(apnProfile.getApnProxyPort())
+                        .setUser(apnProfile.getApnUserName())
+                        .setPassword(apnProfile.getApnPassword())
+                        .setMmsc(apnProfile.getApnMMSC())
+                        .setMmsProxyAddress(apnProfile.getApnMMSProxyAddress())
+                        .setMmsProxyPort(apnProfile.getApnMMSProxyPort())
+                        .setOperatorNumeric(apnProfile.getApnMCC() + apnProfile.getApnMNC())
+                        .setAuthType(apnProfile.getApnType())
+                        .setApnTypeBitmask(apnProfile.getApnType())
+                        .setProtocol(apnProfile.getApnProtocol())
+                        .setRoamingProtocol(apnProfile.getApnRoamingProtocol())
+                        .setCarrierEnabled(apnProfile.getIsEnable())
+                        .setMvnoType(apnProfile.getApnMvnoType())
+                        .setNetworkTypeBitmask(apnProfile.getApnBearer())
+                        .build();
+                int apnIdNumber = devicePolicyManager.addOverrideApn(cdmDeviceAdmin, apnSetting);
+                if (apnIdNumber == -1) {
+                    Log.e(TAG, "Apn Setting conflicts with an existing override APN");
+                } else {
+                    Preference.putInt(context.getApplicationContext(), Constants.PreferenceFlag.APN_ID_NUMBER, apnIdNumber);
+                    Log.i(TAG, "Apn setting success. Apn Id number:" + apnIdNumber);
+                }
+            } else {
+                Log.e(TAG, "Need the Device Owner permissions to add the APN policy");
+            }
+        } else {
+            Log.e(TAG, "This APN policy does only support Andoid 9 onwords");
+        }
+    }
+
+    /**
+     * to generate proxy address
+     *
+     * @param host host
+     * @return proxy address
+     * @throws UnknownHostException when unknown host receiving
+     */
+    private InetAddress generateProxyAddress(String host) throws UnknownHostException {
+        byte[] proxyIp = new byte[4];
+        return InetAddress.getByAddress(host, proxyIp);
     }
 
     /**
@@ -1566,7 +1954,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
-
     /**
      * Display Messages.
      *
@@ -2026,7 +2413,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public ComplianceFeature checkWifiPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
         String ssid = null;
-
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
             if (!wifiData.isNull(getContextResources().getString(R.string.intent_extra_ssid))) {
@@ -2044,6 +2430,50 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
         return policy;
+    }
+
+    /**
+     * Checks APN policy on the device
+     *
+     * @param policy policy
+     * @return ComplianceFeature object.
+     */
+    public ComplianceFeature checkAPNPolicy(ComplianceFeature policy) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            int apnId = Preference.getInt(context,
+                    Constants.PreferenceFlag.APN_ID_NUMBER);
+            Log.i(TAG, "apn id number" + apnId);
+            if (findAPNByID(apnId)) {
+                policy.setCompliance(true);
+            } else {
+                policy.setCompliance(false);
+            }
+        }
+        return policy;
+    }
+
+    /**
+     * to retrieve the active apn id number
+     *
+     * @param apnId apn id number from the shared preference
+     * @return availability of the given APN
+     */
+    public boolean findAPNByID(int apnId) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                List<ApnSetting> apnList = devicePolicyManager.getOverrideApns(cdmDeviceAdmin);
+                for (ApnSetting apnSetting : apnList) {
+                    if (apnId == apnSetting.getId()) {
+                        return true;
+                    }
+                }
+            } else {
+                Log.i(TAG, "Need the Device Owner permissions");
+            }
+        } else {
+            Log.i(TAG, "APN policy is supported Android 9 upwards only");
+        }
+        return false;
     }
 
     /**
