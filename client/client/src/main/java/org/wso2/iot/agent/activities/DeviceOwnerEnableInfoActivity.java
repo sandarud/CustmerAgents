@@ -31,6 +31,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -59,6 +60,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
                 public void run() {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                         if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                            CommonUtils.generateLockResetToken(DeviceOwnerEnableInfoActivity.this);
                             enableActivity();
                             Intent intent = new Intent();
                             intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);

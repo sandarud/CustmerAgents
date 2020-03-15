@@ -37,6 +37,7 @@ package org.wso2.iot.agent.utils;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
+import android.app.KeyguardManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -79,6 +80,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
@@ -112,6 +114,7 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
+import java.security.SecureRandom;
 import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
@@ -135,6 +138,7 @@ public class CommonUtils {
     private static final String PORT_HTTPS = "443";
     private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
+    private static final String ANDROID_ID = "ANDROID_ID";
 
     private static String serverUrl = null;
 
@@ -1015,7 +1019,13 @@ public class CommonUtils {
 
     @SuppressLint("HardwareIds") //We need to identify device profile uniquely
     public static String getAndroidId(Context context) {
-        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        String androidId = Preference.getString(context, ANDROID_ID);
+        if (StringUtils.isBlank(androidId)) {
+            androidId = Settings.Secure.getString(context.getContentResolver(),
+                    Settings.Secure.ANDROID_ID);
+            Preference.putString(context, ANDROID_ID, androidId);
+        }
+        return androidId;
     }
 
     public static boolean hasPermission(Context context, String permission) {
@@ -1047,6 +1057,36 @@ public class CommonUtils {
 
     public static DevicePolicyManager getDevicePolicyManager(Context context) {
         return (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+    }
+
+    /**
+     * Generates a {@link ComponentName} that is used throughout the app.
+     *
+     * @return a {@link ComponentName}
+     */
+    public static ComponentName getComponentName(Context context) {
+        return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
+    }
+
+    /**
+     * Check if a particular restriction(with a previously stored shared pref) exit via a policy
+     * and add it again. Example: when an app install needs to happen and an user restriction is
+     * added to block app install, the restriction is temporally disabled to install the app and
+     * this method is called to enabled the restriction again.
+     * @param context app context.
+     * @param preferenceName Name of the shared preference key that holds the value if
+     *                       it was enabled or not.
+     * @param operationCode Operation Code of the user restriction.
+     */
+    public static void addRestrictionWithPreference(Context context, String preferenceName, String operationCode) {
+        boolean isRestrictionSet = Preference.isValueInStringSet(context, preferenceName, operationCode);
+        if (isRestrictionSet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Log.i(TAG, "Adding back the temporally disabled restriction " + operationCode);
+            CommonUtils.getDevicePolicyManager(context)
+                    .addUserRestriction(CommonUtils
+                            .getComponentName(context), CommonUtils
+                            .getPolicyKey(operationCode));
+        }
     }
 
     /**
@@ -1105,4 +1145,47 @@ public class CommonUtils {
         return androidForWorkCompatibility.getCode();
     }
 
+    public static void generateLockResetToken(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Log.i(TAG, "Generating secured token for lock reset operation");
+            DevicePolicyManager devicePolicyManager =
+                    (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                try {
+                    byte[] token = SecureRandom.getInstance("SHA1PRNG").generateSeed(32);
+                    boolean isTokenRegistered = devicePolicyManager.setResetPasswordToken(cdmDeviceAdmin, token);
+                    if (isTokenRegistered) {
+                        KeyguardManager keyguardManager =
+                                (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+                        Intent promptPwdIntent = keyguardManager.createConfirmDeviceCredentialIntent(
+                                context.getString(R.string.txt_pswd_reset_authorization_title),
+                                context.getString(R.string.txt_pswd_reset_authorization_msg));
+                        if (promptPwdIntent != null) {
+                            Intent wrapper = new Intent(context, BackgroundActivity.class);
+                            wrapper.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            wrapper.putExtra(Constants.CONFIRM_INTENT, promptPwdIntent);
+                            context.startActivity(wrapper);
+                        } else {
+                            Log.i(TAG, "Device is not password protected, token " +
+                                    "activated successfully!");
+                            String tokenString = Base64.encodeToString(token, Base64.DEFAULT);
+                            Preference.putString(context, Constants.LOCK_TOKEN, tokenString);
+                        }
+                    } else {
+                        Log.w(TAG, "Token registration failed");
+                    }
+                } catch (NoSuchAlgorithmException e) {
+                    Log.e(TAG, "Error occurred when generating secure random", e);
+                }
+            } else {
+                Log.w(TAG, "Agent is not device owner or profile owner");
+            }
+        } else {
+            Log.w(TAG, "No token is generated since the current SDK version (" +
+                    Build.VERSION.SDK_INT + ") is below to target SDK version : " +
+                    Build.VERSION_CODES.O);
+        }
+    }
 }
