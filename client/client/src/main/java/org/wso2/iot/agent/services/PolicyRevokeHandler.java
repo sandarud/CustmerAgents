@@ -580,8 +580,12 @@ public class PolicyRevokeHandler {
      * @param operation - Operation object.
      */
     private void revokeWifiPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        //to clear the shared preference when wifi policy revoking
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+        context.startService(serviceIntent);
+        Preference.removePreference(context, Constants.PreferenceFlag.AUTHORIZED_SSID);
         String SSID = null;
-
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
             if (!wifiData.isNull(resources.getString(R.string.intent_extra_ssid))) {

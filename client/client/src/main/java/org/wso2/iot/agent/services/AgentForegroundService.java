@@ -30,7 +30,6 @@ import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkRequest;
-import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -140,32 +139,31 @@ public class AgentForegroundService extends Service {
 
     public void registerNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+            String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSsid != null) {
+            if (authorizedSSID != null) {
                 connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
                 NetworkRequest networkRequest = new NetworkRequest.Builder().build();
                 networkCallback = new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        String authorizedSsid = Preference.getString(AgentForegroundService.this,
+                        String authorizedSSID = Preference.getString(AgentForegroundService.this,
                                 Constants.PreferenceFlag.AUTHORIZED_SSID);
-                        if (authorizedSsid != null) {
-                            WifiManager wifiManager;
-                            String connectedSsid;
-                            wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                            WifiInfo info = wifiManager.getConnectionInfo();
-                            connectedSsid = info.getSSID();
-                            String authorizedSsidToCompare = "\"" + authorizedSsid + "\"";
-                            if (!authorizedSsidToCompare.equals(connectedSsid)) {
-                                //to restrict the other unauthorized wifi networks
-                                wifiManager.disconnect();
-                                Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
-                                        + authorizedSsid + "\"", Toast.LENGTH_SHORT).show();
-                                Log.i(TAG, "Disconnected from the unauthorized wifi network");
-                            } else {
-                                Toast.makeText(getApplicationContext(), "Connected", Toast.LENGTH_SHORT).show();
-                                Log.i(TAG, "Connected to the authorized wifi network");
+                        if (authorizedSSID != null) {
+                            WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                    getSystemService(Context.WIFI_SERVICE);
+                            if (wifiManager != null) {
+                                String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                    //to restrict the other unauthorized wifi networks
+                                    wifiManager.disconnect();
+                                    Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
+                                            + authorizedSSID + "\"", Toast.LENGTH_SHORT).show();
+                                    Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                } else {
+                                    Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                                }
                             }
                         }
                     }
@@ -174,13 +172,14 @@ public class AgentForegroundService extends Service {
                 Log.i(TAG, "Register the network callback");
             }
         }
+        Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
     }
 
     public void unregisterNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+            String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSsid != null) {
+            if (authorizedSSID != null) {
                 connectivityManager.unregisterNetworkCallback(networkCallback);
                 Log.i(TAG, "Unregister the network callback");
             }
