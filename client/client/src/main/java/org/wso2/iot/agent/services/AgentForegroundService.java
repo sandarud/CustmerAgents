@@ -25,6 +25,7 @@ import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
@@ -68,6 +69,7 @@ public class AgentForegroundService extends Service {
     private String accessToken = null;
     private ConnectivityManager.NetworkCallback networkCallback;
     private ConnectivityManager connectivityManager;
+    private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -192,6 +194,7 @@ public class AgentForegroundService extends Service {
         //register the network callback to force connect to authorized wifi network connection
         registerNetworkCallbackMethod();
         mHandler = new Handler();
+
         Log.i(TAG, "Creating agent foreground service");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -266,6 +269,17 @@ public class AgentForegroundService extends Service {
                 registerNetworkCallbackMethod();
             } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION.equals(intent.getAction())) {
                 unregisterNetworkCallbackMethod();
+            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION.equals(intent.getAction())) {
+                IntentFilter intentFilter = new IntentFilter();
+                intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+                intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
+                intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+                deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
+                registerReceiver(deviceTimeChangeReceiver, intentFilter);
+            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION.equals(intent.getAction())) {
+                if (deviceTimeChangeReceiver != null) {
+                    unregisterReceiver(deviceTimeChangeReceiver);
+                }
             }
         }
 

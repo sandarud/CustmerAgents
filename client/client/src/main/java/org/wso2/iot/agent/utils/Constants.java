@@ -190,6 +190,7 @@ public class Constants {
     public static final String ACCESS_TOKEN_VALIDATION_ENDPOINT = "/oauth2/introspect";
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
+    public static final String SERVER_TIME_ENDPOINT = "/sync/time";
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
@@ -291,6 +292,7 @@ public class Constants {
     public static final int WRITE_SETTINGS_REQUEST_CODE = 318;
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
+    public static final int SERVER_TIME_REQUEST_CODE = 321;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -774,6 +776,17 @@ public class Constants {
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String USAGE_START_TIME = "usageStartTime";
+        public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
+        public static final String APP_USAGE_TIME_POLICY_PAYLOAD = "AppUsageTimePolicyPayload";
+        public static final String REGISTER_KEY = "appUsageTimeAlarmReceiver";
+        public static final String DETECT_TIME_CHANGE = "detectTimeChange";
+        public static final String CHECK_POLICY_REAPPLY = "checkPolicyReapply";
+        public static final String TIME_CHANGE_RECEIVER = "timeChangeReceiver";
+        public static final String APP_USAGE_TIME_REGISTER_ACTION = "APP_USAGE_TIME_REGISTER_ACTION";
+        public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
+        public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";

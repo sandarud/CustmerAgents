@@ -44,6 +44,7 @@ import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.usage.NetworkStats;
 import android.app.usage.NetworkStatsManager;
+import android.app.usage.UsageEvents;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -1188,4 +1189,38 @@ public class CommonUtils {
                     Build.VERSION_CODES.O);
         }
     }
+    public static long calculateAppUsageTime(Context context, List<Integer> events,
+                                             long currentTime, long usageStartTime,
+                                             long eventUsageTime, String packageName) {
+        long totalAppUsage = 0;
+        if (events.size() != 0) {
+            Preference.putString(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT, null);
+            // Bellow condition for calculate the app usage when user use the app continuously.
+            if (events.get((events.size() - 1)) == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                if (events.get(0) != UsageEvents.Event.MOVE_TO_BACKGROUND) {
+                    totalAppUsage = currentTime + eventUsageTime;
+                } else {
+                    totalAppUsage = currentTime - usageStartTime + eventUsageTime;
+                }
+                Preference.putString(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT,
+                                     packageName);
+            /*
+            Bellow condition for calculate the app usage when there is no foreground event at the
+            beginning of the period set.
+            */
+            } else if (events.get(0) == UsageEvents.Event.MOVE_TO_BACKGROUND) {
+                totalAppUsage = eventUsageTime - usageStartTime;
+            } else {
+                totalAppUsage = eventUsageTime;
+            }
+            //When new period set begin at the same time user use the app continuously.
+            //So tht kind of a situation below condition will calculate the app usage
+        } else if (Preference.getString(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT) != null) {
+            if (Preference.getString(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT).equals(packageName)) {
+                totalAppUsage = currentTime - usageStartTime;
+            }
+        }
+        return totalAppUsage;
+    }
+
 }
