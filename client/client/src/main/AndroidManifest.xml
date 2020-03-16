@@ -282,6 +282,9 @@
             android:exported="false"
             android:permission="io.entgra.iot.agent.permission.ACCESS" />
         <service
+            android:name=".services.AppUsageTimeAlarmService"
+            android:exported="false"/>
+        <service
             android:name=".services.screenshare.ScreenSharingService"
             android:exported="false" />
 

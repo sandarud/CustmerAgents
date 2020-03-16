@@ -34,6 +34,8 @@
 
 package org.wso2.iot.agent.services;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -292,6 +294,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
                     revokeDisplayMessage();
+                    break;
+                case Constants.Operation.APPLICATION_LIST:
+                    revokeAppUsageTimeConfigurationPolicy();
                     break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
@@ -708,4 +713,18 @@ public class PolicyRevokeHandler {
         }
     }
 
+    private void revokeAppUsageTimeConfigurationPolicy() {
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION);
+        context.startService(serviceIntent);
+        Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
+        Preference.removePreference(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT);
+        Intent intent = new Intent(context, AppUsageTimeAlarmService.class);
+        intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+        PendingIntent pendingIntent = PendingIntent.getService(context, 0,
+                                                               intent,
+                                                               PendingIntent.FLAG_UPDATE_CURRENT);
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        alarmManager.cancel(pendingIntent);
+    }
 }

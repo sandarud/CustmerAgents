@@ -141,6 +141,8 @@ public class PolicyOperationsMapper {
 				return operation;
 			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
 				return buildDisplayMessageOperation(operation);
+			case Constants.Operation.APPLICATION_LIST:
+				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
 			default:
@@ -304,4 +306,8 @@ public class PolicyOperationsMapper {
 		return operation;
 	}
 
+	private Operation buildApplicationUsageTimeConfiguration(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
 }

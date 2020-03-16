@@ -34,10 +34,13 @@
  */
 package org.wso2.iot.agent.services.operation;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.app.usage.UsageEvents;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -99,6 +102,7 @@ import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.AppUsageTimeAlarmService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
@@ -122,6 +126,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -148,6 +153,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_USAGE_TIME = "appUsageTimeOfLast24h";
     private static final String APP_INFO_LAST_APP_USAGE_TIME = "lastAppUsageTime";
     private static final String APP_INFO_TAG_USAGE_LAUNCH_COUNT = "appLaunchCount";
+    private static final String APP_INFO_TAG_SCREEN_USAGE = "screenUsage";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
 
@@ -351,16 +357,50 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Map<String, Application> applications = runtimeInfo.getAppMemory();
         UsageStatsManager usageStatsManager ;
         Map<String, UsageStats> stats24Hr = null;
+        Calendar calendar = Calendar.getInstance();
+        long currentTime = calendar.getTimeInMillis();
+        calendar.add(Calendar.DATE, -1);
+        long startTime = calendar.getTimeInMillis();
 
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
-
-            Calendar calendar = Calendar.getInstance();
-            long endTime = calendar.getTimeInMillis();
-            calendar.add(Calendar.DATE, -1);
-            long startTime = calendar.getTimeInMillis();
-            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, endTime);
+            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, currentTime);
         }
+
+        JSONArray applicationsUsageTimePayload;
+        JSONObject appUsageTimePayload;
+        JSONObject payloadData;
+        JSONObject operationData;
+        UsageEvents usageEvents;
+        Intent intent;
+        Map<String, String> params = new HashMap<>();
+
+        boolean checkMonitor = Preference.
+                getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY);
+        if (operation.getPayLoad() != null) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION);
+            context.startService(serviceIntent);
+            try {
+                operationData = new JSONObject(operation.getPayLoad().toString());
+                Preference.putString(context, Constants.
+                        PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, operationData.toString());
+                if (!checkMonitor) {
+                    intent = new Intent(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+                    context.sendBroadcast(intent);
+                }
+                boolean checkTimeChange = Preference.
+                        getBoolean(context, Constants.PreferenceFlag.DETECT_TIME_CHANGE);
+                if (!checkMonitor && !checkTimeChange) {
+                    Preference.putLong(context, Constants.PreferenceFlag.MONTH_USAGE_START_TIME,
+                                       currentTime);
+                }
+            } catch (JSONException e) {
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            }
+        }
+        boolean checkTimeChange = Preference.getBoolean(context,
+                                                        Constants.PreferenceFlag.DETECT_TIME_CHANGE);
 
         for (DeviceAppInfo infoApp : apps) {
             JSONObject app = new JSONObject();
@@ -385,13 +425,105 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         }
                     }
                 }
+
+                String payloadTest = Preference.getString(context,
+                                                          Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD);
+                if (payloadTest != null && !checkTimeChange) {
+                    payloadData = new JSONObject(payloadTest);
+                    if (payloadData.length() != 0) {
+                        if (payloadData.getString("appUsageTimeCategory").equals("screenUsageTime")) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                usageStatsManager = (UsageStatsManager)
+                                        context.getSystemService(Context.USAGE_STATS_SERVICE);
+                                if (usageStatsManager != null) {
+                                    applicationsUsageTimePayload = payloadData.
+                                            getJSONArray("appTimeData");
+                                    for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
+                                        appUsageTimePayload = new
+                                                JSONObject(applicationsUsageTimePayload.getString(i));
+                                        if (!appUsageTimePayload.isNull("packageName")) {
+                                            if (!checkMonitor && operation.getPayLoad() != null) {
+                                                //store the usage start time one by one for every
+                                                // packages.Because start time is depend on the period
+                                                params.put(appUsageTimePayload.
+                                                        getString("packageName"),
+                                                           String.valueOf(currentTime));
+                                                Preference.putStringMap(context,
+                                                                        Constants.PreferenceFlag.USAGE_START_TIME,
+                                                                        params);
+                                            }
+                                            Map<String, String> usageStartTime = Preference.
+                                                    getStringMap(context,
+                                                                 Constants.PreferenceFlag.USAGE_START_TIME);
+                                            ArrayList<Integer> events = new ArrayList<>();
+
+                                            for (Map.Entry mapElement : usageStartTime.entrySet()) {
+                                                String packageTimeValue = ((String) mapElement.getValue());
+                                                usageEvents = usageStatsManager.
+                                                        queryEvents(Long.parseLong(packageTimeValue),
+                                                                    currentTime);
+                                                UsageEvents.Event event = new UsageEvents.Event();
+                                                long eventUsageTime = 0, totalAppUsage;
+                                                while (usageEvents.hasNextEvent()) {
+                                                    usageEvents.getNextEvent(event);
+                                                    String currentPackage = event.getPackageName();
+                                                    long foreGroundTimeStamp = 0, backGroundTimeStamp = 0;
+                                                    if (currentPackage.equals(infoApp.getPackagename())
+                                                        && currentPackage.equals(appUsageTimePayload.
+                                                            getString("packageName"))) {
+                                                        events.add(event.getEventType());
+                                                        //Single event has only a single event type.
+                                                        // It can be a foreground or a background
+                                                        if (event.getEventType() ==
+                                                            UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                                                            foreGroundTimeStamp = event.getTimeStamp();
+                                                        } else if (event.getEventType() ==
+                                                                   UsageEvents.Event.MOVE_TO_BACKGROUND) {
+                                                            backGroundTimeStamp = event.getTimeStamp();
+                                                        }
+                                                        eventUsageTime += backGroundTimeStamp -
+                                                                          foreGroundTimeStamp;
+                                                    }
+                                                }
+                                                //Call the method to calculate the final app usage time
+                                                totalAppUsage = CommonUtils.
+                                                        calculateAppUsageTime(context, events,
+                                                                              currentTime,
+                                                                              Long.parseLong(packageTimeValue),
+                                                                              eventUsageTime,
+                                                                              appUsageTimePayload.
+                                                                                      getString("packageName"));
+                                                if (totalAppUsage > 0) {
+                                                    app.put(APP_INFO_TAG_SCREEN_USAGE, totalAppUsage);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 result.put(app);
-            } catch (JSONException e){
+            } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error in parsing application list.");
                 resultBuilder.build(operation);
                 throw new AndroidAgentException("Invalid JSON format.", e);
             }
+        }
+
+        if (operation.getPayLoad() != null) {
+            intent = new Intent(getContext(), AppUsageTimeAlarmService.class);
+            intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+            PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0,
+                                                                   intent,
+                                                                   PendingIntent.FLAG_UPDATE_CURRENT);
+            AlarmManager alarmManager = (AlarmManager) getContext()
+                    .getSystemService(Context.ALARM_SERVICE);
+            alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, currentTime,
+                                             1000 * 300, pendingIntent);
         }
         operation.setOperationResponse(result.toString());
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -2110,6 +2242,26 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse(msg);
             resultBuilder.build(operation);
             throw new AndroidAgentException(msg, e);
+        }
+        return policy;
+    }
+
+    /**
+     * Checks app usage time policy on the device.
+     *
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkAppUsageTimeConfigurationPolicy(ComplianceFeature policy) {
+
+        String appsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
+        boolean checkTimeChange = Preference.getBoolean(context,
+                                                        Constants.PreferenceFlag.DETECT_TIME_CHANGE);
+        if (appsList != null || checkTimeChange) {
+            policy.setCompliance(false);
+            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, true);
+        } else {
+            policy.setCompliance(true);
+            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, false);
         }
         return policy;
     }
