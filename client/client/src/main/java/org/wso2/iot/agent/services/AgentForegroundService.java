@@ -25,12 +25,12 @@ import android.app.Service;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkRequest;
-import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -69,6 +69,7 @@ public class AgentForegroundService extends Service {
     private String accessToken = null;
     private ConnectivityManager.NetworkCallback networkCallback;
     private ConnectivityManager connectivityManager;
+    private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -140,32 +141,31 @@ public class AgentForegroundService extends Service {
 
     public void registerNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+            String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSsid != null) {
+            if (authorizedSSID != null) {
                 connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
                 NetworkRequest networkRequest = new NetworkRequest.Builder().build();
                 networkCallback = new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        String authorizedSsid = Preference.getString(AgentForegroundService.this,
+                        String authorizedSSID = Preference.getString(AgentForegroundService.this,
                                 Constants.PreferenceFlag.AUTHORIZED_SSID);
-                        if (authorizedSsid != null) {
-                            WifiManager wifiManager;
-                            String connectedSsid;
-                            wifiManager = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-                            WifiInfo info = wifiManager.getConnectionInfo();
-                            connectedSsid = info.getSSID();
-                            String authorizedSsidToCompare = "\"" + authorizedSsid + "\"";
-                            if (!authorizedSsidToCompare.equals(connectedSsid)) {
-                                //to restrict the other unauthorized wifi networks
-                                wifiManager.disconnect();
-                                Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
-                                        + authorizedSsid + "\"", Toast.LENGTH_SHORT).show();
-                                Log.i(TAG, "Disconnected from the unauthorized wifi network");
-                            } else {
-                                Toast.makeText(getApplicationContext(), "Connected", Toast.LENGTH_SHORT).show();
-                                Log.i(TAG, "Connected to the authorized wifi network");
+                        if (authorizedSSID != null) {
+                            WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                    getSystemService(Context.WIFI_SERVICE);
+                            if (wifiManager != null) {
+                                String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                    //to restrict the other unauthorized wifi networks
+                                    wifiManager.disconnect();
+                                    Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
+                                            + authorizedSSID + "\"", Toast.LENGTH_SHORT).show();
+                                    Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                } else {
+                                    Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                                }
                             }
                         }
                     }
@@ -174,13 +174,14 @@ public class AgentForegroundService extends Service {
                 Log.i(TAG, "Register the network callback");
             }
         }
+        Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
     }
 
     public void unregisterNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            String authorizedSsid = Preference.getString(AgentForegroundService.this,
+            String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSsid != null) {
+            if (authorizedSSID != null) {
                 connectivityManager.unregisterNetworkCallback(networkCallback);
                 Log.i(TAG, "Unregister the network callback");
             }
@@ -193,6 +194,7 @@ public class AgentForegroundService extends Service {
         //register the network callback to force connect to authorized wifi network connection
         registerNetworkCallbackMethod();
         mHandler = new Handler();
+
         Log.i(TAG, "Creating agent foreground service");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -267,6 +269,17 @@ public class AgentForegroundService extends Service {
                 registerNetworkCallbackMethod();
             } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION.equals(intent.getAction())) {
                 unregisterNetworkCallbackMethod();
+            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION.equals(intent.getAction())) {
+                IntentFilter intentFilter = new IntentFilter();
+                intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+                intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
+                intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+                deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
+                registerReceiver(deviceTimeChangeReceiver, intentFilter);
+            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION.equals(intent.getAction())) {
+                if (deviceTimeChangeReceiver != null) {
+                    unregisterReceiver(deviceTimeChangeReceiver);
+                }
             }
         }
 

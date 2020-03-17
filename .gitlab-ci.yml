@@ -1,0 +1,9 @@
+build:
+  stage: build
+  script:
+    - cp ci.properties client/local.properties
+    - cd client
+    - gradle wrapper
+    - ./gradlew assemble
+  tags:
+    - Android

@@ -667,11 +667,11 @@ dependencies {
         exclude module: 'junit'
     }
     implementation 'androidx.appcompat:appcompat:1.1.0-rc01'
-    implementation 'com.google.android.material:material:1.0.0'
+    implementation 'com.google.android.material:material:1.1.0'
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.1.0'
     implementation 'com.google.android.gms:play-services-location:17.0.0'
-    implementation 'com.google.firebase:firebase-messaging:20.1.0'
+    implementation 'com.google.firebase:firebase-messaging:20.1.2'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.8.7'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.6.4'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.6.4'

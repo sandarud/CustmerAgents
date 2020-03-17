@@ -81,6 +81,8 @@ public class PolicyOperationsMapper {
 				return buildPasswordPolicyOperation(operation);
 			case Constants.Operation.WIFI:
 				return buildWifiOperation(operation);
+			case Constants.Operation.APN:
+				return buildAPNOperation(operation);
             case Constants.Operation.GLOBAL_PROXY:
                 return buildGlobalProxyOperation(operation);
 			case Constants.Operation.APP_RESTRICTION:
@@ -96,6 +98,7 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
 			case Constants.Operation.DISALLOW_CONFIG_TETHERING:
 			case Constants.Operation.DISALLOW_CONFIG_VPN:
+			case Constants.Operation.DISALLOW_CONFIG_APN:
 			case Constants.Operation.DISALLOW_CONFIG_WIFI:
 			case Constants.Operation.DISALLOW_APPS_CONTROL:
 			case Constants.Operation.DISALLOW_CREATE_WINDOWS:
@@ -141,6 +144,8 @@ public class PolicyOperationsMapper {
 				return operation;
 			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
 				return buildDisplayMessageOperation(operation);
+			case Constants.Operation.APPLICATION_LIST:
+				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
 			default:
@@ -274,6 +279,11 @@ public class PolicyOperationsMapper {
 		return operation;
 	}
 
+	private Operation buildAPNOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
 	private Operation buildGlobalProxyOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
@@ -304,4 +314,8 @@ public class PolicyOperationsMapper {
 		return operation;
 	}
 
+	private Operation buildApplicationUsageTimeConfiguration(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
 }

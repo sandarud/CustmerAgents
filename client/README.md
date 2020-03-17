@@ -1,8 +1,10 @@
-Entgra EMM Android Agent
-======================
+#Entgra EMM Android Agent
 
-Configure and build the Android client application
-----------------------
+<a href='https://entgra.io/licenses/entgra-commercial/1.0'><img src='https://img.shields.io/badge/license-Entgra%20Commercial%20v1-blue'></a>
+
+[![pipeline status](https://gitlab.com/entgra/android-agent/badges/master/pipeline.svg)](https://gitlab.com/entgra/android-agent/commits/master)
+
+##Configure and build the Android client application
 Follow the instructions below to configure and build the Android client application:
 
 1. Download Android Studio version 3.4.1 or higher.

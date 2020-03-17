@@ -122,7 +122,6 @@ public class ScreenShareActivity extends Activity {
         if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            stopLockTask();
         }
     }
 }

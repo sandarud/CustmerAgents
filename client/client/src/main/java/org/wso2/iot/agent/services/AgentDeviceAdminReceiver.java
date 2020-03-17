@@ -51,6 +51,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
@@ -70,6 +71,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         ResultCallBack {
 
     private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
+    private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
 
     /**
      * Called when this application is approved to be a device administrator.
@@ -140,6 +142,32 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onPasswordFailed(Context context, Intent intent) {
         super.onPasswordFailed(context, intent);
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (devicePolicyManager != null
+                && Preference.getInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK) > 0) {
+            if (devicePolicyManager.getCurrentFailedPasswordAttempts() >= Preference
+                    .getInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    // Setting Agent App to Lock Task mode
+                    devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context),
+                            new String[] { Constants.AGENT_PACKAGE });
+
+                    // Disallowing Safe Boot
+                    setUserRestriction(devicePolicyManager, AgentDeviceAdminReceiver.getComponentName(context),
+                            DISALLOW_SAFE_BOOT, true);
+                }
+
+                Log.w(TAG, "Device Locked");
+                Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                Intent lockIntent = new Intent(context, LockActivity.class);
+                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(lockIntent);
+            }
+        } else {
+            Log.w(TAG, "Device policy manager unavailable.");
+        }
+
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "onPasswordFailed.");
         }

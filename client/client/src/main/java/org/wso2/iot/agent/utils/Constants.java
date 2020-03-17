@@ -190,6 +190,7 @@ public class Constants {
     public static final String ACCESS_TOKEN_VALIDATION_ENDPOINT = "/oauth2/introspect";
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
+    public static final String SERVER_TIME_ENDPOINT = "/sync/time";
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
@@ -292,6 +293,7 @@ public class Constants {
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
+    public static final int SERVER_TIME_REQUEST_CODE = 321;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -410,6 +412,7 @@ public class Constants {
         public static final String UPGRADE_FIRMWARE = "UPGRADE_FIRMWARE";
         public static final String REBOOT = "REBOOT";
         public static final String VPN = "VPN";
+        public static final String APN = "APN";
         public static final String EXECUTE_SHELL_COMMAND = "SHELL_COMMAND";
         public static final String DISALLOW_ADJUST_VOLUME = "DISALLOW_ADJUST_VOLUME";
         public static final String DISALLOW_CONFIG_BLUETOOTH = "DISALLOW_CONFIG_BLUETOOTH";
@@ -420,6 +423,7 @@ public class Constants {
                 "DISALLOW_CONFIG_MOBILE_NETWORKS";
         public static final String DISALLOW_CONFIG_TETHERING = "DISALLOW_CONFIG_TETHERING";
         public static final String DISALLOW_CONFIG_VPN = "DISALLOW_CONFIG_VPN";
+        public static final String DISALLOW_CONFIG_APN = "DISALLOW_CONFIG_APN";
         public static final String DISALLOW_CONFIG_WIFI = "DISALLOW_CONFIG_WIFI";
         public static final String DISALLOW_APPS_CONTROL = "DISALLOW_APPS_CONTROL";
         public static final String DISALLOW_CREATE_WINDOWS = "DISALLOW_CREATE_WINDOWS";
@@ -774,6 +778,17 @@ public class Constants {
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String USAGE_START_TIME = "usageStartTime";
+        public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
+        public static final String APP_USAGE_TIME_POLICY_PAYLOAD = "AppUsageTimePolicyPayload";
+        public static final String REGISTER_KEY = "appUsageTimeAlarmReceiver";
+        public static final String DETECT_TIME_CHANGE = "detectTimeChange";
+        public static final String CHECK_POLICY_REAPPLY = "checkPolicyReapply";
+        public static final String TIME_CHANGE_RECEIVER = "timeChangeReceiver";
+        public static final String APP_USAGE_TIME_REGISTER_ACTION = "APP_USAGE_TIME_REGISTER_ACTION";
+        public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
+        public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
@@ -784,6 +799,7 @@ public class Constants {
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
 
+        public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -911,6 +927,8 @@ public class Constants {
 
     // Passcode Policy Keys
     public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS = "maxFailedAttempts";
+    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK = "maxFailedAttemptsDeviceLock";
+    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE= "maxFailedAttemptsDeviceWipe";
     public static final String POLICY_PASSWORD_MIN_LENGTH = "minLength";
     public static final String POLICY_PASSWORD_PIN_HISTORY = "pinHistory";
     public static final String POLICY_PASSWORD_MIN_COMPLEX_CHARS = "minComplexChars";
@@ -920,6 +938,7 @@ public class Constants {
     public static final String POLICY_PASSWORD_WORK_PROFILE_EXIST = "passcodePolicyWPExist";
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
     public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
+    public static final String POLICY_PASSWORD_IS_DEVICE_LOCKED = "POLICY_PASSWORD_IS_DEVICE_LOCKED";
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";

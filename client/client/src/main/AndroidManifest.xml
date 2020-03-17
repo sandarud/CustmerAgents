@@ -139,7 +139,6 @@
             android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <intent-filter>
-
                 <!-- This action is required -->
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
                 <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
@@ -261,6 +260,7 @@
         <activity
             android:name=".activities.LockActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
             android:label="@string/title_activity_lock" />
         <!-- Managed Profile Manifest items -->
         <activity
@@ -281,6 +281,9 @@
             android:name=".services.AppLockService"
             android:exported="false"
             android:permission="io.entgra.iot.agent.permission.ACCESS" />
+        <service
+            android:name=".services.AppUsageTimeAlarmService"
+            android:exported="false"/>
         <service
             android:name=".services.screenshare.ScreenSharingService"
             android:exported="false" />
