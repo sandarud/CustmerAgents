@@ -1291,7 +1291,7 @@ public class KioskActivity extends Activity {
         public void onClick(DialogInterface dialog, int which) {
             // This is to enable accessibility service for remote touch inputs
             Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
+            startActivity(intent);
         }
     };
 

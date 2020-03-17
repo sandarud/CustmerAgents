@@ -1749,12 +1749,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
-                injectInput(operation.getPayLoad().toString(), false);
                 if (CommonUtils.hasPermission(context, Manifest.permission.INJECT_EVENTS)) {
                     injectInput(operation.getPayLoad().toString(), true);
                 } else if (Constants.SYSTEM_APP_ENABLED) {
                     CommonUtils.callSystemApp(context, Constants.Operation.REMOTE_INPUT, operation.getPayLoad().toString(),
                             null);
+                } else {
+                    injectInput(operation.getPayLoad().toString(), false);
                 }
                 return;
             }
@@ -1768,7 +1769,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /**
      * Inject input to device
      */
-    private void injectInput(String command, boolean isSystemApp) {
+    private void injectInput(String command, boolean hasPermission) {
         float x, y;
         int duration = -1, motionAction = -1;
         String action = null;
@@ -1798,7 +1799,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (inputData.has("action")) {
                 action = inputData.get("action").toString();
             }
-            if (isSystemApp) {
+            if (hasPermission) {
                 if (action != null) {
                     switch (action) {
                         case "move":
