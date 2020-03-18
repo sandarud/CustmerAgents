@@ -28,6 +28,7 @@ package org.wso2.iot.agent.utils;
         calendar.add(Calendar.HOUR, -1);
         calendar.set(Calendar.MINUTE, minutes);
         calendar.set(Calendar.SECOND, seconds);
+        calendar.set(Calendar.MILLISECOND, 0);
         return calendar.getTime().getTime();
     }
 
@@ -39,6 +40,7 @@ package org.wso2.iot.agent.utils;
          calendar.set(Calendar.HOUR_OF_DAY, hour);
          calendar.set(Calendar.MINUTE, minutes);
          calendar.set(Calendar.SECOND, seconds);
+         calendar.set(Calendar.MILLISECOND, 0);
          return calendar.getTime().getTime();
      }
 }

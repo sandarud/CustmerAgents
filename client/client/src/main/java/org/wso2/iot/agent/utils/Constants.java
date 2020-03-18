@@ -798,6 +798,10 @@ public class Constants {
         public static final String SSID ="ssid";
 
         public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
+
+        public static final String APP_USAGE_LAST_HOUR_START = "appUsageLastHourStart";
+        public static final String APP_USAGE_LAST_DAY_START = "appUsageLastDayStart";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
