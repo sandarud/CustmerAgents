@@ -39,6 +39,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.app.usage.UsageEvents;
@@ -123,6 +124,7 @@ import org.wso2.iot.agent.transport.exception.TransportHandlerException;
 import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
@@ -161,6 +163,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_LAST_APP_USAGE_TIME = "lastAppUsageTime";
     private static final String APP_INFO_TAG_USAGE_LAUNCH_COUNT = "appLaunchCount";
     private static final String APP_INFO_TAG_SCREEN_USAGE = "screenUsage";
+    private static final String APP_INFO_HOURLY_APP_USAGE = "hourlyUsage";
+    private static final String APP_INFO_DAILY_APP_USAGE = "dailyUsage";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
 
@@ -365,8 +369,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
-        UsageStatsManager usageStatsManager ;
+        UsageStatsManager usageStatsManager = null;
         Map<String, UsageStats> stats24Hr = null;
+        long lastHourStart = DateUtils.getLastHourMinute(0, 0);
+        long lastHourEnd = DateUtils.getLastHourMinute(59, 59);
+        long lastDayStart = DateUtils.getMinuteOfADay(-1,  0, 0, 0);
+        long lastDayEnd = DateUtils.getMinuteOfADay(-1,  23, 59, 59);
+        long lastHourStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START);
+        long lastDayStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START);
         Calendar calendar = Calendar.getInstance();
         long currentTime = calendar.getTimeInMillis();
         calendar.add(Calendar.DATE, -1);
@@ -425,14 +435,26 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     app.put(Constants.Device.USS, application.getUss());
                 }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && stats24Hr != null) {
-                    UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
-                    if (usageStats != null) {
-                        app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
-                        app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                            app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                    if (stats24Hr != null) {
+                        UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
+                        if (usageStats != null) {
+                            app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
+                            app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+                            }
                         }
+                    }
+                    if (lastHourStart != lastHourStartPrefVal) {
+                        app.put(APP_INFO_HOURLY_APP_USAGE,
+                                calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
+                                        lastHourStart, lastHourEnd));
+                    }
+                    if (lastDayStart != lastDayStartPrefVal) {
+                        app.put(APP_INFO_DAILY_APP_USAGE,
+                                calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
+                                        lastDayStart, lastDayEnd));
                     }
                 }
 
@@ -535,6 +557,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, currentTime,
                                              1000 * 300, pendingIntent);
         }
+        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START, lastHourStart);
+        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START, lastDayStart);
         operation.setOperationResponse(result.toString());
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
@@ -542,6 +566,51 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Application list sent");
         }
+    }
+
+    long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName, long startTime, long endTime) {
+        long appUsageTime = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            if (usageStatsManager != null) {
+                UsageEvents.Event usageEvent = new UsageEvents.Event();
+                long appBackgroundTime = 0;
+                long appForegroundTime = 0;
+                long appLastBackgroundTime = 0;
+                long appLastForegroundTime = 0;
+                UsageEvents usageEvents = usageStatsManager.queryEvents(startTime, endTime);
+                while (usageEvents.hasNextEvent()) {
+                    usageEvents.getNextEvent(usageEvent);
+                    if (usageEvent.getPackageName().equals(packageName)
+                            && usageEvent.getTimeStamp() > 0) {
+                        if (appForegroundTime == 0
+                                && UsageEvents.Event.MOVE_TO_FOREGROUND == usageEvent.getEventType()) {
+                            appForegroundTime = usageEvent.getTimeStamp();
+                        } else if (appBackgroundTime == 0
+                                && UsageEvents.Event.MOVE_TO_BACKGROUND == usageEvent.getEventType()) {
+                            appBackgroundTime = usageEvent.getTimeStamp();
+                        }
+                    }
+                    if (appForegroundTime != 0 && appBackgroundTime != 0) {
+                        if (appForegroundTime < appBackgroundTime) {
+                            appUsageTime += appBackgroundTime - appForegroundTime;
+                            appForegroundTime = 0;
+                            appBackgroundTime = 0;
+                        } else {
+                            appUsageTime += appBackgroundTime - startTime;
+                            appBackgroundTime = 0;
+                        }
+                    }
+                    appLastForegroundTime = appForegroundTime;
+                    appLastBackgroundTime = appBackgroundTime;
+                }
+                if (appLastForegroundTime != 0) {
+                    appUsageTime = appUsageTime + (endTime - appLastForegroundTime);
+                } else if (appLastBackgroundTime != 0) {
+                    appUsageTime = appUsageTime + (appLastBackgroundTime - startTime);
+                }
+            }
+        }
+        return appUsageTime;
     }
 
     /**
