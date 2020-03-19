@@ -190,7 +190,7 @@ public class Constants {
     public static final String ACCESS_TOKEN_VALIDATION_ENDPOINT = "/oauth2/introspect";
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
-    public static final String SERVER_TIME_ENDPOINT = "/sync/time";
+    public static final String SERVER_TIME_ENDPOINT = "/system-time";
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
