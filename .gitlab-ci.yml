@@ -9,3 +9,17 @@ build:
     - Android
   only:
     - master@entgra/android-agent
+
+deploy:
+  stage: deploy
+  only:
+    - tags@entgra/android-agent
+  script:
+    - cp ci.properties client/local.properties
+    - cd client
+    - gradle wrapper
+    - ./gradlew assemble
+    - cp $NEXUS nexus.properties
+    - ./gradlew upload
+  tags:
+    - Android
