@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -49,7 +37,6 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -148,15 +135,12 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 enrollmentService.enrollmentStatus(new IResultCallback() {
                     @Override
                     public void onSuccess(final String msg) {
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (msg.contains("REMOVED")) {
-                                    loadInitialActivity();
-                                    stopPolling();
-                                } else {
-                                    startPolling();
-                                }
+                        runOnUiThread(() -> {
+                            if (msg.contains("REMOVED")) {
+                                loadInitialActivity();
+                                stopPolling();
+                            } else {
+                                startPolling();
                             }
                         });
                     }
@@ -214,32 +198,19 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         RelativeLayout relativeLayoutSync = findViewById(R.id.layoutSync);
-        relativeLayoutSync.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (Preference.getBoolean(AlreadyRegisteredActivity.this,
-                        Constants.PreferenceFlag.REGISTERED)) {
-                    syncWithServer();
-                }
+        relativeLayoutSync.setOnClickListener(v -> {
+            if (Preference.getBoolean(AlreadyRegisteredActivity.this,
+                    Constants.PreferenceFlag.REGISTERED)) {
+                syncWithServer();
             }
         });
 
         RelativeLayout relativeLayoutDeviceInfo = findViewById(R.id.layoutDeviceInfo);
-        relativeLayoutDeviceInfo.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                loadDeviceInfoActivity();
-            }
-        });
+        relativeLayoutDeviceInfo.setOnClickListener(v -> loadDeviceInfoActivity());
 
         RelativeLayout relativeLayoutChangePIN = findViewById(R.id.layoutChangePIN);
         if (Constants.OWNERSHIP_BYOD.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-            relativeLayoutChangePIN.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    loadPinCodeActivity();
-                }
-            });
+            relativeLayoutChangePIN.setOnClickListener(v -> loadPinCodeActivity());
         } else {
             relativeLayoutChangePIN.setVisibility(View.GONE);
         }
@@ -250,12 +221,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 .equals(Constants.OWNERSHIP_COPE)) {
             relativeLayoutRegistration.setVisibility(View.GONE);
         } else {
-            relativeLayoutRegistration.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    showUnregisterDialog();
-                }
-            });
+            relativeLayoutRegistration.setOnClickListener(v -> showUnregisterDialog());
         }
 
         TextView textViewAgentVersion = findViewById(R.id.textViewVersion);
@@ -299,7 +265,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
         if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                    && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
                 enableAccessibilityService();
             }else{
                 requestDoNotDisturbPermission();
@@ -335,7 +302,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         } else {
             Log.w(TAG, "AppOpsManager unavailable.");
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
             enableAccessibilityService();
         }else{
             requestDoNotDisturbPermission();
@@ -352,7 +320,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
                     getResources().getString(R.string.accessibility_service_label),
                     getResources().getString(R.string.accessibility_service_description),
-                    getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
+                    getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListener);
             Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
             return;
         }else{
@@ -406,47 +374,36 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
     }
 
-    private final DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.M)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android N devices where operations such
-            // as mute that can cause a device to go into "do not disturb" will need additional
-            // permission.
+    private final DialogInterface.OnClickListener doNotDisturbClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android N devices where operations such
+        // as mute that can cause a device to go into "do not disturb" will need additional
+        // permission.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             Intent intent = new Intent(
-                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+                    Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
         }
     };
 
-    private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
-            // usage monitoring.
+    private final DialogInterface.OnClickListener readNetworkUsageClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+        // usage monitoring.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
         }
     };
 
-    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.N)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to enable accessibility service for remote touch inputs
-            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
-        }
+    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListener = (dialog, which) -> {
+        // This is to enable accessibility service for remote touch inputs
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
     };
 
-    private final DialogInterface.OnClickListener locationAccessClickListener = new DialogInterface.OnClickListener() {
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to enable location services for better location reporting.
-            Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-            startActivity(enableLocationIntent);
-        }
+    private final DialogInterface.OnClickListener locationAccessClickListener = (dialog, which) -> {
+        // This is to enable location services for better location reporting.
+        Intent enableLocationIntent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+        startActivity(enableLocationIntent);
     };
 
     @Override
@@ -495,20 +452,17 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
     }
 
-    private final DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            switch (which) {
-                case DialogInterface.BUTTON_POSITIVE:
-                    startUnRegistration();
-                    break;
+    private final DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
+        switch (which) {
+            case DialogInterface.BUTTON_POSITIVE:
+                startUnRegistration();
+                break;
 
-                case DialogInterface.BUTTON_NEGATIVE:
-                    dialog.dismiss();
-                    break;
-                default:
-                    break;
-            }
+            case DialogInterface.BUTTON_NEGATIVE:
+                dialog.dismiss();
+                break;
+            default:
+                break;
         }
     };
 
@@ -530,15 +484,12 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(final String msg) {
                     Log.i(TAG, "Unenrollment success: " + msg);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(AlreadyRegisteredActivity.this, msg, Toast.LENGTH_LONG).show();
-                            if (progressDialog != null && progressDialog.isShowing()) {
-                                progressDialog.dismiss();
-                            }
-                            loadInitialActivity();
+                    runOnUiThread(() -> {
+                        Toast.makeText(AlreadyRegisteredActivity.this, msg, Toast.LENGTH_LONG).show();
+                        if (progressDialog != null && progressDialog.isShowing()) {
+                            progressDialog.dismiss();
                         }
+                        loadInitialActivity();
                     });
                     if (mEnrollmentServiceBound) {
                         unbindService(mEnrollServiceConnection);
@@ -549,22 +500,19 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 @Override
                 public void onFail(final String msg) {
                     Log.e(TAG, "Unenrollment error: " + msg);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(AlreadyRegisteredActivity.this, msg, Toast.LENGTH_LONG).show();
-                            if (progressDialog != null && progressDialog.isShowing()) {
-                                progressDialog.dismiss();
-                            }
-                            startPolling();
-                            AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                    AlreadyRegisteredActivity.this,
-                                    getResources().getString(R.string.error_unregistration_failed),
-                                    msg,
-                                    getResources().getString(R.string.button_ok),
-                                    null);
-                            alertDialog.show();
+                    runOnUiThread(() -> {
+                        Toast.makeText(AlreadyRegisteredActivity.this, msg, Toast.LENGTH_LONG).show();
+                        if (progressDialog != null && progressDialog.isShowing()) {
+                            progressDialog.dismiss();
                         }
+                        startPolling();
+                        AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                AlreadyRegisteredActivity.this,
+                                getResources().getString(R.string.error_unregistration_failed),
+                                msg,
+                                getResources().getString(R.string.button_ok),
+                                null);
+                        alertDialog.show();
                     });
                     if (mEnrollmentServiceBound) {
                         unbindService(mEnrollServiceConnection);
@@ -633,12 +581,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         mTimer.schedule(new TimerTask() {
             @Override
             public void run() {
-                mHandler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        updateSyncText();
-                    }
-                });
+                mHandler.post(() -> updateSyncText());
             }
         }, DELAY_TIME, PERIOD_TIME);
     }
@@ -694,11 +637,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
      * Display unregistration confirmation dialog.
      */
     private void showUnregisterDialog() {
-        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        }
         AlertDialog.Builder alertDialog =
                 CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(this,
                         null,
@@ -769,6 +707,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == ACTIVATION_REQUEST) {
             if (resultCode == AppCompatActivity.RESULT_OK) {
                 startEvents();
@@ -784,7 +723,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 enableAccessibilityService();
-            }else{
+            } else {
                 requestDoNotDisturbPermission();
             }
         }

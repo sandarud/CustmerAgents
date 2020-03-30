@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2016, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent;
@@ -43,8 +31,9 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
 import android.os.Environment;
-import androidx.multidex.MultiDexApplication;
 import android.util.Log;
+
+import androidx.multidex.MultiDexApplication;
 
 import com.splunk.mint.Mint;
 
@@ -65,26 +54,23 @@ public class AgentApplication extends MultiDexApplication {
 
     public AgentApplication() {
         // setup handler for uncaught exception
-        Thread.UncaughtExceptionHandler _unCaughtExceptionHandler = new Thread.UncaughtExceptionHandler() {
-            @Override
-            public void uncaughtException(Thread thread, Throwable ex) {
-                if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-                    PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(),
-                            REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
-                            PendingIntent.FLAG_ONE_SHOT);
-                    AlarmManager alarmManager;
-                    alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                            RELAUNCH_DELAY, pendingIntent);
-                } else {
-                    Intent intent = new Intent(AgentApplication.this, AgentStartupReceiver.class);
-                    intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");
-                    sendBroadcast(intent);
-                }
-
-                Log.e("AgentApplication", "UncaughtExceptionHandler got an exception", ex);
-                System.exit(2);
+        Thread.UncaughtExceptionHandler _unCaughtExceptionHandler = (thread, ex) -> {
+            if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
+                PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(),
+                        REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
+                        PendingIntent.FLAG_ONE_SHOT);
+                AlarmManager alarmManager;
+                alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                        RELAUNCH_DELAY, pendingIntent);
+            } else {
+                Intent intent = new Intent(AgentApplication.this, AgentStartupReceiver.class);
+                intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");
+                sendBroadcast(intent);
             }
+
+            Log.e("AgentApplication", "UncaughtExceptionHandler got an exception", ex);
+            System.exit(2);
         };
         Thread.setDefaultUncaughtExceptionHandler(_unCaughtExceptionHandler);
     }

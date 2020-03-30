@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *  http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.events.listeners;
@@ -64,7 +69,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                         Constants.AppState.INSTALLED);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appInstaller = new Intent(context, BackgroundActivity.class);
-                appInstaller.putExtra(Intent.EXTRA_INTENT, intent.getParcelableExtra(Intent.EXTRA_INTENT));
+                appInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
                 appInstaller.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appInstaller.putExtra(Constants.OPERATION_ID, extras.getInt(Constants.OPERATION_ID));
                 appInstaller.putExtra(Constants.EXTRA_PACKAGE_NAME, extras.getString(Constants.EXTRA_PACKAGE_NAME));
@@ -93,7 +98,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                         Constants.AppState.UNINSTALLED);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appUnInstaller = new Intent(context, BackgroundActivity.class);
-                appUnInstaller.putExtra(Intent.EXTRA_INTENT, intent.getParcelableExtra(Intent.EXTRA_INTENT));
+                appUnInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
                 appUnInstaller.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 appUnInstaller.putExtra(Constants.OPERATION_ID, extras.getInt(Constants.OPERATION_ID));
                 appUnInstaller.putExtra(Constants.EXTRA_PACKAGE_NAME, extras.getString(Constants.EXTRA_PACKAGE_NAME));

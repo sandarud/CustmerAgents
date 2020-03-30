@@ -1,48 +1,35 @@
 /*
- * Copyright (c) 2016, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations
- * under the License.
- *
- *
- * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
- *
- * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- *
- *    http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
 import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.app.KeyguardManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
-import android.app.usage.UsageEvents;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -103,7 +90,6 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
-import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
@@ -1297,32 +1283,29 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         WiFiConfig config = new WiFiConfig(context.getApplicationContext());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
-                @Override
-                public void onCreateWifiConfig(boolean isSavedWifi) {
-                    try {
-                        String status;
-                        if (isSavedWifi) {
-                            status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                            result.put(resources.getString(R.string.operation_status), status);
-                        } else {
-                            status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                            result.put(resources.getString(R.string.operation_status), status);
-                        }
-                    } catch (JSONException e) {
-                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                        operation.setOperationResponse("Error in parsing WIFI payload.");
-                        resultBuilder.build(operation);
-                        Log.e(TAG, "Invalid JSON format" + e);
+            config.setWifiConfig(wifiProfile, isSavedWifi -> {
+                try {
+                    String status;
+                    if (isSavedWifi) {
+                        status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
+                        result.put(resources.getString(R.string.operation_status), status);
+                    } else {
+                        status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
+                        result.put(resources.getString(R.string.operation_status), status);
                     }
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Wifi configured");
-                    }
-                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    operation.setPayLoad(result.toString());
+                } catch (JSONException e) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Error in parsing WIFI payload.");
                     resultBuilder.build(operation);
-
+                    Log.e(TAG, "Invalid JSON format" + e);
                 }
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Wifi configured");
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setPayLoad(result.toString());
+                resultBuilder.build(operation);
+
             });
         }
 
@@ -2384,7 +2367,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             y = Float.parseFloat(inputData.get("y").toString()) * (size.y + (size.y * Constants.Y_COORDINATE_OFFSET));
 
             if (inputData.has("duration")) {
-                duration = Integer.valueOf(inputData.get("duration").toString());
+                duration = Integer.parseInt(inputData.get("duration").toString());
             }
             if (inputData.has("action")) {
                 action = inputData.get("action").toString();
