@@ -99,7 +99,7 @@ public class SplashActivity extends Activity {
             // Hide the status bar.
             int uiOptions = View.SYSTEM_UI_FLAG_FULLSCREEN;
             decorView.setSystemUiVisibility(uiOptions);
-            new Handler().postDelayed(() -> startActivity(), AUTO_HIDE_DELAY_MILLIS);
+            new Handler().postDelayed(this::startActivity, AUTO_HIDE_DELAY_MILLIS);
         }
     }
 

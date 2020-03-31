@@ -81,23 +81,13 @@ public class KioskVideoActivity extends AppCompatActivity {
             if (file.isFile()) {
                 switch (FilenameUtils.getExtension(file.getName())) {
                     case "jpg":
-                        playImage(file.getName());
-                        break;
                     case "jpeg":
-                        playImage(file.getName());
-                        break;
                     case "png":
                         playImage(file.getName());
                         break;
                     case "mp4":
-                        playVideo(file.getName());
-                        break;
                     case "3gp":
-                        playVideo(file.getName());
-                        break;
                     case "wmv":
-                        playVideo(file.getName());
-                        break;
                     case "mkv":
                         playVideo(file.getName());
                         break;

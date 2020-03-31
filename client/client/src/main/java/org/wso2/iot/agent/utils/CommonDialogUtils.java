@@ -101,7 +101,7 @@ public abstract class CommonDialogUtils {
                                          .getString(R.string.button_ok),
                                   null
 				);
-		new Handler(Looper.getMainLooper()).post(() -> builder.show());
+		new Handler(Looper.getMainLooper()).post(builder::show);
 	}
 
 	/**
@@ -149,7 +149,7 @@ public abstract class CommonDialogUtils {
 		final AlertDialog.Builder builder = new AlertDialog.Builder(context);
 		builder.setTitle(title);
 		builder.setMessage(message).setPositiveButton(positiveBtnLabel, positiveClickListener);
-		new Handler(Looper.getMainLooper()).post(() -> builder.show());
+		new Handler(Looper.getMainLooper()).post(builder::show);
 		return builder;
 	}
 

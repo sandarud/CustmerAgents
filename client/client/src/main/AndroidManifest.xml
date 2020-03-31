@@ -1,36 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?><!--
- ~ Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- ~
- ~ WSO2 Inc. licenses this file to you under the Apache License,
- ~ Version 2.0 (the "License"); you may not use this file except
- ~ in compliance with the License.
- ~ You may obtain a copy of the License at
- ~
- ~    http://www.apache.org/licenses/LICENSE-2.0
- ~
- ~ Unless required by applicable law or agreed to in writing,
- ~ software distributed under the License is distributed on an
- ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- ~ KIND, either express or implied.  See the License for the
- ~ specific language governing permissions and limitations
- ~ under the License.
-
- ~ Copyright (c) 2019, Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
- ~
- ~ Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- ~ Version 2.0 (the "License"); you may not use this file except
- ~ in compliance with the License.
- ~ You may obtain a copy of the License at
- ~
- ~    http://www.apache.org/licenses/LICENSE-2.0
- ~
- ~ Unless required by applicable law or agreed to in writing,
- ~ software distributed under the License is distributed on an
- ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- ~ KIND, either express or implied.  See the License for the
- ~ specific language governing permissions and limitations
- ~ under the License.
--->
+  ~ Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+  ~ All Rights Reserved.
+  ~
+  ~ Unauthorized copying/redistribution of this file, via any medium
+  ~ is strictly prohibited.
+  ~ Proprietary and confidential.
+  ~
+  ~ Licensed under the Entgra Commercial License,
+  ~ Version 1.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing,
+  ~ software distributed under the License is distributed on an
+  ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~ KIND, either express or implied.  See the License for the
+  ~ specific language governing permissions and limitations
+  ~ under the License.
+  ~
+  ~ You may obtain a copy of the License at
+  ~ https://entgra.io/licenses/entgra-commercial/1.0
+  -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="org.wso2.iot.agent"
@@ -123,8 +112,6 @@
         <activity android:name=".activities.DeviceOwnerEnableInfoActivity"/>
         <activity
                 android:name="com.journeyapps.barcodescanner.CaptureActivity"
-                android:screenOrientation="portrait"
-                tools:replace="android:screenOrientation"
                 android:stateNotNeeded="true"/>
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
@@ -199,7 +186,6 @@
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".services.CleanupTaskAlarm" />
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
         <service
@@ -245,8 +231,7 @@
             android:name=".activities.AuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name=".activities.AuthenticationErrorActivity"
-            android:screenOrientation="portrait" />
+            android:name=".activities.AuthenticationErrorActivity" />
         <activity android:name=".activities.ServerConfigsActivity" />
         <activity
             android:name=".activities.DisclaimerActivity"
@@ -268,13 +253,11 @@
             android:label="@string/app_name" />
         <activity
             android:name=".WorkProfileManager"
-            android:label="@string/title_activity_notify"
-            android:screenOrientation="portrait" />
+            android:label="@string/title_activity_notify" />
         <activity android:name=".activities.WorkProfileSelectionActivity" />
         <activity
             android:name=".activities.AppLockActivity"
             android:label="@string/title_activity_alert"
-            android:screenOrientation="portrait"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <service
@@ -320,7 +303,6 @@
         <activity
             android:name=".activities.VideoActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
-            android:screenOrientation="landscape"
             android:theme="@style/FullscreenTheme" />
         <activity android:name=".file.browser.FileBrowserActivity" />
         <activity android:name=".activities.OpenVPNPermissionActivity" />

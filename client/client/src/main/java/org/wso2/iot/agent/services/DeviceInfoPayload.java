@@ -71,7 +71,8 @@ public class DeviceInfoPayload {
     private final ObjectMapper mapper;
     private final DeviceState phoneState;
     private final String registrationId;
-    private static double preLatitude, preLongitude, currLatitude, currLongitude;
+    private static double preLatitude;
+    private static double preLongitude;
 
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
@@ -345,6 +346,8 @@ public class DeviceInfoPayload {
             float[] results = new float[2];
             double distance;
 
+            double currLatitude;
+            double currLongitude;
             if (preLatitude == 0 && preLongitude == 0) {
                 preLatitude = deviceLocation.getLatitude();
                 preLongitude = deviceLocation.getLongitude();
@@ -354,7 +357,7 @@ public class DeviceInfoPayload {
             } else {
                 currLatitude = deviceLocation.getLatitude();
                 currLongitude = deviceLocation.getLongitude();
-                deviceLocation.distanceBetween(preLatitude, preLongitude, currLatitude, currLongitude, results);
+                Location.distanceBetween(preLatitude, preLongitude, currLatitude, currLongitude, results);
                 distance = results[0];
                 preLatitude = currLatitude;
                 preLongitude = currLongitude;
@@ -645,6 +648,7 @@ public class DeviceInfoPayload {
         if (telephonyManager != null
                 && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
                 == PackageManager.PERMISSION_GRANTED) {
+            @SuppressLint("HardwareIds")
             String subscriberId = telephonyManager.getSubscriberId();
             mobileDataUsage = CommonUtils.getDataUsageSummery(
                     context,

@@ -27,6 +27,7 @@ import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
@@ -559,7 +560,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName, long startTime, long endTime) {
+    private long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName,
+                                   long startTime, long endTime) {
         long appUsageTime = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             if (usageStatsManager != null) {
@@ -849,7 +851,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation Operation object
      */
     void configureAPN(final Operation operation) throws AndroidAgentException {
-        ApnProfile apnProfile = null;
+        ApnProfile apnProfile;
         try {
             JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
             apnProfile = new ApnProfile();
@@ -1167,9 +1169,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             resultBuilder.build(operation);
             throw new AndroidAgentException(msg, e);
         }
-        if(apnProfile != null){
-            addNewApn(apnProfile);
-        }
+        addNewApn(apnProfile);
     }
 
     /**
@@ -2452,6 +2452,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (action != null) {
                     switch (action) {
                         case "move":
+                        case "cancel":
                             break;
                         case "up":
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -2461,8 +2462,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         case "down":
                             xPrev = x;
                             yPrev = y;
-                            break;
-                        case "cancel":
                             break;
                         default:
                             Log.w(TAG, "Input manager does not support action: " + action);
@@ -2560,7 +2559,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      * @return policy - ComplianceFeature object.
      */
-    public ComplianceFeature checkUninstallAppPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkUninstallAppPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
         String appIdentifier = null;
         String name = null;
 
@@ -2592,7 +2592,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public ComplianceFeature checkEnrollmentAppInstallPolicy(Operation operation, ComplianceFeature policy) {
         boolean compliance = true;
         List<String> appNames = new ArrayList<>();
-        JsonElement appListElement = new JsonParser().parse(operation.getPayLoad().toString());
+        JsonElement appListElement = JsonParser.parseString(operation.getPayLoad().toString());
         JsonArray appListArray = appListElement.getAsJsonObject()
                 .get(Constants.EnrollmentApplicationInstallPolicy.CODE).getAsJsonArray();
         for (JsonElement appElement : appListArray) {
@@ -2725,7 +2725,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param apnId apn id number from the shared preference
      * @return availability of the given APN
      */
-    public boolean findAPNByID(int apnId) {
+    private boolean findAPNByID(int apnId) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                 List<ApnSetting> apnList = devicePolicyManager.getOverrideApns(cdmDeviceAdmin);

@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations
- * under the License.
- *
- *
- * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
- *
- * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- *
- *    http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.utils;
@@ -317,7 +305,7 @@ public class Constants {
     /**
      * Log publishers
      */
-    public final class LogPublisher {
+    public static final class LogPublisher {
         public static final String DAS_PUBLISHER = "DAS_PULISHER";
         public static final String SPLUNK_PUBLISHER = "SPLUNK_PUBLISHER";
         public static final String LOG_PUBLISHER_IN_USE = BuildConfig.LOG_PUBLISHER_IN_USE;
@@ -332,7 +320,7 @@ public class Constants {
     /**
      * Splunk configurations
      */
-    public final class SplunkConfigs {
+    public static final class SplunkConfigs {
         public static final String API_KEY = BuildConfig.SPLUNK_API_KEY;
         public static final String TYPE_HTTP = "HTTP";
         public static final String TYPE_MINT = "MINT";
@@ -348,7 +336,7 @@ public class Constants {
     /**
      * Status codes
      */
-    public final class Code {
+    public static final class Code {
         public static final String SUCCESS = "200";
         public static final String FAILURE = "400";
 
@@ -360,7 +348,7 @@ public class Constants {
     /**
      * Sub Status codes
      */
-    public final class Status {
+    public static final class Status {
         public static final String SUCCESSFUL = "200";
         public static final String CREATED = "201";
         public static final String ACCEPT = "202";
@@ -377,7 +365,7 @@ public class Constants {
     /**
      * Operation IDs
      */
-    public final class Operation {
+    public static final class Operation {
         public static final String FILE_DOWNLOAD = "FILE_UPLOAD_TO_THE_DEVICE";
         public static final String FILE_UPLOAD = "FILE_DOWNLOAD_FROM_THE_DEVICE";
         public static final String DEVICE_LOCK = "DEVICE_LOCK";
@@ -521,7 +509,7 @@ public class Constants {
     /**
      * File transfer uploadFile/downloadFile specific constants.
      */
-    public final class FileTransfer {
+    public static final class FileTransfer {
         public static final String FILE_URL = "fileURL";
         public static final String USER_NAME = "userName";
         public static final String PASSWORD = "ftpPassword";
@@ -545,7 +533,7 @@ public class Constants {
     /**
      * Runtime Permission Policy specific constants
      */
-    public final class RuntimePermissionPolicy {
+    public static final class RuntimePermissionPolicy {
         public static final String DEFAULT_PERMISSION_TYPE = "defaultType";
         public static final String PERMITTED_APPS = "permittedApplications";
         public static final String PACKAGE_NAME = "packageName";
@@ -559,7 +547,7 @@ public class Constants {
     /**
      * Enrollment Application Install Policy specific constants
      */
-    public final class EnrollmentApplicationInstallPolicy {
+    public static final class EnrollmentApplicationInstallPolicy {
         public static final String CODE = "enrollmentAppInstall";
         public static final String PACKAGE_NAME = "packageName";
         public static final String APP_NAME = "appName";
@@ -569,7 +557,7 @@ public class Constants {
     /**
      * Device specific constants
      */
-    public final class Device {
+    public static final class Device {
         public static final String SERIAL = "SERIAL";
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
@@ -640,7 +628,7 @@ public class Constants {
     }
 
     // sqlite database related tables
-    public final class NotificationTable {
+    public static final class NotificationTable {
         public static final String NAME = "notification";
         public static final String ID = "id";
         public static final String MESSAGE_TITLE = "messageTitle";
@@ -654,7 +642,7 @@ public class Constants {
         }
     }
 
-    public final class Location {
+    public static final class Location {
         public static final String GEO_ENDPOINT = "https://nominatim.openstreetmap.org/reverse";
         public static final String RESULT_FORMAT = "format=json";
         public static final String LONGITUDE = "lon";
@@ -676,7 +664,7 @@ public class Constants {
         }
     }
 
-    public final class LocationInfo {
+    public static final class LocationInfo {
         public static final String CITY = "city";
         public static final String COUNTRY = "country";
         public static final String ZIP = "zip";
@@ -696,7 +684,7 @@ public class Constants {
         }
     }
 
-    public final class EventListeners {
+    public static final class EventListeners {
         public static final boolean EVENT_LISTENING_ENABLED = BuildConfig.EVENT_LISTENING_ENABLED;
         public static final boolean APPLICATION_STATE_LISTENER =
                 BuildConfig.APPLICATION_STATE_LISTENER;
@@ -714,7 +702,7 @@ public class Constants {
         }
     }
 
-    public final class WorkProfile {
+    public static final class WorkProfile {
         public static final String MESSAGE_FOR_UNINSTALLING_AGENT =
                 "When the work-profile is created, you can uninstall Agent in Personal Profile.";
         public static final String MESSAGE_DEVICE_PROVISIONING_NOT_ENABLED =
@@ -725,7 +713,7 @@ public class Constants {
         public static final String GOOGLE_ENTERPRISE_ENABLED = "GOOGLE_ENTERPRISE_ENABLED";
     }
 
-    public final class PreferenceFlag {
+    public static final class PreferenceFlag {
         public static final String REG_ID = "regId";
         public static final String REGISTERED = "registered";
         public static final String IP = "ip";
@@ -812,7 +800,7 @@ public class Constants {
         }
     }
 
-    public final class AppState {
+    public static final class AppState {
         private AppState() {
             throw new AssertionError();
         }
@@ -827,7 +815,7 @@ public class Constants {
         public static final String UNINSTALL_FAILED = "UNINSTALL_FAILED";
     }
 
-    public final class PreferenceCOSUProfile {
+    public static final class PreferenceCOSUProfile {
         public static final String FREEZE_TIME = "lockDownStartTime";
         public static final String RELEASE_TIME = "lockDownEndTime";
         public static final String ENABLE_LOCKDOWN = "false";
@@ -853,7 +841,7 @@ public class Constants {
         }
     }
 
-    public final class AppRestriction {
+    public static final class AppRestriction {
         public static final String RESTRICTION_TYPE = "restriction-type";
         public static final String RESTRICTED_APPLICATIONS = "restricted-applications";
         public static final String WHITE_LIST = "white-list";
@@ -871,7 +859,7 @@ public class Constants {
         }
     }
 
-    public final class AppRuntimePermission {
+    public static final class AppRuntimePermission {
         public static final String PACKAGE_NAME = "packageName";
 
         private AppRuntimePermission() {
@@ -879,7 +867,7 @@ public class Constants {
         }
     }
 
-    public final class SystemUpdatePolicyType {
+    public static final class SystemUpdatePolicyType {
         public static final String AUTOMATIC = "automatic";
         public static final String WINDOWED = "windowed";
         public static final String POSTPONE = "postpone";
@@ -889,7 +877,7 @@ public class Constants {
         }
     }
 
-    public final class COSUProfilePolicy {
+    public static final class COSUProfilePolicy {
         public static final String deviceReleaseTime = "cosuProfileRestrictionStartTime";
         public static final String deviceFreezeTime = "cosuProfileRestrictionEndTime";
         public static final String KIOSK_PROFILE = "kioskProfile";
@@ -991,29 +979,19 @@ public class Constants {
     //Remote touch input Accessibility Service check
     public static final String ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT = "ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT";
 
-    public final class CallerUtils {
-        public static final String FOLDER_NAME = "CALLRECORDS";
-        public static final String OUTGOING_FOLDER_NAME = "Outgoing";
-        public static final String INCOMING_FOLDER_NAME = "Incoming";
-        public static final int CLEAN_UP_DAYS = 7;
-        public static final String IN = "IN";
-        public static final String OUT = "OUT";
-
-    }
-
     public static final String NOTIFICATION_CHANNEL_ID = AGENT_PACKAGE + ".notification.channel.id";
 
-    public final class KIOSK {
+    public static final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
         public static final String KIOSK_APP_PACKAGE_NAME = "KIOSK_APP_PACKAGE_NAME";
         public static final String KIOSK_BROWSER_IDLE_MEDIA_DATA = "KIOSK_BROWSER_IDLE_MEDIA_DATA";
     }
 
-    public final class FILE_BROWSER {
+    public static final class FILE_BROWSER {
         public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
     }
 
-    public final class ServerVersion {
+    public static final class ServerVersion {
         public static final int IOTS_350 = 350;
         public static final int IOTS_380 = 380;
     }

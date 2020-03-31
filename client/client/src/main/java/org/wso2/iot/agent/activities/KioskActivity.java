@@ -245,7 +245,7 @@ public class KioskActivity extends Activity {
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
                         getResources().getString(R.string.accessibility_service_label),
                         getResources().getString(R.string.accessibility_service_description),
-                        getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListner);
+                        getResources().getString(R.string.button_ok), enableAccessibilityServiceClickListener);
             } else {
                 if (Constants.DEBUG_MODE_ENABLED) {
                     Log.d(TAG, "Accessibility service is already enabled or " +
@@ -1236,22 +1236,19 @@ public class KioskActivity extends Activity {
         }
     }
 
-    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = (dialog, which) -> {
+    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListener = (dialog, which) -> {
         // This is to enable accessibility service for remote touch inputs
         Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
         startActivity(intent);
     };
 
-    private final DialogInterface.OnClickListener manageKeyboard = new DialogInterface.OnClickListener() {
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to enable accessibility service for remote touch inputs
-            Toast.makeText(
-                    KioskActivity.this,
-                    "Please turn on Entgra Remote Keyboard to use the custom keyboard",
-                    Toast.LENGTH_LONG).show();
-            Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
-            startActivityForResult(intent, Constants.IME_REQUEST_CODE);
-        }
+    private final DialogInterface.OnClickListener manageKeyboard = (dialog, which) -> {
+        // This is to enable accessibility service for remote touch inputs
+        Toast.makeText(
+                KioskActivity.this,
+                "Please turn on Entgra Remote Keyboard to use the custom keyboard",
+                Toast.LENGTH_LONG).show();
+        Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+        startActivityForResult(intent, Constants.IME_REQUEST_CODE);
     };
 }

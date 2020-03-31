@@ -78,16 +78,10 @@ public class AuthenticationErrorActivity extends Activity {
 
 	private final OnClickListener onClickListener_BUTTON_CLICKED = view -> {
 		int tag = (Integer) view.getTag();
-		switch (tag) {
-			case TAG_BTN_TRY_AGAIN:
-				tryAgain();
-				break;
-			case TAG_BTN_UNREGISTER:
-				finish();
-				break;
-			default:
-				tryAgain();
-				break;
+		if (tag == TAG_BTN_UNREGISTER) {
+			finish();
+		} else {
+			tryAgain();
 		}
 	};
 
