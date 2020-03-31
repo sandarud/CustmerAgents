@@ -1,19 +1,24 @@
 /*
- * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services.location;
@@ -30,10 +35,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.util.Log;
 
 import androidx.core.content.ContextCompat;
-
-import android.util.Log;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
@@ -44,7 +48,6 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
-import com.google.android.gms.tasks.OnSuccessListener;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -134,18 +137,15 @@ public class LocationService extends Service implements LocationListener {
         }
         if (mFusedLocationClient != null) {
             mFusedLocationClient.getLastLocation()
-                    .addOnSuccessListener(new OnSuccessListener<Location>() {
-                        @Override
-                        public void onSuccess(Location location) {
-                            // Got last known location. In some rare situations this can be null.
-                            if (location != null) {
-                                publishLocationInfo(location);
-                            } else {
-                                Log.w(TAG, "No last known location found from Fused Client");
-                                if (locationManager != null) {
-                                    Log.i(TAG, "Falling back to location Manager");
-                                    getLastKnownViaLocationManager();
-                                }
+                    .addOnSuccessListener(location -> {
+                        // Got last known location. In some rare situations this can be null.
+                        if (location != null) {
+                            publishLocationInfo(location);
+                        } else {
+                            Log.w(TAG, "No last known location found from Fused Client");
+                            if (locationManager != null) {
+                                Log.i(TAG, "Falling back to location Manager");
+                                getLastKnownViaLocationManager();
                             }
                         }
                     });

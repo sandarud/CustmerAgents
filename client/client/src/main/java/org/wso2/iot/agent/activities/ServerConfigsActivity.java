@@ -1,51 +1,39 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- * 
- * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
+ *
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
+ *
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.core.content.ContextCompat;
-import androidx.appcompat.app.AppCompatActivity;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.R;
@@ -87,19 +75,16 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		editTextServerIP = findViewById(R.id.editTextServerIP);
 		btnStartRegistration = findViewById(R.id.btnStartRegistration);
 
-		btnStartRegistration.setOnClickListener(new OnClickListener() {
-			@Override
-			public void onClick(View v) {
-				if (!editTextServerIP.getText().toString().trim().isEmpty()) {
-					String host = editTextServerIP.getText().toString().trim();
-					CommonUtils.saveHostDetails(context, host);
-					startAuthenticationActivity();
-				} else {
-					Toast.makeText(context.getApplicationContext(),
-							getResources().getString(
-									R.string.toast_message_enter_server_address),
-							Toast.LENGTH_LONG).show();
-				}
+		btnStartRegistration.setOnClickListener(v -> {
+			if (!editTextServerIP.getText().toString().trim().isEmpty()) {
+				String host = editTextServerIP.getText().toString().trim();
+				CommonUtils.saveHostDetails(context, host);
+				startAuthenticationActivity();
+			} else {
+				Toast.makeText(context.getApplicationContext(),
+						getResources().getString(
+								R.string.toast_message_enter_server_address),
+						Toast.LENGTH_LONG).show();
 			}
 		});
 

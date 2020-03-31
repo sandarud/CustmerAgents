@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2018, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -48,15 +36,10 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
-import com.google.firebase.iid.InstanceIdResult;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -400,7 +383,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                         || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
                     String responseText = result.get(Constants.RESPONSE);
-                    if (responseText.contains("Google response token")) {
+                    if (responseText != null && responseText.contains("Google response token")) {
                         String token = responseText.split("Google response token")[1];
 
                         final ComponentName cdmAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
@@ -598,7 +581,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                         equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
                                         Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
                                     Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                                            Integer.valueOf(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
+                                            Integer.parseInt(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
                                                     .trim()));
                                 } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
                                         equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
@@ -724,24 +707,18 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             }
         } else {
             FirebaseInstanceId.getInstance()
-                    .getInstanceId().addOnSuccessListener(new OnSuccessListener<InstanceIdResult>() {
-                @Override
-                public void onSuccess(InstanceIdResult instanceIdResult) {
-                    String token = instanceIdResult.getToken();
-                    Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token);
-                    try {
-                        sendRegistrationId();
-                    } catch (AndroidAgentException e) {
-                        Log.e(TAG, "Error while sending registration Id");
-                    }
-                }
-            }).addOnFailureListener(new OnFailureListener() {
-                @Override
-                public void onFailure(@NonNull Exception e) {
-                    Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
-                    finishRegistration();
-                }
-            });
+                    .getInstanceId().addOnSuccessListener(instanceIdResult -> {
+                        String token1 = instanceIdResult.getToken();
+                        Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
+                        try {
+                            sendRegistrationId();
+                        } catch (AndroidAgentException e) {
+                            Log.e(TAG, "Error while sending registration Id");
+                        }
+                    }).addOnFailureListener(e -> {
+                        Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
+                        finishRegistration();
+                    });
         }
     }
 

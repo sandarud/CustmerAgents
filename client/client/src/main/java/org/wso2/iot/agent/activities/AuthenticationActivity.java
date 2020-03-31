@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -50,7 +38,6 @@ import android.content.DialogInterface.OnCancelListener;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.UserHandle;
@@ -107,7 +94,6 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -143,11 +129,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT) {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        } else {
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-        }
 
         setContentView(R.layout.activity_authentication);
         RelativeLayout relativeLayout = this.findViewById(R.id.relavtiveLayoutAuthentication);
@@ -208,12 +189,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
         TextView textViewSignUp = findViewById(R.id.textViewSignUp);
         if (!isReLogin && Constants.SIGN_UP_URL != null) {
-            Linkify.TransformFilter transformFilter = new Linkify.TransformFilter() {
-                @Override
-                public String transformUrl(Matcher match, String url) {
-                    return Constants.SIGN_UP_URL;
-                }
-            };
+            Linkify.TransformFilter transformFilter = (match, url) -> Constants.SIGN_UP_URL;
             Pattern pattern = Pattern.compile(getResources().getString(R.string.txt_sign_up_linkify));
             Linkify.addLinks(textViewSignUp, pattern, null, null, transformFilter);
         } else {
@@ -234,44 +210,34 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             TextView textViewWipeData = findViewById(R.id.textViewWipeData);
             textViewWipeData.setVisibility(View.VISIBLE);
-            textViewWipeData.setOnClickListener(new OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    new AlertDialog.Builder(AuthenticationActivity.this)
-                            .setTitle(getString(R.string.app_name))
-                            .setMessage(R.string.wipe_confirmation)
-                            .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                            getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                                        devicePolicyManager.
-                                                wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
-                                                        DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
-                                    } else {
-                                        devicePolicyManager.
-                                                wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE);
-                                    }
-                                }
-                            })
-                            .setNegativeButton(android.R.string.no, null)
-                            .show();
-                }
-            });
+            textViewWipeData.setOnClickListener(view -> new AlertDialog.Builder(AuthenticationActivity.this)
+                    .setTitle(getString(R.string.app_name))
+                    .setMessage(R.string.wipe_confirmation)
+                    .setPositiveButton(android.R.string.yes, (dialog, whichButton) -> {
+                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                                getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                            devicePolicyManager.
+                                    wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
+                                            DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
+                        } else {
+                            devicePolicyManager.
+                                    wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, null)
+                    .show());
         }
 
         ImageView logo = findViewById(R.id.imageViewLogo);
         if (Constants.COSU_SECRET_EXIT) {
-            logo.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    kioskExit++;
-                    if (kioskExit == 6) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
-                        finish();
+            logo.setOnClickListener(v -> {
+                kioskExit++;
+                if (kioskExit == 6) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
                     }
+                    finish();
                 }
             });
         }
@@ -362,25 +328,21 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         progressDialog = null;
     }
 
-    private final DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.M)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android N devices where operations such
-            // as mute that can cause a device to go into "do not disturb" will need additional
-            // permission.
+    private final DialogInterface.OnClickListener doNotDisturbClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android N devices where operations such
+        // as mute that can cause a device to go into "do not disturb" will need additional
+        // permission.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             Intent intent = new Intent(
-                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+                    Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
         }
     };
 
-    private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
-            // usage monitoring.
+    private final DialogInterface.OnClickListener readNetworkUsageClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+        // usage monitoring.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
             Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
             startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
         }
@@ -425,14 +387,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                         CommonDialogUtils.getAlertDialogWithSingleChoices(AuthenticationActivity.this,
                                 getResources().getString(R.string.dialog_select_tenant),
                                 tenantNames.toArray(new String[0]),
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        currentTenant = tenants.get(which);
-                                        etDomain.setText(currentTenant.getTenantDomain());
-                                        proceedToAuthentication();
-                                        dialog.dismiss();
-                                    }
+                                (dialog, which) -> {
+                                    currentTenant = tenants.get(which);
+                                    etDomain.setText(currentTenant.getTenantDomain());
+                                    proceedToAuthentication();
+                                    dialog.dismiss();
                                 }).show();
                     }
                 }
@@ -607,7 +566,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             requestWriteSettingsPermission();
         }
 
-        if (requestCode == Constants.WRITE_SETTINGS_REQUEST_CODE){
+        if (requestCode == Constants.WRITE_SETTINGS_REQUEST_CODE) {
             // Once we returned form write settings, we need to request permissions for do not disturb permission
             requestDoNotDisturbPermission();
         }
@@ -626,12 +585,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 case Constants.Status.SUCCESSFUL:
                     CommonDialogUtils.stopProgressDialog(progressDialog);
                     if (isReLogin) {
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                Toast.makeText(AuthenticationActivity.this, R.string.authentication_successful, Toast.LENGTH_LONG).show();
-                            }
-                        });
+                        runOnUiThread(() -> Toast.makeText(AuthenticationActivity.this, R.string.authentication_successful, Toast.LENGTH_LONG).show());
                         Intent intent = new Intent(this, AgentForegroundService.class);
                         intent.setAction(Constants.AGENT_FOREGROUND_START_ACTION);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -689,29 +643,21 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
             boolean isAgreed = Preference.getBoolean(this, Constants.PreferenceFlag.IS_AGREED);
             if (!isAgreed) {
-                final OnCancelListener cancelListener = new OnCancelListener() {
-                    @Override
-                    public void onCancel(DialogInterface arg0) {
-                        CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
-                                getResources().getString(R.string.error_enrollment_failed_detail),
-                                getResources().getString(R.string.error_enrollment_failed),
-                                getResources().getString(R.string.button_ok), null);
-                    }
-                };
+                final OnCancelListener cancelListener = arg0 -> CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
+                        getResources().getString(R.string.error_enrollment_failed_detail),
+                        getResources().getString(R.string.error_enrollment_failed),
+                        getResources().getString(R.string.button_ok), null);
 
-                AuthenticationActivity.this.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (progressDialog != null) {
-                            CommonDialogUtils.stopProgressDialog(progressDialog);
-                        }
-                        progressDialog = CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
-                                getResources().getString(
-                                        R.string.dialog_license_agreement),
-                                getResources().getString(
-                                        R.string.dialog_please_wait),
-                                cancelListener);
+                AuthenticationActivity.this.runOnUiThread(() -> {
+                    if (progressDialog != null) {
+                        CommonDialogUtils.stopProgressDialog(progressDialog);
                     }
+                    progressDialog = CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
+                            getResources().getString(
+                                    R.string.dialog_license_agreement),
+                            getResources().getString(
+                                    R.string.dialog_please_wait),
+                            cancelListener);
                 });
 
                 // Check network connection availability before calling the API.
@@ -811,12 +757,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                         getResources().getString(R.string.dialog_write_settings_title),
                         getResources().getString(R.string.dialog_write_settings_message),
                         getResources().getString(R.string.button_ok),
-                        new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                                startActivityForResult(intent, Constants.WRITE_SETTINGS_REQUEST_CODE);
-                            }
+                        (dialog, which) -> {
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                            startActivityForResult(intent, Constants.WRITE_SETTINGS_REQUEST_CODE);
                         });
             }
         } else {
@@ -873,19 +816,16 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     btnSignIn.setEnabled(true);
                 }
             };
-    private final DialogInterface.OnClickListener dialogClickListener = new DialogInterface.OnClickListener() {
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            switch (which) {
-                case DialogInterface.BUTTON_POSITIVE:
-                    getClientCredentials();
-                case DialogInterface.BUTTON_NEGATIVE:
-                case DialogInterface.BUTTON_NEUTRAL:
-                    dialog.dismiss();
-                    break;
-                default:
-                    break;
-            }
+    private final DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
+        switch (which) {
+            case DialogInterface.BUTTON_POSITIVE:
+                getClientCredentials();
+            case DialogInterface.BUTTON_NEGATIVE:
+            case DialogInterface.BUTTON_NEUTRAL:
+                dialog.dismiss();
+                break;
+            default:
+                break;
         }
     };
 
@@ -893,28 +833,18 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * Retriever configurations from the server.
      */
     private void getConfigurationsFromServer() {
-        final OnCancelListener cancelListener = new OnCancelListener() {
-
-            @Override
-            public void onCancel(DialogInterface arg0) {
+        final OnCancelListener cancelListener = arg0 ->
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(R.string.error_enrollment_failed_detail),
                         getResources().getString(R.string.error_enrollment_failed),
                         getResources().getString(R.string.button_ok), null);
-            }
-        };
-        AuthenticationActivity.this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                progressDialog =
-                        CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
-                                getResources().getString(
-                                        R.string.dialog_sender_id),
-                                getResources().getString(
-                                        R.string.dialog_please_wait),
-                                cancelListener);
-            }
-        });
+        AuthenticationActivity.this.runOnUiThread(() -> progressDialog =
+                CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
+                        getResources().getString(
+                                R.string.dialog_sender_id),
+                        getResources().getString(
+                                R.string.dialog_please_wait),
+                        cancelListener));
 
         CommonUtils.callSecuredAPI(this, CommonUtils.getServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
                 HTTP_METHODS.GET, null, AuthenticationActivity.this,
@@ -966,7 +896,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                         equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
                                         Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
                                     Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                                            Integer.valueOf(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim()));
+                                            Integer.parseInt(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim()));
                                 } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
                                         equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
                                     Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
@@ -1085,12 +1015,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         builder.setMessage(message);
         builder.setTitle(title);
         builder.setCancelable(true);
-        builder.setPositiveButton(getResources().getString(R.string.button_ok),
-                new DialogInterface.OnClickListener() {
-                    public void onClick(DialogInterface dialog, int id) {
-                        cancelEntry();
-                        dialog.dismiss();
-                    }
+        builder.setPositiveButton(getResources().getString(R.string.button_ok), (dialog, id) -> {
+                    cancelEntry();
+                    dialog.dismiss();
                 }
         );
         AlertDialog alert = builder.create();
@@ -1104,54 +1031,42 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      * @param title       Title of the license.
      */
     private void showAgreement(final String licenseText, @SuppressWarnings("SameParameterValue") final String title) {
-        AuthenticationActivity.this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                final Dialog dialog = new Dialog(AuthenticationActivity.this, R.style.Dialog);
-                dialog.setContentView(R.layout.dialog_license);
-                dialog.setCancelable(false);
+        AuthenticationActivity.this.runOnUiThread(() -> {
+            final Dialog dialog = new Dialog(AuthenticationActivity.this, R.style.Dialog);
+            dialog.setContentView(R.layout.dialog_license);
+            dialog.setCancelable(false);
 
-                TextView textView = dialog.findViewById(R.id.webViewLicense);
-                CommonDialogUtils.setTextAsHtml(textView, licenseText);
+            TextView textView = dialog.findViewById(R.id.webViewLicense);
+            CommonDialogUtils.setTextAsHtml(textView, licenseText);
 
-                TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
-                textViewTitle.setText(title);
+            TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
+            textViewTitle.setText(title);
 
-                Button btnAgree = dialog.findViewById(R.id.dialogButtonOK);
-                Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
+            Button btnAgree = dialog.findViewById(R.id.dialogButtonOK);
+            Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
 
-                btnAgree.setOnClickListener(new OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        Preference.putBoolean(AuthenticationActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
-                        dialog.dismiss();
-                        //load the next intent based on ownership type
-                        startDeviceAdminPrompt();
-                    }
-                });
+            btnAgree.setOnClickListener(v -> {
+                Preference.putBoolean(AuthenticationActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
+                dialog.dismiss();
+                //load the next intent based on ownership type
+                startDeviceAdminPrompt();
+            });
 
-                btnCancel.setOnClickListener(new OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        dialog.dismiss();
-                        CommonUtils.clearClientCredentials(AuthenticationActivity.this);
-                        cancelEntry();
-                    }
-                });
+            btnCancel.setOnClickListener(v -> {
+                dialog.dismiss();
+                CommonUtils.clearClientCredentials(AuthenticationActivity.this);
+                cancelEntry();
+            });
 
-                dialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
-                    @Override
-                    public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
-                        if (keyCode == KeyEvent.KEYCODE_SEARCH &&
-                                event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
-                            return true;
-                        } else return keyCode == KeyEvent.KEYCODE_BACK &&
-                                event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
-                    }
-                });
+            dialog.setOnKeyListener((dialog1, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_SEARCH &&
+                        event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
+                    return true;
+                } else return keyCode == KeyEvent.KEYCODE_BACK &&
+                        event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+            });
 
-                dialog.show();
-            }
+            dialog.show();
         });
     }
 
@@ -1254,19 +1169,14 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         } else {
             messageDescription = descriptionText;
         }
-        this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        this.runOnUiThread(() ->
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(
                                 R.string.error_enrollment_failed),
                         messageDescription,
                         getResources().getString(
                                 R.string.button_ok),
-                        senderIdFailedClickListener);
-            }
-        });
-
+                        senderIdFailedClickListener));
     }
 
     /**
@@ -1274,9 +1184,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      */
     private void showInternalServerErrorMessage() {
         CommonDialogUtils.stopProgressDialog(progressDialog);
-        this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        this.runOnUiThread(() ->
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(
                                 R.string.title_head_connection_error),
@@ -1284,10 +1192,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                 R.string.error_internal_server),
                         getResources().getString(
                                 R.string.button_ok),
-                        null);
-            }
-        });
-
+                        null));
     }
 
     /**
@@ -1295,16 +1200,12 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      */
     private void showAuthenticationError() {
         CommonDialogUtils.stopProgressDialog(progressDialog);
-        this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        this.runOnUiThread(() ->
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(R.string.title_head_authentication_error),
                         getResources().getString(R.string.error_authentication_failed),
                         getResources().getString(R.string.button_ok),
-                        null);
-            }
-        });
+                        null));
     }
 
     /**
@@ -1312,9 +1213,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
      */
     private void showAuthCommonErrorMessage() {
         CommonDialogUtils.stopProgressDialog(progressDialog);
-        this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
+        this.runOnUiThread(() ->
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(
                                 R.string.title_head_authentication_error),
@@ -1322,9 +1221,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                 R.string.error_for_all_unknown_authentication_failures),
                         getResources().getString(
                                 R.string.button_ok),
-                        null);
-            }
-        });
+                        null));
 
     }
 

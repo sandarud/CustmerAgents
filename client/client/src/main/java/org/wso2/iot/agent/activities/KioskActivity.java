@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -61,7 +49,6 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
-import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ImageView;
@@ -206,14 +193,11 @@ public class KioskActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (isInitializing) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        textViewInitializingMsg.setVisibility(View.INVISIBLE);
-                        progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
-                        refreshAppDrawer();
-                        Toast.makeText(KioskActivity.this, "Device synced", Toast.LENGTH_LONG).show();
-                    }
+                runOnUiThread(() -> {
+                    textViewInitializingMsg.setVisibility(View.INVISIBLE);
+                    progressBarDeviceInitializing.setVisibility(View.INVISIBLE);
+                    refreshAppDrawer();
+                    Toast.makeText(KioskActivity.this, "Device synced", Toast.LENGTH_LONG).show();
                 });
                 isInitializing = false;
             }
@@ -244,13 +228,10 @@ public class KioskActivity extends Activity {
          * Event on which user clicks sign in to login as kiosk multi user.
          */
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
-        btnKioskMultiUserSignIn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
-                intent.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
-                startActivity(intent);
-            }
+        btnKioskMultiUserSignIn.setOnClickListener(v -> {
+            Intent intent1 = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
+            intent1.putExtra(Constants.COSUProfilePolicy.KIOSK_PROFILE, kioskProfile);
+            startActivity(intent1);
         });
         progressBarDeviceInitializing =
                 findViewById(R.id.progressBarDeviceInitializing);
@@ -285,15 +266,12 @@ public class KioskActivity extends Activity {
         }
 
         if (Constants.COSU_SECRET_EXIT) {
-            textViewKiosk.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    kioskExit++;
-                    if (kioskExit == 6) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                            Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
-                        }
+            textViewKiosk.setOnClickListener(v -> {
+                kioskExit++;
+                if (kioskExit == 6) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
+                        Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                     }
                 }
             });
@@ -351,40 +329,28 @@ public class KioskActivity extends Activity {
         if (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
-            textViewWipeData.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    new AlertDialog.Builder(KioskActivity.this)
-                            .setTitle(getString(R.string.app_name))
-                            .setMessage(R.string.wipe_confirmation)
-                            .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                            getSystemService(DEVICE_POLICY_SERVICE);
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                                        devicePolicyManager.
-                                                wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
-                                                        DevicePolicyManager.
-                                                                WIPE_RESET_PROTECTION_DATA);
-                                    }
-                                }
-                            })
-                            .setNegativeButton(android.R.string.no, null)
-                            .show();
-                }
-            });
+            textViewWipeData.setOnClickListener(view -> new AlertDialog.Builder(KioskActivity.this)
+                    .setTitle(getString(R.string.app_name))
+                    .setMessage(R.string.wipe_confirmation)
+                    .setPositiveButton(android.R.string.yes, (dialog, whichButton) -> {
+                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                                getSystemService(DEVICE_POLICY_SERVICE);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                            devicePolicyManager.
+                                    wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
+                                            DevicePolicyManager.
+                                                    WIPE_RESET_PROTECTION_DATA);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, null)
+                    .show());
         }
 
         gridView = findViewById(R.id.gridview);
         textViewNoApps = findViewById(R.id.textViewNoApps);
         appDrawerAdapter = new AppDrawerAdapter(KioskActivity.this);
         gridView.setAdapter(appDrawerAdapter);
-        gridView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            public void onItemClick(AdapterView<?> parent, View v,
-                                    int position, long id) {
-                launchKioskApp((String) appDrawerAdapter.getItem(position));
-            }
-        });
+        gridView.setOnItemClickListener((parent, v, position, id) -> launchKioskApp((String) appDrawerAdapter.getItem(position)));
 
         IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
         registerReceiver(syncUpdateReceiver, syncFilter);
@@ -401,17 +367,14 @@ public class KioskActivity extends Activity {
         }
 
         idleTimerHandler = new Handler();
-        idleTimer = new Runnable() {
-            @Override
-            public void run() {
-                if (isIdleGraphicsEnabled) {
-                    Intent kioskVideoAct = new Intent(KioskActivity.this,
-                            KioskVideoActivity.class);
-                    kioskVideoAct.putExtra(Constants.KIOSK.KIOSK_APP_PACKAGE_NAME, ks_app_package);
-                    startActivity(kioskVideoAct);
-                    stopHandler();
-                    ks_app_package = null;
-                }
+        idleTimer = () -> {
+            if (isIdleGraphicsEnabled) {
+                Intent kioskVideoAct = new Intent(KioskActivity.this,
+                        KioskVideoActivity.class);
+                kioskVideoAct.putExtra(Constants.KIOSK.KIOSK_APP_PACKAGE_NAME, ks_app_package);
+                startActivity(kioskVideoAct);
+                stopHandler();
+                ks_app_package = null;
             }
         };
         applyKioskPolicy();
@@ -437,38 +400,35 @@ public class KioskActivity extends Activity {
 
     private void applyKioskPolicy() {
         kioskProfile = getSavedCOSUPolicyOperation();
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if (kioskProfile != null) {
-                    setIdleMedia(kioskProfile);
-                    checkThemeDirectory(kioskProfile);
-                    setOrientation(kioskProfile);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        provisionSingleModeApp();
-                        provisionKioskMultiUser();
-                    }
-                    if (kioskProfile.isDeviceGlobalConfigEnabled()) {
-                        if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
-                            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                        }
-                        BrowserProperties properties = kioskProfile.getEffectiveBrowserProperties(null);
-                        if (properties != null && properties.isBrowserPropertyEnabled()
-                                && properties.isLockedToBrowser()
-                                && StringUtils.isNotEmpty(properties.getPrimaryURL())) {
-                            JSONObject jsonObject = new JSONObject();
-                            try {
-                                jsonObject.put(Constants.COSUProfilePolicy.IDENTITY,
-                                        properties.getPrimaryURL());
-                                launchKioskApp(jsonObject.toString());
-                            } catch (JSONException e) {
-                                Log.e(TAG, "Error when adding primary URL.");
-                            }
-                        }
-                    }
-                } else {
-                    revokePolicy();
+        runOnUiThread(() -> {
+            if (kioskProfile != null) {
+                setIdleMedia(kioskProfile);
+                checkThemeDirectory(kioskProfile);
+                setOrientation(kioskProfile);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    provisionSingleModeApp();
+                    provisionKioskMultiUser();
                 }
+                if (kioskProfile.isDeviceGlobalConfigEnabled()) {
+                    if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
+                        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                    BrowserProperties properties = kioskProfile.getEffectiveBrowserProperties(null);
+                    if (properties != null && properties.isBrowserPropertyEnabled()
+                            && properties.isLockedToBrowser()
+                            && StringUtils.isNotEmpty(properties.getPrimaryURL())) {
+                        JSONObject jsonObject = new JSONObject();
+                        try {
+                            jsonObject.put(Constants.COSUProfilePolicy.IDENTITY,
+                                    properties.getPrimaryURL());
+                            launchKioskApp(jsonObject.toString());
+                        } catch (JSONException e) {
+                            Log.e(TAG, "Error when adding primary URL.");
+                        }
+                    }
+                }
+            } else {
+                revokePolicy();
             }
         });
     }
@@ -523,13 +483,10 @@ public class KioskActivity extends Activity {
         Button dialogButton = dialog.findViewById(R.id.buttonDialog);
         dialogButton.setText(buttonText);
         // if button is clicked, close the custom dialog
-        dialogButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dialog.dismiss();
-                if (id > -1) {
-                    NotificationService.getInstance(KioskActivity.this).updateNotification(id);
-                }
+        dialogButton.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (id > -1) {
+                NotificationService.getInstance(KioskActivity.this).updateNotification(id);
             }
         });
         dialog.show();
@@ -547,29 +504,26 @@ public class KioskActivity extends Activity {
                 try {
                     while (!isInterrupted()) {
                         Thread.sleep(1000);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                power = phoneState.getBatteryDetails();
-                                time = new SimpleDateFormat(Constants.LAUNCHER_TIME_FORMAT,
-                                        Locale.ENGLISH).format(Calendar.getInstance().getTime());
-                                date = new SimpleDateFormat(Constants.LAUNCHER_DATE_FORMAT,
-                                        Locale.ENGLISH).format(Calendar.getInstance().getTime());
-                                textViewTime.setText(time);
-                                textViewDate.setText(date);
-                                String batteryStatus = power.getLevel() + Constants.LAUNCHER_PERCENTAGE_MARK;
-                                textViewBattery.setText(batteryStatus);
-                                //Add an icon to indicate charging
-                                String plugged = power.getPlugged();
-                                if (plugged.equals(DeviceState.AC) ||
-                                        plugged.equals(DeviceState.CHARGING) ||
-                                        plugged.equals(DeviceState.CHARGING_USB)) {
-                                    imageViewBatteryPlugged.setVisibility(View.VISIBLE);
-                                } else {
-                                    imageViewBatteryPlugged.setVisibility(View.INVISIBLE);
-                                }
-                                refreshAppDrawer();
+                        runOnUiThread(() -> {
+                            power = phoneState.getBatteryDetails();
+                            time = new SimpleDateFormat(Constants.LAUNCHER_TIME_FORMAT,
+                                    Locale.ENGLISH).format(Calendar.getInstance().getTime());
+                            date = new SimpleDateFormat(Constants.LAUNCHER_DATE_FORMAT,
+                                    Locale.ENGLISH).format(Calendar.getInstance().getTime());
+                            textViewTime.setText(time);
+                            textViewDate.setText(date);
+                            String batteryStatus = power.getLevel() + Constants.LAUNCHER_PERCENTAGE_MARK;
+                            textViewBattery.setText(batteryStatus);
+                            //Add an icon to indicate charging
+                            String plugged = power.getPlugged();
+                            if (plugged.equals(DeviceState.AC) ||
+                                    plugged.equals(DeviceState.CHARGING) ||
+                                    plugged.equals(DeviceState.CHARGING_USB)) {
+                                imageViewBatteryPlugged.setVisibility(View.VISIBLE);
+                            } else {
+                                imageViewBatteryPlugged.setVisibility(View.INVISIBLE);
                             }
+                            refreshAppDrawer();
                         });
                     }
                 } catch (InterruptedException e) {
@@ -708,65 +662,62 @@ public class KioskActivity extends Activity {
             Log.w(TAG, "Device not registered");
             return;
         }
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                Set<String> existingItems = null;
-                if (Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS) != null) {
-                    existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
-                }
-                if (!TextUtils.isEmpty(singleModeApplication)) {
-                    if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
-                        // null checks are not done for kiosk profile since it can be entered to
-                        // this condition only if the kiosk profile is not null
-                        if (kioskProfile.getDeviceGlobalConfigurations()
-                                .getIsSingleModeAppBuiltForKiosk()) {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                stopLockTask();
-                                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
-                            }
-                        } else {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                startLockTask();
-                                Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
-                            }
+        runOnUiThread(() -> {
+            Set<String> existingItems = null;
+            if (Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS) != null) {
+                existingItems = new HashSet<>(Preference.getStringSet(KioskActivity.this, Constants.KIOSK_ITEMS));
+            }
+            if (!TextUtils.isEmpty(singleModeApplication)) {
+                if (CommonUtils.isAppInstalled(KioskActivity.this, singleModeApplication)) {
+                    // null checks are not done for kiosk profile since it can be entered to
+                    // this condition only if the kiosk profile is not null
+                    if (kioskProfile.getDeviceGlobalConfigurations()
+                            .getIsSingleModeAppBuiltForKiosk()) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            stopLockTask();
+                            Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
                         }
-                        launchKioskApp(singleModeApplication);
-                    }
-                }
-                if (!primaryUserApps.isEmpty()) {
-                    existingItems = new HashSet<>(primaryUserApps);
-                }
-                if (existingItems == null || existingItems.isEmpty()) {
-                    gridView.setVisibility(View.INVISIBLE);
-                    textViewNoApps.setVisibility(View.VISIBLE);
-                } else {
-                    if (Constants.APPS_HIDE_ON_KIOSK.length > 0) {
-                        for (int i = 0; i < Constants.APPS_HIDE_ON_KIOSK.length; i++) {
-                            existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
+                    } else {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            startLockTask();
+                            Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, false);
                         }
                     }
-                    existingItems.remove(Constants.AGENT_PACKAGE);
-                    Set<String> availableItems = new HashSet<>();
-                    String validAppIdentifierRegex = "^([A-Za-z]{1}[A-Za-z\\d_]*\\.)+[A-Za-z][A-Za-z\\d_]*$";
-                    for (String appId : existingItems) {
-                        if (appId.matches(validAppIdentifierRegex)) {
-                            if (CommonUtils.isAppInstalled(KioskActivity.this, appId)) {
-                                availableItems.add(appId);
-                            }
-                        } else {
+                    launchKioskApp(singleModeApplication);
+                }
+            }
+            if (!primaryUserApps.isEmpty()) {
+                existingItems = new HashSet<>(primaryUserApps);
+            }
+            if (existingItems == null || existingItems.isEmpty()) {
+                gridView.setVisibility(View.INVISIBLE);
+                textViewNoApps.setVisibility(View.VISIBLE);
+            } else {
+                if (Constants.APPS_HIDE_ON_KIOSK.length > 0) {
+                    for (int i = 0; i < Constants.APPS_HIDE_ON_KIOSK.length; i++) {
+                        existingItems.remove(Constants.APPS_HIDE_ON_KIOSK[i]);
+                    }
+                }
+                existingItems.remove(Constants.AGENT_PACKAGE);
+                Set<String> availableItems = new HashSet<>();
+                String validAppIdentifierRegex = "^([A-Za-z]{1}[A-Za-z\\d_]*\\.)+[A-Za-z][A-Za-z\\d_]*$";
+                for (String appId : existingItems) {
+                    if (appId.matches(validAppIdentifierRegex)) {
+                        if (CommonUtils.isAppInstalled(KioskActivity.this, appId)) {
                             availableItems.add(appId);
                         }
+                    } else {
+                        availableItems.add(appId);
                     }
-                    appDrawerAdapter.setAppList(availableItems);
-                    appDrawerAdapter.notifyDataSetChanged();
-                    textViewNoApps.setVisibility(View.INVISIBLE);
-                    gridView.setVisibility(View.VISIBLE);
                 }
+                appDrawerAdapter.setAppList(availableItems);
+                appDrawerAdapter.notifyDataSetChanged();
+                textViewNoApps.setVisibility(View.INVISIBLE);
+                gridView.setVisibility(View.VISIBLE);
+            }
 
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.v(TAG, "App drawer refreshed");
-                }
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.v(TAG, "App drawer refreshed");
             }
         });
     }
@@ -1014,42 +965,36 @@ public class KioskActivity extends Activity {
         }
 
         volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
-                new Response.Listener<byte[]>() {
-                    @Override
-                    public void onResponse(byte[] response) {
-                        if (response != null) {
-                            FileOutputStream outStream = null;
-                            InputStream inStream = null;
-                            try {
-                                final File outputFile = new File(savePath);
-                                outStream = new FileOutputStream(outputFile);
-                                inStream = new ByteArrayInputStream(response);
+                response -> {
+                    if (response != null) {
+                        FileOutputStream outStream = null;
+                        InputStream inStream = null;
+                        try {
+                            final File outputFile = new File(savePath);
+                            outStream = new FileOutputStream(outputFile);
+                            inStream = new ByteArrayInputStream(response);
 
-                                byte[] buffer = new byte[BUFFER_SIZE];
-                                int lengthFile;
-                                while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
-                                    outStream.write(buffer, BUFFER_OFFSET, lengthFile);
-                                }
-                                Log.i(TAG, "download complete");
-                                setTheme();
-                            } catch (IOException e) {
-                                Log.e(TAG, "File download/save failure.", e);
-                            } finally {
-                                StreamHandler.closeOutputStream(outStream, TAG);
-                                StreamHandler.closeInputStream(inStream, TAG);
+                            byte[] buffer = new byte[BUFFER_SIZE];
+                            int lengthFile;
+                            while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                             }
-                        } else {
-                            Log.i(TAG, "download failed");
+                            Log.i(TAG, "download complete");
+                            setTheme();
+                        } catch (IOException e) {
+                            Log.e(TAG, "File download/save failure.", e);
+                        } finally {
+                            StreamHandler.closeOutputStream(outStream, TAG);
+                            StreamHandler.closeInputStream(inStream, TAG);
                         }
-                        volleyDownloadRequest = null;
+                    } else {
+                        Log.i(TAG, "download failed");
                     }
+                    volleyDownloadRequest = null;
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e(TAG, error.toString());
-                        volleyDownloadRequest = null;
-                    }
+                error -> {
+                    Log.e(TAG, error.toString());
+                    volleyDownloadRequest = null;
                 }, null) {
             @Override
             public Map<String, String> getHeaders() {
@@ -1291,14 +1236,10 @@ public class KioskActivity extends Activity {
         }
     }
 
-    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.N)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to enable accessibility service for remote touch inputs
-            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-            startActivity(intent);
-        }
+    private final DialogInterface.OnClickListener enableAccessibilityServiceClickListner = (dialog, which) -> {
+        // This is to enable accessibility service for remote touch inputs
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        startActivity(intent);
     };
 
     private final DialogInterface.OnClickListener manageKeyboard = new DialogInterface.OnClickListener() {

@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *        http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package io.entgra.iot.agent.sample;
@@ -24,7 +29,6 @@ import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
@@ -96,22 +100,19 @@ public class SampleBackgroundEnrollment extends Activity {
                     public void onSuccess(final String msg) {
                         // This will call if enrollment check is success.
                         Log.i(TAG, msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                // If msg contains REMOVED, we know that agent is not enrolled with
-                                // the service. Otherwise agent is enrolled.
-                                if (msg.contains("REMOVED")) {
-                                    isEnrolled = false;
-                                    loginFieldsLayout.setVisibility(View.VISIBLE);
-                                    btnAction.setText(R.string.btn_sign_in);
-                                    txtDetails.setText(R.string.txt_sign_in);
-                                } else {
-                                    isEnrolled = true;
-                                    loginFieldsLayout.setVisibility(View.GONE);
-                                    btnAction.setText(R.string.btn_sign_out);
-                                    txtDetails.setText(R.string.txt_unregistration_message);
-                                }
+                        runOnUiThread(() -> {
+                            // If msg contains REMOVED, we know that agent is not enrolled with
+                            // the service. Otherwise agent is enrolled.
+                            if (msg.contains("REMOVED")) {
+                                isEnrolled = false;
+                                loginFieldsLayout.setVisibility(View.VISIBLE);
+                                btnAction.setText(R.string.btn_sign_in);
+                                txtDetails.setText(R.string.txt_sign_in);
+                            } else {
+                                isEnrolled = true;
+                                loginFieldsLayout.setVisibility(View.GONE);
+                                btnAction.setText(R.string.btn_sign_out);
+                                txtDetails.setText(R.string.txt_unregistration_message);
                             }
                         });
                     }
@@ -121,17 +122,14 @@ public class SampleBackgroundEnrollment extends Activity {
                         // This will call if we are unable to check the enrolment status due to
                         // server issue, network unavailablity, etc.
                         Log.e(TAG, msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                        SampleBackgroundEnrollment.this,
-                                        getResources().getString(R.string.error_registration_failed),
-                                        msg,
-                                        getResources().getString(R.string.button_ok),
-                                        null);
-                                alertDialog.show();
-                            }
+                        runOnUiThread(() -> {
+                            AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                    SampleBackgroundEnrollment.this,
+                                    getResources().getString(R.string.error_registration_failed),
+                                    msg,
+                                    getResources().getString(R.string.button_ok),
+                                    null);
+                            alertDialog.show();
                         });
                     }
                 });
@@ -154,19 +152,16 @@ public class SampleBackgroundEnrollment extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (isInitializing) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
-                        Toast.makeText(SampleBackgroundEnrollment.this, "Device synced", Toast.LENGTH_LONG).show();
-                        // Optionally launch the required activity upon registration
-                        isEnrolled = true;
-                        loginFieldsLayout.setVisibility(View.GONE);
-                        btnAction.setText(R.string.btn_sign_out);
-                        txtDetails.setText(R.string.txt_unregistration_message);
+                runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
                     }
+                    Toast.makeText(SampleBackgroundEnrollment.this, "Device synced", Toast.LENGTH_LONG).show();
+                    // Optionally launch the required activity upon registration
+                    isEnrolled = true;
+                    loginFieldsLayout.setVisibility(View.GONE);
+                    btnAction.setText(R.string.btn_sign_out);
+                    txtDetails.setText(R.string.txt_unregistration_message);
                 });
                 isInitializing = false;
             }
@@ -184,15 +179,12 @@ public class SampleBackgroundEnrollment extends Activity {
         final EditText etUsername = findViewById(R.id.etUsername);
         final EditText etPassword = findViewById(R.id.etPassword);
         btnAction = findViewById(R.id.btnSignIn);
-        btnAction.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (isEnrolled) {
-                    unenroll();
-                } else {
-                    enrollAgent(etServerUrl.getText().toString(), etDomain.getText().toString(),
-                            etUsername.getText().toString(), etPassword.getText().toString());
-                }
+        btnAction.setOnClickListener(v -> {
+            if (isEnrolled) {
+                unenroll();
+            } else {
+                enrollAgent(etServerUrl.getText().toString(), etDomain.getText().toString(),
+                        etUsername.getText().toString(), etPassword.getText().toString());
             }
         });
 
@@ -230,38 +222,32 @@ public class SampleBackgroundEnrollment extends Activity {
                 public void onSuccess(final String msg) {
                     Log.i(TAG, "Unenrollment success: " + msg);
                     isEnrolled = false;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
-                            if (progressDialog != null && progressDialog.isShowing()) {
-                                progressDialog.dismiss();
-                            }
-                            loginFieldsLayout.setVisibility(View.VISIBLE);
-                            btnAction.setText(R.string.btn_sign_in);
-                            txtDetails.setText(R.string.txt_sign_in);
+                    runOnUiThread(() -> {
+                        Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
+                        if (progressDialog != null && progressDialog.isShowing()) {
+                            progressDialog.dismiss();
                         }
+                        loginFieldsLayout.setVisibility(View.VISIBLE);
+                        btnAction.setText(R.string.btn_sign_in);
+                        txtDetails.setText(R.string.txt_sign_in);
                     });
                 }
 
                 @Override
                 public void onFail(final String msg) {
                     Log.e(TAG, "Unenrollment error: " + msg);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
-                            if (progressDialog != null && progressDialog.isShowing()) {
-                                progressDialog.dismiss();
-                            }
-                            AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                    SampleBackgroundEnrollment.this,
-                                    getResources().getString(R.string.error_unregistration_failed),
-                                    msg,
-                                    getResources().getString(R.string.button_ok),
-                                    null);
-                            alertDialog.show();
+                    runOnUiThread(() -> {
+                        Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
+                        if (progressDialog != null && progressDialog.isShowing()) {
+                            progressDialog.dismiss();
                         }
+                        AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                SampleBackgroundEnrollment.this,
+                                getResources().getString(R.string.error_unregistration_failed),
+                                msg,
+                                getResources().getString(R.string.button_ok),
+                                null);
+                        alertDialog.show();
                     });
                 }
             });
@@ -301,49 +287,40 @@ public class SampleBackgroundEnrollment extends Activity {
                         @Override
                         public void onLicensePrompt(final String licenseText) {
                             Log.i(TAG, "Prompting license text to accept");
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    if (progressDialog != null && progressDialog.isShowing()) {
-                                        progressDialog.dismiss();
-                                    }
-                                    AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(
-                                            SampleBackgroundEnrollment.this,
-                                            getResources().getString(R.string.txt_policy_agreement),
-                                            licenseText,
-                                            getResources().getString(R.string.button_agree),
-                                            getResources().getString(R.string.button_cancel),
-                                            new DialogInterface.OnClickListener() {
-                                                @Override
-                                                public void onClick(DialogInterface dialog, int which) {
-                                                    try {
-                                                        dialog.dismiss();
-                                                        progressDialog = ProgressDialog.show(SampleBackgroundEnrollment.this,
-                                                                getResources().getString(R.string.dialog_enrolling),
-                                                                getResources().getString(R.string.dialog_message_please_wait), true);
-                                                        // We need to call IEnrollmentService.acceptLicense() to continue the enrollment
-                                                        // since we explicitly set the ILicenseCallback.
-                                                        enrollmentService.acceptLicense(true);
-                                                    } catch (RemoteException e) {
-                                                        Log.e(TAG, "Error in notifying license acceptance", e);
-                                                    }
-                                                }
-                                            },
-                                            new DialogInterface.OnClickListener() {
-                                                @Override
-                                                public void onClick(DialogInterface dialog, int which) {
-                                                    try {
-                                                        dialog.dismiss();
-                                                        // We need to call IEnrollmentService.acceptLicense() to continue the enrollment
-                                                        // since we explicitly set the ILicenseCallback.
-                                                        enrollmentService.acceptLicense(false);
-                                                    } catch (RemoteException e) {
-                                                        Log.e(TAG, "Error in notifying license acceptance", e);
-                                                    }
-                                                }
-                                            });
-                                    alertDialog.show();
+                            runOnUiThread(() -> {
+                                if (progressDialog != null && progressDialog.isShowing()) {
+                                    progressDialog.dismiss();
                                 }
+                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(
+                                        SampleBackgroundEnrollment.this,
+                                        getResources().getString(R.string.txt_policy_agreement),
+                                        licenseText,
+                                        getResources().getString(R.string.button_agree),
+                                        getResources().getString(R.string.button_cancel),
+                                        (dialog, which) -> {
+                                            try {
+                                                dialog.dismiss();
+                                                progressDialog = ProgressDialog.show(SampleBackgroundEnrollment.this,
+                                                        getResources().getString(R.string.dialog_enrolling),
+                                                        getResources().getString(R.string.dialog_message_please_wait), true);
+                                                // We need to call IEnrollmentService.acceptLicense() to continue the enrollment
+                                                // since we explicitly set the ILicenseCallback.
+                                                enrollmentService.acceptLicense(true);
+                                            } catch (RemoteException e) {
+                                                Log.e(TAG, "Error in notifying license acceptance", e);
+                                            }
+                                        },
+                                        (dialog, which) -> {
+                                            try {
+                                                dialog.dismiss();
+                                                // We need to call IEnrollmentService.acceptLicense() to continue the enrollment
+                                                // since we explicitly set the ILicenseCallback.
+                                                enrollmentService.acceptLicense(false);
+                                            } catch (RemoteException e) {
+                                                Log.e(TAG, "Error in notifying license acceptance", e);
+                                            }
+                                        });
+                                alertDialog.show();
                             });
                         }
                     },
@@ -351,12 +328,7 @@ public class SampleBackgroundEnrollment extends Activity {
                         @Override
                         public void onSuccess(final String msg) {
                             Log.i(TAG, "Enrollment success: " + msg);
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
-                                }
-                            });
+                            runOnUiThread(() -> Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show());
                             isInitializing = true;
                             try {
                                 enrollmentService.setPinCode(1234); //Setting up the pin code on successful enrollment
@@ -368,21 +340,18 @@ public class SampleBackgroundEnrollment extends Activity {
                         @Override
                         public void onFail(final String msg) {
                             Log.e(TAG, "Enrollment error: " + msg);
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
-                                    if (progressDialog != null && progressDialog.isShowing()) {
-                                        progressDialog.dismiss();
-                                    }
-                                    AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                            SampleBackgroundEnrollment.this,
-                                            getResources().getString(R.string.error_enrollment_failed),
-                                            msg,
-                                            getResources().getString(R.string.button_ok),
-                                            null);
-                                    alertDialog.show();
+                            runOnUiThread(() -> {
+                                Toast.makeText(SampleBackgroundEnrollment.this, msg, Toast.LENGTH_LONG).show();
+                                if (progressDialog != null && progressDialog.isShowing()) {
+                                    progressDialog.dismiss();
                                 }
+                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                        SampleBackgroundEnrollment.this,
+                                        getResources().getString(R.string.error_enrollment_failed),
+                                        msg,
+                                        getResources().getString(R.string.button_ok),
+                                        null);
+                                alertDialog.show();
                             });
                         }
                     });

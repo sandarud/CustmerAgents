@@ -1,35 +1,24 @@
 /*
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Copyright (c) 2015, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *  Licensed under the Apache License, Version 2.0 (the "License");
- *  you may not use this file except in compliance with the License.
- *  You may obtain a copy of the License at
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
  *
- *  Unless required by applicable law or agreed to in writing, software
- *  distributed under the License is distributed on an "AS IS" BASIS,
- *  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *  See the License for the specific language governing permissions and
- *  limitations under the License.
- *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -42,7 +31,6 @@ import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.JsonObjectRequest;
 
 import org.apache.commons.net.util.Base64;
@@ -185,39 +173,31 @@ public class DynamicClientManager implements APIResultCallBack {
             request = new JsonObjectRequest(requestMethod, endPointInfo.getEndPoint(),
                                             (endPointInfo.getRequestParams() != null) ?
                                             new JSONObject(endPointInfo.getRequestParams()) : null,
-                                                      new Response.Listener<JSONObject>() {
-                                                          @Override
-                                                          public void onResponse(JSONObject response) {
-                                                              Log.d(TAG, response.toString());
-                                                          }
-                                                      },
-                                                      new Response.ErrorListener() {
-                                                          @Override
-                                                          public void onErrorResponse(VolleyError error) {
-                                                              Log.d(TAG, error.toString());
-                                                              Map<String, String> responseParams = new HashMap<>();
-                                                              String statusCode = "500";
-                                                              if (error.networkResponse != null) {
-                                                                  statusCode = String.valueOf(error.networkResponse.statusCode);
-                                                              }
-                                                              responseParams.put(
-                                                                      org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
-                                                                      statusCode
-                                                              );
-                                                              if (error instanceof com.android.volley.ParseError) {
-                                                                  responseParams.put(
-                                                                          org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
-                                                                          "Invalid tenant domain"
-                                                                  );
-                                                              } else if (error.getMessage() != null) {
-                                                                  responseParams.put(
-                                                                          org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
-                                                                          error.getMessage()
-                                                                  );
-                                                              }
-                                                              apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
-                                                          }
-                                                      })
+                    response -> Log.d(TAG, response.toString()),
+                    error -> {
+                        Log.d(TAG, error.toString());
+                        Map<String, String> responseParams = new HashMap<>();
+                        String statusCode = "500";
+                        if (error.networkResponse != null) {
+                            statusCode = String.valueOf(error.networkResponse.statusCode);
+                        }
+                        responseParams.put(
+                                org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
+                                statusCode
+                        );
+                        if (error instanceof com.android.volley.ParseError) {
+                            responseParams.put(
+                                    org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
+                                    "Invalid tenant domain"
+                            );
+                        } else if (error.getMessage() != null) {
+                            responseParams.put(
+                                    org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
+                                    error.getMessage()
+                            );
+                        }
+                        apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
+                    })
 
             {
                 @Override
@@ -299,38 +279,30 @@ public class DynamicClientManager implements APIResultCallBack {
             request = new JsonObjectRequest(requestMethod, endPointInfo.getEndPoint(),
                     (endPointInfo.getRequestParams() != null) ?
                             new JSONObject(endPointInfo.getRequestParams()) : null,
-                    new Response.Listener<JSONObject>() {
-                        @Override
-                        public void onResponse(JSONObject response) {
-                            Log.d(TAG, response.toString());
+                    response -> Log.d(TAG, response.toString()),
+                    error -> {
+                        Log.d(TAG, error.toString());
+                        Map<String, String> responseParams = new HashMap<>();
+                        String statusCode = "500";
+                        if (error.networkResponse != null) {
+                            statusCode = String.valueOf(error.networkResponse.statusCode);
                         }
-                    },
-                    new Response.ErrorListener() {
-                        @Override
-                        public void onErrorResponse(VolleyError error) {
-                            Log.d(TAG, error.toString());
-                            Map<String, String> responseParams = new HashMap<>();
-                            String statusCode = "500";
-                            if (error.networkResponse != null) {
-                                statusCode = String.valueOf(error.networkResponse.statusCode);
-                            }
+                        responseParams.put(
+                                org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
+                                statusCode
+                        );
+                        if (error instanceof com.android.volley.ParseError) {
                             responseParams.put(
-                                    org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_STATUS,
-                                    statusCode
+                                    org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
+                                    "Invalid tenant domain"
                             );
-                            if (error instanceof com.android.volley.ParseError) {
-                                responseParams.put(
-                                        org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
-                                        "Invalid tenant domain"
-                                );
-                            } else if (error.getMessage() != null) {
-                                responseParams.put(
-                                        org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
-                                        error.getMessage()
-                                );
-                            }
-                            apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
+                        } else if (error.getMessage() != null) {
+                            responseParams.put(
+                                    org.wso2.iot.agent.proxy.utils.Constants.SERVER_RESPONSE_BODY,
+                                    error.getMessage()
+                            );
                         }
+                        apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
                     })
 
             {

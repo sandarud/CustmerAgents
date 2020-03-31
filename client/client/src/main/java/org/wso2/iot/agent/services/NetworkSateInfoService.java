@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *  http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -191,12 +196,7 @@ public class NetworkSateInfoService extends Service {
         wifiTimeCount = 0;
         mobileDataTimeCount = 0;
         IDEAL = true;
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                IDEAL = false;
-            }
-        }, 60000);
+        new Handler().postDelayed(() -> IDEAL = false, 60000);
     }
 
     /**
@@ -222,19 +222,17 @@ public class NetworkSateInfoService extends Service {
      */
     private void startResetLauncher() {
         Handler mLaunchHandler = new Handler();
-        Runnable mLaunchTask = new Runnable() {
-            public void run() {
-                if (!IDEAL) {
-                    Calendar calendar = Calendar.getInstance();
-                    Log.d(TAG + 1, "Started at "
-                            + calendar.get(Calendar.HOUR_OF_DAY) + " "
-                            + calendar.get(Calendar.MINUTE) + " "
-                            + calendar.get(Calendar.SECOND)
-                    );
-                    extractNetworkInfo();
-                    saveNetworkInfo();
-                    resetData();
-                }
+        Runnable mLaunchTask = () -> {
+            if (!IDEAL) {
+                Calendar calendar = Calendar.getInstance();
+                Log.d(TAG + 1, "Started at "
+                        + calendar.get(Calendar.HOUR_OF_DAY) + " "
+                        + calendar.get(Calendar.MINUTE) + " "
+                        + calendar.get(Calendar.SECOND)
+                );
+                extractNetworkInfo();
+                saveNetworkInfo();
+                resetData();
             }
         };
         mLaunchHandler.postDelayed(mLaunchTask, getMilliSecToResetTime());
@@ -293,13 +291,10 @@ public class NetworkSateInfoService extends Service {
         TimerTask timerTask = new TimerTask() {
             @Override
             public void run() {
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (WIFI_ENABLE) {
-                            //count up thw wifi timer
-                            wifiTimeCount++;
-                        }
+                handler.post(() -> {
+                    if (WIFI_ENABLE) {
+                        //count up thw wifi timer
+                        wifiTimeCount++;
                     }
                 });
             }
@@ -316,13 +311,10 @@ public class NetworkSateInfoService extends Service {
         TimerTask timerTask = new TimerTask() {
             @Override
             public void run() {
-                handler.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (MOBILE_DATA_ENABLE) {
-                            //count up thw Mobile Data Timer
-                            mobileDataTimeCount++;
-                        }
+                handler.post(() -> {
+                    if (MOBILE_DATA_ENABLE) {
+                        //count up thw Mobile Data Timer
+                        mobileDataTimeCount++;
                     }
                 });
             }

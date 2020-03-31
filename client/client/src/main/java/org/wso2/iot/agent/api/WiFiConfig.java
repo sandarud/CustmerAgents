@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.api;
 
@@ -48,7 +36,6 @@ import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.WifiProfile;
-import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
 import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -56,7 +43,6 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
@@ -202,36 +188,33 @@ public class WiFiConfig {
                             if (Constants.ENABLE_DEVICE_CERTIFICATE_GENERATION) {
 
                                 try {
-                                    CommonUtils.generateDeviceCertificate(context, new DeviceCertCreationListener() {
-                                        @Override
-                                        public void onDeviceCertCreated(InputStream inputStream) {
-                                            try {
-                                                KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
-                                                keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                                Enumeration<String> aliases = keyStore.aliases();
-                                                while (aliases.hasMoreElements()) {
-                                                    String alias = aliases.nextElement();
-                                                    Log.d(TAG, "alias: " + alias);
-                                                    X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
-                                                    Log.d(TAG, cert.toString());
-                                                    PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                                    Log.d(TAG, key.toString());
-                                                    wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
-                                                }
-                                                wifiManager.setWifiEnabled(true);
-                                                int result = wifiManager.addNetwork(wifiConfig);
-                                                boolean isSaveSuccessful = wifiManager.saveConfiguration();
-                                                boolean isNetworkEnabled = wifiManager.enableNetwork(result, true);
-                                                if (Constants.DEBUG_MODE_ENABLED) {
-                                                    Log.d(TAG, "add Network returned." + result);
-                                                    Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful);
-                                                    Log.d(TAG, "enableNetwork returned." + isNetworkEnabled);
-                                                }
-                                                listener.onCreateWifiConfig(isSaveSuccessful);
-                                            } catch (IOException | CertificateException | UnrecoverableKeyException
-                                                    | NoSuchAlgorithmException | KeyStoreException e) {
-                                                Log.d(TAG, e.getMessage());
+                                    CommonUtils.generateDeviceCertificate(context, inputStream -> {
+                                        try {
+                                            KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
+                                            keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                            Enumeration<String> aliases = keyStore.aliases();
+                                            while (aliases.hasMoreElements()) {
+                                                String alias = aliases.nextElement();
+                                                Log.d(TAG, "alias: " + alias);
+                                                X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
+                                                Log.d(TAG, cert.toString());
+                                                PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                                Log.d(TAG, key.toString());
+                                                wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
                                             }
+                                            wifiManager.setWifiEnabled(true);
+                                            int result1 = wifiManager.addNetwork(wifiConfig);
+                                            boolean isSaveSuccessful1 = wifiManager.saveConfiguration();
+                                            boolean isNetworkEnabled1 = wifiManager.enableNetwork(result1, true);
+                                            if (Constants.DEBUG_MODE_ENABLED) {
+                                                Log.d(TAG, "add Network returned." + result1);
+                                                Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful1);
+                                                Log.d(TAG, "enableNetwork returned." + isNetworkEnabled1);
+                                            }
+                                            listener.onCreateWifiConfig(isSaveSuccessful1);
+                                        } catch (IOException | CertificateException | UnrecoverableKeyException
+                                                | NoSuchAlgorithmException | KeyStoreException e) {
+                                            Log.d(TAG, e.getMessage());
                                         }
                                     });
 

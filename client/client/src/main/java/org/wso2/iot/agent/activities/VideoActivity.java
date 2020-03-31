@@ -1,12 +1,14 @@
 /*
- * Copyright (c) 2019, Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
@@ -14,12 +16,14 @@
  * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
-import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -69,14 +73,11 @@ public class VideoActivity extends Activity {
         @Override
         public void run() {
             // post a runnable to the handler
-            handler.post(new Runnable() {
-                @Override
-                public void run() {
-                    timer = null;
-                    if (videoView != null && videoView.isPlaying()) {
-                        videoView.stopPlayback();
-                        stopPlayback("Video playback completed", Constants.OPERATION_VALUE_COMPLETED);
-                    }
+            handler.post(() -> {
+                timer = null;
+                if (videoView != null && videoView.isPlaying()) {
+                    videoView.stopPlayback();
+                    stopPlayback("Video playback completed", Constants.OPERATION_VALUE_COMPLETED);
                 }
             });
         }
@@ -131,19 +132,12 @@ public class VideoActivity extends Activity {
             stopPlayback("Video playback failed due to " + e.getMessage(), Constants.OPERATION_VALUE_ERROR);
         }
 
-        videoView.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
-            public void onCompletion(MediaPlayer mp) {
-                prepareNextVideo();
-            }
-        });
-        videoView.setOnErrorListener(new MediaPlayer.OnErrorListener() {
-            @Override
-            public boolean onError(MediaPlayer mp, int what, int extra) {
-                String message = "Video playback failed. Url: " + url;
-                Log.e(TAG, message);
-                stopPlayback(message, Constants.OPERATION_VALUE_ERROR);
-                return true;
-            }
+        videoView.setOnCompletionListener(mp -> prepareNextVideo());
+        videoView.setOnErrorListener((mp, what, extra) -> {
+            String message = "Video playback failed. Url: " + url;
+            Log.e(TAG, message);
+            stopPlayback(message, Constants.OPERATION_VALUE_ERROR);
+            return true;
         });
         videoView.start();
     }

@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *        http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -255,28 +260,20 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         finish();
     }
 
-    private final DialogInterface.OnClickListener doNotDisturbClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.M)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android N devices where operations such
-            // as mute that can cause a device to go into "do not disturb" will need additional
-            // permission.
-            Intent intent = new Intent(
-                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
-            startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
-        }
+    private final DialogInterface.OnClickListener doNotDisturbClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android N devices where operations such
+        // as mute that can cause a device to go into "do not disturb" will need additional
+        // permission.
+        Intent intent = new Intent(
+                Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+        startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
     };
 
-    private final DialogInterface.OnClickListener readNetworkUsageClickListener = new DialogInterface.OnClickListener() {
-        @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-        @Override
-        public void onClick(DialogInterface dialog, int which) {
-            // This is to handle permission obtaining for Android Lollipop devices in order to grant network
-            // usage monitoring.
-            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
-        }
+    private final DialogInterface.OnClickListener readNetworkUsageClickListener = (dialog, which) -> {
+        // This is to handle permission obtaining for Android Lollipop devices in order to grant network
+        // usage monitoring.
+        Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+        startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
     };
 
 }
