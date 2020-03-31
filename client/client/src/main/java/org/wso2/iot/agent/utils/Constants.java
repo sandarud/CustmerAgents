@@ -117,6 +117,8 @@ public class Constants {
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
     //Is user consent required for share screen
     public static final boolean REQUIRE_CONSENT_FOR_SCREEN_SHARE = BuildConfig.REQUIRE_CONSENT_FOR_SCREEN_SHARE;
+    public static final String SCREEN_SHARE_KEYBOARD_ENABLE = "screenShareKeyboardEnable";
+    public static final String REMOTE_KEYBOARD_ENABLE = "remoteKeyboardEnable";
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
     public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
@@ -294,6 +296,7 @@ public class Constants {
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
     public static final int SERVER_TIME_REQUEST_CODE = 321;
+    public static final int IME_REQUEST_CODE = 323;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;

@@ -70,9 +70,7 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.RequiresApi;
-
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -84,7 +82,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
-
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.IResultCallback;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -124,9 +123,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-
-import io.entgra.iot.agent.api.IEnrollmentService;
-import io.entgra.iot.agent.api.IResultCallback;
 
 import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
@@ -275,6 +271,17 @@ public class KioskActivity extends Activity {
                             "enabling accessibility service is disabled from build config");
                 }
             }
+        }
+
+        if (Preference.getBoolean(this, Constants.SCREEN_SHARE_KEYBOARD_ENABLE)) {
+            CommonDialogUtils.
+                    getAlertDialogWithOneButtonAndTitle(this,
+                                                        getResources().
+                                                                getString(R.string.managed_keyboard_label),
+                                                        getResources().
+                                                                getString(R.string.managed_keyboard_description),
+                                                        getResources().
+                                                                getString(R.string.button_ok), manageKeyboard);
         }
 
         if (Constants.COSU_SECRET_EXIT) {
@@ -1294,4 +1301,16 @@ public class KioskActivity extends Activity {
         }
     };
 
+    private final DialogInterface.OnClickListener manageKeyboard = new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog, int which) {
+            // This is to enable accessibility service for remote touch inputs
+            Toast.makeText(
+                    KioskActivity.this,
+                    "Please turn on Entgra Remote Keyboard to use the custom keyboard",
+                    Toast.LENGTH_LONG).show();
+            Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+            startActivityForResult(intent, Constants.IME_REQUEST_CODE);
+        }
+    };
 }

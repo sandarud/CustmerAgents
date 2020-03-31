@@ -39,7 +39,6 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.app.KeyguardManager;
 import android.app.admin.DevicePolicyManager;
-import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.app.usage.UsageEvents;
@@ -56,6 +55,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.telephony.data.ApnSetting;
 import android.text.TextUtils;
@@ -64,6 +64,8 @@ import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.RequiresApi;
 
@@ -83,6 +85,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
@@ -117,6 +120,7 @@ import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
+import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -139,6 +143,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static android.content.Context.INPUT_METHOD_SERVICE;
 import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
@@ -2336,9 +2341,56 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws TransportHandlerException - Throws when session connection has an error
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
+    public void processInputInject(Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
+                try {
+                    JSONObject keyCodeInputs = new JSONObject(operation.getPayLoad().toString());
+                    if (!keyCodeInputs.isNull("actionKeyboard") &&
+                        keyCodeInputs.getBoolean("actionKeyboard")) {
+                        String packageLocal = getContext().getPackageName();
+                        InputMethodManager inputMethodManager = (InputMethodManager)
+                                context.getSystemService(INPUT_METHOD_SERVICE);
+                        List<InputMethodInfo> list = inputMethodManager.getEnabledInputMethodList();
+                        Intent intent;
+
+                        for (InputMethodInfo inputMethod : list) {
+                            String packageName = inputMethod.getPackageName();
+                            if (packageName.equals(packageLocal)) {
+                                Preference.putBoolean(context,
+                                                      Constants.SCREEN_SHARE_KEYBOARD_ENABLE,
+                                                      false);
+                            } else {
+                                Preference.putBoolean(context,
+                                                      Constants.SCREEN_SHARE_KEYBOARD_ENABLE,
+                                                      true);
+                            }
+                        }
+                        if (Preference.getBoolean(context, Constants.SCREEN_SHARE_KEYBOARD_ENABLE)) {
+                            if (!Constants.OWNERSHIP_COSU.equals(Preference.
+                                    getString(context,
+                                              Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                                intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+                            } else {
+                                intent = new Intent(context, KioskActivity.class);
+                            }
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(intent);
+                        }
+                    }
+                    if (!keyCodeInputs.isNull("keyCode")) {
+                        int primaryCode = keyCodeInputs.getInt("keyCode");
+                        int[] keyCodes = new int[]{primaryCode};
+
+                        InputMethodEditor keyboardIME = new InputMethodEditor();
+                        keyboardIME.onKey(primaryCode, keyCodes);
+                    }
+                } catch (JSONException e) {
+                    String msg = "Error in parsing payload.";
+                    Log.e(TAG, msg, e);
+                    throw new TransportHandlerException(msg, e);
+                }
+
                 if (CommonUtils.hasPermission(context, Manifest.permission.INJECT_EVENTS)) {
                     injectInput(operation.getPayLoad().toString(), true);
                 } else if (Constants.SYSTEM_APP_ENABLED) {
@@ -2366,7 +2418,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             JSONObject inputData = new JSONObject(command);
             if (!inputData.has("x") || !inputData.has("y")) {
-                Log.e(TAG, "Incorrect input for x : " + inputData.get("x") + " y:" + inputData.get("y"));
+                Log.e(TAG, "Error due to not providing value for X or Y");
                 return;
             }
 
