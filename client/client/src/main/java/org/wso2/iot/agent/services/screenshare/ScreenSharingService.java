@@ -53,13 +53,16 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 /**
  * Class for service which used to share the android screen
@@ -146,6 +149,17 @@ public class ScreenSharingService extends Service {
         isScreenShared = false;
         if (projection != null) {
             projection.stop();
+        }
+        if (Preference.getBoolean(this, Constants.REMOTE_KEYBOARD_ENABLE)) {
+            String defaultKeyboard = Settings.Secure.getString(this.getContentResolver(),
+                                                               Settings.Secure.DEFAULT_INPUT_METHOD);
+            String packageLocal = this.getPackageName();
+            String[] currentKeyboardPackageName = defaultKeyboard.split("/");
+            if (currentKeyboardPackageName[0].equals(packageLocal)) {
+                InputMethodManager imeManager = (InputMethodManager)
+                        this.getApplicationContext().getSystemService(INPUT_METHOD_SERVICE);
+                imeManager.showInputMethodPicker();
+            }
         }
         super.onDestroy();
     }

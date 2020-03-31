@@ -413,4 +413,10 @@
     <string name="accessibility_service_label">Entgra IoT Remote Touch</string>
     <string name="accessibility_service_description">Turn on this service to enable remote touch inputs</string>
 
+    <!--Entgra remote keyboard-->
+    <string name="entgra_ime">Entgra Remote Keyboard</string>
+    <string name="subtype_en_US">English (US)</string>
+    <string name="managed_keyboard_label">Entgra IoT Remote Keyboard</string>
+    <string name="managed_keyboard_description">Turn on this to enable Entgra remote keyboard</string>
+
 </resources>
