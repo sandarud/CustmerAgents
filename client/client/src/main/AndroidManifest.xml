@@ -121,6 +121,14 @@
         <activity android:name=".activities.QRScanActivity"/>
         <activity android:name=".activities.RegistrationActivity"/>
         <activity android:name=".activities.DeviceOwnerEnableInfoActivity"/>
+
+        <activity
+                android:name=".activities.Dialog"
+                android:configChanges="keyboardHidden|orientation|screenSize"
+                android:launchMode="singleTask"
+                android:screenOrientation="user"
+                android:taskAffinity="net.everythingandroid.smspopup.popup"
+                android:theme="@style/DialogBox_Activity"/>
         <activity
                 android:name="com.journeyapps.barcodescanner.CaptureActivity"
                 android:screenOrientation="portrait"
