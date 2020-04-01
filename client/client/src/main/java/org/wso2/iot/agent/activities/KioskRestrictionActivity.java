@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -38,7 +26,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -63,17 +50,14 @@ public class KioskRestrictionActivity extends Activity {
         textViewLaunch.setText(Constants.DEVICE_LOCK_NOTICE);
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);
         if(Constants.COSU_SECRET_EXIT){
-            textViewKiosk.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    kioskExit++;
-                    Toast.makeText(getApplicationContext(),Constants.DEVICE_LOCK_NOTICE,Toast.LENGTH_LONG).show();
-                    if(kioskExit == 6){
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
-                        finish();
+            textViewKiosk.setOnClickListener(v -> {
+                kioskExit++;
+                Toast.makeText(getApplicationContext(),Constants.DEVICE_LOCK_NOTICE,Toast.LENGTH_LONG).show();
+                if(kioskExit == 6){
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
                     }
+                    finish();
                 }
             });
         }
@@ -86,26 +70,20 @@ public class KioskRestrictionActivity extends Activity {
         if (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
             textViewWipeData.setVisibility(View.VISIBLE);
-            textViewWipeData.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    new AlertDialog.Builder(KioskRestrictionActivity.this)
-                            .setTitle(getString(R.string.app_name))
-                            .setMessage(R.string.wipe_confirmation)
-                            .setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                                public void onClick(DialogInterface dialog, int whichButton) {
-                                    DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                            getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                                        devicePolicyManager.
-                                                wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
-                                                        DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
-                                    }
-                                }})
-                            .setNegativeButton(android.R.string.no, null)
-                            .show();
-                }
-            });
+            textViewWipeData.setOnClickListener(view -> new AlertDialog.Builder(KioskRestrictionActivity.this)
+                    .setTitle(getString(R.string.app_name))
+                    .setMessage(R.string.wipe_confirmation)
+                    .setPositiveButton(android.R.string.yes, (dialog, whichButton) -> {
+                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                                getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                            devicePolicyManager.
+                                    wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
+                                            DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
+                        }
+                    })
+                    .setNegativeButton(android.R.string.no, null)
+                    .show());
         }
     }
 

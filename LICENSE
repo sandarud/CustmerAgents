@@ -1,201 +1,71 @@
-                                 Apache License
-                           Version 2.0, January 2004
-                        http://www.apache.org/licenses/
+ENTGRA COMMERCIAL LICENSE TERMS 1.0
 
-   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+THESE ENTGRA COMMERCIAL LICENSE TERMS (THE “TERMS”) CONSTITUTE A LEGALLY BINDING AGREEMENT BETWEEN ENTGRA AND LICENSEE.
+BY DOWNLOADING, INSTALLING, COPYING, ACCESSING OR OTHERWISE USING THE SOFTWARE/HARDWARE, LICENSEE AGREES TO THESE TERMS. 
+IF YOU ARE ACCEPTING THESE TERMS ON BEHALF OF LICENSEE, YOU REPRESENT AND WARRANT THAT YOU HAVE FULL AUTHORITY TO BIND LICENSEE TO THESE TERMS.
+1. Definitions
+ “Licensee” means the entity using the Software in accordance with these Terms and any Subscription Agreement that expressly incorporates these Terms or to which these Terms may be attached.
 
-   1. Definitions.
+“Licensee’s Systems” means any computer system owned, controlled, or operated by or solely on behalf of Licensee upon which the Software/Hardware shall be deployed.
+ 
+ “Software” means the software identified in a Subscription Agreement, together with any documentation and Updates thereto.
+ “Hardware” means the hardware identified in a Subscription Agreement together with any documentation and Updates thereto.
 
-      "License" shall mean the terms and conditions for use, reproduction,
-      and distribution as defined by Sections 1 through 9 of this document.
+ “Subscription Agreement” means any valid written agreement entered into between ENTGRA and Licensee setting forth the specifics of the licenses, usage limits and 
+ services provided to Licensee in relation to the Software/Hardware.
+ 
+ “Term” means the period of time these Terms, including the Software/Hardware License, as described herein and in any applicable Subscription Agreement, are valid. 
+ The Term shall be coterminous with the term of the Subscription Agreement to which these Terms are attached or which expressly incorporates these Terms or, 
+ in the case of evaluation offers, the term of the evaluation, as described in Section 5(b), below.
+ 
+ “Update” means software/hardware components, media, printed materials, and online or electronic documentation that augments the capability or addresses a requirement or deficiency in the Software/Hardware. 
+ Updates include patches or fixes ENTGRA has delivered to Licensee. 
+ 
+ “ENTGRA” means Entgra (Pvt) Ltd and its affiliate entities which are owned and/or controlled by, owned and/or controlled; or are under common ownership and/or control with ENTGRA.
 
-      "Licensor" shall mean the copyright owner or entity authorized by
-      the copyright owner that is granting the License.
+2. License Grant
+Subject to the terms and conditions contained herein and the applicable Subscription Agreement, including the usage limits described therein, ENTGRA grants Licensee a non-exclusive, non-transferable, renewable license (the “Software/Hardware License”) to Use the Software/Hardware during the Term. 
+For purposes of this Software/Hardware License, the term “Use” means to install, store, load, execute, and display the Software/Hardware on the Licensee’s Systems for its own internal use.
 
-      "Legal Entity" shall mean the union of the acting entity and all
-      other entities that control, are controlled by, or are under common
-      control with that entity. For the purposes of this definition,
-      "control" means (i) the power, direct or indirect, to cause the
-      direction or management of such entity, whether by contract or
-      otherwise, or (ii) ownership of fifty percent (50%) or more of the
-      outstanding shares, or (iii) beneficial ownership of such entity.
+3. Ownership
+All right, title and interest, including but not limited to intellectual property rights such as copyrights, in and to the Software/Hardware and any copies thereof, are owned by ENTGRA or its suppliers. 
+All right, title and interest, including but not limited to intellectual property rights such as copyrights, in and to the content which may be accessed through the use of the Software/Hardware is the property of the respective content owner and may be protected by applicable copyright or other intellectual property laws and treaties. 
+All rights not expressly granted are reserved by ENTGRA or its suppliers
 
-      "You" (or "Your") shall mean an individual or Legal Entity
-      exercising permissions granted by this License.
+4. Updates
+Updates and minor version upgrades to the Software/Hardware may be made available periodically to the Licensee during the Term, as set out in the Licensee’s Subscription Agreement, and such Updates and minor version upgrades shall be subject to these Terms. 
+In the event of any conflict between these Terms and the terms of any other license terms or End User License Agreements attached to Updates and minor version upgrades, these terms shall govern.
 
-      "Source" form shall mean the preferred form for making modifications,
-      including but not limited to software source code, documentation
-      source, and configuration files.
+5. License Restrictions
+ a. Use Restrictions. Licensee may not exceed the number of licenses, tiers, nodes or other use restrictions or authorizations agreed to and paid for by Licensee in a Subscription Agreement.
+ b. Evaluation. ENTGRA may provide copies/instances of the Software/Hardware to Licensee for the purpose of evaluation and trials, without a Subscription Agreement. 
+ By accepting such copies of the Software/Hardware, Licensee agrees to be bound by these Terms, for a Term as specified in the evaluation offer extended by ENTGRA. 
+ For evaluations, Licensee may deploy a single instance of the Software/Hardware for purposes of testing, evaluation, and demonstration. 
+ Licensee may not deploy the Software/Hardware into production (accepting legally-binding transactions from actual end users) during the evaluation term. Upon, 
+ (i) conclusion of the evaluation period as determined by ENTGRA, 
+ (ii) notice by Licensee of the conclusion of its evaluation, or 
+ (ii) the execution of a Subscription Agreement superseding the evaluation license, the evaluation restrictions on use of the Software/Hardware set forth in this Section 5(b) terminates.
+ c. Copy. Licensee may make copies of the Software for backup or archival purposes or when copying is an essential step in the authorized Use of the Software. 
+ Licensee shall ensure that backup copies are executed only upon the failure of the original to execute.
+ Maintenance of Copyright Notices. Licensee may not remove or alter any copyright notices on the Software/Hardware (including any documentation related thereto) and must reproduce all copyright notices that appear in or on the Software/Hardware (including any documentation related thereto) on all permitted copies. 
+ Licensee may use Software/Hardware documentation and copies thereof solely for internal use.
+ d. Theming. Licensee may use supported features for theming product user interfaces, but must retain the “ENTGRA” or “powered by ENTGRA” logos in conformance with ENTGRA logo usage guidelines provided by ENTGRA.
+ e. Modification. Other than supported theming, Licensee may not modify, reverse engineer, disassemble, decrypt, decompile, or make derivative works of the Software/Hardware.
+ f. Distribution. Licensee may not distribute copies of the Software/Hardware to third parties.
+ g. Rental. Licensee may not sublicense, assign, transfer, rent or lease the Software/Hardware or the Software/Hardware License, except as expressly permitted under Section 5(i).
+ h. Commercial hosting. Licensee may not use the Software/Hardware for commercial software/hardware hosting services.
+ j. Consultant or Subcontractor Use. Subject to these Terms, Licensee may permit a consultant or subcontractor to Use the Software/Hardware solely on behalf of the Licensee, the Licensee’s Systems provided that Licensee remains fully responsible and directly liable to ENTGRA for consultants’/subcontractors’ compliance with these Terms.
 
-      "Object" form shall mean any form resulting from mechanical
-      transformation or translation of a Source form, including but
-      not limited to compiled object code, generated documentation,
-      and conversions to other media types.
+6. Termination
+These Terms, including the Software/Hardware License, shall expire at the end of the Term, unless Licensee and ENTGRA agree to renew such License. 
+Without prejudice to any other rights, ENTGRA may terminate these Terms, including the Software/Hardware License, if Licensee fails to comply with any of the Terms. 
+Upon expiration or termination of these Terms, Licensee shall destroy or return to ENTGRA the Software, return to ENTGRA the Hardware, all copies of the Software/Hardware in Licensee’s possession and any documentation in relation to the Software/Hardware, and shall uninstall any Updates provided by ENTGRA in relation to the Software/Hardware.
 
-      "Work" shall mean the work of authorship, whether in Source or
-      Object form, made available under the License, as indicated by a
-      copyright notice that is included in or attached to the work
-      (an example is provided in the Appendix below).
+7. Limited Warranty
+EXCEPT FOR THE WARRANTIES EXPRESSLY SET OUT IN ANY SUBSCRIPTION AGREEMENT, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, ENTGRA PROVIDES NO OTHER WARRANTIES OF ANY KIND IN RELATION TO THE SOFTWARE OR THE OPERATION THEREOF, INCLUDING ANY IMPLIED WARRANTIES AND CONDITIONS OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. NO WARRANTY, WRITTEN OR ORAL, IS EXPRESSED OR IMPLIED BY ENTGRA OR MAY BE INFERRED FROM A COURSE OF DEALING OR USAGE OF TRADE.
+ENTGRA WARRANTS FOR THIRTY (30) DAYS FROM THE BEGINNING OF THE TERM THAT THE SOFTWARE/HARDWARE WILL PERFORM SUBSTANTIALLY AS DESCRIBED IN THE DOCUMENTATION. THE REMEDY FOR A BREACH OF THIS WARRANTY IS FOR ENTGRA TO REPLACE OR REPAIR THE SOFTWARE WITHIN SIXTY (60) DAYS OF ENTGRA HAVING BEEN NOTIFIED OF THE DEFECT; IF A REPAIR CANNOT BE MADE DURING THIS TIME, ENTGRA WILL TERMINATE THIS LICENSE AND REFUND LICENSEE THE AMOUNT PAID FOR THE SOFTWARE/HARDWARE.
 
-      "Derivative Works" shall mean any work, whether in Source or Object
-      form, that is based on (or derived from) the Work and for which the
-      editorial revisions, annotations, elaborations, or other modifications
-      represent, as a whole, an original work of authorship. For the purposes
-      of this License, Derivative Works shall not include works that remain
-      separable from, or merely link (or bind by name) to the interfaces of,
-      the Work and Derivative Works thereof.
+8. Limitation of Liability
+IN NO EVENT WILL ENTGRA BE LIABLE FOR ANY INCIDENTAL INDIRECT, SPECIAL, OR CONSEQUENTIAL COSTS OR DAMAGES INCLUDING, WITHOUT LIMITATION, DOWNTIME COSTS; LOST BUSINESS, REVENUES, OR PROFITS; FAILURE TO REALIZE EXPECTED SAVINGS; OR SOFTWARE/HARDWARE RESTORATION, REGARDLESS OF WHETHER ANY OF THE FOREGOING ARE FORESEEABLE, AND REGARDLESS OF WHETHER ENTGRA HAS BEEN NOTIFIED OF THE POSSIBILITY OF ANY OF THE FOREGOING. 
+THESE LIMITATIONS WILL APPLY REGARDLESS OF THE BASIS OF LIABILITY; INCLUDING NEGLIGENCE; MISREPRESENTATION; BREACH; LIBEL; INFRINGEMENT OF PUBLICITY, PRIVACY, OR INTELLECTUAL PROPERTY RIGHTS; OR ANY OTHER CONTRACT OR TORT CLAIM.
 
-      "Contribution" shall mean any work of authorship, including
-      the original version of the Work and any modifications or additions
-      to that Work or Derivative Works thereof, that is intentionally
-      submitted to Licensor for inclusion in the Work by the copyright owner
-      or by an individual or Legal Entity authorized to submit on behalf of
-      the copyright owner. For the purposes of this definition, "submitted"
-      means any form of electronic, verbal, or written communication sent
-      to the Licensor or its representatives, including but not limited to
-      communication on electronic mailing lists, source code control systems,
-      and issue tracking systems that are managed by, or on behalf of, the
-      Licensor for the purpose of discussing and improving the Work, but
-      excluding communication that is conspicuously marked or otherwise
-      designated in writing by the copyright owner as "Not a Contribution."
-
-      "Contributor" shall mean Licensor and any individual or Legal Entity
-      on behalf of whom a Contribution has been received by Licensor and
-      subsequently incorporated within the Work.
-
-   2. Grant of Copyright License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      copyright license to reproduce, prepare Derivative Works of,
-      publicly display, publicly perform, sublicense, and distribute the
-      Work and such Derivative Works in Source or Object form.
-
-   3. Grant of Patent License. Subject to the terms and conditions of
-      this License, each Contributor hereby grants to You a perpetual,
-      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-      (except as stated in this section) patent license to make, have made,
-      use, offer to sell, sell, import, and otherwise transfer the Work,
-      where such license applies only to those patent claims licensable
-      by such Contributor that are necessarily infringed by their
-      Contribution(s) alone or by combination of their Contribution(s)
-      with the Work to which such Contribution(s) was submitted. If You
-      institute patent litigation against any entity (including a
-      cross-claim or counterclaim in a lawsuit) alleging that the Work
-      or a Contribution incorporated within the Work constitutes direct
-      or contributory patent infringement, then any patent licenses
-      granted to You under this License for that Work shall terminate
-      as of the date such litigation is filed.
-
-   4. Redistribution. You may reproduce and distribute copies of the
-      Work or Derivative Works thereof in any medium, with or without
-      modifications, and in Source or Object form, provided that You
-      meet the following conditions:
-
-      (a) You must give any other recipients of the Work or
-          Derivative Works a copy of this License; and
-
-      (b) You must cause any modified files to carry prominent notices
-          stating that You changed the files; and
-
-      (c) You must retain, in the Source form of any Derivative Works
-          that You distribute, all copyright, patent, trademark, and
-          attribution notices from the Source form of the Work,
-          excluding those notices that do not pertain to any part of
-          the Derivative Works; and
-
-      (d) If the Work includes a "NOTICE" text file as part of its
-          distribution, then any Derivative Works that You distribute must
-          include a readable copy of the attribution notices contained
-          within such NOTICE file, excluding those notices that do not
-          pertain to any part of the Derivative Works, in at least one
-          of the following places: within a NOTICE text file distributed
-          as part of the Derivative Works; within the Source form or
-          documentation, if provided along with the Derivative Works; or,
-          within a display generated by the Derivative Works, if and
-          wherever such third-party notices normally appear. The contents
-          of the NOTICE file are for informational purposes only and
-          do not modify the License. You may add Your own attribution
-          notices within Derivative Works that You distribute, alongside
-          or as an addendum to the NOTICE text from the Work, provided
-          that such additional attribution notices cannot be construed
-          as modifying the License.
-
-      You may add Your own copyright statement to Your modifications and
-      may provide additional or different license terms and conditions
-      for use, reproduction, or distribution of Your modifications, or
-      for any such Derivative Works as a whole, provided Your use,
-      reproduction, and distribution of the Work otherwise complies with
-      the conditions stated in this License.
-
-   5. Submission of Contributions. Unless You explicitly state otherwise,
-      any Contribution intentionally submitted for inclusion in the Work
-      by You to the Licensor shall be under the terms and conditions of
-      this License, without any additional terms or conditions.
-      Notwithstanding the above, nothing herein shall supersede or modify
-      the terms of any separate license agreement you may have executed
-      with Licensor regarding such Contributions.
-
-   6. Trademarks. This License does not grant permission to use the trade
-      names, trademarks, service marks, or product names of the Licensor,
-      except as required for reasonable and customary use in describing the
-      origin of the Work and reproducing the content of the NOTICE file.
-
-   7. Disclaimer of Warranty. Unless required by applicable law or
-      agreed to in writing, Licensor provides the Work (and each
-      Contributor provides its Contributions) on an "AS IS" BASIS,
-      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
-      implied, including, without limitation, any warranties or conditions
-      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
-      PARTICULAR PURPOSE. You are solely responsible for determining the
-      appropriateness of using or redistributing the Work and assume any
-      risks associated with Your exercise of permissions under this License.
-
-   8. Limitation of Liability. In no event and under no legal theory,
-      whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate and grossly
-      negligent acts) or agreed to in writing, shall any Contributor be
-      liable to You for damages, including any direct, indirect, special,
-      incidental, or consequential damages of any character arising as a
-      result of this License or out of the use or inability to use the
-      Work (including but not limited to damages for loss of goodwill,
-      work stoppage, computer failure or malfunction, or any and all
-      other commercial damages or losses), even if such Contributor
-      has been advised of the possibility of such damages.
-
-   9. Accepting Warranty or Additional Liability. While redistributing
-      the Work or Derivative Works thereof, You may choose to offer,
-      and charge a fee for, acceptance of support, warranty, indemnity,
-      or other liability obligations and/or rights consistent with this
-      License. However, in accepting such obligations, You may act only
-      on Your own behalf and on Your sole responsibility, not on behalf
-      of any other Contributor, and only if You agree to indemnify,
-      defend, and hold each Contributor harmless for any liability
-      incurred by, or claims asserted against, such Contributor by reason
-      of your accepting any such warranty or additional liability.
-
-   END OF TERMS AND CONDITIONS
-
-   APPENDIX: How to apply the Apache License to your work.
-
-      To apply the Apache License to your work, attach the following
-      boilerplate notice, with the fields enclosed by brackets "{}"
-      replaced with your own identifying information. (Don't include
-      the brackets!)  The text should be enclosed in the appropriate
-      comment syntax for the file format. We also recommend that a
-      file or class name and description of purpose be included on the
-      same "printed page" as the copyright notice for easier
-      identification within third-party archives.
-
-   Copyright 2019 entgra
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-       http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.

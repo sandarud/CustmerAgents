@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *  http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -30,7 +35,6 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ProgressBar;
@@ -96,11 +100,7 @@ public class KioskMultipleUserProfileActivity extends Activity {
         btnKioskMultiUserSignOut.setOnClickListener(onClickSignOut);
         appDrawerAdapter = new AppDrawerAdapter(context);
         gridViewKioskMultipleUserProfile.setAdapter(appDrawerAdapter);
-        gridViewKioskMultipleUserProfile.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
-                launchKioskApp((String) appDrawerAdapter.getItem(position));
-            }
-        });
+        gridViewKioskMultipleUserProfile.setOnItemClickListener((parent, v, position, id) -> launchKioskApp((String) appDrawerAdapter.getItem(position)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             startLockTask();
         }
@@ -269,12 +269,7 @@ public class KioskMultipleUserProfileActivity extends Activity {
                 try {
                     while (!isInterrupted()) {
                         Thread.sleep(15000);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                refreshAppDrawer();
-                            }
-                        });
+                        runOnUiThread(() -> refreshAppDrawer());
                     }
                 } catch (InterruptedException e) {
                     Log.e(TAG, "Thread is interrupted");

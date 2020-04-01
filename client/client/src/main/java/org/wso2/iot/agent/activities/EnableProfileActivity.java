@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2015, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -42,7 +30,6 @@ import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
@@ -56,7 +43,6 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 import android.view.KeyEvent;
-import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -99,18 +85,16 @@ public class EnableProfileActivity extends Activity {
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
         @Override public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
-                runOnUiThread(new Runnable() {
-                    @Override public void run() {
-                        CommonDialogUtils.stopProgressDialog(progressDialog);
-                        Toast.makeText(EnableProfileActivity.this, "Device synced", Toast.LENGTH_LONG).show();
-                        isEnrolled = true;
-                        Intent intent = new Intent(getApplicationContext(), PinCodeActivity.class);
-                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        intent.putExtra(Constants.FROM_ACTIVITY_NAME,
-                                EnableProfileActivity.class.getSimpleName());
-                        startActivity(intent);
-                        finish();
-                    }
+                runOnUiThread(() -> {
+                    CommonDialogUtils.stopProgressDialog(progressDialog);
+                    Toast.makeText(EnableProfileActivity.this, "Device synced", Toast.LENGTH_LONG).show();
+                    isEnrolled = true;
+                    Intent intent1 = new Intent(getApplicationContext(), PinCodeActivity.class);
+                    intent1.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    intent1.putExtra(Constants.FROM_ACTIVITY_NAME,
+                            EnableProfileActivity.class.getSimpleName());
+                    startActivity(intent1);
+                    finish();
                 });
                 isInitializing = false;
             }
@@ -140,14 +124,12 @@ public class EnableProfileActivity extends Activity {
                     @Override
                     public void onFail(final String msg) {
                         Log.e(TAG, msg);
-                        runOnUiThread(new Runnable() {
-                            @Override public void run() {
-                                AlertDialog.Builder alertDialog = CommonDialogUtils
-                                        .getAlertDialogWithOneButtonAndTitle(EnableProfileActivity.this,
-                                                getResources().getString(R.string.error_registration_failed), msg,
-                                                getResources().getString(R.string.button_ok), null);
-                                alertDialog.show();
-                            }
+                        runOnUiThread(() -> {
+                            AlertDialog.Builder alertDialog = CommonDialogUtils
+                                    .getAlertDialogWithOneButtonAndTitle(EnableProfileActivity.this,
+                                            getResources().getString(R.string.error_registration_failed), msg,
+                                            getResources().getString(R.string.button_ok), null);
+                            alertDialog.show();
                         });
                     }
                 });
@@ -245,14 +227,12 @@ public class EnableProfileActivity extends Activity {
             enrollmentService.enrollWithToken(host, type, token, new ILicenseCallback.Stub() {
                 @Override public void onLicensePrompt(final String licenseText) {
                     Log.i(TAG, "Prompting accept licence");
-                    runOnUiThread(new Runnable() {
-                        @Override public void run() {
-                            if (progressDialog != null && progressDialog.isShowing()) {
-                                progressDialog.dismiss();
+                    runOnUiThread(() -> {
+                        if (progressDialog != null && progressDialog.isShowing()) {
+                            progressDialog.dismiss();
 
-                            }
-                            showAgreement(licenseText, getString(R.string.txt_policy_agreement));
                         }
+                        showAgreement(licenseText, getString(R.string.txt_policy_agreement));
                     });
                 }
             }, new IResultCallback.Stub() {
@@ -280,64 +260,56 @@ public class EnableProfileActivity extends Activity {
      */
     private void showAgreement(final String licenseText, @SuppressWarnings("SameParameterValue") final String title) {
 
-        EnableProfileActivity.this.runOnUiThread(new Runnable() {
-            @Override public void run() {
-                final Dialog dialog = new Dialog(EnableProfileActivity.this, R.style.Dialog);
-                dialog.setContentView(R.layout.dialog_license);
-                dialog.setCancelable(false);
+        EnableProfileActivity.this.runOnUiThread(() -> {
+            final Dialog dialog = new Dialog(EnableProfileActivity.this, R.style.Dialog);
+            dialog.setContentView(R.layout.dialog_license);
+            dialog.setCancelable(false);
 
-                TextView textView = dialog.findViewById(R.id.webViewLicense);
-                CommonDialogUtils.setTextAsHtml(textView, licenseText);
+            TextView textView = dialog.findViewById(R.id.webViewLicense);
+            CommonDialogUtils.setTextAsHtml(textView, licenseText);
 
-                TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
-                textViewTitle.setText(title);
+            TextView textViewTitle = dialog.findViewById(R.id.textViewDeviceNameTitle);
+            textViewTitle.setText(title);
 
-                Button btnAgree = dialog.findViewById(R.id.dialogButtonOK);
-                Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
+            Button btnAgree = dialog.findViewById(R.id.dialogButtonOK);
+            Button btnCancel = dialog.findViewById(R.id.dialogButtonCancel);
 
-                btnAgree.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        Preference.putBoolean(EnableProfileActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
-                        dialog.dismiss();
-                        //load the next intent based on ownership type
-                        try {
-                            enrollmentService.acceptLicense(true);
-                        } catch (RemoteException e) {
-                            Log.e(TAG, "Licence acceptance error" + e);
-                        }
-                    }
-                });
+            btnAgree.setOnClickListener(v -> {
+                Preference.putBoolean(EnableProfileActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
+                dialog.dismiss();
+                //load the next intent based on ownership type
+                try {
+                    enrollmentService.acceptLicense(true);
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Licence acceptance error" + e);
+                }
+            });
 
-                btnCancel.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        dialog.dismiss();
-                        CommonUtils.clearClientCredentials(EnableProfileActivity.this);
-                        Intent intentSplash = new Intent(EnableProfileActivity.this, SplashActivity.class);
-                        intentSplash.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        startActivity(intentSplash);
-                        finish();
-                        try {
-                            enrollmentService.acceptLicense(false);
-                        } catch (RemoteException e) {
-                            Log.e(TAG, "Licence acceptance error" + e);
-                        }
-                    }
-                });
+            btnCancel.setOnClickListener(v -> {
+                dialog.dismiss();
+                CommonUtils.clearClientCredentials(EnableProfileActivity.this);
+                Intent intentSplash = new Intent(EnableProfileActivity.this, SplashActivity.class);
+                intentSplash.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(intentSplash);
+                finish();
+                try {
+                    enrollmentService.acceptLicense(false);
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Licence acceptance error" + e);
+                }
+            });
 
-                dialog.setOnKeyListener(new DialogInterface.OnKeyListener() {
-                    @Override public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
-                        if (keyCode == KeyEvent.KEYCODE_SEARCH
-                                && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
-                            return true;
-                        } else {
-                            return keyCode == KeyEvent.KEYCODE_BACK
-                                    && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
-                        }
-                    }
-                });
+            dialog.setOnKeyListener((dialog1, keyCode, event) -> {
+                if (keyCode == KeyEvent.KEYCODE_SEARCH
+                        && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
+                    return true;
+                } else {
+                    return keyCode == KeyEvent.KEYCODE_BACK
+                            && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+                }
+            });
 
-                dialog.show();
-            }
+            dialog.show();
         });
     }
 

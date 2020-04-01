@@ -1,19 +1,24 @@
 /*
- * Copyright (c) 2019, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *    http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -26,8 +31,9 @@ import android.content.ServiceConnection;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
-import androidx.annotation.Nullable;
 import android.util.Log;
+
+import androidx.annotation.Nullable;
 
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -119,25 +125,19 @@ public class OpenVPNConnectService extends Service {
         if (intent != null) {
             if (intent.hasExtra(Constants.OPENVPN_CONFIG_KEY)) {
                 config = intent.getStringExtra(Constants.OPENVPN_CONFIG_KEY);
-                new Handler().postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            openVPNAPIService.startVPN(config);
-                        } catch (RemoteException e) {
-                            Log.e(TAG, "Unable to start vpn with config: " + config, e);
-                        }
+                new Handler().postDelayed(() -> {
+                    try {
+                        openVPNAPIService.startVPN(config);
+                    } catch (RemoteException e) {
+                        Log.e(TAG, "Unable to start vpn with config: " + config, e);
                     }
                 }, 1000);
             } else if (intent.hasExtra(Constants.OPENVPN_DISCONNECT_KEY)) {
-                new Handler().postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            openVPNAPIService.disconnect();
-                        } catch (RemoteException e) {
-                            Log.e(TAG, "Unable to disconnect from vpn.", e);
-                        }
+                new Handler().postDelayed(() -> {
+                    try {
+                        openVPNAPIService.disconnect();
+                    } catch (RemoteException e) {
+                        Log.e(TAG, "Unable to disconnect from vpn.", e);
                     }
                 }, 1000);
             } else {

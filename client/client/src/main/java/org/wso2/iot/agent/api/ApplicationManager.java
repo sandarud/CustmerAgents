@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.api;
@@ -784,56 +772,53 @@ public class ApplicationManager {
             Log.d(TAG, "Downloading app from: " + url);
         }
 
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                boolean downloading = true;
-                while (downloading && downloadReference != -1) {
-                    DownloadManager.Query query = new DownloadManager.Query();
-                    query.setFilterById(downloadReference);
-                    Cursor cursor = downloadManager.query(query);
-                    cursor.moveToFirst();
-                    int bytesDownloaded = cursor.getInt(cursor.getColumnIndex(DownloadManager.
-                            COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                    int bytesTotal = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                    if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
-                            STATUS_SUCCESSFUL) {
-                        downloading = false;
-                    }
-                    if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
-                            STATUS_FAILED) {
-                        downloading = false;
-                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                Constants.AppState.DOWNLOAD_FAILED);
-                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                                "App download failed due to a connection issue.");
-                    }
-                    int downloadProgress = 0;
-                    if (bytesTotal > 0) {
-                        downloadProgress = (int) ((bytesDownloaded * 100L) / bytesTotal);
-                    }
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Downloaded: " + bytesDownloaded + " bytes");
-                        Log.d(TAG, "Downloading progress: " + downloadProgress + " %");
-                    }
-
-                    Preference.putString(context,
-                            Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
-                            String.valueOf(downloadProgress));
-                    cursor.close();
-                    try {
-                        Thread.sleep(1000);
-                    } catch (InterruptedException e) {
-                        Log.e(TAG, "Download manager monitoring interrupted.", e);
-                    }
+        new Thread(() -> {
+            boolean downloading = true;
+            while (downloading && downloadReference != -1) {
+                DownloadManager.Query query = new DownloadManager.Query();
+                query.setFilterById(downloadReference);
+                Cursor cursor = downloadManager.query(query);
+                cursor.moveToFirst();
+                int bytesDownloaded = cursor.getInt(cursor.getColumnIndex(DownloadManager.
+                        COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                int bytesTotal = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
+                        STATUS_SUCCESSFUL) {
+                    downloading = false;
                 }
-                Preference.putString(context,
-                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "100");
-                if (Constants.AppState.DOWNLOAD_STARTED.equals(Preference.getString(
-                        context, Constants.PreferenceFlag.APP_INSTALL_STATUS))) {
+                if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
+                        STATUS_FAILED) {
+                    downloading = false;
                     Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                            Constants.AppState.DOWNLOAD_COMPLETED);
+                            Constants.AppState.DOWNLOAD_FAILED);
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                            "App download failed due to a connection issue.");
                 }
+                int downloadProgress = 0;
+                if (bytesTotal > 0) {
+                    downloadProgress = (int) ((bytesDownloaded * 100L) / bytesTotal);
+                }
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Downloaded: " + bytesDownloaded + " bytes");
+                    Log.d(TAG, "Downloading progress: " + downloadProgress + " %");
+                }
+
+                Preference.putString(context,
+                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
+                        String.valueOf(downloadProgress));
+                cursor.close();
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    Log.e(TAG, "Download manager monitoring interrupted.", e);
+                }
+            }
+            Preference.putString(context,
+                    Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "100");
+            if (Constants.AppState.DOWNLOAD_STARTED.equals(Preference.getString(
+                    context, Constants.PreferenceFlag.APP_INSTALL_STATUS))) {
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                        Constants.AppState.DOWNLOAD_COMPLETED);
             }
         }).start();
     }
@@ -852,70 +837,64 @@ public class ApplicationManager {
         }
 
         volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
-                new Response.Listener<byte[]>() {
-                    @Override
-                    public void onResponse(byte[] response) {
-                        if (response != null) {
-                            FileOutputStream outStream = null;
-                            InputStream inStream = null;
-                            try {
-                                String directory = Environment.getExternalStorageDirectory().getPath() +
-                                        Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
-                                File outputDirectory = new File(directory);
-                                File outputFile = new File(outputDirectory, fileName);
-                                outStream = new FileOutputStream(outputFile);
-                                inStream = new ByteArrayInputStream(response);
+                response -> {
+                    if (response != null) {
+                        FileOutputStream outStream = null;
+                        InputStream inStream = null;
+                        try {
+                            String directory = Environment.getExternalStorageDirectory().getPath() +
+                                    Constants.APPLICATION_MGR_DOWNLOAD_LOCATION;
+                            File outputDirectory = new File(directory);
+                            File outputFile = new File(outputDirectory, fileName);
+                            outStream = new FileOutputStream(outputFile);
+                            inStream = new ByteArrayInputStream(response);
 
-                                byte[] buffer = new byte[BUFFER_SIZE];
-                                int lengthFile;
+                            byte[] buffer = new byte[BUFFER_SIZE];
+                            int lengthFile;
 
-                                while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
-                                    outStream.write(buffer, BUFFER_OFFSET, lengthFile);
-                                }
-                                String filePath = directory + fileName;
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                        Constants.AppState.DOWNLOAD_COMPLETED);
-                                triggerInstallation(Uri.fromFile(new File(filePath)));
-                            } catch (IOException e) {
-                                String error = "File download/save failure in App download.";
-                                Log.e(TAG, error, e);
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                        Constants.AppState.DOWNLOAD_FAILED);
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
-                            } catch (IllegalArgumentException e) {
-                                String error = "Error occurred while sending 'Get' request due to empty host name";
-                                Log.e(TAG, error);
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                        Constants.AppState.DOWNLOAD_FAILED);
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
-                            } catch (AndroidAgentException e) {
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                        Constants.AppState.INSTALL_FAILED);
-                                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                                        e.getMessage());
-                            } finally {
-                                StreamHandler.closeOutputStream(outStream, TAG);
-                                StreamHandler.closeInputStream(inStream, TAG);
+                            while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                             }
-                        } else {
+                            String filePath = directory + fileName;
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                                    Constants.AppState.DOWNLOAD_COMPLETED);
+                            triggerInstallation(Uri.fromFile(new File(filePath)));
+                        } catch (IOException e) {
+                            String error = "File download/save failure in App download.";
+                            Log.e(TAG, error, e);
                             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                                     Constants.AppState.DOWNLOAD_FAILED);
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
+                        } catch (IllegalArgumentException e) {
+                            String error = "Error occurred while sending 'Get' request due to empty host name";
+                            Log.e(TAG, error);
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                                    Constants.AppState.DOWNLOAD_FAILED);
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE, error);
+                        } catch (AndroidAgentException e) {
+                            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                                    Constants.AppState.INSTALL_FAILED);
                             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                                    "File download failed.");
+                                    e.getMessage());
+                        } finally {
+                            StreamHandler.closeOutputStream(outStream, TAG);
+                            StreamHandler.closeInputStream(inStream, TAG);
                         }
-                        volleyDownloadRequest = null;
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e(TAG, error.toString());
+                    } else {
                         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                                 Constants.AppState.DOWNLOAD_FAILED);
                         Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                                error.toString());
-                        volleyDownloadRequest = null;
+                                "File download failed.");
                     }
+                    volleyDownloadRequest = null;
+                },
+                error -> {
+                    Log.e(TAG, error.toString());
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                            Constants.AppState.DOWNLOAD_FAILED);
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                            error.toString());
+                    volleyDownloadRequest = null;
                 }, null) {
             @Override
             public Map<String, String> getHeaders() {

@@ -1,48 +1,35 @@
 /*
- * Copyright (c) 2016, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing,
- * software distributed under the License is distributed on an
- * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
- * specific language governing permissions and limitations
- * under the License.
- *
- *
- * Copyright (c) 2018, Entgra (Pvt) Ltd. (http://www.entgra.io) All Rights Reserved.
- *
- * Entgra (Pvt) Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- *
- *    http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
 import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.app.KeyguardManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
-import android.app.usage.UsageEvents;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -56,6 +43,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
 import android.os.PowerManager;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.telephony.data.ApnSetting;
 import android.text.TextUtils;
@@ -64,6 +52,8 @@ import android.util.Log;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.RequiresApi;
 
@@ -83,6 +73,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
@@ -103,7 +94,6 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
-import org.wso2.iot.agent.events.listeners.WifiConfigCreationListener;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
@@ -117,6 +107,7 @@ import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
+import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -139,6 +130,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static android.content.Context.INPUT_METHOD_SERVICE;
 import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
@@ -568,7 +560,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName, long startTime, long endTime) {
+    private long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName,
+                                   long startTime, long endTime) {
         long appUsageTime = 0;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             if (usageStatsManager != null) {
@@ -858,7 +851,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation Operation object
      */
     void configureAPN(final Operation operation) throws AndroidAgentException {
-        ApnProfile apnProfile = null;
+        ApnProfile apnProfile;
         try {
             JSONObject apnData = new JSONObject(operation.getPayLoad().toString());
             apnProfile = new ApnProfile();
@@ -1176,9 +1169,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             resultBuilder.build(operation);
             throw new AndroidAgentException(msg, e);
         }
-        if(apnProfile != null){
-            addNewApn(apnProfile);
-        }
+        addNewApn(apnProfile);
     }
 
     /**
@@ -1297,32 +1288,29 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         WiFiConfig config = new WiFiConfig(context.getApplicationContext());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            config.setWifiConfig(wifiProfile, new WifiConfigCreationListener() {
-                @Override
-                public void onCreateWifiConfig(boolean isSavedWifi) {
-                    try {
-                        String status;
-                        if (isSavedWifi) {
-                            status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                            result.put(resources.getString(R.string.operation_status), status);
-                        } else {
-                            status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                            result.put(resources.getString(R.string.operation_status), status);
-                        }
-                    } catch (JSONException e) {
-                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                        operation.setOperationResponse("Error in parsing WIFI payload.");
-                        resultBuilder.build(operation);
-                        Log.e(TAG, "Invalid JSON format" + e);
+            config.setWifiConfig(wifiProfile, isSavedWifi -> {
+                try {
+                    String status;
+                    if (isSavedWifi) {
+                        status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
+                        result.put(resources.getString(R.string.operation_status), status);
+                    } else {
+                        status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
+                        result.put(resources.getString(R.string.operation_status), status);
                     }
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Wifi configured");
-                    }
-                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    operation.setPayLoad(result.toString());
+                } catch (JSONException e) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Error in parsing WIFI payload.");
                     resultBuilder.build(operation);
-
+                    Log.e(TAG, "Invalid JSON format" + e);
                 }
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Wifi configured");
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setPayLoad(result.toString());
+                resultBuilder.build(operation);
+
             });
         }
 
@@ -2336,9 +2324,56 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws TransportHandlerException - Throws when session connection has an error
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void processInputInject(org.wso2.iot.agent.beans.Operation operation) throws TransportHandlerException {
+    public void processInputInject(Operation operation) throws TransportHandlerException {
         if (ScreenSharingService.isScreenShared) {
             if (operation.getPayLoad() != null) {
+                try {
+                    JSONObject keyCodeInputs = new JSONObject(operation.getPayLoad().toString());
+                    if (!keyCodeInputs.isNull("actionKeyboard") &&
+                        keyCodeInputs.getBoolean("actionKeyboard")) {
+                        String packageLocal = getContext().getPackageName();
+                        InputMethodManager inputMethodManager = (InputMethodManager)
+                                context.getSystemService(INPUT_METHOD_SERVICE);
+                        List<InputMethodInfo> list = inputMethodManager.getEnabledInputMethodList();
+                        Intent intent;
+
+                        for (InputMethodInfo inputMethod : list) {
+                            String packageName = inputMethod.getPackageName();
+                            if (packageName.equals(packageLocal)) {
+                                Preference.putBoolean(context,
+                                                      Constants.SCREEN_SHARE_KEYBOARD_ENABLE,
+                                                      false);
+                            } else {
+                                Preference.putBoolean(context,
+                                                      Constants.SCREEN_SHARE_KEYBOARD_ENABLE,
+                                                      true);
+                            }
+                        }
+                        if (Preference.getBoolean(context, Constants.SCREEN_SHARE_KEYBOARD_ENABLE)) {
+                            if (!Constants.OWNERSHIP_COSU.equals(Preference.
+                                    getString(context,
+                                              Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                                intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
+                            } else {
+                                intent = new Intent(context, KioskActivity.class);
+                            }
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(intent);
+                        }
+                    }
+                    if (!keyCodeInputs.isNull("keyCode")) {
+                        int primaryCode = keyCodeInputs.getInt("keyCode");
+                        int[] keyCodes = new int[]{primaryCode};
+
+                        InputMethodEditor keyboardIME = new InputMethodEditor();
+                        keyboardIME.onKey(primaryCode, keyCodes);
+                    }
+                } catch (JSONException e) {
+                    String msg = "Error in parsing payload.";
+                    Log.e(TAG, msg, e);
+                    throw new TransportHandlerException(msg, e);
+                }
+
                 if (CommonUtils.hasPermission(context, Manifest.permission.INJECT_EVENTS)) {
                     injectInput(operation.getPayLoad().toString(), true);
                 } else if (Constants.SYSTEM_APP_ENABLED) {
@@ -2366,7 +2401,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             JSONObject inputData = new JSONObject(command);
             if (!inputData.has("x") || !inputData.has("y")) {
-                Log.e(TAG, "Incorrect input for x : " + inputData.get("x") + " y:" + inputData.get("y"));
+                Log.e(TAG, "Error due to not providing value for X or Y");
                 return;
             }
 
@@ -2384,7 +2419,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             y = Float.parseFloat(inputData.get("y").toString()) * (size.y + (size.y * Constants.Y_COORDINATE_OFFSET));
 
             if (inputData.has("duration")) {
-                duration = Integer.valueOf(inputData.get("duration").toString());
+                duration = Integer.parseInt(inputData.get("duration").toString());
             }
             if (inputData.has("action")) {
                 action = inputData.get("action").toString();
@@ -2417,6 +2452,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (action != null) {
                     switch (action) {
                         case "move":
+                        case "cancel":
                             break;
                         case "up":
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -2426,8 +2462,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         case "down":
                             xPrev = x;
                             yPrev = y;
-                            break;
-                        case "cancel":
                             break;
                         default:
                             Log.w(TAG, "Input manager does not support action: " + action);
@@ -2525,7 +2559,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      * @return policy - ComplianceFeature object.
      */
-    public ComplianceFeature checkUninstallAppPolicy(Operation operation, ComplianceFeature policy) throws AndroidAgentException {
+    public ComplianceFeature checkUninstallAppPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
         String appIdentifier = null;
         String name = null;
 
@@ -2557,7 +2592,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public ComplianceFeature checkEnrollmentAppInstallPolicy(Operation operation, ComplianceFeature policy) {
         boolean compliance = true;
         List<String> appNames = new ArrayList<>();
-        JsonElement appListElement = new JsonParser().parse(operation.getPayLoad().toString());
+        JsonElement appListElement = JsonParser.parseString(operation.getPayLoad().toString());
         JsonArray appListArray = appListElement.getAsJsonObject()
                 .get(Constants.EnrollmentApplicationInstallPolicy.CODE).getAsJsonArray();
         for (JsonElement appElement : appListArray) {
@@ -2690,7 +2725,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param apnId apn id number from the shared preference
      * @return availability of the given APN
      */
-    public boolean findAPNByID(int apnId) {
+    private boolean findAPNByID(int apnId) {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                 List<ApnSetting> apnList = devicePolicyManager.getOverrideApns(cdmDeviceAdmin);

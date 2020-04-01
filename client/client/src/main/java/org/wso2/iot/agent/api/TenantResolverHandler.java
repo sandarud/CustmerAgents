@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.api;
@@ -42,7 +30,6 @@ import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
-import com.android.volley.VolleyError;
 import com.android.volley.toolbox.StringRequest;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
@@ -98,36 +85,30 @@ public class TenantResolverHandler {
         }
 
         StringRequest request = new StringRequest(Request.Method.POST, CLOUD_MANAGER_LOGIN,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, "Login Response: " + response);
-                        }
-                        if (response != null && response.trim().equals("true")) {
-                            callback.onAuthenticationSuccess();
-                            requestTenantDetails();
-                        } else {
-                            callback.onAuthenticationFail();
-                        }
+                response -> {
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Login Response: " + response);
+                    }
+                    if (response != null && response.trim().equals("true")) {
+                        callback.onAuthenticationSuccess();
+                        requestTenantDetails();
+                    } else {
+                        callback.onAuthenticationFail();
+                    }
 
-                    }
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        AndroidAgentException androidAgentException;
-                        if (error.networkResponse != null) {
-                            Log.w(TAG, error.toString() + " Status code: " + error.networkResponse.statusCode);
-                            androidAgentException
-                                    = new AndroidAgentException("Code: " + error.networkResponse.statusCode);
-                        } else {
-                            Log.e(TAG, error.toString());
-                            androidAgentException
-                                    = new AndroidAgentException(error.toString());
-                        }
-                        callback.onFailure(androidAgentException);
+                error -> {
+                    AndroidAgentException androidAgentException;
+                    if (error.networkResponse != null) {
+                        Log.w(TAG, error.toString() + " Status code: " + error.networkResponse.statusCode);
+                        androidAgentException
+                                = new AndroidAgentException("Code: " + error.networkResponse.statusCode);
+                    } else {
+                        Log.e(TAG, error.toString());
+                        androidAgentException
+                                = new AndroidAgentException(error.toString());
                     }
+                    callback.onFailure(androidAgentException);
                 })
 
         {
@@ -169,33 +150,27 @@ public class TenantResolverHandler {
             Log.d(TAG, "Requesting tenant details from cloud manager.");
         }
         StringRequest request = new StringRequest(Request.Method.GET, CLOUD_MANAGER_TENANTS,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, "Tenant details Response: " + response);
-                        }
-                        Gson gson = new Gson();
-                        List<Tenant> tenants = gson.fromJson(response,
-                                new TypeToken<List<Tenant>>() {}.getType());
-                        callback.onTenantResolved(tenants);
+                response -> {
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Tenant details Response: " + response);
                     }
+                    Gson gson = new Gson();
+                    List<Tenant> tenants = gson.fromJson(response,
+                            new TypeToken<List<Tenant>>() {}.getType());
+                    callback.onTenantResolved(tenants);
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        AndroidAgentException androidAgentException;
-                        if (error.networkResponse != null) {
-                            Log.w(TAG, error.toString() + " Status code: " + error.networkResponse.statusCode);
-                            androidAgentException
-                                    = new AndroidAgentException("Code: " + error.networkResponse.statusCode);
-                        } else {
-                            Log.e(TAG, error.toString());
-                            androidAgentException
-                                    = new AndroidAgentException(error.toString());
-                        }
-                        callback.onFailure(androidAgentException);
+                error -> {
+                    AndroidAgentException androidAgentException;
+                    if (error.networkResponse != null) {
+                        Log.w(TAG, error.toString() + " Status code: " + error.networkResponse.statusCode);
+                        androidAgentException
+                                = new AndroidAgentException("Code: " + error.networkResponse.statusCode);
+                    } else {
+                        Log.e(TAG, error.toString());
+                        androidAgentException
+                                = new AndroidAgentException(error.toString());
                     }
+                    callback.onFailure(androidAgentException);
                 })
 
         {

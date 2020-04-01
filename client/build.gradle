@@ -28,7 +28,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.5.3'
+        classpath 'com.android.tools.build:gradle:3.6.1'
         classpath 'com.google.gms:google-services:4.3.3'
     }
 }
@@ -43,7 +43,7 @@ allprojects {
     }
 }
 
-def nexusPropertiesFile = rootProject.file("nexus.properties");
+def nexusPropertiesFile = rootProject.file("nexus.properties")
 def nexusProperties = new Properties()
 nexusProperties.load(new FileInputStream(nexusPropertiesFile))
 

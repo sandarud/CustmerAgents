@@ -1,36 +1,24 @@
 /*
- * Copyright (c) 2014, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
- * 
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
- * 
- * http://www.apache.org/licenses/LICENSE-2.0
- * 
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
+ *
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
+ *
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
  *
- *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -53,16 +41,11 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 
-import androidx.annotation.NonNull;
-
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.iid.FirebaseInstanceId;
-import com.google.firebase.iid.InstanceIdResult;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
@@ -275,12 +258,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	}
 
     private final DialogInterface.OnClickListener registrationFailedOKBtnClickListener =
-			new DialogInterface.OnClickListener() {
-				@Override
-                public void onClick(DialogInterface arg0, int arg1) {
-					loadAuthenticationActivity();
-				}
-            };
+			(arg0, arg1) -> loadAuthenticationActivity();
 
     private final DialogInterface.OnClickListener fcmUnavailableOKBtnClickListener =
             new DialogInterface.OnClickListener() {
@@ -318,46 +296,32 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	 * Display connectivity error.
 	 */
 	private void displayConnectionError(){
-		RegistrationActivity.this.runOnUiThread(new Runnable() {
-			@Override
-			public void run() {
-				CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-						getResources().getString(R.string.title_head_connection_error),
-						getResources().getString(R.string.error_internal_server),
-						getResources().getString(R.string.button_ok),
-                        registrationFailedOKBtnClickListener);
-			}
-		});
+		RegistrationActivity.this.runOnUiThread(() -> CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+				getResources().getString(R.string.title_head_connection_error),
+				getResources().getString(R.string.error_internal_server),
+				getResources().getString(R.string.button_ok),
+registrationFailedOKBtnClickListener));
 	}
 	
 	/**
 	 * Display internal server error.
 	 */
 	private void displayInternalServerError(){
-		RegistrationActivity.this.runOnUiThread(new Runnable() {
-			@Override
-			public void run() {
-				CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-						getResources().getString(R.string.title_head_registration_error),
-						getResources().getString(R.string.error_for_all_unknown_registration_failures),
-						getResources().getString(R.string.button_ok),
-                        registrationFailedOKBtnClickListener);
-			}
-		});
+		RegistrationActivity.this.runOnUiThread(() -> CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+				getResources().getString(R.string.title_head_registration_error),
+				getResources().getString(R.string.error_for_all_unknown_registration_failures),
+				getResources().getString(R.string.button_ok),
+registrationFailedOKBtnClickListener));
 	}
 
 	/**
 	 * Display FCM services error
 	 */
 	private void displayFCMServicesError() {
-		RegistrationActivity.this.runOnUiThread(new Runnable() {
-			@Override public void run() {
-				CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
-                        getResources().getString(R.string.title_head_fcm_unavailable),
-						getResources().getString(R.string.error_for_fcm_unavailability),
-                        getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener);
-			}
-		});
+		RegistrationActivity.this.runOnUiThread(() -> CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(context,
+getResources().getString(R.string.title_head_fcm_unavailable),
+				getResources().getString(R.string.error_for_fcm_unavailability),
+getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener));
 	}
 
 	@Override
@@ -512,21 +476,15 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					null);
 			Log.i(TAG, "FCM registration initiated.");
 			FirebaseInstanceId.getInstance().getInstanceId()
-					.addOnSuccessListener(RegistrationActivity.this, new OnSuccessListener<InstanceIdResult>() {
-				@Override
-				public void onSuccess(InstanceIdResult instanceIdResult) {
-					String token = instanceIdResult.getToken();
-					Preference.putString(context, Constants.FCM_REG_ID, token);
-					CommonDialogUtils.stopProgressDialog(progressDialog);
-					createGoogleAccount();
-				}
-			}).addOnFailureListener(RegistrationActivity.this, new OnFailureListener() {
-				@Override
-				public void onFailure(@NonNull Exception e) {
-                    Log.w(TAG, "Registration Id is not available during enrollment.", e);
-					displayFCMServicesError();
-				}
-			});
+					.addOnSuccessListener(RegistrationActivity.this, instanceIdResult -> {
+						String token1 = instanceIdResult.getToken();
+						Preference.putString(context, Constants.FCM_REG_ID, token1);
+						CommonDialogUtils.stopProgressDialog(progressDialog);
+						createGoogleAccount();
+					}).addOnFailureListener(RegistrationActivity.this, e -> {
+						Log.w(TAG, "Registration Id is not available during enrollment.", e);
+						displayFCMServicesError();
+					});
 		}
 	}
 

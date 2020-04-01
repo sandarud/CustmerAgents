@@ -1,19 +1,24 @@
 /*
- * Copyright (c) 2019, Entgra Pvt Ltd. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * Entgra Pvt Ltd. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
  * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- * KIND, either express or implied. See the License for the
+ * KIND, either express or implied.  See the License for the
  * specific language governing permissions and limitations
  * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.activities;
 
@@ -27,8 +32,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import androidx.core.content.FileProvider;
-import androidx.appcompat.app.AppCompatActivity;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -36,7 +39,6 @@ import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
-import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebStorage;
@@ -47,8 +49,10 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
-import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -134,15 +138,12 @@ public class SecureBrowserActivity extends AppCompatActivity {
         setSecretExitVisibility();
 
         idleTimerHandler = new Handler();
-        idleTimer = new Runnable() {
-            @Override
-            public void run() {
-                if (isIdleGraphicsEnabled) {
-                    Intent kioskVideoAct = new Intent(SecureBrowserActivity.this,
-                            KioskVideoActivity.class);
-                    startActivity(kioskVideoAct);
-                    stopHandler();
-                }
+        idleTimer = () -> {
+            if (isIdleGraphicsEnabled) {
+                Intent kioskVideoAct = new Intent(SecureBrowserActivity.this,
+                        KioskVideoActivity.class);
+                startActivity(kioskVideoAct);
+                stopHandler();
             }
         };
     }
@@ -265,11 +266,8 @@ public class SecureBrowserActivity extends AppCompatActivity {
             wwBrowser.getSettings().setJavaScriptEnabled(browserProperties.isJavascriptEnabled());
             wwBrowser.getSettings().setSaveFormData(browserProperties.isFormAutoFillEnabled());
             if (!browserProperties.isTextCopyEnabled()) {
-                wwBrowser.setOnLongClickListener(new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View v) {
-                        return true; // no more action is needed. Event is consumed.
-                    }
+                wwBrowser.setOnLongClickListener(v -> {
+                    return true; // no more action is needed. Event is consumed.
                 });
             }
             wwBrowser.getSettings().setLoadWithOverviewMode(true);
@@ -341,79 +339,66 @@ public class SecureBrowserActivity extends AppCompatActivity {
                 }
             });
 
-            etAddress.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-                @Override
-                public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                    if (((event != null && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) ||
-                            (actionId == EditorInfo.IME_ACTION_DONE)) &&
-                            etAddress.getText() != null
-                            && !etAddress.getText().toString().isEmpty()) {
-                        String url = etAddress.getText().toString();
-                        //WebView cannot work without protocol.
-                        if (!url.contains("://")) {
-                            url = "https://" + url;
-                        }
+            etAddress.setOnEditorActionListener((v, actionId, event) -> {
+                if (((event != null && (event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) ||
+                        (actionId == EditorInfo.IME_ACTION_DONE)) &&
+                        etAddress.getText() != null
+                        && !etAddress.getText().toString().isEmpty()) {
+                    String url = etAddress.getText().toString();
+                    //WebView cannot work without protocol.
+                    if (!url.contains("://")) {
+                        url = "https://" + url;
+                    }
 
-                        if (wwBrowser.getUrl().equalsIgnoreCase(url)) {
-                            // Trying to reload.
-                            if (browserProperties.isReloadEnabled()) {
-
-                                wwBrowser.loadUrl(url);
-                            } else {
-                                Toast.makeText(getApplicationContext(), getApplicationContext()
-                                                .getResources().
-                                                        getString(R.string.toast_message_disabled_reload),
-                                        Toast.LENGTH_LONG).show();
-                            }
-                        } else {
+                    if (wwBrowser.getUrl().equalsIgnoreCase(url)) {
+                        // Trying to reload.
+                        if (browserProperties.isReloadEnabled()) {
 
                             wwBrowser.loadUrl(url);
+                        } else {
+                            Toast.makeText(getApplicationContext(), getApplicationContext()
+                                            .getResources().
+                                                    getString(R.string.toast_message_disabled_reload),
+                                    Toast.LENGTH_LONG).show();
                         }
-                        etAddress.setText(url);
-                        // Hiding keyboard on enter press.
-                        InputMethodManager in = (InputMethodManager) getSystemService(Context
-                                .INPUT_METHOD_SERVICE);
-                        if (v.hasFocus()) {
-                            in.hideSoftInputFromWindow(v.getWindowToken(),
-                                    InputMethodManager.HIDE_NOT_ALWAYS);
-                        }
-                        return true;
+                    } else {
+
+                        wwBrowser.loadUrl(url);
                     }
-                    return false;
+                    etAddress.setText(url);
+                    // Hiding keyboard on enter press.
+                    InputMethodManager in = (InputMethodManager) getSystemService(Context
+                            .INPUT_METHOD_SERVICE);
+                    if (v.hasFocus()) {
+                        in.hideSoftInputFromWindow(v.getWindowToken(),
+                                InputMethodManager.HIDE_NOT_ALWAYS);
+                    }
+                    return true;
                 }
+                return false;
             });
             etAddress.setText(browserProperties.getPrimaryURL());
             wwBrowser.loadUrl(browserProperties.getPrimaryURL());
 
-            wwBrowser.setDownloadListener(new DownloadListener() {
-                @Override
-                public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimeType, long contentLength) {
-                    if (browserProperties.isDownloadsEnabled()) {
-                        download(url, URLUtil.guessFileName(url, contentDisposition, mimeType), userAgent);
-                        Toast.makeText(getApplicationContext(), "Downloading File",
-                                Toast.LENGTH_SHORT).show();
-                    }
+            wwBrowser.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+                if (browserProperties.isDownloadsEnabled()) {
+                    download(url, URLUtil.guessFileName(url, contentDisposition, mimeType), userAgent);
+                    Toast.makeText(getApplicationContext(), "Downloading File",
+                            Toast.LENGTH_SHORT).show();
                 }
-
             });
         }
 
-        ivForward.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (wwBrowser.canGoForward()) {
-                    wwBrowser.goForward();
-                }
-
+        ivForward.setOnClickListener(view -> {
+            if (wwBrowser.canGoForward()) {
+                wwBrowser.goForward();
             }
+
         });
 
-        ivHome.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if (browserProperties.isHomeButtonEnabled()) {
-                    wwBrowser.loadUrl(browserProperties.getPrimaryURL());
-                }
+        ivHome.setOnClickListener(view -> {
+            if (browserProperties.isHomeButtonEnabled()) {
+                wwBrowser.loadUrl(browserProperties.getPrimaryURL());
             }
         });
 
@@ -456,43 +441,37 @@ public class SecureBrowserActivity extends AppCompatActivity {
         }
 
         volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
-                new Response.Listener<byte[]>() {
-                    @Override
-                    public void onResponse(byte[] response) {
-                        if (response != null) {
-                            FileOutputStream outStream = null;
-                            InputStream inStream = null;
-                            try {
-                                final File outputFile = new File(savePath);
-                                outStream = new FileOutputStream(outputFile);
-                                inStream = new ByteArrayInputStream(response);
+                response -> {
+                    if (response != null) {
+                        FileOutputStream outStream = null;
+                        InputStream inStream = null;
+                        try {
+                            final File outputFile = new File(savePath);
+                            outStream = new FileOutputStream(outputFile);
+                            inStream = new ByteArrayInputStream(response);
 
-                                byte[] buffer = new byte[BUFFER_SIZE];
-                                int lengthFile;
+                            byte[] buffer = new byte[BUFFER_SIZE];
+                            int lengthFile;
 
-                                while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
-                                    outStream.write(buffer, BUFFER_OFFSET, lengthFile);
-                                }
-                                Log.i(TAG, "download complete");
-//                                showFileBrowser();
-                            } catch (IOException e) {
-                                Log.e(TAG, "File download/save failure.", e);
-                            } finally {
-                                StreamHandler.closeOutputStream(outStream, TAG);
-                                StreamHandler.closeInputStream(inStream, TAG);
+                            while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                outStream.write(buffer, BUFFER_OFFSET, lengthFile);
                             }
-                        } else {
-                            Log.i(TAG, "download failed");
+                            Log.i(TAG, "download complete");
+//                                showFileBrowser();
+                        } catch (IOException e) {
+                            Log.e(TAG, "File download/save failure.", e);
+                        } finally {
+                            StreamHandler.closeOutputStream(outStream, TAG);
+                            StreamHandler.closeInputStream(inStream, TAG);
                         }
-                        volleyDownloadRequest = null;
+                    } else {
+                        Log.i(TAG, "download failed");
                     }
+                    volleyDownloadRequest = null;
                 },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-                        Log.e(TAG, error.toString());
-                        volleyDownloadRequest = null;
-                    }
+                error -> {
+                    Log.e(TAG, error.toString());
+                    volleyDownloadRequest = null;
                 }, null)
         {
             @Override
@@ -620,19 +599,16 @@ public class SecureBrowserActivity extends AppCompatActivity {
      */
     private void setSecretExitVisibility() {
         if (Constants.COSU_SECRET_EXIT) {
-            secretExit.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    kioskExit++;
-                    if (kioskExit == 6) {
-                        Toast.makeText(SecureBrowserActivity.this, getString(R.string.secret_exit_warning),
-                                Toast.LENGTH_LONG).show();
+            secretExit.setOnClickListener(v -> {
+                kioskExit++;
+                if (kioskExit == 6) {
+                    Toast.makeText(SecureBrowserActivity.this, getString(R.string.secret_exit_warning),
+                            Toast.LENGTH_LONG).show();
 
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                            stopLockTask();
-                        }
-                        finish();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
                     }
+                    finish();
                 }
             });
         }

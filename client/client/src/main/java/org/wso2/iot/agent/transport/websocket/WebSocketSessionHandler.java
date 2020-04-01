@@ -1,12 +1,14 @@
 /*
- * Copyright (c) 2017, WSO2 Inc. (http://www.wso2.org) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- * WSO2 Inc. licenses this file to you under the Apache License,
- * Version 2.0 (the "License"); you may not use this file except
- * in compliance with the License.
- * You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- * http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
  * Unless required by applicable law or agreed to in writing,
  * software distributed under the License is distributed on an
@@ -15,21 +17,8 @@
  * specific language governing permissions and limitations
  * under the License.
  *
- *  Copyright (c) 2018, Entgra (Pvt) Ltd. (http://entgra.io) All Rights Reserved.
- *
- *  Entgra (Pvt) Ltd licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
- *
- *  http://www.apache.org/licenses/LICENSE-2.0
- *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 package org.wso2.iot.agent.transport.websocket;
 
@@ -38,7 +27,8 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 
-import org.java_websocket.drafts.Draft_17;
+import org.java_websocket.drafts.Draft_6455;
+import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.api.RuntimeInfo;
@@ -62,7 +52,7 @@ public class WebSocketSessionHandler {
 
     private static final String TAG = WebSocketSessionHandler.class.getSimpleName();
 
-    private static WebSocketSessionHandler wsInstance;
+    private static volatile WebSocketSessionHandler wsInstance;
     private final Context context;
     private int operationId;
     private AndroidWebSocketClient androidWebSocketClient;
@@ -114,7 +104,8 @@ public class WebSocketSessionHandler {
         }
         this.operationId = operationId;
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null) {
-            if (androidWebSocketClient.getConnection().isConnecting() || androidWebSocketClient.getConnection().isOpen()) {
+            if (androidWebSocketClient.getConnection().getReadyState() == ReadyState.NOT_YET_CONNECTED
+                    || androidWebSocketClient.getConnection().isOpen()) {
                 androidWebSocketClient.close();
             }
         }
@@ -127,7 +118,7 @@ public class WebSocketSessionHandler {
         } catch (URISyntaxException e) {
             throw new TransportHandlerException("Invalid Url : " + remoteEndpoint, e);
         }
-        androidWebSocketClient = new AndroidWebSocketClient(context, uri, new Draft_17(), operationId);
+        androidWebSocketClient = new AndroidWebSocketClient(context, uri, new Draft_6455(), operationId);
         try {
             androidWebSocketClient.connectBlocking();
         } catch (InterruptedException e) {

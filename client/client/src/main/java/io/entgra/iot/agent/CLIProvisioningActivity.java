@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *        http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package io.entgra.iot.agent;
@@ -96,17 +101,14 @@ public class CLIProvisioningActivity extends Activity {
                     public void onSuccess(final String msg) {
                         // This will call if enrollment check is success.
                         Log.i(TAG, msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                // If msg contains REMOVED, we know that agent is not enrolled with
-                                // the service. Otherwise agent is enrolled.
-                                if (msg.contains("REMOVED")) {
-                                    IntentFilter provisionCommandFilter = new IntentFilter();
-                                    provisionCommandFilter.addAction(ACTION_CLIPROVISION_GET_IMEI);
-                                    provisionCommandFilter.addAction(ACTION_CLIPROVISION_START_ENROLLMENT);
-                                    registerReceiver(provisionCommandReceiver, provisionCommandFilter);
-                                }
+                        runOnUiThread(() -> {
+                            // If msg contains REMOVED, we know that agent is not enrolled with
+                            // the service. Otherwise agent is enrolled.
+                            if (msg.contains("REMOVED")) {
+                                IntentFilter provisionCommandFilter = new IntentFilter();
+                                provisionCommandFilter.addAction(ACTION_CLIPROVISION_GET_IMEI);
+                                provisionCommandFilter.addAction(ACTION_CLIPROVISION_START_ENROLLMENT);
+                                registerReceiver(provisionCommandReceiver, provisionCommandFilter);
                             }
                         });
                     }
@@ -116,17 +118,14 @@ public class CLIProvisioningActivity extends Activity {
                         // This will call if we are unable to check the enrolment status due to
                         // server issue, network unavailablity, etc.
                         Log.e(TAG, msg);
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                        CLIProvisioningActivity.this,
-                                        getResources().getString(R.string.error_registration_failed),
-                                        msg,
-                                        getResources().getString(R.string.button_ok),
-                                        null);
-                                alertDialog.show();
-                            }
+                        runOnUiThread(() -> {
+                            AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                    CLIProvisioningActivity.this,
+                                    getResources().getString(R.string.error_registration_failed),
+                                    msg,
+                                    getResources().getString(R.string.button_ok),
+                                    null);
+                            alertDialog.show();
                         });
                     }
                 });
@@ -213,29 +212,26 @@ public class CLIProvisioningActivity extends Activity {
         @Override
         public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-                        }
-                        if (Constants.OWNERSHIP_COSU
-                                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-                            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                                // Setting Agent App to Lock Task mode
-                                devicePolicyManager
-                                        .setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
-
-                                // Disallowing Safe Boot
-                                setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
-                            }
-                        }
-
-                        Toast.makeText(CLIProvisioningActivity.this, "Device synced", Toast.LENGTH_LONG).show();
-                        Intent splashActivityIntent = new Intent(CLIProvisioningActivity.this, SplashActivity.class);
-                        startActivity(splashActivityIntent);
+                runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
                     }
+                    if (Constants.OWNERSHIP_COSU
+                            .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                        ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            // Setting Agent App to Lock Task mode
+                            devicePolicyManager
+                                    .setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
+
+                            // Disallowing Safe Boot
+                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin, DISALLOW_SAFE_BOOT, true);
+                        }
+                    }
+
+                    Toast.makeText(CLIProvisioningActivity.this, "Device synced", Toast.LENGTH_LONG).show();
+                    Intent splashActivityIntent = new Intent(CLIProvisioningActivity.this, SplashActivity.class);
+                    startActivity(splashActivityIntent);
                 });
                 isInitializing = false;
             }
@@ -322,12 +318,7 @@ public class CLIProvisioningActivity extends Activity {
                         @Override
                         public void onSuccess(final String msg) {
                             Log.i(TAG, "Enrollment success: " + msg);
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    Toast.makeText(CLIProvisioningActivity.this, msg, Toast.LENGTH_LONG).show();
-                                }
-                            });
+                            runOnUiThread(() -> Toast.makeText(CLIProvisioningActivity.this, msg, Toast.LENGTH_LONG).show());
                             isInitializing = true;
                             try {
                                 enrollmentService.setPinCode(1234); //Setting up the pin code on successful enrollment
@@ -339,21 +330,18 @@ public class CLIProvisioningActivity extends Activity {
                         @Override
                         public void onFail(final String msg) {
                             Log.e(TAG, "Enrollment error: " + msg);
-                            runOnUiThread(new Runnable() {
-                                @Override
-                                public void run() {
-                                    Toast.makeText(CLIProvisioningActivity.this, msg, Toast.LENGTH_LONG).show();
-                                    if (progressDialog != null && progressDialog.isShowing()) {
-                                        progressDialog.dismiss();
-                                    }
-                                    AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
-                                            CLIProvisioningActivity.this,
-                                            getResources().getString(R.string.error_enrollment_failed),
-                                            msg,
-                                            getResources().getString(R.string.button_ok),
-                                            null);
-                                    alertDialog.show();
+                            runOnUiThread(() -> {
+                                Toast.makeText(CLIProvisioningActivity.this, msg, Toast.LENGTH_LONG).show();
+                                if (progressDialog != null && progressDialog.isShowing()) {
+                                    progressDialog.dismiss();
                                 }
+                                AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(
+                                        CLIProvisioningActivity.this,
+                                        getResources().getString(R.string.error_enrollment_failed),
+                                        msg,
+                                        getResources().getString(R.string.button_ok),
+                                        null);
+                                alertDialog.show();
                             });
                         }
                     });
