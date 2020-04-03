@@ -1527,7 +1527,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void
+    monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
@@ -1559,20 +1560,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             //Put necessary server version check
                             if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION) {
                                 String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(operation.getId()));
+                                        .concat(String.valueOf(op.getId()));
                                 String correctivePolicy = Preference.getString(context, key);
                                 if (correctivePolicy != null) {
                                     OperationProcessor operationProcessor =
                                             new OperationProcessor(context);
                                     operationProcessor.setCorrectivePolicyBundle(correctivePolicy,
-                                                                                 operation);
+                                                                                 op);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
+                                    }
                                 }
                             }
                             isPolicyCompliant = false;
+                        } else {
+                            String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                    .concat(String.valueOf(op.getId()));
+                            String appliedCorrectivePolicy = Preference.getString(context, key);
+                            if (appliedCorrectivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is compliant. There is an applied " +
+                                               "corrective policy bundle, hence revoking the " +
+                                               "corrective policy bundle");
+                                }
+                                CommonUtils.revokeCorrectivePolicy(context,
+                                                                   appliedCorrectivePolicy, key);
+                            }
                         }
                     }
                 }
             }
+
             if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION) {
                 if (!isPolicyCompliant) {
                     String correctivePolicy = Preference
@@ -1585,7 +1605,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         OperationProcessor operationProcessor = new OperationProcessor(context);
                         operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
                     }
-
                 } else {
                     String appliedCorrectivePolicy = Preference
                             .getString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);

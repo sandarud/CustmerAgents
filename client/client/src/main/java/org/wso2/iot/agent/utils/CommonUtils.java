@@ -116,6 +116,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
 
@@ -387,6 +388,42 @@ public class CommonUtils {
      */
     public static void revokeCorrectivePolicy(Context context, String appliedCorrectivePolicy)
             throws AndroidAgentException {
+        revokePolicy(context, appliedCorrectivePolicy);
+        Preference.removePreference(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+        Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                appliedCorrectivePolicy);
+    }
+
+    /**
+     * Revoke corrective policies attached with operation
+     * @param context application context
+     * @param appliedCorrectivePolicy applied corrective policy bundle to be revoked
+     * @param key preference key of the specific corrective policy bundle to be revoked
+     * @throws AndroidAgentException is thrown when there is an error while revoking applied
+     * corrective policy bundle
+     */
+    public static void revokeCorrectivePolicy(Context context, String appliedCorrectivePolicy,
+                                              String key)
+            throws AndroidAgentException {
+        revokePolicy(context, appliedCorrectivePolicy);
+        Set<String> policyIds = Preference
+                .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
+        if (policyIds.contains(key)) {
+            policyIds.remove(key);
+            Preference.putStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS, policyIds);
+        }
+        Preference.removePreference(context, key);
+    }
+
+    /**
+     * Handle revoke of any corrective policy
+     * @param context application context
+     * @param appliedCorrectivePolicy applied corrective policy bundle to be revoked
+     * @throws AndroidAgentException is thrown when there is an error while revoking applied
+     * corrective policy bundle
+     */
+    private static void revokePolicy (Context context, String appliedCorrectivePolicy)
+            throws AndroidAgentException {
         PolicyRevokeHandler revokeHandler = new PolicyRevokeHandler(context);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -398,23 +435,18 @@ public class CommonUtils {
                             constructCollectionType(List.class, Operation.class));
             for (Operation op : appliedCorrectivePolicyOperations) {
                 if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())
-                        && !Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                    && !Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
                     op = operationsMapper.getOperation(op);
                     revokeHandler.revokeExistingPolicy(op);
                 }
             }
         } catch (IOException e) {
             String msg = "Error occurred while parsing corrective policy bundle stream to " +
-                    "revoke corrective policy.";
+                         "revoke corrective policy.";
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
-
         }
-        Preference.removePreference(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
-        Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
-                appliedCorrectivePolicy);
     }
-
     /**
      * Clear client credentials.
      *

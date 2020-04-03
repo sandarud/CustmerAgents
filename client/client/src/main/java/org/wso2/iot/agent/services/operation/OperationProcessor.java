@@ -494,6 +494,12 @@ public class OperationProcessor {
         }
     }
 
+    /**
+     * Set corrective policy bundle which is attached to the feature (new architecture)
+     * @param correctivePolicy corrective policy bundle payload to be applied
+     * @param notCompliedOperation not complying feature
+     * @throws AndroidAgentException when there is an error while applying corrective policy
+     */
     public void setCorrectivePolicyBundle(String correctivePolicy, Operation notCompliedOperation)
             throws AndroidAgentException {
         try {
