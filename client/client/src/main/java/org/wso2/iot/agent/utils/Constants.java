@@ -200,6 +200,7 @@ public class Constants {
     public static final String EXTRA_SCHEDULED_OPERATION_PAYLOAD = "scheduledOperationPayload";
     public static final String EXTRA_ACTION = "action";
     public static final String LOCK_TOKEN = "lockToken";
+    public static final String OFFLINE_UNREGISTER_KEY = "offlineUnregisterKey";
     public static final String CONFIRM_INTENT = "confirmIntent";
     public static final String LOCK_CODE = "lockCode";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");

@@ -38,6 +38,7 @@ import androidx.core.app.ActivityCompat;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.api.DeviceInfo;
@@ -57,6 +58,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 
 /**
  * This class handles building of the device information payload to be sent to the server.
@@ -603,6 +605,15 @@ public class DeviceInfoPayload {
                 properties.add(property);
                 //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
             }
+        }
+
+        if (!Preference.hasPreferenceKey(context, Constants.OFFLINE_UNREGISTER_KEY)) {
+            String randomKey = RandomStringUtils.randomAlphanumeric(8);
+            Preference.putString(context, Constants.OFFLINE_UNREGISTER_KEY, randomKey);
+            property = new Device.Property();
+            property.setName(Constants.OFFLINE_UNREGISTER_KEY);
+            property.setValue(randomKey);
+            properties.add(property);
         }
         device.setProperties(properties);
     }
