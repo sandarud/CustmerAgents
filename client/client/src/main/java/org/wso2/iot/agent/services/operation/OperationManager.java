@@ -1559,34 +1559,41 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         if (!complianceFeature.isCompliance()) {
                             //Put necessary server version check
                             if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION) {
-                                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(op.getId()));
-                                String correctivePolicy = Preference.getString(context, key);
-                                if (correctivePolicy != null) {
-                                    OperationProcessor operationProcessor =
-                                            new OperationProcessor(context);
-                                    operationProcessor.setCorrectivePolicyBundle(correctivePolicy,
-                                                                                 op);
-                                } else {
-                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                        Log.d(TAG, "No associated corrective policy for the " +
-                                                   "feature "+op.getCode());
+                                for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(correctiveActionId));
+                                    String correctivePolicy = Preference.getString(context, key);
+                                    if (correctivePolicy != null) {
+                                        OperationProcessor operationProcessor =
+                                                new OperationProcessor(context);
+                                        operationProcessor.setCorrectivePolicyBundle
+                                                (correctivePolicy, correctiveActionId);
+                                    } else {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "No associated corrective policy for the " +
+                                                       "feature "+op.getCode());
+                                        }
                                     }
                                 }
                             }
                             isPolicyCompliant = false;
                         } else {
-                            String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
-                                    .concat(String.valueOf(op.getId()));
-                            String appliedCorrectivePolicy = Preference.getString(context, key);
-                            if (appliedCorrectivePolicy != null) {
-                                if (Constants.DEBUG_MODE_ENABLED) {
-                                    Log.d(TAG, "Policy is compliant. There is an applied " +
-                                               "corrective policy bundle, hence revoking the " +
-                                               "corrective policy bundle");
+                            if (Preference.hasPreferenceKey(context, op.getCode())) {
+                                Set<String> idSet = Preference.getStringSet(context, op.getCode());
+                                for (String id : idSet) {
+                                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(id));
+                                    String appliedCorrectivePolicy = Preference.getString(context, key);
+                                    if (appliedCorrectivePolicy != null) {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "Policy is compliant. There is an applied " +
+                                                       "corrective policy bundle, hence revoking the " +
+                                                       "corrective policy bundle");
+                                        }
+                                        CommonUtils.revokeCorrectivePolicy(context,
+                                                                           appliedCorrectivePolicy, key);
+                                    }
                                 }
-                                CommonUtils.revokeCorrectivePolicy(context,
-                                                                   appliedCorrectivePolicy, key);
                             }
                         }
                     }

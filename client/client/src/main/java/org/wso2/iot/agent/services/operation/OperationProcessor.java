@@ -52,6 +52,8 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -420,6 +422,19 @@ public class OperationProcessor {
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
+                    if (!op.getCode().contains("POLICY") && !op.getCode()
+                            .equals(Constants.Operation.POLICY_MONITOR)) {
+                        Set<String> idSet = new HashSet<>();
+                        List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
+                        if (correctiveActionIds != null) {
+                            for (Integer correctiveActionId : correctiveActionIds) {
+                                idSet.add(String.valueOf(correctiveActionId));
+                            }
+                            if (!Preference.hasPreferenceKey(context, op.getCode())) {
+                                Preference.putStringSet(context, op.getCode(), idSet);
+                            }
+                        }
+                    }
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
@@ -497,15 +512,15 @@ public class OperationProcessor {
     /**
      * Set corrective policy bundle which is attached to the feature (new architecture)
      * @param correctivePolicy corrective policy bundle payload to be applied
-     * @param notCompliedOperation not complying feature
+     * @param correctiveActionId id of the corrective action
      * @throws AndroidAgentException when there is an error while applying corrective policy
      */
-    public void setCorrectivePolicyBundle(String correctivePolicy, Operation notCompliedOperation)
+    public void setCorrectivePolicyBundle(String correctivePolicy, Integer correctiveActionId)
             throws AndroidAgentException {
         try {
             applyCorrectivePolicyBundle(correctivePolicy);
             String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
-                    .concat(String.valueOf(notCompliedOperation.getId()));
+                    .concat(String.valueOf(correctiveActionId));
             Preference.putString(context, key, correctivePolicy);
             Set<String> policyIds = Preference
                     .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
