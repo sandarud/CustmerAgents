@@ -836,6 +836,8 @@ public class Constants {
         public static final String ACTIVITY_MSG = "msg";
         public static final String ACTIVITY_TITLE = "title";
         public static final String NOTIFICATION_ID = "notification_id";
+        public static final String NOTIFICATION_TITLE = "notification_title";
+        public static final String NOTIFICATION_MESSAGE = "notification_message";
 
         private PreferenceCOSUProfile() {
             throw new AssertionError();

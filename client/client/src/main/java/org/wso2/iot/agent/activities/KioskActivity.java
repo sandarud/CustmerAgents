@@ -24,7 +24,6 @@ package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.Dialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -472,24 +471,12 @@ public class KioskActivity extends Activity {
     }
 
     private void showDialog(final int id, String title, String message, String buttonText) {
-        final Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_kiosk);
-        dialog.setTitle(title);
-        // set the custom dialog components - text, image and button
-        TextView text = dialog.findViewById(R.id.textViewDialog);
-        text.setText(message);
-        TextView text2 = dialog.findViewById(R.id.KioskNotificationTitle);
-        text2.setText(title);
-        Button dialogButton = dialog.findViewById(R.id.buttonDialog);
-        dialogButton.setText(buttonText);
-        // if button is clicked, close the custom dialog
-        dialogButton.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (id > -1) {
-                NotificationService.getInstance(KioskActivity.this).updateNotification(id);
-            }
-        });
-        dialog.show();
+        Intent intent = new Intent(this, Dialog.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID,id);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_TITLE,title);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_MESSAGE,message);
+        this.getApplicationContext().startActivity(intent);
     }
 
     private void displayDeviceInfo() {
