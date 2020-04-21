@@ -33,6 +33,7 @@ import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
@@ -42,7 +43,9 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.FileUtils;
+import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.telephony.data.ApnSetting;
@@ -130,6 +133,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import io.entgra.entgrabrowser.BrowserAidlInterface;
+
 import static android.content.Context.INPUT_METHOD_SERVICE;
 import static android.content.Context.WINDOW_SERVICE;
 
@@ -168,6 +173,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static double preLatitude;
     private static double preLongitude;
     private final PowerManager powerManager;
+    private BrowserAidlInterface service;
+    private RemoteServiceConnection serviceConnection;
 
     private float xPrev;
     private float yPrev;
@@ -3236,6 +3243,45 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setPayLoad(message);
             getResultBuilder().build(operation);
             Log.w(TAG, message);
+        }
+    }
+
+    public void sendSecureBrowserPolicy(Operation operation) {
+        serviceConnection = new OperationManager.RemoteServiceConnection(operation.getPayLoad().toString());
+        Intent i = new Intent(Constants.ENTGRA_BROWSER_INTENT_ACTION);
+        i.setPackage(Constants.ENTGRA_BROWSER_PACKAGE);
+        boolean browserServiceAvailable = context
+                .bindService(i, serviceConnection, Context.BIND_AUTO_CREATE);
+
+        if (browserServiceAvailable) {
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } else {
+            operation.setOperationResponse("Browser service is not available");
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            getResultPayload().add(operation);
+        }
+    }
+
+    class RemoteServiceConnection implements ServiceConnection {
+
+        String message;
+
+        public RemoteServiceConnection(String msg) {
+            message = msg;
+        }
+
+        public void onServiceConnected(ComponentName name, IBinder boundService) {
+            service = BrowserAidlInterface.Stub.asInterface((IBinder) boundService);
+            try {
+                service.setBrowserProperties(message);
+                context.unbindService(serviceConnection);
+            } catch (RemoteException e) {
+                Log.e(TAG, "could not bind to service " + e.getMessage());
+            }
+        }
+
+        public void onServiceDisconnected(ComponentName name) {
+            service = null;
         }
     }
 

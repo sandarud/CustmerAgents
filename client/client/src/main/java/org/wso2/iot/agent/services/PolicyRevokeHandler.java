@@ -40,9 +40,12 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.IBinder;
+import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -58,9 +61,12 @@ import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import io.entgra.entgrabrowser.BrowserAidlInterface;
 
 /**
  * This class is used to revoke the existing policy on the device.
@@ -73,6 +79,9 @@ public class PolicyRevokeHandler {
     private final Resources resources;
     private final ComponentName deviceAdmin;
     private final ApplicationManager applicationManager;
+    private BrowserAidlInterface service;
+    private RemoteServiceConnection serviceConnection;
+    private boolean browserServiceAvailable;
 
     public PolicyRevokeHandler(Context context) {
         this.context = context;
@@ -303,6 +312,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.APPLICATION_LIST:
                     revokeAppUsageTimeConfigurationPolicy();
+                    break;
+                case Constants.Operation.SECURE_BROWSER:
+                    revokeSecureBrowser(context);
                     break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
@@ -758,5 +770,27 @@ public class PolicyRevokeHandler {
                                                                PendingIntent.FLAG_UPDATE_CURRENT);
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         alarmManager.cancel(pendingIntent);
+    }
+
+    private boolean revokeSecureBrowser(Context context) {
+        serviceConnection = new PolicyRevokeHandler.RemoteServiceConnection();
+        Intent i = new Intent(Constants.ENTGRA_BROWSER_INTENT_ACTION);
+        i.setPackage(Constants.ENTGRA_BROWSER_PACKAGE);
+        return context.bindService(i, serviceConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    class RemoteServiceConnection implements ServiceConnection {
+        public void onServiceConnected(ComponentName name, IBinder boundService) {
+            service = BrowserAidlInterface.Stub.asInterface((IBinder) boundService);
+            try {
+                service.setBrowserProperties("");
+                context.unbindService(serviceConnection);
+            } catch (RemoteException e) {
+                Log.e(TAG, "could not bind to service " + e.getMessage());
+            }
+        }
+        public void onServiceDisconnected(ComponentName name) {
+            service = null;
+        }
     }
 }

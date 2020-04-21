@@ -324,6 +324,9 @@ public class OperationProcessor {
                 // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 break;
+            case Constants.Operation.SECURE_BROWSER:
+                operationManager.sendSecureBrowserPolicy(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);

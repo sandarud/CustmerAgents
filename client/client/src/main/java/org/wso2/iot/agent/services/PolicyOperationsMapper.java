@@ -148,6 +148,8 @@ public class PolicyOperationsMapper {
 				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
+			case Constants.Operation.SECURE_BROWSER:
+				return buildSecureBrowserOperation(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -315,6 +317,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildApplicationUsageTimeConfiguration(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildSecureBrowserOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

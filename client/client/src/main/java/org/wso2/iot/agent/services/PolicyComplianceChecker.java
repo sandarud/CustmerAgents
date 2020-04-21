@@ -170,6 +170,9 @@ public class PolicyComplianceChecker {
                 }
             case Constants.Operation.CORRECTIVE_POLICY:
                 return operationManager.monitorCorrectivePolicy(policy);
+            case Constants.Operation.SECURE_BROWSER:
+                policy.setCompliance(true);
+                return policy;
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

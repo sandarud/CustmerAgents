@@ -484,6 +484,7 @@ public class Constants {
         public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
+        public static final String SECURE_BROWSER = "SECURE_BROWSER";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -995,4 +996,8 @@ public class Constants {
         public static final int IOTS_350 = 350;
         public static final int IOTS_380 = 380;
     }
+
+    // Secure browser
+    public static final String ENTGRA_BROWSER_INTENT_ACTION = "io.entgra.entgrabrowser.service.BrowserService";
+    public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
 }
