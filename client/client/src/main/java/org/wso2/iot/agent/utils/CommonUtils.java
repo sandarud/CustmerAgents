@@ -852,6 +852,43 @@ public class CommonUtils {
         return 0;
     }
 
+    public static long getAppsDataUsage(Context context, int networkType, String subscriberId, String packageName, long start, long end) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+                    context.getSystemService(Context.NETWORK_STATS_SERVICE);
+            if (networkStatsManager != null) {
+                networkStatsManager = (NetworkStatsManager)
+                        context.getApplicationContext().
+                                getSystemService(Context.NETWORK_STATS_SERVICE);
+                try {
+                    int uid = context.getPackageManager().
+                            getApplicationInfo(packageName, 0).uid;
+
+                    NetworkStats networkStats = networkStatsManager.queryDetailsForUid(
+                            networkType, subscriberId, start, end, uid);
+
+                    NetworkStats.Bucket bucket = new NetworkStats.Bucket();
+
+                    long rxBytes = 0, txBytes = 0;
+                    while (networkStats.hasNextBucket()) {
+                        networkStats.getNextBucket(bucket);
+
+                        rxBytes += bucket.getRxBytes();
+                        txBytes += bucket.getTxBytes();
+
+                        Log.d("1b", String.valueOf(rxBytes));
+                        Log.d("2b", String.valueOf(txBytes));
+                    }
+                    return bucket.getRxBytes() + bucket.getTxBytes();
+
+                } catch (PackageManager.NameNotFoundException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return 0;
+    }
+
     /**
      * Get relevant policy key for the operation
      *

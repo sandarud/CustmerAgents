@@ -783,6 +783,9 @@ public class Constants {
         public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
         public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
 
+        public static final String DATA_USAGE_START_TIME = "DataUsageStartTime";
+        public static final String VIOLATE_DATA_USAGE_APPS = "violateDataUsageApps";
+
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
 

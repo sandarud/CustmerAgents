@@ -393,6 +393,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         UsageEvents usageEvents;
         Intent intent;
         Map<String, String> params = new HashMap<>();
+        Map<String, String> dataUsageParams = new HashMap<>();
 
         boolean checkMonitor = Preference.
                 getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY);
@@ -462,7 +463,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (payloadTest != null && !checkTimeChange) {
                     payloadData = new JSONObject(payloadTest);
                     if (payloadData.length() != 0) {
-                        if (payloadData.getString("appUsageTimeCategory").equals("screenUsageTime")) {
+                        if (payloadData.getBoolean("isScreenUsageEnabled")) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                                 usageStatsManager = (UsageStatsManager)
                                         context.getSystemService(Context.USAGE_STATS_SERVICE);
@@ -528,6 +529,28 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                                     app.put(APP_INFO_TAG_SCREEN_USAGE, totalAppUsage);
                                                 }
                                             }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if (payloadData.getBoolean("isNetworkUsageEnabled")) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                applicationsUsageTimePayload = payloadData.
+                                        getJSONArray("appsNetworkUsageData");
+                                for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
+                                    appUsageTimePayload = new
+                                            JSONObject(applicationsUsageTimePayload.getString(i));
+                                    if (!appUsageTimePayload.isNull("packageName")) {
+                                        if (!checkMonitor && operation.getPayLoad() != null) {
+                                            //store the usage start time one by one for every
+                                            // packages.Because start time is depend on the period
+                                            dataUsageParams.put(appUsageTimePayload.
+                                                                        getString("packageName"),
+                                                                String.valueOf(currentTime));
+                                            Preference.putStringMap(context,
+                                                                    Constants.PreferenceFlag.DATA_USAGE_START_TIME,
+                                                                    dataUsageParams);
                                         }
                                     }
                                 }
@@ -2828,9 +2851,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public ComplianceFeature checkAppUsageTimeConfigurationPolicy(ComplianceFeature policy) {
 
         String appsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
+        String violateDataAppsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS);
         boolean checkTimeChange = Preference.getBoolean(context,
                                                         Constants.PreferenceFlag.DETECT_TIME_CHANGE);
-        if (appsList != null || checkTimeChange) {
+        if ((appsList != null || violateDataAppsList != null) || checkTimeChange) {
             policy.setCompliance(false);
             Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, true);
         } else {

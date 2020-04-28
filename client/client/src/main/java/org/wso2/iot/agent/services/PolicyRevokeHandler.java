@@ -311,7 +311,7 @@ public class PolicyRevokeHandler {
                     revokeDisplayMessage();
                     break;
                 case Constants.Operation.APPLICATION_LIST:
-                    revokeAppUsageTimeConfigurationPolicy();
+                    revokeAppUsageTimeConfigurationPolicy(operation);
                     break;
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
@@ -757,19 +757,33 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeAppUsageTimeConfigurationPolicy() {
-        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
-        serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION);
-        context.startService(serviceIntent);
-        Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
-        Preference.removePreference(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT);
-        Intent intent = new Intent(context, AppUsageTimeAlarmService.class);
-        intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
-        PendingIntent pendingIntent = PendingIntent.getService(context, 0,
-                                                               intent,
-                                                               PendingIntent.FLAG_UPDATE_CURRENT);
-        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        alarmManager.cancel(pendingIntent);
+    private void revokeAppUsageTimeConfigurationPolicy(Operation operation)
+            throws AndroidAgentException {
+        try {
+            JSONObject appUsage = new JSONObject(operation.getPayLoad().toString());
+
+            if (appUsage.getBoolean("isScreenUsageEnabled")) {
+                Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
+                Preference.removePreference(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT);
+            }
+            if (appUsage.getBoolean("isNetworkUsageEnabled")) {
+                Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS);
+            }
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION);
+            context.startService(serviceIntent);
+
+            Intent intent = new Intent(context, AppUsageTimeAlarmService.class);
+            intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+            PendingIntent pendingIntent = PendingIntent.getService(context, 0,
+                                                                   intent,
+                                                                   PendingIntent.FLAG_UPDATE_CURRENT);
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            alarmManager.cancel(pendingIntent);
+
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
     }
 
     private boolean revokeSecureBrowser(Context context) {
