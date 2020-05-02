@@ -345,39 +345,7 @@ public class OperationManagerCOSU extends OperationManager {
 
     @TargetApi(Build.VERSION_CODES.M)
     public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
-        int maintenanceStart;
-        int maintenanceEnd;
-        String systemUpdatePolicySelection;
-        try {
-            SystemUpdatePolicy newPolicy;
-            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            systemUpdatePolicySelection = payload.getString(Constants.TYPE);
-            switch (systemUpdatePolicySelection) {
-                case Constants.SystemUpdatePolicyType.AUTOMATIC:
-                    newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
-                    break;
-                case Constants.SystemUpdatePolicyType.WINDOWED:
-                    maintenanceStart = payload.getInt(Constants.START_TIME);
-                    maintenanceEnd = payload.getInt(Constants.END_TIME);
-                    newPolicy = SystemUpdatePolicy.createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
-                    break;
-                case Constants.SystemUpdatePolicyType.POSTPONE:
-                    newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
-                    break;
-                default:
-                    newPolicy = null;
-            }
-            getDevicePolicyManager().
-                    setSystemUpdatePolicy(AgentDeviceAdminReceiver.getComponentName(getContext()), newPolicy);
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing system update policy payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
+        addSystemUpdatePolicy(operation);
     }
 
     @Override
