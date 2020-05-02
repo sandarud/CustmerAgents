@@ -3252,7 +3252,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     @TargetApi(Build.VERSION_CODES.M)
-    public void addSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+    public void addSystemUpdatePolicy(Operation operation) {
         int maintenanceStart;
         int maintenanceEnd;
         String systemUpdatePolicySelection;
@@ -3285,7 +3285,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         && payload.has(Constants.SystemUpdatePolicyType.FREEZE_DETAILS)) {
                     JSONObject freezeDetails = payload
                             .getJSONObject(Constants.SystemUpdatePolicyType.FREEZE_DETAILS);
-                    int initialDay =  freezeDetails.getInt(Constants.SystemUpdatePolicyType.INITIAL_DAY);
+                    int initialDay = freezeDetails.getInt(Constants.SystemUpdatePolicyType.INITIAL_DAY);
 
                     List<FreezePeriod> freezePeriods = new ArrayList<>();
                     JSONArray freezePeriodDays = freezeDetails.getJSONArray(Constants
@@ -3305,7 +3305,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             end = end.plusDays(freeze);
                         } else {
                             if (x == 0) {
-                                end = start.plusDays(freeze-1);// Since we are calculating from
+                                end = start.plusDays(freeze - 1);// Since we are calculating from
                                 // start date, an additional day will include
                             } else {
                                 start = DateUtils.clone(start.from(nextStart));
@@ -3318,19 +3318,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         freezePeriods.add(freezePeriod);
                     }
 
-                    try {
-                        SystemUpdatePolicy policy = getDevicePolicyManager().getSystemUpdatePolicy();
-                        policy.setFreezePeriods(freezePeriods);
-                        getDevicePolicyManager().setSystemUpdatePolicy(componentName, policy);
-                    } catch (SystemUpdatePolicy.ValidationFailedException ex) {
-                        String msg = "Error with operation: " + operation.getCode()
-                                + ", Freeze period is invalid. " + ex.getMessage();
-                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                        operation.setOperationResponse(msg);
-                        getResultBuilder().build(operation);
-                        Log.e(TAG, msg);
-                        return;
-                    }
+                    SystemUpdatePolicy policy = getDevicePolicyManager().getSystemUpdatePolicy();
+                    policy.setFreezePeriods(freezePeriods);
+                    getDevicePolicyManager().setSystemUpdatePolicy(componentName, policy);
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 getResultBuilder().build(operation);
@@ -3338,6 +3328,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             } catch (JSONException e) {
                 String msg = "Error in parsing system update policy payload for operation "
                         + operation.getCode() + ", error: " + e.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                Log.e(TAG, msg);
+            } catch (SystemUpdatePolicy.ValidationFailedException ex) {
+                String msg = "Error with operation: " + operation.getCode()
+                        + ", Freeze period is invalid. " + ex.getMessage();
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse(msg);
                 getResultBuilder().build(operation);
