@@ -22,6 +22,11 @@
  */
 package org.wso2.iot.agent.utils;
 
+ import android.os.Build;
+
+ import androidx.annotation.RequiresApi;
+
+ import java.time.LocalDate;
  import java.util.Calendar;
  import java.util.Date;
 
@@ -47,5 +52,10 @@ package org.wso2.iot.agent.utils;
          calendar.set(Calendar.SECOND, seconds);
          calendar.set(Calendar.MILLISECOND, 0);
          return calendar.getTime().getTime();
+     }
+
+     @RequiresApi(api = Build.VERSION_CODES.O)
+     public static LocalDate clone(LocalDate date) {
+        return date.plusDays(1).minusDays(1);
      }
 }

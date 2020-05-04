@@ -24,6 +24,9 @@ package org.wso2.iot.agent.services;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.admin.DevicePolicyManager;
+import android.app.admin.SystemUpdateInfo;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -118,6 +121,25 @@ public class DeviceInfoPayload {
      */
     @SuppressLint("HardwareIds")
     private void getInfo() throws AndroidAgentException {
+
+        DevicePolicyManager devicePolicyManager = CommonUtils.getDevicePolicyManager(context);
+        ComponentName componentName = CommonUtils.getComponentName(context);
+        Long firstAvailable = null;
+        String updateType = null;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            SystemUpdateInfo updateInfo = devicePolicyManager.getPendingSystemUpdate(componentName);
+            if (updateInfo != null) {
+                switch (updateInfo.getSecurityPatchState()) {
+                    case SystemUpdateInfo.SECURITY_PATCH_STATE_FALSE:
+                        updateType = Constants.Device.UPDATE_TYPE_OS;
+                    case SystemUpdateInfo.SECURITY_PATCH_STATE_TRUE:
+                        updateType = Constants.Device.UPDATE_TYPE_PATCH;
+                    default:
+                        updateType = Constants.Device.UPDATE_TYPE_UNKNOWN;
+                }
+                firstAvailable = updateInfo.getReceivedTime();
+            }
+        }
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
         if (CommonUtils.isServiceNotRunning(context, NetworkInfoService.class)) {
@@ -333,10 +355,25 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getOsVersion());
         properties.add(property);
 
+
         property = new Device.Property();
         property.setName(Constants.Device.OS_BUILD_DATE);
         property.setValue(deviceInfo.getOSBuildDate());
         properties.add(property);
+
+        if (firstAvailable != null && updateType != null) {
+            Log.i(TAG, "Update first available: " + new Date(firstAvailable));
+            Log.i(TAG, "Update type: " + updateType);
+            property = new Device.Property();
+            property.setName(Constants.Device.OS_UPDATE_FIRST_AVAILABILITY);
+            property.setValue(String.valueOf(firstAvailable));
+            properties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.Device.OS_UPDATE_TYPE);
+            property.setValue(updateType);
+            properties.add(property);
+        }
 
         property = new Device.Property();
         property.setName(Constants.Device.NAME);

@@ -574,6 +574,11 @@ public class Constants {
         public static final String VENDOR = "VENDOR";
         public static final String OS = "OS_VERSION";
         public static final String OS_BUILD_DATE = "OS_BUILD_DATE";
+        public static final String UPDATE_TYPE_OS = "UPDATE_TYPE_OS";
+        public static final String UPDATE_TYPE_PATCH = "UPDATE_TYPE_PATCH";
+        public static final String UPDATE_TYPE_UNKNOWN = "UPDATE_TYPE_UNKNOWN";
+        public static final String OS_UPDATE_FIRST_AVAILABILITY = "OS_UPDATE_FIRST_AVAILABILITY";
+        public static final String OS_UPDATE_TYPE = "OS_UPDATE_TYPE";
         public static final String NAME = "DEVICE_NAME";
         public static final String BATTERY_LEVEL = "BATTERY_LEVEL";
         public static final String ENCRYPTION_STATUS = "ENCRYPTION_ENABLED";
@@ -873,8 +878,14 @@ public class Constants {
 
     public static final class SystemUpdatePolicyType {
         public static final String AUTOMATIC = "automatic";
-        public static final String WINDOWED = "windowed";
+        public static final String WINDOW = "window";
         public static final String POSTPONE = "postpone";
+        public static final String FREEZE_DETAILS = "freezeDetails";
+        public static final String INITIAL_DAY = "initialDay";
+        public static final String FREEZE_PERIODS = "freezePeriods";
+        public static final String FREEZE = "freeze";
+        public static final String UNFREEZE = "freeze";
+        public static final int REFERENCE_YEAR = 2018;
 
         private SystemUpdatePolicyType() {
             throw new AssertionError();
