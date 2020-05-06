@@ -227,6 +227,8 @@ public class Constants {
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 4;
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID_WP = 5;
     public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
+    public static final int APP_SCREEN_USAGE_VIOLATION_ID = 6;
+    public static final int APP_DATA_USAGE_VIOLATION_ID = 7;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
@@ -722,6 +724,7 @@ public class Constants {
         public static final String SERVER_PORT = "serverPort";
         public static final String PROTOCOL = "serverProtocol";
         public static final String APPLIED_POLICY = "appliedPolicy";
+        public static final String CHECK_POLICY_VIOLATION_REVOKE = "checkPolicyViolationRevoke";
         public static final String IS_AGREED = "isAgreed";
         public static final String NOTIFIER_TYPE = "notifierType";
         public static final String FIRMWARE_UPGRADE_INITIATED_AT = "firmwareUpgradeInitiatedAt";
@@ -772,6 +775,7 @@ public class Constants {
         public static final String VPN_STATUS = "vpnStatus";
 
         public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String BLOCK_SCREEN_VIOLATE_APPS = "blockScreenViolateApps";
         public static final String USAGE_START_TIME = "usageStartTime";
         public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
         public static final String APP_USAGE_TIME_POLICY_PAYLOAD = "AppUsageTimePolicyPayload";
@@ -785,6 +789,7 @@ public class Constants {
 
         public static final String DATA_USAGE_START_TIME = "DataUsageStartTime";
         public static final String VIOLATE_DATA_USAGE_APPS = "violateDataUsageApps";
+        public static final String BLOCK_DATA_VIOLATE_APPS = "blockDataViolateApps";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";

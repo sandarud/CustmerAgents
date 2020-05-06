@@ -24,10 +24,14 @@ package org.wso2.iot.agent.services;
 
 import android.annotation.SuppressLint;
 import android.app.IntentService;
+import android.app.admin.DevicePolicyManager;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
@@ -38,21 +42,22 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class AppUsageTimeAlarmService extends IntentService {
 
     private Context context;
-    private static final String VIOLATE_APP_PACKAGE = "package";
-    private static final String DATA_VIOLATE_APP_PACKAGE = "networkViolatePackage";
     private static final String TAG = OperationManager.class.getSimpleName();
 
     public AppUsageTimeAlarmService() {
@@ -88,19 +93,20 @@ public class AppUsageTimeAlarmService extends IntentService {
                 if (payloadData.length() != 0) {
                     JSONArray applicationsUsageTimePayload;
                     JSONObject appUsageTimePayload;
-                    JSONArray violateAppsResult = new JSONArray();
-                    JSONObject violateApps;
                     ArrayList<String> screenViolateList = new ArrayList<>();
+                    ArrayList<String> allowToBlockScreenList = new ArrayList<>();
                     Map<String, String> params = new HashMap<>();
+                    boolean allowScreenNotification = false;
 
                     JSONArray applicationsDataUsagePayload;
                     JSONObject appNetworkUsagePayload;
-                    JSONObject networkViolateApps;
                     ArrayList<String> dataViolateList = new ArrayList<>();
+                    ArrayList<String> allowToBlockDataList = new ArrayList<>();
                     Map<String, String> dataParams = new HashMap<>();
-                    JSONArray violateDataUsageAppsResult = new JSONArray();
+                    boolean allowDataNotification = false;
 
                     if (payloadData.getBoolean("isScreenUsageEnabled")) {
+                        allowScreenNotification = payloadData.getBoolean("allowScreenNotification");
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                             UsageStatsManager usageStatsManager = (UsageStatsManager)
                                     context.getSystemService(Context.USAGE_STATS_SERVICE);
@@ -108,8 +114,6 @@ public class AppUsageTimeAlarmService extends IntentService {
                                 applicationsUsageTimePayload = payloadData.
                                         getJSONArray("appTimeData");
                                 UsageEvents usageEvents = null;
-                                long monthUsageStartTimeStamp = Preference.
-                                        getLong(context, Constants.PreferenceFlag.MONTH_USAGE_START_TIME);
                                 Map<String, String> usageStartTimeStamp = Preference.
                                         getStringMap(context, Constants.PreferenceFlag.USAGE_START_TIME);
                                 for (String key : usageStartTimeStamp.keySet()) {
@@ -118,7 +122,6 @@ public class AppUsageTimeAlarmService extends IntentService {
                                     params.put(key, String.valueOf(timeValue));
                                 }
                                 for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
-                                    violateApps = new JSONObject();
                                     appUsageTimePayload = new
                                             JSONObject(applicationsUsageTimePayload.getString(i));
                                     if (!appUsageTimePayload.isNull("packageName")) {
@@ -141,41 +144,8 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                 long monthCurrentDateTimeStamp = 0;
                                                 int monthTypeValue = 2592000;
 
-                                                // Calculated the average allowed time when user apply
-                                                // the policy before and after the fixed date. So this
-                                                // average allowed time is the new allowed time until
-                                                // the fixed date reach.
                                                 if (periodTimeTypeValue == monthTypeValue) {
                                                     int currentMonth = calendar.get(Calendar.MONTH);
-                                                    calendar.set(calendar.get(Calendar.YEAR),
-                                                                 currentMonth, periodTime);
-                                                    long fixedCurrentTime = calendar.getTime().
-                                                            getTime();
-                                                    calendar.set(calendar.get(Calendar.YEAR),
-                                                                 currentMonth + 1, periodTime);
-                                                    long fixedNextTime = calendar.getTime().getTime();
-                                                    long monthDateDifference = fixedNextTime -
-                                                                               fixedCurrentTime;
-                                                    long currentDateDifference = fixedCurrentTime -
-                                                                                 currentTime;
-                                                    long datesDiff, totalDatesDif;
-                                                    if (currentDateDifference < 0) {
-                                                        datesDiff = monthDateDifference +
-                                                                    currentDateDifference;
-                                                        totalDatesDif = fixedNextTime -
-                                                                        monthUsageStartTimeStamp;
-                                                    } else {
-                                                        datesDiff = currentDateDifference;
-                                                        totalDatesDif = fixedCurrentTime -
-                                                                        monthUsageStartTimeStamp;
-                                                    }
-                                                    // calculated the average allowed time for month period
-                                                    if (datesDiff >= currentTime -
-                                                                     monthUsageStartTimeStamp) {
-                                                        allowedTimeValue =
-                                                                ((allowedTimeValue * totalDatesDif) /
-                                                                 monthDateDifference);
-                                                    }
                                                     // Get the 5 minutes ahead of fixed date.So then
                                                     // can get the new period when the service run
                                                     // between the fixed date start time and this time
@@ -243,17 +213,16 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                                                   appUsageTimePayload.
                                                                                           getString("packageName"));
                                                     if (allowedTimeValue < totalAppUsage) {
-                                                        violateApps.put(VIOLATE_APP_PACKAGE,
-                                                                        appUsageTimePayload
-                                                                                .getString("packageName"));
                                                         screenViolateList.add(appUsageTimePayload
                                                                                       .getString("packageName"));
+                                                        if (appUsageTimePayload
+                                                                .getBoolean("allowBlock")) {
+                                                            allowToBlockScreenList.add(appUsageTimePayload
+                                                                                             .getString("packageName"));
+                                                        }
                                                     }
                                                 }
                                             }
-                                        }
-                                        if (violateApps.length() != 0) {
-                                            violateAppsResult.put(violateApps);
                                         }
                                     }
                                 }
@@ -261,10 +230,9 @@ public class AppUsageTimeAlarmService extends IntentService {
                         }
                     }
                     if (payloadData.getBoolean("isNetworkUsageEnabled")) {
+                        allowDataNotification = payloadData.getBoolean("allowDataNotification");
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             applicationsDataUsagePayload = payloadData.getJSONArray("appsNetworkUsageData");
-                            long monthUsageStartTimeStamp = Preference.
-                                    getLong(context, Constants.PreferenceFlag.MONTH_USAGE_START_TIME);
                             Map<String, String> dataUsageStartTimeStamp = Preference.
                                     getStringMap(context, Constants.PreferenceFlag.DATA_USAGE_START_TIME);
                             for (String key : dataUsageStartTimeStamp.keySet()) {
@@ -272,8 +240,8 @@ public class AppUsageTimeAlarmService extends IntentService {
                                 String timeValue = dataUsageStartTimeStamp.get(key);
                                 dataParams.put(key, String.valueOf(timeValue));
                             }
+
                             for (int i = 0; i < applicationsDataUsagePayload.length(); i++) {
-                                networkViolateApps = new JSONObject();
                                 appNetworkUsagePayload = new
                                         JSONObject(applicationsDataUsagePayload.getString(i));
                                 if (!appNetworkUsagePayload.isNull("packageName")) {
@@ -296,40 +264,17 @@ public class AppUsageTimeAlarmService extends IntentService {
                                             long monthCurrentDateTimeStamp = 0;
                                             int monthTypeValue = 2592000;
 
-                                            // Calculated the average allowed data when user apply
-                                            // the policy before and after the fixed date. So this
-                                            // average allowed data is the new allowed data until
-                                            // the fixed date reach.
+                                            // This one allows only when the package period type is month
                                             if (periodTimeTypeValue == monthTypeValue) {
                                                 int currentMonth = calendar.get(Calendar.MONTH);
                                                 calendar.set(calendar.get(Calendar.YEAR),
                                                              currentMonth, periodTime);
-                                                long fixedCurrentTime = calendar.getTime().
-                                                        getTime();
+                                                long fixedCurrentTime = calendar.getTime().getTime();
                                                 calendar.set(calendar.get(Calendar.YEAR),
                                                              currentMonth + 1, periodTime);
                                                 long fixedNextTime = calendar.getTime().getTime();
-                                                long monthDateDifference = fixedNextTime -
-                                                                           fixedCurrentTime;
-                                                long currentDateDifference = fixedCurrentTime -
-                                                                             currentTime;
-                                                long datesDiff, totalDatesDif;
-                                                if (currentDateDifference < 0) {
-                                                    datesDiff = monthDateDifference +
-                                                                currentDateDifference;
-                                                    totalDatesDif = fixedNextTime -
-                                                                    monthUsageStartTimeStamp;
-                                                } else {
-                                                    datesDiff = currentDateDifference;
-                                                    totalDatesDif = fixedCurrentTime -
-                                                                    monthUsageStartTimeStamp;
-                                                }
-                                                // calculated the average allowed time for month period
-                                                if (datesDiff >= currentTime -
-                                                                 monthUsageStartTimeStamp) {
-                                                    allowedData = ((allowedData * totalDatesDif) /
-                                                                   monthDateDifference);
-                                                }
+                                                periodTimeValue = fixedNextTime - fixedCurrentTime;
+
                                                 // Get the 5 minutes ahead of fixed date.So then
                                                 // can get the new period when the service run
                                                 // between the fixed date start time and this time
@@ -339,6 +284,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                 monthCurrentDateTimeStamp = calendar.getTime().
                                                         getTime();
                                             }
+
 
                                             long dataUsage = 0;
                                             //Checked whether the new period set is started or not
@@ -356,19 +302,18 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                                          Constants.PreferenceFlag.DATA_USAGE_START_TIME,
                                                                          dataParams);
                                                     startTimeStamp = currentTime;
-                                                    endTimeStamp = currentTime + 1000 * 60 * 60 * 24;
                                                 } else {
                                                     startTimeStamp = Long.parseLong(packageTimeValue);
-                                                    endTimeStamp = Long.parseLong(packageTimeValue) + 1000 * 60 * 60 * 24;
                                                 }
+                                                endTimeStamp = startTimeStamp + periodTimeValue;
 
                                                 long wifiBytes, mobileBytes;
                                                 if (appNetworkUsagePayload.
                                                         getString("networkType").equals("wifi")) {
                                                     dataUsage = CommonUtils.
-                                                            getAppsDataUsage(context, 1,
+                                                            getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
                                                                              getSubscriberId(context,
-                                                                                             1),
+                                                                                             ConnectivityManager.TYPE_WIFI),
                                                                              appNetworkUsagePayload.
                                                                                      getString("packageName"),
                                                                              startTimeStamp,
@@ -376,26 +321,26 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                 } else if (appNetworkUsagePayload.
                                                         getString("networkType").equals("mobile")) {
                                                     dataUsage = CommonUtils.
-                                                            getAppsDataUsage(context, 0,
+                                                            getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
                                                                              getSubscriberId(context,
-                                                                                             0),
+                                                                                             ConnectivityManager.TYPE_MOBILE),
                                                                              appNetworkUsagePayload.
                                                                                      getString("packageName"),
                                                                              startTimeStamp,
                                                                              currentTime);
                                                 } else {
                                                     wifiBytes = CommonUtils.
-                                                            getAppsDataUsage(context, 1,
+                                                            getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
                                                                              getSubscriberId(context,
-                                                                                             1),
+                                                                                             ConnectivityManager.TYPE_WIFI),
                                                                              appNetworkUsagePayload.
                                                                                      getString("packageName"),
                                                                              startTimeStamp,
                                                                              endTimeStamp);
                                                     mobileBytes = CommonUtils.
-                                                            getAppsDataUsage(context, 0,
+                                                            getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
                                                                              getSubscriberId(context,
-                                                                                             0),
+                                                                                             ConnectivityManager.TYPE_MOBILE),
                                                                              appNetworkUsagePayload.
                                                                                      getString("packageName"),
                                                                              startTimeStamp,
@@ -407,9 +352,7 @@ public class AppUsageTimeAlarmService extends IntentService {
 
                                             if (dataUsage > allowedData) {
                                                 int activeType = getActiveNetworkType(context);
-                                                if (appNetworkUsagePayload.
-                                                        getBoolean("allowBlock") &&
-                                                    ((activeType == 1 &&
+                                                if ((activeType == 1 &&
                                                       (appNetworkUsagePayload.
                                                               getString("networkType").
                                                               equals("wifi") ||
@@ -422,37 +365,169 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                               equals("mobile") ||
                                                        appNetworkUsagePayload.
                                                                getString("networkType").
-                                                               equals("wifi&mobile"))))) {
-                                                    networkViolateApps.put(DATA_VIOLATE_APP_PACKAGE,
-                                                                           appNetworkUsagePayload
-                                                                                   .getString("packageName"));
+                                                               equals("wifi&mobile")))) {
                                                     dataViolateList.add(appNetworkUsagePayload
                                                                                 .getString("packageName"));
+                                                    if (appNetworkUsagePayload
+                                                            .getBoolean("allowBlock")) {
+                                                        allowToBlockDataList.add(appNetworkUsagePayload
+                                                                                    .getString("packageName"));
+                                                    }
                                                 }
                                             }
                                         }
-                                    }
-                                    if (networkViolateApps.length() != 0) {
-                                        violateDataUsageAppsResult.put(networkViolateApps);
                                     }
                                 }
                             }
                         }
                     }
-                    if (violateAppsResult.length() != 0) {
+                    if (screenViolateList.size() != 0) {
                         Preference.putString(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA,
-                                             String.valueOf(violateAppsResult));
-                        Intent restrictionIntent = new Intent(context, AppLockService.class);
-                        restrictionIntent.setAction(Constants.APP_LOCK_SERVICE);
-                        restrictionIntent.putStringArrayListExtra(Constants.AppRestriction.APP_LIST,
-                                                                  screenViolateList);
+                                             String.valueOf(screenViolateList));
+                        String disallowedApps = Preference.
+                                getString(context, Constants.AppRestriction.DISALLOWED_APPS);
+                        String blockedScreenViolateApps = Preference.
+                                getString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS);
+
+                        String[] disallowedAppsArray;
+                        String[] blockedScreenViolateAppsArray;
+
+                        if (disallowedApps != null) {
+                            disallowedAppsArray = disallowedApps.split(",");
+                            screenViolateList.removeAll(Arrays.asList(disallowedAppsArray));
+                            allowToBlockScreenList.removeAll(Arrays.asList(disallowedAppsArray));
+                        }
+                        if (blockedScreenViolateApps != null) {
+                            String alreadyBlockedList = blockedScreenViolateApps.
+                                    replaceAll(context.getString(R.string.app_usage_violate_package_split_regex), "$1");
+                            blockedScreenViolateAppsArray = alreadyBlockedList.split(", ");
+
+                            List<String> itemList = new ArrayList<>(Arrays.asList(blockedScreenViolateAppsArray));
+                            itemList.removeAll(allowToBlockScreenList);
+                            if (itemList.size() != 0) {
+                                for (String appName : itemList) {
+                                    blockViolateApps(context, appName, false);
+                                }
+                            }
+                            List<String> notificationList = new ArrayList<>(Arrays.asList(blockedScreenViolateAppsArray));
+                            screenViolateList.removeAll(notificationList);
+                        }
+
+                        ArrayList<String> screenViolateAppsNames = getAppsNames(screenViolateList);
+                        if (allowToBlockScreenList.size() != 0) {
+                            for (int x = 0; x < allowToBlockScreenList.size(); x++) {
+                                blockViolateApps(context, allowToBlockScreenList.get(x), true);
+                            }
+                        }
+                        if (allowScreenNotification && screenViolateAppsNames.size() != 0) {
+                            String appNames = String.valueOf(screenViolateAppsNames).
+                                    replaceAll(context.
+                                            getString(R.string.app_usage_violate_package_split_regex),
+                                               "$1");
+                            CommonUtils.displayNotification(context,
+                                                            R.drawable.ic_warning_white_24dp,
+                                                            context.getResources().getString(R.string.policy_violation_title_app_usage),
+                                                            context.getResources().
+                                                                    getString(R.string.policy_violation_app_usage_tail_screen) +
+                                                            appNames,
+                                                            null,
+                                                            null,
+                                                            Constants.APP_SCREEN_USAGE_VIOLATION_ID);
+                        }
+                        Preference.putString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS,
+                                             String.valueOf(allowToBlockScreenList));
+                    } else {
+                        String unBlockedScreenAppsList = Preference.
+                                getString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS);
+                        if (unBlockedScreenAppsList != null) {
+                            String blockedApps = unBlockedScreenAppsList.
+                                    replaceAll(context.getString(R.string.app_usage_violate_package_split_regex), "$1");
+                            String[] blockedAppsArray = blockedApps.split(", ");
+                            //Enabling previously hidden apps due to none violation.
+                            for (String appName : blockedAppsArray) {
+                                blockViolateApps(context, appName, false);
+                            }
+                            Preference.putString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS,null);
+                        }
                     }
-                    if (violateDataUsageAppsResult.length() != 0) {
+
+                    if (dataViolateList.size() != 0) {
                         Preference.putString(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS,
-                                             String.valueOf(violateDataUsageAppsResult));
+                                             String.valueOf(dataViolateList));
+                        String disallowedApps = Preference.
+                                getString(context, Constants.AppRestriction.DISALLOWED_APPS);
+
+                        String blockedDataViolateApps = Preference.
+                                getString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS);
+
+                        String[] disallowedAppsArray;
+                        String[] blockedDataViolateAppsArray;
+
+                        if (disallowedApps != null) {
+                            disallowedAppsArray = disallowedApps.split(",");
+                            allowToBlockDataList.removeAll(Arrays.asList(disallowedAppsArray));
+                            dataViolateList.removeAll(Arrays.asList(disallowedAppsArray));
+                        }
+
+                        if (blockedDataViolateApps != null) {
+                            String alreadyBlockedList = blockedDataViolateApps.
+                                    replaceAll(context.
+                                                       getString(R.string.app_usage_violate_package_split_regex), "$1");
+                            blockedDataViolateAppsArray = alreadyBlockedList.split(", ");
+
+                            List<String> itemList = new ArrayList<>(Arrays.asList(blockedDataViolateAppsArray));
+                            itemList.removeAll(allowToBlockScreenList);
+                            if (itemList.size() != 0) {
+                                for (String appName : itemList) {
+                                    blockViolateApps(context, appName, false);
+                                }
+                            }
+
+                            List<String> notificationList = new ArrayList<>(Arrays.asList(blockedDataViolateAppsArray));
+                            dataViolateList.removeAll(notificationList);
+                        }
+
                         Intent intent = new Intent(context, EntgraVpnService.class);
                         intent.putStringArrayListExtra("packages", dataViolateList);
                         context.startService(intent);
+                        ArrayList<String> dataViolateAppsNames = getAppsNames(dataViolateList);
+
+                        if (allowToBlockDataList.size() != 0) {
+                            for (int x = 0; x < allowToBlockDataList.size(); x++) {
+                                blockViolateApps(context, allowToBlockDataList.get(x), true);
+                            }
+                        }
+                        if (allowDataNotification && dataViolateAppsNames.size() != 0) {
+                            String appNames = String.valueOf(dataViolateAppsNames).
+                                    replaceAll(context.
+                                            getString(R.string.app_usage_violate_package_split_regex), "$1");
+                            CommonUtils.displayNotification(context,
+                                                            R.drawable.ic_warning_white_24dp,
+                                                            context.getResources().
+                                                                    getString(R.string.policy_violation_title_app_usage),
+                                                            context.getResources().
+                                                                    getString(R.string.policy_violation_app_usage_tail_data) +
+                                                            appNames,
+                                                            null,
+                                                            null,
+                                                            Constants.APP_DATA_USAGE_VIOLATION_ID);
+                        }
+                        Preference.putString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS,
+                                             String.valueOf(allowToBlockScreenList));
+                    } else {
+                        String unBlockedDataAppsList = Preference.
+                                getString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS);
+                        if (unBlockedDataAppsList != null) {
+                            String blockedApps = unBlockedDataAppsList.
+                                    replaceAll(context.getString(R.string.app_usage_violate_package_split_regex),
+                                                                                  "$1");
+                            String[] blockedDataAppsArray = blockedApps.split(", ");
+                            //Enabling previously hidden apps due to revoking the app usage.
+                            for (String appName : blockedDataAppsArray) {
+                                blockViolateApps(context, appName, false);
+                            }
+                            Preference.putString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS,null);
+                        }
                     }
                 }
             }
@@ -480,5 +555,37 @@ public class AppUsageTimeAlarmService extends IntentService {
             type = ni.getType();
         }
         return type;
+    }
+
+    private void blockViolateApps(Context context, String packageName, boolean blockApplication) {
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && devicePolicyManager.
+                isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+            devicePolicyManager.setApplicationHidden(cdmDeviceAdmin, packageName, blockApplication);
+        }
+    }
+
+    private ArrayList<String> getAppsNames(ArrayList<String> violateList) throws AndroidAgentException {
+        PackageManager pm;
+        ApplicationInfo appInfo;
+        ArrayList<String> violateAppsNames = new ArrayList<>();
+        if (violateList.size() != 0) {
+            for (int i = 0; i < violateList.size(); i++) {
+                pm = getPackageManager();
+                try {
+                    appInfo = pm.getApplicationInfo(violateList.get(i), 0);
+                } catch (PackageManager.NameNotFoundException e) {
+                    String msg = "Error in parsing package name.";
+                    Log.e(TAG, msg, e);
+                    throw new AndroidAgentException(msg, e);
+                }
+                String packageName = getPackageManager().
+                        getApplicationLabel(appInfo).toString();
+                violateAppsNames.add(packageName);
+            }
+        }
+        return violateAppsNames;
     }
 }

@@ -852,37 +852,48 @@ public class CommonUtils {
         return 0;
     }
 
-    public static long getAppsDataUsage(Context context, int networkType, String subscriberId, String packageName, long start, long end) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            NetworkStatsManager networkStatsManager = (NetworkStatsManager)
-                    context.getSystemService(Context.NETWORK_STATS_SERVICE);
-            if (networkStatsManager != null) {
-                networkStatsManager = (NetworkStatsManager)
-                        context.getApplicationContext().
-                                getSystemService(Context.NETWORK_STATS_SERVICE);
-                try {
-                    int uid = context.getPackageManager().
-                            getApplicationInfo(packageName, 0).uid;
+    public static long getAppsDataUsage(Context context, int networkType, String subscriberId,
+                                        String packageName, long start, long end)
+            throws AndroidAgentException {
 
-                    NetworkStats networkStats = networkStatsManager.queryDetailsForUid(
-                            networkType, subscriberId, start, end, uid);
+        String appPackageName = null;
+        List<String> installedAppPackages = CommonUtils.getInstalledAppPackages(context);
+        for (String appName : installedAppPackages) {
+           if (appName.equals(packageName)){
+               appPackageName = packageName;
+           }
+        }
 
-                    NetworkStats.Bucket bucket = new NetworkStats.Bucket();
+        if (appPackageName != null) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+                        context.getSystemService(Context.NETWORK_STATS_SERVICE);
+                if (networkStatsManager != null) {
+                    networkStatsManager = (NetworkStatsManager)
+                            context.getApplicationContext().
+                                    getSystemService(Context.NETWORK_STATS_SERVICE);
+                    try {
+                        int uid = context.getPackageManager().
+                                getApplicationInfo(appPackageName, 0).uid;
 
-                    long rxBytes = 0, txBytes = 0;
-                    while (networkStats.hasNextBucket()) {
-                        networkStats.getNextBucket(bucket);
+                        NetworkStats networkStats = networkStatsManager.queryDetailsForUid(
+                                networkType, subscriberId, start, end, uid);
 
-                        rxBytes += bucket.getRxBytes();
-                        txBytes += bucket.getTxBytes();
+                        NetworkStats.Bucket bucket = new NetworkStats.Bucket();
 
-                        Log.d("1b", String.valueOf(rxBytes));
-                        Log.d("2b", String.valueOf(txBytes));
+                        long rxBytes = 0, txBytes = 0;
+                        while (networkStats.hasNextBucket()) {
+                            networkStats.getNextBucket(bucket);
+
+                            rxBytes += bucket.getRxBytes();
+                            txBytes += bucket.getTxBytes();
+                        }
+                        return rxBytes + txBytes;
+                    } catch (PackageManager.NameNotFoundException e) {
+                        String msg = "Error in parsing package name.";
+                        Log.e(TAG, msg, e);
+                        throw new AndroidAgentException(msg, e);
                     }
-                    return bucket.getRxBytes() + bucket.getTxBytes();
-
-                } catch (PackageManager.NameNotFoundException e) {
-                    e.printStackTrace();
                 }
             }
         }

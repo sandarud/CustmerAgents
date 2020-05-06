@@ -355,6 +355,7 @@ public class OperationProcessor {
                         Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
                 Preference.removePreference(context,
                         Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE, true);
                 operationManager.revokePolicy(operation);
                 // Applied corrective policy is removed from the shared pref and then applied
                 // back in the shared pref because inside revoke policy, corrective policy will

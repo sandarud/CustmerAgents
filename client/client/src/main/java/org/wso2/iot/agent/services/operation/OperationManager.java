@@ -23,6 +23,7 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
@@ -39,6 +40,7 @@ import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
+import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -162,6 +164,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_SCREEN_USAGE = "screenUsage";
     private static final String APP_INFO_HOURLY_APP_USAGE = "hourlyUsage";
     private static final String APP_INFO_DAILY_APP_USAGE = "dailyUsage";
+    private static final String APP_INFO_DAILY_APP_WIFI_DATA_USAGE = "dailyWifiDataUsage";
+    private static final String APP_INFO_DAILY_APP_MOBILE_DATA_USAGE = "dailyMobileDataUsage";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
 
@@ -380,6 +384,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         long currentTime = calendar.getTimeInMillis();
         calendar.add(Calendar.DATE, -1);
         long startTime = calendar.getTimeInMillis();
+        long wifiBytes, mobileBytes;
 
         if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
@@ -455,6 +460,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         app.put(APP_INFO_DAILY_APP_USAGE,
                                 calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
                                         lastDayStart, lastDayEnd));
+                        wifiBytes = CommonUtils.
+                                getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
+                                                 getSubscriberId(context,
+                                                                 ConnectivityManager.TYPE_WIFI),
+                                                 infoApp.getPackagename(),
+                                                 lastDayStart,
+                                                 lastDayEnd);
+                        mobileBytes = CommonUtils.
+                                getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
+                                                 getSubscriberId(context,
+                                                                 ConnectivityManager.TYPE_MOBILE),
+                                                 infoApp.getPackagename(),
+                                                 lastDayStart,
+                                                 lastDayEnd);
+                        app.put(APP_INFO_DAILY_APP_WIFI_DATA_USAGE, wifiBytes);
+                        app.put(APP_INFO_DAILY_APP_MOBILE_DATA_USAGE, mobileBytes);
                     }
                 }
 
@@ -576,7 +597,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                                                    PendingIntent.FLAG_UPDATE_CURRENT);
             AlarmManager alarmManager = (AlarmManager) getContext()
                     .getSystemService(Context.ALARM_SERVICE);
-            alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, currentTime,
+            alarmManager.setInexactRepeating(AlarmManager.RTC, currentTime,
                                              1000 * 300, pendingIntent);
         }
         Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START, lastHourStart);
@@ -588,6 +609,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Application list sent");
         }
+    }
+
+    @SuppressLint({"MissingPermission", "HardwareIds"})
+    private String getSubscriberId(Context context, int networkType) {
+        if (ConnectivityManager.TYPE_MOBILE == networkType) {
+            TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+            return tm.getSubscriberId();
+        }
+        return "";
     }
 
     private long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName,

@@ -37,6 +37,7 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -183,6 +184,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         imageViewRefresh = findViewById(R.id.imageViewRefresh);
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
+
+        Intent prepare = VpnService.prepare(this);
+        if (prepare != null) {
+            startActivityForResult(prepare, 1);
+        }
 
         agentServiceIntent = new Intent(this, AgentForegroundService.class);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
