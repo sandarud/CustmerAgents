@@ -61,7 +61,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Random;
 
 /**
  * This class handles building of the device information payload to be sent to the server.
@@ -127,17 +126,23 @@ public class DeviceInfoPayload {
         Long firstAvailable = null;
         String updateType = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-            SystemUpdateInfo updateInfo = devicePolicyManager.getPendingSystemUpdate(componentName);
-            if (updateInfo != null) {
-                switch (updateInfo.getSecurityPatchState()) {
-                    case SystemUpdateInfo.SECURITY_PATCH_STATE_FALSE:
-                        updateType = Constants.Device.UPDATE_TYPE_OS;
-                    case SystemUpdateInfo.SECURITY_PATCH_STATE_TRUE:
-                        updateType = Constants.Device.UPDATE_TYPE_PATCH;
-                    default:
-                        updateType = Constants.Device.UPDATE_TYPE_UNKNOWN;
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                SystemUpdateInfo updateInfo = devicePolicyManager.getPendingSystemUpdate(componentName);
+                if (updateInfo != null) {
+                    switch (updateInfo.getSecurityPatchState()) {
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_FALSE:
+                            updateType = Constants.Device.UPDATE_TYPE_OS;
+                            break;
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_TRUE:
+                            updateType = Constants.Device.UPDATE_TYPE_PATCH;
+                            break;
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_UNKNOWN:
+                            updateType = Constants.Device.UPDATE_TYPE_UNKNOWN;
+                            break;
+                    }
+                    firstAvailable = updateInfo.getReceivedTime();
                 }
-                firstAvailable = updateInfo.getReceivedTime();
             }
         }
 
