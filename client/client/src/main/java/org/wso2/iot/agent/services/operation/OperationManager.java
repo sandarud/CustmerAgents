@@ -23,11 +23,14 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
+import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.admin.FreezePeriod;
+import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
@@ -128,6 +131,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -3297,6 +3302,104 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setPayLoad(message);
             getResultBuilder().build(operation);
             Log.w(TAG, message);
+        }
+    }
+
+    @TargetApi(Build.VERSION_CODES.M)
+    public void addSystemUpdatePolicy(Operation operation) {
+        int maintenanceStart;
+        int maintenanceEnd;
+        String systemUpdatePolicySelection;
+        ComponentName componentName = AgentDeviceAdminReceiver.getComponentName(getContext());
+
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            try {
+                SystemUpdatePolicy newPolicy;
+                JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+                systemUpdatePolicySelection = payload.getString(Constants.TYPE);
+                switch (systemUpdatePolicySelection) {
+                    case Constants.SystemUpdatePolicyType.AUTOMATIC:
+                        newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
+                        break;
+                    case Constants.SystemUpdatePolicyType.WINDOW:
+                        maintenanceStart = payload.getInt(Constants.START_TIME);
+                        maintenanceEnd = payload.getInt(Constants.END_TIME);
+                        newPolicy = SystemUpdatePolicy
+                                .createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
+                        break;
+                    case Constants.SystemUpdatePolicyType.POSTPONE:
+                        newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
+                        break;
+                    default:
+                        newPolicy = null;
+                }
+                getDevicePolicyManager().setSystemUpdatePolicy(componentName, newPolicy);
+
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+                        && payload.has(Constants.SystemUpdatePolicyType.FREEZE_DETAILS)) {
+                    JSONObject freezeDetails = payload
+                            .getJSONObject(Constants.SystemUpdatePolicyType.FREEZE_DETAILS);
+                    int initialDay = freezeDetails.getInt(Constants.SystemUpdatePolicyType.INITIAL_DAY);
+
+                    List<FreezePeriod> freezePeriods = new ArrayList<>();
+                    JSONArray freezePeriodDays = freezeDetails.getJSONArray(Constants
+                            .SystemUpdatePolicyType.FREEZE_PERIODS);
+
+                    LocalDate initialDate = LocalDate.now()
+                            .withYear(Constants.SystemUpdatePolicyType.REFERENCE_YEAR).withDayOfYear(initialDay);
+                    LocalDate nextStart = DateUtils.clone(initialDate);
+                    for (int x = 0; x < freezePeriodDays.length(); x++) {
+                        JSONObject periods = freezePeriodDays.getJSONObject(x);
+                        LocalDate start = DateUtils.clone(initialDate);
+                        LocalDate end = DateUtils.clone(initialDate);
+
+                        int freeze = periods.getInt(Constants.SystemUpdatePolicyType.FREEZE);
+                        int unfreeze = periods.getInt(Constants.SystemUpdatePolicyType.UNFREEZE);
+                        if (freezePeriodDays.length() == 1) {
+                            end = end.plusDays(freeze);
+                        } else {
+                            if (x == 0) {
+                                end = start.plusDays(freeze - 1);// Since we are calculating from
+                                // start date, an additional day will include
+                            } else {
+                                start = DateUtils.clone(start.from(nextStart));
+                                end = DateUtils.clone(end.from(nextStart)).plusDays(freeze);
+                            }
+                            nextStart = nextStart.from(end.plusDays(1)).plusDays(unfreeze);
+                        }
+                        FreezePeriod freezePeriod = new FreezePeriod(MonthDay.from(start), MonthDay
+                                .from(end));
+                        freezePeriods.add(freezePeriod);
+                    }
+
+                    SystemUpdatePolicy policy = getDevicePolicyManager().getSystemUpdatePolicy();
+                    policy.setFreezePeriods(freezePeriods);
+                    getDevicePolicyManager().setSystemUpdatePolicy(componentName, policy);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+
+            } catch (JSONException e) {
+                String msg = "Error in parsing system update policy payload for operation "
+                        + operation.getCode() + ", error: " + e.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                Log.e(TAG, msg);
+            } catch (SystemUpdatePolicy.ValidationFailedException ex) {
+                String msg = "Error with operation: " + operation.getCode()
+                        + ", Freeze period is invalid. " + ex.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                Log.e(TAG, msg);
+            }
+        } else {
+            String msg = "Operation " + operation.getCode() + " not supported.";
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            getResultBuilder().build(operation);
+            Log.e(TAG, msg);
         }
     }
 
