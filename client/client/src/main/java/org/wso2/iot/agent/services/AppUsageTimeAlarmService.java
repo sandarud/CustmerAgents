@@ -352,6 +352,7 @@ public class AppUsageTimeAlarmService extends IntentService {
 
                                             if (dataUsage > allowedData) {
                                                 int activeType = getActiveNetworkType(context);
+                                                //Filter the violated package which need to blacklist and apply the VPN
                                                 if ((activeType == 1 &&
                                                       (appNetworkUsagePayload.
                                                               getString("networkType").
@@ -392,6 +393,8 @@ public class AppUsageTimeAlarmService extends IntentService {
                         String[] disallowedAppsArray;
                         String[] blockedScreenViolateAppsArray;
 
+                        //Removing the already blocked apps which are used in-app restriction policy
+                        //from the screen violated package list
                         if (disallowedApps != null) {
                             disallowedAppsArray = disallowedApps.split(",");
                             screenViolateList.removeAll(Arrays.asList(disallowedAppsArray));
@@ -402,6 +405,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                     replaceAll(context.getString(R.string.app_usage_violate_package_split_regex), "$1");
                             blockedScreenViolateAppsArray = alreadyBlockedList.split(", ");
 
+                            // Removing blacklisting from the none violated packages which are already blocked before
                             List<String> itemList = new ArrayList<>(Arrays.asList(blockedScreenViolateAppsArray));
                             itemList.removeAll(allowToBlockScreenList);
                             if (itemList.size() != 0) {
@@ -463,6 +467,8 @@ public class AppUsageTimeAlarmService extends IntentService {
                         String[] disallowedAppsArray;
                         String[] blockedDataViolateAppsArray;
 
+                        //Removing the already blocked apps which are used in-app restriction policy
+                        //from the data violated package list
                         if (disallowedApps != null) {
                             disallowedAppsArray = disallowedApps.split(",");
                             allowToBlockDataList.removeAll(Arrays.asList(disallowedAppsArray));
@@ -475,6 +481,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                        getString(R.string.app_usage_violate_package_split_regex), "$1");
                             blockedDataViolateAppsArray = alreadyBlockedList.split(", ");
 
+                            // Removing blacklisting from the none violated packages which are already blocked before
                             List<String> itemList = new ArrayList<>(Arrays.asList(blockedDataViolateAppsArray));
                             itemList.removeAll(allowToBlockScreenList);
                             if (itemList.size() != 0) {
@@ -487,6 +494,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                             dataViolateList.removeAll(notificationList);
                         }
 
+                        //Apply the VPN for violated packages which are not allowed to block
                         Intent intent = new Intent(context, EntgraVpnService.class);
                         intent.putStringArrayListExtra("packages", dataViolateList);
                         context.startService(intent);
