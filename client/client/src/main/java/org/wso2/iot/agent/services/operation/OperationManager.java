@@ -489,22 +489,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (payloadTest != null && !checkTimeChange) {
                     payloadData = new JSONObject(payloadTest);
                     if (payloadData.length() != 0) {
-                        if (payloadData.getBoolean("isScreenUsageEnabled")) {
+                        if (payloadData.getBoolean(Constants.SCREEN_USAGE_ENABLE)) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                                 usageStatsManager = (UsageStatsManager)
                                         context.getSystemService(Context.USAGE_STATS_SERVICE);
                                 if (usageStatsManager != null) {
                                     applicationsUsageTimePayload = payloadData.
-                                            getJSONArray("appTimeData");
+                                            getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
                                     for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
                                         appUsageTimePayload = new
                                                 JSONObject(applicationsUsageTimePayload.getString(i));
-                                        if (!appUsageTimePayload.isNull("packageName")) {
+                                        if (!appUsageTimePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
                                             if (!checkMonitor && operation.getPayLoad() != null) {
                                                 //store the usage start time one by one for every
                                                 // packages.Because start time is depend on the period
                                                 params.put(appUsageTimePayload.
-                                                        getString("packageName"),
+                                                        getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                            String.valueOf(currentTime));
                                                 Preference.putStringMap(context,
                                                                         Constants.PreferenceFlag.USAGE_START_TIME,
@@ -528,7 +528,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                                     long foreGroundTimeStamp = 0, backGroundTimeStamp = 0;
                                                     if (currentPackage.equals(infoApp.getPackagename())
                                                         && currentPackage.equals(appUsageTimePayload.
-                                                            getString("packageName"))) {
+                                                            getString(Constants.APP_USAGE_PACKAGE_NAME))) {
                                                         events.add(event.getEventType());
                                                         //Single event has only a single event type.
                                                         // It can be a foreground or a background
@@ -550,7 +550,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                                                               Long.parseLong(packageTimeValue),
                                                                               eventUsageTime,
                                                                               appUsageTimePayload.
-                                                                                      getString("packageName"));
+                                                                                      getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                 if (totalAppUsage > 0) {
                                                     app.put(APP_INFO_TAG_SCREEN_USAGE, totalAppUsage);
                                                 }
@@ -560,19 +560,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 }
                             }
                         }
-                        if (payloadData.getBoolean("isNetworkUsageEnabled")) {
+                        if (payloadData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                                 applicationsUsageTimePayload = payloadData.
-                                        getJSONArray("appsNetworkUsageData");
+                                        getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
                                 for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
                                     appUsageTimePayload = new
                                             JSONObject(applicationsUsageTimePayload.getString(i));
-                                    if (!appUsageTimePayload.isNull("packageName")) {
+                                    if (!appUsageTimePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
                                         if (!checkMonitor && operation.getPayLoad() != null) {
                                             //store the usage start time one by one for every
                                             // packages.Because start time is depend on the period
                                             dataUsageParams.put(appUsageTimePayload.
-                                                                        getString("packageName"),
+                                                                        getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                                 String.valueOf(currentTime));
                                             Preference.putStringMap(context,
                                                                     Constants.PreferenceFlag.DATA_USAGE_START_TIME,

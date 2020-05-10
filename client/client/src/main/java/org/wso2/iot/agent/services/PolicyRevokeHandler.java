@@ -761,7 +761,7 @@ public class PolicyRevokeHandler {
         try {
             JSONObject appUsage = new JSONObject(operation.getPayLoad().toString());
 
-            if (appUsage.getBoolean("isScreenUsageEnabled")) {
+            if (appUsage.getBoolean(Constants.SCREEN_USAGE_ENABLE)) {
                 Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
                 Preference.removePreference(context, Constants.PreferenceFlag.DETECT_FOREGROUND_EVENT);
                 String blockedAppsList = Preference.
@@ -782,7 +782,7 @@ public class PolicyRevokeHandler {
                     }
                 }
             }
-            if (appUsage.getBoolean("isNetworkUsageEnabled")) {
+            if (appUsage.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
                 Preference.removePreference(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS);
                 String blockedAppsList = Preference.
                         getString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS);

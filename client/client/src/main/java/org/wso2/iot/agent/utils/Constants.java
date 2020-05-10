@@ -1022,4 +1022,22 @@ public class Constants {
     // Secure browser
     public static final String ENTGRA_BROWSER_INTENT_ACTION = "io.entgra.entgrabrowser.service.BrowserService";
     public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
+
+    // App usage policy related constants
+    public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
+    public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
+    public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
+    public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
+    public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
+    public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
+    public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
+    public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";
+    public static final String NETWORK_USAGE_ALLOWED_DATA_TYPE = "allowedDataType";
+    public static final String NETWORK_USAGE_NETWORK_TYPE = "networkType";
+    public static final String APP_USAGE_PACKAGE_NAME = "packageName";
+    public static final String APP_USAGE_PERIOD_TIME = "periodTime";
+    public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
+    public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
+    public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
 }

@@ -83,6 +83,7 @@ public class AppUsageTimeAlarmService extends IntentService {
     public void checkViolateApps() throws AndroidAgentException {
         Calendar calendar = Calendar.getInstance();
         long currentTime = calendar.getTimeInMillis();
+        int monthTypeValue = Constants.APP_USAGE_MONTH_TYPE_VALUE;
         try {
             String payloadTest = Preference.getString(context,
                                                       Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD);
@@ -95,60 +96,60 @@ public class AppUsageTimeAlarmService extends IntentService {
                     JSONObject appUsageTimePayload;
                     ArrayList<String> screenViolateList = new ArrayList<>();
                     ArrayList<String> allowToBlockScreenList = new ArrayList<>();
-                    Map<String, String> params = new HashMap<>();
+                    Map<String, String> screenUsageParameters = new HashMap<>();
                     boolean allowScreenNotification = false;
 
                     JSONArray applicationsDataUsagePayload;
                     JSONObject appNetworkUsagePayload;
                     ArrayList<String> dataViolateList = new ArrayList<>();
                     ArrayList<String> allowToBlockDataList = new ArrayList<>();
-                    Map<String, String> dataParams = new HashMap<>();
+                    Map<String, String> networkUsageParameters = new HashMap<>();
                     boolean allowDataNotification = false;
 
-                    if (payloadData.getBoolean("isScreenUsageEnabled")) {
-                        allowScreenNotification = payloadData.getBoolean("allowScreenNotification");
+                    if (payloadData.getBoolean(Constants.SCREEN_USAGE_ENABLE)) {
+                        allowScreenNotification = payloadData.
+                                getBoolean(Constants.ALLOW_SCREEN_USAGE_NOTIFICATION);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                             UsageStatsManager usageStatsManager = (UsageStatsManager)
                                     context.getSystemService(Context.USAGE_STATS_SERVICE);
                             if (usageStatsManager != null) {
                                 applicationsUsageTimePayload = payloadData.
-                                        getJSONArray("appTimeData");
+                                        getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
                                 UsageEvents usageEvents = null;
                                 Map<String, String> usageStartTimeStamp = Preference.
                                         getStringMap(context, Constants.PreferenceFlag.USAGE_START_TIME);
                                 for (String key : usageStartTimeStamp.keySet()) {
                                     //Create a new hash map for every package and their start time.
                                     String timeValue = usageStartTimeStamp.get(key);
-                                    params.put(key, String.valueOf(timeValue));
+                                    screenUsageParameters.put(key, String.valueOf(timeValue));
                                 }
                                 for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
                                     appUsageTimePayload = new
                                             JSONObject(applicationsUsageTimePayload.getString(i));
-                                    if (!appUsageTimePayload.isNull("packageName")) {
+                                    if (!appUsageTimePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
                                         for (String key : usageStartTimeStamp.keySet()) {
                                             String packageTimeValue = usageStartTimeStamp.get(key);
 
                                             if (key.equals(appUsageTimePayload.
-                                                    getString("packageName"))) {
+                                                    getString(Constants.APP_USAGE_PACKAGE_NAME))) {
                                                 long allowedTimeValue = 1000L * appUsageTimePayload
-                                                        .getInt("allowedTime") * appUsageTimePayload
-                                                                                .getInt("allowedTimeType");
+                                                        .getInt(Constants.SCREEN_USAGE_ALLOWED_TIME) * appUsageTimePayload
+                                                                                .getInt(Constants.SCREEN_USAGE_ALLOWED_TIME_TYPE);
                                                 long startTimeStamp = 0;
                                                 long periodTimeTypeValue = appUsageTimePayload.
-                                                        getInt("periodTimeType");
+                                                        getInt(Constants.APP_USAGE_PERIOD_TIME_TYPE);
                                                 int periodTime = appUsageTimePayload.
-                                                        getInt("periodTime");
+                                                        getInt(Constants.APP_USAGE_PERIOD_TIME);
                                                 long periodTimeValue = 1000L * periodTimeTypeValue *
                                                                        periodTime;
                                                 int monthCurrentDate = calendar.get(Calendar.DAY_OF_MONTH);
                                                 long monthCurrentDateTimeStamp = 0;
-                                                int monthTypeValue = 2592000;
 
                                                 if (periodTimeTypeValue == monthTypeValue) {
                                                     int currentMonth = calendar.get(Calendar.MONTH);
                                                     // Get the 5 minutes ahead of fixed date.So then
                                                     // can get the new period when the service run
-                                                    // between the fixed date start time and this time
+                                                    // between the fixed date start time and below time
                                                     calendar.set(calendar.get(Calendar.YEAR),
                                                                  currentMonth, periodTime,
                                                                  0, 5);
@@ -165,11 +166,12 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                          monthCurrentDate == periodTime &&
                                                          currentTime <= monthCurrentDateTimeStamp)) {
                                                         //Store the new period start time for specific package
-                                                        params.put(key, String.valueOf(currentTime));
+                                                        screenUsageParameters.put(key,
+                                                                                  String.valueOf(currentTime));
                                                         Preference.
                                                                 putStringMap(context,
                                                                              Constants.PreferenceFlag.USAGE_START_TIME,
-                                                                             params);
+                                                                             screenUsageParameters);
                                                         startTimeStamp = currentTime;
                                                     } else {
                                                         startTimeStamp = Long.parseLong(packageTimeValue);
@@ -190,7 +192,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                         String currentPackage = event.getPackageName();
                                                         long foreGroundTimeStamp = 0, backGroundTimeStamp = 0;
                                                         if (currentPackage.equals(appUsageTimePayload.
-                                                                getString("packageName"))) {
+                                                                getString(Constants.APP_USAGE_PACKAGE_NAME))) {
                                                             //Single event has only a single event type
                                                             events.add(event.getEventType());
                                                             if (event.getEventType() ==
@@ -211,14 +213,14 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                                                   startTimeStamp,
                                                                                   eventUsageTime,
                                                                                   appUsageTimePayload.
-                                                                                          getString("packageName"));
+                                                                                          getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                     if (allowedTimeValue < totalAppUsage) {
                                                         screenViolateList.add(appUsageTimePayload
-                                                                                      .getString("packageName"));
+                                                                                      .getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                         if (appUsageTimePayload
-                                                                .getBoolean("allowBlock")) {
+                                                                .getBoolean(Constants.ALLOW_TO_BLOCK_ENABLE)) {
                                                             allowToBlockScreenList.add(appUsageTimePayload
-                                                                                             .getString("packageName"));
+                                                                                             .getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                         }
                                                     }
                                                 }
@@ -229,40 +231,40 @@ public class AppUsageTimeAlarmService extends IntentService {
                             }
                         }
                     }
-                    if (payloadData.getBoolean("isNetworkUsageEnabled")) {
-                        allowDataNotification = payloadData.getBoolean("allowDataNotification");
+                    if (payloadData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
+                        allowDataNotification = payloadData.getBoolean(Constants.ALLOW_NETWORK_USAGE_NOTIFICATION);
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            applicationsDataUsagePayload = payloadData.getJSONArray("appsNetworkUsageData");
+                            applicationsDataUsagePayload = payloadData.getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
                             Map<String, String> dataUsageStartTimeStamp = Preference.
                                     getStringMap(context, Constants.PreferenceFlag.DATA_USAGE_START_TIME);
                             for (String key : dataUsageStartTimeStamp.keySet()) {
                                 //Create a new hash map for every package and their start time.
                                 String timeValue = dataUsageStartTimeStamp.get(key);
-                                dataParams.put(key, String.valueOf(timeValue));
+                                networkUsageParameters.put(key, String.valueOf(timeValue));
                             }
 
                             for (int i = 0; i < applicationsDataUsagePayload.length(); i++) {
                                 appNetworkUsagePayload = new
                                         JSONObject(applicationsDataUsagePayload.getString(i));
-                                if (!appNetworkUsagePayload.isNull("packageName")) {
+                                if (!appNetworkUsagePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
                                     for (String key : dataUsageStartTimeStamp.keySet()) {
                                         String packageTimeValue = dataUsageStartTimeStamp.get(key);
                                         if (key.equals(appNetworkUsagePayload.
-                                                getString("packageName"))) {
+                                                getString(Constants.APP_USAGE_PACKAGE_NAME))) {
                                             long allowedData = 1024L * appNetworkUsagePayload
-                                                    .getInt("allowedDataType") * appNetworkUsagePayload
-                                                                       .getInt("allowedData");
+                                                    .getInt(Constants.NETWORK_USAGE_ALLOWED_DATA_TYPE) *
+                                                               appNetworkUsagePayload
+                                                                       .getInt(Constants.NETWORK_USAGE_ALLOWED_DATA);
                                             long startTimeStamp, endTimeStamp;
                                             long periodTimeTypeValue = appNetworkUsagePayload.
-                                                    getInt("periodTimeType");
+                                                    getInt(Constants.APP_USAGE_PERIOD_TIME_TYPE);
                                             int periodTime = appNetworkUsagePayload.
-                                                    getInt("periodTime");
+                                                    getInt(Constants.APP_USAGE_PERIOD_TIME);
                                             long periodTimeValue = 1000L * periodTimeTypeValue *
                                                                    periodTime;
 
                                             int monthCurrentDate = calendar.get(Calendar.DAY_OF_MONTH);
                                             long monthCurrentDateTimeStamp = 0;
-                                            int monthTypeValue = 2592000;
 
                                             // This one allows only when the package period type is month
                                             if (periodTimeTypeValue == monthTypeValue) {
@@ -277,14 +279,13 @@ public class AppUsageTimeAlarmService extends IntentService {
 
                                                 // Get the 5 minutes ahead of fixed date.So then
                                                 // can get the new period when the service run
-                                                // between the fixed date start time and this time
+                                                // between the fixed date start time and below time
                                                 calendar.set(calendar.get(Calendar.YEAR),
                                                              currentMonth, periodTime,
                                                              0, 5);
                                                 monthCurrentDateTimeStamp = calendar.getTime().
                                                         getTime();
                                             }
-
 
                                             long dataUsage = 0;
                                             //Checked whether the new period set is started or not
@@ -296,11 +297,12 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                      monthCurrentDate == periodTime &&
                                                      currentTime <= monthCurrentDateTimeStamp)) {
                                                     //Store the new period start time for specific package
-                                                    dataParams.put(key, String.valueOf(currentTime));
+                                                    networkUsageParameters.put(key,
+                                                                               String.valueOf(currentTime));
                                                     Preference.
                                                             putStringMap(context,
                                                                          Constants.PreferenceFlag.DATA_USAGE_START_TIME,
-                                                                         dataParams);
+                                                                         networkUsageParameters);
                                                     startTimeStamp = currentTime;
                                                 } else {
                                                     startTimeStamp = Long.parseLong(packageTimeValue);
@@ -309,23 +311,23 @@ public class AppUsageTimeAlarmService extends IntentService {
 
                                                 long wifiBytes, mobileBytes;
                                                 if (appNetworkUsagePayload.
-                                                        getString("networkType").equals("wifi")) {
+                                                        getString(Constants.NETWORK_USAGE_NETWORK_TYPE).equals("wifi")) {
                                                     dataUsage = CommonUtils.
                                                             getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
                                                                              getSubscriberId(context,
                                                                                              ConnectivityManager.TYPE_WIFI),
                                                                              appNetworkUsagePayload.
-                                                                                     getString("packageName"),
+                                                                                     getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                                              startTimeStamp,
                                                                              endTimeStamp);
                                                 } else if (appNetworkUsagePayload.
-                                                        getString("networkType").equals("mobile")) {
+                                                        getString(Constants.NETWORK_USAGE_NETWORK_TYPE).equals("mobile")) {
                                                     dataUsage = CommonUtils.
                                                             getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
                                                                              getSubscriberId(context,
                                                                                              ConnectivityManager.TYPE_MOBILE),
                                                                              appNetworkUsagePayload.
-                                                                                     getString("packageName"),
+                                                                                     getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                                              startTimeStamp,
                                                                              currentTime);
                                                 } else {
@@ -334,7 +336,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                                              getSubscriberId(context,
                                                                                              ConnectivityManager.TYPE_WIFI),
                                                                              appNetworkUsagePayload.
-                                                                                     getString("packageName"),
+                                                                                     getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                                              startTimeStamp,
                                                                              endTimeStamp);
                                                     mobileBytes = CommonUtils.
@@ -342,7 +344,7 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                                              getSubscriberId(context,
                                                                                              ConnectivityManager.TYPE_MOBILE),
                                                                              appNetworkUsagePayload.
-                                                                                     getString("packageName"),
+                                                                                     getString(Constants.APP_USAGE_PACKAGE_NAME),
                                                                              startTimeStamp,
                                                                              endTimeStamp);
 
@@ -355,24 +357,24 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                 //Filter the violated package which need to blacklist and apply the VPN
                                                 if ((activeType == 1 &&
                                                       (appNetworkUsagePayload.
-                                                              getString("networkType").
+                                                              getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
                                                               equals("wifi") ||
                                                        appNetworkUsagePayload.
-                                                               getString("networkType").
+                                                               getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
                                                                equals("wifi&mobile"))) ||
                                                      (activeType == 0 &&
                                                       (appNetworkUsagePayload.
-                                                              getString("networkType").
+                                                              getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
                                                               equals("mobile") ||
                                                        appNetworkUsagePayload.
-                                                               getString("networkType").
+                                                               getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
                                                                equals("wifi&mobile")))) {
                                                     dataViolateList.add(appNetworkUsagePayload
-                                                                                .getString("packageName"));
+                                                                                .getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                     if (appNetworkUsagePayload
-                                                            .getBoolean("allowBlock")) {
+                                                            .getBoolean(Constants.ALLOW_TO_BLOCK_ENABLE)) {
                                                         allowToBlockDataList.add(appNetworkUsagePayload
-                                                                                    .getString("packageName"));
+                                                                                    .getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                     }
                                                 }
                                             }
