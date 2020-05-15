@@ -3361,7 +3361,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } else {
             operation.setOperationResponse("Browser service is not available");
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            getResultPayload().add(operation);
+            getResultBuilder().build(operation);
         }
     }
 
