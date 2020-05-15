@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+  ~ All Rights Reserved.
+  ~
+  ~ Unauthorized copying/redistribution of this file, via any medium
+  ~ is strictly prohibited.
+  ~ Proprietary and confidential.
+  ~
+  ~ Licensed under the Entgra Commercial License,
+  ~ Version 1.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing,
+  ~ software distributed under the License is distributed on an
+  ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~ KIND, either express or implied.  See the License for the
+  ~ specific language governing permissions and limitations
+  ~ under the License.
+  ~
+  ~ You may obtain a copy of the License at
+  ~ https://entgra.io/licenses/entgra-commercial/1.0
+  -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Entgra デバイスマネジャ</string>
+    <string name="action_settings">設定</string>
+    <string name="title_activity_display_device_info">デバイス情報表示</string>
+    <string name="title_head_authentication_error">認証失敗</string>
+    <string name="title_head_registration_error">登録失敗</string>
+    <string name="title_head_fcm_unavailable">FCMサービス利用できません</string>
+    <string name="title_head_connection_error">接続不可能</string>
+    <string name="device_admin_disabled">デバイス管理は無効です</string>
+    <string name="device_not_compatible_error_title">エージェントを起動できません</string>
+    <string name="device_not_compatible_error">端末がルート化されており、端末のOSバージョンが4.0.3より古いため、登録できません。</string>
+    <string name="device_not_compatible_error_os">デバイスがルート化されているため、登録できません。</string>
+    <string name="device_not_compatible_error_root">デバイスがルート化されているため、登録できません。</string>
+    <string name="device_not_compatible_with_android_for_work">デバイスはAndroid For Workと互換性がありません。</string>
+    <string name="device_compatible_with_android_for_work">デバイスはAndroid For Workと互換性があります。</string>
+    <string name="title_activity_notify">アクティビティの通知</string>
+    <string name="title_activity_alert">IoTサーバーからメッセージ</string>
+    <string name="device_admin_enable_alert">これより、デバイス管理が可能になります</string>
+    <string name="background_service_message">エージェントはバックグラウンドで実行されています</string>
+    <string name="app_url">url</string>
+    <string name="app_type">タイプ</string>
+    <string name="app_schedule">スケージュール</string>
+    <string name="alarm_scheduled_operation">スケジュールした作業・操作</string>
+    <string name="alarm_scheduled_operation_payload">スケジュールした作業のペイロード</string>
+    <string name="app_uri">Uriパッケージ</string>
+    <string name="alert_message">メッセージ</string>
+    <string name="kiosk_application_package_split_regex">_</string>
+    <string name="whitelist_package_split_regex">,</string>
+    <!-- TEXT FIELD HINTS -->
+    <string name="hint_new_pin">新しいPINコード</string>
+
+    <!-- TOAST MESSAGES -->
+    <string name="toast_message_pin_change_success">PINコード変更を成功しました。</string>
+    <string name="toast_message_pin_change_failed">入力した古いPINコードが間違っています。再度入力して下さい。</string>
+    <string name="toast_message_enter_server_address">サーバーアドレスを入れて下さい（例: www.abc.com）。</string>
+    <string name="toast_error_username">ユーザー名を入れて下さい</string>
+    <string name="toast_error_password">パスワードを入れて下さい</string>
+    <string name="toast_error_kiosk_username">入力したユーザー名は、キオスクの複数ユーザーには設定されていません。</string>
+    <string name="toast_message_vpn">VPNプロファイルをデバイス管理者から受け取った</string>
+    <string name="toast_message_reboot_failed">権限が不十分なため、デバイスの再起動に失敗しました</string>
+    <string name="toast_message_disenroll">デバイスの登録が解除されました</string>
+    <string name="toast_message_disabled_reload">管理者がページの再読み込みを無効にしました</string>
+    <string name="toast_message_invalid_configurations">QRコードの設定が無効です。Androidの設定を確認して、もう一度お試しください。</string>
+    <string name="toast_message_invalid_QR_code">QRコードが無効です。もう一度お試しください。</string>
+    <string name="toast_message_invalid_server_address_from_QR_code">QRコードからのサーバーアドレスが無効です。</string>
+
+
+    <!-- INTENT EXTRAS -->
+    <string name="intent_extra_from_activity">from_activity_name</string>
+    <string name="intent_extra_regid">regid</string>
+    <string name="intent_extra_message_text">messageText</string>
+    <string name="intent_extra_message_title">messageTitle</string>
+    <string name="intent_extra_operation_id">id</string>
+    <string name="intent_extra_payload">payload</string>
+    <string name="intent_extra_fresh_reg_flag">freshRegFlag</string>
+    <string name="intent_extra_username">username</string>
+    <string name="intent_extra_ssid">ssid</string>
+    <string name="intent_extra_server">serverAddress</string>
+    <string name="intent_extra_server_port">serverPort</string>
+    <string name="intent_extra_shared_secret">sharedSecret</string>
+    <string name="intent_extra_dns">dnsServer</string>
+    <string name="intent_extra_identity">identity</string>
+    <string name="intent_extra_title">title</string>
+    <string name="intent_extra_type">type</string>
+    <string name="intent_extra_package">package</string>
+    <string name="intent_extra_name">name</string>
+    <string name="intent_extra_not_violated">notviolated</string>
+    <string name="intent_extra_enterprise">enterprise</string>
+    <string name="intent_extra_public">public</string>
+    <string name="intent_extra_stop_ringing">Your phone is ringing</string>
+    <string name="intent_extra_ring">ring</string>
+    <string name="intent_extra_profile_name">profileName</string>
+    <string name="intent_extra_enable_system_apps">enableSystemApps</string>
+    <string name="intent_extra_enable_google_play_apps">enablePlaystoreApps</string>
+    <string name="intent_extra_hide_system_apps">hideSystemApps</string>
+    <string name="intent_extra_unhide_system_apps">unhideSystemApps</string>
+    <!-- POLICY CONFIGURATION FIELDS -->
+
+    <!-- POLICY VIOLATION MESSAGES -->
+    <string name="policy_violation_password_tail">画面ロックのパスワードが現在のポリシー要件を満たしていません。パスコードを再設定してください。</string>
+    <string name="policy_violation_password_tail_wp">仕事用プロファイルの画面ロックパスワードは現在のポリシー要件を満たしていません。パスコードを再設定してください\ n</string>
+    <string name="policy_violation_title">デバイスのパスコード設定</string>
+    <string name="policy_violation_title_wp">仕事用プロファイルのパスコード設定</string>
+
+    <!-- ERROR MESSAGES -->
+    <string name="error_clear_passcode_nougat">Android Nougat (7.0 バージョン)のBYOD登録では、パスコードのクリアはサポートされていません</string>
+    <string name="error_clear_passcode">パスコードのクリアはデバイスでサポートされていません</string>
+    <string name="error_registration_failed">登録を失敗しました。</string>
+    <string name="error_unregistration_failed">登録解除を失敗しました。</string>
+    <string name="error_enrollment_failed">登録を失敗しました。</string>
+    <string name="enrollment_success">デバイスはIoTサーバーに登録されています</string>
+    <string name="unenrollment_success">デバイスはIoTサーバーから登録解除されています</string>
+    <string name="error_enrollment_failed_detail">インストールを失敗しました。管理者に連絡してください。</string>
+    <string name="error_enrollment_failed_no_default_host">自動インストールを失敗しました。デフォルトのホストが設定されていません。</string>
+    <string name="error_enrollment_failed_network_issues">ネットワークの問題のため、自動インストールを失敗しました。</string>
+    <string name="error_enrollment_failed_server_unavailable">自動インストールを失敗しました。サーバーは要求に応答できませんでした。</string>
+    <string name="error_authentication_failed">ログイン情報が正しくありません。もう一度やり直してください。</string>
+    <string name="error_kiosk_multi_user_login_failed">ログインに失敗しました。</string>
+    <string name="error_kiosk_multi_user_authentication_failed">キオスで複数ユーザーがログインに失敗しました。</string>
+    <string name="error_kiosk_multi_user_apps_not_installed">設定済みのアプリがインストールされていないため表示出来ません。</string>
+    <string name="error_kiosk_multi_user_apps_not_configured">ユーザー向けに設定されたアプリはありません。</string>
+    <string name="error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認し、省電力モードになっていないことを確認してください。</string>
+    <string name="error_for_all_unknown_registration_failures">登録できません。管理者に連絡してください。</string>
+    <string name="error_for_fcm_unavailability">エージェントはサーバーと同期するためにポーリングを使用します。</string>
+    <string name="error_for_all_unknown_authentication_failures">認証できません。管理者に連絡してください。</string>
+    <string name="error_internal_server">サーバーが使用できません。管理者に問い合わせてください。</string>
+    <string name="error_encrypt_policy">お使いのデバイスはポリシーに従って暗号化する必要があります。デバイス設定にて暗号化を可能にして下さい。</string>
+    <string name="error_app_install_policy">このアプリをデバイスにインストールする必要があります。それらをインストールして下さい。</string>
+    <string name="error_app_uninstall_policy">\以降のアプリは、IoT 管理者によってブラックリストに載せられている為、削除してください。 \n</string>
+    <string name="error_wifi_policy">\n指定組織の WIFI アカウントを使用していないので、WIFI の設定を変更してください。 \n</string>
+    <string name="error_work_profile_policy">\n作業プロファイルの設定がポリシーに従っていない可能性があります。設定変更した場合、元に戻してください。 \n</string>
+    <string name="error_runtime_permission_policy">\n 現在のランタイムアクセス許可ポリシーが管理者から指定されたポリシーから変更されました。 \n</string>
+    <string name="error_title">エラー！</string>
+    <string name="error_auto_enrollment_fail">デバイスを登録できません。</string>
+    <string name="error_enrollment_failed_incorrect_device_info">デバイス情報ペイロードの構成中、エラーが発生しました。</string>
+    <string name="error_enrollment_check_failed">登録チェックに失敗しました。管理者に連絡してください。</string>
+    <string name="error_unenrollment_failed">登録解除に失敗しました。管理者に連絡してください。</string>
+    <string name="error_unenrollment_no_response">自動登録解除に失敗しました。サーバーは登録解除要求に応答できませんでした。</string>
+    <string name="device_admin_canceled">デバイス管理者のプロンプトがユーザーによってキャンセルされました</string>
+    <!-- DIALOG TITLES AND MESSAGES -->
+    <string name="dialog_authenticate">認証中</string>
+    <string name="dialog_registering">%1$s に登録しています。</string>
+    <string name="dialog_tenant_resolving">組織の解決</string>
+    <string name="dialog_title_system_app_required">システムアプリが必要です</string>
+    <string name="dialog_please_wait">お待ちください..</string>
+    <string name="dialog_configuring_fcm">FCM の構成中。これには数分かかる場合があります。お待ちください..</string>
+    <string name="dialog_sender_id">サーバー設定の取得中</string>
+    <string name="dialog_license_agreement">ポリシーアグリーメントの取得中</string>
+    <string name="dialog_enrolling">デバイスの登録中</string>
+    <string name="dialog_unregister">IoTサーバーから登録を解除しようとしています。続行しますか?</string>
+    <string name="dialog_system_app_required">COPEユーザーとして登録を継続するには、Entgraシステムアプリをインストールしてください。</string>
+    <string name="dialog_tenants_not_available">関連付けられている組織はありません。管理者に問い合わせてください。</string>
+    <string name="dialog_select_tenant">デバイスを登録する組織を選択して下さい。</string>
+    <string name="dialog_do_not_distrub_title">「Do not disturb」モード変更の許可</string>
+    <string name="dialog_read_network_usage_title">ネットワーク使用の読み取り許可</string>
+    <string name="dialog_write_settings_title">書き込み設定を有効にするための許可</string>
+    <string name="dialog_do_not_distrub_message">ミュートなどの一部の操作にはエージェントが必要です。</string>
+    <string name="dialog_read_network_usage_message">一部の操作では、デバイス上のネットワーク使用状況を読み取る必要があります。</string>
+    <string name="dialog_write_settings_message">方向の変更などの一部の操作にはエージェントが必要です。</string>
+    <string name="message_sim_card_not_detected">SIMが検出されません。</string>
+    <string name="message_phone_number_not_provided">SIMカードから電話番号情報を提供されていません。</string>
+    <string name="message_api_level_not_support">データ使用量について、このAndroidのバージョンではサポートされていません。</string>
+
+
+    <!-- REGISTRATION -->
+
+    <!-- AGENT SETTINGS ACTIVITY -->
+
+    <!-- ALREADY REGISTERED ACTIVITY -->
+    <string name="dialog_message_unregistering">デバイスの登録解除中</string>
+    <string name="dialog_message_please_wait">お待ちください</string>
+
+    <!-- DEVICE INFO ACTIVITY -->
+    <string name="info_label_no_sim">SIMはありません。</string>
+    <string name="yes">はい</string>
+    <string name="no">いいえ</string>
+    <string name="not_rooted">ルート化されていないデバイス</string>
+    <string name="rooted">ルート化されたデバイス</string>
+    <string name="device_status_good_condition">良い状態</string>
+    <string name="device_status_dead">死んで</string>
+    <string name="device_status_over_voltage">過電圧</string>
+    <string name="device_status_failure">失敗</string>
+    <string name="device_status_wireless">無線</string>
+    <string name="device_status_unknown">未知</string>
+    <string name="device_status_usb">USB</string>
+    <string name="device_status_cold">冷たい</string>
+
+    <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
+    <string name="secret_exit_warning">セキュリティで保護されたブラウザを終了しようとしています。</string>
+
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="search">検索</string>
+
+    <!-- UI TITLES -->
+    <string name="button_ok">OK</string>
+    <string name="button_continue">続行</string>
+    <string name="button_exit">終了</string>
+    <string name="txt_message_title">Entgraデバイス管理</string>
+    <string name="company_title">Entgra</string>
+    <string name="ringing_text">デバイスが鳴っています。</string>
+    <string name="btn_sign_in">サインイン</string>
+    <string name="btn_sign_out">サインアウト</string>
+    <string name="button_agree">同意</string>
+    <string name="txt_message">IoT サーバーからのメッセージ</string>
+    <string name="txt_notification">IoT サーバーからのメッセージ</string>
+    <string name="button_cancel">キャンセル</string>
+    <string name="authentication_failed">認証に失敗しました。</string>
+    <string name="try_again">もう一度やり直してください。</string>
+    <string name="txt_registration_id_not_available">登録 ID が存在しません。</string>
+    <string name="txt_gatewayhost_missing">ゲートウェイホストが提供されていないか、事前に設定されていません。</string>
+    <string name="txt_regid_unavailable">登録 ID が存在しません。</string>
+    <string name="txt_license_not_accepted">登録をキャンセルしています。ライセンスを受け入れられていません。</string>
+    <string name="txt_policy_agreement">ポリシー契約</string>
+    <string name="txt_server_address">サーバーアドレス</string>
+    <string name="txt_organization">組織</string>
+    <string name="txt_username">ユーザー名</string>
+    <string name="txt_password">パスワード</string>
+    <string name="network_not_available_message">IoTデバイスの登録に失敗したので、インターネット接続を確認し、エージェントを再起動して下さい。</string>
+    <string name="txt_old_pin">古いPINコード</string>
+    <string name="txt_enter_pin">PINコードの入力下さい。</string>
+    <string name="txt_new_pin">PINコードの設定</string>
+    <string name="txt_start_reg">登録を開始する</string>
+    <string name="txt_start_enable_work_profile">作業プロファイルの設定</string>
+    <string name="txt_byod_enrollment">BYOD 登録</string>
+    <string name="txt_cope_enrollment">COPE登録</string>
+    <string name="txt_enroll_with_qr">QRコードで登録</string>
+    <string name="txt_namual_enrollment">手動登録</string>
+    <string name="txt_skip_to_enrolling">スキップして登録に進む。</string>
+    <string name="toast_app_installation_failed">アプリケーション削除に失敗しました。システム管理者に連絡して下さい。</string>
+    <string name="toast_app_removal_failed">アプリケーション削除に失敗しました。システム管理者に連絡して下さい。</string>
+    <string name="txt_sign_in">Entgra IoT サーバーにデバイスを登録するため、サインインしてください。</string>
+    <string name="txt_sign_in_cloud">Entgra デバイス クラウドにデバイスを登録するには、サインインしてください。</string>
+    <string name="txt_sign_up">アカウントを持っていませんか?クラウドサービスに無料でサインアップし、それを試してみてください!</string>
+    <string name="txt_sign_up_linkify">サインアップ</string>
+    <string name="txt_lblpin">このPINコードは、管理者がデバイスに対して実行する重要なリモート操作 (リモートワイプアウトなど) を承認するために使用されます。</string>
+    <string name="txt_disclaimer_title">免責事項</string>
+    <string name="txt_disclaimer">
+        このEntgraデバイス管理エージェントアプリは、デバイスの特定の管理者機能へのアクセスを必要とします。これらの管理者機能のリストと、それぞれにアクセスが必要な理由は次のとおりです。
+\n\n- すべてのデータを消去：この権限は、データの初期化オプションをリモートで使用できるようにするために必要です。
+\n\n- 画面ロックの変更：この権限は、画面ロックのタイプをリモートで変更できるようにするために必要です。
+\n\n- パスワードルールの設定：この権限は、デバイスにリモートでパスワードルールを設定できるようにするために必要です。
+\n\n- 画面ロック解除試行の監視：この権限は、不正なパスワードを使用してデバイスでのロック解除試行を検出し、ロック解除試行の回数を超えた場合にデバイスを出荷時設定にリセットできるようにするために必要です。
+\n\n- 画面のロック：この権限は、デバイスの画面をリモートでロックできるようにするために必要です。
+\n\n- 画面ロックパスワードの有効期限を設定する：この権限は、画面ロックパスワードの有効期限をリモートで設定できるようにするために必要です。
+\n\n- ストレージ暗号化の設定：この権限は、デバイスストレージのリモート暗号化を許可するために必要です。
+\n\n- カメラを無効にする：これは、デバイスでのカメラの使用をリモートで許可/禁止するために必要です。
+\n\nデバイスをEntgra IoT Serverに登録した後、デバイス管理をアクティブ化するように求められます。「アクティブ化」をクリックすると、このアプリがデバイスの上記の管理者機能にアクセスできることに同意したことになります。
+\n\nEntgraデバイス管理エージェントアプリを開いて[登録解除]をクリックするか、[設定] \-\> [セキュリティ] \-\> [デバイス管理者]に移動してEntgraデバイス管理エージェントを無効にすることで、いつでも同意を取り消すことができます。
+\n\nすべてのリモート操作は、Entgra IoTサーバーのデバイス管理コンソールからのみトリガーでき、承認されたユーザーのみが実行できます。
+\n\nEntgra IoTサーバーに送信されたすべてのデータは、承認されたユーザーのみがアクセスでき、必要に応じて完全に削除できます。
+    </string>
+
+    <string name="txt_enable_device_owner">
+        1. USBケーブルを介してモバイルデバイスをPCに接続します。\n\n
+        2. モバイルデバイスでUSBデバッグを有効にします。\n\n
+        -  デバイスのビルド番号を表示するには、[設定]に移動します。\n\n
+        -  ビルド番号を7回タップします。成功すると、「あなたは開発者になりました」というメッセージが表示されます。\n\n
+        - 戻って「開発者向けオプション」を選択します\n\n
+        - [USBデバッグを有効にする]オプションを選択します\n\n
+        - [セキュリティ]を選択して[不明なソースからインストール]を選択します。\n\n
+        - コンピューターのフォルダーにコンテンツをプロビジョニングするデバイス所有者を利用する\n\n
+        3. コマンドプロンプトを開き、次のコマンドを実行します\n\n\n
+        adb shell dpm set-device-owner
+
+    </string>
+
+    <string name="hint_retype_pin">暗証番号の再入力</string>
+    <!-- APPLICATION MANAGER -->
+    <string name="downloader_message_title">Entgraエージェントがアプリケーションをダウンロードしています。</string>
+
+    <!-- SERVER UTILITIES -->
+
+    <!-- Headings -->
+    <string name="registration_info">サーバーが別のポートで実行されている場合は、サーバーアドレスは次のようになるべきです ⇒ www.abc.com:8280。</string>
+    <string name="enable_work_profile_heading">お使いのデバイスは、仕事のためのアンドロイドをサポートしています。最初に作業プロファイルを設定し、エージェントが仕事用プロファイルを制御できるようにする。</string>
+    <string name="enroll_qr_code_instructions">お使いのデバイスは、仕事のためのアンドロイドをサポートしています。最初に作業プロファイルを設定し、エージェントが仕事用プロファイルを制御できるようにします。.\n
+    step1  \n step2 \n step3</string>
+    <string name="byod_selection_instructions">Entgra IoT サーバーは、複数の所有権プロファイルをサポートします。
+        手動セットアップ用に選択した構成を選択します。</string>
+    <string name="qr_enrollment_instructions_hading">自動 QR 登録の場合は、以下の手順に従って下さい。.\n</string>
+    <string name="qr_enrollment_instructions_1">サーバーにログインし、[デバイスの登録] ページに移動します。</string>
+    <string name="qr_enrollment_instructions_2">デバイスを登録する場合、アンドロイドデバイスタイプを選択して下さい。</string>
+    <string name="qr_enrollment_instructions_3">以降のページで QR コードの下にある [QR を使用して登録] オプションに移動します。</string>
+    <string name="qr_enrollment_instructions_4">ドロップダウンから登録プロファイルタイプをBYODかCOPEを選択して下さい 。</string>
+    <string name="qr_enrollment_instructions_5">QRをスキャンします。</string>
+    <string name="enrollment_selection_instructions_hading">Entgra IoT サーバーを使用してデバイスをセットアップします。</string>
+    <string name="enrollment_selection_instructions">QR リーダーでの登録を自動で行うか (推奨)、ウィザードを使用して手動で登録することもできます。\n</string>
+
+
+    <!-- Validation Errors -->
+
+    <!-- Operation Result -->
+    <string name="operation_type">type</string>
+    <string name="operation_status">status</string>
+    <string name="app_download_progress">app_progress</string>
+    <string name="firmware_upgrade_retry_pending">firmwareUpgradeRetryPending</string>
+    <string name="firmware_upgrade_retries">firmwareUpgradeRetries</string>
+    <string name="firmware_upgrade_response_message">firmwareUpgradeResponseMessage</string>
+    <string name="firmware_upgrade_response_id">firmwareUpgradeResponseId</string>
+    <string name="firmware_upgrade_response_status">firmwareUpgradeResponseStatus</string>
+    <string name="is_automatic_firmware_upgrade">isAutomaticFirmwareUpgrade</string>
+    <string name="firmware_upgrade_automatic_retry">autoRetry</string>
+    <string name="operation_value_null">null</string>
+    <string name="operation_install">install</string>
+    <string name="operation_uninstall">uninstall</string>
+
+    <string name="title_activity_lock">ロックアクティビティ</string>
+    <string name="txt_lock_activity">デバイスはロックされています。管理者に連絡してください。</string>
+
+    <string name="connecting">VPN が接続中..</string>
+    <string name="connected">VPN が接続されています。</string>
+    <string name="disconnected">VPN が切断されています。</string>
+    <string name="split_delimiter">,</string>
+    <!-- Android For Work User Restrictions -->
+    <string name="wipe_the_device">デバイスをワイプします。</string>
+    <string name="wipe_confirmation">デバイスをワイプしますか?</string>
+
+    <string name="authentication_successful">認証に成功しました。</string>
+    <string name="title_need_to_sign_in">認証エラー</string>
+    <string name="msg_need_to_sign_in">パスワードを入力して再度サインインしてください。</string>
+    <string name="title_app_install_request">エンタープライズ アプリのインストール</string>
+    <string name="msg_app_install_request">組織の管理者があなたの端末にエンタープライズ アプリをインストールします。</string>
+    <string name="msg_public_app_install_request">組織の管理者があなたのKIOSK端末にパブリックアプリをインストールします。通知からアプリをインストールして下さい。</string>
+    <string name="title_app_uninstall_request">アプリのアンインストール</string>
+    <string name="toast_message_lock_task_disabled">ロックモードが無効になりました。</string>
+    <string name="toast_message_lock_task_enabled">ロックモードが有効になりました。</string>
+    <string name="msg_app_uninstall_request">組織の管理者があなたの端末からアプリをアンインストールします。</string>
+    <string name="title_need_permissions">アクセス許可が足りません。</string>
+    <string name="msg_need_permissions">必要なアクセス許可を設定してください。</string>
+    <string name="title_need_location">位置情報が無効になりました。</string>
+    <string name="msg_need_location">エージェントを確実に動作させるために位置情報を有効にしてください。</string>
+    <string name="footer_text" tools:ignore="PluralsCandidate">v%1$s ©%2$d Entgra</string>
+    <string name="txt_file_info">size: %1$s | Last Modified: %2$s</string>
+    <string name="txt_last_server_sync">最後のサーバー同期</string>
+    <string name="txt_device_id">デバイス情報</string>
+    <string name="txt_device_id_message">デバイスのモデル、OSバージョン、IMEIやその他の情報を表示します。</string>
+    <string name="txt_change_pin">暗証番号(PIN)の変更</string>
+    <string name="txt_change_pin_message">PINコードを変更するにはここをクリック下さい。</string>
+    <string name="txt_unregistration">登録解除</string>
+    <string name="txt_offline_unregistration">オフライン登録解除するをKEYを入力してください。</string>
+    <string name="txt_unregistration_message">デバイスの登録解除するには、ここをクリックしてください。</string>
+    <string name="txt_agent_version">エージェントのバージョン</string>
+    <string name="txt_never">同期されていません。ここをタップして同期します。</string>
+    <string name="txt_sync">同期中..</string>
+
+    <!-- Date Util -->
+    <string name="date_util_term_less">未満</string>
+    <string name="date_util_term_a">a</string>
+    <string name="date_util_term_an">an</string>
+
+    <string name="date_util_unit_minute">分</string>
+    <string name="date_util_unit_minutes">分</string>
+    <string name="date_util_unit_hour">時間</string>
+    <string name="date_util_unit_hours">時間</string>
+    <string name="date_util_unit_day">日</string>
+    <string name="date_util_unit_days">日</string>
+    <string name="date_util_unit_month">月</string>
+    <string name="date_util_unit_months">ヶ 月</string>
+    <string name="date_util_unit_year">年</string>
+    <string name="date_util_unit_years">年</string>
+
+    <string name="date_util_prefix_about">に関しては</string>
+    <string name="date_util_prefix_over">以上</string>
+    <string name="date_util_prefix_almost">ほとんど</string>
+
+    <string name="date_util_suffix">前</string>
+
+    <!--File Transfer-->
+    <string name="NOTIFICATION_TITLE">は、Entgra IoT エージェントによって要求されました。</string>
+    <string name="NOTIFICATION_TICKER">Entgra IoTエージェント</string>
+    <string name="NOTIFICATION_ALLOW">許可</string>
+    <string name="NOTIFICATION_CANCEL">キャンセル</string>
+
+    <string name="txt_time">時間：</string>
+    <string name="txt_battery">バッテリー：</string>
+    <string name="txt_date">日付：</string>
+    <string name="txt_brightness">明るさ</string>
+    <string name="txt_0_gb">0 GB</string>
+    <string name="txt_total">合計</string>
+    <string name="txt_available">利用可能</string>
+    <string name="txt_0_mb">0 MB</string>
+    <string name="txt_battery_health">バッテリーの健全性</string>
+    <string name="txt_n_a">N/a</string>
+    <string name="txt_status">ステータス</string>
+    <string name="txt_current_cycle">現在のサイクル</string>
+    <string name="txt_usage_of_last_30_days">過去30日間の使用状況</string>
+    <string name="txt_mobile_data">モバイルデータ</string>
+    <string name="txt_wifi">Wifi</string>
+    <string name="txt_exit">終了</string>
+    <string name="txt_start">開始</string>
+    <string name="txt_launch">起動</string>
+    <string name="txt_no_apps_available">利用できるアプリがありません。</string>
+    <string name="txt_device_initializing">デバイスが初期化中されました。数分かかります。</string>
+    <string name="txt_launch_the_app">アプリを起動するにはここをクリックしてください。</string>
+    <string name="txt_dismiss">却下</string>
+    <string name="txt_pswd_reset_authorization_title">リモートパスワードのリセットを承認します。</string>
+    <string name="txt_pswd_reset_authorization_msg">リモートパスワード再設定を承認するためあなたのパスワードを入力してください。</string>
+
+    <!--Cert Install-->
+    <string name="title_cert_install_request">証明書のインストール</string>
+    <string name="msg_cert_install_request">組織の管理者があなたの端末に証明書をインストールします。</string>
+    <string name="txt_cli_provision">デバイスが ADB 経由で規定されるまで待ってください。</string>
+
+    <!--    Accessibility Service    -->
+    <string name="accessibility_service_label">エントグラ IoT リモートタッチ</string>
+    <string name="accessibility_service_description">リモートタッチ入力を有効にするには、このサービスを有効にして下さい。</string>
+    <string name="enable_device_owner">COSU又はCOPEデバイスとして最初に動作するには、Androidデバイスオーナーを有効にする必要があります。</string>
+    <string name="enabling_device_owner">デバイスオーナーの有効化</string>
+
+    <!--Entgra remote keyboard-->
+    <string name="entgra_ime">Entgraリモートキーボード</string>
+    <string name="subtype_en_US">英語 (米国)</string>
+    <string name="managed_keyboard_label">Entgra IoT リモート キーボード</string>
+    <string name="managed_keyboard_description">Entgraリモートキーボードを有効するには、これをオンにして下さい。</string>
+
+</resources>
