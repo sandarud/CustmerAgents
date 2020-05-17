@@ -132,7 +132,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.CAMERA:
@@ -221,11 +221,11 @@ public class OperationProcessor {
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
                     CommonUtils.allowUnknownSourcesForProfile(context, !operation.isEnabled());
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.VPN:
@@ -285,7 +285,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.AUTO_TIME:
@@ -308,7 +308,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.ENROLLMENT_APP_INSTALL:
@@ -333,7 +333,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported");
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
         }
