@@ -1,3 +1,8 @@
+stages:
+  - build
+  - dev_deploy
+  - deploy
+
 build:
   stage: build
   script:
@@ -5,6 +10,16 @@ build:
     - cd client
     - gradle wrapper
     - ./gradlew assemble
+  tags:
+    - Android
+  only:
+    - master@entgra/android-agent
+
+dev_deploy:
+  stage: dev_deploy
+  script:
+    - aws s3 cp /home/gitlab-runner/builds/HsMMhrA5/0/entgra/android-agent/client/client/build/outputs/apk/debug/client-debug.apk s3://entgra-installation-packs/android-agent.apk
+    - ssh -i ~/.ssh/entgra-us-east-2.pem ec2-user@ec2-18-221-170-182.us-east-2.compute.amazonaws.com 'sudo aws s3 cp s3://entgra-installation-packs/android-agent.apk /efs/iots/assets/'
   tags:
     - Android
   only:
