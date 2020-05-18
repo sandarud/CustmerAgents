@@ -554,8 +554,7 @@ public class PolicyRevokeHandler {
             String disallowedApps = Preference.
                     getString(context, Constants.AppRestriction.DISALLOWED_APPS);
             if (disallowedApps != null) {
-                String[] disallowedAppsArray = disallowedApps.split(context.
-                        getString(R.string.whitelist_package_split_regex));
+                String[] disallowedAppsArray = disallowedApps.split(Constants.COMMA_SYMBOL);
                 //Enabling previously hidden apps due to App white-list restriction.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                         (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||

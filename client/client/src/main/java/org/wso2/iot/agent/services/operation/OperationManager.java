@@ -2868,29 +2868,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
         } else if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
-            List<String> remainApps = new ArrayList<>
-                    (CommonUtils.getInstalledAppPackagesByUser(getContext()));
-            String permittedPackageName;
-            JSONObject permittedApp;
-            String whiteListAppsPref;
-            for (String packageName : remainApps) {
-                whiteListAppsPref = Preference.
-                        getString(context, Constants.AppRestriction.WHITE_LIST_APPS);
-                if (whiteListAppsPref != null) {
-                    try {
-                        JSONArray whiteListApps = new JSONArray(whiteListAppsPref);
-                        for (int i = 0; i < whiteListApps.length(); i++) {
-                            permittedApp = new JSONObject(whiteListApps.getString(i));
-                            permittedPackageName = permittedApp.
-                                    getString(Constants.AppRestriction.PACKAGE_NAME);
-                            if (!permittedPackageName.equals(packageName)) {
-                                policy.setCompliance(false);
-                                return policy;
-                            }
-                        }
-                    } catch (JSONException e) {
-                        Log.e(TAG, "Invalid JSON format..");
-                    }
+            List<String> blockedApps = Arrays
+                    .asList((Preference.getString(context, Constants.AppRestriction.DISALLOWED_APPS))
+                            .split("\\s*,\\s*"));
+            List<String> commonApps = new ArrayList<>(installedAppPackages);
+            if (commonApps.retainAll(blockedApps)) {
+                if (commonApps.size() > 0) {
+                    policy.setCompliance(false);
+                    return policy;
                 }
             }
         }
