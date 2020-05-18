@@ -595,6 +595,7 @@ public class CommonUtils {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
             appRestriction.setRestrictionType(
                     (String) payload.get(Constants.AppRestriction.RESTRICTION_TYPE));
+            appRestriction.setDeviceAppLIst((String) payload.get(Constants.AppRestriction.DEVICE_APP_LIST));
             if (!payload.isNull(Constants.AppRestriction.RESTRICTED_APPLICATIONS)) {
                 permittedApps = payload.getJSONArray(Constants.AppRestriction.RESTRICTED_APPLICATIONS);
             }

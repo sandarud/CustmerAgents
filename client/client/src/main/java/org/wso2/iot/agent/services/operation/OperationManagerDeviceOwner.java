@@ -426,6 +426,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
                 getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
 
         ArrayList appList = (ArrayList)appRestriction.getRestrictedList();
+        String[] deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        List<String> restrictedAppList = appRestriction.getRestrictedList();
         JSONArray appRestrictions = new JSONArray();
         for (Object appObj: appList) {
             JSONObject app = new JSONObject();
@@ -443,14 +445,25 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
 
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
+            StringBuilder disallowedApps = new StringBuilder();
+
+            for (String packageName : deviceAppList) {
+                if (!restrictedAppList.contains(packageName)) {
+                    getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
+                    disallowedApps.append(Constants.COMMA_SYMBOL)
+                            .append(packageName);
+                }
+            }
             Preference.putString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS, appRestrictions.toString());
-            validateInstalledApps();
+                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
+            Preference.putString(getContext(),
+                    Constants.AppRestriction.BLACK_LIST_APPS, appRestrictions.toString());
+
         } else if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
             StringBuilder disallowedApps = new StringBuilder();
             for (String packageName : appRestriction.getRestrictedList()) {
                 getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
-                disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
+                disallowedApps.append(Constants.COMMA_SYMBOL).append(packageName);
             }
             Preference.putString(getContext(),
                     Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
@@ -459,48 +472,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void validateInstalledApps() {
-        List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
-        JSONObject permittedApp;
-        String permissionName;
-        boolean isAllowed = false;
-        String permittedPackageName;
-        JSONArray whiteListApps;
-        try {
-            whiteListApps = new JSONArray(Preference.getString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS));
-            StringBuilder disallowedApps = new StringBuilder();
-            for (String packageName : alreadyInstalledApps) {
-                if (!packageName.equals(getCdmDeviceAdmin().getPackageName())) {     //Skip agent app.
-                    for (int i = 0; i < whiteListApps.length(); i++) {
-                        permittedApp = new JSONObject(whiteListApps.getString(i));
-                        permittedPackageName = permittedApp.
-                                getString(Constants.AppRestriction.PACKAGE_NAME);
-                        if (Objects.equals(permittedPackageName, packageName)) {
-                            permissionName = permittedApp.
-                                    getString(Constants.AppRestriction.RESTRICTION_TYPE);
-                            if (permissionName.equals(Constants.AppRestriction.WHITE_LIST)) {
-                                isAllowed = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!isAllowed) {
-                        disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
-                        getDevicePolicyManager().
-                                setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
-                    }
-                    isAllowed = false;
-                }
-            }
-            Preference.putString(getContext(),
-                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
-        } catch (JSONException e) {
-            Log.e(TAG, "Invalid JSON format..");
-        }
     }
 
     @Override

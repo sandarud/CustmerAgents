@@ -46,6 +46,7 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -606,35 +607,31 @@ public class OperationManagerWorkProfile extends OperationManager {
     @Override
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
+        String[] deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        List<String> restrictedAppList = appRestriction.getRestrictedList();
         if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
             StringBuilder disallowedApps = new StringBuilder();
             for (String packageName : appRestriction.getRestrictedList()) {
                 setApplicationHidden(packageName, true);
-                disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
+                disallowedApps.append(Constants.COMMA_SYMBOL).append(packageName);
             }
             Preference.putString(getContext(),
                     Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
             Preference.putString(getContext(),
                     Constants.AppRestriction.BLACK_LIST_APPS, appRestriction.toString());
         } else if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
-            ArrayList appList = (ArrayList) appRestriction.getRestrictedList();
-            JSONArray whiteListApps = new JSONArray();
-            for (Object appObj : appList) {
-                JSONObject app = new JSONObject();
-                try {
-                    app.put(Constants.AppRestriction.PACKAGE_NAME, appObj.toString());
-                    app.put(Constants.AppRestriction.RESTRICTION_TYPE, Constants.AppRestriction.WHITE_LIST);
-                    whiteListApps.put(app);
-                } catch (JSONException e) {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse("Error in parsing app white-list payload.");
-                    getResultBuilder().build(operation);
-                    throw new AndroidAgentException("Invalid JSON format for app white-list bundle.", e);
+            StringBuilder disallowedApps = new StringBuilder();
+
+            for (String packageName : deviceAppList) {
+                if (!restrictedAppList.contains(packageName)) {
+                    getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
+                    disallowedApps.append(Constants.COMMA_SYMBOL)
+                            .append(packageName);
                 }
             }
-            Preference.putString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS, whiteListApps.toString());
-            validateInstalledApps();
+            Preference.putString(getContext(), Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
+            Preference.putString(getContext(), Constants.AppRestriction.BLACK_LIST_APPS, appRestriction.toString());
+
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
@@ -715,7 +712,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                         }
                     }
                     if (!isAllowed) {
-                        disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
+                        disallowedApps.append(Constants.COMMA_SYMBOL).append(packageName);
                         setApplicationHidden(packageName, true);
                     }
                     isAllowed = false;

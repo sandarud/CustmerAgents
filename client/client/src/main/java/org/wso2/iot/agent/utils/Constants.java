@@ -148,6 +148,7 @@ public class Constants {
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
     public static final String AT_SYMBOL = "@";
+    public static final String COMMA_SYMBOL = ",";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -852,6 +853,7 @@ public class Constants {
 
     public static final class AppRestriction {
         public static final String RESTRICTION_TYPE = "restriction-type";
+        public static final String DEVICE_APP_LIST = "deviceAppList";
         public static final String RESTRICTED_APPLICATIONS = "restricted-applications";
         public static final String WHITE_LIST = "white-list";
         public static final String BLACK_LIST = "black-list";

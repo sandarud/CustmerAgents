@@ -558,15 +558,20 @@ public class OperationManagerCOSU extends OperationManager {
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
 
+        String[] deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        List<String> restrictedAppList = appRestriction.getRestrictedList();
+
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
-            List<String> installedAppPackagesByUser = CommonUtils.getInstalledAppPackagesByUser(getContext());
-            List<String> toBeHideApps = new ArrayList<>(installedAppPackagesByUser);
-            toBeHideApps.removeAll(appRestriction.getRestrictedList());
-            toBeHideApps.remove(Constants.SYSTEM_SERVICE_PACKAGE);
-            toBeHideApps.remove(Constants.AGENT_PACKAGE);
-            for (String packageName : toBeHideApps) {
-                CommonUtils.callSystemApp(getContext(), operation.getCode(), "false", packageName);
+            StringBuilder disallowedApps = new StringBuilder();
+
+            for (String packageName : deviceAppList) {
+                if (!restrictedAppList.contains(packageName)) {
+                    getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
+                    disallowedApps.append(Constants.COMMA_SYMBOL)
+                            .append(packageName);
+                }
             }
+            Preference.putString(getContext(), Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
         } else if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
 
             for (String packageName : appRestriction.getRestrictedList()) {
