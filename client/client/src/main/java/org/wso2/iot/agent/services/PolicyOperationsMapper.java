@@ -150,6 +150,8 @@ public class PolicyOperationsMapper {
                 return buildCertAddOperation(operation);
 			case Constants.Operation.SECURE_BROWSER:
 				return buildSecureBrowserOperation(operation);
+			case Constants.Operation.USER_PERIPHERALS:
+				return buildUserPeripherals(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -322,6 +324,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildSecureBrowserOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildUserPeripherals(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

@@ -316,6 +316,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
                     break;
+                case Constants.Operation.USER_PERIPHERALS:
+                    revokeUserPeripheralsPolicy();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -791,5 +794,12 @@ public class PolicyRevokeHandler {
         public void onServiceDisconnected(ComponentName name) {
             service = null;
         }
+    }
+
+    private void revokeUserPeripheralsPolicy() {
+        Preference.removePreference(context, Constants.PreferenceFlag.USER_PERIPHERALS_PAYLOAD);
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION);
+        context.startService(serviceIntent);
     }
 }

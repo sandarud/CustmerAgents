@@ -304,6 +304,12 @@ public class Constants {
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
+    //User peripherals policy
+    public static final String BLUETOOTH_PERIPHERALS = "bluetoothPeripherals";
+    public static final String BLUETOOTH_DEVICES = "bluetooth-devices";
+    public static final String WHITELIST = "WHITELIST";
+    public static final String BLACKLIST = "BLACKLIST";
+
     /**
      * Log publishers
      */
@@ -396,6 +402,7 @@ public class Constants {
         public static final String NOTIFICATION = "NOTIFICATION";
         public static final String DISPLAY_MESSAGE_CONFIGURATION = "DISPLAY_MESSAGE_CONFIGURATION";
         public static final String INSTALL_APPLICATION_BUNDLE = "INSTALL_APPLICATION_BUNDLE";
+        public static final String USER_PERIPHERALS = "USER_PERIPHERALS";
         public static final String WEBCLIP = "WEBCLIP";
         public static final String INSTALL_GOOGLE_APP = "INSTALL_GOOGLE_APP";
         public static final String POLICY_BUNDLE = "POLICY_BUNDLE";
@@ -802,6 +809,10 @@ public class Constants {
 
         public static final String APP_USAGE_LAST_HOUR_START = "appUsageLastHourStart";
         public static final String APP_USAGE_LAST_DAY_START = "appUsageLastDayStart";
+
+        public static final String BLUETOOTH_RECEIVER_REGISTER_ACTION = "BLUETOOTH_RECEIVER_REGISTER_ACTION";
+        public static final String BLUETOOTH_RECEIVER_UNREGISTER_ACTION = "BLUETOOTH_RECEIVER_UNREGISTER_ACTION";
+        public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
 
         private PreferenceFlag() {
             throw new AssertionError();
