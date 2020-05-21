@@ -424,9 +424,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.
                 getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
-
+        String[] deviceAppList = new String[0];
         ArrayList appList = (ArrayList)appRestriction.getRestrictedList();
-        String[] deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        if (appRestriction.getDeviceAppList() != null) {
+            deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        }
         List<String> restrictedAppList = appRestriction.getRestrictedList();
         JSONArray appRestrictions = new JSONArray();
         for (Object appObj: appList) {

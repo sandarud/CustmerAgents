@@ -558,7 +558,10 @@ public class OperationManagerCOSU extends OperationManager {
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
 
-        String[] deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        String[] deviceAppList = new String[0];
+        if (appRestriction.getDeviceAppList() != null) {
+            deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        }
         List<String> restrictedAppList = appRestriction.getRestrictedList();
 
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
