@@ -324,6 +324,9 @@ public class OperationProcessor {
                 // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 break;
+            case Constants.Operation.USER_PERIPHERALS:
+                operationManager.configurePeripherals(operation);
+                break;
             case Constants.Operation.SECURE_BROWSER:
                 operationManager.sendSecureBrowserPolicy(operation);
                 break;

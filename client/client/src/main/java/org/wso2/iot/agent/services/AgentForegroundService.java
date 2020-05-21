@@ -22,6 +22,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -70,6 +71,7 @@ public class AgentForegroundService extends Service {
     private ConnectivityManager.NetworkCallback networkCallback;
     private ConnectivityManager connectivityManager;
     private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
+    private BluetoothStatusReceiver bluetoothStatusReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -280,6 +282,15 @@ public class AgentForegroundService extends Service {
                 if (deviceTimeChangeReceiver != null) {
                     unregisterReceiver(deviceTimeChangeReceiver);
                 }
+            } else if (Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION.equals(intent.getAction())) {
+                IntentFilter intentFilter = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+                intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+                bluetoothStatusReceiver = new BluetoothStatusReceiver();
+                registerReceiver(bluetoothStatusReceiver, intentFilter);
+            } else if (Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION.equals(intent.getAction())) {
+                if (bluetoothStatusReceiver != null) {
+                    unregisterReceiver(bluetoothStatusReceiver);
+                }
             }
         }
 
@@ -365,6 +376,7 @@ public class AgentForegroundService extends Service {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             stopService(serviceIntent);
         }
+
         stopSelf();
     }
 

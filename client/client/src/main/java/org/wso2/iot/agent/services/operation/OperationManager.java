@@ -33,6 +33,8 @@ import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -70,6 +72,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
@@ -137,6 +140,7 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
@@ -1328,6 +1332,44 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "configureWifi executed.");
+        }
+    }
+
+    void configurePeripherals(Operation operation) {
+        if (operation.getPayLoad() != null) {
+            Preference.putString(context, Constants.PreferenceFlag.USER_PERIPHERALS_PAYLOAD,
+                    operation.getPayLoad().toString());
+
+            JsonParser parser = new JsonParser();
+            JsonObject policyPayload = (JsonObject) parser.parse(operation.getPayLoad().toString());
+
+            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+
+            String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
+
+            if (pairedDevices.size() > 0) {
+                // There are paired devices. Get the name and address of each paired device.
+                for (BluetoothDevice bluetoothDevice : pairedDevices) {
+                    Log.d("BLUETOOTH_DEVICES", bluetoothDevice.getAddress());
+                    String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
+                    if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
+                            !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                    .contains(deviceHardwareAddress)) {
+                        bluetoothDevice.removeBond();
+                    } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
+                            policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                    .contains(deviceHardwareAddress)) {
+                        bluetoothDevice.removeBond();
+                    }
+                }
+            }
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION);
+            context.startService(serviceIntent);
+
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
         }
     }
 
@@ -2841,6 +2883,44 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         } else {
             policy.setCompliance(true);
             Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, false);
+        }
+        return policy;
+    }
+
+
+    /**
+     * Checks user peripherals policy on device
+     *
+     * @param operation Operation object
+     * @param policy ComplianceFeature object.
+     * @return {@link ComplianceFeature} ComplianceFeature object
+     */
+    public ComplianceFeature checkUserPeripheralsPolicy(Operation operation, ComplianceFeature policy) {
+
+        BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+        Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+
+        JsonParser parser = new JsonParser();
+        JsonObject policyPayload = (JsonObject) parser.parse(operation.getPayLoad().toString());
+
+        String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
+
+        if (pairedDevices.size() > 0) {
+            // There are paired devices. Get the name and address of each paired device.
+            for (BluetoothDevice bluetoothDevice : pairedDevices) {
+                String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
+                if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
+                        !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                .contains(deviceHardwareAddress)) {
+                    policy.setCompliance(false);
+                } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
+                        policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                .contains(deviceHardwareAddress)) {
+                    policy.setCompliance(false);
+                } else {
+                    policy.setCompliance(true);
+                }
+            }
         }
         return policy;
     }
