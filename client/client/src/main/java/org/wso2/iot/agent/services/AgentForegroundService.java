@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *        http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -227,59 +232,67 @@ public class AgentForegroundService extends Service {
             Log.d(TAG, "Starting service with ID: " + startId);
         }
 
-        if (intent != null) {
+        if (intent != null && intent.getAction() != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, " Action: " + intent.getAction());
             }
-            if (Constants.AGENT_FOREGROUND_STOP_ACTION.equals(intent.getAction())) {
-                stopAgentService();
-                return START_NOT_STICKY;
-            } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
-                if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
-                        .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
-                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
-                            intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
-                    accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
-                    Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+            Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+            switch (intent.getAction()) {
+                case Constants.AGENT_FOREGROUND_STOP_ACTION:
+                    stopAgentService();
+                    return START_NOT_STICKY;
+                case Constants.AGENT_ACTIVATE_ACTION:
+                    enrollmentServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                    startService(enrollmentServiceIntent);
+                    return START_NOT_STICKY;
+                case Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION:
+                    if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
+                            .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
+                        Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
+                        accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
+                        enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
+                        startService(enrollmentServiceIntent);
+                        bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
+
+                        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
+                                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                            Intent kioskIntent = new Intent(this, KioskActivity.class);
+                            kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(kioskIntent);
+                        }
+
+                    } else {
+                        Intent launchAgentIntent = new Intent(this, SplashActivity.class);
+                        launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(launchAgentIntent);
+                        stopAgentService();
+                    }
+                    return START_NOT_STICKY;
+                case Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION:
                     enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
                     startService(enrollmentServiceIntent);
-                    bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
-
-                    if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
-                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-                        Intent kioskIntent = new Intent(this, KioskActivity.class);
-                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(kioskIntent);
+                    bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
+                    return START_NOT_STICKY;
+                case Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION:
+                    registerNetworkCallbackMethod();
+                    break;
+                case Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION:
+                    unregisterNetworkCallbackMethod();
+                    break;
+                case Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION:
+                    IntentFilter intentFilter = new IntentFilter();
+                    intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+                    intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
+                    intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+                    deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
+                    registerReceiver(deviceTimeChangeReceiver, intentFilter);
+                    break;
+                case Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION:
+                    if (deviceTimeChangeReceiver != null) {
+                        unregisterReceiver(deviceTimeChangeReceiver);
                     }
-
-                } else {
-                    Intent launchAgentIntent = new Intent(this, SplashActivity.class);
-                    launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(launchAgentIntent);
-                    stopAgentService();
-                }
-                return START_NOT_STICKY;
-            } else if (Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION.equals(intent.getAction())) {
-                Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
-                enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
-                startService(enrollmentServiceIntent);
-                bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
-                return START_NOT_STICKY;
-            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION.equals(intent.getAction())) {
-                registerNetworkCallbackMethod();
-            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION.equals(intent.getAction())) {
-                unregisterNetworkCallbackMethod();
-            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION.equals(intent.getAction())) {
-                IntentFilter intentFilter = new IntentFilter();
-                intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-                intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
-                intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
-                deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
-                registerReceiver(deviceTimeChangeReceiver, intentFilter);
-            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION.equals(intent.getAction())) {
-                if (deviceTimeChangeReceiver != null) {
-                    unregisterReceiver(deviceTimeChangeReceiver);
-                }
+                    break;
             }
         }
 

@@ -111,7 +111,7 @@ public class WebSocketSessionHandler {
         }
         URI uri;
         String remoteEndpoint = serverURL + Constants.REMOTE_SESSION_DEVICE_ENDPOINT_CONTEXT + "/" +
-                CommonUtils.getAndroidId(context) + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
+                CommonUtils.getDeviceId(context) + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
         try {
             uri = new URI(remoteEndpoint);
             Log.i(TAG, "web socket session connected for operation id:" + operationId);

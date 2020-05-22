@@ -36,6 +36,10 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.StringRequest;
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
@@ -50,8 +54,11 @@ import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
+import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
+import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.authentication.AuthenticationService;
 import org.wso2.iot.agent.services.authentication.AuthenticationServiceFactory;
 import org.wso2.iot.agent.services.location.LocationService;
@@ -60,6 +67,9 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.HashMap;
 import java.util.Map;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
@@ -165,9 +175,90 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.i(TAG, "Background enrollment service started with action: " +
-                ((intent != null) ? intent.getAction() : "null"));
+        Log.i(TAG, "Background enrollment service started");
+        if (intent != null && intent.getAction() != null) {
+            Log.i(TAG, "Start Action: " + intent.getAction());
+            switch (intent.getAction()) {
+                case Constants.AGENT_ACTIVATE_ACTION:
+                    String token = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN);
+                    if (token == null) {
+                        if (Constants.ACTIVATION_TOKEN == null) {
+                            // TODO: Start activity to ask token from the user
+                            return START_NOT_STICKY;
+                        } else {
+                            token = Constants.ACTIVATION_TOKEN;
+                            Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN, token);
+                        }
+                    }
+                    try {
+                        initiateActivation(token);
+                    } catch (AndroidAgentException | UnsupportedEncodingException e) {
+                        Log.e(TAG, "Activation failed", e);
+                    }
+                    break;
+            }
+        }
         return START_STICKY;
+    }
+
+    private void initiateActivation(String token) throws AndroidAgentException, UnsupportedEncodingException {
+        StringBuilder properties = new StringBuilder();
+        for (String propName : Constants.ACTIVATION_PROPERTIES) {
+            properties.append(propName)
+                    .append("=")
+                    .append(CommonUtils.getDeviceIdProperty(this, propName))
+                    .append("&");
+        }
+        properties.deleteCharAt(properties.length() - 1);
+
+        String gatewayUrl = CommonUtils.getServerURL(EnrollmentService.this);
+        if (gatewayUrl != null && !gatewayUrl.endsWith("/")) {
+            gatewayUrl += "/";
+        }
+
+        final String configEndpoint = gatewayUrl + Constants.DYNAMIC_CONFIG_ENDPOINT +
+                "?properties=" + URLEncoder.encode(properties.toString(), "UTF-8");
+
+        RequestQueue queue;
+        try {
+            if (IdentityProxy.getInstance().getContext() == null){
+                IdentityProxy.getInstance().setContext(getApplicationContext());
+            }
+            queue = ServerUtilities.getCertifiedHttpClient(configEndpoint);
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+            return;
+        }
+
+        if (gatewayUrl != null && gatewayUrl.endsWith("/")) {
+            gatewayUrl = gatewayUrl.substring(0, gatewayUrl.length() - 1);
+        }
+
+        final String finalGatewayUrl = gatewayUrl;
+        StringRequest request = new StringRequest(Request.Method.GET, configEndpoint,
+                response -> {
+                    try {
+                        JSONObject respObj = new JSONObject(response);
+                        Preference.putString(EnrollmentService.this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                Constants.DEFAULT_OWNERSHIP);
+                        startEnrollment(finalGatewayUrl, respObj.getString("accessToken"));
+                    } catch (JSONException | RemoteException e) {
+                        Log.e(TAG, "Error occurred when initiating enrolment", e);
+                    }
+                },
+                error -> Log.e(TAG, error.toString())) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", token);
+                return headers;
+            }
+        };
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
+                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_RETRY_COUNT,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        queue.add(request);
     }
 
     public void licenseAcceptance(boolean isAccepted) {
@@ -378,7 +469,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS);
                 Preference.putString(this, Constants.PreferenceFlag.REG_ID,
-                        CommonUtils.getAndroidId(this));
+                        CommonUtils.getDeviceId(this));
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)
                         || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
@@ -453,7 +544,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private void finishRegistration() {
         String registrationId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
-            registrationId = CommonUtils.getAndroidId(this);
+            registrationId = CommonUtils.getDeviceId(this);
             Preference.putString(this, Constants.PreferenceFlag.REG_ID, registrationId);
         }
         Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
@@ -655,7 +746,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private void registerDevice() {
         Log.i(TAG, "EMM auto enrollment, registration started.");
         DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(this);
-        String deviceIdentifier = CommonUtils.getAndroidId(this);
+        String deviceIdentifier = CommonUtils.getDeviceId(this);
         Preference.putString(this, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
         String type = Preference.getString(this,
                 Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
@@ -708,17 +799,17 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         } else {
             FirebaseInstanceId.getInstance()
                     .getInstanceId().addOnSuccessListener(instanceIdResult -> {
-                        String token1 = instanceIdResult.getToken();
-                        Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
-                        try {
-                            sendRegistrationId();
-                        } catch (AndroidAgentException e) {
-                            Log.e(TAG, "Error while sending registration Id");
-                        }
-                    }).addOnFailureListener(e -> {
-                        Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
-                        finishRegistration();
-                    });
+                String token1 = instanceIdResult.getToken();
+                Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
+                try {
+                    sendRegistrationId();
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error while sending registration Id");
+                }
+            }).addOnFailureListener(e -> {
+                Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
+                finishRegistration();
+            });
         }
     }
 
@@ -735,7 +826,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         deviceInfoPayload.build();
 
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
-        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(this);
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getDeviceId(this);
         CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
                 replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);
     }

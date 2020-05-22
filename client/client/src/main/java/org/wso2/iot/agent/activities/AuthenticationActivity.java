@@ -536,7 +536,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         //adding device-specific scope
-        String deviceScope = "device_" + CommonUtils.getAndroidId(this);
+        String deviceScope = "device_" + CommonUtils.getDeviceId(this);
         info.setScopes(deviceScope);
 
         if (tenantDomainExists) {
@@ -1241,7 +1241,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         progressDialog = ProgressDialog.show(this, authenticationTitle, getResources().
                 getString(R.string.dialog_message_please_wait), true);
         String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-                CommonUtils.getAndroidId(this);
+                CommonUtils.getDeviceId(this);
         ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
         apiRegistrationProfile.setApplicationName(applicationName);
         apiRegistrationProfile.setIsAllowedToAllDomains(false);

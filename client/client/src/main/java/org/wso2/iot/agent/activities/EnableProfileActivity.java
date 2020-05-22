@@ -343,7 +343,7 @@ public class EnableProfileActivity extends Activity {
                             Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
                     Preference.putString(EnableProfileActivity.this,
                             Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
-                            CommonUtils.getAndroidId(context));
+                            CommonUtils.getDeviceId(context));
                     startRegistration();
                 } else {
                     Log.e(TAG, "Lost network during Google account creation.");

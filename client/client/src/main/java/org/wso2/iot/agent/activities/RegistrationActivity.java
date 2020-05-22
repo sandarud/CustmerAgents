@@ -159,7 +159,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 									Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
 							Preference.putString(RegistrationActivity.this,
 									Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
-									CommonUtils.getAndroidId(context));
+									CommonUtils.getDeviceId(context));
 							registerDevices();
 						} else {
 							Log.e(TAG, "Lost network during Google account creation.");
@@ -218,7 +218,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	private void registerDevices() {
 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
-		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
+		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getDeviceId(context));
 
 		String type = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
 		String username = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_USERNAME);
@@ -377,7 +377,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 			String responseStatus;
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
-				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
+				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getDeviceId(context));
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 
 					CommonDialogUtils.stopProgressDialog(progressDialog);
