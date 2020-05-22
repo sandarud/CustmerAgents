@@ -30,6 +30,7 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.utils.Constants;
 
 public class AppLockActivity extends Activity {
 
@@ -47,8 +48,8 @@ public class AppLockActivity extends Activity {
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
 
-            if (extras.containsKey(getResources().getString(R.string.intent_extra_message_text))) {
-                message = extras.getString(getResources().getString(R.string.intent_extra_message_text));
+            if (extras.containsKey(Constants.INTENT_EXTRA_MESSAGE_TEXT)) {
+                message = extras.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
             }
         }
 

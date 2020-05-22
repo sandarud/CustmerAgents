@@ -42,6 +42,7 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.utils.Constants;
 
 public class RingActivity extends AppCompatActivity {
     private static final int DEFAULT_FLAG = 0;
@@ -75,19 +76,19 @@ public class RingActivity extends AppCompatActivity {
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
 
-            if (extras.containsKey(getResources().getString(R.string.intent_extra_message_title))) {
-                messageTitle = extras.getString(getResources().getString(R.string.intent_extra_message_title));
+            if (extras.containsKey(Constants.INTENT_EXTRA_MESSAGE_TITLE)) {
+                messageTitle = extras.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
             } else {
                 messageTitle = getResources().getString(R.string.txt_message_title);
             }
 
-            if (extras.containsKey(getResources().getString(R.string.intent_extra_message_text))) {
-                messageText = extras.getString(getResources().getString(R.string.intent_extra_message_text));
+            if (extras.containsKey(Constants.INTENT_EXTRA_MESSAGE_TEXT)) {
+                messageText = extras.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
             } else {
                 messageText = getResources().getString(R.string.txt_message);
             }
 
-            String type = extras.getString(getResources().getString(R.string.intent_extra_type));
+            String type = extras.getString(Constants.INTENT_EXTRA_TYPE);
 
             if (DEVICE_OPERATION_RING.equalsIgnoreCase(type)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -98,7 +99,7 @@ public class RingActivity extends AppCompatActivity {
             }
         }
         if (extras != null) {
-            extras.containsKey(getResources().getString(R.string.intent_extra_operation_id));
+            extras.containsKey(Constants.INTENT_EXTRA_OPERATION_ID);
         }
         txtMessageTitle.setText(messageTitle);
         txtMessage.setText(messageText);

@@ -46,7 +46,6 @@
     <string name="alarm_scheduled_operation_payload">scheduledOperationPayload</string>
     <string name="app_uri">packageUri</string>
     <string name="alert_message">Message</string>
-    <string name="kiosk_application_package_split_regex">_</string>
     <!-- TEXT FIELD HINTS -->
     <string name="hint_new_pin">New PIN Code</string>
 
@@ -65,36 +64,6 @@
     <string name="toast_message_invalid_QR_code">Invalid QR Code.Please try again.</string>
     <string name="toast_message_invalid_server_address_from_QR_code">Invalid server address from QR code.</string>
 
-
-    <!-- INTENT EXTRAS -->
-    <string name="intent_extra_from_activity">from_activity_name</string>
-    <string name="intent_extra_regid">regid</string>
-    <string name="intent_extra_message_text">messageText</string>
-    <string name="intent_extra_message_title">messageTitle</string>
-    <string name="intent_extra_operation_id">id</string>
-    <string name="intent_extra_payload">payload</string>
-    <string name="intent_extra_fresh_reg_flag">freshRegFlag</string>
-    <string name="intent_extra_username">username</string>
-    <string name="intent_extra_ssid">ssid</string>
-    <string name="intent_extra_server">serverAddress</string>
-    <string name="intent_extra_server_port">serverPort</string>
-    <string name="intent_extra_shared_secret">sharedSecret</string>
-    <string name="intent_extra_dns">dnsServer</string>
-    <string name="intent_extra_identity">identity</string>
-    <string name="intent_extra_title">title</string>
-    <string name="intent_extra_type">type</string>
-    <string name="intent_extra_package">package</string>
-    <string name="intent_extra_name">name</string>
-    <string name="intent_extra_not_violated">notviolated</string>
-    <string name="intent_extra_enterprise">enterprise</string>
-    <string name="intent_extra_public">public</string>
-    <string name="intent_extra_stop_ringing">Your phone is ringing</string>
-    <string name="intent_extra_ring">ring</string>
-    <string name="intent_extra_profile_name">profileName</string>
-    <string name="intent_extra_enable_system_apps">enableSystemApps</string>
-    <string name="intent_extra_enable_google_play_apps">enablePlaystoreApps</string>
-    <string name="intent_extra_hide_system_apps">hideSystemApps</string>
-    <string name="intent_extra_unhide_system_apps">unhideSystemApps</string>
     <!-- POLICY CONFIGURATION FIELDS -->
 
     <!-- POLICY VIOLATION MESSAGES -->
@@ -139,6 +108,7 @@
     <string name="error_unenrollment_no_response">Auto unenrollment failed, server failed to respond to the unenrollment request.</string>
     <string name="device_admin_canceled">Device admin prompt canceled by the user</string>
     <!-- DIALOG TITLES AND MESSAGES -->
+    <string name="dialog_device_ringing">Your phone is ringing</string>
     <string name="dialog_authenticate">Authenticating</string>
     <string name="dialog_registering">Registering with %1$s</string>
     <string name="dialog_tenant_resolving">Resolving Organizations</string>

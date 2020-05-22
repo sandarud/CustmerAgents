@@ -154,8 +154,8 @@ public class OperationManagerBYOD extends OperationManager {
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -234,7 +234,7 @@ public class OperationManagerBYOD extends OperationManager {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
 
-                if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
+                if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
                     if (data.has(Constants.EXTRA_SCHEDULE)) {
                         schedule = data.getString(Constants.EXTRA_SCHEDULE);
@@ -246,7 +246,7 @@ public class OperationManagerBYOD extends OperationManager {
                         packageName = data.getString(Constants.APP_IDENTIFIER);
                     }
                     getApplicationManager().installApp(appUrl, schedule, operation, packageName);
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                } else if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_PUBLIC)) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     getResultBuilder().build(operation);
@@ -256,12 +256,12 @@ public class OperationManagerBYOD extends OperationManager {
                             operation.getCode());
                     triggerGooglePlayApp(operation.getId(), appUrl);
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP) ){
-                    name = data.getString(getContextResources().getString(R.string.intent_extra_name));
+                    name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
-                    payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                    payload.put(getContextResources().getString(R.string.intent_extra_title), name);
+                    payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                    payload.put(Constants.INTENT_EXTRA_TITLE, name);
                     payload.put(getContextResources().getString(R.string.operation_type), operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
@@ -377,15 +377,15 @@ public class OperationManagerBYOD extends OperationManager {
                 for (DeviceAppInfo app : apps) {
                     JSONObject result = new JSONObject();
 
-                    result.put(getContextResources().getString(R.string.intent_extra_name), app.getAppname());
-                    result.put(getContextResources().getString(R.string.intent_extra_package),
+                    result.put(Constants.INTENT_EXTRA_NAME, app.getAppname());
+                    result.put(Constants.INTENT_EXTRA_PACKAGE,
                             app.getPackagename());
                     if (identity.trim().equals(app.getPackagename())) {
-                        result.put(getContextResources().getString(R.string.intent_extra_not_violated), false);
-                        result.put(getContextResources().getString(R.string.intent_extra_package),
+                        result.put(Constants.INTENT_EXTRA_NOT_VIOLATED, false);
+                        result.put(Constants.INTENT_EXTRA_PACKAGE,
                                 app.getPackagename());
                     } else {
-                        result.put(getContextResources().getString(R.string.intent_extra_not_violated), true);
+                        result.put(Constants.INTENT_EXTRA_NOT_VIOLATED, true);
                     }
                     appList.put(result);
                 }

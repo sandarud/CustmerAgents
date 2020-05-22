@@ -412,27 +412,24 @@ public class PolicyRevokeHandler {
         try {
             JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
-                    enableSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_enable_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS)) {
+                    enableSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS);
                     String[] systemAppList = enableSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
                         setApplicationHidden(packageName, true);
                     }
                 }
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_hide_system_apps))) {
-                    hideSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_hide_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS)) {
+                    hideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS);
                     String[] systemAppList = hideSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
                         setApplicationHidden(packageName, false);
                     }
                 }
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
-                    showSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_unhide_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_UN_HIDE_APPS)) {
+                    showSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_UN_HIDE_APPS);
                     String[] systemAppList = showSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
@@ -440,9 +437,8 @@ public class PolicyRevokeHandler {
                     }
                 }
             }
-            if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_google_play_apps))) {
-                googlePlayAppsData = (String) profileData.get(resources.getString(
-                        R.string.intent_extra_enable_google_play_apps));
+            if (!profileData.isNull(Constants.INTENT_EXTRA_PLAY_APPS)) {
+                googlePlayAppsData = (String) profileData.get(Constants.INTENT_EXTRA_PLAY_APPS);
                 String[] systemAppList = googlePlayAppsData.split(resources.getString(
                         R.string.split_delimiter));
                 for (String packageName : systemAppList) {
@@ -632,8 +628,8 @@ public class PolicyRevokeHandler {
         String SSID = null;
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
-            if (!wifiData.isNull(resources.getString(R.string.intent_extra_ssid))) {
-                SSID = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
+            if (!wifiData.isNull(Constants.INTENT_EXTRA_SSID)) {
+                SSID = (String) wifiData.get(Constants.INTENT_EXTRA_SSID);
             }
 
             WiFiConfig config = new WiFiConfig(context.getApplicationContext());
