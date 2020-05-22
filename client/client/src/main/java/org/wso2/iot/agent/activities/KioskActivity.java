@@ -539,7 +539,7 @@ public class KioskActivity extends Activity {
         String appList = Preference.
                 getString(KioskActivity.this, Constants.KIOSK_APP_PACKAGE_NAME);
         if (!TextUtils.isEmpty(appList)) {
-            String[] packageName = appList.split(getString(R.string.kiosk_application_package_split_regex));
+            String[] packageName = appList.split(Constants.UNDERSCORE_SYMBOL);
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
             if (launchIntent != null) {
@@ -575,7 +575,7 @@ public class KioskActivity extends Activity {
                 String appList = Preference.
                         getString(KioskActivity.this, Constants.KIOSK_APP_PACKAGE_NAME);
                 if (!TextUtils.isEmpty(appList)) {
-                    String[] packageNames = appList.split(getString(R.string.kiosk_application_package_split_regex));
+                    String[] packageNames = appList.split(Constants.UNDERSCORE_SYMBOL);
                     packageName = packageNames[packageNames.length - 1];
                 }
                 applicationManager.installApp(appUrl, null, null, packageName);

@@ -276,7 +276,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		Intent intent =
 				new Intent(RegistrationActivity.this,
 				           AlreadyRegisteredActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_fresh_reg_flag), true);
+		intent.putExtra(Constants.INTENT_EXTRA_REFRESH_REG_FLAG, true);
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();
@@ -286,7 +286,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
 		Intent intent =
 				new Intent(RegistrationActivity.this, KioskActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_fresh_reg_flag), true);
+		intent.putExtra(Constants.INTENT_EXTRA_REFRESH_REG_FLAG, true);
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();
@@ -494,7 +494,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 	private void loadAuthenticationActivity() {
 		Preference.clearPreferences(this);
 		Intent intent = new Intent( RegistrationActivity.this, AuthenticationActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity), RegistrationActivity.class.getSimpleName());
+		intent.putExtra(Constants.FROM_ACTIVITY_NAME, RegistrationActivity.class.getSimpleName());
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();

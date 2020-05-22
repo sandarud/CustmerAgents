@@ -817,7 +817,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         resultBuilder.build(operation);
         Intent ringInt = new Intent(context, RingActivity.class);
         ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
-        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
         ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
                          Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
         context.startActivity(ringInt);
@@ -1531,8 +1531,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         try {
             JSONObject webClipData = new JSONObject(operation.getPayLoad().toString());
-            appUrl = webClipData.getString(resources.getString(R.string.intent_extra_identity));
-            title = webClipData.getString(resources.getString(R.string.intent_extra_title));
+            appUrl = webClipData.getString(Constants.INTENT_EXTRA_IDENTITY);
+            title = webClipData.getString(Constants.INTENT_EXTRA_TITLE);
             operationType = webClipData.getString(resources.getString(R.string.operation_type));
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -1741,11 +1741,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(Constants.EXTRA_URL);
-                String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                String name = appData.getString(Constants.INTENT_EXTRA_NAME);
                 String operationType = getContextResources().getString(R.string.operation_uninstall);
                 JSONObject payload = new JSONObject();
-                payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                payload.put(getContextResources().getString(R.string.intent_extra_title), name);
+                payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                payload.put(Constants.INTENT_EXTRA_TITLE, name);
                 payload.put(getContextResources().getString(R.string.operation_type), operationType);
                 operation.setPayLoad(payload.toString());
                 manageWebClip(operation);
@@ -1966,7 +1966,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String packageName;
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            packageName = (String) appData.get(getContextResources().getString(R.string.intent_extra_package));
+            packageName = (String) appData.get(Constants.INTENT_EXTRA_PACKAGE);
 
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -2175,8 +2175,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -2590,7 +2590,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             if (!appData.isNull(Constants.APP_IDENTIFIER)) {
-                name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                name = appData.getString(Constants.INTENT_EXTRA_NAME);
             }
 
             if (CommonUtils.isAppInstalled(context, appIdentifier)) {
@@ -2626,7 +2626,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             if (!appData.isNull(Constants.APP_IDENTIFIER)) {
-                name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                name = appData.getString(Constants.INTENT_EXTRA_NAME);
             }
 
             if (!CommonUtils.isAppInstalled(context, appIdentifier)) {
@@ -2736,8 +2736,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String ssid = null;
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
-            if (!wifiData.isNull(getContextResources().getString(R.string.intent_extra_ssid))) {
-                ssid = (String) wifiData.get(getContextResources().getString(R.string.intent_extra_ssid));
+            if (!wifiData.isNull(Constants.INTENT_EXTRA_SSID)) {
+                ssid = (String) wifiData.get(Constants.INTENT_EXTRA_SSID);
             }
 
             WiFiConfig config = new WiFiConfig(getContext().getApplicationContext());

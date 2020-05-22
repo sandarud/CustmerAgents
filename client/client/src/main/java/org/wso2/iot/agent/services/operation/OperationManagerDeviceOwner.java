@@ -76,8 +76,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -147,7 +147,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
 
-                if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
+                if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
                     if(data.has(Constants.EXTRA_SCHEDULE)){
                         schedule = data.getString(Constants.EXTRA_SCHEDULE);
@@ -166,19 +166,19 @@ public class OperationManagerDeviceOwner extends OperationManager {
                         operation.setOperationResponse(e.getMessage());
                         getResultBuilder().build(operation);
                     }
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                } else if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_PUBLIC)) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     triggerGooglePlayApp(operation.getId(), appUrl);
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
-                    name = data.getString(getContextResources().getString(R.string.intent_extra_name));
+                    name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = getContextResources().getString(R.string.operation_install);
                     JSONObject payload = new JSONObject();
-                    payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                    payload.put(getContextResources().getString(R.string.intent_extra_title), name);
+                    payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                    payload.put(Constants.INTENT_EXTRA_TITLE, name);
                     payload.put(getContextResources().getString(R.string.operation_type), operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
@@ -285,8 +285,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -313,8 +313,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -341,8 +341,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -370,9 +370,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String profileName = null;
         try {
             JSONObject setProfileNameData = new JSONObject(operation.getPayLoad().toString());
-            if (!setProfileNameData.isNull(getContextResources().getString(R.string.intent_extra_profile_name))) {
-                profileName = (String) setProfileNameData.get(getContextResources().getString(
-                        R.string.intent_extra_profile_name));
+            if (!setProfileNameData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
+                profileName = (String) setProfileNameData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
