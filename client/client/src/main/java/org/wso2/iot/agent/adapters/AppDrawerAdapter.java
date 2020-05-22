@@ -36,6 +36,7 @@ import android.widget.TextView;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.Set;
@@ -88,8 +89,8 @@ public class AppDrawerAdapter extends BaseAdapter {
             String title = null;
             try {
                 JSONObject webClipData = new JSONObject(packageName);
-                if (webClipData.has(context.getResources().getString(R.string.intent_extra_title))) {
-                    title = webClipData.getString(context.getResources().getString(R.string.intent_extra_title));
+                if (webClipData.has(Constants.INTENT_EXTRA_TITLE)) {
+                    title = webClipData.getString(Constants.INTENT_EXTRA_TITLE);
                 }
             } catch (JSONException e) {
             }

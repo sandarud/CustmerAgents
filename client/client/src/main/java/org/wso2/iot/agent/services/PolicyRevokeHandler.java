@@ -316,6 +316,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
                     break;
+                case Constants.Operation.USER_PERIPHERALS:
+                    revokeUserPeripheralsPolicy();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -409,27 +412,24 @@ public class PolicyRevokeHandler {
         try {
             JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_system_apps))) {
-                    enableSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_enable_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS)) {
+                    enableSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS);
                     String[] systemAppList = enableSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
                         setApplicationHidden(packageName, true);
                     }
                 }
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_hide_system_apps))) {
-                    hideSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_hide_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS)) {
+                    hideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS);
                     String[] systemAppList = hideSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
                         setApplicationHidden(packageName, false);
                     }
                 }
-                if (!profileData.isNull(resources.getString(R.string.intent_extra_unhide_system_apps))) {
-                    showSystemAppsData = (String) profileData.get(resources.getString(
-                            R.string.intent_extra_unhide_system_apps));
+                if (!profileData.isNull(Constants.INTENT_EXTRA_UN_HIDE_APPS)) {
+                    showSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_UN_HIDE_APPS);
                     String[] systemAppList = showSystemAppsData.split(resources.getString(
                             R.string.split_delimiter));
                     for (String packageName : systemAppList) {
@@ -437,9 +437,8 @@ public class PolicyRevokeHandler {
                     }
                 }
             }
-            if (!profileData.isNull(resources.getString(R.string.intent_extra_enable_google_play_apps))) {
-                googlePlayAppsData = (String) profileData.get(resources.getString(
-                        R.string.intent_extra_enable_google_play_apps));
+            if (!profileData.isNull(Constants.INTENT_EXTRA_PLAY_APPS)) {
+                googlePlayAppsData = (String) profileData.get(Constants.INTENT_EXTRA_PLAY_APPS);
                 String[] systemAppList = googlePlayAppsData.split(resources.getString(
                         R.string.split_delimiter));
                 for (String packageName : systemAppList) {
@@ -554,8 +553,7 @@ public class PolicyRevokeHandler {
             String disallowedApps = Preference.
                     getString(context, Constants.AppRestriction.DISALLOWED_APPS);
             if (disallowedApps != null) {
-                String[] disallowedAppsArray = disallowedApps.split(context.
-                        getString(R.string.whitelist_package_split_regex));
+                String[] disallowedAppsArray = disallowedApps.split(Constants.COMMA_SYMBOL);
                 //Enabling previously hidden apps due to App white-list restriction.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                         (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE) ||
@@ -630,8 +628,8 @@ public class PolicyRevokeHandler {
         String SSID = null;
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
-            if (!wifiData.isNull(resources.getString(R.string.intent_extra_ssid))) {
-                SSID = (String) wifiData.get(resources.getString(R.string.intent_extra_ssid));
+            if (!wifiData.isNull(Constants.INTENT_EXTRA_SSID)) {
+                SSID = (String) wifiData.get(Constants.INTENT_EXTRA_SSID);
             }
 
             WiFiConfig config = new WiFiConfig(context.getApplicationContext());
@@ -792,5 +790,12 @@ public class PolicyRevokeHandler {
         public void onServiceDisconnected(ComponentName name) {
             service = null;
         }
+    }
+
+    private void revokeUserPeripheralsPolicy() {
+        Preference.removePreference(context, Constants.PreferenceFlag.USER_PERIPHERALS_PAYLOAD);
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION);
+        context.startService(serviceIntent);
     }
 }

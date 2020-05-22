@@ -156,6 +156,8 @@ public class Constants {
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
     public static final String AT_SYMBOL = "@";
+    public static final String COMMA_SYMBOL = ",";
+    public static final String UNDERSCORE_SYMBOL = "_";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -312,6 +314,12 @@ public class Constants {
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
+    //User peripherals policy
+    public static final String BLUETOOTH_PERIPHERALS = "bluetoothPeripherals";
+    public static final String BLUETOOTH_DEVICES = "bluetooth-devices";
+    public static final String WHITELIST = "WHITELIST";
+    public static final String BLACKLIST = "BLACKLIST";
+
     /**
      * Log publishers
      */
@@ -404,6 +412,7 @@ public class Constants {
         public static final String NOTIFICATION = "NOTIFICATION";
         public static final String DISPLAY_MESSAGE_CONFIGURATION = "DISPLAY_MESSAGE_CONFIGURATION";
         public static final String INSTALL_APPLICATION_BUNDLE = "INSTALL_APPLICATION_BUNDLE";
+        public static final String USER_PERIPHERALS = "USER_PERIPHERALS";
         public static final String WEBCLIP = "WEBCLIP";
         public static final String INSTALL_GOOGLE_APP = "INSTALL_GOOGLE_APP";
         public static final String POLICY_BUNDLE = "POLICY_BUNDLE";
@@ -813,6 +822,10 @@ public class Constants {
         public static final String APP_USAGE_LAST_HOUR_START = "appUsageLastHourStart";
         public static final String APP_USAGE_LAST_DAY_START = "appUsageLastDayStart";
 
+        public static final String BLUETOOTH_RECEIVER_REGISTER_ACTION = "BLUETOOTH_RECEIVER_REGISTER_ACTION";
+        public static final String BLUETOOTH_RECEIVER_UNREGISTER_ACTION = "BLUETOOTH_RECEIVER_UNREGISTER_ACTION";
+        public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -863,6 +876,7 @@ public class Constants {
 
     public static final class AppRestriction {
         public static final String RESTRICTION_TYPE = "restriction-type";
+        public static final String DEVICE_APP_LIST = "deviceAppList";
         public static final String RESTRICTED_APPLICATIONS = "restricted-applications";
         public static final String WHITE_LIST = "white-list";
         public static final String BLACK_LIST = "black-list";
@@ -974,10 +988,32 @@ public class Constants {
     public static final String INTENT_EXTRA_TYPE = "type";
     public static final String INTENT_EXTRA_PASSWORD_SETTING = "lock_settings";
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
-    public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";
     public static final String ENROLLMENT_TYPE = "ENROLLMENT_TYPE";
     public static final String FROM_ACTIVITY_NAME = "from_activity_name";
+    public static final String INTENT_EXTRA_REG_ID = "regid";
+    public static final String INTENT_EXTRA_MESSAGE_TITLE = "messageTitle";
+    public static final String INTENT_EXTRA_OPERATION_ID = "id";
+    public static final String INTENT_EXTRA_OPERATION_PAYLOAD = "payload";
+    public static final String INTENT_EXTRA_REFRESH_REG_FLAG = "freshRegFlag";
+    public static final String INTENT_EXTRA_USERNAME = "username";
+    public static final String INTENT_EXTRA_SSID = "ssid";
+    public static final String INTENT_EXTRA_SERVER_ADDRESS = "serverAddress";
+    public static final String INTENT_EXTRA_SERVER_PORT = "serverPort";
+    public static final String INTENT_EXTRA_SHARED_SECRET = "sharedSecret";
+    public static final String INTENT_EXTRA_DNS = "dnsServer";
+    public static final String INTENT_EXTRA_IDENTITY = "identity";
+    public static final String INTENT_EXTRA_TITLE = "title";
+    public static final String INTENT_EXTRA_PACKAGE = "package";
+    public static final String INTENT_EXTRA_NAME = "name";
+    public static final String INTENT_EXTRA_NOT_VIOLATED = "notviolated";
+    public static final String INTENT_EXTRA_ENTERPRISE = "enterprise";
+    public static final String INTENT_EXTRA_PUBLIC = "public";
+    public static final String INTENT_EXTRA_PROFILE_NAME = "profileName";
+    public static final String INTENT_EXTRA_ENABLE_SYSTEM_APPS = "enableSystemApps";
+    public static final String INTENT_EXTRA_PLAY_APPS = "enablePlaystoreApps";
+    public static final String INTENT_EXTRA_HIDE_SYSTEM_APPS = "hideSystemApps";
+    public static final String INTENT_EXTRA_UN_HIDE_APPS = "unhideSystemApps";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";
