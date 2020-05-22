@@ -40,6 +40,13 @@ public class Constants {
     public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
     public static final String DEFAULT_TENANT = BuildConfig.DEFAULT_TENANT;
     public static final String DEFAULT_PASSWORD = BuildConfig.DEFAULT_PASSWORD;
+
+    public static final boolean ACTIVATION_REQUIRED = BuildConfig.ACTIVATION_REQUIRED;
+    public static final String ACTIVATION_TOKEN = BuildConfig.ACTIVATION_TOKEN;
+    public static final String[] ACTIVATION_PROPERTIES = BuildConfig.ACTIVATION_PROPERTIES;
+
+    public static final String DEVICE_ID_SOURCE = BuildConfig.DEVICE_ID_SOURCE;
+
     public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
@@ -79,11 +86,12 @@ public class Constants {
     public static final String AGENT_ENROLLMENT_STATUS_SUCCESS_ACTION = "io.entgra.iot.agent.ENROLLMENT_STATUS_SUCCESS";
     public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.ENROLLMENT_FAIL";
     public static final String AGENT_UNENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.UNENROLLMENT_FAIL";
-    public static final String AGENT_ENROLLMENT_STATUS_FAILURE_ACTION = "io.entgra..iot.agent.ENROLLMENT_STATUS_FAIL";
-    public static final String AGENT_FOREGROUND_START_ACTION = "org.wso2.iot.agent.START_FOREGROUND";
-    public static final String AGENT_FOREGROUND_STOP_ACTION = "org.wso2.iot.agent.STOP_FOREGROUND";
-    public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "org.wso2.iot.agent.START_ENROLLMENT";
-    public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "org.wso2.iot.agent.START_UNENROLLMENT";
+    public static final String AGENT_ENROLLMENT_STATUS_FAILURE_ACTION = "io.entgra.iot.agent.ENROLLMENT_STATUS_FAIL";
+    public static final String AGENT_ACTIVATE_ACTION = "io.entgra.iot.agent.ACTIVATE";
+    public static final String AGENT_FOREGROUND_START_ACTION = "io.entgra.iot.agent.START_FOREGROUND";
+    public static final String AGENT_FOREGROUND_STOP_ACTION = "io.entgra.iot.agent.STOP_FOREGROUND";
+    public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "io.entgra.iot.agent.START_ENROLLMENT";
+    public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "io.entgra.iot.agent.START_UNENROLLMENT";
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String COLON = ":";
@@ -159,6 +167,7 @@ public class Constants {
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
+    public static final String DYNAMIC_CONFIG_ENDPOINT = "api/device-mgt-config/v1.0/configurations";
     public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
             "/certificates/signcsr";
     public static final String OAUTH_ENDPOINT = "/token";
@@ -569,6 +578,7 @@ public class Constants {
      * Device specific constants
      */
     public static final class Device {
+        public static final String ANDROID_ID = "ANDROID_ID";
         public static final String SERIAL = "SERIAL";
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
@@ -606,6 +616,7 @@ public class Constants {
         public static final String INFO = "DEVICE_INFO";
         public static final String FCM_TOKEN = "FCM_TOKEN";
         public static final String WIFI_SSID = "WIFI_SSID";
+        public static final String WIFI_MAC = "WIFI_MAC";
         public static final String WIFI_BSSID = "WIFI_BSSID";
         public static final String WIFI_SIGNAL_STRENGTH = "WIFI_SIGNAL_STRENGTH";
         public static final String NETWORK_INFO = "NETWORK_INFO";
@@ -748,6 +759,7 @@ public class Constants {
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
         public static final String USER_RESTRICTIONS_LIST = "USER_RESTRICTIONS_LIST";
 
+        public static final String SHARED_PREF_ACTIVATION_TOKEN = "activationToken";
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
@@ -760,7 +772,6 @@ public class Constants {
         public static final String SHARED_PREF_REG_TYPE = "deviceType";
         public static final String SHARED_PREF_SENDER_ID = "senderID";
         public static final String SHARED_PREF_CLIENT_CREDENTIALS = "clientCredentials";
-        public static final String SHARED_PREF_DEFAULT_STRING = "";
         public static final String SHARED_PREF_DEFAULT_STATUS = "true";
         public static final String SHARED_PREF_FALSE_STATUS = "false";
         public static final String SHARED_PREF_OS_BUILD_DATE = "firmwareBuildDate";

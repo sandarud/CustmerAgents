@@ -76,6 +76,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -132,7 +133,7 @@ public class CommonUtils {
     private static final String PORT_HTTPS = "443";
     private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
-    private static final String ANDROID_ID = "ANDROID_ID";
+    private static final String DEVICE_ID = "DEVICE_ID";
 
     private static String serverUrl = null;
 
@@ -651,10 +652,10 @@ public class CommonUtils {
         }
         if (StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host) && StringUtils.isNoneEmpty(port)) {
             serverUrl = protocol + host + COLON + port;
-            return serverUrl;
         } else {
-            return null;
+            serverUrl = Constants.DEFAULT_HOSTNAME;
         }
+        return serverUrl;
     }
 
     public static void saveHostDetails(Context context, String host) {
@@ -1012,15 +1013,53 @@ public class CommonUtils {
         return key;
     }
 
-    @SuppressLint("HardwareIds") //We need to identify device profile uniquely
-    public static String getAndroidId(Context context) {
-        String androidId = Preference.getString(context, ANDROID_ID);
-        if (StringUtils.isBlank(androidId)) {
-            androidId = Settings.Secure.getString(context.getContentResolver(),
-                    Settings.Secure.ANDROID_ID);
-            Preference.putString(context, ANDROID_ID, androidId);
+    @SuppressLint({"HardwareIds", "MissingPermission"})
+    //We need to identify device profile uniquely
+    public static String getDeviceId(Context context) {
+        String deviceId = Preference.getString(context, DEVICE_ID);
+        if (StringUtils.isBlank(deviceId)) {
+            try {
+                deviceId = getDeviceIdProperty(context, Constants.DEVICE_ID_SOURCE);
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, e.getMessage() +" Hence using ANDROID_ID instead of " + Constants.DEVICE_ID_SOURCE);
+            }
+            if (StringUtils.isBlank(deviceId)) {
+                deviceId = Settings.Secure.getString(context.getContentResolver(),
+                        Settings.Secure.ANDROID_ID);
+            }
+            Preference.putString(context, DEVICE_ID, deviceId);
         }
-        return androidId;
+        return deviceId;
+    }
+
+    public static String getDeviceIdProperty(Context context, String propName) throws AndroidAgentException {
+        if (propName == null) {
+            throw new AndroidAgentException("PropName is null");
+        }
+        String propValue = null;
+        propName = propName.toUpperCase();
+        switch (propName) {
+            case Constants.Device.ANDROID_ID:
+                propValue = Settings.Secure.getString(context.getContentResolver(),
+                        Settings.Secure.ANDROID_ID);
+                break;
+            case Constants.Device.SERIAL:
+                propValue = new DeviceInfo(context).getDeviceSerialNumber();
+                break;
+            case Constants.Device.IMEI:
+                propValue = new DeviceInfo(context).getIMEI();
+                break;
+            case Constants.Device.IMSI:
+                propValue = new DeviceInfo(context).getIMSINumber();
+                break;
+            case Constants.Device.WIFI_MAC:
+                propValue = new DeviceInfo(context).getMACAddress();
+                break;
+            case Constants.Device.BLUETOOTH_MAC:
+                propValue = new DeviceInfo(context).getBluetoothMacAddress();
+                break;
+        }
+        return propValue;
     }
 
     public static boolean hasPermission(Context context, String permission) {

@@ -2113,7 +2113,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             EventPayload eventPayload = new EventPayload();
             eventPayload.setPayload(logcat);
             eventPayload.setType("LOGCAT");
-            eventPayload.setDeviceIdentifier(CommonUtils.getAndroidId(context));
+            eventPayload.setDeviceIdentifier(CommonUtils.getDeviceId(context));
 
             StringBuilder logcatStringBuilder = new StringBuilder();
             int index = 0;
