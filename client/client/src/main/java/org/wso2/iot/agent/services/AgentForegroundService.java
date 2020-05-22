@@ -296,7 +296,7 @@ public class AgentForegroundService extends Service {
                     }
                     break;
                 case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION:
-                    IntentFilter intentFilter = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+                    intentFilter = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
                     intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
                     bluetoothStatusReceiver = new BluetoothStatusReceiver();
                     registerReceiver(bluetoothStatusReceiver, intentFilter);
