@@ -633,7 +633,7 @@ android {
             // AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED: This is to specify if the enrollment
             // will be done in a background service. This is typically related to mutual SSL based
             // enrollments only.
-            buildConfigField "boolean", "AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED", "true"
+            buildConfigField "boolean", "AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED", "false"
             // SKIP_LICENSE: Skip displaying the license policy during enrollment.
             // This is recommended to be used in conjunction with
             // AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED
