@@ -39,6 +39,7 @@ public class AppRestriction {
 
     private String restrictionType;
     private List<String> restrictedList;
+    private  String deviceAppLIst;
 
     public String getRestrictionType() {
         return restrictionType;
@@ -54,6 +55,14 @@ public class AppRestriction {
 
     public void setRestrictedList(List<String> restrictedList) {
         this.restrictedList = restrictedList;
+    }
+
+    public String getDeviceAppList() {
+        return deviceAppLIst;
+    }
+
+    public void setDeviceAppLIst(String deviceAppLIst){
+        this.deviceAppLIst = deviceAppLIst;
     }
 
 }

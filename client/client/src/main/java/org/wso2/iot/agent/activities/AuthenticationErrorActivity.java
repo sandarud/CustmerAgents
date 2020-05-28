@@ -49,15 +49,14 @@ public class AuthenticationErrorActivity extends Activity {
 		setContentView(R.layout.activity_authentication_error);
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_regid))) {
+			if (extras.containsKey(Constants.INTENT_EXTRA_REG_ID)) {
 				registrationId =
-						extras.getString(getResources().getString(R.string.intent_extra_regid));
+						extras.getString(Constants.INTENT_EXTRA_REG_ID);
 			}
 
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_from_activity))) {
+			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
 				fromActivity =
-						extras.getString(
-								getResources().getString(R.string.intent_extra_from_activity));
+						extras.getString(Constants.FROM_ACTIVITY_NAME);
 			}
 		}
 
@@ -92,9 +91,8 @@ public class AuthenticationErrorActivity extends Activity {
 		//noinspection PointlessBooleanExpression
 		if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED == false) {
 			Intent intent = new Intent(AuthenticationErrorActivity.this, AuthenticationActivity.class);
-			intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-					AuthenticationActivity.class.getSimpleName());
-			intent.putExtra(getResources().getString(R.string.intent_extra_regid), registrationId);
+			intent.putExtra(Constants.FROM_ACTIVITY_NAME, AuthenticationActivity.class.getSimpleName());
+			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
 			finish();

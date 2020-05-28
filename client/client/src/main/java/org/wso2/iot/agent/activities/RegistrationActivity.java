@@ -159,7 +159,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 									Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
 							Preference.putString(RegistrationActivity.this,
 									Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
-									CommonUtils.getAndroidId(context));
+									CommonUtils.getDeviceId(context));
 							registerDevices();
 						} else {
 							Log.e(TAG, "Lost network during Google account creation.");
@@ -218,7 +218,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 	private void registerDevices() {
 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
-		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
+		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getDeviceId(context));
 
 		String type = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
 		String username = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_USERNAME);
@@ -276,7 +276,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		Intent intent =
 				new Intent(RegistrationActivity.this,
 				           AlreadyRegisteredActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_fresh_reg_flag), true);
+		intent.putExtra(Constants.INTENT_EXTRA_REFRESH_REG_FLAG, true);
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();
@@ -286,7 +286,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
 		Intent intent =
 				new Intent(RegistrationActivity.this, KioskActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_fresh_reg_flag), true);
+		intent.putExtra(Constants.INTENT_EXTRA_REFRESH_REG_FLAG, true);
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();
@@ -377,7 +377,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 			String responseStatus;
 			if (result != null) {
 				responseStatus = result.get(Constants.STATUS);
-				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getAndroidId(context));
+				Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getDeviceId(context));
 				if (Constants.Status.SUCCESSFUL.equals(responseStatus) || Constants.Status.CREATED.equals(responseStatus)) {
 
 					CommonDialogUtils.stopProgressDialog(progressDialog);
@@ -494,7 +494,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 	private void loadAuthenticationActivity() {
 		Preference.clearPreferences(this);
 		Intent intent = new Intent( RegistrationActivity.this, AuthenticationActivity.class);
-		intent.putExtra(getResources().getString(R.string.intent_extra_from_activity), RegistrationActivity.class.getSimpleName());
+		intent.putExtra(Constants.FROM_ACTIVITY_NAME, RegistrationActivity.class.getSimpleName());
 		intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 		startActivity(intent);
 		finish();

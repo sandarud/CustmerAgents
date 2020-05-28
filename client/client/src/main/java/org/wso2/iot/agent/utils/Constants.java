@@ -40,6 +40,13 @@ public class Constants {
     public static final String DEFAULT_USERNAME = BuildConfig.DEFAULT_USERNAME;
     public static final String DEFAULT_TENANT = BuildConfig.DEFAULT_TENANT;
     public static final String DEFAULT_PASSWORD = BuildConfig.DEFAULT_PASSWORD;
+
+    public static final boolean ACTIVATION_REQUIRED = BuildConfig.ACTIVATION_REQUIRED;
+    public static final String ACTIVATION_TOKEN = BuildConfig.ACTIVATION_TOKEN;
+    public static final String[] ACTIVATION_PROPERTIES = BuildConfig.ACTIVATION_PROPERTIES;
+
+    public static final String DEVICE_ID_SOURCE = BuildConfig.DEVICE_ID_SOURCE;
+
     public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
@@ -79,11 +86,12 @@ public class Constants {
     public static final String AGENT_ENROLLMENT_STATUS_SUCCESS_ACTION = "io.entgra.iot.agent.ENROLLMENT_STATUS_SUCCESS";
     public static final String AGENT_ENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.ENROLLMENT_FAIL";
     public static final String AGENT_UNENROLLMENT_FAILURE_ACTION = "io.entgra.iot.agent.UNENROLLMENT_FAIL";
-    public static final String AGENT_ENROLLMENT_STATUS_FAILURE_ACTION = "io.entgra..iot.agent.ENROLLMENT_STATUS_FAIL";
-    public static final String AGENT_FOREGROUND_START_ACTION = "org.wso2.iot.agent.START_FOREGROUND";
-    public static final String AGENT_FOREGROUND_STOP_ACTION = "org.wso2.iot.agent.STOP_FOREGROUND";
-    public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "org.wso2.iot.agent.START_ENROLLMENT";
-    public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "org.wso2.iot.agent.START_UNENROLLMENT";
+    public static final String AGENT_ENROLLMENT_STATUS_FAILURE_ACTION = "io.entgra.iot.agent.ENROLLMENT_STATUS_FAIL";
+    public static final String AGENT_ACTIVATE_ACTION = "io.entgra.iot.agent.ACTIVATE";
+    public static final String AGENT_FOREGROUND_START_ACTION = "io.entgra.iot.agent.START_FOREGROUND";
+    public static final String AGENT_FOREGROUND_STOP_ACTION = "io.entgra.iot.agent.STOP_FOREGROUND";
+    public static final String AGENT_FOREGROUND_START_ENROLLMENT_ACTION = "io.entgra.iot.agent.START_ENROLLMENT";
+    public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "io.entgra.iot.agent.START_UNENROLLMENT";
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String COLON = ":";
@@ -148,6 +156,8 @@ public class Constants {
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
     public static final String LAUNCHER_PERCENTAGE_MARK = "%";
     public static final String AT_SYMBOL = "@";
+    public static final String COMMA_SYMBOL = ",";
+    public static final String UNDERSCORE_SYMBOL = "_";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -157,6 +167,7 @@ public class Constants {
     public static final String LICENSE_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/license";
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
+    public static final String DYNAMIC_CONFIG_ENDPOINT = "api/device-mgt-config/v1.0/configurations";
     public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
             "/certificates/signcsr";
     public static final String OAUTH_ENDPOINT = "/token";
@@ -305,6 +316,12 @@ public class Constants {
     public static final boolean FCM_FALLBACK_PULL_ENABLED = BuildConfig.FCM_FALLBACK_PULL_ENABLED;
     public static final String IS_ENROLLMENT_TYPE_QR = "IS_ENROLLMENT_TYPE_QR";
 
+    //User peripherals policy
+    public static final String BLUETOOTH_PERIPHERALS = "bluetoothPeripherals";
+    public static final String BLUETOOTH_DEVICES = "bluetooth-devices";
+    public static final String WHITELIST = "WHITELIST";
+    public static final String BLACKLIST = "BLACKLIST";
+
     /**
      * Log publishers
      */
@@ -397,6 +414,7 @@ public class Constants {
         public static final String NOTIFICATION = "NOTIFICATION";
         public static final String DISPLAY_MESSAGE_CONFIGURATION = "DISPLAY_MESSAGE_CONFIGURATION";
         public static final String INSTALL_APPLICATION_BUNDLE = "INSTALL_APPLICATION_BUNDLE";
+        public static final String USER_PERIPHERALS = "USER_PERIPHERALS";
         public static final String WEBCLIP = "WEBCLIP";
         public static final String INSTALL_GOOGLE_APP = "INSTALL_GOOGLE_APP";
         public static final String POLICY_BUNDLE = "POLICY_BUNDLE";
@@ -562,6 +580,7 @@ public class Constants {
      * Device specific constants
      */
     public static final class Device {
+        public static final String ANDROID_ID = "ANDROID_ID";
         public static final String SERIAL = "SERIAL";
         public static final String IMEI = "IMEI";
         public static final String MAC = "MAC";
@@ -599,6 +618,7 @@ public class Constants {
         public static final String INFO = "DEVICE_INFO";
         public static final String FCM_TOKEN = "FCM_TOKEN";
         public static final String WIFI_SSID = "WIFI_SSID";
+        public static final String WIFI_MAC = "WIFI_MAC";
         public static final String WIFI_BSSID = "WIFI_BSSID";
         public static final String WIFI_SIGNAL_STRENGTH = "WIFI_SIGNAL_STRENGTH";
         public static final String NETWORK_INFO = "NETWORK_INFO";
@@ -742,6 +762,7 @@ public class Constants {
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
         public static final String USER_RESTRICTIONS_LIST = "USER_RESTRICTIONS_LIST";
 
+        public static final String SHARED_PREF_ACTIVATION_TOKEN = "activationToken";
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
@@ -754,7 +775,6 @@ public class Constants {
         public static final String SHARED_PREF_REG_TYPE = "deviceType";
         public static final String SHARED_PREF_SENDER_ID = "senderID";
         public static final String SHARED_PREF_CLIENT_CREDENTIALS = "clientCredentials";
-        public static final String SHARED_PREF_DEFAULT_STRING = "";
         public static final String SHARED_PREF_DEFAULT_STATUS = "true";
         public static final String SHARED_PREF_FALSE_STATUS = "false";
         public static final String SHARED_PREF_OS_BUILD_DATE = "firmwareBuildDate";
@@ -810,6 +830,10 @@ public class Constants {
         public static final String APP_USAGE_LAST_HOUR_START = "appUsageLastHourStart";
         public static final String APP_USAGE_LAST_DAY_START = "appUsageLastDayStart";
 
+        public static final String BLUETOOTH_RECEIVER_REGISTER_ACTION = "BLUETOOTH_RECEIVER_REGISTER_ACTION";
+        public static final String BLUETOOTH_RECEIVER_UNREGISTER_ACTION = "BLUETOOTH_RECEIVER_UNREGISTER_ACTION";
+        public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -860,6 +884,7 @@ public class Constants {
 
     public static final class AppRestriction {
         public static final String RESTRICTION_TYPE = "restriction-type";
+        public static final String DEVICE_APP_LIST = "deviceAppList";
         public static final String RESTRICTED_APPLICATIONS = "restricted-applications";
         public static final String WHITE_LIST = "white-list";
         public static final String BLACK_LIST = "black-list";
@@ -971,10 +996,32 @@ public class Constants {
     public static final String INTENT_EXTRA_TYPE = "type";
     public static final String INTENT_EXTRA_PASSWORD_SETTING = "lock_settings";
     public static final String INTENT_EXTRA_MESSAGE_TEXT = "messageText";
-    public static final String INTENT_EXTRA_STOP_RINGING = "Your phone is ringing";
     public static final String INTENT_EXTRA_RING = "ring";
     public static final String ENROLLMENT_TYPE = "ENROLLMENT_TYPE";
     public static final String FROM_ACTIVITY_NAME = "from_activity_name";
+    public static final String INTENT_EXTRA_REG_ID = "regid";
+    public static final String INTENT_EXTRA_MESSAGE_TITLE = "messageTitle";
+    public static final String INTENT_EXTRA_OPERATION_ID = "id";
+    public static final String INTENT_EXTRA_OPERATION_PAYLOAD = "payload";
+    public static final String INTENT_EXTRA_REFRESH_REG_FLAG = "freshRegFlag";
+    public static final String INTENT_EXTRA_USERNAME = "username";
+    public static final String INTENT_EXTRA_SSID = "ssid";
+    public static final String INTENT_EXTRA_SERVER_ADDRESS = "serverAddress";
+    public static final String INTENT_EXTRA_SERVER_PORT = "serverPort";
+    public static final String INTENT_EXTRA_SHARED_SECRET = "sharedSecret";
+    public static final String INTENT_EXTRA_DNS = "dnsServer";
+    public static final String INTENT_EXTRA_IDENTITY = "identity";
+    public static final String INTENT_EXTRA_TITLE = "title";
+    public static final String INTENT_EXTRA_PACKAGE = "package";
+    public static final String INTENT_EXTRA_NAME = "name";
+    public static final String INTENT_EXTRA_NOT_VIOLATED = "notviolated";
+    public static final String INTENT_EXTRA_ENTERPRISE = "enterprise";
+    public static final String INTENT_EXTRA_PUBLIC = "public";
+    public static final String INTENT_EXTRA_PROFILE_NAME = "profileName";
+    public static final String INTENT_EXTRA_ENABLE_SYSTEM_APPS = "enableSystemApps";
+    public static final String INTENT_EXTRA_PLAY_APPS = "enablePlaystoreApps";
+    public static final String INTENT_EXTRA_HIDE_SYSTEM_APPS = "hideSystemApps";
+    public static final String INTENT_EXTRA_UN_HIDE_APPS = "unhideSystemApps";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";

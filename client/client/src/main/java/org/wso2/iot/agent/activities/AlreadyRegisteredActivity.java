@@ -196,8 +196,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         if (extras != null) {
-            if (extras.containsKey(getResources().getString(R.string.intent_extra_fresh_reg_flag))) {
-                isFreshRegistration = extras.getBoolean(getResources().getString(R.string.intent_extra_fresh_reg_flag));
+            if (extras.containsKey(Constants.INTENT_EXTRA_REFRESH_REG_FLAG)) {
+                isFreshRegistration = extras.getBoolean(Constants.INTENT_EXTRA_REFRESH_REG_FLAG);
             }
         }
 
@@ -709,8 +709,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this,
                         DisplayDeviceInfoActivity.class);
-        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-                AlreadyRegisteredActivity.class.getSimpleName());
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }
 
@@ -732,8 +731,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     private void loadPinCodeActivity() {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this, PinCodeActivity.class);
-        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-                AlreadyRegisteredActivity.class.getSimpleName());
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }
 

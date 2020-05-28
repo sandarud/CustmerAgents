@@ -35,6 +35,7 @@ import android.widget.TextView;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -85,13 +86,20 @@ public class SplashActivity extends Activity {
 
         if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
             if (!Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
-                Intent intent = new Intent(this, EnrollmentService.class);
+                Intent intent;
+                if (Constants.ACTIVATION_REQUIRED) {
+                    intent = new Intent(this, AgentForegroundService.class);
+                    intent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                } else {
+                    intent = new Intent(this, EnrollmentService.class);
+                }
                 startService(intent);
                 Log.i(TAG, "Enrollment service started");
+                finish();
             } else {
                 Log.i(TAG, "Device is already enrolled");
+                startActivity();
             }
-
         } else if (instantiatedActivityClass != null) {
             startActivity();
         } else {

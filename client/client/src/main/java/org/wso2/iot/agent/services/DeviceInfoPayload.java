@@ -97,6 +97,7 @@ public class DeviceInfoPayload {
         Device.EnrolmentInfo info = new Device.EnrolmentInfo();
         //setting up basic details of the device
         info.setOwner(owner);
+        info.setStatus(Device.EnrolmentInfo.Status.ACTIVE);
         info.setOwnership(Constants.OWNERSHIP_BYOD.equals(type) ? Device.EnrolmentInfo.OwnerShip.BYOD
                 : Device.EnrolmentInfo.OwnerShip.COPE);
         device.setEnrolmentInfo(info);
@@ -182,7 +183,7 @@ public class DeviceInfoPayload {
             device = new Device();
         }
         deviceInfo = new DeviceInfo(context);
-        device.setDeviceIdentifier(CommonUtils.getAndroidId(context));
+        device.setDeviceIdentifier(CommonUtils.getDeviceId(context));
         device.setDescription(deviceInfo.getDeviceName());
         device.setName(deviceInfo.getDeviceName());
 

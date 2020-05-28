@@ -68,20 +68,18 @@ public class PinCodeActivity extends AppCompatActivity {
 		context = PinCodeActivity.this;
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_username))) {
+			if (extras.containsKey(Constants.INTENT_EXTRA_USERNAME)) {
 				username =
-						extras.getString(getResources().getString(R.string.intent_extra_username));
+						extras.getString(Constants.INTENT_EXTRA_USERNAME);
 			}
 
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_regid))) {
+			if (extras.containsKey(Constants.INTENT_EXTRA_REG_ID)) {
 				registrationId =
-						extras.getString(getResources().getString(R.string.intent_extra_regid));
+						extras.getString(Constants.INTENT_EXTRA_REG_ID);
 			}
 
-			if (extras.containsKey(getResources().getString(R.string.intent_extra_from_activity))) {
-				fromActivity =
-						extras.getString(
-								getResources().getString(R.string.intent_extra_from_activity));
+			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
+				fromActivity = extras.getString(Constants.FROM_ACTIVITY_NAME);
 			}
 		}
 
@@ -186,15 +184,14 @@ public class PinCodeActivity extends AppCompatActivity {
 			               getResources().getString(R.string.toast_message_pin_change_success),
 			               Toast.LENGTH_SHORT).show();
 			Intent intent = new Intent(PinCodeActivity.this, AlreadyRegisteredActivity.class);
-			intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-			                PinCodeActivity.class.getSimpleName());
-			intent.putExtra(getResources().getString(R.string.intent_extra_regid), registrationId);
+			intent.putExtra(Constants.FROM_ACTIVITY_NAME, PinCodeActivity.class.getSimpleName());
+			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
 			startActivity(intent);
 		} else {
 			Intent intent = new Intent(PinCodeActivity.this, RegistrationActivity.class);
-			intent.putExtra(getResources().getString(R.string.intent_extra_regid), registrationId);
+			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-			intent.putExtra(getResources().getString(R.string.intent_extra_username), username);
+			intent.putExtra(Constants.INTENT_EXTRA_USERNAME, username);
 			if (EnableProfileActivity.class.getSimpleName().equals(fromActivity)) {
 				intent.putExtra(Constants.FROM_ACTIVITY_NAME, PinCodeActivity.class.getSimpleName());
 			}
@@ -230,9 +227,8 @@ public class PinCodeActivity extends AppCompatActivity {
 		if (keyCode == KeyEvent.KEYCODE_BACK &&
 				AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {
 			Intent intent = new Intent(PinCodeActivity.this, AlreadyRegisteredActivity.class);
-			intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-			                PinCodeActivity.class.getSimpleName());
-			intent.putExtra(getResources().getString(R.string.intent_extra_regid), registrationId);
+			intent.putExtra(Constants.FROM_ACTIVITY_NAME, PinCodeActivity.class.getSimpleName());
+			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
 			startActivity(intent);
 			finish();
 			return true;

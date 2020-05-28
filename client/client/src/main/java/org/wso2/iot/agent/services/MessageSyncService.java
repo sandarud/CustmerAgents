@@ -205,7 +205,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         long currentTime = System.currentTimeMillis();
         lastSyncAt = currentTime;
         String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT
-                + CommonUtils.getAndroidId(this) + Constants.NOTIFICATION_ENDPOINT;
+                + CommonUtils.getDeviceId(this) + Constants.NOTIFICATION_ENDPOINT;
 
         Log.i(TAG, "Get pending operations from: " + url);
 
