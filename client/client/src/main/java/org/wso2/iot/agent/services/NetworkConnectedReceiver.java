@@ -25,6 +25,7 @@ package org.wso2.iot.agent.services;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.util.Log;
 
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -66,13 +67,20 @@ public class NetworkConnectedReceiver extends BroadcastReceiver {
         if(!Preference.getBoolean(context, FRESH_BOOTUP_FLAG))	{
             if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED) && CommonUtils.
                     isNetworkAvailable(context)) {
-
                 if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
                     Preference.putBoolean(context, FRESH_BOOTUP_FLAG, true);
-                    Intent autoEnrollIntent = new Intent(context, EnrollmentService.class);
-                    autoEnrollIntent.setFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                    autoEnrollIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startServiceAsUser(autoEnrollIntent, android.os.Process.myUserHandle());
+                    if (Constants.ACTIVATION_REQUIRED) {
+                        Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
+                        agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            context.startForegroundService(agentForegroundServiceIntent);
+                        } else {
+                            context.startService(agentForegroundServiceIntent);
+                        }
+                    } else {
+                        Intent autoEnrollIntent = new Intent(context, EnrollmentService.class);
+                        context.startService(autoEnrollIntent);
+                    }
                 }
                 CommonUtils.callSystemAppInit(context);
             }

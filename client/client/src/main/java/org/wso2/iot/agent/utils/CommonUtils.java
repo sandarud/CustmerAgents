@@ -41,6 +41,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -1064,6 +1065,13 @@ public class CommonUtils {
 
     public static boolean hasPermission(Context context, String permission) {
         return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Check if an App is signed by system or not.
+     */
+    public static boolean isSignedBySystem(PackageManager pm, String packageName) {
+        return pm.checkSignatures(packageName, "android") == PackageManager.SIGNATURE_MATCH;
     }
 
     /**

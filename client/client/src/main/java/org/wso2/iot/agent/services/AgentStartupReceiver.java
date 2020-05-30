@@ -66,7 +66,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             Log.d(TAG, "Action received: " + action);
         }
         if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-            if (Constants.ACTIVATION_REQUIRED) {
+            if (Constants.ACTIVATION_REQUIRED && CommonUtils.isNetworkAvailable(context)) {
                 Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
                 agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

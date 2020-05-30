@@ -826,6 +826,8 @@ public class Constants {
         public static final String BLUETOOTH_RECEIVER_UNREGISTER_ACTION = "BLUETOOTH_RECEIVER_UNREGISTER_ACTION";
         public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
 
+        public static final String REBOOT_REQUIRED = "REBOOT_REQUIRED";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
