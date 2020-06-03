@@ -2953,7 +2953,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             .split("\\s*,\\s*"));
             List<String> commonApps = new ArrayList<>(installedAppPackages);
             if (commonApps.retainAll(blockedApps)) {
-                if (commonApps.size() > 0) {
+                if (commonApps.size() > 0 || appRestriction.getDeviceAppList() == null) {
                     policy.setCompliance(false);
                     return policy;
                 }
