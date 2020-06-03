@@ -102,6 +102,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             checkManifestPermissions();
         } else {
             boolean isPrivileged = false;
+            boolean isDeviceAdminActive = false;
             PackageManager pm = getPackageManager();
             try {
                 ApplicationInfo ai = pm.getApplicationInfo(Constants.AGENT_PACKAGE, 0);
@@ -120,8 +121,11 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                 try {
                     DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
                     dpm.setActiveAdmin(cdmDeviceAdmin, true);
+                    isDeviceAdminActive = true;
+                    Log.i(TAG, "Administration enabled silently");
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                         dpm.setDeviceOwner(cdmDeviceAdmin);
+                        Log.i(TAG, "Device owner enabled silently");
                     } else {
                         String deviceOwnerConfig = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" +
                                 "<device-owner package=\"" + Constants.AGENT_PACKAGE + "\" />";
@@ -132,23 +136,28 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                             writer.flush();
                             writer.close();
                             Preference.putBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED, true);
+                            Log.i(TAG, "Device owner enabled silently via device_owner.xml. Reboot needed to activate.");
                         } catch (Exception e) {
                             Log.e(TAG, "Error in adding device owner config", e);
                         }
                     }
-                    Log.i(TAG, "Administration enabled silently");
                 } catch (Exception e) {
                     Log.e(TAG, "Error in activating device owner silently", e);
                 }
             }
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Agent is not privileged. Prompting user to activate admin.");
+            if (isDeviceAdminActive) {
+                CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
+                checkManifestPermissions();
+            } else {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Admin not enabled automatically. Prompting user to activate admin.");
+                }
+                Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
+                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                        getResources().getString(R.string.device_admin_enable_alert));
+                startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
             }
-            Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
-            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    getResources().getString(R.string.device_admin_enable_alert));
-            startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
         }
     }
 
