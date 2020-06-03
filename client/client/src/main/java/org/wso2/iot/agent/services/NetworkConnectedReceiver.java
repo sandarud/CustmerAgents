@@ -34,7 +34,6 @@ import org.wso2.iot.agent.utils.Preference;
 
 public class NetworkConnectedReceiver extends BroadcastReceiver {
 
-    private static final String FRESH_BOOTUP_FLAG = "fresh_bootup";
     private static final String TAG = NetworkConnectedReceiver.class.getName();
 
     @Override
@@ -64,11 +63,11 @@ public class NetworkConnectedReceiver extends BroadcastReceiver {
             }
         }
 
-        if(!Preference.getBoolean(context, FRESH_BOOTUP_FLAG))	{
+        if(!Preference.getBoolean(context, Constants.PreferenceFlag.FRESH_BOOTUP_FLAG))	{
             if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED) && CommonUtils.
                     isNetworkAvailable(context)) {
                 if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-                    Preference.putBoolean(context, FRESH_BOOTUP_FLAG, true);
+                    Preference.putBoolean(context, Constants.PreferenceFlag.FRESH_BOOTUP_FLAG, true);
                     if (Constants.ACTIVATION_REQUIRED) {
                         Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
                         agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);

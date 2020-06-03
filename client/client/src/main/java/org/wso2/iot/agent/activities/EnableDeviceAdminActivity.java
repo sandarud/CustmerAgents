@@ -76,14 +76,17 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
+            Log.i(TAG, "Enrollment service disconnected");
             mServiceBound = false;
         }
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
+            Log.i(TAG, "Enrollment service connected");
             EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
             enrollmentService = localBinder.getService();
             mServiceBound = true;
+            grantRequiredPermissions();
         }
     };
 
@@ -92,11 +95,18 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
 
-        Log.i(TAG, "Granting required permissions");
-
         Intent intent = new Intent(this, EnrollmentService.class);
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Device Admin Enable Activity Created");
+        }
+    }
+
+    private void grantRequiredPermissions() {
+
+        Log.i(TAG, "Granting required permissions");
 
         if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
             checkManifestPermissions();
@@ -196,17 +206,8 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     }
 
     private void checkManifestPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            DevicePolicyManager devicePolicyManager =
-                    (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-                for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                            Constants.AGENT_PACKAGE, permission,
-                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-                }
-            }
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking Manifest Permissions");
         }
 
         String ownership = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
@@ -226,13 +227,38 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             }
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            DevicePolicyManager devicePolicyManager =
+                    (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                for (String permission : requiredPermissions) {
+                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                            Constants.AGENT_PACKAGE, permission,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                }
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Granted permissions via DPM. Re-calculating missing permissions");
+                }
+                permissionsNotGranted = new ArrayList<>();
+                for (String permission : requiredPermissions) {
+                    if (ActivityCompat.checkSelfPermission(this, permission)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        permissionsNotGranted.add(permission);
+                    }
+                }
+            }
+        }
+
         if (permissionsNotGranted.isEmpty()) {
+            Log.i(TAG, "All required runtime permissions are granted");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 requestDataUsagePermission();
             } else {
                 requestDoNotDisturbPermission();
             }
         } else {
+            Log.i(TAG, "Requesting missing runtime permissions");
             ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
                     permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
         }
@@ -241,6 +267,9 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Permissions granting results received");
+            }
             for (int i = 0; i < permissions.length; i++) {
                 if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
                     Log.w(TAG, permissions[i] + " is not granted");
@@ -256,7 +285,11 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking data usage permissions");
+        }
         if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
+            Log.i(TAG, "Skipping data usage permissions");
             requestDoNotDisturbPermission();
             return;
         }
@@ -293,9 +326,15 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     }
 
     private void requestDoNotDisturbPermission() {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking do not disturb permissions");
+        }
         if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
+            Log.i(TAG, "Skipping do not disturb permissions");
             if (mServiceBound) {
                 enrollmentService.finishEnrollment();
+            } else {
+                Log.w(TAG, "Enrollment service unbounded. This is unexpected!");
             }
             finish();
             return;
@@ -321,6 +360,8 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         }
         if (mServiceBound) {
             enrollmentService.finishEnrollment();
+        } else {
+            Log.w(TAG, "Enrollment service unbounded. This is unexpected!");
         }
         finish();
     }

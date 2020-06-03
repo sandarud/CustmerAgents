@@ -66,13 +66,19 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             Log.d(TAG, "Action received: " + action);
         }
         if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-            if (Constants.ACTIVATION_REQUIRED && CommonUtils.isNetworkAvailable(context)) {
-                Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
-                agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    context.startForegroundService(agentForegroundServiceIntent);
+            if (Constants.ACTIVATION_REQUIRED) {
+                if (CommonUtils.isNetworkAvailable(context)) {
+                    Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
+                    agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        context.startForegroundService(agentForegroundServiceIntent);
+                    } else {
+                        context.startService(agentForegroundServiceIntent);
+                    }
+                    Log.i(TAG, "Started agent activation");
                 } else {
-                    context.startService(agentForegroundServiceIntent);
+                    Log.w(TAG, "Network unavailable. Waiting to start service");
+                    Preference.removePreference(context, Constants.PreferenceFlag.FRESH_BOOTUP_FLAG);
                 }
             } else {
                 Log.e(TAG, "Device is not registered.");

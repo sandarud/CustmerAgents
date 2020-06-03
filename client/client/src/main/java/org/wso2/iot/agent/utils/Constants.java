@@ -827,6 +827,7 @@ public class Constants {
         public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
 
         public static final String REBOOT_REQUIRED = "REBOOT_REQUIRED";
+        public static final String FRESH_BOOTUP_FLAG = "FRESH_BOOTUP_FLAG";
 
         private PreferenceFlag() {
             throw new AssertionError();
