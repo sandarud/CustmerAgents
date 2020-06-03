@@ -185,7 +185,7 @@ public class DeviceInfoPayload {
         deviceInfo = new DeviceInfo(context);
         device.setDeviceIdentifier(CommonUtils.getDeviceId(context));
         device.setDescription(deviceInfo.getDeviceName());
-        device.setName(deviceInfo.getDeviceSerialNumber());
+        device.setName(deviceInfo.getDeviceName());
 
         List<Device.Property> properties = new ArrayList<>();
 
