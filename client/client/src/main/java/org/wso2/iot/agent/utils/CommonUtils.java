@@ -918,6 +918,11 @@ public class CommonUtils {
                 key = UserManager.DISALLOW_OUTGOING_BEAM;
             }
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(code)) {
+                key = UserManager.DISALLOW_AIRPLANE_MODE;
+            }
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             switch (code) {

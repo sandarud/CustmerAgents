@@ -464,6 +464,7 @@ public class Constants {
         public static final String ENABLE_ADMIN = "ENABLE_ADMIN";
         public static final String SET_SCREEN_CAPTURE_DISABLED = "SET_SCREEN_CAPTURE_DISABLED";
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
+        public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
