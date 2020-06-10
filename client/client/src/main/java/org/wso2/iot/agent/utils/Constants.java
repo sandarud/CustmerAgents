@@ -467,6 +467,7 @@ public class Constants {
         public static final String ENABLE_ADMIN = "ENABLE_ADMIN";
         public static final String SET_SCREEN_CAPTURE_DISABLED = "SET_SCREEN_CAPTURE_DISABLED";
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
+        public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
@@ -838,6 +839,9 @@ public class Constants {
         public static final String BLUETOOTH_RECEIVER_REGISTER_ACTION = "BLUETOOTH_RECEIVER_REGISTER_ACTION";
         public static final String BLUETOOTH_RECEIVER_UNREGISTER_ACTION = "BLUETOOTH_RECEIVER_UNREGISTER_ACTION";
         public static final String USER_PERIPHERALS_PAYLOAD = "user_peripherals_payload";
+
+        public static final String REBOOT_REQUIRED = "REBOOT_REQUIRED";
+        public static final String FRESH_BOOTUP_FLAG = "FRESH_BOOTUP_FLAG";
 
         private PreferenceFlag() {
             throw new AssertionError();

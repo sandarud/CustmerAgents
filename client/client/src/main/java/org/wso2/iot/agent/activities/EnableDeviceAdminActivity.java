@@ -32,6 +32,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -53,6 +54,8 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.File;
+import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -73,14 +76,17 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
+            Log.i(TAG, "Enrollment service disconnected");
             mServiceBound = false;
         }
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
+            Log.i(TAG, "Enrollment service connected");
             EnrollmentService.LocalBinder localBinder = (EnrollmentService.LocalBinder) service;
             enrollmentService = localBinder.getService();
             mServiceBound = true;
+            grantRequiredPermissions();
         }
     };
 
@@ -93,14 +99,75 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
         bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
 
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Device Admin Enable Activity Created");
+        }
+    }
+
+    private void grantRequiredPermissions() {
+
+        Log.i(TAG, "Granting required permissions");
+
         if (CommonUtils.isDeviceAdminActive(this) || Constants.SKIP_DEVICE_ADMIN) {
             checkManifestPermissions();
         } else {
-            Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
-            deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    getResources().getString(R.string.device_admin_enable_alert));
-            startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+            boolean isPrivileged = false;
+            boolean isDeviceAdminActive = false;
+            PackageManager pm = getPackageManager();
+            try {
+                ApplicationInfo ai = pm.getApplicationInfo(Constants.AGENT_PACKAGE, 0);
+                isPrivileged = ((ai.privateFlags & ApplicationInfo.PRIVATE_FLAG_PRIVILEGED) != 0);
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Application flags: " + ai.privateFlags);
+                }
+            } catch (PackageManager.NameNotFoundException e) {
+                Log.e(TAG, "Unable to find agent package: " + Constants.AGENT_PACKAGE, e);
+            }
+            if (!isPrivileged) {
+                Log.w(TAG, "Agent is not privileged via installation. Checking signature.");
+                isPrivileged = CommonUtils.isSignedBySystem(getPackageManager(), Constants.AGENT_PACKAGE);
+            }
+            if (isPrivileged) {
+                try {
+                    DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    dpm.setActiveAdmin(cdmDeviceAdmin, true);
+                    isDeviceAdminActive = true;
+                    Log.i(TAG, "Administration enabled silently");
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        dpm.setDeviceOwner(cdmDeviceAdmin);
+                        Log.i(TAG, "Device owner enabled silently");
+                    } else {
+                        String deviceOwnerConfig = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" +
+                                "<device-owner package=\"" + Constants.AGENT_PACKAGE + "\" />";
+                        try {
+                            File deviceOwnerFile = new File("/data/system/device_owner.xml");
+                            FileWriter writer = new FileWriter(deviceOwnerFile);
+                            writer.append(deviceOwnerConfig);
+                            writer.flush();
+                            writer.close();
+                            Preference.putBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED, true);
+                            Log.i(TAG, "Device owner enabled silently via device_owner.xml. Reboot needed to activate.");
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error in adding device owner config", e);
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Error in activating device owner silently", e);
+                }
+            }
+            if (isDeviceAdminActive) {
+                CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
+                checkManifestPermissions();
+            } else {
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Admin not enabled automatically. Prompting user to activate admin.");
+                }
+                Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
+                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
+                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                        getResources().getString(R.string.device_admin_enable_alert));
+                startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
+            }
         }
     }
 
@@ -122,30 +189,25 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                 checkManifestPermissions();
             } else {
                 Log.i(TAG, "Administration enable FAILED!");
-                enrollmentService.handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, getString(R.string.device_admin_canceled));
+                if (mServiceBound) {
+                    enrollmentService.handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, getString(R.string.device_admin_canceled));
+                }
                 finish();
             }
         } else if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
             requestDoNotDisturbPermission();
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
-            enrollmentService.finishEnrollment();
+            if (mServiceBound) {
+                enrollmentService.finishEnrollment();
+            }
             finish();
         }
     }
 
     private void checkManifestPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            DevicePolicyManager devicePolicyManager =
-                    (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-                for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                            Constants.AGENT_PACKAGE, permission,
-                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-                }
-            }
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking Manifest Permissions");
         }
 
         String ownership = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
@@ -165,13 +227,38 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             }
         }
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            DevicePolicyManager devicePolicyManager =
+                    (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                for (String permission : requiredPermissions) {
+                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                            Constants.AGENT_PACKAGE, permission,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                }
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Granted permissions via DPM. Re-calculating missing permissions");
+                }
+                permissionsNotGranted = new ArrayList<>();
+                for (String permission : requiredPermissions) {
+                    if (ActivityCompat.checkSelfPermission(this, permission)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        permissionsNotGranted.add(permission);
+                    }
+                }
+            }
+        }
+
         if (permissionsNotGranted.isEmpty()) {
+            Log.i(TAG, "All required runtime permissions are granted");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 requestDataUsagePermission();
             } else {
                 requestDoNotDisturbPermission();
             }
         } else {
+            Log.i(TAG, "Requesting missing runtime permissions");
             ActivityCompat.requestPermissions(EnableDeviceAdminActivity.this,
                     permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
         }
@@ -180,6 +267,9 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Permissions granting results received");
+            }
             for (int i = 0; i < permissions.length; i++) {
                 if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
                     Log.w(TAG, permissions[i] + " is not granted");
@@ -195,7 +285,11 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void requestDataUsagePermission() {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking data usage permissions");
+        }
         if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
+            Log.i(TAG, "Skipping data usage permissions");
             requestDoNotDisturbPermission();
             return;
         }
@@ -232,8 +326,16 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     }
 
     private void requestDoNotDisturbPermission() {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Checking do not disturb permissions");
+        }
         if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
-            enrollmentService.finishEnrollment();
+            Log.i(TAG, "Skipping do not disturb permissions");
+            if (mServiceBound) {
+                enrollmentService.finishEnrollment();
+            } else {
+                Log.w(TAG, "Enrollment service unbounded. This is unexpected!");
+            }
             finish();
             return;
         }
@@ -256,7 +358,11 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                 Log.i(TAG, "Do not disturb permission does not support for this device.");
             }
         }
-        enrollmentService.finishEnrollment();
+        if (mServiceBound) {
+            enrollmentService.finishEnrollment();
+        } else {
+            Log.w(TAG, "Enrollment service unbounded. This is unexpected!");
+        }
         finish();
     }
 

@@ -172,6 +172,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.ENABLE_ADMIN:
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                     CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(false), null);
                     break;
@@ -274,6 +275,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                 case Constants.Operation.DISALLOW_AUTOFILL:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
                     revokeOwnersRestrictionPolicy(operation);
                     break;

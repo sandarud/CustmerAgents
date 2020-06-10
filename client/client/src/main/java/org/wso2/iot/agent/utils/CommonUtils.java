@@ -41,6 +41,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -598,8 +599,7 @@ public class CommonUtils {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
             appRestriction.setRestrictionType(
                     (String) payload.get(Constants.AppRestriction.RESTRICTION_TYPE));
-            if (Constants.AppRestriction.WHITE_LIST.equals(payload.
-                    getString(Constants.AppRestriction.RESTRICTION_TYPE))) {
+            if (payload.has(Constants.AppRestriction.DEVICE_APP_LIST)) {
                 appRestriction.setDeviceAppLIst((String) payload.get(Constants.AppRestriction.DEVICE_APP_LIST));
             }
             if (!payload.isNull(Constants.AppRestriction.RESTRICTED_APPLICATIONS)) {
@@ -963,6 +963,11 @@ public class CommonUtils {
                 key = UserManager.DISALLOW_OUTGOING_BEAM;
             }
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(code)) {
+                key = UserManager.DISALLOW_AIRPLANE_MODE;
+            }
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             switch (code) {
@@ -1109,6 +1114,13 @@ public class CommonUtils {
 
     public static boolean hasPermission(Context context, String permission) {
         return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Check if an App is signed by system or not.
+     */
+    public static boolean isSignedBySystem(PackageManager pm, String packageName) {
+        return pm.checkSignatures(packageName, "android") == PackageManager.SIGNATURE_MATCH;
     }
 
     /**

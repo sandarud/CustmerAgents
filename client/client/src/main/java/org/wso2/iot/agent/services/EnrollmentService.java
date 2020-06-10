@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.Manifest;
 import android.accounts.Account;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
@@ -30,7 +31,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
@@ -238,6 +241,9 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         StringRequest request = new StringRequest(Request.Method.GET, configEndpoint,
                 response -> {
                     try {
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, response);
+                        }
                         JSONObject respObj = new JSONObject(response);
                         Preference.putString(EnrollmentService.this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                 Constants.DEFAULT_OWNERSHIP);
@@ -309,6 +315,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void startUnenrollment() {
         Toast.makeText(this, "Background unenrollment started", Toast.LENGTH_LONG).show();
+        Log.i(TAG, "Background unenrollment started!");
         String regId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (regId != null && !regId.isEmpty()) {
             if (CommonUtils.isNetworkAvailable(this)) {
@@ -402,6 +409,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     }
                     notifyListeners(Constants.AGENT_ENROLLMENT_STATUS_SUCCESS_ACTION, responseText);
                     if (responseText.contains("REMOVED")) {
+                        Log.i(TAG, "Device is in removed state. So disabling the admin.");
                         stopPolling();
                         if (CommonUtils.isDeviceAdminActive(EnrollmentService.this)) {
                             CommonUtils.disableAdmin(EnrollmentService.this);
@@ -420,6 +428,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             if (result != null) {
                 String responseStatus = result.get(Constants.STATUS);
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+                    Log.i(TAG, "Unregistration request success. Disabling the device admin");
                     stopPolling();
                     Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, false);
                     try {
@@ -555,6 +564,16 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void finishEnrollment() {
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
+        if (Preference.getBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED)
+                && CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {
+            Toast.makeText(this, "Device will be reboot in 10 seconds to complete activation",
+                    Toast.LENGTH_LONG).show();
+            new Handler().postDelayed(() -> {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                pm.reboot(null);
+            }, 10000);
+            return;
+        }
         if (CommonUtils.isServiceNotRunning(this, LocationService.class)) {
             Intent serviceIntent = new Intent(this, LocationService.class);
             this.startService(serviceIntent);

@@ -288,6 +288,15 @@ public class OperationProcessor {
                     operationManager.getResultBuilder().build(operation);
                 }
                 break;
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    operationManager.handleOwnersRestriction(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultBuilder().build(operation);
+                }
+                break;
             case Constants.Operation.AUTO_TIME:
                 operationManager.setAutoTimeRequired(operation);
             case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
