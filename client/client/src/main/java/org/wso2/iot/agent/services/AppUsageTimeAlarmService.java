@@ -265,14 +265,14 @@ public class AppUsageTimeAlarmService extends IntentService {
                                                               equals("wifi") ||
                                                        appNetworkUsagePayload.
                                                                getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
-                                                               equals("wifi&mobile"))) ||
+                                                               equals("wifiAndMobile"))) ||
                                                      (activeType == 0 &&
                                                       (appNetworkUsagePayload.
                                                               getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
                                                               equals("mobile") ||
                                                        appNetworkUsagePayload.
                                                                getString(Constants.NETWORK_USAGE_NETWORK_TYPE).
-                                                               equals("wifi&mobile")))) {
+                                                               equals("wifiAndMobile")))) {
                                                     dataViolateList.add(appNetworkUsagePayload
                                                                                 .getString(Constants.APP_USAGE_PACKAGE_NAME));
                                                     if (appNetworkUsagePayload
