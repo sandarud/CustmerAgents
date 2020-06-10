@@ -412,14 +412,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         boolean checkMonitor = Preference.
                 getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY);
         if (operation.getPayLoad() != null) {
-            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
-            serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION);
-            context.startService(serviceIntent);
             try {
                 operationData = new JSONObject(operation.getPayLoad().toString());
                 Preference.putString(context, Constants.
                         PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, operationData.toString());
                 if (!checkMonitor) {
+                    Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                    serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION);
+                    context.startService(serviceIntent);
+
                     intent = new Intent(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
                     context.sendBroadcast(intent);
                 }
@@ -586,6 +587,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 }
                             }
                         }
+                        if (payloadData.has(Constants.GLOBAL_SCREEN_USAGE_ENABLE)) {
+                            if (!checkMonitor && operation.getPayLoad() != null) {
+                                //Store the usage start time of the all packages.
+                                //Because start time is depend on the period
+                                Preference.putLong(context,
+                                                   Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_START_TIME,
+                                                   currentTime);
+                            }
+                        }
+                        if (payloadData.has(Constants.GLOBAL_NETWORK_USAGE_ENABLE)) {
+                            if (!checkMonitor && operation.getPayLoad() != null) {
+                                //Store the usage start time of the all packages.
+                                //Because start time is depend on the period
+                                Preference.putLong(context,
+                                                   Constants.PreferenceFlag.GLOBAL_NETWORK_USAGE_START_TIME,
+                                                   currentTime);
+                            }
+                        }
                     }
                 }
 
@@ -598,7 +617,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
 
-        if (operation.getPayLoad() != null) {
+        if (operation.getPayLoad() != null && !checkMonitor) {
             intent = new Intent(getContext(), AppUsageTimeAlarmService.class);
             intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
             PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0,
@@ -2931,7 +2950,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String violateDataAppsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS);
         boolean checkTimeChange = Preference.getBoolean(context,
                                                         Constants.PreferenceFlag.DETECT_TIME_CHANGE);
-        if ((appsList != null || violateDataAppsList != null) || checkTimeChange) {
+        String checkGlobalScreenUsageViolation = Preference.
+                getString(context, Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_VIOLATE_LIST);
+        boolean checkGlobalNetworkUsageViolation = Preference.
+                getBoolean(context, Constants.PreferenceFlag.GLOBAL_NETWORK_USAGE_VIOLATE);
+        if ((appsList != null || violateDataAppsList != null) || checkTimeChange ||
+            checkGlobalScreenUsageViolation != null || checkGlobalNetworkUsageViolation) {
             policy.setCompliance(false);
             Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, true);
         } else {

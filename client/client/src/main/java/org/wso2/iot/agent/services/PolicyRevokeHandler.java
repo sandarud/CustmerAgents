@@ -51,6 +51,7 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
+import eu.faircode.netguard.EntgraVpnService;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -60,6 +61,7 @@ import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -67,6 +69,9 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * This class is used to revoke the existing policy on the device.
@@ -765,15 +770,14 @@ public class PolicyRevokeHandler {
                 String blockedAppsList = Preference.
                         getString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS);
                 if (blockedAppsList != null) {
-                    String blockedApps = blockedAppsList.
-                            replaceAll(context.getString(R.string.app_usage_violate_package_split_regex),
+                    String blockedApps = blockedAppsList.replaceAll(Constants.LIST_SYMBOL,
                                                                     "$1");
-                    String[] blockedAppsArray = blockedApps.split(", ");
+                    String[] violatedApps = blockedApps.split(", ");
                     //Enabling previously hidden apps due to revoking the app usage.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                         (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) &&
                         !Preference.getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE)) {
-                        for (String appName : blockedAppsArray) {
+                        for (String appName : violatedApps) {
                             devicePolicyManager.setApplicationHidden(deviceAdmin, appName, false);
                         }
                         Preference.putString(context, Constants.PreferenceFlag.BLOCK_SCREEN_VIOLATE_APPS,null);
@@ -785,36 +789,60 @@ public class PolicyRevokeHandler {
                 String blockedAppsList = Preference.
                         getString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS);
                 if (blockedAppsList != null) {
-                    String blockedApps = blockedAppsList.
-                            replaceAll(context.getString(R.string.app_usage_violate_package_split_regex),
-                                       "$1");
-                    String[] blockedDataAppsArray = blockedApps.split(context.
-                            getString(R.string.whitelist_package_split_regex));
+                    String blockedApps = blockedAppsList.replaceAll(Constants.LIST_SYMBOL,
+                                                                    "$1");
+                    String[] violatedApps = blockedApps.split(", ");
 
                     //Enabling previously hidden apps due to revoking the app usage.
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                         (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) &&
-                        !Preference.getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE)) {
-                        for (String appName : blockedDataAppsArray) {
-                            devicePolicyManager.setApplicationHidden(deviceAdmin, appName, false);
+                        !Preference.getBoolean(context,
+                                               Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE)) {
+                        for (String appName : violatedApps) {
+                            devicePolicyManager.setApplicationHidden(deviceAdmin, appName,
+                                                                     false);
                         }
-                        Preference.putString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS,null);
+                        Preference.putString(context, Constants.PreferenceFlag.BLOCK_DATA_VIOLATE_APPS,
+                                             null);
                     }
                 }
             }
-            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE, false);
+            if (appUsage.getBoolean(Constants.GLOBAL_SCREEN_USAGE_ENABLE)) {
+                String globalScreenUsageViolatedList = Preference.
+                        getString(context, Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_VIOLATE_LIST);
+                if (globalScreenUsageViolatedList != null) {
+                    String blockedApps = globalScreenUsageViolatedList.replaceAll(Constants.LIST_SYMBOL,
+                                                                                  "$1");
+                    String[] violatedApps = blockedApps.split(", ");
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                        devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) &&
+                        !Preference.getBoolean(context,
+                                               Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE)) {
+                        for (String packages : violatedApps) {
+                            devicePolicyManager.setApplicationHidden(deviceAdmin, packages,
+                                                                     false);
+                        }
+                        Preference.removePreference(context, Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_VIOLATE_LIST);
+                    }
+                }
+            }
 
-            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
-            serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION);
-            context.startService(serviceIntent);
+            if (!Preference.getBoolean(context,
+                                       Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE)) {
+                Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+                serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION);
+                context.startService(serviceIntent);
 
-            Intent intent = new Intent(context, AppUsageTimeAlarmService.class);
-            intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
-            PendingIntent pendingIntent = PendingIntent.getService(context, 0,
-                                                                   intent,
-                                                                   PendingIntent.FLAG_UPDATE_CURRENT);
-            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-            alarmManager.cancel(pendingIntent);
+                Intent intent = new Intent(context, AppUsageTimeAlarmService.class);
+                intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+                PendingIntent pendingIntent = PendingIntent.getService(context, 0,
+                                                                       intent,
+                                                                       PendingIntent.FLAG_UPDATE_CURRENT);
+                AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                alarmManager.cancel(pendingIntent);
+            }
+            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE,
+                                  false);
 
         } catch (JSONException e) {
             throw new AndroidAgentException("Invalid JSON format.", e);

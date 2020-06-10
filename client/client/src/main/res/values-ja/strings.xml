@@ -67,8 +67,11 @@
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">画面ロックのパスワードが現在のポリシー要件を満たしていません。パスコードを再設定してください。</string>
     <string name="policy_violation_password_tail_wp">仕事用プロファイルの画面ロックパスワードは現在のポリシー要件を満たしていません。パスコードを再設定してください\ n</string>
+    <string name="policy_violation_app_usage_tail_screen">次のアプリの画面割り当てが完了しました \n</string>
+    <string name="policy_violation_app_usage_tail_data">次のアプリのデータ割り当てが終了しました \n</string>
     <string name="policy_violation_title">デバイスのパスコード設定</string>
     <string name="policy_violation_title_wp">仕事用プロファイルのパスコード設定</string>
+    <string name="policy_violation_title_app_usage">アプリの使用構成</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Android Nougat (7.0 バージョン)のBYOD登録では、パスコードのクリアはサポートされていません</string>

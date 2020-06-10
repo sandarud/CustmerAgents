@@ -866,9 +866,9 @@ public class CommonUtils {
         String appPackageName = null;
         List<String> installedAppPackages = CommonUtils.getInstalledAppPackages(context);
         for (String appName : installedAppPackages) {
-           if (appName.equals(packageName)){
-               appPackageName = packageName;
-           }
+            if (appName.equals(packageName)) {
+                appPackageName = packageName;
+            }
         }
 
         if (appPackageName != null) {
@@ -876,16 +876,13 @@ public class CommonUtils {
                 NetworkStatsManager networkStatsManager = (NetworkStatsManager)
                         context.getSystemService(Context.NETWORK_STATS_SERVICE);
                 if (networkStatsManager != null) {
-                    networkStatsManager = (NetworkStatsManager)
-                            context.getApplicationContext().
-                                    getSystemService(Context.NETWORK_STATS_SERVICE);
+                    networkStatsManager = (NetworkStatsManager) context.getApplicationContext().
+                            getSystemService(Context.NETWORK_STATS_SERVICE);
                     try {
-                        int uid = context.getPackageManager().
-                                getApplicationInfo(appPackageName, 0).uid;
-
-                        NetworkStats networkStats = networkStatsManager.queryDetailsForUid(
-                                networkType, subscriberId, start, end, uid);
-
+                        int uid = context.getPackageManager().getApplicationInfo(appPackageName,
+                                                                                 0).uid;
+                        NetworkStats networkStats = networkStatsManager.
+                                queryDetailsForUid(networkType, subscriberId, start, end, uid);
                         NetworkStats.Bucket bucket = new NetworkStats.Bucket();
 
                         long rxBytes = 0, txBytes = 0;

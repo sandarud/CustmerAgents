@@ -158,6 +158,7 @@ public class Constants {
     public static final String AT_SYMBOL = "@";
     public static final String COMMA_SYMBOL = ",";
     public static final String UNDERSCORE_SYMBOL = "_";
+    public static final String LIST_SYMBOL = "\\[(.*)\\]";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -799,6 +800,7 @@ public class Constants {
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String APP_USAGE_TYPE = "appUsageType";
         public static final String VIOLATE_APPS_DATA = "violateAppsData";
         public static final String BLOCK_SCREEN_VIOLATE_APPS = "blockScreenViolateApps";
         public static final String USAGE_START_TIME = "usageStartTime";
@@ -811,10 +813,13 @@ public class Constants {
         public static final String APP_USAGE_TIME_REGISTER_ACTION = "APP_USAGE_TIME_REGISTER_ACTION";
         public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
         public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
-
         public static final String DATA_USAGE_START_TIME = "DataUsageStartTime";
         public static final String VIOLATE_DATA_USAGE_APPS = "violateDataUsageApps";
         public static final String BLOCK_DATA_VIOLATE_APPS = "blockDataViolateApps";
+        public static final String GLOBAL_SCREEN_USAGE_START_TIME = "globalScreenUsageStartTime";
+        public static final String GLOBAL_SCREEN_USAGE_VIOLATE_LIST = "globalScreenUsageViolateList";
+        public static final String GLOBAL_NETWORK_USAGE_START_TIME = "globalNetworkUsageStartTime";
+        public static final String GLOBAL_NETWORK_USAGE_VIOLATE = "globalNetworkUsageViolate";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
@@ -1071,6 +1076,21 @@ public class Constants {
     public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
 
     // App usage policy related constants
+    public static final String GLOBAL_SCREEN_USAGE_ENABLE = "isGlobalScreenUsageEnabled";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME = "globalScreenAllowedTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME_TYPE = "globalScreenAllowedTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME_TYPE = "globalScreenPeriodTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME = "globalScreenPeriodTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOW_BLOCK_ENABLE = "globalScreenAllowBlock";
+
+    public static final String GLOBAL_NETWORK_USAGE_ENABLE = "isGlobalNetworkUsageEnabled";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA = "globalNetworkAllowedData";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA_TYPE = "globalNetworkAllowedDataType";
+    public static final String GLOBAL_NETWORK_USAGE_NETWORK_TYPE = "globalNetworkConnectionType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME_TYPE = "globalNetworkPeriodTimeType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME = "globalNetworkPeriodTime";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOW_VPN_ENABLE = "globalNetworkAllowVpn";
+
     public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
     public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
     public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
