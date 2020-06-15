@@ -166,11 +166,11 @@ public class PolicyComplianceChecker {
                 //policy status to agent.
                 policy.setCompliance(true);
                 return policy;
-        case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+            case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
                 //TODO
                 policy.setCompliance(true);
                 return policy;
-        case Constants.Operation.APP_RESTRICTION:
+            case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
             case Constants.Operation.INSTALL_CERT:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
