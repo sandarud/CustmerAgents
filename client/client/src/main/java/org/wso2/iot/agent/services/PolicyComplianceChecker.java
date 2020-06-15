@@ -154,6 +154,7 @@ public class PolicyComplianceChecker {
             case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
             case Constants.Operation.SET_STATUS_BAR_DISABLED:
             case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
             case Constants.Operation.SYSTEM_UPDATE_POLICY:
                 if(applicationManager.isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
                     CommonUtils.callSystemApp(context, operation.getCode(),
@@ -165,7 +166,11 @@ public class PolicyComplianceChecker {
                 //policy status to agent.
                 policy.setCompliance(true);
                 return policy;
-            case Constants.Operation.APP_RESTRICTION:
+        case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                //TODO
+                policy.setCompliance(true);
+                return policy;
+        case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
             case Constants.Operation.INSTALL_CERT:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

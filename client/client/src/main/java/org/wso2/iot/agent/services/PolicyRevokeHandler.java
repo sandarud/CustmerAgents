@@ -168,8 +168,12 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
-                    CommonUtils.callSystemApp(context, operation.getCode(),
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(false), null);
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    //TODO
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
