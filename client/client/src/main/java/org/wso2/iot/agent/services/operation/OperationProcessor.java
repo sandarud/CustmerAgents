@@ -289,6 +289,7 @@ public class OperationProcessor {
                 }
                 break;
             case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     operationManager.handleOwnersRestriction(operation);
                 } else {
@@ -296,6 +297,11 @@ public class OperationProcessor {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                     operationManager.getResultBuilder().build(operation);
                 }
+                break;
+            case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                operation.setOperationResponse("Operation not supported.");
+                //TODO
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 break;
             case Constants.Operation.AUTO_TIME:
                 operationManager.setAutoTimeRequired(operation);

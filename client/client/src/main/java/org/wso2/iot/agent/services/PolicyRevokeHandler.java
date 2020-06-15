@@ -168,8 +168,12 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
-                    CommonUtils.callSystemApp(context, operation.getCode(),
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(false), null);
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    //TODO
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
@@ -271,6 +275,7 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_AUTOFILL:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
                     revokeOwnersRestrictionPolicy(operation);
                     break;
@@ -284,6 +289,9 @@ public class PolicyRevokeHandler {
                             CommonUtils.allowUnknownSourcesForProfile(context, true);
                         }
                     }
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    //TODO
                     break;
                 case Constants.Operation.AUTO_TIME:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
