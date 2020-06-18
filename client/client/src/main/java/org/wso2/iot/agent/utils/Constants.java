@@ -176,6 +176,7 @@ public class Constants {
     public static final String UNREGISTER_ENDPOINT = REGISTER_ENDPOINT;
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
+    public static final String OPERATIONS_ENDPOINT  = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
     public final static String API_APPLICATION_CONTEXT =
             "/api-application-registration";
@@ -295,8 +296,9 @@ public class Constants {
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
-    public static final int SERVER_TIME_REQUEST_CODE = 321;
+    public static final int SERVER_TIME_REQUEST_CODE = 322;
     public static final int IME_REQUEST_CODE = 323;
+    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 324;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -753,6 +755,13 @@ public class Constants {
         public static final String IS_AGREED = "isAgreed";
         public static final String NOTIFIER_TYPE = "notifierType";
         public static final String FIRMWARE_UPGRADE_INITIATED_AT = "firmwareUpgradeInitiatedAt";
+        public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+        public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+        public static final String FIRMWARE_UPGRADE_IS_AUTOMATIC = "isAutomaticFirmwareUpgrade";
+        public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
         public static final String DOWNLOAD_INITIATED_AT = "downloadInitiatedAt";
         public static final String INSTALLATION_INITIATED_AT = "installationInitiatedAt";
         public static final String UNINSTALLATION_INITIATED_AT = "uninstallationInitiatedAt";
@@ -794,8 +803,6 @@ public class Constants {
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
