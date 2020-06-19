@@ -119,6 +119,8 @@ public class Constants {
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
     public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
 
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
