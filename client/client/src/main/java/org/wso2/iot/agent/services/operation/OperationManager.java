@@ -47,6 +47,7 @@ import android.media.AudioManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.FileUtils;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -3453,4 +3454,56 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    /**
+     * Configure enterprise factory reset protection.
+     * Using this configuration, organizations can specify which Google Accounts can provision
+     * a device that has been factory reset.
+     * @param operation object which contains the payload
+     * @throws AndroidAgentException if any error occurs
+     */
+    public void setEnterpriseFactoryResetProtection(Operation operation) throws AndroidAgentException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                ArrayList<String> accountIds = new ArrayList<>();
+                try {
+                    JSONArray payload = new JSONObject(operation.getPayLoad().toString())
+                            .getJSONArray("enterpriseFactoryResetProtectionEmailInfo");
+                    JSONObject userInfo;
+                    for (int i = 0; i < payload.length(); i++) {
+                        userInfo = payload.getJSONObject(i);
+                        accountIds.add(userInfo.getString("accountId"));
+                    }
+                } catch (JSONException e) {
+                    String msg = "Error in parsing Enterprise Factory Reset Protection policy payload.";
+                    Log.e(TAG, msg, e);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse(msg);
+                    resultBuilder.build(operation);
+                    throw new AndroidAgentException(msg, e);
+                }
+                if (accountIds.isEmpty()) {
+                    String msg = "Account IDs list is empty to set Enterprise Factory Reset Protection policy.";
+                    Log.e(TAG, msg);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse(msg);
+                    resultBuilder.build(operation);
+                    throw new AndroidAgentException(msg);
+                } else {
+                    Bundle settings = new Bundle();
+                    settings.putStringArrayList("factoryResetProtectionAdmin", accountIds);
+                    getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(), "com.google.android.gms", settings);
+                    Intent broadcastIntent = new Intent("com.google.android.gms.auth.FRP_CONFIG_CHANGED");
+                    broadcastIntent.setPackage("com.google.android.gms");
+                    broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                    context.sendBroadcast(broadcastIntent);
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    resultBuilder.build(operation);
+                }
+            } else {
+                Log.e(TAG, "Requires Device Owner permissions to add Enterprise Factory Reset Protection policy");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support Android 5 and onwards");
+        }
+    }
 }
