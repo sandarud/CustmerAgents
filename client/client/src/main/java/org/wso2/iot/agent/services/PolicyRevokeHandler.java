@@ -862,14 +862,21 @@ public class PolicyRevokeHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
                 Bundle settings = new Bundle();
-                settings.putBoolean("disableFactoryResetProtectionAdmin", false);
-                devicePolicyManager.setApplicationRestrictions(deviceAdmin, "com.google.android.gms", settings);
+                settings.putBoolean("disableFactoryResetProtectionAdmin", true);
+                devicePolicyManager.setApplicationRestrictions(deviceAdmin,
+                        Constants.ANDROID_GMS_PACKAGE, settings);
+                Intent broadcastIntent = new Intent("com.google.android.gms.auth.FRP_CONFIG_CHANGED");
+                broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                context.sendBroadcast(broadcastIntent);
                 Log.i(TAG, "Revoked Enterprise Factory Reset Protection policy");
             } else {
-                Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise Factory Reset Protection policy");
+                Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise Factory " +
+                        "Reset Protection policy");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only support Android 5 and onwards");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support Android 5 " +
+                    "and onwards");
         }
     }
 }
