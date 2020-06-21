@@ -3495,7 +3495,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 ArrayList<String> accountIds = new ArrayList<>();
                 try {
                     JSONArray payload = new JSONObject(operation.getPayLoad().toString())
-                            .getJSONArray("enterpriseFactoryResetProtectionEmailInfo");
+                            .getJSONArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY);
                     JSONObject userInfo;
                     for (int i = 0; i < payload.length(); i++) {
                         userInfo = payload.getJSONObject(i);
@@ -3524,8 +3524,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             accountIds.toArray(new String[0]));
                     getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(),
                             Constants.ANDROID_GMS_PACKAGE, settings);
-                    Intent broadcastIntent = new Intent("com.google.android.gms.auth.FRP_CONFIG_CHANGED");
-                    broadcastIntent.setPackage("com.google.android.gms");
+                    Intent broadcastIntent = new Intent(
+                            Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                    broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
                     broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
                     context.sendBroadcast(broadcastIntent);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);

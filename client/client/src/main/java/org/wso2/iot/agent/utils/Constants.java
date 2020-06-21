@@ -119,8 +119,6 @@ public class Constants {
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
     public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
-    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
-    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
 
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
@@ -1055,6 +1053,13 @@ public class Constants {
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
+
+    //ENTERPRISE FACTORY RESET PROTECTION
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE = "disableFactoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY = "enterpriseFactoryResetProtectionEmailInfo";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
+    public static final String ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION = "com.google.android.gms.auth.FRP_CONFIG_CHANGED";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";

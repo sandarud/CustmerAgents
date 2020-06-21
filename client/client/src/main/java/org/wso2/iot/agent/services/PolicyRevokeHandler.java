@@ -862,10 +862,12 @@ public class PolicyRevokeHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
                 Bundle settings = new Bundle();
-                settings.putBoolean("disableFactoryResetProtectionAdmin", true);
+                settings.putBoolean(
+                        Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE, true);
                 devicePolicyManager.setApplicationRestrictions(deviceAdmin,
                         Constants.ANDROID_GMS_PACKAGE, settings);
-                Intent broadcastIntent = new Intent("com.google.android.gms.auth.FRP_CONFIG_CHANGED");
+                Intent broadcastIntent = new Intent(
+                        Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
                 broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
                 broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
                 context.sendBroadcast(broadcastIntent);
