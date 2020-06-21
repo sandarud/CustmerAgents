@@ -2970,24 +2970,29 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return compliance feature object which contains if the policy is compliant or not
      */
     public ComplianceFeature checkEnterpriseFactoryResetProtection(ComplianceFeature policy) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                Bundle settings = getDevicePolicyManager().getApplicationRestrictions(
-                        getCdmDeviceAdmin(), Constants.ANDROID_GMS_PACKAGE);
-                String[] accountIds = settings.getStringArray(Constants
-                        .ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN);
-                if (accountIds == null || accountIds.length == 0) {
-                    policy.setCompliance(false);
+        if (CommonUtils.isPlayServicesAvailable(context)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    Bundle settings = getDevicePolicyManager().getApplicationRestrictions(
+                            getCdmDeviceAdmin(), Constants.ANDROID_GMS_PACKAGE);
+                    String[] accountIds = settings.getStringArray(Constants
+                            .ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN);
+                    if (accountIds == null || accountIds.length == 0) {
+                        policy.setCompliance(false);
+                    } else {
+                        policy.setCompliance(true);
+                    }
                 } else {
-                    policy.setCompliance(true);
+                    Log.e(TAG, "Requires Device Owner permissions to check Enterprise " +
+                            "Factory Reset Protection policy");
                 }
             } else {
-                Log.e(TAG, "Requires Device Owner permissions to check Enterprise Factory " +
-                        "Reset Protection policy");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                        "Android 5 and onwards");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
-                    "Android 5 and onwards");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                    "Google Android devices");
         }
         return policy;
     }
@@ -3490,55 +3495,61 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException if any error occurs
      */
     public void setEnterpriseFactoryResetProtection(Operation operation) throws AndroidAgentException {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                ArrayList<String> accountIds = new ArrayList<>();
-                try {
-                    JSONArray payload = new JSONObject(operation.getPayLoad().toString())
-                            .getJSONArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY);
-                    JSONObject userInfo;
-                    for (int i = 0; i < payload.length(); i++) {
-                        userInfo = payload.getJSONObject(i);
-                        accountIds.add(userInfo.getString("accountId"));
+        if (CommonUtils.isPlayServicesAvailable(context)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    ArrayList<String> accountIds = new ArrayList<>();
+                    try {
+                        JSONArray payload = new JSONObject(operation.getPayLoad().toString()).
+                                getJSONArray(Constants.
+                                        ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY);
+                        JSONObject userInfo;
+                        for (int i = 0; i < payload.length(); i++) {
+                            userInfo = payload.getJSONObject(i);
+                            accountIds.add(userInfo.getString("accountId"));
+                        }
+                    } catch (JSONException e) {
+                        String msg = "Error in parsing Enterprise Factory Reset Protection " +
+                                "policy payload.";
+                        Log.e(TAG, msg, e);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg, e);
                     }
-                } catch (JSONException e) {
-                    String msg = "Error in parsing Enterprise Factory Reset Protection policy " +
-                            "payload.";
-                    Log.e(TAG, msg, e);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse(msg);
-                    resultBuilder.build(operation);
-                    throw new AndroidAgentException(msg, e);
-                }
-                if (accountIds.isEmpty()) {
-                    String msg = "Account IDs list is empty to set Enterprise Factory Reset " +
-                            "Protection policy.";
-                    Log.e(TAG, msg);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operation.setOperationResponse(msg);
-                    resultBuilder.build(operation);
-                    throw new AndroidAgentException(msg);
+                    if (accountIds.isEmpty()) {
+                        String msg = "Account IDs list is empty to set Enterprise Factory Reset " +
+                                "Protection policy.";
+                        Log.e(TAG, msg);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg);
+                    } else {
+                        Bundle settings = new Bundle();
+                        settings.putStringArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN,
+                                accountIds.toArray(new String[0]));
+                        getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(),
+                                Constants.ANDROID_GMS_PACKAGE, settings);
+                        Intent broadcastIntent = new Intent(
+                                Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                        broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                        broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                        context.sendBroadcast(broadcastIntent);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        resultBuilder.build(operation);
+                    }
                 } else {
-                    Bundle settings = new Bundle();
-                    settings.putStringArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN,
-                            accountIds.toArray(new String[0]));
-                    getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(),
-                            Constants.ANDROID_GMS_PACKAGE, settings);
-                    Intent broadcastIntent = new Intent(
-                            Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
-                    broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
-                    broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
-                    context.sendBroadcast(broadcastIntent);
-                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    resultBuilder.build(operation);
+                    Log.e(TAG, "Requires Device Owner permissions to add Enterprise Factory " +
+                            "Reset Protection policy");
                 }
             } else {
-                Log.e(TAG, "Requires Device Owner permissions to add Enterprise Factory " +
-                        "Reset Protection policy");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                        "Android 5 and onwards");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only support Android 5 " +
-                    "and onwards");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                    "Google Android devices");
         }
     }
 }

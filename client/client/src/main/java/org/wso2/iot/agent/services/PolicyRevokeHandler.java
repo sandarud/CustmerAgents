@@ -859,26 +859,31 @@ public class PolicyRevokeHandler {
      * Revoke enterprise factory reset protection
      */
     private void revokeEnterpriseFactoryResetProtection() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
-                Bundle settings = new Bundle();
-                settings.putBoolean(
-                        Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE, true);
-                devicePolicyManager.setApplicationRestrictions(deviceAdmin,
-                        Constants.ANDROID_GMS_PACKAGE, settings);
-                Intent broadcastIntent = new Intent(
-                        Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
-                broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
-                broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
-                context.sendBroadcast(broadcastIntent);
-                Log.i(TAG, "Revoked Enterprise Factory Reset Protection policy");
+        if (CommonUtils.isPlayServicesAvailable(context)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                    Bundle settings = new Bundle();
+                    settings.putBoolean(
+                            Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE, true);
+                    devicePolicyManager.setApplicationRestrictions(deviceAdmin,
+                            Constants.ANDROID_GMS_PACKAGE, settings);
+                    Intent broadcastIntent = new Intent(
+                            Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                    broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                    broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                    context.sendBroadcast(broadcastIntent);
+                    Log.i(TAG, "Revoked Enterprise Factory Reset Protection policy");
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise " +
+                            "Factory Reset Protection policy");
+                }
             } else {
-                Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise Factory " +
-                        "Reset Protection policy");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                        "Android 5 and onwards");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only support Android 5 " +
-                    "and onwards");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                    "Google Android devices");
         }
     }
 }
