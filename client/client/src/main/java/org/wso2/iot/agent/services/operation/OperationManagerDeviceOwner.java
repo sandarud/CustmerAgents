@@ -27,6 +27,7 @@ import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -46,6 +47,8 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -55,7 +58,6 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class OperationManagerDeviceOwner extends OperationManager {
@@ -774,6 +776,62 @@ public class OperationManagerDeviceOwner extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
+    }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION, true);
+            LocationUpdateReceiver locationUpdateReceiver = new LocationUpdateReceiver();
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction(Constants.PUBLIC_GPS_CHANGE_ACTION);
+            getContext().getApplicationContext().registerReceiver(locationUpdateReceiver, intentFilter);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE, true);
+            Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+            getContext().startService(serviceIntent);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA, true);
+            Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+            getContext().startService(serviceIntent);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+
     }
 
 }

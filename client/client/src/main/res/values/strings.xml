@@ -63,6 +63,10 @@
     <string name="toast_message_invalid_configurations">Invalid configurations from QR code.Please check android configurations and retry again.</string>
     <string name="toast_message_invalid_QR_code">Invalid QR Code.Please try again.</string>
     <string name="toast_message_invalid_server_address_from_QR_code">Invalid server address from QR code.</string>
+    <string name="toast_message_turn_off_airplane_mode">Please turn off airplane mode to unlock the device.</string>
+    <string name="toast_message_turn_on_mobile_data">Please turn on mobile data to unlock the device.</string>
+    <string name="toast_message_turn_on_location">Please enable Location to unlock the device.</string>
+
 
     <!-- POLICY CONFIGURATION FIELDS -->
 
@@ -209,6 +213,9 @@
     <string name="txt_sign_in_cloud">Please sign in to register your device with Entgra Device Cloud.</string>
     <string name="txt_sign_up">Don\'t have an account? Sign up for free with Device cloud and try it out!</string>
     <string name="txt_sign_up_linkify">Sign up</string>
+    <string name="txt_enable_location">This device is not allowed to disable location.Please enable location to unlock the device.</string>
+    <string name="txt_enable_airplane_mode">This device is not allowed to enable airplane mode.Please turn off airplane mode to unlock the device.</string>
+    <string name="txt_enable_mobile_data">This device is not allowed to disable mobile data.Please turn on mobile data to unlock the device.</string>
     <string name="txt_lblpin">This PIN code will be used to authorize critical remote operations (ex: remote device wipe) performed against the device by administrators.</string>
     <string name="txt_disclaimer_title">Disclaimer</string>
     <string name="txt_disclaimer">

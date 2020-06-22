@@ -351,6 +351,7 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="org.wso2.iot.agent.LOCATION_UPDATE" />
+                <action android:name="android.location.PROVIDERS_CHANGED" />
             </intent-filter>
         </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />

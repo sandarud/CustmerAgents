@@ -297,4 +297,25 @@ public interface VersionBasedOperations {
      */
     void enableBackupService(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
 
+    /**
+     * Configure disallow location config restriction
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void disAllowConfigureLocation(Operation operation) throws AndroidAgentException;
+
+    /**
+     * Configure disallow airplane mode restriction
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void disallowAirplaneMode(Operation operation) throws AndroidAgentException;
+
+    /**
+     * Configure disallow mobile data off restriction
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void disallowMobileDataOff(Operation operation) throws AndroidAgentException;
+
 }
