@@ -63,6 +63,9 @@
     <string name="toast_message_invalid_configurations">QRコードの設定が無効です。Androidの設定を確認して、もう一度お試しください。</string>
     <string name="toast_message_invalid_QR_code">QRコードが無効です。もう一度お試しください。</string>
     <string name="toast_message_invalid_server_address_from_QR_code">QRコードからのサーバーアドレスが無効です。</string>
+    <string name="toast_message_turn_off_airplane_mode">デバイスのロックを解除するには、機内モードをオフにしてください。</string>
+    <string name="toast_message_turn_on_mobile_data">モバイルデータをオンにして、デバイスのロックを解除してください。</string>
+    <string name="toast_message_turn_on_location">デバイスのロックを解除するには、位置情報を有効にしてください。</string>
 
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">画面ロックのパスワードが現在のポリシー要件を満たしていません。パスコードを再設定してください。</string>
@@ -201,6 +204,9 @@
     <string name="txt_sign_in_cloud">Entgra デバイス クラウドにデバイスを登録するには、サインインしてください。</string>
     <string name="txt_sign_up">アカウントを持っていませんか?クラウドサービスに無料でサインアップし、それを試してみてください!</string>
     <string name="txt_sign_up_linkify">サインアップ</string>
+    <string name="txt_enable_location">このデバイスでは位置情報を無効にできません。位置情報を有効にしてデバイスのロックを解除してください。</string>
+    <string name="txt_enable_airplane_mode">このデバイスでは機内モードを有効にできません。デバイスのロックを解除するには、機内モードをオフにしてください。</string>
+    <string name="txt_enable_mobile_data">このデバイスではモバイルデータを無効にすることはできません。モバイルデータをオンにして、デバイスのロックを解除してください。</string>
     <string name="txt_lblpin">このPINコードは、管理者がデバイスに対して実行する重要なリモート操作 (リモートワイプアウトなど) を承認するために使用されます。</string>
     <string name="txt_disclaimer_title">免責事項</string>
     <string name="txt_disclaimer">

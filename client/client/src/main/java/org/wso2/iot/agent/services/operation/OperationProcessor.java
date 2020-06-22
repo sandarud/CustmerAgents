@@ -292,6 +292,10 @@ public class OperationProcessor {
             case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     operationManager.handleOwnersRestriction(operation);
+                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                    operationManager.disAllowConfigureLocation(operation);
+                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                    operationManager.disallowAirplaneMode(operation);
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -299,9 +303,7 @@ public class OperationProcessor {
                 }
                 break;
             case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
-                operation.setOperationResponse("Operation not supported.");
-                //TODO
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operationManager.disallowMobileDataOff(operation);
                 break;
             case Constants.Operation.AUTO_TIME:
                 operationManager.setAutoTimeRequired(operation);

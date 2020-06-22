@@ -25,6 +25,7 @@ package org.wso2.iot.agent.services;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.Resources;
 import android.os.Build;
 import android.util.Log;
@@ -116,6 +117,26 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
             if(Preference.getBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                 Intent lockIntent = new Intent(context, LockActivity.class);
+                if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
+                        Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION)){
+
+                    LocationUpdateReceiver locationUpdateReceiver = new LocationUpdateReceiver();
+                    IntentFilter intentFilter = new IntentFilter();
+                    intentFilter.addAction(Constants.PUBLIC_GPS_CHANGE_ACTION);
+                    context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
+                }
+                if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
+                    if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                            (Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                            (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                            (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                    }
+                }
                 lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(lockIntent);
             }

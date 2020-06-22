@@ -167,16 +167,25 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.ENABLE_ADMIN:
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
-                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
-                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
-                CommonUtils.callSystemApp(context, operation.getCode(),
+                    CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(false), null);
-                    break;
-                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
-                    //TODO
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        CommonUtils.callSystemApp(context, operation.getCode(), Boolean.toString(false), null);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)){
+                        revokeDisallowAirplaneMode();
+                    }else {
+                        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION);
+                        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+                    }
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    revokeDisallowDisableMobileData();
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
@@ -274,8 +283,6 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                 case Constants.Operation.DISALLOW_AUTOFILL:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
-                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
                     revokeOwnersRestrictionPolicy(operation);
                     break;
@@ -291,8 +298,20 @@ public class PolicyRevokeHandler {
                     }
                     break;
                 case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
-                    //TODO
+                    revokeDisallowDisableMobileData();
                     break;
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        revokeOwnersRestrictionPolicy(operation);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)){
+                        revokeDisallowAirplaneMode();
+                    } else {
+                        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION);
+                        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+                    }
+                    break;
+
                 case Constants.Operation.AUTO_TIME:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         revokeAutoTimeRestrictionPolicy();
@@ -334,6 +353,29 @@ public class PolicyRevokeHandler {
                     //throw new AndroidAgentException("Invalid operation code received");
             }
         }
+    }
+
+    private void revokeDisallowDisableMobileData() {
+        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA);
+        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+        if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.AUTHORIZED_SSID) && !Preference
+                .hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+            context.startService(serviceIntent);
+        }
+    }
+
+    private void revokeDisallowAirplaneMode() {
+        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE);
+        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+        if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.AUTHORIZED_SSID) && !Preference
+                .hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA)) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+            context.startService(serviceIntent);
+        }
+
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
