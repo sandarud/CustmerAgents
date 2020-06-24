@@ -175,11 +175,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
-                    operationType = getContextResources().getString(R.string.operation_install);
+                    operationType = Constants.OPERATION_INSTALL;
                     JSONObject payload = new JSONObject();
                     payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
                     payload.put(Constants.INTENT_EXTRA_TITLE, name);
-                    payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                    payload.put(Constants.OPERATION_TYPE, operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
 
@@ -234,11 +234,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
                     DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
 
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);

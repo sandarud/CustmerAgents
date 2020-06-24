@@ -654,10 +654,9 @@ public class ApplicationManager {
             bookmarkIntent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE,
                     Intent.ShortcutIconResource.fromContext(context, R.drawable.ic_bookmark));
             if (operationType != null) {
-                if (resources.getString(R.string.operation_install).equalsIgnoreCase(operationType)) {
+                if (Constants.OPERATION_INSTALL.equalsIgnoreCase(operationType)) {
                     bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION);
-                } else if (resources.getString(R.string.operation_uninstall)
-                        .equalsIgnoreCase(operationType)) {
+                } else if (Constants.OPERATION_UNINSTALL.equalsIgnoreCase(operationType)) {
                     bookmarkIntent.setAction(Constants.APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION);
                 } else {
                     throw new AndroidAgentException("Cannot create webclip due" +
@@ -670,7 +669,7 @@ public class ApplicationManager {
             context.sendBroadcastAsUser(bookmarkIntent, android.os.Process.myUserHandle());
         } else {
             if (operationType != null) {
-                if (resources.getString(R.string.operation_install).equalsIgnoreCase(operationType)) {
+                if (Constants.OPERATION_INSTALL.equalsIgnoreCase(operationType)) {
                     ShortcutManager shortcutManager = context
                             .getSystemService(ShortcutManager.class);
                     if (shortcutManager.isRequestPinShortcutSupported()) {
@@ -682,8 +681,7 @@ public class ApplicationManager {
                                 .build();
                         shortcutManager.requestPinShortcut(shortcut, null);
                     }
-                } else if (resources.getString(R.string.operation_uninstall)
-                        .equalsIgnoreCase(operationType)) {
+                } else if (Constants.OPERATION_UNINSTALL.equalsIgnoreCase(operationType)) {
                     Log.e(TAG, "web clip uninstall is not supported in Android O and upwards");
                 }
             }
