@@ -88,6 +88,7 @@
     <string name="error_kiosk_multi_user_apps_not_installed">設定済みのアプリがインストールされていないため表示出来ません。</string>
     <string name="error_kiosk_multi_user_apps_not_configured">ユーザー向けに設定されたアプリはありません。</string>
     <string name="error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認し、省電力モードになっていないことを確認してください。</string>
+    <string name="error_no_device_type">デバイスタイプが設定されていません。管理者に連絡してください</string>
     <string name="error_for_all_unknown_registration_failures">登録できません。管理者に連絡してください。</string>
     <string name="error_for_fcm_unavailability">エージェントはサーバーと同期するためにポーリングを使用します。</string>
     <string name="error_for_all_unknown_authentication_failures">認証できません。管理者に連絡してください。</string>
