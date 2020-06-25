@@ -148,6 +148,18 @@ public class OperationManagerBYOD extends OperationManager {
         Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for BYOD");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disallowAirplaneMode restriction not supported for BYOD");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disallowAirplaneMode restriction not supported for BYOD");
+    }
+
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);

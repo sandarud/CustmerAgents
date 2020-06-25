@@ -912,8 +912,13 @@ public class CommonUtils {
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(code)) {
+            switch (code) {
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                 key = UserManager.DISALLOW_AIRPLANE_MODE;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                key = UserManager.DISALLOW_CONFIG_LOCATION;
+                break;
             }
         }
 

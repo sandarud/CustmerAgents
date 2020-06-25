@@ -906,4 +906,16 @@ public class OperationManagerWorkProfile extends OperationManager {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
     }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+    }
 }

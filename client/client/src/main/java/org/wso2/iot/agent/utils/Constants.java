@@ -94,6 +94,7 @@ public class Constants {
     public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "io.entgra.iot.agent.START_UNENROLLMENT";
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
+    public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -298,7 +299,8 @@ public class Constants {
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
     public static final int SERVER_TIME_REQUEST_CODE = 322;
     public static final int IME_REQUEST_CODE = 323;
-    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 324;
+    public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
+    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -803,6 +805,8 @@ public class Constants {
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
@@ -838,6 +842,12 @@ public class Constants {
 
         public static final String REBOOT_REQUIRED = "REBOOT_REQUIRED";
         public static final String FRESH_BOOTUP_FLAG = "FRESH_BOOTUP_FLAG";
+
+        public static final String DISALLOW_TURN_OFF_MOBILE_DATA = "DISALLOW_TURN_OFF_MOBILE_DATA";
+        public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
+        public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
+        public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
+        public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
 
         private PreferenceFlag() {
             throw new AssertionError();
