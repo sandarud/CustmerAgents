@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019, Entgra (pvt) Ltd. (http://entgra.io)
+ *  Copyright (c) 2020, Entgra (pvt) Ltd. (http://entgra.io)
  *
  *  All Rights Reserved.
  *
@@ -53,7 +53,7 @@ public class Main {
     private static final String ALPHA_NUMERIC_STRING = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final String COMMA_DELIMITER = ",";
     private static final String TOOLS_DISTRIBUTION = "platform-tools.zip";
-    private static String OS = System.getProperty("os.name").toLowerCase();
+    private static final String OS = System.getProperty("os.name").toLowerCase();
     private static String kmUrl = null;
     private static String ADB_TOOL = "adb";
 
@@ -192,7 +192,7 @@ public class Main {
             System.out.println("* Allow fingerprint for debugging");
             System.out.println("=======================================");
             System.out.print(">> Press enter key to continue...");
-            System.in.read();
+            System.console().readLine();
             System.out.println();
             String selectedDeviceId;
             String[] respLines;
@@ -216,7 +216,7 @@ public class Main {
                     "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
 
             System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue");
-            System.in.read();
+            System.console().readLine();
             System.out.println();
 
             respLines = executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
@@ -320,11 +320,11 @@ public class Main {
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
                             selectedDeviceId, "reboot");
                     System.out.print("\n>>> Press enter key to continue once device is rebooted...");
-                    System.in.read();
+                    System.console().readLine();
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
                             "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
                     System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue...");
-                    System.in.read();
+                    System.console().readLine();
                 }
             }
 
@@ -406,8 +406,10 @@ public class Main {
         ZipFile zipFile = new ZipFile(TOOLS_DISTRIBUTION);
         zipFile.extractAll(Paths.get("").toAbsolutePath().toString());
         System.out.println("Tools extracted");
-        Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxr-xr-x");
-        Files.setPosixFilePermissions(Paths.get("platform-tools", ADB_TOOL), permissions);
+        if (!OS.contains("win")) {
+            Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxr-xr-x");
+            Files.setPosixFilePermissions(Paths.get("platform-tools", ADB_TOOL), permissions);
+        }
     }
 
     private static String addUser(UserAdminStub userAdminStub, Enrollment enrollment) throws Exception {
