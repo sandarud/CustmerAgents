@@ -335,6 +335,10 @@ public class Main {
                         appIdentifier + "/org.wso2.iot.agent.services.AgentDeviceAdminReceiver");
             }
 
+            System.out.print("\nDo you want to provide a name for the device? " +
+                    "Press [enter] to use default: ");
+            String customDeviceName = System.console().readLine();
+
             String apiCredentials = OauthUtil.createApiApplication(gwUrl + "/api-application-registration/register", enrollment.getUserName(), password);
             Token token = OauthUtil.generateToken(gwUrl + "/token", apiCredentials, enrollment.getUserName(), password, "");
             System.out.println("\nEnrolling agent...");
@@ -342,6 +346,8 @@ public class Main {
             executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
                     "broadcast", "-a", "io.entgra.iot.agent.cliprovision.START_ENROLLMENT",
                     "--es", "serverUrl", "\"" + gwUrl + "\"",
+                    "--es", "serverUrl", "\"" + gwUrl + "\"",
+                    "--es", "customDeviceName", "\"" + customDeviceName + "\"",
                     "--es", "adminToken", "\"" + token.getAccessToken() + "\"",
                     "--es", "ownership", "\"" + ownership.toUpperCase() + "\"");
             System.out.println("------------------------------\n\n");
