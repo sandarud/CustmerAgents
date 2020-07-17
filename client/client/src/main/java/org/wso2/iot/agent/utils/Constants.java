@@ -95,6 +95,7 @@ public class Constants {
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
+    public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -838,6 +839,7 @@ public class Constants {
         public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
+        public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
 
 

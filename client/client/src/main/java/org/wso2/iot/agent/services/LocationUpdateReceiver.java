@@ -17,6 +17,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -43,22 +44,9 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (Constants.PUBLIC_GPS_CHANGE_ACTION.equals(intent.getAction())) {
             if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
-                    Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION)){
-                LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
-                boolean gpsEnabled = false;
-                boolean networkEnabled = false;
-                try {
-                    gpsEnabled = locationManager.isProviderEnabled(LocationManager. GPS_PROVIDER ) ;
-                } catch (Exception e) {
-                    Log.e(TAG, "fail to get GPS listeners", e);
-                }
-                try {
-                    networkEnabled = locationManager.isProviderEnabled(LocationManager. NETWORK_PROVIDER ) ;
-                } catch (Exception e) {
-                    Log.e(TAG, "fail to get network listeners", e);
-                }
-
-                if (!gpsEnabled && !networkEnabled) {
+                    Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
+                    !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                if (!CommonUtils.isLocationEnabled(context)) {
                     Toast.makeText(context, R.string.toast_message_turn_on_location, Toast.LENGTH_LONG)
                             .show();
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
@@ -72,9 +60,8 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                         setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
                                 DISALLOW_SAFE_BOOT, true);
                     }
-
                     Log.w(TAG, "Device Locked");
-                    Log.e(TAG,"location lock enabled");
+                    Log.d(TAG,"location lock enabled");
                     Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
                     Preference.putString(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
                     Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,true);
@@ -83,10 +70,13 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                     lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
                     context.startActivity(lockIntent);
                 }else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
-                    Log.e(TAG,"location lock disabled");
+                    Log.d(TAG,"location lock disabled");
                     Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,false);
-                    Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                    context.sendBroadcast(intentLock);
+                    Preference.putInt(context, Constants.PreferenceFlag.DEVICE_LOCK_TIME, 30000);
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                    context.sendBroadcast(changeLockTask);
+                    Intent checkRestriction = new Intent(context, CheckRestriction.class);
+                    context.stopService(checkRestriction);
                 }
             }
         }
@@ -116,7 +106,7 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void setUserRestriction(DevicePolicyManager devicePolicyManager,
-            ComponentName adminComponentName, String restriction, boolean disallow) {
+                                    ComponentName adminComponentName, String restriction, boolean disallow) {
         if (disallow) {
             devicePolicyManager.addUserRestriction(adminComponentName, restriction);
         } else {
