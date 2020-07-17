@@ -768,6 +768,8 @@ public class Constants {
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
+        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
+        public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";

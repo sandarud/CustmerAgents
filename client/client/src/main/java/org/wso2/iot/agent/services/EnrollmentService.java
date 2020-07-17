@@ -676,40 +676,43 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                     Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
                             for (int i = 0; i < configList.length(); i++) {
                                 JSONObject param = new JSONObject(configList.get(i).toString());
-                                if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
-                                        Constants.PreferenceFlag.NOTIFIER_TYPE)) {
-                                    String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
-                                            .trim();
-                                    if (type.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
+                                String configKey = param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_KEY).trim();
+                                String value = null;
+                                if (param.has(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)) {
+                                    value = param.getString(Constants.PreferenceFlag
+                                            .SHARED_PREF_CONFIG_VALUE).trim();
+                                }
+                                if (Constants.PreferenceFlag.NOTIFIER_TYPE.equals(configKey)) {
+                                    if (value.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
                                         Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                 Constants.NOTIFIER_FCM);
                                     } else {
                                         Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                 Constants.NOTIFIER_LOCAL);
                                     }
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_FREQUENCY
+                                        .equals(configKey) && !param.getString(
                                         Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
-                                    Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                                            Integer.parseInt(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
-                                                    .trim()));
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
-                                    Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
-                                            param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
-                                } else if (param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
+                                    Preference.putInt(this, Constants.PreferenceFlag
+                                                    .SHARED_PREF_FREQUENCY, Integer.parseInt(value));
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_GCM.equals(configKey)) {
+                                    Preference.putString(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_SENDER_ID,  value);
+                                } else if (Constants.SERVER_VERSION.equals(configKey)) {
                                     String version = param.getString(Constants.PreferenceFlag
                                             .SHARED_PREF_CONFIG_VALUE);
                                     if (!TextUtils.isEmpty(version)) {
                                         Preference.putInt(this, Constants.SERVER_VERSION,
                                                 CommonUtils.getServerVersionCode(version));
                                     }
-                                } else if (param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.LICENSE_TEXT)) {
-                                    String eula = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE);
-                                    if (!TextUtils.isEmpty(eula)) {
-                                        licenseText = eula;
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME_REQUIRED
+                                        .equals(configKey)) {
+                                    Preference.putBoolean(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_DEVICE_NAME_REQUIRED, Boolean.valueOf(value));
+                                } else if (configKey.equals(Constants.LICENSE_TEXT)) {
+                                    if (!TextUtils.isEmpty(value)) {
+                                        licenseText = value;
                                     }
                                 }
                             }
