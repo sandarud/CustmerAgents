@@ -24,6 +24,7 @@ package org.wso2.iot.agent.activities;
 
 import android.accounts.Account;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -39,7 +40,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
 
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
@@ -47,6 +51,7 @@ import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 import com.google.firebase.iid.FirebaseInstanceId;
 
+import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
@@ -160,7 +165,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 							Preference.putString(RegistrationActivity.this,
 									Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
 									CommonUtils.getDeviceId(context));
-							registerDevices();
+							changeDeviceName();
 						} else {
 							Log.e(TAG, "Lost network during Google account creation.");
 							CommonDialogUtils.stopProgressDialog(progressDialog);
@@ -178,7 +183,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 				androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
 
 			} else {
-				registerDevices();
+				changeDeviceName();
 			}
 		}
 	}
@@ -215,7 +220,7 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		}
 	}
 
-	private void registerDevices() {
+	private void registerDevice() {
 
 		DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(context);
 		Preference.putString(context, Constants.PreferenceFlag.REG_ID, CommonUtils.getDeviceId(context));
@@ -238,6 +243,51 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 		} else {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
 			CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
+		}
+	}
+
+	private void changeDeviceName() {
+		boolean alterDeviceNameRequired = Preference.getBoolean(this, Constants.PreferenceFlag
+				.SHARED_PREF_DEVICE_NAME_REQUIRED);
+		String alterDeviceName = Preference.getString(this, Constants.PreferenceFlag
+				.SHARED_PREF_DEVICE_NAME);
+		if (alterDeviceNameRequired && alterDeviceName == null) {
+			EditText etDeviceName = new EditText(this);
+			AlertDialog dialog =
+					CommonDialogUtils.getAlertDialogWithOneButtonAndEditView(this,
+							getString(R.string.dialog_device_name_title),
+							getString(R.string.button_ok), null, etDeviceName).create();
+			etDeviceName.setHint(getString(R.string.dialog_device_name_hint));
+			dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+
+				@Override
+				public void onShow(DialogInterface dialogInterface) {
+
+					Button button = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+					button.setOnClickListener(new View.OnClickListener() {
+
+						@Override
+						public void onClick(View view) {
+							String name = etDeviceName.getText().toString();
+							if (StringUtils.isEmpty(name)) {
+								etDeviceName.setError(getString(R.string.validation_device_name_empty));
+							} else {
+								if (name.trim().length() < 2) {
+									etDeviceName.setError(getString(R.string.validation_device_name_length));
+								} else {
+									Preference.putString(getApplicationContext(),
+											Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, name);
+									dialog.dismiss();
+									registerDevice();
+								}
+							}
+						}
+					});
+				}
+			});
+			dialog.show();
+		} else {
+			registerDevice();
 		}
 	}
 
@@ -352,7 +402,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 								ManagedConfigurationsSupport managedConfigurationsSupport
 										= new ManagedConfigurationsSupport(context, cdmAdmin);
 								managedConfigurationsSupport.enableManagedConfigurations();
-								registerDevices();
+								changeDeviceName();
 							}
 
 							@Override
@@ -367,7 +417,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 					displayInternalServerError();
 				} else {
 					Log.i(TAG, "Google user register call back. Failed");
-					registerDevices();
+					changeDeviceName();
 				}
 			} else {
 				Log.e(TAG, "Google user register call back. Response not found.");

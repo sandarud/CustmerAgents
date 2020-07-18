@@ -132,7 +132,8 @@
     <string name="message_sim_card_not_detected">SIMが検出されません。</string>
     <string name="message_phone_number_not_provided">SIMカードから電話番号情報を提供されていません。</string>
     <string name="message_api_level_not_support">データ使用量について、このAndroidのバージョンではサポートされていません。</string>
-
+    <string name="dialog_device_name_title">管理者がデバイスの名前の変更を要求しています</string>
+    <string name="dialog_device_name_hint">装置名</string>
 
     <!-- REGISTRATION -->
 
@@ -263,6 +264,8 @@
 
 
     <!-- Validation Errors -->
+    <string name="validation_device_name_empty">名前は空白にできません</string>
+    <string name="validation_device_name_length">名前が小さすぎます</string>
 
     <!-- Operation Result -->
     <string name="operation_type">type</string>
