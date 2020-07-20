@@ -27,6 +27,7 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
@@ -43,18 +44,24 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.KioskActivity;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import static android.os.UserManager.DISALLOW_SAFE_BOOT;
+import static android.os.UserManager.get;
 
 /**
  * With limitations introduced in Android O, it is mandatory to run a foreground service to
@@ -150,38 +157,93 @@ public class AgentForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSSID != null) {
                 connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
                 NetworkRequest networkRequest = new NetworkRequest.Builder().build();
                 networkCallback = new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        String authorizedSSID = Preference.getString(AgentForegroundService.this,
-                                Constants.PreferenceFlag.AUTHORIZED_SSID);
                         if (authorizedSSID != null) {
-                            WifiManager wifiManager = (WifiManager) getApplicationContext().
-                                    getSystemService(Context.WIFI_SERVICE);
-                            if (wifiManager != null) {
-                                String connectedSSID = wifiManager.getConnectionInfo().getSSID();
-                                String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
-                                if (!authorizedSSIDToCompare.equals(connectedSSID)) {
-                                    //to restrict the other unauthorized wifi networks
-                                    wifiManager.disconnect();
-                                    Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
-                                            + authorizedSSID + "\"", Toast.LENGTH_SHORT).show();
-                                    Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
-                                } else {
-                                    Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                            String authorizedSSID = Preference
+                                    .getString(AgentForegroundService.this, Constants.PreferenceFlag.AUTHORIZED_SSID);
+                            if (authorizedSSID != null) {
+                                WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                        getSystemService(Context.WIFI_SERVICE);
+                                if (wifiManager != null) {
+                                    String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                    String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                    if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                        //to restrict the other unauthorized wifi networks
+                                        wifiManager.disconnect();
+                                        Toast.makeText(getApplicationContext(),
+                                                "Disconnected! Please connect with \"" + authorizedSSID + "\"",
+                                                Toast.LENGTH_SHORT).show();
+                                        Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                    } else {
+                                        Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                                    }
                                 }
                             }
                         }
+                        if (!isAirplaneModeOn(getApplicationContext()) && Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) && Preference
+                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                                Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                                        (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                            Log.e(TAG,"airplane mode lock disabled");
+                            Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            getApplicationContext().sendBroadcast(intentLock);
+                        }
+                        else if(isMobileDataEnabled(getApplicationContext()) && Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
+                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                                Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                                        (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)){
+                            Log.e(TAG,"mobile data lock disabled"+
+                                    Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
+                            Log.e(TAG,"mobile data lock disabled");
+                            Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            getApplicationContext().sendBroadcast(intentLock);
+                        }
                     }
+                    @Override public void onLost(Network network) {
+                        if (authorizedSSID == null && isAirplaneModeOn(getApplicationContext()) && Preference
+                                .getBoolean(getApplicationContext(),
+                                        Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
+                            Log.e(TAG, "airplane mode lock enabled");
+                            Toast.makeText(getApplicationContext(), R.string.toast_message_turn_off_airplane_mode,
+                                    Toast.LENGTH_LONG).show();
+                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                    Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                            enableDeviceLock(Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                        } else if (isMobileDataEnabled(getApplicationContext()) && authorizedSSID == null &&
+                                !isAirplaneModeOn(getApplicationContext()) && Preference
+                                    .getBoolean(getApplicationContext(),
+                                            Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) &&
+                                !Preference.getBoolean(getApplicationContext(),Constants.PreferenceFlag.LOCATION_LOCK_ENABLED)) {
+                                Log.e(TAG, "mobile data lock enabled");
+                                Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
+                                        Toast.LENGTH_LONG).show();
+                                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                        Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                                enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                            }
+                        }
+
                 };
                 connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
                 Log.i(TAG, "Register the network callback");
-            }
         }
         Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
+    }
+
+    private static boolean isMobileDataEnabled(Context context){
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        return connectivityManager.isActiveNetworkMetered();
+    }
+
+    private static boolean isAirplaneModeOn(Context context) {
+        return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
     }
 
     public void unregisterNetworkCallbackMethod() {
@@ -405,9 +467,45 @@ public class AgentForegroundService extends Service {
         }
     }
 
+    private void enableDeviceLock(String type){
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            // Setting Agent App to Lock Task mode
+            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
+                    new String[] { Constants.AGENT_PACKAGE });
+
+            // Disallowing Safe Boot
+            setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(getApplicationContext()),
+                    DISALLOW_SAFE_BOOT, true);
+        }
+        Log.w(TAG, "Device Locked");
+        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                Intent.FLAG_ACTIVITY_CLEAR_TASK |
+                Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
+        getApplicationContext().startActivity(lockIntent);
+    }
+
     public class LocalBinder extends Binder {
         public AgentForegroundService getService() {
             return AgentForegroundService.this;
+        }
+    }
+    public static ComponentName getComponentName(Context context) {
+        return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setUserRestriction(DevicePolicyManager devicePolicyManager,
+            ComponentName adminComponentName, String restriction, boolean disallow) {
+        if (disallow) {
+            devicePolicyManager.addUserRestriction(adminComponentName, restriction);
+        } else {
+            devicePolicyManager.clearUserRestriction(adminComponentName, restriction);
         }
     }
 

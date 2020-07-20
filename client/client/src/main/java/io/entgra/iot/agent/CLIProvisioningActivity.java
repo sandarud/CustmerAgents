@@ -172,6 +172,11 @@ public class CLIProvisioningActivity extends Activity {
                         String serverUrl = intent.getStringExtra("serverUrl");
                         String adminToken = intent.getStringExtra("adminToken");
                         String ownership = intent.getStringExtra("ownership");
+                        String customDeviceName = intent.getStringExtra("customDeviceName");
+                        if (!customDeviceName.isEmpty()) {
+                            Preference.putString(getApplicationContext(),
+                                    Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, customDeviceName);
+                        }
                         if (Constants.WORK_PROFILE.equals(ownership)
                                 || Constants.GOOGLE_ENTERPRISE.equals(ownership)) {
                             if (CommonUtils.hasWorkProfileCapability(CLIProvisioningActivity.this)) {

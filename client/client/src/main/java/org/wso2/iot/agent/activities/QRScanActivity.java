@@ -29,6 +29,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
@@ -40,7 +41,9 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
 import android.view.KeyEvent;
+import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -51,6 +54,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
@@ -80,6 +84,7 @@ public class QRScanActivity extends AppCompatActivity {
     private IEnrollmentService enrollmentService;
     private boolean isEnrolled = false;
     private boolean isGoogleWorkProfile = false;
+    private static String licenceText;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -200,7 +205,8 @@ public class QRScanActivity extends AppCompatActivity {
                             progressDialog.dismiss();
 
                         }
-                        showAgreement(licenseText, getString(R.string.txt_policy_agreement));
+                        QRScanActivity.licenceText = licenseText;
+                        promptForDeviceName();
                     });
 
                 }
@@ -242,7 +248,8 @@ public class QRScanActivity extends AppCompatActivity {
                             progressDialog.dismiss();
 
                         }
-                        showAgreement(licenseText, getString(R.string.txt_policy_agreement));
+                        QRScanActivity.licenceText = licenseText;
+                        promptForDeviceName();
                     });
 
                 }
@@ -260,6 +267,53 @@ public class QRScanActivity extends AppCompatActivity {
             });
         } catch (Exception e) {
             Log.i(TAG, "IResultCallback registering failed " + e);
+        }
+    }
+
+    private void promptForDeviceName() {
+        boolean alterDeviceNameRequired = Preference.getBoolean(this, Constants.PreferenceFlag
+                .SHARED_PREF_DEVICE_NAME_REQUIRED);
+        String alterDeviceName = Preference.getString(this, Constants.PreferenceFlag
+                .SHARED_PREF_DEVICE_NAME);
+        if (alterDeviceNameRequired && alterDeviceName == null) {
+            EditText etDeviceName = new EditText(this);
+            AlertDialog dialog =
+                    CommonDialogUtils.getAlertDialogWithOneButtonAndEditView(this,
+                            getString(R.string.dialog_device_name_title),
+                            getString(R.string.button_ok), null, etDeviceName).create();
+            etDeviceName.setHint(getString(R.string.dialog_device_name_hint));
+            dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+
+                @Override
+                public void onShow(DialogInterface dialogInterface) {
+
+                    Button button = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                    button.setOnClickListener(new View.OnClickListener() {
+
+                        @Override
+                        public void onClick(View view) {
+                            String name = etDeviceName.getText().toString();
+                            if (StringUtils.isEmpty(name)) {
+                                etDeviceName.setError(getString(R.string.validation_device_name_empty));
+                            } else {
+                                if (name.trim().length() < 2) {
+                                    etDeviceName.setError(getString(R.string.validation_device_name_length));
+                                } else {
+                                    Preference.putString(getApplicationContext(),
+                                            Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, name);
+                                    dialog.dismiss();
+                                    showAgreement(QRScanActivity.licenceText, getString(R.string.txt_policy_agreement));
+                                    ;
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            dialog.show();
+        } else {
+            showAgreement(QRScanActivity.licenceText, getString(R.string.txt_policy_agreement));
+            ;
         }
     }
 

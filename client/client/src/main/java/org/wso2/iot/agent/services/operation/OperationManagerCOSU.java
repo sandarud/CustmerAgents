@@ -945,4 +945,16 @@ public class OperationManagerCOSU extends OperationManager {
         super.setAlwaysOnVpnPackage(operation);
     }
 
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
 }

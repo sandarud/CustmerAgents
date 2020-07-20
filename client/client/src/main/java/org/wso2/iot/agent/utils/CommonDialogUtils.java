@@ -32,6 +32,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Html;
+import android.view.Gravity;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -240,6 +241,36 @@ public abstract class CommonDialogUtils {
 				new LinearLayout.LayoutParams(
 						LinearLayout.LayoutParams.MATCH_PARENT,
 						LinearLayout.LayoutParams.MATCH_PARENT);
+		input.setLayoutParams(params);
+		builder.setView(input);
+
+		return builder;
+	}
+
+	/**
+	 *
+	 * Return an Alert Dialog with two buttons and a title.
+	 * @param context              - The Activity which needs this alert dialog.
+	 * @param message              - The message in the alert.
+	 * @param positiveBtnLabel     - The label of the positive button.
+	 * @param positiveClickListener- The onClickListener of the positive button.
+	 * @param input                - Edit text input.
+	 * @return - The generated Alert Dialog.
+	 */
+	public static AlertDialog.Builder getAlertDialogWithOneButtonAndEditView(Context context,
+																			 String message,
+																			 String positiveBtnLabel,
+																			 DialogInterface.OnClickListener positiveClickListener,
+																			 EditText input) {
+
+		AlertDialog.Builder builder = new AlertDialog.Builder(context);
+		builder.setMessage(message).setPositiveButton(positiveBtnLabel, positiveClickListener);
+
+		LinearLayout.LayoutParams params =
+				new LinearLayout.LayoutParams(
+						LinearLayout.LayoutParams.MATCH_PARENT,
+						LinearLayout.LayoutParams.MATCH_PARENT);
+		input.setGravity(Gravity.CENTER);
 		input.setLayoutParams(params);
 		builder.setView(input);
 
