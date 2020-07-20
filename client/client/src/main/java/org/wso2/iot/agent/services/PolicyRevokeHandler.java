@@ -859,8 +859,8 @@ public class PolicyRevokeHandler {
      * Revoke enterprise factory reset protection
      */
     private void revokeEnterpriseFactoryResetProtection() {
-        if (CommonUtils.isPlayServicesAvailable(context)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
                 if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
                     Bundle settings = new Bundle();
                     settings.putBoolean(
@@ -878,12 +878,12 @@ public class PolicyRevokeHandler {
                             "Factory Reset Protection policy");
                 }
             } else {
-                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
-                        "Android 5 and onwards");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
-                    "Google Android devices");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
         }
     }
 }

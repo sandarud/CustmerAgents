@@ -2970,8 +2970,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return compliance feature object which contains if the policy is compliant or not
      */
     public ComplianceFeature checkEnterpriseFactoryResetProtection(ComplianceFeature policy) {
-        if (CommonUtils.isPlayServicesAvailable(context)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
                 if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                     Bundle settings = getDevicePolicyManager().getApplicationRestrictions(
                             getCdmDeviceAdmin(), Constants.ANDROID_GMS_PACKAGE);
@@ -2987,12 +2987,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             "Factory Reset Protection policy");
                 }
             } else {
-                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
-                        "Android 5 and onwards");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
-                    "Google Android devices");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
         }
         return policy;
     }
@@ -3495,8 +3495,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @throws AndroidAgentException if any error occurs
      */
     public void setEnterpriseFactoryResetProtection(Operation operation) throws AndroidAgentException {
-        if (CommonUtils.isPlayServicesAvailable(context)) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
                 if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                     ArrayList<String> accountIds = new ArrayList<>();
                     try {
@@ -3540,16 +3540,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         resultBuilder.build(operation);
                     }
                 } else {
-                    Log.e(TAG, "Requires Device Owner permissions to add Enterprise Factory " +
-                            "Reset Protection policy");
+                    Log.e(TAG, "Requires Device Owner permissions to add Enterprise " +
+                            "Factory Reset Protection policy");
                 }
             } else {
-                Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
-                        "Android 5 and onwards");
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
             }
         } else {
-            Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
-                    "Google Android devices");
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
         }
     }
 }
