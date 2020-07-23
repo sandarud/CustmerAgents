@@ -180,6 +180,8 @@ public class PolicyComplianceChecker {
             case Constants.Operation.SECURE_BROWSER:
                 policy.setCompliance(true);
                 return policy;
+            case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                return operationManager.checkEnterpriseFactoryResetProtection(policy);
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

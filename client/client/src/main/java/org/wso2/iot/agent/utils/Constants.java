@@ -509,6 +509,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
+        public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -1052,6 +1053,13 @@ public class Constants {
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
+
+    //ENTERPRISE FACTORY RESET PROTECTION
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE = "disableFactoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY = "enterpriseFactoryResetProtectionEmailInfo";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
+    public static final String ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION = "com.google.android.gms.auth.FRP_CONFIG_CHANGED";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";

@@ -347,6 +347,9 @@ public class OperationProcessor {
             case Constants.Operation.SECURE_BROWSER:
                 operationManager.sendSecureBrowserPolicy(operation);
                 break;
+            case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                operationManager.setEnterpriseFactoryResetProtection(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);

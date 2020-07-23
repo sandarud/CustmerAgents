@@ -47,6 +47,7 @@ import android.media.AudioManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.FileUtils;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -2963,6 +2964,39 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    /**
+     * Check if enterprise factory reset protection has been applied
+     * @param policy compliance feature object
+     * @return compliance feature object which contains if the policy is compliant or not
+     */
+    public ComplianceFeature checkEnterpriseFactoryResetProtection(ComplianceFeature policy) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    Bundle settings = getDevicePolicyManager().getApplicationRestrictions(
+                            getCdmDeviceAdmin(), Constants.ANDROID_GMS_PACKAGE);
+                    String[] accountIds = settings.getStringArray(Constants
+                            .ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN);
+                    if (accountIds == null || accountIds.length == 0) {
+                        policy.setCompliance(false);
+                    } else {
+                        policy.setCompliance(true);
+                    }
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to check Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
+        return policy;
+    }
+
     public void setPasswordPolicy(Operation operation) {
         int specialChars = 1;
         boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
@@ -3453,4 +3487,69 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    /**
+     * Configure enterprise factory reset protection.
+     * Using this configuration, organizations can specify which Google Accounts can provision
+     * a device that has been factory reset.
+     * @param operation object which contains the payload
+     * @throws AndroidAgentException if any error occurs
+     */
+    public void setEnterpriseFactoryResetProtection(Operation operation) throws AndroidAgentException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    ArrayList<String> accountIds = new ArrayList<>();
+                    try {
+                        JSONArray payload = new JSONObject(operation.getPayLoad().toString()).
+                                getJSONArray(Constants.
+                                        ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY);
+                        JSONObject userInfo;
+                        for (int i = 0; i < payload.length(); i++) {
+                            userInfo = payload.getJSONObject(i);
+                            accountIds.add(userInfo.getString("accountId"));
+                        }
+                    } catch (JSONException e) {
+                        String msg = "Error in parsing Enterprise Factory Reset Protection " +
+                                "policy payload.";
+                        Log.e(TAG, msg, e);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg, e);
+                    }
+                    if (accountIds.isEmpty()) {
+                        String msg = "Account IDs list is empty to set Enterprise Factory Reset " +
+                                "Protection policy.";
+                        Log.e(TAG, msg);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg);
+                    } else {
+                        Bundle settings = new Bundle();
+                        settings.putStringArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN,
+                                accountIds.toArray(new String[0]));
+                        getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(),
+                                Constants.ANDROID_GMS_PACKAGE, settings);
+                        Intent broadcastIntent = new Intent(
+                                Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                        broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                        broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                        context.sendBroadcast(broadcastIntent);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        resultBuilder.build(operation);
+                    }
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to add Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
+    }
 }
