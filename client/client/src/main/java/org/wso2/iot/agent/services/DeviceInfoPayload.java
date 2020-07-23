@@ -658,7 +658,7 @@ public class DeviceInfoPayload {
             property.setValue(randomKey);
             properties.add(property);
         }
-        device.setProperties(properties);
+            device.setProperties(properties);
     }
 
     /**

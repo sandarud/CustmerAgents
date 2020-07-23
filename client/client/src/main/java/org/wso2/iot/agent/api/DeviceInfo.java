@@ -178,7 +178,13 @@ public class DeviceInfo {
 	 * @return - Device name.
 	 */
 	public String getDeviceName() {
-		return android.os.Build.DEVICE;
+		String alterDeviceName = Preference.getString(context, Constants.PreferenceFlag
+				.SHARED_PREF_DEVICE_NAME);
+		if (alterDeviceName != null) {
+			return alterDeviceName;
+		} else {
+			return android.os.Build.DEVICE;
+		}
 	}
 
 	/**

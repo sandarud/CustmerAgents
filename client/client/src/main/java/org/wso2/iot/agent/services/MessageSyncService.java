@@ -582,8 +582,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             Log.d(TAG, "Reply Payload: " + requestParams);
         }
 
-        if (requestParams != null && requestParams.trim().equals(this.getResources().getString(
-                R.string.operation_value_null))) {
+        if (requestParams != null && requestParams.trim().equals(Constants.OPERATION_VALUE_NULL)) {
             requestParams = null;
         }
 
@@ -659,6 +658,14 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     DevicePolicyManager devicePolicyManager = operationProcessor
                             .getOperationManager().getDevicePolicyManager();
                     if (devicePolicyManager != null) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 &&
+                                devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                            try {
+                                CommonUtils.revokePolicy(this);
+                            } catch (AndroidAgentException e) {
+                                Log.e(TAG, "Error while revoking device policy");
+                            }
+                        }
                         devicePolicyManager.wipeData(0);
                     } else {
                         Log.e(TAG, "Unable to perform operation as device policy manager is null");

@@ -192,7 +192,7 @@ public class LocationService extends Service implements LocationListener {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Creating service");
         }
-        if (isPlayServicesAvailable()) {
+        if (CommonUtils.isPlayServicesAvailable(this)) {
             mFusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         } else {
             Log.i(TAG, "Play services not available on this device. Using location manager");
@@ -421,12 +421,4 @@ public class LocationService extends Service implements LocationListener {
                 Constants.PERMISSION_MISSING_NOTIFICATION_ID);
     }
 
-    /**
-     * Check the device to make sure it has the Google Play Services.
-     */
-    private boolean isPlayServicesAvailable() {
-        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
-        int resultCode = apiAvailability.isGooglePlayServicesAvailable(this);
-        return (resultCode == ConnectionResult.SUCCESS);
-    }
 }

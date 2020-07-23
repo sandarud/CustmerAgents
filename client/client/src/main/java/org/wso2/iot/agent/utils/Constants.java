@@ -511,6 +511,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
+        public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -777,6 +778,8 @@ public class Constants {
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
+        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
+        public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
@@ -1042,6 +1045,24 @@ public class Constants {
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
 
+    //Operation Results
+    public static final String OPERATION_TYPE = "type";
+    public static final String OPERATION_STATUS = "status";
+    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+    public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+    public static final String IS_AUTOMATIC_FIRMWARE_UPGRADE = "isAutomaticFirmwareUpgrade";
+    public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
+    public static final String OPERATION_VALUE_NULL = "null";
+    public static final String OPERATION_INSTALL = "install";
+    public static final String OPERATION_UNINSTALL = "uninstall";
+
+
+
+
     //APPLICATION MANAGER
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
     public static final String APP_FILE_SUFFIX = "-app.apk";
@@ -1055,6 +1076,13 @@ public class Constants {
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
+
+    //ENTERPRISE FACTORY RESET PROTECTION
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE = "disableFactoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY = "enterpriseFactoryResetProtectionEmailInfo";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
+    public static final String ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION = "com.google.android.gms.auth.FRP_CONFIG_CHANGED";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";

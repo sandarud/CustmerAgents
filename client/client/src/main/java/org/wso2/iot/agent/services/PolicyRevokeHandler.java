@@ -44,6 +44,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.text.TextUtils;
@@ -347,6 +348,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.USER_PERIPHERALS:
                     revokeUserPeripheralsPolicy();
+                    break;
+                case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                    revokeEnterpriseFactoryResetProtection();
                     break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
@@ -849,5 +853,37 @@ public class PolicyRevokeHandler {
         Intent serviceIntent = new Intent(context, AgentForegroundService.class);
         serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION);
         context.startService(serviceIntent);
+    }
+
+    /**
+     * Revoke enterprise factory reset protection
+     */
+    private void revokeEnterpriseFactoryResetProtection() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                    Bundle settings = new Bundle();
+                    settings.putBoolean(
+                            Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE, true);
+                    devicePolicyManager.setApplicationRestrictions(deviceAdmin,
+                            Constants.ANDROID_GMS_PACKAGE, settings);
+                    Intent broadcastIntent = new Intent(
+                            Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                    broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                    broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                    context.sendBroadcast(broadcastIntent);
+                    Log.i(TAG, "Revoked Enterprise Factory Reset Protection policy");
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
     }
 }

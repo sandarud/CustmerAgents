@@ -142,7 +142,8 @@
     <string name="message_sim_card_not_detected">Sim Card not detected</string>
     <string name="message_phone_number_not_provided">Phone number is not provided by SIM card</string>
     <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
-
+    <string name="dialog_device_name_title">Your admin is requesting to change the name of the device</string>
+    <string name="dialog_device_name_hint">Device name</string>
 
     <!-- REGISTRATION -->
 
@@ -273,14 +274,8 @@
 
 
     <!-- Validation Errors -->
-
-    <!-- Operation Result -->
-    <string name="operation_type">type</string>
-    <string name="operation_status">status</string>
-    <string name="app_download_progress">app_progress</string>
-    <string name="operation_value_null">null</string>
-    <string name="operation_install">install</string>
-    <string name="operation_uninstall">uninstall</string>
+    <string name="validation_device_name_empty">Name cannot be empty</string>
+    <string name="validation_device_name_length">Name is too small</string>
 
     <string name="title_activity_lock">LockActivity</string>
     <string name="txt_lock_activity">Device is locked. Please contact administrator</string>

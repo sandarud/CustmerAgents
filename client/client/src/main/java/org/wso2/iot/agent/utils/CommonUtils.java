@@ -64,6 +64,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
@@ -1286,5 +1288,16 @@ public class CommonUtils {
             }
         }
         return totalAppUsage;
+    }
+
+    /**
+     * Check the device to make sure it has the Google Play Services.
+     * @param context Context of the caller
+     * @return true if play service is available, else false
+     */
+    public static boolean isPlayServicesAvailable(Context context) {
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
+        return (resultCode == ConnectionResult.SUCCESS);
     }
 }
