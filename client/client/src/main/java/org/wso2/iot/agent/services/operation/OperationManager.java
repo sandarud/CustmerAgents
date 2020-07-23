@@ -659,13 +659,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             } else if (inputPin != null && savedPin != null && inputPin.trim().equals(savedPin.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
 
             operation.setPayLoad(result.toString());
@@ -1310,10 +1310,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     String status;
                     if (isSavedWifi) {
                         status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+                        result.put(Constants.OPERATION_STATUS, status);
                     } else {
                         status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+                        result.put(Constants.OPERATION_STATUS, status);
                     }
                 } catch (JSONException e) {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -1534,7 +1534,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             JSONObject webClipData = new JSONObject(operation.getPayLoad().toString());
             appUrl = webClipData.getString(Constants.INTENT_EXTRA_IDENTITY);
             title = webClipData.getString(Constants.INTENT_EXTRA_TITLE);
-            operationType = webClipData.getString(resources.getString(R.string.operation_type));
+            operationType = webClipData.getString(Constants.OPERATION_TYPE);
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing WebClip payload.");
@@ -1743,11 +1743,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(Constants.INTENT_EXTRA_NAME);
-                String operationType = getContextResources().getString(R.string.operation_uninstall);
+                String operationType = Constants.OPERATION_UNINSTALL;
                 JSONObject payload = new JSONObject();
                 payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
                 payload.put(Constants.INTENT_EXTRA_TITLE, name);
-                payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                payload.put(Constants.OPERATION_TYPE, operationType);
                 operation.setPayLoad(payload.toString());
                 manageWebClip(operation);
             } else {
@@ -1822,7 +1822,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Preference.putString(context, Constants.PreferenceFlag.PREF_KEY_SCHEDULE, operation.getPayLoad().toString());
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-            result.put(resources.getString(R.string.operation_status), status);
+            result.put(Constants.OPERATION_STATUS, status);
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             resultBuilder.build(operation);
@@ -1847,7 +1847,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-            result.put(resources.getString(R.string.operation_status), status);
+            result.put(Constants.OPERATION_STATUS, status);
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);

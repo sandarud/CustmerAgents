@@ -457,25 +457,17 @@ public class CommonUtils {
                 if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
                     try {
                         JSONObject upgradeData = new JSONObject(command);
-                        if (upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
-                                .getResources().getString(R.string.is_automatic_firmware_upgrade))) {
-                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
-                                    .getResources().getString(R.string.is_automatic_firmware_upgrade));
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
+                        if (upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY) && Preference.hasPreferenceKey(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE)) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE);
+                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, isFirmwareUpgradeAutoRetry);
                             command = upgradeData.toString();
                             Log.d(TAG, "Updated payload: " + command);
-                        } else if (!upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry))) {
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry)));
+                        } else if (!upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
+                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, upgradeData.
+                                    getBoolean(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
                         } else {
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), false);
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), false);
+                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
+                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, false);
                             Log.d(TAG, "Updated payload: " + command);
                         }
                     } catch (JSONException e) {

@@ -100,9 +100,9 @@ public class FCMMessagingService extends FirebaseMessagingService {
         Log.i(TAG, "New FCM notification. Message id: " + message.getMessageId());
         syncMessages();
         if (Constants.SYSTEM_APP_ENABLED && Preference.getBoolean(this,
-                getResources().getString(R.string.firmware_upgrade_retry_pending))) {
+                Constants.FIRMWARE_UPGRADE_RETRY_PENDING)) {
             Preference.putBoolean(this,
-                    getResources().getString(R.string.firmware_upgrade_retry_pending), false);
+                    Constants.FIRMWARE_UPGRADE_RETRY_PENDING, false);
             CommonUtils.callSystemApp(this, Constants.Operation.UPGRADE_FIRMWARE, null, null);
         }
     }

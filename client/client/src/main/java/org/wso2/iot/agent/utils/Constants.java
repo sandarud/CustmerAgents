@@ -1040,6 +1040,24 @@ public class Constants {
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
 
+    //Operation Results
+    public static final String OPERATION_TYPE = "type";
+    public static final String OPERATION_STATUS = "status";
+    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+    public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+    public static final String IS_AUTOMATIC_FIRMWARE_UPGRADE = "isAutomaticFirmwareUpgrade";
+    public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
+    public static final String OPERATION_VALUE_NULL = "null";
+    public static final String OPERATION_INSTALL = "install";
+    public static final String OPERATION_UNINSTALL = "uninstall";
+
+
+
+
     //APPLICATION MANAGER
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
     public static final String APP_FILE_SUFFIX = "-app.apk";

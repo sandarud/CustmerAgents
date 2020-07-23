@@ -267,21 +267,6 @@
     <string name="validation_device_name_empty">名前は空白にできません</string>
     <string name="validation_device_name_length">名前が小さすぎます</string>
 
-    <!-- Operation Result -->
-    <string name="operation_type">type</string>
-    <string name="operation_status">status</string>
-    <string name="app_download_progress">app_progress</string>
-    <string name="firmware_upgrade_retry_pending">firmwareUpgradeRetryPending</string>
-    <string name="firmware_upgrade_retries">firmwareUpgradeRetries</string>
-    <string name="firmware_upgrade_response_message">firmwareUpgradeResponseMessage</string>
-    <string name="firmware_upgrade_response_id">firmwareUpgradeResponseId</string>
-    <string name="firmware_upgrade_response_status">firmwareUpgradeResponseStatus</string>
-    <string name="is_automatic_firmware_upgrade">isAutomaticFirmwareUpgrade</string>
-    <string name="firmware_upgrade_automatic_retry">autoRetry</string>
-    <string name="operation_value_null">null</string>
-    <string name="operation_install">install</string>
-    <string name="operation_uninstall">uninstall</string>
-
     <string name="title_activity_lock">ロックアクティビティ</string>
     <string name="txt_lock_activity">デバイスはロックされています。管理者に連絡してください。</string>
 
