@@ -317,6 +317,8 @@
     <string name="txt_agent_version">Agent Version</string>
     <string name="txt_never">Never synced. Tap here to sync.</string>
     <string name="txt_sync">Synchronizing…</string>
+    <string name="chatTitle">Chat</string>
+    <string name="chatDescription">Chat With Entgra Admin</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>

@@ -517,6 +517,7 @@ public class Constants {
         public static final String REMOTE_LOGCAT = "REMOTE_LOGCAT";
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
+        public static final String CHAT = "CHAT";
 
         // SSL cert installation
         public static final String INSTALL_CERT = "INSTALL_CERT";
@@ -843,6 +844,9 @@ public class Constants {
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
 
+        public static final String CHAT_LIST = "CHAT_LIST";
+        public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
+        public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
 
         private PreferenceFlag() {
@@ -1105,4 +1109,9 @@ public class Constants {
     // Secure browser
     public static final String ENTGRA_BROWSER_INTENT_ACTION = "io.entgra.entgrabrowser.service.BrowserService";
     public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
+
+    // Remote Chat
+    public static final String USER = "USER";
+    public static final String ADMIN = "ADMIN";
+
 }
