@@ -65,6 +65,8 @@ import java.util.Map;
 public class ChatActivity extends Activity
         implements SharedPreferences.OnSharedPreferenceChangeListener, APIResultCallBack {
 
+    private static final String TAG = ChatActivity.class.getSimpleName();
+
     private RecyclerView mMessageRecycler;
     private ChatMessageListAdapter mMessageAdapter;
     Button sendButton;
@@ -81,6 +83,7 @@ public class ChatActivity extends Activity
 
         mMessageRecycler = findViewById(R.id.recyclerViewMessageList);
 
+        // If a chat session is not initiated by admin, Show an alert dialog to request a chat session.
         if (!Preference.getBoolean(this, Constants.PreferenceFlag.CHAT_SESSION_INITIATED)) {
             Preference.removePreference(this, Constants.PreferenceFlag.CHAT_LIST);
             Preference.removePreference(this, Constants.PreferenceFlag.CHAT_OPERATION_ID);
@@ -112,9 +115,10 @@ public class ChatActivity extends Activity
                     operation.setOperationResponse(sendMessageBody.getText().toString());
                     operation.setStatus(Constants.Operation.OPERATION_VALUE_COMPLETED);
 
+                    // Messages from device end are send as operation responses through the websocket
                     WebSocketSessionHandler.getInstance(this).sendMessage(operation);
                 } catch (TransportHandlerException e) {
-                    e.printStackTrace();
+                    Log.e(TAG, "Error occurred while sending web socket message :" + e);
                 }
                 sendMessageBody.setText("");
             }
@@ -122,6 +126,7 @@ public class ChatActivity extends Activity
 
     }
 
+    // If select Yes, Invoke request-chat API to send a chat request notification to server
     private final DialogInterface.OnClickListener alertDialogYesClickListner = (dialog, which) -> {
         addMessage("Chat session has initiated, waiting for admin's response...", Constants.USER);
         Preference.putBoolean(this, Constants.PreferenceFlag.CHAT_SESSION_INITIATED, true);
@@ -135,12 +140,15 @@ public class ChatActivity extends Activity
 
     };
 
+    // If select No, Go back to already registered activity
     private final DialogInterface.OnClickListener alertDialogNoClickListner = (dialog, which) -> {
         Intent intent = new Intent(ChatActivity.this, AlreadyRegisteredActivity.class);
         startActivity(intent);
         finish();
     };
 
+    // When a message receives from either admin or device end. This method is used to add that message to
+    // shared preference as a stringyfied json and set the message list recycler view adapter to show the new message.
     public void addMessage(String message, String sender) {
         SimpleDateFormat s = new SimpleDateFormat("ddMMyyyyhhmm", Locale.getDefault());
         String time = s.format(new Date());
@@ -158,6 +166,9 @@ public class ChatActivity extends Activity
         Preference.putString(this, Constants.PreferenceFlag.CHAT_LIST, json);
     }
 
+    // This method is used to detect changes in shared preference.
+    // Messages which are received from admin's end are persisted on the shared preference,
+    // so listening to those changes is required to update the chat realtime
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
         if (key.equals(Constants.PreferenceFlag.CHAT_LIST)) {
@@ -191,6 +202,6 @@ public class ChatActivity extends Activity
 
     @Override
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-        Log.d("SEND_NOTIFICATION", "Notification Sent");
+        Log.i(TAG, "Chat request has send to the server, wating for admin to initiate a chat session..");
     }
 }
