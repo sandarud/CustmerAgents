@@ -22,6 +22,7 @@
  */
 package org.wso2.iot.agent.beans;
 
+// This bean is used to construct each chat message.
 public class Message {
     private String timestamp;
     private String body;

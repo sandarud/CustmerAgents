@@ -254,7 +254,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
                     android:layout_alignParentTop="true"
-                    android:text="@string/chatTitle"
+                    android:text="@string/chat_title"
                     android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
 
                 <TextView
@@ -264,7 +264,7 @@
                     android:layout_alignParentStart="true"
                     android:layout_below="@+id/chatTitle"
                     android:layout_marginTop="5dp"
-                    android:text="@string/chatDescription" />
+                    android:text="@string/chat_description" />
 
                 <View
                     android:layout_width="match_parent"

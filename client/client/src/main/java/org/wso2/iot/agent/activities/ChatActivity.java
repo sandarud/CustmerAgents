@@ -90,10 +90,10 @@ public class ChatActivity extends Activity
 
             AlertDialog.Builder alertDialog = CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(
                     this,
-                    "Chat",
-                    "Remote chat session has not initiated, do you want to initiate a chat session?",
-                    "Yes",
-                    "No",
+                    getResources().getString(R.string.chat_initiate_dialogbox_title),
+                    getResources().getString(R.string.chat_initiate_dialogbox_message),
+                    getResources().getString(R.string.chat_initiate_positive_button),
+                    getResources().getString(R.string.chat_initiate_negative_button),
                     alertDialogYesClickListner,
                     alertDialogNoClickListner);
             alertDialog.show();
@@ -133,7 +133,7 @@ public class ChatActivity extends Activity
 
         String url = CommonUtils
                 .getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getDeviceId(this) +
-                "/request-chat";
+                Constants.REMOTE_CHAT_REQUEST_ENDPOINT;
 
         CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
                 "", ChatActivity.this, 200);
