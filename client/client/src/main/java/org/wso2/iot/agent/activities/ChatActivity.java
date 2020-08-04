@@ -128,7 +128,7 @@ public class ChatActivity extends Activity
 
     // If select Yes, Invoke request-chat API to send a chat request notification to server
     private final DialogInterface.OnClickListener alertDialogYesClickListner = (dialog, which) -> {
-        addMessage("Chat session has initiated, waiting for admin's response...", Constants.USER);
+        addMessage(getResources().getString(R.string.user_initiated_chat_message), Constants.USER);
         Preference.putBoolean(this, Constants.PreferenceFlag.CHAT_SESSION_INITIATED, true);
 
         String url = CommonUtils
