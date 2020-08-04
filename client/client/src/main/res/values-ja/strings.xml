@@ -383,6 +383,6 @@
     <string name="chat_initiate_dialogbox_message">リモートチャットセッションが開始されていません。チャットセッションを開始しますか？</string>
     <string name="chat_initiate_positive_button">はい</string>
     <string name="chat_initiate_negative_button">番号</string>
-    <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています...</string>
+    <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています…</string>
 
 </resources>
