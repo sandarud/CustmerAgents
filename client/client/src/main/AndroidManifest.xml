@@ -139,6 +139,7 @@
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
+        <activity android:windowSoftInputMode="adjustResize" android:name=".activities.ChatActivity" />
         <activity
             android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
