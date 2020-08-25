@@ -89,7 +89,7 @@ public class OperationManagerCOSU extends OperationManager {
     public void wipeDevice(Operation operation) throws AndroidAgentException {
         JSONObject result = new JSONObject();
         try {
-            result.put(getContextResources().getString(R.string.operation_status), "true");
+            result.put(Constants.OPERATION_STATUS, "true");
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
@@ -152,7 +152,7 @@ public class OperationManagerCOSU extends OperationManager {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
 
-                if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
+                if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
                     if (data.has(Constants.EXTRA_SCHEDULE)) {
                         schedule = data.getString(Constants.EXTRA_SCHEDULE);
@@ -183,7 +183,7 @@ public class OperationManagerCOSU extends OperationManager {
                     getResultBuilder().build(operation);
                     getApplicationManager().installApp(appUrl, schedule, operation, packageName);
 
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                } else if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_PUBLIC)) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     if (data.has(Constants.APP_IDENTIFIER)) {
@@ -220,13 +220,13 @@ public class OperationManagerCOSU extends OperationManager {
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) ||
                         type.equalsIgnoreCase(Constants.WEB_CLIP)) {
-                    name = data.getString(getContextResources().getString(R.string.intent_extra_name));
+                    name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
-                    operationType = getContextResources().getString(R.string.operation_install);
+                    operationType = Constants.OPERATION_INSTALL;
                     JSONObject payload = new JSONObject();
-                    payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                    payload.put(getContextResources().getString(R.string.intent_extra_title), name);
-                    payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                    payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                    payload.put(Constants.INTENT_EXTRA_TITLE, name);
+                    payload.put(Constants.OPERATION_TYPE, operationType);
                     operation.setPayLoad(payload.toString());
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     resultBuilder.build(operation);
@@ -272,12 +272,12 @@ public class OperationManagerCOSU extends OperationManager {
             if (Constants.WEB_APP.equalsIgnoreCase(type) ||
                     Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(Constants.EXTRA_URL);
-                String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
-                String operationType = getContextResources().getString(R.string.operation_uninstall);
+                String name = appData.getString(Constants.INTENT_EXTRA_NAME);
+                String operationType = Constants.OPERATION_UNINSTALL;
                 JSONObject payload = new JSONObject();
-                payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                payload.put(getContextResources().getString(R.string.intent_extra_title), name);
-                payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                payload.put(Constants.INTENT_EXTRA_TITLE, name);
+                payload.put(Constants.OPERATION_TYPE, operationType);
                 operation.setPayLoad(payload.toString());
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 resultBuilder.build(operation);
@@ -345,39 +345,7 @@ public class OperationManagerCOSU extends OperationManager {
 
     @TargetApi(Build.VERSION_CODES.M)
     public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
-        int maintenanceStart;
-        int maintenanceEnd;
-        String systemUpdatePolicySelection;
-        try {
-            SystemUpdatePolicy newPolicy;
-            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            systemUpdatePolicySelection = payload.getString(Constants.TYPE);
-            switch (systemUpdatePolicySelection) {
-                case Constants.SystemUpdatePolicyType.AUTOMATIC:
-                    newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
-                    break;
-                case Constants.SystemUpdatePolicyType.WINDOWED:
-                    maintenanceStart = payload.getInt(Constants.START_TIME);
-                    maintenanceEnd = payload.getInt(Constants.END_TIME);
-                    newPolicy = SystemUpdatePolicy.createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
-                    break;
-                case Constants.SystemUpdatePolicyType.POSTPONE:
-                    newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
-                    break;
-                default:
-                    newPolicy = null;
-            }
-            getDevicePolicyManager().
-                    setSystemUpdatePolicy(AgentDeviceAdminReceiver.getComponentName(getContext()), newPolicy);
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing system update policy payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
+        addSystemUpdatePolicy(operation);
     }
 
     @Override
@@ -407,11 +375,11 @@ public class OperationManagerCOSU extends OperationManager {
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
                     DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
 
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -456,8 +424,8 @@ public class OperationManagerCOSU extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -483,8 +451,8 @@ public class OperationManagerCOSU extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -510,8 +478,8 @@ public class OperationManagerCOSU extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -538,9 +506,8 @@ public class OperationManagerCOSU extends OperationManager {
         String profileName = null;
         try {
             JSONObject setProfileNameData = new JSONObject(operation.getPayLoad().toString());
-            if (!setProfileNameData.isNull(getContextResources().getString(R.string.intent_extra_profile_name))) {
-                profileName = (String) setProfileNameData.get(getContextResources().getString(
-                        R.string.intent_extra_profile_name));
+            if (!setProfileNameData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
+                profileName = (String) setProfileNameData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -590,15 +557,23 @@ public class OperationManagerCOSU extends OperationManager {
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
 
+        String[] deviceAppList = new String[0];
+        if (appRestriction.getDeviceAppList() != null) {
+            deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        }
+        List<String> restrictedAppList = appRestriction.getRestrictedList();
+
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
-            List<String> installedAppPackagesByUser = CommonUtils.getInstalledAppPackagesByUser(getContext());
-            List<String> toBeHideApps = new ArrayList<>(installedAppPackagesByUser);
-            toBeHideApps.removeAll(appRestriction.getRestrictedList());
-            toBeHideApps.remove(Constants.SYSTEM_SERVICE_PACKAGE);
-            toBeHideApps.remove(Constants.AGENT_PACKAGE);
-            for (String packageName : toBeHideApps) {
-                CommonUtils.callSystemApp(getContext(), operation.getCode(), "false", packageName);
+            StringBuilder disallowedApps = new StringBuilder();
+
+            for (String packageName : deviceAppList) {
+                if (!restrictedAppList.contains(packageName)) {
+                    getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
+                    disallowedApps.append(Constants.COMMA_SYMBOL)
+                            .append(packageName);
+                }
             }
+            Preference.putString(getContext(), Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
         } else if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
 
             for (String packageName : appRestriction.getRestrictedList()) {
@@ -824,7 +799,7 @@ public class OperationManagerCOSU extends OperationManager {
         resultBuilder.build(operation);
         Intent ringInt = new Intent(context, RingActivity.class);
         ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
-        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
         ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(ringInt);
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -839,8 +814,8 @@ public class OperationManagerCOSU extends OperationManager {
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
             int messageId = operation.getId();
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -968,6 +943,18 @@ public class OperationManagerCOSU extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
+    }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
     }
 
 }

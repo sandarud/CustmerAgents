@@ -171,7 +171,7 @@ public class ApplicationStateListenerService extends IntentService implements Al
                 }
                 if (!isAllowed) {
                     String disallowedApps = Preference.getString(this, Constants.AppRestriction.DISALLOWED_APPS);
-                    disallowedApps = disallowedApps + getString(R.string.whitelist_package_split_regex) + packageName;
+                    disallowedApps = disallowedApps + Constants.COMMA_SYMBOL + packageName;
                     Preference.putString(this, Constants.AppRestriction.DISALLOWED_APPS, disallowedApps);
                     if (devicePolicyManager != null) {
                         //Calls devicePolicyManager if the agent is profile-owner or device-owner.

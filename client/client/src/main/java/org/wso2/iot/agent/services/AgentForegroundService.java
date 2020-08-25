@@ -1,19 +1,24 @@
 /*
- *  Copyright (c) 2019 Entgra (pvt) Ltd. (http://entgra.io) All Rights Reserved.
+ * Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+ * All Rights Reserved.
  *
- *  Entgra (pvt) Ltd. licenses this file to you under the Apache License,
- *  Version 2.0 (the "License"); you may not use this file except
- *  in compliance with the License.
- *  You may obtain a copy of the License at
+ * Unauthorized copying/redistribution of this file, via any medium
+ * is strictly prohibited.
+ * Proprietary and confidential.
  *
- *        http://www.apache.org/licenses/LICENSE-2.0
+ * Licensed under the Entgra Commercial License,
+ * Version 1.0 (the "License");
+ * you may not use this file except in compliance with the License.
  *
- *  Unless required by applicable law or agreed to in writing,
- *  software distributed under the License is distributed on an
- *  "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
- *  KIND, either express or implied. See the License for the
- *  specific language governing permissions and limitations
- *  under the License.
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ *
+ * You may obtain a copy of the License at
+ * https://entgra.io/licenses/entgra-commercial/1.0
  */
 
 package org.wso2.iot.agent.services;
@@ -22,6 +27,8 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
+import android.app.admin.DevicePolicyManager;
+import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -37,18 +44,24 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.KioskActivity;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import static android.os.UserManager.DISALLOW_SAFE_BOOT;
+import static android.os.UserManager.get;
 
 /**
  * With limitations introduced in Android O, it is mandatory to run a foreground service to
@@ -70,6 +83,7 @@ public class AgentForegroundService extends Service {
     private ConnectivityManager.NetworkCallback networkCallback;
     private ConnectivityManager connectivityManager;
     private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
+    private BluetoothStatusReceiver bluetoothStatusReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -143,38 +157,93 @@ public class AgentForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSSID != null) {
                 connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
                 NetworkRequest networkRequest = new NetworkRequest.Builder().build();
                 networkCallback = new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        String authorizedSSID = Preference.getString(AgentForegroundService.this,
-                                Constants.PreferenceFlag.AUTHORIZED_SSID);
                         if (authorizedSSID != null) {
-                            WifiManager wifiManager = (WifiManager) getApplicationContext().
-                                    getSystemService(Context.WIFI_SERVICE);
-                            if (wifiManager != null) {
-                                String connectedSSID = wifiManager.getConnectionInfo().getSSID();
-                                String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
-                                if (!authorizedSSIDToCompare.equals(connectedSSID)) {
-                                    //to restrict the other unauthorized wifi networks
-                                    wifiManager.disconnect();
-                                    Toast.makeText(getApplicationContext(), "Disconnected! Please connect with \""
-                                            + authorizedSSID + "\"", Toast.LENGTH_SHORT).show();
-                                    Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
-                                } else {
-                                    Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                            String authorizedSSID = Preference
+                                    .getString(AgentForegroundService.this, Constants.PreferenceFlag.AUTHORIZED_SSID);
+                            if (authorizedSSID != null) {
+                                WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                        getSystemService(Context.WIFI_SERVICE);
+                                if (wifiManager != null) {
+                                    String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                    String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                    if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                        //to restrict the other unauthorized wifi networks
+                                        wifiManager.disconnect();
+                                        Toast.makeText(getApplicationContext(),
+                                                "Disconnected! Please connect with \"" + authorizedSSID + "\"",
+                                                Toast.LENGTH_SHORT).show();
+                                        Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                    } else {
+                                        Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                                    }
                                 }
                             }
                         }
+                        if (!isAirplaneModeOn(getApplicationContext()) && Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) && Preference
+                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                                Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                                        (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                            Log.e(TAG,"airplane mode lock disabled");
+                            Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            getApplicationContext().sendBroadcast(intentLock);
+                        }
+                        else if(isMobileDataEnabled(getApplicationContext()) && Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
+                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                                Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                                        (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)){
+                            Log.e(TAG,"mobile data lock disabled"+
+                                    Preference.getString(getApplicationContext(),Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
+                            Log.e(TAG,"mobile data lock disabled");
+                            Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            getApplicationContext().sendBroadcast(intentLock);
+                        }
                     }
+                    @Override public void onLost(Network network) {
+                        if (authorizedSSID == null && isAirplaneModeOn(getApplicationContext()) && Preference
+                                .getBoolean(getApplicationContext(),
+                                        Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
+                            Log.e(TAG, "airplane mode lock enabled");
+                            Toast.makeText(getApplicationContext(), R.string.toast_message_turn_off_airplane_mode,
+                                    Toast.LENGTH_LONG).show();
+                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                    Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                            enableDeviceLock(Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                        } else if (isMobileDataEnabled(getApplicationContext()) && authorizedSSID == null &&
+                                !isAirplaneModeOn(getApplicationContext()) && Preference
+                                    .getBoolean(getApplicationContext(),
+                                            Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) &&
+                                !Preference.getBoolean(getApplicationContext(),Constants.PreferenceFlag.LOCATION_LOCK_ENABLED)) {
+                                Log.e(TAG, "mobile data lock enabled");
+                                Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
+                                        Toast.LENGTH_LONG).show();
+                                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                        Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                                enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                            }
+                        }
+
                 };
                 connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
                 Log.i(TAG, "Register the network callback");
-            }
         }
         Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
+    }
+
+    private static boolean isMobileDataEnabled(Context context){
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        return connectivityManager.isActiveNetworkMetered();
+    }
+
+    private static boolean isAirplaneModeOn(Context context) {
+        return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
     }
 
     public void unregisterNetworkCallbackMethod() {
@@ -227,59 +296,78 @@ public class AgentForegroundService extends Service {
             Log.d(TAG, "Starting service with ID: " + startId);
         }
 
-        if (intent != null) {
+        if (intent != null && intent.getAction() != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, " Action: " + intent.getAction());
             }
-            if (Constants.AGENT_FOREGROUND_STOP_ACTION.equals(intent.getAction())) {
-                stopAgentService();
-                return START_NOT_STICKY;
-            } else if (Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION.equals(intent.getAction())) {
-                if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
-                        .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
-                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
-                            intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
-                    accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
-                    Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+            Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
+            switch (intent.getAction()) {
+                case Constants.AGENT_FOREGROUND_STOP_ACTION:
+                    stopAgentService();
+                    return START_NOT_STICKY;
+                case Constants.AGENT_ACTIVATE_ACTION:
+                    enrollmentServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                    startService(enrollmentServiceIntent);
+                    return START_NOT_STICKY;
+                case Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION:
+                    if (intent.hasExtra(Constants.PROVISIONING_TOKEN) && intent
+                            .hasExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP)) {
+                        Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                intent.getStringExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP));
+                        accessToken = intent.getStringExtra(Constants.PROVISIONING_TOKEN);
+                        enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
+                        startService(enrollmentServiceIntent);
+                        bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
+
+                        if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
+                                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                            Intent kioskIntent = new Intent(this, KioskActivity.class);
+                            kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(kioskIntent);
+                        }
+
+                    } else {
+                        Intent launchAgentIntent = new Intent(this, SplashActivity.class);
+                        launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(launchAgentIntent);
+                        stopAgentService();
+                    }
+                    return START_NOT_STICKY;
+                case Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION:
                     enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
                     startService(enrollmentServiceIntent);
-                    bindService(enrollmentServiceIntent, mEnrollmentServiceBind, BIND_AUTO_CREATE);
-
-                    if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
-                            Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-                        Intent kioskIntent = new Intent(this, KioskActivity.class);
-                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(kioskIntent);
+                    bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
+                    return START_NOT_STICKY;
+                case Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION:
+                    registerNetworkCallbackMethod();
+                    break;
+                case Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION:
+                    unregisterNetworkCallbackMethod();
+                    break;
+                case Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION:
+                    IntentFilter intentFilter = new IntentFilter();
+                    intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
+                    intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
+                    intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+                    deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
+                    registerReceiver(deviceTimeChangeReceiver, intentFilter);
+                    break;
+                case Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION:
+                    if (deviceTimeChangeReceiver != null) {
+                        unregisterReceiver(deviceTimeChangeReceiver);
                     }
-
-                } else {
-                    Intent launchAgentIntent = new Intent(this, SplashActivity.class);
-                    launchAgentIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(launchAgentIntent);
-                    stopAgentService();
-                }
-                return START_NOT_STICKY;
-            } else if (Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION.equals(intent.getAction())) {
-                Intent enrollmentServiceIntent = new Intent(this, EnrollmentService.class);
-                enrollmentServiceIntent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);
-                startService(enrollmentServiceIntent);
-                bindService(enrollmentServiceIntent, mUnenrollmentServiceBind, BIND_AUTO_CREATE);
-                return START_NOT_STICKY;
-            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION.equals(intent.getAction())) {
-                registerNetworkCallbackMethod();
-            } else if (Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION.equals(intent.getAction())) {
-                unregisterNetworkCallbackMethod();
-            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION.equals(intent.getAction())) {
-                IntentFilter intentFilter = new IntentFilter();
-                intentFilter.addAction(Intent.ACTION_TIMEZONE_CHANGED);
-                intentFilter.addAction(Intent.ACTION_TIME_CHANGED);
-                intentFilter.addAction(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
-                deviceTimeChangeReceiver = new DeviceTimeChangeReceiver(this);
-                registerReceiver(deviceTimeChangeReceiver, intentFilter);
-            } else if (Constants.PreferenceFlag.APP_USAGE_TIME_UNREGISTER_ACTION.equals(intent.getAction())) {
-                if (deviceTimeChangeReceiver != null) {
-                    unregisterReceiver(deviceTimeChangeReceiver);
-                }
+                    break;
+                case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION:
+                    intentFilter = new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED);
+                    intentFilter.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+                    bluetoothStatusReceiver = new BluetoothStatusReceiver();
+                    registerReceiver(bluetoothStatusReceiver, intentFilter);
+                    break;
+                case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION:
+                    if (bluetoothStatusReceiver != null) {
+                        unregisterReceiver(bluetoothStatusReceiver);
+                    }
+                    break;
             }
         }
 
@@ -379,9 +467,45 @@ public class AgentForegroundService extends Service {
         }
     }
 
+    private void enableDeviceLock(String type){
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            // Setting Agent App to Lock Task mode
+            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
+                    new String[] { Constants.AGENT_PACKAGE });
+
+            // Disallowing Safe Boot
+            setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(getApplicationContext()),
+                    DISALLOW_SAFE_BOOT, true);
+        }
+        Log.w(TAG, "Device Locked");
+        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                Intent.FLAG_ACTIVITY_CLEAR_TASK |
+                Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
+        getApplicationContext().startActivity(lockIntent);
+    }
+
     public class LocalBinder extends Binder {
         public AgentForegroundService getService() {
             return AgentForegroundService.this;
+        }
+    }
+    public static ComponentName getComponentName(Context context) {
+        return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setUserRestriction(DevicePolicyManager devicePolicyManager,
+            ComponentName adminComponentName, String restriction, boolean disallow) {
+        if (disallow) {
+            devicePolicyManager.addUserRestriction(adminComponentName, restriction);
+        } else {
+            devicePolicyManager.clearUserRestriction(adminComponentName, restriction);
         }
     }
 

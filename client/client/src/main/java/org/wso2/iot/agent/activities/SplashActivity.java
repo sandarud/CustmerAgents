@@ -26,6 +26,7 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -35,7 +36,9 @@ import android.widget.TextView;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -85,13 +88,20 @@ public class SplashActivity extends Activity {
 
         if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
             if (!Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
-                Intent intent = new Intent(this, EnrollmentService.class);
+                Intent intent;
+                if (Constants.ACTIVATION_REQUIRED) {
+                    intent = new Intent(this, AgentForegroundService.class);
+                    intent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                } else {
+                    intent = new Intent(this, EnrollmentService.class);
+                }
                 startService(intent);
                 Log.i(TAG, "Enrollment service started");
+                finish();
             } else {
                 Log.i(TAG, "Device is already enrolled");
+                startActivity();
             }
-
         } else if (instantiatedActivityClass != null) {
             startActivity();
         } else {
@@ -107,6 +117,21 @@ public class SplashActivity extends Activity {
         if (Preference.getBoolean(this,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
                 Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)){
             instantiatedActivityClass = LockActivity.class;
+            Intent lockIntent = new Intent(this, LockActivity.class);
+            if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
+                if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(
+                        Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                } else if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                        (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                } else if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
+                        (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                }
+            }
+            lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            this.startActivity(lockIntent);
         } else if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) && Preference
                 .getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

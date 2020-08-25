@@ -137,7 +137,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.CAMERA:
@@ -226,11 +226,11 @@ public class OperationProcessor {
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
                     CommonUtils.allowUnknownSourcesForProfile(context, !operation.isEnabled());
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.VPN:
@@ -290,8 +290,25 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
+                break;
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    operationManager.handleOwnersRestriction(operation);
+                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                    operationManager.disAllowConfigureLocation(operation);
+                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                    operationManager.disallowAirplaneMode(operation);
+                } else {
+                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultBuilder().build(operation);
+                }
+                break;
+            case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                operationManager.disallowMobileDataOff(operation);
                 break;
             case Constants.Operation.AUTO_TIME:
                 operationManager.setAutoTimeRequired(operation);
@@ -313,7 +330,7 @@ public class OperationProcessor {
                 } else {
                     operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
             case Constants.Operation.ENROLLMENT_APP_INSTALL:
@@ -337,13 +354,22 @@ public class OperationProcessor {
                 // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 break;
+            case Constants.Operation.USER_PERIPHERALS:
+                operationManager.configurePeripherals(operation);
+                break;
+            case Constants.Operation.SECURE_BROWSER:
+                operationManager.sendSecureBrowserPolicy(operation);
+                break;
+            case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                operationManager.setEnterpriseFactoryResetProtection(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
                 } else {
                     operation.setOperationResponse("Not supported");
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultPayload().add(operation);
+                    operationManager.getResultBuilder().build(operation);
                 }
                 break;
         }

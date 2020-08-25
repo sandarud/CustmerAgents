@@ -44,11 +44,13 @@ import android.os.IBinder;
 import android.os.Process;
 import android.os.RemoteException;
 import android.provider.Settings;
+import android.text.InputType;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -59,6 +61,7 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.events.EventRegistry;
@@ -103,6 +106,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     private boolean mEnrollmentServiceBound = false;
     private volatile AgentForegroundService agentForegroundService;
     private volatile boolean mAgentForegroundServiceBound = false;
+    private int offlineUnregister;
 
     private final ServiceConnection mAgentForegroundServiceConnection = new ServiceConnection() {
 
@@ -186,8 +190,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         if (extras != null) {
-            if (extras.containsKey(getResources().getString(R.string.intent_extra_fresh_reg_flag))) {
-                isFreshRegistration = extras.getBoolean(getResources().getString(R.string.intent_extra_fresh_reg_flag));
+            if (extras.containsKey(Constants.INTENT_EXTRA_REFRESH_REG_FLAG)) {
+                isFreshRegistration = extras.getBoolean(Constants.INTENT_EXTRA_REFRESH_REG_FLAG);
             }
         }
 
@@ -260,6 +264,54 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         } else {
             loadInitialActivity();
         }
+
+        RelativeLayout relativeLayoutVersion = findViewById(R.id.versionAgent);
+        relativeLayoutVersion.setOnClickListener(v -> {
+            if (Preference.getBoolean(AlreadyRegisteredActivity.this, Constants.PreferenceFlag.REGISTERED)) {
+                offlineUnregister++;
+                if (offlineUnregister == 7) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        startOfflineUnRegister();
+                        offlineUnregister = 0;
+                    }
+                }
+            }
+        });
+
+        RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
+        relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
+    }
+
+    private void startOfflineUnRegister() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(getResources().getString(R.string.txt_offline_unregistration));
+
+        final EditText inputKey = new EditText(this);
+        inputKey.setInputType(InputType.TYPE_CLASS_TEXT);
+        builder.setView(inputKey);
+        builder.setPositiveButton(getResources().getString(R.string.txt_unregistration), (dialog, which) -> {
+            String dd = inputKey.getText().toString();
+
+            if (dd.equals(Preference.getString(getApplicationContext(), Constants.OFFLINE_UNREGISTER_KEY))) {
+                stopPolling();
+                Preference.putBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED, false);
+                try {
+                    if (CommonUtils.isDeviceAdminActive(AlreadyRegisteredActivity.this)) {
+                        CommonUtils.disableAdmin(AlreadyRegisteredActivity.this);
+                    }
+                    CommonUtils.clearAppData(AlreadyRegisteredActivity.this);
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error in data cleanup", e);
+                }
+                loadInitialActivity();
+                Preference.removePreference(getApplicationContext(), Constants.OFFLINE_UNREGISTER_KEY);
+            } else {
+                Toast.makeText(getApplicationContext(), "Invalid unregister KEY", Toast.LENGTH_LONG).show();
+            }
+        });
+        builder.setNegativeButton(getResources().getString(R.string.button_cancel), (dialog, which) -> dialog.cancel());
+
+        builder.show();
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -654,8 +706,18 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this,
                         DisplayDeviceInfoActivity.class);
-        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-                AlreadyRegisteredActivity.class.getSimpleName());
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
+
+    /**
+     * Load chat activity.
+     */
+    private void loadChatActivity() {
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this,
+                        ChatActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }
 
@@ -677,8 +739,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     private void loadPinCodeActivity() {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this, PinCodeActivity.class);
-        intent.putExtra(getResources().getString(R.string.intent_extra_from_activity),
-                AlreadyRegisteredActivity.class.getSimpleName());
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }
 

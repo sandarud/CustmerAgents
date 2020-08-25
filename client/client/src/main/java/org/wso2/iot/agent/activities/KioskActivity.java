@@ -24,7 +24,6 @@ package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.Dialog;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -472,24 +471,12 @@ public class KioskActivity extends Activity {
     }
 
     private void showDialog(final int id, String title, String message, String buttonText) {
-        final Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_kiosk);
-        dialog.setTitle(title);
-        // set the custom dialog components - text, image and button
-        TextView text = dialog.findViewById(R.id.textViewDialog);
-        text.setText(message);
-        TextView text2 = dialog.findViewById(R.id.KioskNotificationTitle);
-        text2.setText(title);
-        Button dialogButton = dialog.findViewById(R.id.buttonDialog);
-        dialogButton.setText(buttonText);
-        // if button is clicked, close the custom dialog
-        dialogButton.setOnClickListener(v -> {
-            dialog.dismiss();
-            if (id > -1) {
-                NotificationService.getInstance(KioskActivity.this).updateNotification(id);
-            }
-        });
-        dialog.show();
+        Intent intent = new Intent(this, Dialog.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID,id);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_TITLE,title);
+        intent.putExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_MESSAGE,message);
+        this.getApplicationContext().startActivity(intent);
     }
 
     private void displayDeviceInfo() {
@@ -552,7 +539,7 @@ public class KioskActivity extends Activity {
         String appList = Preference.
                 getString(KioskActivity.this, Constants.KIOSK_APP_PACKAGE_NAME);
         if (!TextUtils.isEmpty(appList)) {
-            String[] packageName = appList.split(getString(R.string.kiosk_application_package_split_regex));
+            String[] packageName = appList.split(Constants.UNDERSCORE_SYMBOL);
             Intent launchIntent = getApplicationContext().getPackageManager()
                     .getLaunchIntentForPackage(packageName[packageName.length - 1]);
             if (launchIntent != null) {
@@ -588,7 +575,7 @@ public class KioskActivity extends Activity {
                 String appList = Preference.
                         getString(KioskActivity.this, Constants.KIOSK_APP_PACKAGE_NAME);
                 if (!TextUtils.isEmpty(appList)) {
-                    String[] packageNames = appList.split(getString(R.string.kiosk_application_package_split_regex));
+                    String[] packageNames = appList.split(Constants.UNDERSCORE_SYMBOL);
                     packageName = packageNames[packageNames.length - 1];
                 }
                 applicationManager.installApp(appUrl, null, null, packageName);

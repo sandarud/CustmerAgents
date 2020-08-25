@@ -27,12 +27,19 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.RuntimeInfo;
+import org.wso2.iot.agent.beans.Message;
+import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
@@ -42,8 +49,14 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
+import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 /**
  * Class for handling web socket sessions
@@ -59,6 +72,7 @@ public class WebSocketSessionHandler {
     private static final Object instance_lock = new Object();
     private final OperationManager operationManager;
     private final Object writeLockObject = new Object();
+    private final NotificationService notificationService;
 
     /**
      * Default constructor for the WebSocketSessionHandler.
@@ -67,6 +81,7 @@ public class WebSocketSessionHandler {
         this.context = context;
         OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
         operationManager = operationManagerFactory.getOperationManager();
+        notificationService = NotificationService.getInstance(context);
     }
 
     /**
@@ -95,6 +110,9 @@ public class WebSocketSessionHandler {
      */
     public void initializeSession(String serverURL, int operationId, String uuidToValidateDevice)
             throws TransportHandlerException {
+        Preference.putInt(context,Constants.PreferenceFlag.CHAT_OPERATION_ID,operationId);
+        Preference.putBoolean(context,Constants.PreferenceFlag.CHAT_SESSION_INITIATED,true);
+        setChatMessageToPref("Admin has initiated a chat session. Say Hi...");
         if (this.operationId == operationId) {
             Log.w(TAG, "operation id : " + operationId + " is already connected");
             return;
@@ -111,7 +129,7 @@ public class WebSocketSessionHandler {
         }
         URI uri;
         String remoteEndpoint = serverURL + Constants.REMOTE_SESSION_DEVICE_ENDPOINT_CONTEXT + "/" +
-                CommonUtils.getAndroidId(context) + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
+                CommonUtils.getDeviceId(context) + "/" + operationId + "?websocketToken=" + uuidToValidateDevice;
         try {
             uri = new URI(remoteEndpoint);
             Log.i(TAG, "web socket session connected for operation id:" + operationId);
@@ -170,6 +188,11 @@ public class WebSocketSessionHandler {
                             WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         }
                         break;
+                    case Constants.Operation.CHAT:
+                        notificationService.addNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString(), Notification.Status.RECEIVED);
+                        notificationService.showNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString());
+                        setChatMessageToPref(operation.getPayLoad().toString());
+                        break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -195,6 +218,28 @@ public class WebSocketSessionHandler {
             androidWebSocketClient.close();
         }
         context.stopService(new Intent(context, ScreenSharingService.class));
+
+        setChatMessageToPref("Chat session has ended..");
+        Preference.removePreference(context, Constants.PreferenceFlag.CHAT_OPERATION_ID);
+        Preference.putBoolean(context,Constants.PreferenceFlag.CHAT_SESSION_INITIATED,false);
+    }
+
+    private void setChatMessageToPref(String message){
+        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("ddMMyyyyhhmmss", Locale.getDefault());
+        String time = simpleDateFormat.format(new Date());
+
+        List<Message> messageList = new ArrayList<>();
+        if(Preference.getString(context,Constants.PreferenceFlag.CHAT_LIST)!= null) {
+            Gson gson = new Gson();
+            Type type = new TypeToken<List<Message>>(){}.getType();
+            messageList = gson.fromJson(Preference.getString(context,Constants.PreferenceFlag.CHAT_LIST),type);
+        }
+
+        messageList.add(new Message(time,message,Constants.ADMIN));
+
+        Gson gson = new Gson();
+        String json = gson.toJson(messageList);
+        Preference.putString(context,Constants.PreferenceFlag.CHAT_LIST,json);
     }
 
     /**

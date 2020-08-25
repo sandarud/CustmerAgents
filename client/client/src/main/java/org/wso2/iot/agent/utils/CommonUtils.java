@@ -35,11 +35,13 @@ import android.app.admin.DevicePolicyManager;
 import android.app.usage.NetworkStats;
 import android.app.usage.NetworkStatsManager;
 import android.app.usage.UsageEvents;
+import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -64,6 +66,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
@@ -75,6 +79,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -101,6 +106,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Method;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -131,7 +137,7 @@ public class CommonUtils {
     private static final String PORT_HTTPS = "443";
     private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
-    private static final String ANDROID_ID = "ANDROID_ID";
+    private static final String DEVICE_ID = "DEVICE_ID";
 
     private static String serverUrl = null;
 
@@ -483,25 +489,17 @@ public class CommonUtils {
                 if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
                     try {
                         JSONObject upgradeData = new JSONObject(command);
-                        if (upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
-                                .getResources().getString(R.string.is_automatic_firmware_upgrade))) {
-                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
-                                    .getResources().getString(R.string.is_automatic_firmware_upgrade));
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
+                        if (upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY) && Preference.hasPreferenceKey(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE)) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE);
+                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, isFirmwareUpgradeAutoRetry);
                             command = upgradeData.toString();
                             Log.d(TAG, "Updated payload: " + command);
-                        } else if (!upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry))) {
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry)));
+                        } else if (!upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
+                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, upgradeData.
+                                    getBoolean(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
                         } else {
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), false);
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), false);
+                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
+                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, false);
                             Log.d(TAG, "Updated payload: " + command);
                         }
                     } catch (JSONException e) {
@@ -627,6 +625,9 @@ public class CommonUtils {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
             appRestriction.setRestrictionType(
                     (String) payload.get(Constants.AppRestriction.RESTRICTION_TYPE));
+            if (payload.has(Constants.AppRestriction.DEVICE_APP_LIST)) {
+                appRestriction.setDeviceAppLIst((String) payload.get(Constants.AppRestriction.DEVICE_APP_LIST));
+            }
             if (!payload.isNull(Constants.AppRestriction.RESTRICTED_APPLICATIONS)) {
                 permittedApps = payload.getJSONArray(Constants.AppRestriction.RESTRICTED_APPLICATIONS);
             }
@@ -677,10 +678,10 @@ public class CommonUtils {
         }
         if (StringUtils.isNoneEmpty(protocol) && StringUtils.isNoneEmpty(host) && StringUtils.isNoneEmpty(port)) {
             serverUrl = protocol + host + COLON + port;
-            return serverUrl;
         } else {
-            return null;
+            serverUrl = Constants.DEFAULT_HOSTNAME;
         }
+        return serverUrl;
     }
 
     public static void saveHostDetails(Context context, String host) {
@@ -943,6 +944,16 @@ public class CommonUtils {
                 key = UserManager.DISALLOW_OUTGOING_BEAM;
             }
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switch (code) {
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                key = UserManager.DISALLOW_AIRPLANE_MODE;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                key = UserManager.DISALLOW_CONFIG_LOCATION;
+                break;
+            }
+        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             switch (code) {
@@ -1038,19 +1049,64 @@ public class CommonUtils {
         return key;
     }
 
-    @SuppressLint("HardwareIds") //We need to identify device profile uniquely
-    public static String getAndroidId(Context context) {
-        String androidId = Preference.getString(context, ANDROID_ID);
-        if (StringUtils.isBlank(androidId)) {
-            androidId = Settings.Secure.getString(context.getContentResolver(),
-                    Settings.Secure.ANDROID_ID);
-            Preference.putString(context, ANDROID_ID, androidId);
+    @SuppressLint({"HardwareIds", "MissingPermission"})
+    //We need to identify device profile uniquely
+    public static String getDeviceId(Context context) {
+        String deviceId = Preference.getString(context, DEVICE_ID);
+        if (StringUtils.isBlank(deviceId)) {
+            try {
+                deviceId = getDeviceIdProperty(context, Constants.DEVICE_ID_SOURCE);
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, e.getMessage() +" Hence using ANDROID_ID instead of " + Constants.DEVICE_ID_SOURCE);
+            }
+            if (StringUtils.isBlank(deviceId)) {
+                deviceId = Settings.Secure.getString(context.getContentResolver(),
+                        Settings.Secure.ANDROID_ID);
+            }
+            Preference.putString(context, DEVICE_ID, deviceId);
         }
-        return androidId;
+        return deviceId;
+    }
+
+    public static String getDeviceIdProperty(Context context, String propName) throws AndroidAgentException {
+        if (propName == null) {
+            throw new AndroidAgentException("PropName is null");
+        }
+        String propValue = null;
+        propName = propName.toUpperCase();
+        switch (propName) {
+            case Constants.Device.ANDROID_ID:
+                propValue = Settings.Secure.getString(context.getContentResolver(),
+                        Settings.Secure.ANDROID_ID);
+                break;
+            case Constants.Device.SERIAL:
+                propValue = new DeviceInfo(context).getDeviceSerialNumber();
+                break;
+            case Constants.Device.IMEI:
+                propValue = new DeviceInfo(context).getIMEI();
+                break;
+            case Constants.Device.IMSI:
+                propValue = new DeviceInfo(context).getIMSINumber();
+                break;
+            case Constants.Device.WIFI_MAC:
+                propValue = new DeviceInfo(context).getMACAddress();
+                break;
+            case Constants.Device.BLUETOOTH_MAC:
+                propValue = new DeviceInfo(context).getBluetoothMacAddress();
+                break;
+        }
+        return propValue;
     }
 
     public static boolean hasPermission(Context context, String permission) {
         return ActivityCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /**
+     * Check if an App is signed by system or not.
+     */
+    public static boolean isSignedBySystem(PackageManager pm, String packageName) {
+        return pm.checkSignatures(packageName, "android") == PackageManager.SIGNATURE_MATCH;
     }
 
     /**
@@ -1265,4 +1321,14 @@ public class CommonUtils {
         return totalAppUsage;
     }
 
+    /**
+     * Check the device to make sure it has the Google Play Services.
+     * @param context Context of the caller
+     * @return true if play service is available, else false
+     */
+    public static boolean isPlayServicesAvailable(Context context) {
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
+        return (resultCode == ConnectionResult.SUCCESS);
+    }
 }

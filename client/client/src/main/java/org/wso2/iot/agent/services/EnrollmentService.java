@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.Manifest;
 import android.accounts.Account;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
@@ -30,12 +31,18 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.os.Binder;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.StringRequest;
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
@@ -50,8 +57,11 @@ import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
+import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
+import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.authentication.AuthenticationService;
 import org.wso2.iot.agent.services.authentication.AuthenticationServiceFactory;
 import org.wso2.iot.agent.services.location.LocationService;
@@ -60,6 +70,9 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.Response;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.util.HashMap;
 import java.util.Map;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
@@ -165,9 +178,93 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Log.i(TAG, "Background enrollment service started with action: " +
-                ((intent != null) ? intent.getAction() : "null"));
+        Log.i(TAG, "Background enrollment service started");
+        if (intent != null && intent.getAction() != null) {
+            Log.i(TAG, "Start Action: " + intent.getAction());
+            switch (intent.getAction()) {
+                case Constants.AGENT_ACTIVATE_ACTION:
+                    String token = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN);
+                    if (token == null) {
+                        if (Constants.ACTIVATION_TOKEN == null) {
+                            // TODO: Start activity to ask token from the user
+                            return START_NOT_STICKY;
+                        } else {
+                            token = Constants.ACTIVATION_TOKEN;
+                            Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN, token);
+                        }
+                    }
+                    try {
+                        initiateActivation(token);
+                    } catch (AndroidAgentException | UnsupportedEncodingException e) {
+                        Log.e(TAG, "Activation failed", e);
+                    }
+                    break;
+            }
+        }
         return START_STICKY;
+    }
+
+    private void initiateActivation(String token) throws AndroidAgentException, UnsupportedEncodingException {
+        StringBuilder properties = new StringBuilder();
+        for (String propName : Constants.ACTIVATION_PROPERTIES) {
+            properties.append(propName)
+                    .append("=")
+                    .append(CommonUtils.getDeviceIdProperty(this, propName))
+                    .append("&");
+        }
+        properties.deleteCharAt(properties.length() - 1);
+
+        String gatewayUrl = CommonUtils.getServerURL(EnrollmentService.this);
+        if (gatewayUrl != null && !gatewayUrl.endsWith("/")) {
+            gatewayUrl += "/";
+        }
+
+        final String configEndpoint = gatewayUrl + Constants.DYNAMIC_CONFIG_ENDPOINT +
+                "?properties=" + URLEncoder.encode(properties.toString(), "UTF-8");
+
+        RequestQueue queue;
+        try {
+            if (IdentityProxy.getInstance().getContext() == null){
+                IdentityProxy.getInstance().setContext(getApplicationContext());
+            }
+            queue = ServerUtilities.getCertifiedHttpClient(configEndpoint);
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+            return;
+        }
+
+        if (gatewayUrl != null && gatewayUrl.endsWith("/")) {
+            gatewayUrl = gatewayUrl.substring(0, gatewayUrl.length() - 1);
+        }
+
+        final String finalGatewayUrl = gatewayUrl;
+        StringRequest request = new StringRequest(Request.Method.GET, configEndpoint,
+                response -> {
+                    try {
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, response);
+                        }
+                        JSONObject respObj = new JSONObject(response);
+                        Preference.putString(EnrollmentService.this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                Constants.DEFAULT_OWNERSHIP);
+                        startEnrollment(finalGatewayUrl, respObj.getString("accessToken"));
+                    } catch (JSONException | RemoteException e) {
+                        Log.e(TAG, "Error occurred when initiating enrolment", e);
+                    }
+                },
+                error -> Log.e(TAG, error.toString())) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("token", token);
+                return headers;
+            }
+        };
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_TIME_OUT,
+                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.DEFAULT_RETRY_COUNT,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+        queue.add(request);
     }
 
     public void licenseAcceptance(boolean isAccepted) {
@@ -218,6 +315,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void startUnenrollment() {
         Toast.makeText(this, "Background unenrollment started", Toast.LENGTH_LONG).show();
+        Log.i(TAG, "Background unenrollment started!");
         String regId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (regId != null && !regId.isEmpty()) {
             if (CommonUtils.isNetworkAvailable(this)) {
@@ -311,6 +409,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     }
                     notifyListeners(Constants.AGENT_ENROLLMENT_STATUS_SUCCESS_ACTION, responseText);
                     if (responseText.contains("REMOVED")) {
+                        Log.i(TAG, "Device is in removed state. So disabling the admin.");
                         stopPolling();
                         if (CommonUtils.isDeviceAdminActive(EnrollmentService.this)) {
                             CommonUtils.disableAdmin(EnrollmentService.this);
@@ -329,6 +428,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             if (result != null) {
                 String responseStatus = result.get(Constants.STATUS);
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+                    Log.i(TAG, "Unregistration request success. Disabling the device admin");
                     stopPolling();
                     Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, false);
                     try {
@@ -378,7 +478,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS);
                 Preference.putString(this, Constants.PreferenceFlag.REG_ID,
-                        CommonUtils.getAndroidId(this));
+                        CommonUtils.getDeviceId(this));
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)
                         || Constants.Status.CREATED.equals(responseStatus)) {
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
@@ -453,7 +553,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private void finishRegistration() {
         String registrationId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
-            registrationId = CommonUtils.getAndroidId(this);
+            registrationId = CommonUtils.getDeviceId(this);
             Preference.putString(this, Constants.PreferenceFlag.REG_ID, registrationId);
         }
         Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, true);
@@ -464,6 +564,16 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void finishEnrollment() {
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
+        if (Preference.getBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED)
+                && CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {
+            Toast.makeText(this, "Device will be reboot in 10 seconds to complete activation",
+                    Toast.LENGTH_LONG).show();
+            new Handler().postDelayed(() -> {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                pm.reboot(null);
+            }, 10000);
+            return;
+        }
         if (CommonUtils.isServiceNotRunning(this, LocationService.class)) {
             Intent serviceIntent = new Intent(this, LocationService.class);
             this.startService(serviceIntent);
@@ -566,40 +676,43 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                     Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
                             for (int i = 0; i < configList.length(); i++) {
                                 JSONObject param = new JSONObject(configList.get(i).toString());
-                                if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
-                                        Constants.PreferenceFlag.NOTIFIER_TYPE)) {
-                                    String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
-                                            .trim();
-                                    if (type.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
+                                String configKey = param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_KEY).trim();
+                                String value = null;
+                                if (param.has(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)) {
+                                    value = param.getString(Constants.PreferenceFlag
+                                            .SHARED_PREF_CONFIG_VALUE).trim();
+                                }
+                                if (Constants.PreferenceFlag.NOTIFIER_TYPE.equals(configKey)) {
+                                    if (value.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
                                         Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                 Constants.NOTIFIER_FCM);
                                     } else {
                                         Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
                                                 Constants.NOTIFIER_LOCAL);
                                     }
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_FREQUENCY
+                                        .equals(configKey) && !param.getString(
                                         Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
-                                    Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                                            Integer.parseInt(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)
-                                                    .trim()));
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
-                                    Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
-                                            param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
-                                } else if (param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
+                                    Preference.putInt(this, Constants.PreferenceFlag
+                                                    .SHARED_PREF_FREQUENCY, Integer.parseInt(value));
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_GCM.equals(configKey)) {
+                                    Preference.putString(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_SENDER_ID,  value);
+                                } else if (Constants.SERVER_VERSION.equals(configKey)) {
                                     String version = param.getString(Constants.PreferenceFlag
                                             .SHARED_PREF_CONFIG_VALUE);
                                     if (!TextUtils.isEmpty(version)) {
                                         Preference.putInt(this, Constants.SERVER_VERSION,
                                                 CommonUtils.getServerVersionCode(version));
                                     }
-                                } else if (param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.LICENSE_TEXT)) {
-                                    String eula = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE);
-                                    if (!TextUtils.isEmpty(eula)) {
-                                        licenseText = eula;
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME_REQUIRED
+                                        .equals(configKey)) {
+                                    Preference.putBoolean(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_DEVICE_NAME_REQUIRED, Boolean.valueOf(value));
+                                } else if (configKey.equals(Constants.LICENSE_TEXT)) {
+                                    if (!TextUtils.isEmpty(value)) {
+                                        licenseText = value;
                                     }
                                 }
                             }
@@ -655,7 +768,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private void registerDevice() {
         Log.i(TAG, "EMM auto enrollment, registration started.");
         DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(this);
-        String deviceIdentifier = CommonUtils.getAndroidId(this);
+        String deviceIdentifier = CommonUtils.getDeviceId(this);
         Preference.putString(this, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
         String type = Preference.getString(this,
                 Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
@@ -708,17 +821,17 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         } else {
             FirebaseInstanceId.getInstance()
                     .getInstanceId().addOnSuccessListener(instanceIdResult -> {
-                        String token1 = instanceIdResult.getToken();
-                        Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
-                        try {
-                            sendRegistrationId();
-                        } catch (AndroidAgentException e) {
-                            Log.e(TAG, "Error while sending registration Id");
-                        }
-                    }).addOnFailureListener(e -> {
-                        Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
-                        finishRegistration();
-                    });
+                String token1 = instanceIdResult.getToken();
+                Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
+                try {
+                    sendRegistrationId();
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error while sending registration Id");
+                }
+            }).addOnFailureListener(e -> {
+                Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
+                finishRegistration();
+            });
         }
     }
 
@@ -735,7 +848,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         deviceInfoPayload.build();
 
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
-        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getAndroidId(this);
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_ENDPOINT + CommonUtils.getDeviceId(this);
         CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
                 replyPayload, EnrollmentService.this, Constants.FCM_REGISTRATION_ID_SEND_CODE);
     }

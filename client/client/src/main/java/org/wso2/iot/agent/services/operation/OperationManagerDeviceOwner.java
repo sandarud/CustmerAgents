@@ -27,6 +27,7 @@ import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -46,6 +47,8 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -55,7 +58,6 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 
 @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class OperationManagerDeviceOwner extends OperationManager {
@@ -76,8 +78,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -147,7 +149,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
 
-                if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_enterprise))) {
+                if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
                     if(data.has(Constants.EXTRA_SCHEDULE)){
                         schedule = data.getString(Constants.EXTRA_SCHEDULE);
@@ -166,20 +168,20 @@ public class OperationManagerDeviceOwner extends OperationManager {
                         operation.setOperationResponse(e.getMessage());
                         getResultBuilder().build(operation);
                     }
-                } else if (type.equalsIgnoreCase(getContextResources().getString(R.string.intent_extra_public))) {
+                } else if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_PUBLIC)) {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
                     triggerGooglePlayApp(operation.getId(), appUrl);
 
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
-                    name = data.getString(getContextResources().getString(R.string.intent_extra_name));
+                    name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
-                    operationType = getContextResources().getString(R.string.operation_install);
+                    operationType = Constants.OPERATION_INSTALL;
                     JSONObject payload = new JSONObject();
-                    payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                    payload.put(getContextResources().getString(R.string.intent_extra_title), name);
-                    payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                    payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                    payload.put(Constants.INTENT_EXTRA_TITLE, name);
+                    payload.put(Constants.OPERATION_TYPE, operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
 
@@ -203,11 +205,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void setSystemUpdatePolicy(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    public void setSystemUpdatePolicy(Operation operation) throws AndroidAgentException {
+        addSystemUpdatePolicy(operation);
     }
 
     @Override
@@ -237,11 +236,11 @@ public class OperationManagerDeviceOwner extends OperationManager {
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
                     DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
 
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -288,8 +287,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -316,8 +315,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -344,8 +343,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String packageName = null;
         try {
             JSONObject hideAppData = new JSONObject(operation.getPayLoad().toString());
-            if (!hideAppData.isNull(getContextResources().getString(R.string.intent_extra_package))) {
-                packageName = (String) hideAppData.get(getContextResources().getString(R.string.intent_extra_package));
+            if (!hideAppData.isNull(Constants.INTENT_EXTRA_PACKAGE)) {
+                packageName = (String) hideAppData.get(Constants.INTENT_EXTRA_PACKAGE);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -373,9 +372,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
         String profileName = null;
         try {
             JSONObject setProfileNameData = new JSONObject(operation.getPayLoad().toString());
-            if (!setProfileNameData.isNull(getContextResources().getString(R.string.intent_extra_profile_name))) {
-                profileName = (String) setProfileNameData.get(getContextResources().getString(
-                        R.string.intent_extra_profile_name));
+            if (!setProfileNameData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
+                profileName = (String) setProfileNameData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
             }
 
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -427,8 +425,12 @@ public class OperationManagerDeviceOwner extends OperationManager {
     public void restrictAccessToApplications(Operation operation) throws AndroidAgentException {
         AppRestriction appRestriction = CommonUtils.
                 getAppRestrictionTypeAndList(operation, getResultBuilder(), getContextResources());
-
+        String[] deviceAppList = new String[0];
         ArrayList appList = (ArrayList)appRestriction.getRestrictedList();
+        if (appRestriction.getDeviceAppList() != null) {
+            deviceAppList = (appRestriction.getDeviceAppList()).split("\\s*,\\s*");
+        }
+        List<String> restrictedAppList = appRestriction.getRestrictedList();
         JSONArray appRestrictions = new JSONArray();
         for (Object appObj: appList) {
             JSONObject app = new JSONObject();
@@ -446,14 +448,25 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
 
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
+            StringBuilder disallowedApps = new StringBuilder();
+
+            for (String packageName : deviceAppList) {
+                if (!restrictedAppList.contains(packageName)) {
+                    getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
+                    disallowedApps.append(Constants.COMMA_SYMBOL)
+                            .append(packageName);
+                }
+            }
             Preference.putString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS, appRestrictions.toString());
-            validateInstalledApps();
+                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
+            Preference.putString(getContext(),
+                    Constants.AppRestriction.BLACK_LIST_APPS, appRestrictions.toString());
+
         } else if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType())) {
             StringBuilder disallowedApps = new StringBuilder();
             for (String packageName : appRestriction.getRestrictedList()) {
                 getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
-                disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
+                disallowedApps.append(Constants.COMMA_SYMBOL).append(packageName);
             }
             Preference.putString(getContext(),
                     Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
@@ -462,48 +475,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void validateInstalledApps() {
-        List<String> alreadyInstalledApps = CommonUtils.getInstalledAppPackagesByUser(getContext());
-        JSONObject permittedApp;
-        String permissionName;
-        boolean isAllowed = false;
-        String permittedPackageName;
-        JSONArray whiteListApps;
-        try {
-            whiteListApps = new JSONArray(Preference.getString(getContext(),
-                    Constants.AppRestriction.WHITE_LIST_APPS));
-            StringBuilder disallowedApps = new StringBuilder();
-            for (String packageName : alreadyInstalledApps) {
-                if (!packageName.equals(getCdmDeviceAdmin().getPackageName())) {     //Skip agent app.
-                    for (int i = 0; i < whiteListApps.length(); i++) {
-                        permittedApp = new JSONObject(whiteListApps.getString(i));
-                        permittedPackageName = permittedApp.
-                                getString(Constants.AppRestriction.PACKAGE_NAME);
-                        if (Objects.equals(permittedPackageName, packageName)) {
-                            permissionName = permittedApp.
-                                    getString(Constants.AppRestriction.RESTRICTION_TYPE);
-                            if (permissionName.equals(Constants.AppRestriction.WHITE_LIST)) {
-                                isAllowed = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (!isAllowed) {
-                        disallowedApps.append(getContext().getString(R.string.whitelist_package_split_regex)).append(packageName);
-                        getDevicePolicyManager().
-                                setApplicationHidden(getCdmDeviceAdmin(), packageName, true);
-                    }
-                    isAllowed = false;
-                }
-            }
-            Preference.putString(getContext(),
-                    Constants.AppRestriction.DISALLOWED_APPS, disallowedApps.toString());
-        } catch (JSONException e) {
-            Log.e(TAG, "Invalid JSON format..");
-        }
     }
 
     @Override
@@ -805,6 +776,62 @@ public class OperationManagerDeviceOwner extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
+    }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION, true);
+            LocationUpdateReceiver locationUpdateReceiver = new LocationUpdateReceiver();
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction(Constants.PUBLIC_GPS_CHANGE_ACTION);
+            getContext().getApplicationContext().registerReceiver(locationUpdateReceiver, intentFilter);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE, true);
+            Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+            getContext().startService(serviceIntent);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA, true);
+            Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+            getContext().startService(serviceIntent);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+
     }
 
 }

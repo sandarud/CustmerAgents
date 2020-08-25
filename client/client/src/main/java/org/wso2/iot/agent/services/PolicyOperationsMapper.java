@@ -133,6 +133,9 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.ENABLE_ADMIN:
 			case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
 			case Constants.Operation.SET_STATUS_BAR_DISABLED:
+			case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+			case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+			case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
 				return buildRestrictionOperation(operation);
 			case Constants.Operation.SYSTEM_UPDATE_POLICY:
 				return buildKioskOperation(operation);
@@ -149,6 +152,12 @@ public class PolicyOperationsMapper {
 				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
+			case Constants.Operation.SECURE_BROWSER:
+				return buildSecureBrowserOperation(operation);
+			case Constants.Operation.USER_PERIPHERALS:
+				return buildUserPeripherals(operation);
+			case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+				return buildEnterpriseFactoryResetProtectionOperation(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -316,6 +325,21 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildApplicationUsageTimeConfiguration(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildSecureBrowserOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildUserPeripherals(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildEnterpriseFactoryResetProtectionOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

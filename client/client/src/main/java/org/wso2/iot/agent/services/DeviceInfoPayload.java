@@ -24,6 +24,9 @@ package org.wso2.iot.agent.services;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.admin.DevicePolicyManager;
+import android.app.admin.SystemUpdateInfo;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -38,6 +41,7 @@ import androidx.core.app.ActivityCompat;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.api.DeviceInfo;
@@ -93,6 +97,7 @@ public class DeviceInfoPayload {
         Device.EnrolmentInfo info = new Device.EnrolmentInfo();
         //setting up basic details of the device
         info.setOwner(owner);
+        info.setStatus(Device.EnrolmentInfo.Status.ACTIVE);
         info.setOwnership(Constants.OWNERSHIP_BYOD.equals(type) ? Device.EnrolmentInfo.OwnerShip.BYOD
                 : Device.EnrolmentInfo.OwnerShip.COPE);
         device.setEnrolmentInfo(info);
@@ -116,6 +121,31 @@ public class DeviceInfoPayload {
      */
     @SuppressLint("HardwareIds")
     private void getInfo() throws AndroidAgentException {
+
+        DevicePolicyManager devicePolicyManager = CommonUtils.getDevicePolicyManager(context);
+        ComponentName componentName = CommonUtils.getComponentName(context);
+        Long firstAvailable = null;
+        String updateType = null;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                    || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                SystemUpdateInfo updateInfo = devicePolicyManager.getPendingSystemUpdate(componentName);
+                if (updateInfo != null) {
+                    switch (updateInfo.getSecurityPatchState()) {
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_FALSE:
+                            updateType = Constants.Device.UPDATE_TYPE_OS;
+                            break;
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_TRUE:
+                            updateType = Constants.Device.UPDATE_TYPE_PATCH;
+                            break;
+                        case SystemUpdateInfo.SECURITY_PATCH_STATE_UNKNOWN:
+                            updateType = Constants.Device.UPDATE_TYPE_UNKNOWN;
+                            break;
+                    }
+                    firstAvailable = updateInfo.getReceivedTime();
+                }
+            }
+        }
 
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
         if (CommonUtils.isServiceNotRunning(context, NetworkInfoService.class)) {
@@ -153,7 +183,7 @@ public class DeviceInfoPayload {
             device = new Device();
         }
         deviceInfo = new DeviceInfo(context);
-        device.setDeviceIdentifier(CommonUtils.getAndroidId(context));
+        device.setDeviceIdentifier(CommonUtils.getDeviceId(context));
         device.setDescription(deviceInfo.getDeviceName());
         device.setName(deviceInfo.getDeviceName());
 
@@ -331,10 +361,25 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getOsVersion());
         properties.add(property);
 
+
         property = new Device.Property();
         property.setName(Constants.Device.OS_BUILD_DATE);
         property.setValue(deviceInfo.getOSBuildDate());
         properties.add(property);
+
+        if (firstAvailable != null && updateType != null) {
+            Log.i(TAG, "Update first available: " + new Date(firstAvailable));
+            Log.i(TAG, "Update type: " + updateType);
+            property = new Device.Property();
+            property.setName(Constants.Device.OS_UPDATE_FIRST_AVAILABILITY);
+            property.setValue(String.valueOf(firstAvailable));
+            properties.add(property);
+
+            property = new Device.Property();
+            property.setName(Constants.Device.OS_UPDATE_TYPE);
+            property.setValue(updateType);
+            properties.add(property);
+        }
 
         property = new Device.Property();
         property.setName(Constants.Device.NAME);
@@ -604,7 +649,16 @@ public class DeviceInfoPayload {
                 //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
             }
         }
-        device.setProperties(properties);
+
+        if (!Preference.hasPreferenceKey(context, Constants.OFFLINE_UNREGISTER_KEY)) {
+            String randomKey = RandomStringUtils.randomAlphanumeric(8);
+            Preference.putString(context, Constants.OFFLINE_UNREGISTER_KEY, randomKey);
+            property = new Device.Property();
+            property.setName(Constants.OFFLINE_UNREGISTER_KEY);
+            property.setValue(randomKey);
+            properties.add(property);
+        }
+            device.setProperties(properties);
     }
 
     /**

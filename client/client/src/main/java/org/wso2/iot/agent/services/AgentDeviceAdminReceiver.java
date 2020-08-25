@@ -89,7 +89,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onDisabled(Context context, Intent intent) {
         super.onDisabled(context, intent);
-
+        Log.i(TAG, "Device administrator disabled");
         if (!Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             Toast.makeText(context, R.string.device_admin_disabled,

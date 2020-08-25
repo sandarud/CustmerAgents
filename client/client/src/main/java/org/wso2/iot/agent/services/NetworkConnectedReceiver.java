@@ -22,18 +22,28 @@
  */
 package org.wso2.iot.agent.services;
 
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.location.LocationManager;
+import android.os.Build;
+import android.provider.Settings;
 import android.util.Log;
+import android.widget.Toast;
 
+import androidx.annotation.RequiresApi;
+
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import static android.os.UserManager.DISALLOW_SAFE_BOOT;
+
 public class NetworkConnectedReceiver extends BroadcastReceiver {
 
-    private static final String FRESH_BOOTUP_FLAG = "fresh_bootup";
     private static final String TAG = NetworkConnectedReceiver.class.getName();
 
     @Override
@@ -63,16 +73,23 @@ public class NetworkConnectedReceiver extends BroadcastReceiver {
             }
         }
 
-        if(!Preference.getBoolean(context, FRESH_BOOTUP_FLAG))	{
+        if(!Preference.getBoolean(context, Constants.PreferenceFlag.FRESH_BOOTUP_FLAG))	{
             if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED) && CommonUtils.
                     isNetworkAvailable(context)) {
-
                 if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-                    Preference.putBoolean(context, FRESH_BOOTUP_FLAG, true);
-                    Intent autoEnrollIntent = new Intent(context, EnrollmentService.class);
-                    autoEnrollIntent.setFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
-                    autoEnrollIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startServiceAsUser(autoEnrollIntent, android.os.Process.myUserHandle());
+                    Preference.putBoolean(context, Constants.PreferenceFlag.FRESH_BOOTUP_FLAG, true);
+                    if (Constants.ACTIVATION_REQUIRED) {
+                        Intent agentForegroundServiceIntent = new Intent(context, AgentForegroundService.class);
+                        agentForegroundServiceIntent.setAction(Constants.AGENT_ACTIVATE_ACTION);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            context.startForegroundService(agentForegroundServiceIntent);
+                        } else {
+                            context.startService(agentForegroundServiceIntent);
+                        }
+                    } else {
+                        Intent autoEnrollIntent = new Intent(context, EnrollmentService.class);
+                        context.startService(autoEnrollIntent);
+                    }
                 }
                 CommonUtils.callSystemAppInit(context);
             }

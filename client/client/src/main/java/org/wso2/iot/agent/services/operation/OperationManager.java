@@ -23,16 +23,22 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
+import android.annotation.TargetApi;
 import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.admin.FreezePeriod;
+import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
@@ -41,8 +47,11 @@ import android.media.AudioManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.FileUtils;
+import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.telephony.data.ApnSetting;
@@ -64,6 +73,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
@@ -123,6 +133,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
+import java.time.LocalDate;
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -130,6 +142,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import io.entgra.entgrabrowser.BrowserAidlInterface;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
 import static android.content.Context.WINDOW_SERVICE;
@@ -169,6 +183,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static double preLatitude;
     private static double preLongitude;
     private final PowerManager powerManager;
+    private BrowserAidlInterface service;
+    private RemoteServiceConnection serviceConnection;
 
     private float xPrev;
     private float yPrev;
@@ -643,13 +659,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             } else if (inputPin != null && savedPin != null && inputPin.trim().equals(savedPin.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
 
             operation.setPayLoad(result.toString());
@@ -802,7 +818,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         resultBuilder.build(operation);
         Intent ringInt = new Intent(context, RingActivity.class);
         ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
-        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, Constants.INTENT_EXTRA_STOP_RINGING);
+        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
         ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
                          Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
         context.startActivity(ringInt);
@@ -1294,10 +1310,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     String status;
                     if (isSavedWifi) {
                         status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+                        result.put(Constants.OPERATION_STATUS, status);
                     } else {
                         status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                        result.put(resources.getString(R.string.operation_status), status);
+                        result.put(Constants.OPERATION_STATUS, status);
                     }
                 } catch (JSONException e) {
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -1317,6 +1333,44 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "configureWifi executed.");
+        }
+    }
+
+    void configurePeripherals(Operation operation) {
+        if (operation.getPayLoad() != null) {
+            Preference.putString(context, Constants.PreferenceFlag.USER_PERIPHERALS_PAYLOAD,
+                    operation.getPayLoad().toString());
+
+            JsonParser parser = new JsonParser();
+            JsonObject policyPayload = (JsonObject) parser.parse(operation.getPayLoad().toString());
+
+            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+
+            String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
+
+            if (pairedDevices.size() > 0) {
+                // There are paired devices. Get the name and address of each paired device.
+                for (BluetoothDevice bluetoothDevice : pairedDevices) {
+                    Log.d("BLUETOOTH_DEVICES", bluetoothDevice.getAddress());
+                    String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
+                    if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
+                            !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                    .contains(deviceHardwareAddress)) {
+                        bluetoothDevice.removeBond();
+                    } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
+                            policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                    .contains(deviceHardwareAddress)) {
+                        bluetoothDevice.removeBond();
+                    }
+                }
+            }
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION);
+            context.startService(serviceIntent);
+
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
         }
     }
 
@@ -1478,9 +1532,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         try {
             JSONObject webClipData = new JSONObject(operation.getPayLoad().toString());
-            appUrl = webClipData.getString(resources.getString(R.string.intent_extra_identity));
-            title = webClipData.getString(resources.getString(R.string.intent_extra_title));
-            operationType = webClipData.getString(resources.getString(R.string.operation_type));
+            appUrl = webClipData.getString(Constants.INTENT_EXTRA_IDENTITY);
+            title = webClipData.getString(Constants.INTENT_EXTRA_TITLE);
+            operationType = webClipData.getString(Constants.OPERATION_TYPE);
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Error in parsing WebClip payload.");
@@ -1766,12 +1820,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             getResultBuilder().build(operation);
             if (Constants.WEB_APP.equalsIgnoreCase(type) || Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(Constants.EXTRA_URL);
-                String name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
-                String operationType = getContextResources().getString(R.string.operation_uninstall);
+                String name = appData.getString(Constants.INTENT_EXTRA_NAME);
+                String operationType = Constants.OPERATION_UNINSTALL;
                 JSONObject payload = new JSONObject();
-                payload.put(getContextResources().getString(R.string.intent_extra_identity), appUrl);
-                payload.put(getContextResources().getString(R.string.intent_extra_title), name);
-                payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
+                payload.put(Constants.INTENT_EXTRA_TITLE, name);
+                payload.put(Constants.OPERATION_TYPE, operationType);
                 operation.setPayLoad(payload.toString());
                 manageWebClip(operation);
             } else {
@@ -1846,7 +1900,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Preference.putString(context, Constants.PreferenceFlag.PREF_KEY_SCHEDULE, operation.getPayLoad().toString());
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-            result.put(resources.getString(R.string.operation_status), status);
+            result.put(Constants.OPERATION_STATUS, status);
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             resultBuilder.build(operation);
@@ -1871,7 +1925,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         try {
             String status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-            result.put(resources.getString(R.string.operation_status), status);
+            result.put(Constants.OPERATION_STATUS, status);
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);
@@ -1991,7 +2045,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String packageName;
         try {
             JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-            packageName = (String) appData.get(getContextResources().getString(R.string.intent_extra_package));
+            packageName = (String) appData.get(Constants.INTENT_EXTRA_PACKAGE);
 
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -2138,7 +2192,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             EventPayload eventPayload = new EventPayload();
             eventPayload.setPayload(logcat);
             eventPayload.setType("LOGCAT");
-            eventPayload.setDeviceIdentifier(CommonUtils.getAndroidId(context));
+            eventPayload.setDeviceIdentifier(CommonUtils.getDeviceId(context));
 
             StringBuilder logcatStringBuilder = new StringBuilder();
             int index = 0;
@@ -2200,8 +2254,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
-            String messageTitle = inputData.getString(getContextResources().getString(R.string.intent_extra_message_title));
-            String messageText = inputData.getString(getContextResources().getString(R.string.intent_extra_message_text));
+            String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
+            String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
@@ -2615,7 +2669,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             if (!appData.isNull(Constants.APP_IDENTIFIER)) {
-                name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                name = appData.getString(Constants.INTENT_EXTRA_NAME);
             }
 
             if (CommonUtils.isAppInstalled(context, appIdentifier)) {
@@ -2651,7 +2705,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             if (!appData.isNull(Constants.APP_IDENTIFIER)) {
-                name = appData.getString(getContextResources().getString(R.string.intent_extra_name));
+                name = appData.getString(Constants.INTENT_EXTRA_NAME);
             }
 
             if (!CommonUtils.isAppInstalled(context, appIdentifier)) {
@@ -2761,8 +2815,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String ssid = null;
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
-            if (!wifiData.isNull(getContextResources().getString(R.string.intent_extra_ssid))) {
-                ssid = (String) wifiData.get(getContextResources().getString(R.string.intent_extra_ssid));
+            if (!wifiData.isNull(Constants.INTENT_EXTRA_SSID)) {
+                ssid = (String) wifiData.get(Constants.INTENT_EXTRA_SSID);
             }
 
             WiFiConfig config = new WiFiConfig(getContext().getApplicationContext());
@@ -2912,6 +2966,44 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+
+    /**
+     * Checks user peripherals policy on device
+     *
+     * @param operation Operation object
+     * @param policy ComplianceFeature object.
+     * @return {@link ComplianceFeature} ComplianceFeature object
+     */
+    public ComplianceFeature checkUserPeripheralsPolicy(Operation operation, ComplianceFeature policy) {
+
+        BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+        Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+
+        JsonParser parser = new JsonParser();
+        JsonObject policyPayload = (JsonObject) parser.parse(operation.getPayLoad().toString());
+
+        String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
+
+        if (pairedDevices.size() > 0) {
+            // There are paired devices. Get the name and address of each paired device.
+            for (BluetoothDevice bluetoothDevice : pairedDevices) {
+                String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
+                if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
+                        !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                .contains(deviceHardwareAddress)) {
+                    policy.setCompliance(false);
+                } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
+                        policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                .contains(deviceHardwareAddress)) {
+                    policy.setCompliance(false);
+                } else {
+                    policy.setCompliance(true);
+                }
+            }
+        }
+        return policy;
+    }
+
     /**
      * Check the app restriction policy (black list or white list) for compliance
      *
@@ -2935,33 +3027,51 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
             }
         } else if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
-            List<String> remainApps = new ArrayList<>
-                    (CommonUtils.getInstalledAppPackagesByUser(getContext()));
-            String permittedPackageName;
-            JSONObject permittedApp;
-            String whiteListAppsPref;
-            for (String packageName : remainApps) {
-                whiteListAppsPref = Preference.
-                        getString(context, Constants.AppRestriction.WHITE_LIST_APPS);
-                if (whiteListAppsPref != null) {
-                    try {
-                        JSONArray whiteListApps = new JSONArray(whiteListAppsPref);
-                        for (int i = 0; i < whiteListApps.length(); i++) {
-                            permittedApp = new JSONObject(whiteListApps.getString(i));
-                            permittedPackageName = permittedApp.
-                                    getString(Constants.AppRestriction.PACKAGE_NAME);
-                            if (!permittedPackageName.equals(packageName)) {
-                                policy.setCompliance(false);
-                                return policy;
-                            }
-                        }
-                    } catch (JSONException e) {
-                        Log.e(TAG, "Invalid JSON format..");
-                    }
+            List<String> blockedApps = Arrays
+                    .asList((Preference.getString(context, Constants.AppRestriction.DISALLOWED_APPS))
+                            .split("\\s*,\\s*"));
+            List<String> commonApps = new ArrayList<>(installedAppPackages);
+            if (commonApps.retainAll(blockedApps)) {
+                if (commonApps.size() > 0 || appRestriction.getDeviceAppList() == null) {
+                    policy.setCompliance(false);
+                    return policy;
                 }
             }
         }
         policy.setCompliance(true);
+        return policy;
+    }
+
+    /**
+     * Check if enterprise factory reset protection has been applied
+     * @param policy compliance feature object
+     * @return compliance feature object which contains if the policy is compliant or not
+     */
+    public ComplianceFeature checkEnterpriseFactoryResetProtection(ComplianceFeature policy) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    Bundle settings = getDevicePolicyManager().getApplicationRestrictions(
+                            getCdmDeviceAdmin(), Constants.ANDROID_GMS_PACKAGE);
+                    String[] accountIds = settings.getStringArray(Constants
+                            .ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN);
+                    if (accountIds == null || accountIds.length == 0) {
+                        policy.setCompliance(false);
+                    } else {
+                        policy.setCompliance(true);
+                    }
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to check Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
         return policy;
     }
 
@@ -3318,4 +3428,206 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    @TargetApi(Build.VERSION_CODES.M)
+    public void addSystemUpdatePolicy(Operation operation) {
+        int maintenanceStart;
+        int maintenanceEnd;
+        String systemUpdatePolicySelection;
+        ComponentName componentName = AgentDeviceAdminReceiver.getComponentName(getContext());
+
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            try {
+                SystemUpdatePolicy newPolicy;
+                JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+                systemUpdatePolicySelection = payload.getString(Constants.TYPE);
+                switch (systemUpdatePolicySelection) {
+                    case Constants.SystemUpdatePolicyType.AUTOMATIC:
+                        newPolicy = SystemUpdatePolicy.createAutomaticInstallPolicy();
+                        break;
+                    case Constants.SystemUpdatePolicyType.WINDOW:
+                        maintenanceStart = payload.getInt(Constants.START_TIME);
+                        maintenanceEnd = payload.getInt(Constants.END_TIME);
+                        newPolicy = SystemUpdatePolicy
+                                .createWindowedInstallPolicy(maintenanceStart, maintenanceEnd);
+                        break;
+                    case Constants.SystemUpdatePolicyType.POSTPONE:
+                        newPolicy = SystemUpdatePolicy.createPostponeInstallPolicy();
+                        break;
+                    default:
+                        newPolicy = null;
+                }
+                getDevicePolicyManager().setSystemUpdatePolicy(componentName, newPolicy);
+
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
+                        && payload.has(Constants.SystemUpdatePolicyType.FREEZE_DETAILS)) {
+                    JSONObject freezeDetails = payload
+                            .getJSONObject(Constants.SystemUpdatePolicyType.FREEZE_DETAILS);
+                    int initialDay = freezeDetails.getInt(Constants.SystemUpdatePolicyType.INITIAL_DAY);
+
+                    List<FreezePeriod> freezePeriods = new ArrayList<>();
+                    JSONArray freezePeriodDays = freezeDetails.getJSONArray(Constants
+                            .SystemUpdatePolicyType.FREEZE_PERIODS);
+
+                    LocalDate initialDate = LocalDate.now()
+                            .withYear(Constants.SystemUpdatePolicyType.REFERENCE_YEAR).withDayOfYear(initialDay);
+                    LocalDate nextStart = DateUtils.clone(initialDate);
+                    for (int x = 0; x < freezePeriodDays.length(); x++) {
+                        JSONObject periods = freezePeriodDays.getJSONObject(x);
+                        LocalDate start = DateUtils.clone(initialDate);
+                        LocalDate end = DateUtils.clone(initialDate);
+
+                        int freeze = periods.getInt(Constants.SystemUpdatePolicyType.FREEZE);
+                        int unfreeze = periods.getInt(Constants.SystemUpdatePolicyType.UNFREEZE);
+                        if (freezePeriodDays.length() == 1) {
+                            end = end.plusDays(freeze);
+                        } else {
+                            if (x == 0) {
+                                end = start.plusDays(freeze - 1);// Since we are calculating from
+                                // start date, an additional day will include
+                            } else {
+                                start = DateUtils.clone(start.from(nextStart));
+                                end = DateUtils.clone(end.from(nextStart)).plusDays(freeze);
+                            }
+                            nextStart = nextStart.from(end.plusDays(1)).plusDays(unfreeze);
+                        }
+                        FreezePeriod freezePeriod = new FreezePeriod(MonthDay.from(start), MonthDay
+                                .from(end));
+                        freezePeriods.add(freezePeriod);
+                    }
+
+                    SystemUpdatePolicy policy = getDevicePolicyManager().getSystemUpdatePolicy();
+                    policy.setFreezePeriods(freezePeriods);
+                    getDevicePolicyManager().setSystemUpdatePolicy(componentName, policy);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+
+            } catch (JSONException e) {
+                String msg = "Error in parsing system update policy payload for operation "
+                        + operation.getCode() + ", error: " + e.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                Log.e(TAG, msg);
+            } catch (SystemUpdatePolicy.ValidationFailedException ex) {
+                String msg = "Error with operation: " + operation.getCode()
+                        + ", Freeze period is invalid. " + ex.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                Log.e(TAG, msg);
+            }
+        } else {
+            String msg = "Operation " + operation.getCode() + " not supported.";
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            getResultBuilder().build(operation);
+            Log.e(TAG, msg);
+        }
+    }
+
+    public void sendSecureBrowserPolicy(Operation operation) {
+        serviceConnection = new OperationManager.RemoteServiceConnection(operation.getPayLoad().toString());
+        Intent i = new Intent(Constants.ENTGRA_BROWSER_INTENT_ACTION);
+        i.setPackage(Constants.ENTGRA_BROWSER_PACKAGE);
+        boolean browserServiceAvailable = context
+                .bindService(i, serviceConnection, Context.BIND_AUTO_CREATE);
+
+        if (browserServiceAvailable) {
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } else {
+            operation.setOperationResponse("Browser service is not available");
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            getResultBuilder().build(operation);
+        }
+    }
+
+    class RemoteServiceConnection implements ServiceConnection {
+
+        String message;
+
+        public RemoteServiceConnection(String msg) {
+            message = msg;
+        }
+
+        public void onServiceConnected(ComponentName name, IBinder boundService) {
+            service = BrowserAidlInterface.Stub.asInterface((IBinder) boundService);
+            try {
+                service.setBrowserProperties(message);
+                context.unbindService(serviceConnection);
+            } catch (RemoteException e) {
+                Log.e(TAG, "could not bind to service " + e.getMessage());
+            }
+        }
+
+        public void onServiceDisconnected(ComponentName name) {
+            service = null;
+        }
+    }
+
+    /**
+     * Configure enterprise factory reset protection.
+     * Using this configuration, organizations can specify which Google Accounts can provision
+     * a device that has been factory reset.
+     * @param operation object which contains the payload
+     * @throws AndroidAgentException if any error occurs
+     */
+    public void setEnterpriseFactoryResetProtection(Operation operation) throws AndroidAgentException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    ArrayList<String> accountIds = new ArrayList<>();
+                    try {
+                        JSONArray payload = new JSONObject(operation.getPayLoad().toString()).
+                                getJSONArray(Constants.
+                                        ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY);
+                        JSONObject userInfo;
+                        for (int i = 0; i < payload.length(); i++) {
+                            userInfo = payload.getJSONObject(i);
+                            accountIds.add(userInfo.getString("accountId"));
+                        }
+                    } catch (JSONException e) {
+                        String msg = "Error in parsing Enterprise Factory Reset Protection " +
+                                "policy payload.";
+                        Log.e(TAG, msg, e);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg, e);
+                    }
+                    if (accountIds.isEmpty()) {
+                        String msg = "Account IDs list is empty to set Enterprise Factory Reset " +
+                                "Protection policy.";
+                        Log.e(TAG, msg);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse(msg);
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException(msg);
+                    } else {
+                        Bundle settings = new Bundle();
+                        settings.putStringArray(Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN,
+                                accountIds.toArray(new String[0]));
+                        getDevicePolicyManager().setApplicationRestrictions(getCdmDeviceAdmin(),
+                                Constants.ANDROID_GMS_PACKAGE, settings);
+                        Intent broadcastIntent = new Intent(
+                                Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                        broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                        broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                        context.sendBroadcast(broadcastIntent);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        resultBuilder.build(operation);
+                    }
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to add Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
+    }
 }

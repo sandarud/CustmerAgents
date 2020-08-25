@@ -105,6 +105,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkDisplayMessagePolicy(operation, policy);
             case Constants.Operation.APPLICATION_LIST:
                 return operationManager.checkAppUsageTimeConfigurationPolicy(policy);
+            case Constants.Operation.USER_PERIPHERALS:
+                return operationManager.checkUserPeripheralsPolicy(operation, policy);
             case Constants.Operation.VPN:
                 policy.setCompliance("CONNECTED".equals(
                         Preference.getString(context, Constants.PreferenceFlag.VPN_STATUS)));
@@ -152,8 +154,13 @@ public class PolicyComplianceChecker {
             case Constants.Operation.ENABLE_ADMIN:
             case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
             case Constants.Operation.SET_STATUS_BAR_DISABLED:
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
             case Constants.Operation.SYSTEM_UPDATE_POLICY:
-                if(applicationManager.isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
+            case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+
+
+            if(applicationManager.isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
                     CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(operation.isEnabled()), null);
                 }
@@ -171,6 +178,11 @@ public class PolicyComplianceChecker {
                 }
             case Constants.Operation.CORRECTIVE_POLICY:
                 return operationManager.monitorCorrectivePolicy(policy);
+            case Constants.Operation.SECURE_BROWSER:
+                policy.setCompliance(true);
+                return policy;
+            case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                return operationManager.checkEnterpriseFactoryResetProtection(policy);
             case Constants.Operation.POLICY_ACTIONS:
                 return operationManager.monitorCorrectivePolicyList(policy);
             default:

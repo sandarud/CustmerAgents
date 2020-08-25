@@ -46,8 +46,6 @@
     <string name="alarm_scheduled_operation_payload">scheduledOperationPayload</string>
     <string name="app_uri">packageUri</string>
     <string name="alert_message">Message</string>
-    <string name="kiosk_application_package_split_regex">_</string>
-    <string name="whitelist_package_split_regex">,</string>
     <!-- TEXT FIELD HINTS -->
     <string name="hint_new_pin">New PIN Code</string>
 
@@ -65,37 +63,11 @@
     <string name="toast_message_invalid_configurations">Invalid configurations from QR code.Please check android configurations and retry again.</string>
     <string name="toast_message_invalid_QR_code">Invalid QR Code.Please try again.</string>
     <string name="toast_message_invalid_server_address_from_QR_code">Invalid server address from QR code.</string>
+    <string name="toast_message_turn_off_airplane_mode">Please turn off airplane mode to unlock the device.</string>
+    <string name="toast_message_turn_on_mobile_data">Please turn on mobile data to unlock the device.</string>
+    <string name="toast_message_turn_on_location">Please enable Location to unlock the device.</string>
 
 
-    <!-- INTENT EXTRAS -->
-    <string name="intent_extra_from_activity">from_activity_name</string>
-    <string name="intent_extra_regid">regid</string>
-    <string name="intent_extra_message_text">messageText</string>
-    <string name="intent_extra_message_title">messageTitle</string>
-    <string name="intent_extra_operation_id">id</string>
-    <string name="intent_extra_payload">payload</string>
-    <string name="intent_extra_fresh_reg_flag">freshRegFlag</string>
-    <string name="intent_extra_username">username</string>
-    <string name="intent_extra_ssid">ssid</string>
-    <string name="intent_extra_server">serverAddress</string>
-    <string name="intent_extra_server_port">serverPort</string>
-    <string name="intent_extra_shared_secret">sharedSecret</string>
-    <string name="intent_extra_dns">dnsServer</string>
-    <string name="intent_extra_identity">identity</string>
-    <string name="intent_extra_title">title</string>
-    <string name="intent_extra_type">type</string>
-    <string name="intent_extra_package">package</string>
-    <string name="intent_extra_name">name</string>
-    <string name="intent_extra_not_violated">notviolated</string>
-    <string name="intent_extra_enterprise">enterprise</string>
-    <string name="intent_extra_public">public</string>
-    <string name="intent_extra_stop_ringing">Your phone is ringing</string>
-    <string name="intent_extra_ring">ring</string>
-    <string name="intent_extra_profile_name">profileName</string>
-    <string name="intent_extra_enable_system_apps">enableSystemApps</string>
-    <string name="intent_extra_enable_google_play_apps">enablePlaystoreApps</string>
-    <string name="intent_extra_hide_system_apps">hideSystemApps</string>
-    <string name="intent_extra_unhide_system_apps">unhideSystemApps</string>
     <!-- POLICY CONFIGURATION FIELDS -->
 
     <!-- POLICY VIOLATION MESSAGES -->
@@ -140,6 +112,7 @@
     <string name="error_unenrollment_no_response">Auto unenrollment failed, server failed to respond to the unenrollment request.</string>
     <string name="device_admin_canceled">Device admin prompt canceled by the user</string>
     <!-- DIALOG TITLES AND MESSAGES -->
+    <string name="dialog_device_ringing">Your phone is ringing</string>
     <string name="dialog_authenticate">Authenticating</string>
     <string name="dialog_registering">Registering with %1$s</string>
     <string name="dialog_tenant_resolving">Resolving Organizations</string>
@@ -168,7 +141,8 @@
     <string name="message_sim_card_not_detected">Sim Card not detected</string>
     <string name="message_phone_number_not_provided">Phone number is not provided by SIM card</string>
     <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
-
+    <string name="dialog_device_name_title">Your admin is requesting to change the name of the device</string>
+    <string name="dialog_device_name_hint">Device name</string>
 
     <!-- REGISTRATION -->
 
@@ -240,6 +214,9 @@
     <string name="txt_sign_in_cloud">Please sign in to register your device with Entgra Device Cloud.</string>
     <string name="txt_sign_up">Don\'t have an account? Sign up for free with Device cloud and try it out!</string>
     <string name="txt_sign_up_linkify">Sign up</string>
+    <string name="txt_enable_location">This device is not allowed to disable location.Please enable location to unlock the device.</string>
+    <string name="txt_enable_airplane_mode">This device is not allowed to enable airplane mode.Please turn off airplane mode to unlock the device.</string>
+    <string name="txt_enable_mobile_data">This device is not allowed to disable mobile data.Please turn on mobile data to unlock the device.</string>
     <string name="txt_lblpin">This PIN code will be used to authorize critical remote operations (ex: remote device wipe) performed against the device by administrators.</string>
     <string name="txt_disclaimer_title">Disclaimer</string>
     <string name="txt_disclaimer">
@@ -296,21 +273,8 @@
 
 
     <!-- Validation Errors -->
-
-    <!-- Operation Result -->
-    <string name="operation_type">type</string>
-    <string name="operation_status">status</string>
-    <string name="app_download_progress">app_progress</string>
-    <string name="firmware_upgrade_retry_pending">firmwareUpgradeRetryPending</string>
-    <string name="firmware_upgrade_retries">firmwareUpgradeRetries</string>
-    <string name="firmware_upgrade_response_message">firmwareUpgradeResponseMessage</string>
-    <string name="firmware_upgrade_response_id">firmwareUpgradeResponseId</string>
-    <string name="firmware_upgrade_response_status">firmwareUpgradeResponseStatus</string>
-    <string name="is_automatic_firmware_upgrade">isAutomaticFirmwareUpgrade</string>
-    <string name="firmware_upgrade_automatic_retry">autoRetry</string>
-    <string name="operation_value_null">null</string>
-    <string name="operation_install">install</string>
-    <string name="operation_uninstall">uninstall</string>
+    <string name="validation_device_name_empty">Name cannot be empty</string>
+    <string name="validation_device_name_length">Name is too small</string>
 
     <string name="title_activity_lock">LockActivity</string>
     <string name="txt_lock_activity">Device is locked. Please contact administrator</string>
@@ -348,10 +312,13 @@
     <string name="txt_change_pin">Change PIN</string>
     <string name="txt_change_pin_message">Click here to change PIN code</string>
     <string name="txt_unregistration">Unregister</string>
+    <string name="txt_offline_unregistration">Please enter offline unregister KEY</string>
     <string name="txt_unregistration_message">Click here to unregister device</string>
     <string name="txt_agent_version">Agent Version</string>
     <string name="txt_never">Never synced. Tap here to sync.</string>
     <string name="txt_sync">Synchronizing…</string>
+    <string name="chat_title">Chat</string>
+    <string name="chat_description">Chat With Entgra Admin</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>
@@ -425,5 +392,12 @@
     <string name="subtype_en_US">English (US)</string>
     <string name="managed_keyboard_label">Entgra IoT Remote Keyboard</string>
     <string name="managed_keyboard_description">Turn on this to enable Entgra remote keyboard</string>
+
+    <!--    Remote Chat-->
+    <string name="chat_initiate_dialogbox_title">Chat</string>
+    <string name="chat_initiate_dialogbox_message">Remote chat session has not initiated, do you want to initiate a chat session?</string>
+    <string name="chat_initiate_positive_button">Yes</string>
+    <string name="chat_initiate_negative_button">No</string>
+    <string name="user_initiated_chat_message">Chat session has initiated, waiting for a response form admin…</string>
 
 </resources>
