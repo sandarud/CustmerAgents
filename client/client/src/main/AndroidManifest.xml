@@ -420,6 +420,7 @@
                 <action android:name="android.net.VpnService" />
             </intent-filter>
         </service>
+        <service android:name=".services.geofencing.GeofenceTransitionIntentService"/>
     </application>
 
 </manifest>
