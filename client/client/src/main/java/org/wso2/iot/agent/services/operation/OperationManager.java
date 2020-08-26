@@ -67,11 +67,14 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
@@ -104,6 +107,7 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
@@ -123,6 +127,8 @@ import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
+import org.wso2.iot.agent.services.InputMethodEditor;
+import org.wso2.iot.agent.services.geofencing.GeofenceRequestManager;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -3518,6 +3524,45 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
         policy.setCompliance(false);
         return policy;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void addGeoFences(Operation operation){
+        List<GeofenceData> geoFenceDataList;
+        if (operation.getPayLoad() != null) {
+            try {
+                String payLoad =(String) operation.getPayLoad();
+                ObjectMapper mapper = new ObjectMapper();
+                geoFenceDataList = mapper.readValue(payLoad,
+                                                    new TypeReference<List<GeofenceData>>() {});
+                int locationSetting = Settings.Secure.getInt(context.getContentResolver(),
+                                                             Settings.Secure.LOCATION_MODE);
+                if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
+                    if (devicePolicyManager != null) {
+                        devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
+                                .LOCATION_MODE, String
+                                                                     .valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
+                        GeofenceRequestManager geofenceRequestManager =
+                                new GeofenceRequestManager(context);
+                        boolean isFencesCreated = geofenceRequestManager
+                                .createGeoFences(geoFenceDataList);
+                        if (isFencesCreated) {
+                            Toast.makeText(getContext(), "Fences Created", Toast.LENGTH_LONG)
+                                    .show();
+                        }
+                    }
+                }
+
+            } catch (Settings.SettingNotFoundException e) {
+                Log.e(TAG, "Location Mode Setting not available");
+            } catch (JsonParseException e) {
+                e.printStackTrace();
+            } catch (JsonMappingException e) {
+                e.printStackTrace();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)

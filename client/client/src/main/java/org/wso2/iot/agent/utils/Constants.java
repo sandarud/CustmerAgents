@@ -333,6 +333,9 @@ public class Constants {
     public static final String WHITELIST = "WHITELIST";
     public static final String BLACKLIST = "BLACKLIST";
 
+    //Geofence
+    public static final int GEOFENCE_OPERATION = 1800;
+
     /**
      * Log publishers
      */
@@ -540,6 +543,9 @@ public class Constants {
         public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
         public static final String POLICY_ACTIONS = "POLICY_ACTIONS";
         public static final String CORRECTIVE_ACTION_POLICY = "POLICY_ACTION";
+
+        //Geofence Operation
+        public static final String GEOFENCE = "GEOFENCE_POLICY";
 
         private Operation() {
             throw new AssertionError();
@@ -1185,4 +1191,21 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
+
+    /**
+     * Geofence operation specific constants.
+     */
+    public final class GeoFence {
+        public static final String GEOFENCE_NOTIFICATION_TAG = "geofence_install_request";
+        public static final String LONGITUDE = "longitude";
+        public static final String LATITUDE = "latitude";
+        public static final String RADIUS = "radius";
+        public static final String FENCE_NAME = "name";
+        public static final String FENCE_EXPIRATION_MILLIS = "EXPIRE_TIME";
+        public static final String GEOFENCE_LIST = "FENCE_LIST";
+        public static final String GEOFENCE_PAYLOAD = "GEOFENCE_PAYLOAD";
+        public static final String FENCE_ID = "fenceId";
+        public static final String COMPLIANCE_POLICY_ID = "compliancePolicyId";
+        public static final String CORRECTIVE_POLICY_ID = "correctivePolicyId";
+    }
 }

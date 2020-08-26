@@ -363,6 +363,8 @@ public class OperationProcessor {
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                 operationManager.setEnterpriseFactoryResetProtection(operation);
                 break;
+            case Constants.Operation.GEOFENCE:
+                operationManager.addGeoFences(operation);
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);

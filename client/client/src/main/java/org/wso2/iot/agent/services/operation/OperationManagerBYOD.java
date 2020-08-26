@@ -48,6 +48,8 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.GeofenceList;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
@@ -741,5 +743,35 @@ public class OperationManagerBYOD extends OperationManager {
             Log.e(TAG, "Any of the certificates in the keystore could not be loaded", e);
             throw new AndroidAgentException("Cert Load Failed", e);
         }
+    }
+
+    @Override
+    public void addGeoFences(Operation operation) {
+        //TODO extraction geofence payload from operation
+        GeofenceData geofenceData = new GeofenceData();
+        geofenceData.setFenceName("Pahan fence");
+        geofenceData.setLatitude(6.870366);
+        geofenceData.setLongitude(79.877261);
+        geofenceData.setRadius(1);
+        geofenceData.setExpirationInMillis(-1);
+
+        List<GeofenceData> geofenceDataList = new ArrayList<>();
+        geofenceDataList.add(geofenceData);
+        GeofenceList geoFenceList = new GeofenceList();
+        geoFenceList.setFenceList(geofenceDataList);
+        Context context = getContext();
+        Intent intent = new Intent(context, BackgroundActivity.class);
+        intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceList);
+        CommonUtils.displayNotification(context,
+                                        R.drawable.data_encryption_96,
+                                        context.getResources().getString(R.string.title_geofence_request),
+                                        context.getResources().getString(R.string.msg_geofence_request),
+                                        intent,
+                                        Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                        100); //TODO change to operation code
+            /*operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Install Cert Operation Successful");
+            getResultBuilder().build(operation);*/
+
     }
 }
