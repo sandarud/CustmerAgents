@@ -306,6 +306,8 @@
     <string name="txt_agent_version">エージェントのバージョン</string>
     <string name="txt_never">同期されていません。ここをタップして同期します。</string>
     <string name="txt_sync">同期中..</string>
+    <string name="chat_title">チャット</string>
+    <string name="chat_description">Entgra管理者とチャット</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">未満</string>
@@ -376,5 +378,12 @@
     <string name="subtype_en_US">英語 (米国)</string>
     <string name="managed_keyboard_label">Entgra IoT リモート キーボード</string>
     <string name="managed_keyboard_description">Entgraリモートキーボードを有効するには、これをオンにして下さい。</string>
+
+    <!--    Remote Chat-->
+    <string name="chat_initiate_dialogbox_title">チャット</string>
+    <string name="chat_initiate_dialogbox_message">リモートチャットセッションが開始されていません。チャットセッションを開始しますか？</string>
+    <string name="chat_initiate_positive_button">はい</string>
+    <string name="chat_initiate_negative_button">番号</string>
+    <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています…</string>
 
 </resources>

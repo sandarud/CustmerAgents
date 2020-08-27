@@ -277,6 +277,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 }
             }
         });
+
+        RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
+        relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
     }
 
     private void startOfflineUnRegister() {
@@ -703,6 +706,17 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this,
                         DisplayDeviceInfoActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
+
+    /**
+     * Load chat activity.
+     */
+    private void loadChatActivity() {
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this,
+                        ChatActivity.class);
         intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }

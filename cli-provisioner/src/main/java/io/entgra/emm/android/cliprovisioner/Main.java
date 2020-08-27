@@ -56,6 +56,7 @@ public class Main {
     private static final String OS = System.getProperty("os.name").toLowerCase();
     private static String kmUrl = null;
     private static String ADB_TOOL = "adb";
+    private static String JRE = null;
 
     public static void main(String[] args) throws Exception {
         String recordsFile = null;
@@ -65,21 +66,45 @@ public class Main {
         String adminPassword = null;
         String appIdentifier = "io.entgra.iot.agent";
         HashMap<String, Enrollment> records = null;
-        switch (args.length) {
-            case 7:
-                appIdentifier = args[6];
-            case 6:
-                ownership = args[5];
-            case 5:
-                adminPassword = args[4];
-            case 4:
-                adminUserName = args[3];
-            case 3:
-                gwUrl = args[2];
-            case 2:
-                kmUrl = args[1];
-            case 1:
-                recordsFile = args[0];
+
+        for ( int i = 0; i < args.length; i++ ) {
+            switch (args[i]) {
+                case "-sl":
+                    i++;
+                    recordsFile = args[i];
+                    break;
+                case "-km":
+                    i++;
+                    kmUrl = args[i];
+                    break;
+                case "-gw":
+                    i++;
+                    gwUrl = args[i];
+                    break;
+                case "-u":
+                    i++;
+                    adminUserName = args[i];
+                    break;
+                case "-p":
+                    i++;
+                    adminPassword = args[i];
+                    break;
+                case "-o":
+                    i++;
+                    ownership = args[i];
+                    break;
+                case "-a":
+                    i++;
+                    appIdentifier = args[i];
+                    break;
+                case "-j":
+                    i++;
+                    JRE = args[i];
+                    break;
+                default:
+                    System.out.println("Error, un recognized argument " + args[i]);
+            }
+
         }
 
         if (recordsFile != null) {
@@ -366,6 +391,9 @@ public class Main {
 
     private static String executeCommand(String... cmd) {
         ProcessBuilder processBuilder = new ProcessBuilder();
+        if (JRE != null) {
+            processBuilder.environment().put("JAVA_HOME", JRE);
+        }
         processBuilder.command(cmd);
         StringBuilder sb = new StringBuilder();
         try {
