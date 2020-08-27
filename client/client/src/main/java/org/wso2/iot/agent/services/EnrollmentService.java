@@ -43,6 +43,10 @@ import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.StringRequest;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
@@ -55,6 +59,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.api.DeviceState;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
@@ -73,6 +78,7 @@ import org.wso2.iot.agent.utils.Response;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
@@ -224,7 +230,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
         RequestQueue queue;
         try {
-            if (IdentityProxy.getInstance().getContext() == null){
+            if (IdentityProxy.getInstance().getContext() == null) {
                 IdentityProxy.getInstance().setContext(getApplicationContext());
             }
             queue = ServerUtilities.getCertifiedHttpClient(configEndpoint);
@@ -508,7 +514,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                                 Constants.PreferenceFlag.NOTIFIER_TYPE))) {
                                             registerFCM();
                                         } else {
-                                            finishRegistration();
+                                            completePreviousFirmwareUpgrades();
                                         }
                                     }
 
@@ -524,7 +530,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                 Constants.PreferenceFlag.NOTIFIER_TYPE))) {
                             registerFCM();
                         } else {
-                            finishRegistration();
+                            completePreviousFirmwareUpgrades();
                         }
                     }
                 } else {
@@ -545,9 +551,68 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                 Log.e(TAG, msg);
                 handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
             } else {
-                finishRegistration();
+                completePreviousFirmwareUpgrades();
+            }
+        } else if (requestCode == Constants.IN_PROGRESS_OPERATION_REQUEST_CODE) {
+            if (result != null) {
+                String status = result.get(Constants.STATUS_KEY);
+                String response = result.get(Constants.RESPONSE);
+                if (Constants.Status.SUCCESSFUL.equals(status)) {
+                    if (response != null && !response.isEmpty()) {
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "In progress Operations List: " + response);
+                        }
+                        List<Operation> operations;
+                        try {
+                            ObjectMapper mapper = new ObjectMapper();
+                            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+                            operations = mapper.readValue(
+                                    response,
+                                    mapper.getTypeFactory().constructCollectionType(List.class,
+                                            Operation.class));
+                            int maxId = -1;
+                            for (Operation operation : operations) {
+                                if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation.getCode())
+                                        && operation.getId() > maxId) {
+                                    maxId = operation.getId();
+                                }
+                            }
+                            if (maxId > 0) {
+                                Preference.putInt(this,
+                                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, maxId);
+                                Preference.putString(this,
+                                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
+                                        Constants.OPERATION_VALUE_COMPLETED);
+                                Preference.putString(this,
+                                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE,
+                                        "Firmware upgrade assumed to be completed upon new agent instantiation");
+                                Log.i(TAG, "Firmware upgrade " + maxId + " marked as completed");
+                            }
+                        } catch (JsonProcessingException e) {
+                            Log.e(TAG, "Issue in json parsing", e);
+                        }
+                    }
+                }
+            }
+            finishRegistration();
+        }
+    }
+
+    private void completePreviousFirmwareUpgrades() {
+        while (CommonUtils.getDeviceId(this) == null) {
+            try {
+                Log.d(TAG, "Waiting for device information to get IN_PROGRESS operations.");
+                Thread.sleep(1000);
+            } catch (InterruptedException ignored) {
             }
         }
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT +
+                CommonUtils.getDeviceId(this) + Constants.OPERATIONS_ENDPOINT + "?status=IN_PROGRESS";
+        CommonUtils.callSecuredAPI(this, url,
+                org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.GET, null, this,
+                Constants.IN_PROGRESS_OPERATION_REQUEST_CODE
+        );
     }
 
     private void finishRegistration() {
@@ -830,7 +895,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                 }
             }).addOnFailureListener(e -> {
                 Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
-                finishRegistration();
+                completePreviousFirmwareUpgrades();
             });
         }
     }

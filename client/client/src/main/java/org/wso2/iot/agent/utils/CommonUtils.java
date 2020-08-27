@@ -35,13 +35,11 @@ import android.app.admin.DevicePolicyManager;
 import android.app.usage.NetworkStats;
 import android.app.usage.NetworkStatsManager;
 import android.app.usage.UsageEvents;
-import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -106,7 +104,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Method;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -457,17 +454,21 @@ public class CommonUtils {
                 if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
                     try {
                         JSONObject upgradeData = new JSONObject(command);
-                        if (upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY) && Preference.hasPreferenceKey(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE)) {
-                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE);
-                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, isFirmwareUpgradeAutoRetry);
+                        if (upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)
+                                && Preference.hasPreferenceKey(context,
+                                Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC)) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context,
+                                    Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY,
+                                    isFirmwareUpgradeAutoRetry);
                             command = upgradeData.toString();
                             Log.d(TAG, "Updated payload: " + command);
-                        } else if (!upgradeData.isNull(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
-                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, upgradeData.
-                                    getBoolean(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
+                        } else if (!upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC,
+                                    upgradeData.getBoolean(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
                         } else {
-                            upgradeData.put(Constants.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
-                            Preference.putBoolean(context, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, false);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC, false);
                             Log.d(TAG, "Updated payload: " + command);
                         }
                     } catch (JSONException e) {

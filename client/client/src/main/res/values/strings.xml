@@ -94,6 +94,7 @@
     <string name="error_kiosk_multi_user_apps_not_installed">Configured apps are not installed to display</string>
     <string name="error_kiosk_multi_user_apps_not_configured">No apps configured for user</string>
     <string name="error_network_unavailable">Network connectivity is unavailable. Please check your network connectivity and make sure you are not in power saving mode.</string>
+    <string name="error_no_device_type">Device type not configured. Please contact administrator.</string>
     <string name="error_for_all_unknown_registration_failures">Cannot proceed the registration. Please contact administrator.</string>
     <string name="error_for_fcm_unavailability">Agent will use polling to sync with the server.</string>
     <string name="error_for_all_unknown_authentication_failures">Cannot proceed the authentication. Please contact administrator.</string>
