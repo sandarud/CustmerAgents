@@ -544,9 +544,17 @@ public class OperationProcessor {
     public void setCorrectivePolicyBundle(String correctivePolicy, Integer correctiveActionId)
             throws AndroidAgentException {
         try {
-            applyCorrectivePolicyBundle(correctivePolicy);
             String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
                     .concat(String.valueOf(correctiveActionId));
+            String alreadyAppliedCorrectivePolicy = Preference.getString(context, key);
+            if (alreadyAppliedCorrectivePolicy != null) {
+                String msg = "The corrective policy with ID " + correctiveActionId + " is already" +
+                             " applied to the device as a corrective policy of another feature. " +
+                             "Hence avoided applying the policy again";
+                Log.i(TAG, msg);
+                return;
+            }
+            applyCorrectivePolicyBundle(correctivePolicy);
             Preference.putString(context, key, correctivePolicy);
             Set<String> policyIds = Preference
                     .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);

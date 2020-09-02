@@ -1586,7 +1586,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
-        boolean isPolicyCompliant = true;
         String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -1610,28 +1609,26 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     result.add(complianceFeature);
                     if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
                         !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
-                        if (!complianceFeature.isCompliance()) {
-                            //Put necessary server version check
-                            if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION) {
-                                for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
-                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                            .concat(String.valueOf(correctiveActionId));
-                                    String correctivePolicy = Preference.getString(context, key);
-                                    if (correctivePolicy != null) {
-                                        OperationProcessor operationProcessor =
-                                                new OperationProcessor(context);
-                                        operationProcessor.setCorrectivePolicyBundle
-                                                (correctivePolicy, correctiveActionId);
-                                    } else {
-                                        if (Constants.DEBUG_MODE_ENABLED) {
-                                            Log.d(TAG, "No associated corrective policy for the " +
-                                                       "feature "+op.getCode());
-                                        }
+                        if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                            && !complianceFeature.isCompliance()) {
+                            for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(correctiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, correctiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
                                     }
                                 }
                             }
-                            isPolicyCompliant = false;
-                        } else {
+                        } else if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
                             if (Preference.hasPreferenceKey(context, op.getCode())) {
                                 Set<String> idSet = Preference.getStringSet(context, op.getCode());
                                 for (String id : idSet) {
@@ -1649,35 +1646,34 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                     }
                                 }
                             }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && !complianceFeature.isCompliance()) {
+                            String correctivePolicy = Preference
+                                    .getString(context, Constants.Operation.CORRECTIVE_POLICY);
+                            if (correctivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is not compliant, hence applying corrective " +
+                                               "policy bundle");
+                                }
+                                OperationProcessor operationProcessor = new OperationProcessor(context);
+                                operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
+                            }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
+                            String appliedCorrectivePolicy = Preference
+                                    .getString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                            if (appliedCorrectivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is compliant. There is an applied corrective " +
+                                               "policy bundle, hence revoking the corrective policy bundle");
+                                }
+                                CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
+                            }
                         }
                     }
                 }
             }
 
-            if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION) {
-                if (!isPolicyCompliant) {
-                    String correctivePolicy = Preference
-                            .getString(context, Constants.Operation.CORRECTIVE_POLICY);
-                    if (correctivePolicy != null) {
-                        if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, "Policy is not compliant, hence applying corrective " +
-                                       "policy bundle");
-                        }
-                        OperationProcessor operationProcessor = new OperationProcessor(context);
-                        operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
-                    }
-                } else {
-                    String appliedCorrectivePolicy = Preference
-                            .getString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
-                    if (appliedCorrectivePolicy != null) {
-                        if (Constants.DEBUG_MODE_ENABLED) {
-                            Log.d(TAG, "Policy is compliant. There is an applied corrective " +
-                                       "policy bundle, hence revoking the corrective policy bundle");
-                        }
-                        CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
-                    }
-                }
-            }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setPayLoad(mapper.writeValueAsString(result));
             resultBuilder.build(operation);
@@ -1713,6 +1709,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    /**
+     * Monitor applied corrective policies per each feature
+     * @param policy to set the compliance status
+     * @return {@link ComplianceFeature} which has policy status
+     * @throws AndroidAgentException is thrown when there is an error while monitoring
+     * corrective policy bundle
+     */
     public ComplianceFeature monitorCorrectivePolicyList(ComplianceFeature policy)
             throws AndroidAgentException {
         Set<String> policyIds = Preference
