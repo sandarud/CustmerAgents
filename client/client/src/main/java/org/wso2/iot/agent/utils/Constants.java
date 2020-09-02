@@ -833,6 +833,8 @@ public class Constants {
         public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
+        public static final String WIFI_PASSWORD ="password";
+        public static final String WIFI_TYPE ="type";
 
         public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
 

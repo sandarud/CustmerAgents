@@ -233,6 +233,10 @@ public class PolicyRevokeHandler {
                     serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
                     context.startService(serviceIntent);
                     Preference.removePreference(context, Constants.PreferenceFlag.AUTHORIZED_SSID);
+                    if (Preference.hasPreferenceKey(context,
+                            Constants.PreferenceFlag.WIFI_PASSWORD)){
+                        Preference.removePreference(context, Constants.PreferenceFlag.WIFI_PASSWORD);
+                    }
                     break;
                 case Constants.Operation.GLOBAL_PROXY:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -681,6 +685,10 @@ public class PolicyRevokeHandler {
         serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
         context.startService(serviceIntent);
         Preference.removePreference(context, Constants.PreferenceFlag.AUTHORIZED_SSID);
+        if (Preference.hasPreferenceKey(context,
+                Constants.PreferenceFlag.WIFI_PASSWORD)){
+            Preference.removePreference(context, Constants.PreferenceFlag.WIFI_PASSWORD);
+        }
         String SSID = null;
         try {
             JSONObject wifiData = new JSONObject(operation.getPayLoad().toString());
