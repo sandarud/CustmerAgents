@@ -448,7 +448,7 @@ public class OperationProcessor {
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
-                    if (!op.getCode().contains("POLICY") && !op.getCode()
+                    /*if (!op.getCode().contains("POLICY") && !op.getCode()
                             .equals(Constants.Operation.POLICY_MONITOR)) {
                         Set<String> idSet = new HashSet<>();
                         List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
@@ -460,7 +460,7 @@ public class OperationProcessor {
                                 Preference.putStringSet(context, op.getCode(), idSet);
                             }
                         }
-                    }
+                    }*/
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);

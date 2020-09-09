@@ -1630,8 +1630,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         } else if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                                    && complianceFeature.isCompliance()) {
                             if (Preference.hasPreferenceKey(context, op.getCode())) {
-                                Set<String> idSet = Preference.getStringSet(context, op.getCode());
-                                for (String id : idSet) {
+                                List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
+                                //Set<String> idSet = Preference.getStringSet(context, op.getCode
+                                // ());
+                                for (Integer id : correctiveActionIds) {
                                     String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
                                             .concat(String.valueOf(id));
                                     String appliedCorrectivePolicy = Preference.getString(context, key);
