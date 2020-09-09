@@ -89,21 +89,13 @@ public class GeofenceRequestManager {
             if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
                 return;
+                //TODO handle
             }
             Task<Void> geoFenceTask = geofencingClient
                     .addGeofences(getGeoFencingRequest(), getGeoFencePendingIntent(geofenceData));
-            geoFenceTask.addOnSuccessListener(new OnSuccessListener<Void>() {
-                @Override
-                public void onSuccess(Void aVoid) {
-                    Toast.makeText(context, "Added", Toast.LENGTH_LONG).show();
-                }
-            })
-                    .addOnFailureListener(new OnFailureListener() {
-                        @Override
-                        public void onFailure(@NonNull Exception e) {
-                            Toast.makeText(context, "Failed", Toast.LENGTH_LONG).show();
-                        }
-                    });
+            geoFenceTask.addOnSuccessListener(aVoid -> Toast.makeText(context, "Added", Toast.LENGTH_LONG).show())
+                    .addOnFailureListener(e -> Toast.makeText(context, "Failed", Toast.LENGTH_LONG).show());
+            //TODO handle
         }
     }
 
