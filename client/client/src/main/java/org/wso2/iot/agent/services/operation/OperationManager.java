@@ -1751,6 +1751,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                     }
                                 }
                             }
+                            for (Integer reactiveActionId : op.getReactiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(reactiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, reactiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
+                                    }
+                                }
+                            }
                         } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                                    && !complianceFeature.isCompliance()) {
                             String correctivePolicy = Preference
