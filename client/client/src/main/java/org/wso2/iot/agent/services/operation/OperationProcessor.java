@@ -364,7 +364,13 @@ public class OperationProcessor {
                 operationManager.setEnterpriseFactoryResetProtection(operation);
                 break;
             case Constants.Operation.GEOFENCE:
-                operationManager.addGeoFences(operation);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.addGeoFences(operation);
+                } else {
+                    operation.setOperationResponse("Not supported");
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultBuilder().build(operation);
+                }
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);

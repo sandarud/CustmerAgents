@@ -3556,16 +3556,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
                     if (devicePolicyManager != null) {
                         devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
-                                .LOCATION_MODE, String
-                                                                     .valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
-                        GeofenceRequestManager geofenceRequestManager =
-                                new GeofenceRequestManager(context);
-                        boolean isFencesCreated = geofenceRequestManager
-                                .createGeoFences(geoFenceDataList);
-                        if (isFencesCreated) {
-                            Toast.makeText(getContext(), "Fences Created", Toast.LENGTH_LONG)
-                                    .show();
-                        }
+                                .LOCATION_MODE, String.valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
+                    }
+                    GeofenceRequestManager geofenceRequestManager = new GeofenceRequestManager(context);
+                    boolean isFencesCreated = geofenceRequestManager.createGeoFences(geoFenceDataList);
+                    if (isFencesCreated) {
+                        Toast.makeText(getContext(), "Fences Created", Toast.LENGTH_LONG).show();
                     }
                 }
 
