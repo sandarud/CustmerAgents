@@ -89,7 +89,7 @@ public class OperationManagerCOSU extends OperationManager {
     public void wipeDevice(Operation operation) throws AndroidAgentException {
         JSONObject result = new JSONObject();
         try {
-            result.put(getContextResources().getString(R.string.operation_status), "true");
+            result.put(Constants.OPERATION_STATUS, "true");
             operation.setPayLoad(result.toString());
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
@@ -222,11 +222,11 @@ public class OperationManagerCOSU extends OperationManager {
                         type.equalsIgnoreCase(Constants.WEB_CLIP)) {
                     name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
-                    operationType = getContextResources().getString(R.string.operation_install);
+                    operationType = Constants.OPERATION_INSTALL;
                     JSONObject payload = new JSONObject();
                     payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
                     payload.put(Constants.INTENT_EXTRA_TITLE, name);
-                    payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                    payload.put(Constants.OPERATION_TYPE, operationType);
                     operation.setPayLoad(payload.toString());
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     resultBuilder.build(operation);
@@ -273,11 +273,11 @@ public class OperationManagerCOSU extends OperationManager {
                     Constants.WEB_CLIP.equalsIgnoreCase(type)) {
                 String appUrl = appData.getString(Constants.EXTRA_URL);
                 String name = appData.getString(Constants.INTENT_EXTRA_NAME);
-                String operationType = getContextResources().getString(R.string.operation_uninstall);
+                String operationType = Constants.OPERATION_UNINSTALL;
                 JSONObject payload = new JSONObject();
                 payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
                 payload.put(Constants.INTENT_EXTRA_TITLE, name);
-                payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                payload.put(Constants.OPERATION_TYPE, operationType);
                 operation.setPayLoad(payload.toString());
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 resultBuilder.build(operation);
@@ -375,11 +375,11 @@ public class OperationManagerCOSU extends OperationManager {
             if (getDevicePolicyManager().getStorageEncryptionStatus() !=
                     DevicePolicyManager.ENCRYPTION_STATUS_UNSUPPORTED) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
 
             } else {
                 status = Constants.PreferenceFlag.SHARED_PREF_FALSE_STATUS;
-                result.put(getContextResources().getString(R.string.operation_status), status);
+                result.put(Constants.OPERATION_STATUS, status);
             }
         } catch (JSONException e) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -943,6 +943,18 @@ public class OperationManagerCOSU extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
+    }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
     }
 
 }

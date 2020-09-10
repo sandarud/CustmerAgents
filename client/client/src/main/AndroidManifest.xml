@@ -109,6 +109,12 @@
         android:name="io.entgra.iot.agent.permission.C2D_MESSAGE"
         android:protectionLevel="signature" />
 
+    <uses-feature android:name="android.software.leanback"
+        android:required="false" />
+
+    <uses-feature android:name="android.hardware.touchscreen"
+        android:required="false" />
+
     <application
         android:name=".AgentApplication"
         android:allowBackup="false"
@@ -117,7 +123,8 @@
         android:largeHeap="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-        tools:targetApi="m" >
+        tools:targetApi="m"
+        android:banner="@drawable/ic_launcher">
         <activity android:name=".activities.RingActivity"/>
         <activity android:name=".activities.EnrollmentSelectionActivity"/>
         <activity android:name=".activities.EnrollmentInstructions" />
@@ -139,6 +146,7 @@
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
+        <activity android:windowSoftInputMode="adjustResize" android:name=".activities.ChatActivity" />
         <activity
             android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
@@ -315,6 +323,7 @@
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
         <activity
@@ -351,6 +360,7 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="org.wso2.iot.agent.LOCATION_UPDATE" />
+                <action android:name="android.location.PROVIDERS_CHANGED" />
             </intent-filter>
         </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />

@@ -35,13 +35,11 @@ import android.app.admin.DevicePolicyManager;
 import android.app.usage.NetworkStats;
 import android.app.usage.NetworkStatsManager;
 import android.app.usage.UsageEvents;
-import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -66,6 +64,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
@@ -104,7 +104,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Method;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -455,25 +454,21 @@ public class CommonUtils {
                 if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
                     try {
                         JSONObject upgradeData = new JSONObject(command);
-                        if (upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
-                                .getResources().getString(R.string.is_automatic_firmware_upgrade))) {
-                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
-                                    .getResources().getString(R.string.is_automatic_firmware_upgrade));
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
+                        if (upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)
+                                && Preference.hasPreferenceKey(context,
+                                Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC)) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context,
+                                    Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY,
+                                    isFirmwareUpgradeAutoRetry);
                             command = upgradeData.toString();
                             Log.d(TAG, "Updated payload: " + command);
-                        } else if (!upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry))) {
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry)));
+                        } else if (!upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC,
+                                    upgradeData.getBoolean(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
                         } else {
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), false);
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), false);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC, false);
                             Log.d(TAG, "Updated payload: " + command);
                         }
                     } catch (JSONException e) {
@@ -964,8 +959,13 @@ public class CommonUtils {
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(code)) {
+            switch (code) {
+            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                 key = UserManager.DISALLOW_AIRPLANE_MODE;
+                break;
+            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                key = UserManager.DISALLOW_CONFIG_LOCATION;
+                break;
             }
         }
 
@@ -1333,5 +1333,16 @@ public class CommonUtils {
             }
         }
         return totalAppUsage;
+    }
+
+    /**
+     * Check the device to make sure it has the Google Play Services.
+     * @param context Context of the caller
+     * @return true if play service is available, else false
+     */
+    public static boolean isPlayServicesAvailable(Context context) {
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
+        return (resultCode == ConnectionResult.SUCCESS);
     }
 }

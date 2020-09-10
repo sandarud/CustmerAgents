@@ -34,7 +34,6 @@ import android.util.Log;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -100,9 +99,9 @@ public class FCMMessagingService extends FirebaseMessagingService {
         Log.i(TAG, "New FCM notification. Message id: " + message.getMessageId());
         syncMessages();
         if (Constants.SYSTEM_APP_ENABLED && Preference.getBoolean(this,
-                getResources().getString(R.string.firmware_upgrade_retry_pending))) {
+                Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING)) {
             Preference.putBoolean(this,
-                    getResources().getString(R.string.firmware_upgrade_retry_pending), false);
+                    Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, false);
             CommonUtils.callSystemApp(this, Constants.Operation.UPGRADE_FIRMWARE, null, null);
         }
     }

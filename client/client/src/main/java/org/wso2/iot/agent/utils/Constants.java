@@ -94,6 +94,7 @@ public class Constants {
     public static final String AGENT_FOREGROUND_START_UNENROLLMENT_ACTION = "io.entgra.iot.agent.START_UNENROLLMENT";
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
+    public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -139,6 +140,7 @@ public class Constants {
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_CONTACTS};
 
@@ -177,6 +179,7 @@ public class Constants {
     public static final String UNREGISTER_ENDPOINT = REGISTER_ENDPOINT;
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
+    public static final String OPERATIONS_ENDPOINT  = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
     public final static String API_APPLICATION_CONTEXT =
             "/api-application-registration";
@@ -298,8 +301,10 @@ public class Constants {
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
-    public static final int SERVER_TIME_REQUEST_CODE = 321;
+    public static final int SERVER_TIME_REQUEST_CODE = 322;
     public static final int IME_REQUEST_CODE = 323;
+    public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
+    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -468,6 +473,8 @@ public class Constants {
         public static final String SET_SCREEN_CAPTURE_DISABLED = "SET_SCREEN_CAPTURE_DISABLED";
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
+        public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
+        public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
@@ -508,6 +515,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
+        public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -515,6 +523,7 @@ public class Constants {
         public static final String REMOTE_LOGCAT = "REMOTE_LOGCAT";
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
+        public static final String CHAT = "CHAT";
 
         // SSL cert installation
         public static final String INSTALL_CERT = "INSTALL_CERT";
@@ -755,6 +764,13 @@ public class Constants {
         public static final String IS_AGREED = "isAgreed";
         public static final String NOTIFIER_TYPE = "notifierType";
         public static final String FIRMWARE_UPGRADE_INITIATED_AT = "firmwareUpgradeInitiatedAt";
+        public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+        public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+        public static final String FIRMWARE_UPGRADE_IS_AUTOMATIC = "isAutomaticFirmwareUpgrade";
+        public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
         public static final String DOWNLOAD_INITIATED_AT = "downloadInitiatedAt";
         public static final String INSTALLATION_INITIATED_AT = "installationInitiatedAt";
         public static final String UNINSTALLATION_INITIATED_AT = "uninstallationInitiatedAt";
@@ -768,6 +784,8 @@ public class Constants {
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
+        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
+        public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
@@ -796,8 +814,6 @@ public class Constants {
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
@@ -842,6 +858,17 @@ public class Constants {
 
         public static final String REBOOT_REQUIRED = "REBOOT_REQUIRED";
         public static final String FRESH_BOOTUP_FLAG = "FRESH_BOOTUP_FLAG";
+
+        public static final String DISALLOW_TURN_OFF_MOBILE_DATA = "DISALLOW_TURN_OFF_MOBILE_DATA";
+        public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
+        public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
+        public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
+        public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
+
+        public static final String CHAT_LIST = "CHAT_LIST";
+        public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
+        public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
+
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1038,6 +1065,24 @@ public class Constants {
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
 
+    //Operation Results
+    public static final String OPERATION_TYPE = "type";
+    public static final String OPERATION_STATUS = "status";
+    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+    public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+    public static final String IS_AUTOMATIC_FIRMWARE_UPGRADE = "isAutomaticFirmwareUpgrade";
+    public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
+    public static final String OPERATION_VALUE_NULL = "null";
+    public static final String OPERATION_INSTALL = "install";
+    public static final String OPERATION_UNINSTALL = "uninstall";
+
+
+
+
     //APPLICATION MANAGER
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
     public static final String APP_FILE_SUFFIX = "-app.apk";
@@ -1051,6 +1096,13 @@ public class Constants {
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
+
+    //ENTERPRISE FACTORY RESET PROTECTION
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE = "disableFactoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY = "enterpriseFactoryResetProtectionEmailInfo";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
+    public static final String ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION = "com.google.android.gms.auth.FRP_CONFIG_CHANGED";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";
@@ -1078,6 +1130,11 @@ public class Constants {
     // Secure browser
     public static final String ENTGRA_BROWSER_INTENT_ACTION = "io.entgra.entgrabrowser.service.BrowserService";
     public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
+
+    // Remote Chat
+    public static final String USER = "USER";
+    public static final String ADMIN = "ADMIN";
+    public static final String REMOTE_CHAT_REQUEST_ENDPOINT = "/request-chat";
 
     // App usage policy related constants
     public static final String GLOBAL_SCREEN_USAGE_ENABLE = "isGlobalScreenUsageEnabled";

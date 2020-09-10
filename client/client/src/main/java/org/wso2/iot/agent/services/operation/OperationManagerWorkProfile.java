@@ -174,11 +174,11 @@ public class OperationManagerWorkProfile extends OperationManager {
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
                     name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
-                    operationType = getContextResources().getString(R.string.operation_install);
+                    operationType = Constants.OPERATION_INSTALL;
                     JSONObject payload = new JSONObject();
                     payload.put(Constants.INTENT_EXTRA_IDENTITY, appUrl);
                     payload.put(Constants.INTENT_EXTRA_TITLE, name);
-                    payload.put(getContextResources().getString(R.string.operation_type), operationType);
+                    payload.put(Constants.OPERATION_TYPE, operationType);
                     operation.setPayLoad(payload.toString());
                     manageWebClip(operation);
 
@@ -905,5 +905,17 @@ public class OperationManagerWorkProfile extends OperationManager {
     public void configureVPN(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         super.configureVPN(operation);
         super.setAlwaysOnVpnPackage(operation);
+    }
+
+    @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+    }
+
+    @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+    }
+
+    @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
     }
 }

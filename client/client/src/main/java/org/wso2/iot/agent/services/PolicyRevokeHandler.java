@@ -44,6 +44,7 @@ import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.text.TextUtils;
@@ -172,12 +173,25 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.ENABLE_ADMIN:
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
                 case Constants.Operation.SET_STATUS_BAR_DISABLED:
-                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                     CommonUtils.callSystemApp(context, operation.getCode(),
                             Boolean.toString(false), null);
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        CommonUtils.callSystemApp(context, operation.getCode(), Boolean.toString(false), null);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)){
+                        revokeDisallowAirplaneMode();
+                    }else {
+                        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION);
+                        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+                    }
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    revokeDisallowDisableMobileData();
                     break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
@@ -275,7 +289,6 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
                 case Constants.Operation.DISALLOW_AUTOFILL:
                 case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                 case Constants.Operation.ENSURE_VERIFY_APPS:
                     revokeOwnersRestrictionPolicy(operation);
                     break;
@@ -290,6 +303,21 @@ public class PolicyRevokeHandler {
                         }
                     }
                     break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    revokeDisallowDisableMobileData();
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        revokeOwnersRestrictionPolicy(operation);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)){
+                        revokeDisallowAirplaneMode();
+                    } else {
+                        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION);
+                        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+                    }
+                    break;
+
                 case Constants.Operation.AUTO_TIME:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         revokeAutoTimeRestrictionPolicy();
@@ -326,11 +354,37 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.USER_PERIPHERALS:
                     revokeUserPeripheralsPolicy();
                     break;
+                case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                    revokeEnterpriseFactoryResetProtection();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
             }
         }
+    }
+
+    private void revokeDisallowDisableMobileData() {
+        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA);
+        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+        if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.AUTHORIZED_SSID) && !Preference
+                .hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+            context.startService(serviceIntent);
+        }
+    }
+
+    private void revokeDisallowAirplaneMode() {
+        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE);
+        Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
+        if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.AUTHORIZED_SSID) && !Preference
+                .hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA)) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
+            context.startService(serviceIntent);
+        }
+
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -878,5 +932,37 @@ public class PolicyRevokeHandler {
         Intent serviceIntent = new Intent(context, AgentForegroundService.class);
         serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION);
         context.startService(serviceIntent);
+    }
+
+    /**
+     * Revoke enterprise factory reset protection
+     */
+    private void revokeEnterpriseFactoryResetProtection() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            if (CommonUtils.isPlayServicesAvailable(context)) {
+                if (devicePolicyManager.isDeviceOwnerApp(deviceAdmin.getPackageName())) {
+                    Bundle settings = new Bundle();
+                    settings.putBoolean(
+                            Constants.ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE, true);
+                    devicePolicyManager.setApplicationRestrictions(deviceAdmin,
+                            Constants.ANDROID_GMS_PACKAGE, settings);
+                    Intent broadcastIntent = new Intent(
+                            Constants.ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION);
+                    broadcastIntent.setPackage(Constants.ANDROID_GMS_PACKAGE);
+                    broadcastIntent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                    context.sendBroadcast(broadcastIntent);
+                    Log.i(TAG, "Revoked Enterprise Factory Reset Protection policy");
+                } else {
+                    Log.e(TAG, "Requires Device Owner permissions to revoke Enterprise " +
+                            "Factory Reset Protection policy");
+                }
+            } else {
+                Log.e(TAG, "Enterprise Factory Reset Protection policy only supported in " +
+                        "Google Android devices");
+            }
+        } else {
+            Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
+                    "Android 5 and onwards");
+        }
     }
 }
