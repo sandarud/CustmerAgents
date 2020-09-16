@@ -47,6 +47,7 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.FileUtils;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -111,6 +112,8 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
@@ -170,6 +173,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private final ApplicationManager applicationManager;
     private final Resources resources;
     private final ResultPayload resultBuilder;
+    private FileBrowserUtils fileBrowserUtils;
 
     private final NotificationService notificationService;
 
