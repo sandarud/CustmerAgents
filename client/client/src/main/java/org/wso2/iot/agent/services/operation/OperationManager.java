@@ -1264,6 +1264,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             if (wifiData.getBoolean(Constants.PreferenceFlag.FORCE_CONNECT_ENABLED)) {
                 String authorizedSSID = wifiData.getString(Constants.PreferenceFlag.SSID);
                 Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.AUTHORIZED_SSID, authorizedSSID);
+                if(wifiData.getString(Constants.PreferenceFlag.WIFI_TYPE).equals("wpa") ||
+                        wifiData.getString(Constants.PreferenceFlag.WIFI_TYPE).equals("wep")){
+                    Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.WIFI_PASSWORD,
+                            wifiData.getString(Constants.PreferenceFlag.WIFI_PASSWORD));
+                }
                 Intent serviceIntent = new Intent(context, AgentForegroundService.class);
                 serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
                 context.startService(serviceIntent);
