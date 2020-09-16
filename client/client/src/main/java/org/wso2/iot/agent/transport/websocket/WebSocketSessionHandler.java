@@ -25,6 +25,7 @@ package org.wso2.iot.agent.transport.websocket;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Environment;
 import android.util.Log;
 
 import com.google.gson.Gson;
@@ -39,6 +40,8 @@ import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Message;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
@@ -48,6 +51,7 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.net.URI;
@@ -57,6 +61,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.ArrayList;
 
 /**
  * Class for handling web socket sessions
@@ -168,6 +173,7 @@ public class WebSocketSessionHandler {
                         operationManager.processRemoteShell(operation);
                         break;
                     case Constants.Operation.REMOTE_LOGCAT:
+                        Log.i("logcat","success");
                         RuntimeInfo info = new RuntimeInfo(context);
                         try {
                             operation.setOperationResponse(OperationManager.getOperationResponseFromLogcat(context,
@@ -180,6 +186,7 @@ public class WebSocketSessionHandler {
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.REMOTE_SCREEN:
+                        Log.d("screenShare","started");
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                             operationManager.screenCapture(operation);
                         } else {
@@ -192,6 +199,30 @@ public class WebSocketSessionHandler {
                         notificationService.addNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString(), Notification.Status.RECEIVED);
                         notificationService.showNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString());
                         setChatMessageToPref(operation.getPayLoad().toString());
+                        break;
+                    case Constants.Operation.FILE_SYSTEM_SERVICE:
+                        try {
+                            Log.d("command","recieved");
+                            ArrayList<ArrayList<FileListItem>> fileSystem=new ArrayList<>();
+                            File root=new File(Environment.getExternalStorageDirectory().getAbsolutePath());
+                            File[] files=root.listFiles();
+                            ArrayList<FileListItem> fileListItems=new ArrayList<>();
+                            for (File file: files){
+                                    fileListItems=FileBrowserUtils.getFileAndFolders(file.getPath());
+                                    fileSystem.add(fileListItems);
+                            }
+                            for(int i=0;i<fileSystem.size();i++){
+                                ArrayList<FileListItem> files1=new ArrayList<>();
+                                files1=fileSystem.get(i);
+                                for(int j=0 ;j<files1.size();j++){
+                                    Log.i("file",files1.get(j).getFileName());
+                                }
+                            }
+                        }catch(Exception e){
+                            Log.i("error","not processed");
+                            operation.setOperationResponse("Unable to fetch the files. "+e.getMessage());
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        }
                         break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
