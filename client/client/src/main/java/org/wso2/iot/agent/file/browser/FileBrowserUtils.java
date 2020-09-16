@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.file.browser;
 
 import android.content.Context;
+import android.util.Log;
 
 import java.io.File;
 import java.text.DecimalFormat;
@@ -27,17 +28,36 @@ import java.util.Date;
 public class FileBrowserUtils {
 
     public static ArrayList<FileListItem> getFileAndFolders(String path) {
-
         ArrayList<FileListItem> fileListItems = new ArrayList<>();
+        String size;
         File folder = new File(path);
-        File[] filesInFolder = folder.listFiles();
-        for (File file : filesInFolder) { //For each of the entries do:
-            Date lastModDate = new Date(file.lastModified());
-            if (file.isDirectory()) { //check that it's not a dir
-                fileListItems.add(new FileListItem(file.getName(), "Folder", getFileSize(file), lastModDate.toString()));
-            } else {
-                fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastModDate.toString()));
+        if (folder.isDirectory()) {
+            File[] filesInFolder = folder.listFiles();
+            if (filesInFolder != null) {
+                if (filesInFolder.length != 0) {
+                    for (File file : filesInFolder) { //For each of the entries do:
+                        Date lastModDate = new Date(file.lastModified());
+                        if (file.isDirectory()) { //check that it's not a dir
+                            ArrayList<FileListItem> filesInSubFolder = new ArrayList<>();
+                            try {
+                                size = getFileSize(file);
+                            } catch (Exception e) {
+                                size = "0";
+                            }
+                            fileListItems.add(new FileListItem(file.getName(), "Folder", size, lastModDate.toString()));
+                            filesInSubFolder = FileBrowserUtils.getFileAndFolders(file.getPath());
+                            for (FileListItem subfile : filesInSubFolder) {
+                                fileListItems.add(subfile);
+                            }
+                        } else {
+                            fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastModDate.toString()));
+                        }
+                    }
+                }
             }
+        }else{
+            Date lastModDate = new Date(folder.lastModified());
+            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastModDate.toString()));
         }
         return fileListItems;
     }
