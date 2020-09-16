@@ -191,7 +191,6 @@ public class WebSocketSessionHandler {
                         operationManager.processRemoteShell(operation);
                         break;
                     case Constants.Operation.REMOTE_LOGCAT:
-                        Log.i("logcat","success");
                         RuntimeInfo info = new RuntimeInfo(context);
                         try {
                             operation.setOperationResponse(OperationManager.getOperationResponseFromLogcat(context,
@@ -204,7 +203,6 @@ public class WebSocketSessionHandler {
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.REMOTE_SCREEN:
-                        Log.d("screenShare","started");
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                             operationManager.screenCapture(operation);
                         } else {
