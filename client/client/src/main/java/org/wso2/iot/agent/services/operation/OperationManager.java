@@ -84,6 +84,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
@@ -1908,6 +1909,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);
             enableHardLock(message, operation);
+        } else if (isHardLockEnabled ){
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                    // Setting Agent App to Lock Task mode
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+                    }
+                    Log.w(TAG, "Device Locked");
+                    Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                    Intent lockIntent = new Intent(context, LockActivity.class);
+                    lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(lockIntent);
+                }
+            }
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             resultBuilder.build(operation);
