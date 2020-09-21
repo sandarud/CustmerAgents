@@ -819,6 +819,7 @@ public class Constants {
 
         public static final String APP_USAGE_TYPE = "appUsageType";
         public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String DATA_USAGE_BLOCKED_APPS = "DATA_USAGE_BLOCKED_APPS";
         public static final String BLOCK_SCREEN_VIOLATE_APPS = "blockScreenViolateApps";
         public static final String USAGE_START_TIME = "usageStartTime";
         public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
@@ -1155,6 +1156,11 @@ public class Constants {
     public static final String GLOBAL_NETWORK_USAGE_ALLOW_VPN_ENABLE = "globalNetworkAllowVpn";
 
     public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
+    public static final String BLOCK_NET_USAGE_ENABLE = "isBlockNetUsageEnabled";
+    public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
+    public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
+    public static final String BLOCK_NET_USAGE_RESTRICTION_ALLOW = "allow";
+    public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
     public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
     public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
     public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
