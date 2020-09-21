@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;

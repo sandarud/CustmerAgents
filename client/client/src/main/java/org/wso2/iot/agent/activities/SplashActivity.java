@@ -142,6 +142,10 @@ public class SplashActivity extends Activity {
             instantiatedActivityClass = AuthenticationActivity.class;
         } else if (Constants.DISCLAIMER_ENABLED) {
             instantiatedActivityClass = DisclaimerActivity.class;
+        } else if (Constants.DEFAULT_OWNERSHIP != null && !Constants.DEFAULT_OWNERSHIP.isEmpty()) {
+            Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                    Constants.DEFAULT_OWNERSHIP);
+            instantiatedActivityClass = ServerConfigsActivity.class;
         } else if (CommonUtils.hasWorkProfileCapability(this)) {
             instantiatedActivityClass = WorkProfileSelectionActivity.class;
         } else {

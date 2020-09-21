@@ -140,6 +140,7 @@ public class Constants {
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_CONTACTS};
 
@@ -159,6 +160,7 @@ public class Constants {
     public static final String AT_SYMBOL = "@";
     public static final String COMMA_SYMBOL = ",";
     public static final String UNDERSCORE_SYMBOL = "_";
+    public static final String LIST_SYMBOL = "\\[(.*)\\]";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -177,6 +179,7 @@ public class Constants {
     public static final String UNREGISTER_ENDPOINT = REGISTER_ENDPOINT;
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
+    public static final String OPERATIONS_ENDPOINT  = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
     public final static String API_APPLICATION_CONTEXT =
             "/api-application-registration";
@@ -239,6 +242,8 @@ public class Constants {
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 4;
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID_WP = 5;
     public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
+    public static final int APP_SCREEN_USAGE_VIOLATION_ID = 6;
+    public static final int APP_DATA_USAGE_VIOLATION_ID = 7;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
@@ -296,9 +301,10 @@ public class Constants {
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
-    public static final int SERVER_TIME_REQUEST_CODE = 321;
+    public static final int SERVER_TIME_REQUEST_CODE = 322;
     public static final int IME_REQUEST_CODE = 323;
     public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
+    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -754,9 +760,17 @@ public class Constants {
         public static final String SERVER_PORT = "serverPort";
         public static final String PROTOCOL = "serverProtocol";
         public static final String APPLIED_POLICY = "appliedPolicy";
+        public static final String CHECK_POLICY_VIOLATION_REVOKE = "checkPolicyViolationRevoke";
         public static final String IS_AGREED = "isAgreed";
         public static final String NOTIFIER_TYPE = "notifierType";
         public static final String FIRMWARE_UPGRADE_INITIATED_AT = "firmwareUpgradeInitiatedAt";
+        public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+        public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+        public static final String FIRMWARE_UPGRADE_IS_AUTOMATIC = "isAutomaticFirmwareUpgrade";
+        public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
         public static final String DOWNLOAD_INITIATED_AT = "downloadInitiatedAt";
         public static final String INSTALLATION_INITIATED_AT = "installationInitiatedAt";
         public static final String UNINSTALLATION_INITIATED_AT = "uninstallationInitiatedAt";
@@ -800,12 +814,13 @@ public class Constants {
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String APP_USAGE_TYPE = "appUsageType";
         public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String DATA_USAGE_BLOCKED_APPS = "DATA_USAGE_BLOCKED_APPS";
+        public static final String BLOCK_SCREEN_VIOLATE_APPS = "blockScreenViolateApps";
         public static final String USAGE_START_TIME = "usageStartTime";
         public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
         public static final String APP_USAGE_TIME_POLICY_PAYLOAD = "AppUsageTimePolicyPayload";
@@ -816,6 +831,13 @@ public class Constants {
         public static final String APP_USAGE_TIME_REGISTER_ACTION = "APP_USAGE_TIME_REGISTER_ACTION";
         public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
         public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
+        public static final String DATA_USAGE_START_TIME = "DataUsageStartTime";
+        public static final String VIOLATE_DATA_USAGE_APPS = "violateDataUsageApps";
+        public static final String BLOCK_DATA_VIOLATE_APPS = "blockDataViolateApps";
+        public static final String GLOBAL_SCREEN_USAGE_START_TIME = "globalScreenUsageStartTime";
+        public static final String GLOBAL_SCREEN_USAGE_VIOLATE_LIST = "globalScreenUsageViolateList";
+        public static final String GLOBAL_NETWORK_USAGE_START_TIME = "globalNetworkUsageStartTime";
+        public static final String GLOBAL_NETWORK_USAGE_VIOLATE = "globalNetworkUsageViolate";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
@@ -825,6 +847,8 @@ public class Constants {
         public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
+        public static final String WIFI_PASSWORD ="password";
+        public static final String WIFI_TYPE ="type";
 
         public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
 
@@ -1115,4 +1139,41 @@ public class Constants {
     public static final String ADMIN = "ADMIN";
     public static final String REMOTE_CHAT_REQUEST_ENDPOINT = "/request-chat";
 
+    // App usage policy related constants
+    public static final String GLOBAL_SCREEN_USAGE_ENABLE = "isGlobalScreenUsageEnabled";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME = "globalScreenAllowedTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME_TYPE = "globalScreenAllowedTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME_TYPE = "globalScreenPeriodTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME = "globalScreenPeriodTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOW_BLOCK_ENABLE = "globalScreenAllowBlock";
+
+    public static final String GLOBAL_NETWORK_USAGE_ENABLE = "isGlobalNetworkUsageEnabled";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA = "globalNetworkAllowedData";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA_TYPE = "globalNetworkAllowedDataType";
+    public static final String GLOBAL_NETWORK_USAGE_NETWORK_TYPE = "globalNetworkConnectionType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME_TYPE = "globalNetworkPeriodTimeType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME = "globalNetworkPeriodTime";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOW_VPN_ENABLE = "globalNetworkAllowVpn";
+
+    public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
+    public static final String BLOCK_NET_USAGE_ENABLE = "isBlockNetUsageEnabled";
+    public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
+    public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
+    public static final String BLOCK_NET_USAGE_RESTRICTION_ALLOW = "allow";
+    public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
+    public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
+    public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
+    public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
+    public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
+    public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
+    public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
+    public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";
+    public static final String NETWORK_USAGE_ALLOWED_DATA_TYPE = "allowedDataType";
+    public static final String NETWORK_USAGE_NETWORK_TYPE = "networkType";
+    public static final String APP_USAGE_PACKAGE_NAME = "packageName";
+    public static final String APP_USAGE_PERIOD_TIME = "periodTime";
+    public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
+    public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
+    public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
 }

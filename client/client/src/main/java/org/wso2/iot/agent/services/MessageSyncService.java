@@ -365,20 +365,25 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 }
             }
 
-            int firmwareOperationResponseId = Preference.getInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID);
+            int firmwareOperationResponseId = Preference.getInt(this,
+                    Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID);
             if (firmwareOperationResponseId != 0) {
                 Operation firmwareOperation = new Operation();
                 firmwareOperation.setId(firmwareOperationResponseId);
                 firmwareOperation.setCode(Constants.Operation.UPGRADE_FIRMWARE);
-                firmwareOperation.setStatus(Preference.getString(this, Constants.FIRMWARE_UPGRADE_RESPONSE_STATUS));
-                boolean isRetryPending = Preference.getBoolean(this, Constants.FIRMWARE_UPGRADE_RETRY_PENDING);
+                firmwareOperation.setStatus(Preference.getString(this,
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS));
+                boolean isRetryPending = Preference.getBoolean(this,
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING);
                 if (isRetryPending) {
                     isUpgradeTriggered = true;
-                    int retryCount = Preference.getInt(this, Constants.FIRMWARE_UPGRADE_RETRIES);
+                    int retryCount = Preference.getInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES);
                     firmwareOperation.setOperationResponse("Attempt " + retryCount +
-                            " has failed due to: " + Preference.getString(this, Constants.FIRMWARE_UPGRADE_RESPONSE_MESSAGE));
+                            " has failed due to: " + Preference.getString(this,
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE));
                 } else {
-                    firmwareOperation.setOperationResponse(Preference.getString(this, Constants.FIRMWARE_UPGRADE_RESPONSE_MESSAGE));
+                    firmwareOperation.setOperationResponse(Preference.getString(this,
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE));
                 }
                 if (replyPayload == null) {
                     replyPayload = new ArrayList<>();
@@ -391,7 +396,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     Preference.putLong(this,
                             Constants.PreferenceFlag.FIRMWARE_UPGRADE_INITIATED_AT, 0);
                 }
-                Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, 0);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, 0);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS, null);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, null);
             }

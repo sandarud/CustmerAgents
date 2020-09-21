@@ -40,6 +40,8 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -432,7 +434,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         } else if (Constants.SKIP_DEVICE_ADMIN) {
             String message = "Device admin functionalities are disabled.";
             Log.w(TAG, message);
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             checkManifestPermissions();
         } else {
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
@@ -667,14 +668,23 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     CommonDialogUtils.stopProgressDialog(progressDialog);
                     CommonDialogUtils.showNetworkUnavailableMessage(this);
                 }
-
             } else {
                 startDeviceAdminPrompt();
             }
-        } else if (deviceType != null) {
-            checkManifestPermissions();
+            return;
         }
 
+        if (deviceType == null) {
+            final AlertDialog.Builder builder =
+                    CommonDialogUtils.getAlertDialogWithOneButton(this,
+                            getResources().getString(R.string.error_no_device_type),
+                            getResources().getString(R.string.button_ok),
+                            null
+                    );
+            new Handler(Looper.getMainLooper()).post(builder::show);
+            return;
+        }
+        checkManifestPermissions();
     }
 
     /**

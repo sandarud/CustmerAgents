@@ -186,58 +186,55 @@ public class ApplicationManagementService extends IntentService implements APIRe
                         Constants.APP_DOWNLOAD_PROGRESS));
                 break;
             case Constants.Operation.FIRMWARE_IMAGE_DOWNLOADING:
-                Preference.putInt(this,
-                        Constants.FIRMWARE_UPGRADE_RETRIES, 0);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, 0);
                 Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_PROGRESS);
-                Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, id);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, id);
                 Preference.putBoolean(this, 
-                        Constants.FIRMWARE_UPGRADE_RETRY_PENDING, false);
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, false);
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_COMPLETE:
             case Constants.Operation.FIRMWARE_INSTALLATION_CANCELED:
-                Preference.putInt(this,
-                        Constants.FIRMWARE_UPGRADE_RETRIES, 0);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, 0);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_COMPLETED);
-                Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, id);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, id);
                 Preference.putBoolean(this,
-                        Constants.FIRMWARE_UPGRADE_RETRY_PENDING, false);
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, false);
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_FAILURE:
-                Preference.putInt(this,
-                        Constants.FIRMWARE_UPGRADE_RETRIES, 0);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, 0);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
                 Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                         Constants.OPERATION_VALUE_ERROR);
-                Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, id);
+                Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, id);
                 Preference.putBoolean(this,
-                        Constants.FIRMWARE_UPGRADE_RETRY_PENDING, false);
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, false);
                 break;
             case Constants.Operation.FAILED_FIRMWARE_UPGRADE_NOTIFICATION:
-                int retryCount = Preference.getInt(this,
-                        Constants.FIRMWARE_UPGRADE_RETRIES);
-                boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(this, Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE);
+                int retryCount = Preference.getInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES);
+                boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(this,
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC);
                 if (isFirmwareUpgradeAutoRetry && retryCount < Constants.FIRMWARE_UPGRADE_RETRY_COUNT) {
-                    Preference.putInt(this,
-                            Constants.FIRMWARE_UPGRADE_RETRIES, ++retryCount);
+                    Preference.putInt(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, ++retryCount);
                     Preference.putBoolean(this,
-                            Constants.FIRMWARE_UPGRADE_RETRY_PENDING, true);
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, true);
                     Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
                     Preference.putString(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                             Constants.OPERATION_VALUE_PROGRESS);
-                    Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, id);
+                    Preference.putInt(this, 
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, id);
                 } else {
-                    Preference.putInt(this,
-                            Constants.FIRMWARE_UPGRADE_RETRIES, 0);
+                    Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, 0);
                     Preference.putBoolean(this,
-                            Constants.FIRMWARE_UPGRADE_RETRY_PENDING, false);
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRY_PENDING, false);
                     Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_MESSAGE, message);
                     Preference.putString(this,Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_STATUS,
                             Constants.OPERATION_VALUE_ERROR);
-                    Preference.putInt(this, Constants.FIRMWARE_UPGRADE_RESPONSE_ID, id);
+                    Preference.putInt(this, 
+                            Constants.PreferenceFlag.FIRMWARE_UPGRADE_RESPONSE_ID, id);
                 }
                 break;
             case Constants.Operation.GET_ENROLLMENT_STATUS:
@@ -250,8 +247,8 @@ public class ApplicationManagementService extends IntentService implements APIRe
                 }
                 break;
             case Constants.Operation.FIRMWARE_UPGRADE_AUTOMATIC_RETRY:
-                Preference.putBoolean(this,
-                        Constants.IS_AUTOMATIC_FIRMWARE_UPGRADE, !"false".equals(message));
+                Preference.putBoolean(this, 
+                        Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC, !"false".equals(message));
                 break;
             case Constants.Operation.LOGCAT:
                 Operation logcatOperation = new Operation();
