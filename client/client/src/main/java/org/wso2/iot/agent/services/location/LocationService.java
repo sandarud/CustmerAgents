@@ -36,6 +36,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
@@ -50,7 +51,6 @@ import com.google.android.gms.location.SettingsClient;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.events.beans.EventPayload;
@@ -74,7 +74,8 @@ public class LocationService extends Service implements LocationListener {
     private FusedLocationProviderClient mFusedLocationClient = null;
     private LocationManager locationManager = null;
     private static final long MIN_DISTANCE_CHANGE_FOR_UPDATES = 1; //If more than 1Km
-    private static final long MIN_TIME_BW_UPDATES = 1000 * 60; //If more than 5 minutes
+    private static final long MIN_TIME_BW_UPDATES = 1000 * 60 * 5; //If more than 5 minutes
+    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 60;
     private static final long FASTEST_INTERVAL = 1000 * 60; //Only receive at most once a minute
     private List<String> providers = new ArrayList<>();
     private boolean isUpdateRequested = false;
@@ -272,8 +273,14 @@ public class LocationService extends Service implements LocationListener {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Requesting locations from provider: " + provider);
                         }
-                        locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
-                                MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATE_CONTINUOUSLY,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+
+                        }else {
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        }
                     }
                     isUpdateRequested = true;
                 } else {
@@ -312,7 +319,6 @@ public class LocationService extends Service implements LocationListener {
                     previousLocationsList.put(currentLocation.toString());
                 }
                 Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, previousLocationsList.toString());
-
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location data payload", e);
             }

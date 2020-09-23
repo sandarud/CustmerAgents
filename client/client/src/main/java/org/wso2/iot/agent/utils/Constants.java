@@ -49,6 +49,7 @@ public class Constants {
 
     public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
+    public static final boolean STORE_DEVICE_LOCATION_CONTINUOUSLY = BuildConfig.STORE_DEVICE_LOCATION_CONTINUOUSLY;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
