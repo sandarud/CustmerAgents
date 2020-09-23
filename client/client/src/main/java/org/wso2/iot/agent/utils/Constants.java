@@ -715,6 +715,7 @@ public class Constants {
         public static final String ALTITUDE = "altitude";
         public static final String TIME_STAMP = "timeStamp";
         public static final String DISTANCE = "distance";
+        public static final String LOCATION = "location";
 
         private LocationInfo() {
             throw new AssertionError();
@@ -853,6 +854,7 @@ public class Constants {
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
+        public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
 
         public static final String CHAT_LIST = "CHAT_LIST";
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
