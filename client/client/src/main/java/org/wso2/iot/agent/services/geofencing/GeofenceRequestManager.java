@@ -24,13 +24,14 @@
 package org.wso2.iot.agent.services.geofencing;
 
 import android.Manifest;
-import android.annotation.NonNull;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.util.Log;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 
 import com.google.android.gms.location.Geofence;
@@ -42,6 +43,7 @@ import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 
 import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.util.ArrayList;
@@ -52,7 +54,7 @@ public class GeofenceRequestManager {
     private final Context context;
     private GeofencingClient geofencingClient;
     private List<Geofence> geoFenceList = new ArrayList<>();
-    private static PendingIntent geoFencePendingIntent;
+    private PendingIntent geoFencePendingIntent;
 
     public GeofenceRequestManager(Context context) {
         geofencingClient = LocationServices.getGeofencingClient(context);
@@ -63,8 +65,8 @@ public class GeofenceRequestManager {
         if (geofenceList != null && !geofenceList.isEmpty()) {
             for (GeofenceData geofenceData : geofenceList) {
                 configureGeoFence(geofenceData);
-                addGeoFences(geofenceData);
             }
+            addGeoFences();
         }
         return true; //TODO handle
     }
@@ -73,46 +75,54 @@ public class GeofenceRequestManager {
     private void configureGeoFence(GeofenceData geofenceData) {
         if (geofenceData != null) {
             Geofence fence = new Geofence.Builder()
-                    .setRequestId(geofenceData.getFenceName())
+                    .setRequestId(geofenceData.getName())
                     .setCircularRegion(geofenceData.getLongitude(), geofenceData.getLatitude(),
                                        geofenceData.getRadius())
                     .setExpirationDuration(Geofence.NEVER_EXPIRE)
                     .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER |
-                                        Geofence.GEOFENCE_TRANSITION_EXIT)
+                                        Geofence.GEOFENCE_TRANSITION_EXIT |
+                                        Geofence.GEOFENCE_TRANSITION_DWELL)
+                    .setLoiteringDelay(3000)
                     .build();
             geoFenceList.add(fence);
         }
     }
 
-    private void addGeoFences(GeofenceData geofenceData) {
+    private void addGeoFences() {
         if (!geoFenceList.isEmpty()) {
             if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
                 return;
                 //TODO handle
             }
-            Task<Void> geoFenceTask = geofencingClient
-                    .addGeofences(getGeoFencingRequest(), getGeoFencePendingIntent(geofenceData));
-            geoFenceTask.addOnSuccessListener(aVoid -> Toast.makeText(context, "Added", Toast.LENGTH_LONG).show())
-                    .addOnFailureListener(e -> Toast.makeText(context, "Failed", Toast.LENGTH_LONG).show());
-            //TODO handle
+            for (Geofence geofence : geoFenceList) {
+                geofencingClient
+                        .addGeofences(getGeoFencingRequest(geofence), getGeoFencePendingIntent())
+                        .addOnSuccessListener(new OnSuccessListener<Void>() {
+                            @Override
+                            public void onSuccess(Void aVoid) {
+                                Toast.makeText(context, "Added", Toast.LENGTH_LONG).show();
+                            }
+                        }).addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        Toast.makeText(context, "Failed", Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
         }
     }
 
-    private GeofencingRequest getGeoFencingRequest() {
+    private GeofencingRequest getGeoFencingRequest(Geofence geofence) {
         GeofencingRequest.Builder builder = new GeofencingRequest.Builder();
         builder.setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_EXIT);
-        builder.addGeofences(geoFenceList);
+        builder.addGeofence(geofence);
         return builder.build();
     }
 
-    private PendingIntent getGeoFencePendingIntent(GeofenceData geofenceData) {
-        if (geoFencePendingIntent != null) {
-            return geoFencePendingIntent;
-        }
+    private PendingIntent getGeoFencePendingIntent() {
         Intent intent = new Intent(context, GeofenceTransitionIntentService.class);
-        intent.putExtra(Constants.GeoFence.FENCE_ID, geofenceData.getFenceId());
-        geoFencePendingIntent = PendingIntent.getService(context, 0, intent,
+        geoFencePendingIntent = PendingIntent.getBroadcast(context, 0, intent,
                                                          PendingIntent.FLAG_UPDATE_CURRENT);
         return geoFencePendingIntent;
     }

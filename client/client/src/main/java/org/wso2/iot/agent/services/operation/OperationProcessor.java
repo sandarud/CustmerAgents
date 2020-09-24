@@ -42,6 +42,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.location.Geofence;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
@@ -579,6 +580,42 @@ public class OperationProcessor {
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
         }
+    }
+
+    /**
+     * Set the policy for the detected Geofence transition
+     * @param policyPayload content of the policy
+     * @param policyId Id of the policy
+     * @param transitionType Transition type is fence in or fence out
+     * @throws AndroidAgentException for the errors occurred while applying the policy corrective
+     * bundle
+     */
+    public void setGeofencePolicyBundle(String policyPayload, String policyId, String transitionType)
+            throws AndroidAgentException {
+        String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+        String alreadyAppliedCorrectivePolicy = Preference.getString(context, key);
+        if (alreadyAppliedCorrectivePolicy != null) {
+            String msg = "The corrective policy with ID " + policyId + " is already" +
+                         " applied to the device as a corrective policy of another feature. " +
+                         "Hence avoided applying the policy as a Geofence policy";
+            Log.i(TAG, msg);
+            return;
+        }
+        String appliedGeoPolicy = Preference.getString(context, Constants.APPLIED_GEOFENCE_POLICY);
+        if (appliedGeoPolicy != null) {
+            String appliedGeoPolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+            CommonUtils.revokeCorrectivePolicy(context, appliedGeoPolicy, appliedGeoPolicyKey);
+            Preference.removePreference(context, Constants.APPLIED_GEOFENCE_POLICY);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Revoked previously applied Geofence policy : "+appliedGeoPolicy);
+            }
+        }
+        setCorrectivePolicyBundle(policyPayload, Integer.parseInt(policyId));
+        if (Constants.DEBUG_MODE_ENABLED) {
+            String msg = "Applied Geofence policy for "+transitionType;
+            Log.d(TAG, msg);
+        }
+        Preference.putString(context, Constants.APPLIED_GEOFENCE_POLICY, policyPayload);
     }
 }
 

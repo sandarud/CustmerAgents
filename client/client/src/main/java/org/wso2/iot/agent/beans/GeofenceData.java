@@ -31,8 +31,8 @@ public class GeofenceData implements Serializable {
     private int fenceId;
     private double latitude;
     private double longitude;
-    private int radius;
-    private String fenceName;
+    private float radius;
+    private String name;
     private int compliancePolicyId;
     private int correctivePolicyId;
 
@@ -66,20 +66,20 @@ public class GeofenceData implements Serializable {
         this.longitude = longitude;
     }
 
-    public int getRadius() {
+    public float getRadius() {
         return radius;
     }
 
-    public void setRadius(int radius) {
+    public void setRadius(float radius) {
         this.radius = radius;
     }
 
-    public String getFenceName() {
-        return fenceName;
+    public String getName() {
+        return name;
     }
 
-    public void setFenceName(String fenceName) {
-        this.fenceName = fenceName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getFenceId() {

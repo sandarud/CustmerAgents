@@ -223,6 +223,11 @@ public class Constants {
     public static final int CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION = 3;
     public static final String APPLIED_CORRECTIVE_POLICY_PREFIX = "APPLIED_COR_POL_ID:";
     public static final String APPLIED_CORRECTIVE_POLICY_IDS = "COR_POL_IDS";
+    public static final String GEO_EXIT_ACTIONS = "GEO_EXIT_ACTIONS";
+    public static final String GEO_ENTER_ACTIONS = "GEO_ENTER_ACTIONS";
+    public static final String FENCE_IN = "Fence In";
+    public static final String FENCE_OUT = "Fence Out";
+    public static final String APPLIED_GEOFENCE_POLICY = "APPLIED_GEO_POLICY";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;

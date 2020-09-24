@@ -37,6 +37,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -746,32 +747,63 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public void addGeoFences(Operation operation) {
         //TODO extraction geofence payload from operation
-        GeofenceData geofenceData = new GeofenceData();
-        geofenceData.setFenceName("Pahan fence");
-        geofenceData.setLatitude(6.870366);
-        geofenceData.setLongitude(79.877261);
-        geofenceData.setRadius(1);
-        geofenceData.setExpirationInMillis(-1);
 
-        List<GeofenceData> geofenceDataList = new ArrayList<>();
-        geofenceDataList.add(geofenceData);
-        GeofenceList geoFenceList = new GeofenceList();
-        geoFenceList.setFenceList(geofenceDataList);
-        Context context = getContext();
-        Intent intent = new Intent(context, BackgroundActivity.class);
-        intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceList);
-        CommonUtils.displayNotification(context,
-                                        R.drawable.data_encryption_96,
-                                        context.getResources().getString(R.string.title_geofence_request),
-                                        context.getResources().getString(R.string.msg_geofence_request),
-                                        intent,
-                                        Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                        100); //TODO change to operation code
+
+        JSONObject geoFence = null;
+        //todo change extraction method with the changed payload
+        try {
+            List<GeofenceData> geoFenceDataList = new ArrayList<>();
+            if (operation.getPayLoad() != null) {
+                geoFence = new JSONObject(operation.getPayLoad().toString());
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Geo Fence Payload : " + geoFence.toString());
+                }
+                GeofenceData geofenceData = new GeofenceData();
+                geofenceData.setFenceId(geoFence.getInt(Constants.GeoFence.FENCE_ID));
+                geofenceData.setRadius((float) geoFence.getDouble(Constants.GeoFence.RADIUS));
+                geofenceData.setLatitude(geoFence.getDouble(Constants.GeoFence.LATITUDE));
+                geofenceData.setLongitude(geoFence.getDouble(Constants.GeoFence.LONGITUDE));
+                geofenceData.setName(geoFence.getString(Constants.GeoFence.FENCE_NAME));
+                geofenceData.setExpirationInMillis(-1); //TODO discuss
+                geoFenceDataList.add(geofenceData);
+				/*if (fenceList != null && fenceList.length() > 0) {
+					for (int i = 0; i < fenceList.length(); i++) {
+						JSONObject geoFence = fenceList.getJSONObject(i);
+
+					}
+
+					return operation;
+				} else {
+					String msg = "Geo fence data is empty or null";
+					Log.d(TAG, msg);
+					operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+					throw new AndroidAgentException(msg);
+				}*/
+                GeofenceList geoFenceList = new GeofenceList();
+                geoFenceList.setFenceList(geoFenceDataList);
+                Context context = getContext();
+                Intent intent = new Intent(context, BackgroundActivity.class);
+                intent.putExtra(Constants.OPERATION_ID, operation.getId());
+                intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceList);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                context.getResources().getString(R.string.title_geofence_request),
+                                                context.getResources().getString(R.string.msg_geofence_request),
+                                                intent,
+                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                100); //TODO change to operation code
             /*operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setOperationResponse("Install Cert Operation Successful");
             getResultBuilder().build(operation);*/
 
+            }
+        } catch (JSONException e) {
+            Log.e(TAG, "Geo Fence operation payload parse failed " + geoFence, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+
+        }
     }
 }

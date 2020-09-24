@@ -150,9 +150,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import eu.faircode.netguard.EntgraVpnService;
 import io.entgra.entgrabrowser.BrowserAidlInterface;
@@ -1710,8 +1712,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     op = operationsMapper.getOperation(op);
                     complianceFeature = policyChecker.checkPolicyState(op);
                     result.add(complianceFeature);
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
-                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) &&
+                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode()) &&
+                        !Constants.Operation.GEOFENCE.equals(op.getCode())) {
                         if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                             && !complianceFeature.isCompliance()) {
                             for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
@@ -3544,13 +3547,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void addGeoFences(Operation operation){
-        List<GeofenceData> geoFenceDataList;
+        GeofenceData geoFenceData;
         if (operation.getPayLoad() != null) {
             try {
                 String payLoad =(String) operation.getPayLoad();
                 ObjectMapper mapper = new ObjectMapper();
-                geoFenceDataList = mapper.readValue(payLoad,
-                                                    new TypeReference<List<GeofenceData>>() {});
+                geoFenceData = mapper.readValue(payLoad,
+                                                    new TypeReference<GeofenceData>() {});
+                List<GeofenceData> geoFenceDataList = new ArrayList<>();
+                geoFenceDataList.add(geoFenceData);
                 int locationSetting = Settings.Secure.getInt(context.getContentResolver(),
                                                              Settings.Secure.LOCATION_MODE);
                 if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
@@ -3558,13 +3563,27 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
                                 .LOCATION_MODE, String.valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
                     }
-                    GeofenceRequestManager geofenceRequestManager = new GeofenceRequestManager(context);
-                    boolean isFencesCreated = geofenceRequestManager.createGeoFences(geoFenceDataList);
-                    if (isFencesCreated) {
-                        Toast.makeText(getContext(), "Fences Created", Toast.LENGTH_LONG).show();
+                }
+                GeofenceRequestManager geofenceRequestManager = new GeofenceRequestManager(context);
+                boolean isFencesCreated = geofenceRequestManager.createGeoFences(geoFenceDataList);
+                if (isFencesCreated) {
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                }
+                if (operation.getCorrectiveActionIds() != null && operation.getReactiveActionIds() != null) {
+                    if (!operation.getCorrectiveActionIds().isEmpty() || !operation.getReactiveActionIds().isEmpty()) {
+                        Set<String> reactiveActionIdSet = new HashSet<>(operation.getReactiveActionIds().size());
+                        for (Integer reactiveActionId : operation.getReactiveActionIds()) {
+                            reactiveActionIdSet.add(String.valueOf(reactiveActionId));
+                        }
+                        Preference.putStringSet(context, Constants.GEO_EXIT_ACTIONS, reactiveActionIdSet);
+
+                        Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
+                        for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
+                            correctiveActionIdSet.add(String.valueOf(correctiveActionId));
+                        }
+                        Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, correctiveActionIdSet);
                     }
                 }
-
             } catch (Settings.SettingNotFoundException e) {
                 Log.e(TAG, "Location Mode Setting not available");
             } catch (JsonParseException e) {
