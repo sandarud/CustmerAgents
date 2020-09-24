@@ -109,6 +109,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -275,6 +277,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -432,6 +436,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
@@ -592,6 +598,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "true"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "true"

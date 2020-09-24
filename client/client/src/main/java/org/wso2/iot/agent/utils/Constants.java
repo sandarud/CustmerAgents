@@ -49,6 +49,7 @@ public class Constants {
 
     public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
+    public static final boolean STORE_DEVICE_LOCATION_CONTINUOUSLY = BuildConfig.STORE_DEVICE_LOCATION_CONTINUOUSLY;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
@@ -718,6 +719,7 @@ public class Constants {
         public static final String ALTITUDE = "altitude";
         public static final String TIME_STAMP = "timeStamp";
         public static final String DISTANCE = "distance";
+        public static final String LOCATION = "location";
 
         private LocationInfo() {
             throw new AssertionError();
@@ -867,6 +869,7 @@ public class Constants {
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
+        public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
 
         public static final String CHAT_LIST = "CHAT_LIST";
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";

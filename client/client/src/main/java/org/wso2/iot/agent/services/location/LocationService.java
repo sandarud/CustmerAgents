@@ -36,11 +36,10 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -49,6 +48,7 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
@@ -58,6 +58,7 @@ import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -74,6 +75,7 @@ public class LocationService extends Service implements LocationListener {
     private LocationManager locationManager = null;
     private static final long MIN_DISTANCE_CHANGE_FOR_UPDATES = 1; //If more than 1Km
     private static final long MIN_TIME_BW_UPDATES = 1000 * 60 * 5; //If more than 5 minutes
+    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 60;
     private static final long FASTEST_INTERVAL = 1000 * 60; //Only receive at most once a minute
     private List<String> providers = new ArrayList<>();
     private boolean isUpdateRequested = false;
@@ -271,8 +273,14 @@ public class LocationService extends Service implements LocationListener {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Requesting locations from provider: " + provider);
                         }
-                        locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
-                                MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATE_CONTINUOUSLY,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+
+                        }else {
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        }
                     }
                     isUpdateRequested = true;
                 } else {
@@ -295,14 +303,35 @@ public class LocationService extends Service implements LocationListener {
     @Override
     public void onLocationChanged(Location location) {
         if (location != null) {
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Location changed> lat:" + location.getLatitude()
-                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider() +
-                        "speed: " + location.getSpeed() + "bearing: " + location.bearingTo(location) +
-                        "altitude: " + location.getAltitude() + "distance: " + location.distanceTo(location));
+            JSONArray previousLocationsList = new JSONArray();
+            JSONObject currentLocation = new JSONObject();
+            JSONObject locationData = new JSONObject();
+            String locationPayload = Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
+            try {
+                currentLocation.put(Constants.LocationInfo.TIME_STAMP, System.currentTimeMillis());
+                locationData.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                locationData.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+                currentLocation.put(Constants.LocationInfo.LOCATION, locationData);
+                if (locationPayload == null) {
+                    previousLocationsList.put(currentLocation);
+                } else {
+                    previousLocationsList = new JSONArray(locationPayload);
+                    previousLocationsList.put(currentLocation.toString());
+                }
+                Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, previousLocationsList.toString());
+            } catch (JSONException e) {
+                Log.e(TAG, "Error occurred while creating a location data payload", e);
             }
-            publishLocationInfo(location);
         }
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG,
+                    "Location changed> lat:" + location.getLatitude() + " lon:" + location.getLongitude() + " provider:"
+                            + location.getProvider() + "speed: " + location.getSpeed() + "bearing: " + location
+                            .bearingTo(location) + "altitude: " + location.getAltitude() + "distance: " + location
+                            .distanceTo(location));
+        }
+        publishLocationInfo(location);
     }
 
     @Override
