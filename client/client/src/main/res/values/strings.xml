@@ -73,8 +73,11 @@
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">Your screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
     <string name="policy_violation_password_tail_wp">Your work profile screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
+    <string name="policy_violation_app_usage_tail_screen">Your screen quotas are finished for following apps \n</string>
+    <string name="policy_violation_app_usage_tail_data">Your data quotas are finished for following apps \n</string>
     <string name="policy_violation_title">Device Passcode Settings</string>
     <string name="policy_violation_title_wp">Work Profile Passcode Settings</string>
+    <string name="policy_violation_title_app_usage">App Usage Configuration</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Passcode clearing is not supported in the BYOD enrollment for Android Nougat upwards</string>
@@ -94,6 +97,7 @@
     <string name="error_kiosk_multi_user_apps_not_installed">Configured apps are not installed to display</string>
     <string name="error_kiosk_multi_user_apps_not_configured">No apps configured for user</string>
     <string name="error_network_unavailable">Network connectivity is unavailable. Please check your network connectivity and make sure you are not in power saving mode.</string>
+    <string name="error_no_device_type">Device type not configured. Please contact administrator.</string>
     <string name="error_for_all_unknown_registration_failures">Cannot proceed the registration. Please contact administrator.</string>
     <string name="error_for_fcm_unavailability">Agent will use polling to sync with the server.</string>
     <string name="error_for_all_unknown_authentication_failures">Cannot proceed the authentication. Please contact administrator.</string>

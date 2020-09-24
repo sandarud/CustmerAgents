@@ -38,6 +38,8 @@ import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkRequest;
+import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -59,6 +61,8 @@ import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.util.List;
 
 import static android.os.UserManager.DISALLOW_SAFE_BOOT;
 import static android.os.UserManager.get;
@@ -172,14 +176,31 @@ public class AgentForegroundService extends Service {
                                     String connectedSSID = wifiManager.getConnectionInfo().getSSID();
                                     String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
                                     if (!authorizedSSIDToCompare.equals(connectedSSID)) {
-                                        //to restrict the other unauthorized wifi networks
-                                        wifiManager.disconnect();
-                                        Toast.makeText(getApplicationContext(),
-                                                "Disconnected! Please connect with \"" + authorizedSSID + "\"",
-                                                Toast.LENGTH_SHORT).show();
-                                        Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                        WifiConfiguration conf = new WifiConfiguration();
+                                        conf.SSID = "\"" + authorizedSSID + "\"";   // Please note the
+                                        if (Preference.hasPreferenceKey(getApplicationContext(),
+                                                Constants.PreferenceFlag.WIFI_PASSWORD)) {
+                                            String networkPass = Preference.getString(getApplicationContext(),
+                                                    Constants.PreferenceFlag.WIFI_PASSWORD);
+                                            conf.preSharedKey = "\"" + networkPass + "\"";
+                                        }
+                                        wifiManager.addNetwork(conf);
+                                        List<WifiConfiguration> ssidList = wifiManager.getConfiguredNetworks();
+                                        for( WifiConfiguration configuration : ssidList ) {
+                                            if(configuration.SSID != null && configuration.SSID
+                                                    .equals("\"" + authorizedSSID + "\"")) {
+                                                wifiManager.disconnect();
+                                                wifiManager.enableNetwork(configuration.networkId, true);
+                                                wifiManager.reconnect();
+                                                Toast.makeText(getApplicationContext(),
+                                                        "Connected with \"" + authorizedSSID
+                                                                + "\" Other Wi-Fi networks are not allowed by admin",
+                                                        Toast.LENGTH_SHORT).show();
+                                                break;
+                                            }
+                                        }
                                     } else {
-                                        Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
+                                        Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network. ");
                                     }
                                 }
                             }

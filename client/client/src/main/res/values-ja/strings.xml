@@ -70,8 +70,11 @@
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">画面ロックのパスワードが現在のポリシー要件を満たしていません。パスコードを再設定してください。</string>
     <string name="policy_violation_password_tail_wp">仕事用プロファイルの画面ロックパスワードは現在のポリシー要件を満たしていません。パスコードを再設定してください\ n</string>
+    <string name="policy_violation_app_usage_tail_screen">次のアプリの画面割り当てが完了しました \n</string>
+    <string name="policy_violation_app_usage_tail_data">次のアプリのデータ割り当てが終了しました \n</string>
     <string name="policy_violation_title">デバイスのパスコード設定</string>
     <string name="policy_violation_title_wp">仕事用プロファイルのパスコード設定</string>
+    <string name="policy_violation_title_app_usage">アプリの使用構成</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Android Nougat (7.0 バージョン)のBYOD登録では、パスコードのクリアはサポートされていません</string>
@@ -91,6 +94,7 @@
     <string name="error_kiosk_multi_user_apps_not_installed">設定済みのアプリがインストールされていないため表示出来ません。</string>
     <string name="error_kiosk_multi_user_apps_not_configured">ユーザー向けに設定されたアプリはありません。</string>
     <string name="error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認し、省電力モードになっていないことを確認してください。</string>
+    <string name="error_no_device_type">デバイスタイプが設定されていません。管理者に連絡してください</string>
     <string name="error_for_all_unknown_registration_failures">登録できません。管理者に連絡してください。</string>
     <string name="error_for_fcm_unavailability">エージェントはサーバーと同期するためにポーリングを使用します。</string>
     <string name="error_for_all_unknown_authentication_failures">認証できません。管理者に連絡してください。</string>
