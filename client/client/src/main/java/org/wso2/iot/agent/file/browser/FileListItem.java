@@ -17,12 +17,15 @@
  */
 package org.wso2.iot.agent.file.browser;
 
+import java.util.ArrayList;
+
 public class FileListItem {
 
     private String fileName;
     private String type;
     private String size;
     private String lastModified;
+    private ArrayList<FileListItem> subfiles;
 
     public FileListItem(String name, String type, String size, String lastModified) {
         super();
@@ -30,6 +33,22 @@ public class FileListItem {
         this.type = type;
         this.size = size;
         this.lastModified = lastModified;
+    }
+
+    public FileListItem(String fileName, String type, String size, String lastModified, ArrayList<FileListItem> subfiles) {
+        this.fileName = fileName;
+        this.type = type;
+        this.size = size;
+        this.lastModified = lastModified;
+        this.subfiles = subfiles;
+    }
+
+    public ArrayList<FileListItem> getSubfiles() {
+        return subfiles;
+    }
+
+    public void setSubfiles(ArrayList<FileListItem> subfiles) {
+        this.subfiles = subfiles;
     }
 
     public String getFileName() {
