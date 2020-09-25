@@ -40,6 +40,10 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -53,6 +57,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
@@ -247,7 +253,7 @@ public class LocationService extends Service implements LocationListener {
         if (mFusedLocationClient != null) {
             LocationRequest mLocationRequest = new LocationRequest();
             mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-            mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
+            mLocationRequest.setInterval(1000 * 60);
             mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
 
             // Create LocationSettingsRequest object using location request
@@ -319,8 +325,11 @@ public class LocationService extends Service implements LocationListener {
                     previousLocationsList.put(currentLocation.toString());
                 }
                 Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, previousLocationsList.toString());
+                checkTransition(previousLocationsList);
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location data payload", e);
+            } catch (JsonProcessingException e) {
+                e.printStackTrace();
             }
         }
 
@@ -332,6 +341,74 @@ public class LocationService extends Service implements LocationListener {
                             .distanceTo(location));
         }
         publishLocationInfo(location);
+    }
+
+    private  void checkTransition(JSONArray previousLocationsList)
+            throws JsonProcessingException, JSONException {
+        if (Preference.hasPreferenceKey(getApplicationContext(), "FENCE_DATA")) {
+            String fencePayload = Preference.getString(getApplicationContext(), "FENCE_DATA");
+            ObjectMapper mapper = new ObjectMapper();
+            GeofenceData geoFenceData = mapper.readValue(fencePayload,
+                                                         new TypeReference<GeofenceData>(){});
+            float[] distance = new float[2];
+            int count = 0;
+            if (previousLocationsList.length() > 5) {
+                for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5) ; i--) {
+                    JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i)).getJSONObject("location");
+                    Location.distanceBetween(geoFenceData.getLatitude(),
+                                             geoFenceData.getLongitude(),
+                                             previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                             previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                             distance);
+                    if( distance[0] > geoFenceData.getRadius()){
+                        count++;
+                    } else {
+                        count--;
+                    }
+                }
+                String lastTransition = Preference.getString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
+                if (lastTransition == null) {
+                    if (count == 5) {
+                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE, Constants.GeoFence.TRANSITION_EXIT);
+                        callExit();
+                    } else if (count == -5) {
+                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE, Constants.GeoFence.TRANSITION_ENTER);
+                        callEnter();
+                    }
+                } else {
+                    if (lastTransition.equals(Constants.GeoFence.TRANSITION_ENTER) && count == 5) {
+                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE, Constants.GeoFence.TRANSITION_EXIT);
+                        callExit();
+                    } else if (lastTransition.equals(Constants.GeoFence.TRANSITION_EXIT) && count == -5) {
+                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE, Constants.GeoFence.TRANSITION_ENTER);
+                        callEnter();
+                    }
+                }
+            }
+        }
+    }
+    private void callEnter() {
+        Intent intent2 = new Intent(getApplicationContext(), BackgroundActivity.class);
+        CommonUtils.displayNotification(getApplicationContext(),
+                                        R.drawable.data_encryption_96,
+                                        "Entered Geo fence",
+                                        "You've entered to a geofence",
+                                        intent2,
+                                        Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                        100);
+        Log.i(TAG, "++++++++Enter+++++");
+    }
+
+    private void callExit() {
+        Intent intent2 = new Intent(getApplicationContext(), BackgroundActivity.class);
+        CommonUtils.displayNotification(getApplicationContext(),
+                                        R.drawable.data_encryption_96,
+                                        "Exited from geofence",
+                                        "You've exited from a geofence",
+                                        intent2,
+                                        Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                        100);
+        Log.i(TAG, "=====++++++++EXITED+++++=====");
     }
 
     @Override

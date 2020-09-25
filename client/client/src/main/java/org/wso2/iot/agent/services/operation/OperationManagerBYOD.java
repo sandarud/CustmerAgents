@@ -769,6 +769,7 @@ public class OperationManagerBYOD extends OperationManager {
                 geofenceData.setName(geoFence.getString(Constants.GeoFence.FENCE_NAME));
                 geofenceData.setExpirationInMillis(-1); //TODO discuss
                 geoFenceDataList.add(geofenceData);
+                Preference.putString(getContext(), "FENCE_DATA", geoFence.toString());
 				/*if (fenceList != null && fenceList.length() > 0) {
 					for (int i = 0; i < fenceList.length(); i++) {
 						JSONObject geoFence = fenceList.getJSONObject(i);

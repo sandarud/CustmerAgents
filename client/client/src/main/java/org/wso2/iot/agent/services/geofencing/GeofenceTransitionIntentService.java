@@ -100,9 +100,4 @@ public class GeofenceTransitionIntentService extends BroadcastReceiver {
                                             100);
         }
     }
-
-    /*@Override
-    protected void onHandleIntent(Intent intent) {
-
-    }*/
 }

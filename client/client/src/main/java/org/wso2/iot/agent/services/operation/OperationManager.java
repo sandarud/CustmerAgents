@@ -3551,6 +3551,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (operation.getPayLoad() != null) {
             try {
                 String payLoad =(String) operation.getPayLoad();
+                Preference.putString(context,"FENCE_DATA", payLoad);
                 ObjectMapper mapper = new ObjectMapper();
                 geoFenceData = mapper.readValue(payLoad,
                                                     new TypeReference<GeofenceData>() {});

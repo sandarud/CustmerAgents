@@ -1212,5 +1212,8 @@ public class Constants {
         public static final String FENCE_ID = "fenceId";
         public static final String COMPLIANCE_POLICY_ID = "compliancePolicyId";
         public static final String CORRECTIVE_POLICY_ID = "correctivePolicyId";
+        public static final String TRANSITION_ENTER = "TRANSITION_ENTER";
+        public static final String TRANSITION_EXIT = "TRANSITION_EXIT";
+        public static final String LAST_GEO_TRANSITION_TYPE = "LAST_GEO_TRANSITION";
     }
 }
