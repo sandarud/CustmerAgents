@@ -2112,9 +2112,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-
-
-
     public static String getOperationResponseFromLogcat(Context context, String logcat) throws IOException {
         File logcatFile = new File(logcat);
         if (logcatFile.exists() && logcatFile.canRead()) {
@@ -2379,8 +2376,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-
-
     /**
      * Process input inject operation
      *
@@ -2454,8 +2449,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         operation.setOperationResponse("Remote Input does not support");
         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
     }
-
-
 
     /**
      * Inject input to device
@@ -3563,7 +3556,4 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     "Android 5 and onwards");
         }
     }
-
-
-
 }

@@ -28,6 +28,8 @@ import android.os.Build;
 import android.os.Environment;
 import android.util.Log;
 
+import com.google.gson.Gson;
+
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
@@ -49,6 +51,8 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Map;
 
 /**
  * Class for handling web socket sessions
@@ -178,28 +182,20 @@ public class WebSocketSessionHandler {
                         }
                         break;
                     case Constants.Operation.FILE_SYSTEM_SERVICE:
-                        try {
-                            Log.d("command","recieved");
-                            ArrayList<ArrayList<FileListItem>> fileSystem=new ArrayList<>();
-                            File root=new File(Environment.getExternalStorageDirectory().getAbsolutePath());
-                            File[] files=root.listFiles();
-                            ArrayList<FileListItem> fileListItems=new ArrayList<>();
-                            for (File file: files){
-                                    fileListItems=FileBrowserUtils.getFileAndFolders(file.getPath());
-                                    fileSystem.add(fileListItems);
-                            }
-                            for(int i=0;i<fileSystem.size();i++){
-                                ArrayList<FileListItem> files1=new ArrayList<>();
-                                files1=fileSystem.get(i);
-                                for(int j=0 ;j<files1.size();j++){
-                                    Log.i("file",files1.get(j).getFileName());
-                                }
-                            }
-                        }catch(Exception e){
-                            Log.i("error","not processed");
-                            operation.setOperationResponse("Unable to fetch the files. "+e.getMessage());
-                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        File root = new File(Environment.getExternalStorageDirectory().getAbsolutePath());
+                        ArrayList<FileListItem> fileListItems = new ArrayList<>();
+                        ArrayList<FileListItem> sdCardFiles = new ArrayList<>();
+                        fileListItems = FileBrowserUtils.getFileAndFolders(root.getPath());
+                        String extStorageState = Environment.getExternalStorageState();
+                        if (Environment.MEDIA_MOUNTED.equals(extStorageState)) {
+                            File sdCard = context.getExternalFilesDir(null);
+                            sdCardFiles = FileBrowserUtils.getFileAndFolders(sdCard.getPath());
                         }
+                        fileListItems.addAll(sdCardFiles);
+                        String json = new Gson().toJson(fileListItems);
+                        operation.setOperationResponse(json);
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
