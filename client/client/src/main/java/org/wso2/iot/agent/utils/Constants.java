@@ -228,6 +228,8 @@ public class Constants {
     public static final String FENCE_IN = "Fence In";
     public static final String FENCE_OUT = "Fence Out";
     public static final String APPLIED_GEOFENCE_POLICY = "APPLIED_GEO_POLICY";
+    public static final String CORRECTIVE_EMAIL = "CORRECTIVE_EMAIL";
+    public static final String CORRECTIVE_EMAIL_ENABLED = "EMAIL_ENABLED";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -551,6 +553,7 @@ public class Constants {
 
         //Geofence Operation
         public static final String GEOFENCE = "GEOFENCE_POLICY";
+        public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
 
         private Operation() {
             throw new AssertionError();
@@ -1215,5 +1218,8 @@ public class Constants {
         public static final String TRANSITION_ENTER = "TRANSITION_ENTER";
         public static final String TRANSITION_EXIT = "TRANSITION_EXIT";
         public static final String LAST_GEO_TRANSITION_TYPE = "LAST_GEO_TRANSITION";
+        public static final String TRANSITION_DETECTION = "GEO_TRANSITION";
+        public static final String TRANSITION_TYPE = "TRANSITION_TYPE";
+        public static final String FENCE_DATA = "FENCE_DATA";
     }
 }

@@ -3551,7 +3551,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (operation.getPayLoad() != null) {
             try {
                 String payLoad =(String) operation.getPayLoad();
-                Preference.putString(context,"FENCE_DATA", payLoad);
                 ObjectMapper mapper = new ObjectMapper();
                 geoFenceData = mapper.readValue(payLoad,
                                                     new TypeReference<GeofenceData>() {});
@@ -3560,39 +3559,32 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 int locationSetting = Settings.Secure.getInt(context.getContentResolver(),
                                                              Settings.Secure.LOCATION_MODE);
                 if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
-                    if (devicePolicyManager != null) {
+                    if (devicePolicyManager != null && devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                         devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
                                 .LOCATION_MODE, String.valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
+                    } else {
+                        Log.e(TAG, "Device Policy Manager in null or App is not owned by Device " +
+                                   "Owner");
+                        return;
                     }
                 }
-                GeofenceRequestManager geofenceRequestManager = new GeofenceRequestManager(context);
-                boolean isFencesCreated = geofenceRequestManager.createGeoFences(geoFenceDataList);
-                if (isFencesCreated) {
-                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                }
-                if (operation.getCorrectiveActionIds() != null && operation.getReactiveActionIds() != null) {
-                    if (!operation.getCorrectiveActionIds().isEmpty() || !operation.getReactiveActionIds().isEmpty()) {
-                        Set<String> reactiveActionIdSet = new HashSet<>(operation.getReactiveActionIds().size());
-                        for (Integer reactiveActionId : operation.getReactiveActionIds()) {
-                            reactiveActionIdSet.add(String.valueOf(reactiveActionId));
-                        }
-                        Preference.putStringSet(context, Constants.GEO_EXIT_ACTIONS, reactiveActionIdSet);
-
-                        Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
-                        for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
-                            correctiveActionIdSet.add(String.valueOf(correctiveActionId));
-                        }
-                        Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, correctiveActionIdSet);
-                    }
-                }
+                new GeofenceRequestManager(context).createGeoFences(geoFenceDataList);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                CommonUtils.storeGeoFenceActions(operation, context);
             } catch (Settings.SettingNotFoundException e) {
                 Log.e(TAG, "Location Mode Setting not available");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
             } catch (JsonParseException e) {
-                e.printStackTrace();
-            } catch (JsonMappingException e) {
-                e.printStackTrace();
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
             } catch (IOException e) {
-                e.printStackTrace();
+                Log.e(TAG, "Error occurred while parsing Geo Fence policy payload stream to " +
+                           "GeoFenceData.");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
             }
         }
     }

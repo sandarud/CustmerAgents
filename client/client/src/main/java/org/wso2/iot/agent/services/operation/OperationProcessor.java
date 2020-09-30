@@ -391,6 +391,8 @@ public class OperationProcessor {
                 String key = Constants.CORRECTIVE_POLICY_PREFIX
                         .concat(String.valueOf(policyId));
                 Preference.putString(context, key, operation.getPayLoad().toString());
+            } else if (Constants.Operation.CORRECTIVE_ACTION_EMAIL.equals(operation.getCode())) {
+                Preference.putString(context, Constants.CORRECTIVE_EMAIL, Constants.CORRECTIVE_EMAIL_ENABLED);
             }
             //Add check for another corrective types in future implementations
         }

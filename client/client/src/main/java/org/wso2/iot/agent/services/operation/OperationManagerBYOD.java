@@ -749,11 +749,7 @@ public class OperationManagerBYOD extends OperationManager {
     @Override
     @SuppressWarnings("unchecked")
     public void addGeoFences(Operation operation) {
-        //TODO extraction geofence payload from operation
-
-
         JSONObject geoFence = null;
-        //todo change extraction method with the changed payload
         try {
             List<GeofenceData> geoFenceDataList = new ArrayList<>();
             if (operation.getPayLoad() != null) {
@@ -767,22 +763,8 @@ public class OperationManagerBYOD extends OperationManager {
                 geofenceData.setLatitude(geoFence.getDouble(Constants.GeoFence.LATITUDE));
                 geofenceData.setLongitude(geoFence.getDouble(Constants.GeoFence.LONGITUDE));
                 geofenceData.setName(geoFence.getString(Constants.GeoFence.FENCE_NAME));
-                geofenceData.setExpirationInMillis(-1); //TODO discuss
+                geofenceData.setExpirationInMillis(-1);
                 geoFenceDataList.add(geofenceData);
-                Preference.putString(getContext(), "FENCE_DATA", geoFence.toString());
-				/*if (fenceList != null && fenceList.length() > 0) {
-					for (int i = 0; i < fenceList.length(); i++) {
-						JSONObject geoFence = fenceList.getJSONObject(i);
-
-					}
-
-					return operation;
-				} else {
-					String msg = "Geo fence data is empty or null";
-					Log.d(TAG, msg);
-					operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-					throw new AndroidAgentException(msg);
-				}*/
                 GeofenceList geoFenceList = new GeofenceList();
                 geoFenceList.setFenceList(geoFenceDataList);
                 Context context = getContext();
@@ -796,15 +778,14 @@ public class OperationManagerBYOD extends OperationManager {
                                                 intent,
                                                 Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
                                                 100); //TODO change to operation code
-            /*operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            operation.setOperationResponse("Install Cert Operation Successful");
-            getResultBuilder().build(operation);*/
-
+                CommonUtils.storeGeoFenceActions(operation, context);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setOperationResponse("Install Cert Operation Successful");
+                getResultBuilder().build(operation);
             }
         } catch (JSONException e) {
             Log.e(TAG, "Geo Fence operation payload parse failed " + geoFence, e);
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-
         }
     }
 }
