@@ -1504,6 +1504,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public String getFileSystem(){
+        File root = new File(Environment.getExternalStorageDirectory().getAbsolutePath());
+        ArrayList<FileListItem> fileListItems = new ArrayList<>();
+        ArrayList<FileListItem> sdCardFiles = new ArrayList<>();
+        fileListItems = FileBrowserUtils.getFileAndFolders(root.getPath());
+        String extStorageState = Environment.getExternalStorageState();
+        if (Environment.MEDIA_MOUNTED.equals(extStorageState)) {
+            File sdCard = context.getExternalFilesDir(null);
+            sdCardFiles = FileBrowserUtils.getFileAndFolders(sdCard.getPath());
+        }
+        fileListItems.addAll(sdCardFiles);
+        String json = new Gson().toJson(fileListItems);
+        return json;
+    }
+
     /**
      * Mute the device.
      *

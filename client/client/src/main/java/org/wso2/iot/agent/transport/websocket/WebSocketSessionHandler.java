@@ -26,6 +26,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Environment;
+import android.os.FileObserver;
 import android.util.Log;
 
 import com.google.gson.Gson;
@@ -38,6 +39,7 @@ import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
+import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
@@ -51,8 +53,6 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Map;
 
 /**
  * Class for handling web socket sessions
@@ -68,6 +68,7 @@ public class WebSocketSessionHandler {
     private static final Object instance_lock = new Object();
     private final OperationManager operationManager;
     private final Object writeLockObject = new Object();
+    private RecursiveFileObserver recursiveFileObserver;
 
     /**
      * Default constructor for the WebSocketSessionHandler.
@@ -183,17 +184,27 @@ public class WebSocketSessionHandler {
                         break;
                     case Constants.Operation.FILE_SYSTEM_SERVICE:
                         File root = new File(Environment.getExternalStorageDirectory().getAbsolutePath());
-                        ArrayList<FileListItem> fileListItems = new ArrayList<>();
-                        ArrayList<FileListItem> sdCardFiles = new ArrayList<>();
-                        fileListItems = FileBrowserUtils.getFileAndFolders(root.getPath());
-                        String extStorageState = Environment.getExternalStorageState();
-                        if (Environment.MEDIA_MOUNTED.equals(extStorageState)) {
-                            File sdCard = context.getExternalFilesDir(null);
-                            sdCardFiles = FileBrowserUtils.getFileAndFolders(sdCard.getPath());
-                        }
-                        fileListItems.addAll(sdCardFiles);
-                        String json = new Gson().toJson(fileListItems);
-                        operation.setOperationResponse(json);
+                        recursiveFileObserver = new RecursiveFileObserver(root.getPath()) {
+                            @Override
+                            public void onEvent(int event, String path) {
+                                super.onEvent(event, path);
+                                if (path != null) {
+                                    if (event == FileObserver.CREATE || event == FileObserver.DELETE || event == FileObserver.MODIFY ||
+                                            event == FileObserver.MOVED_TO || event == FileObserver.MOVE_SELF || event == FileObserver.MOVED_FROM ||
+                                            event == FileObserver.DELETE_SELF) {
+                                        operation.setOperationResponse(operationManager.getFileSystem());
+                                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                                        try {
+                                            WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                                        } catch (TransportHandlerException e) {
+                                            e.printStackTrace();
+                                        }
+                                    }
+                                }
+                            }
+                        };
+                        recursiveFileObserver.startWatching();
+                        operation.setOperationResponse(operationManager.getFileSystem());
                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
@@ -220,6 +231,7 @@ public class WebSocketSessionHandler {
         if (androidWebSocketClient != null && androidWebSocketClient.getConnection() != null &&
                 androidWebSocketClient.getConnection().isOpen()) {
             androidWebSocketClient.close();
+            recursiveFileObserver.stopWatching();
         }
         context.stopService(new Intent(context, ScreenSharingService.class));
     }
