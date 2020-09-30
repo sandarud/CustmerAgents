@@ -42,6 +42,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.location.Geofence;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
@@ -363,6 +364,14 @@ public class OperationProcessor {
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                 operationManager.setEnterpriseFactoryResetProtection(operation);
                 break;
+            case Constants.Operation.GEOFENCE:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.addGeoFences(operation);
+                } else {
+                    operation.setOperationResponse("Not supported");
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultBuilder().build(operation);
+                }
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
@@ -382,6 +391,8 @@ public class OperationProcessor {
                 String key = Constants.CORRECTIVE_POLICY_PREFIX
                         .concat(String.valueOf(policyId));
                 Preference.putString(context, key, operation.getPayLoad().toString());
+            } else if (Constants.Operation.CORRECTIVE_ACTION_EMAIL.equals(operation.getCode())) {
+                Preference.putString(context, Constants.CORRECTIVE_EMAIL, Constants.CORRECTIVE_EMAIL_ENABLED);
             }
             //Add check for another corrective types in future implementations
         }
@@ -451,7 +462,7 @@ public class OperationProcessor {
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
-                    if (!op.getCode().contains("POLICY") && !op.getCode()
+                    /*if (!op.getCode().contains("POLICY") && !op.getCode()
                             .equals(Constants.Operation.POLICY_MONITOR)) {
                         Set<String> idSet = new HashSet<>();
                         List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
@@ -463,7 +474,7 @@ public class OperationProcessor {
                                 Preference.putStringSet(context, op.getCode(), idSet);
                             }
                         }
-                    }
+                    }*/
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
@@ -571,6 +582,42 @@ public class OperationProcessor {
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
         }
+    }
+
+    /**
+     * Set the policy for the detected Geofence transition
+     * @param policyPayload content of the policy
+     * @param policyId Id of the policy
+     * @param transitionType Transition type is fence in or fence out
+     * @throws AndroidAgentException for the errors occurred while applying the policy corrective
+     * bundle
+     */
+    public void setGeofencePolicyBundle(String policyPayload, String policyId, String transitionType)
+            throws AndroidAgentException {
+        String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+        String alreadyAppliedCorrectivePolicy = Preference.getString(context, key);
+        if (alreadyAppliedCorrectivePolicy != null) {
+            String msg = "The corrective policy with ID " + policyId + " is already" +
+                         " applied to the device as a corrective policy of another feature. " +
+                         "Hence avoided applying the policy as a Geofence policy";
+            Log.i(TAG, msg);
+            return;
+        }
+        String appliedGeoPolicy = Preference.getString(context, Constants.APPLIED_GEOFENCE_POLICY);
+        if (appliedGeoPolicy != null) {
+            String appliedGeoPolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+            CommonUtils.revokeCorrectivePolicy(context, appliedGeoPolicy, appliedGeoPolicyKey);
+            Preference.removePreference(context, Constants.APPLIED_GEOFENCE_POLICY);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Revoked previously applied Geofence policy : "+appliedGeoPolicy);
+            }
+        }
+        setCorrectivePolicyBundle(policyPayload, Integer.parseInt(policyId));
+        if (Constants.DEBUG_MODE_ENABLED) {
+            String msg = "Applied Geofence policy for "+transitionType;
+            Log.d(TAG, msg);
+        }
+        Preference.putString(context, Constants.APPLIED_GEOFENCE_POLICY, policyPayload);
     }
 }
 

@@ -61,6 +61,7 @@ public class Operation implements Serializable {
     private Object payLoad;
     private String operationResponse;
     private List<Integer> correctiveActionIds;
+    private List<Integer> reactiveActionIds;
 
     public Operation() {
     }
@@ -164,5 +165,13 @@ public class Operation implements Serializable {
 
     public void setCorrectiveActionIds(List<Integer> correctiveActionIds) {
         this.correctiveActionIds = correctiveActionIds;
+    }
+
+    public List<Integer> getReactiveActionIds() {
+        return reactiveActionIds;
+    }
+
+    public void setReactiveActionIds(List<Integer> reactiveActionIds) {
+        this.reactiveActionIds = reactiveActionIds;
     }
 }

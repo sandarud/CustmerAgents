@@ -389,4 +389,7 @@
     <string name="chat_initiate_negative_button">番号</string>
     <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています…</string>
 
+    <string name="title_geofence_request">ジオフェンスを作成</string>
+    <string name="msg_geofence_request">組織の管理者がモバイルでジオフェンスを作成したいと考えています</string>
+
 </resources>

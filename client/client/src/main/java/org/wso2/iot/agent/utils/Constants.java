@@ -223,6 +223,13 @@ public class Constants {
     public static final int CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION = 3;
     public static final String APPLIED_CORRECTIVE_POLICY_PREFIX = "APPLIED_COR_POL_ID:";
     public static final String APPLIED_CORRECTIVE_POLICY_IDS = "COR_POL_IDS";
+    public static final String GEO_EXIT_ACTIONS = "GEO_EXIT_ACTIONS";
+    public static final String GEO_ENTER_ACTIONS = "GEO_ENTER_ACTIONS";
+    public static final String FENCE_IN = "Fence In";
+    public static final String FENCE_OUT = "Fence Out";
+    public static final String APPLIED_GEOFENCE_POLICY = "APPLIED_GEO_POLICY";
+    public static final String CORRECTIVE_EMAIL = "CORRECTIVE_EMAIL";
+    public static final String CORRECTIVE_EMAIL_ENABLED = "EMAIL_ENABLED";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -332,6 +339,9 @@ public class Constants {
     public static final String BLUETOOTH_DEVICES = "bluetooth-devices";
     public static final String WHITELIST = "WHITELIST";
     public static final String BLACKLIST = "BLACKLIST";
+
+    //Geofence
+    public static final int GEOFENCE_OPERATION = 1800;
 
     /**
      * Log publishers
@@ -540,6 +550,10 @@ public class Constants {
         public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
         public static final String POLICY_ACTIONS = "POLICY_ACTIONS";
         public static final String CORRECTIVE_ACTION_POLICY = "POLICY_ACTION";
+
+        //Geofence Operation
+        public static final String GEOFENCE = "GEOFENCE_POLICY";
+        public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
 
         private Operation() {
             throw new AssertionError();
@@ -1185,4 +1199,27 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
+
+    /**
+     * Geofence operation specific constants.
+     */
+    public final class GeoFence {
+        public static final String GEOFENCE_NOTIFICATION_TAG = "geofence_install_request";
+        public static final String LONGITUDE = "longitude";
+        public static final String LATITUDE = "latitude";
+        public static final String RADIUS = "radius";
+        public static final String FENCE_NAME = "name";
+        public static final String FENCE_EXPIRATION_MILLIS = "EXPIRE_TIME";
+        public static final String GEOFENCE_LIST = "FENCE_LIST";
+        public static final String GEOFENCE_PAYLOAD = "GEOFENCE_PAYLOAD";
+        public static final String FENCE_ID = "fenceId";
+        public static final String COMPLIANCE_POLICY_ID = "compliancePolicyId";
+        public static final String CORRECTIVE_POLICY_ID = "correctivePolicyId";
+        public static final String TRANSITION_ENTER = "TRANSITION_ENTER";
+        public static final String TRANSITION_EXIT = "TRANSITION_EXIT";
+        public static final String LAST_GEO_TRANSITION_TYPE = "LAST_GEO_TRANSITION";
+        public static final String TRANSITION_DETECTION = "GEO_TRANSITION";
+        public static final String TRANSITION_TYPE = "TRANSITION_TYPE";
+        public static final String FENCE_DATA = "FENCE_DATA";
+    }
 }

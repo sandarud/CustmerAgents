@@ -67,11 +67,14 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
@@ -104,6 +107,7 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
@@ -123,6 +127,8 @@ import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
+import org.wso2.iot.agent.services.InputMethodEditor;
+import org.wso2.iot.agent.services.geofencing.GeofenceRequestManager;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -144,9 +150,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import eu.faircode.netguard.EntgraVpnService;
 import io.entgra.entgrabrowser.BrowserAidlInterface;
@@ -1704,8 +1712,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     op = operationsMapper.getOperation(op);
                     complianceFeature = policyChecker.checkPolicyState(op);
                     result.add(complianceFeature);
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
-                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) &&
+                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode()) &&
+                        !Constants.Operation.GEOFENCE.equals(op.getCode())) {
                         if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                             && !complianceFeature.isCompliance()) {
                             for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
@@ -1727,8 +1736,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         } else if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                                    && complianceFeature.isCompliance()) {
                             if (Preference.hasPreferenceKey(context, op.getCode())) {
-                                Set<String> idSet = Preference.getStringSet(context, op.getCode());
-                                for (String id : idSet) {
+                                List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
+                                //Set<String> idSet = Preference.getStringSet(context, op.getCode
+                                // ());
+                                for (Integer id : correctiveActionIds) {
                                     String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
                                             .concat(String.valueOf(id));
                                     String appliedCorrectivePolicy = Preference.getString(context, key);
@@ -1740,6 +1751,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                         }
                                         CommonUtils.revokeCorrectivePolicy(context,
                                                                            appliedCorrectivePolicy, key);
+                                    }
+                                }
+                            }
+                            for (Integer reactiveActionId : op.getReactiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(reactiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, reactiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
                                     }
                                 }
                             }
@@ -3516,6 +3543,50 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
         policy.setCompliance(false);
         return policy;
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void addGeoFences(Operation operation){
+        GeofenceData geoFenceData;
+        if (operation.getPayLoad() != null) {
+            try {
+                String payLoad =(String) operation.getPayLoad();
+                ObjectMapper mapper = new ObjectMapper();
+                geoFenceData = mapper.readValue(payLoad,
+                                                    new TypeReference<GeofenceData>() {});
+                List<GeofenceData> geoFenceDataList = new ArrayList<>();
+                geoFenceDataList.add(geoFenceData);
+                int locationSetting = Settings.Secure.getInt(context.getContentResolver(),
+                                                             Settings.Secure.LOCATION_MODE);
+                if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
+                    if (devicePolicyManager != null && devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
+                                .LOCATION_MODE, String.valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
+                    } else {
+                        Log.e(TAG, "Device Policy Manager in null or App is not owned by Device " +
+                                   "Owner");
+                        return;
+                    }
+                }
+                new GeofenceRequestManager(context).createGeoFences(geoFenceDataList);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                CommonUtils.storeGeoFenceActions(operation, context);
+            } catch (Settings.SettingNotFoundException e) {
+                Log.e(TAG, "Location Mode Setting not available");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
+            } catch (JsonParseException e) {
+                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
+            } catch (IOException e) {
+                Log.e(TAG, "Error occurred while parsing Geo Fence policy payload stream to " +
+                           "GeoFenceData.");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
+            }
+        }
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)

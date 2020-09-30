@@ -42,6 +42,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.Constants;
@@ -158,6 +159,8 @@ public class PolicyOperationsMapper {
 				return buildUserPeripherals(operation);
 			case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
 				return buildEnterpriseFactoryResetProtectionOperation(operation);
+			case Constants.Operation.GEOFENCE :
+				return operation;
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -342,5 +345,59 @@ public class PolicyOperationsMapper {
 	private Operation buildEnterpriseFactoryResetProtectionOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
+	}
+
+	/**
+	 * Extracts the payload from policy bundle and create an operation object for
+	 * create geo fences on the device
+	 *
+	 * @param operation operation object that has the policy payload
+	 * @return @{@link Operation} object
+	 * @throws AndroidAgentException if any issues arise while the payload parsing
+	 */
+	private Operation buildGeoFenceOperation(Operation operation) throws AndroidAgentException {
+		List<GeofenceData> geoFenceDataList = new ArrayList<>();
+		JSONObject geoFence = null;
+		//todo change extraction method with the changed payload
+		try {
+			if (operation.getPayLoad() != null) {
+				geoFence = new JSONObject(operation.getPayLoad().toString());
+				if (Constants.DEBUG_MODE_ENABLED) {
+					Log.d(TAG, "Geo Fence Payload : " + geoFence.toString());
+				}
+				GeofenceData geofenceData = new GeofenceData();
+				geofenceData.setFenceId(geoFence.getInt(Constants.GeoFence.FENCE_ID));
+				geofenceData.setRadius((float) geoFence.getDouble(Constants.GeoFence.RADIUS));
+				geofenceData.setLatitude(geoFence.getDouble(Constants.GeoFence.LATITUDE));
+				geofenceData.setLongitude(geoFence.getDouble(Constants.GeoFence.LONGITUDE));
+				geofenceData.setName(geoFence.getString(Constants.GeoFence.FENCE_NAME));
+				geofenceData.setExpirationInMillis(-1); //TODO discuss
+				geoFenceDataList.add(geofenceData);
+				/*if (fenceList != null && fenceList.length() > 0) {
+					for (int i = 0; i < fenceList.length(); i++) {
+						JSONObject geoFence = fenceList.getJSONObject(i);
+
+					}
+
+					return operation;
+				} else {
+					String msg = "Geo fence data is empty or null";
+					Log.d(TAG, msg);
+					operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+					throw new AndroidAgentException(msg);
+				}*/
+				operation.setPayLoad(new Gson().toJson(geoFenceDataList));
+				return operation;
+			} else {
+				String msg = "Geo fence payload is null";
+				Log.d(TAG, msg);
+				operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+				throw new AndroidAgentException(msg);
+			}
+		} catch (JSONException e) {
+			Log.e(TAG, "Geo Fence operation payload parse failed " + geoFence, e);
+			operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+			throw new AndroidAgentException("Error occurred while parsing geo fence payload.", e);
+		}
 	}
 }
