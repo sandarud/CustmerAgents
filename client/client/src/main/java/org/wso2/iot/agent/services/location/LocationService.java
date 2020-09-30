@@ -390,8 +390,8 @@ public class LocationService extends Service implements LocationListener, APIRes
                 GeofenceData geoFenceData = mapper.readValue(fencePayload,
                                                              new TypeReference<GeofenceData>(){});
                 float[] distance = new float[2];
-                for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5) ; i--) {
-                    JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i)).getJSONObject("location");
+                for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
+                    JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
                     Location.distanceBetween(geoFenceData.getLatitude(),
                                              geoFenceData.getLongitude(),
                                              previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
