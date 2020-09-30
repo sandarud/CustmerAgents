@@ -231,6 +231,20 @@ public class WebSocketSessionHandler {
                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
+                    case Constants.Operation.DELETE_FILE:
+                        String path=operation.getPayLoad().toString();
+                        File fdelete = new File(path);
+                        if (fdelete.exists()) {
+                            if (fdelete.delete()) {
+                                operation.setOperationResponse("File Deleted Successfully");
+                                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                            } else {
+                                operation.setOperationResponse("This File Cannot be Deleted");
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                            }
+                        }
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);

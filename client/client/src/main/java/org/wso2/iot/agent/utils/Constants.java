@@ -419,6 +419,7 @@ public class Constants {
      * Operation IDs
      */
     public static final class Operation {
+        public static final String DELETE_FILE="DELETE_FILE_FROM_DEVICE";
         public static final String FILE_SYSTEM_SERVICE="GET_FILE_SYSTEM";
         public static final String FILE_DOWNLOAD = "FILE_UPLOAD_TO_THE_DEVICE";
         public static final String FILE_UPLOAD = "FILE_DOWNLOAD_FROM_THE_DEVICE";
