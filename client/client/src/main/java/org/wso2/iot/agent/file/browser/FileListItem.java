@@ -27,6 +27,7 @@ public class FileListItem {
     private String lastModified;
     private ArrayList<FileListItem> subfiles;
 
+
     public FileListItem(String name, String type, String size, String lastModified) {
         super();
         this.fileName = name;
