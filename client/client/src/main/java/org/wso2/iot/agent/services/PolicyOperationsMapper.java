@@ -149,7 +149,7 @@ public class PolicyOperationsMapper {
 				return operation;
 			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
 				return buildDisplayMessageOperation(operation);
-			case Constants.Operation.APPLICATION_LIST:
+			case Constants.Operation.APP_USAGE:
 				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);

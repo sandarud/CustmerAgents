@@ -69,6 +69,9 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -79,8 +82,10 @@ import java.util.List;
 import java.util.Timer;
 import java.util.TimerTask;
 
+import io.entgra.entgrabrowser.BrowserAidlInterface;
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.IResultCallback;
+import eu.faircode.netguard.IFirewall;
 
 import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
@@ -286,6 +291,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
 
         RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
+        //configureFirewall();
     }
 
     private void startOfflineUnRegister() {

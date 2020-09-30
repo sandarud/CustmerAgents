@@ -423,6 +423,7 @@ public class Constants {
         public static final String CLEAR_PASSWORD = "CLEAR_PASSWORD";
         public static final String WIPE_DATA = "WIPE_DATA";
         public static final String APPLICATION_LIST = "APPLICATION_LIST";
+        public static final String APP_USAGE = "APP_USAGE";
         public static final String SERVER_VERSION = "SERVER_VERSION";
         public static final String CHANGE_LOCK_CODE = "CHANGE_LOCK_CODE";
         public static final String INSTALL_APPLICATION = "INSTALL_APPLICATION";
@@ -1148,6 +1149,13 @@ public class Constants {
         public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
     }
 
+    public static final class FIREWALL {
+        public static final String FIREWALL_PACKAGE = "eu.faircode.netguard";
+        public static final String FIREWALL_RESTART_BROADCAST = "eu.faircode.netguard.Restart";
+        public static final String FIREWALL_RESTART_SERVICE_CALL = "eu.faircode.netguard.service.call";
+        public static final String FIREWALL_SERVICE_COMMAND = "eu.faircode.FIREWALL_SERVICE_COMMAND.service.call";
+    }
+
     public static final class ServerVersion {
         public static final int IOTS_350 = 350;
         public static final int IOTS_380 = 380;
@@ -1182,7 +1190,7 @@ public class Constants {
     public static final String BLOCK_NET_USAGE_ENABLE = "isBlockNetUsageEnabled";
     public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
     public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
-    public static final String BLOCK_NET_USAGE_RESTRICTION_ALLOW = "allow";
+    public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
     public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
     public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
     public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
@@ -1199,6 +1207,9 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
+    public static final String APPLY_APP_USAGE_POLICY = "APPLY_APP_USAGE_POLICY";
+    public static final String REMOVE_APP_USAGE_POLICY = "REMOVE_APP_USAGE_POLICY";
+    public static final String START_FIREWALL_VPN = "START_FIREWALL_VPN";
 
     /**
      * Geofence operation specific constants.

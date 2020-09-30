@@ -102,6 +102,9 @@ public class OperationProcessor {
             case Constants.Operation.APPLICATION_LIST:
                 operationManager.getApplicationList(operation);
                 break;
+            case Constants.Operation.APP_USAGE:
+                operationManager.setAppUsage(operation);
+                break;
             case Constants.Operation.SERVER_VERSION:
                 operationManager.setServerVersion(operation);
                 break;

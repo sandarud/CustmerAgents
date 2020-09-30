@@ -166,6 +166,13 @@
                 android:name="android.app.device_admin"
                 android:resource="@xml/agent_device_admin" />
         </receiver>
+        <receiver
+            android:name=".services.FirewallStatusReciever"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="eu.faircode.netguard.Restart" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".services.AlarmReceiver" />
         <receiver android:name=".events.EventAlarmReceiver" />
         <receiver android:name=".utils.FileUploadReceiver" />
@@ -258,6 +265,7 @@
         <service android:name=".services.kiosk.KioskUnlockService" />
 
         <activity android:name=".activities.AlreadyRegisteredActivity" />
+        <activity android:name=".activities.FirewallStatusActivity" />
         <activity
             android:name=".activities.AuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />

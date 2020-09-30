@@ -103,7 +103,7 @@ public class PolicyComplianceChecker {
                 return operationManager.checkEnrollmentAppInstallPolicy(operation, policy);
             case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
                 return operationManager.checkDisplayMessagePolicy(operation, policy);
-            case Constants.Operation.APPLICATION_LIST:
+            case Constants.Operation.APP_USAGE:
                 return operationManager.checkAppUsageTimeConfigurationPolicy(policy);
             case Constants.Operation.USER_PERIPHERALS:
                 return operationManager.checkUserPeripheralsPolicy(operation, policy);

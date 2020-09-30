@@ -54,8 +54,10 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.LockActivity;
+import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -384,6 +386,12 @@ public class AgentForegroundService extends Service {
                     bluetoothStatusReceiver = new BluetoothStatusReceiver();
                     registerReceiver(bluetoothStatusReceiver, intentFilter);
                     break;
+                case Constants.FIREWALL.FIREWALL_RESTART_SERVICE_CALL:
+                    Intent ringInt = new Intent(this, FirewallStatusActivity.class);
+                    ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                            Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
+                    this.startActivity(ringInt);
+                    break;
                 case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION:
                     if (bluetoothStatusReceiver != null) {
                         unregisterReceiver(bluetoothStatusReceiver);
@@ -411,6 +419,11 @@ public class AgentForegroundService extends Service {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             startService(serviceIntent);
         }
+
+
+        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
+        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        registerReceiver(firewallStatusReciever, intentFilter);
 
         isServiceRunning = true;
         mHandler.post(syncMessages);
