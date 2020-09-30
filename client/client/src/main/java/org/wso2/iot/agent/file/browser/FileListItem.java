@@ -26,6 +26,7 @@ public class FileListItem {
     private String size;
     private String lastModified;
     private ArrayList<FileListItem> subfiles;
+    private String filePath;
 
 
     public FileListItem(String name, String type, String size, String lastModified) {
@@ -36,12 +37,29 @@ public class FileListItem {
         this.lastModified = lastModified;
     }
 
-    public FileListItem(String fileName, String type, String size, String lastModified, ArrayList<FileListItem> subfiles) {
+    public FileListItem(String fileName, String type, String size, String lastModified, String filePath) {
+        this.fileName = fileName;
+        this.type = type;
+        this.size = size;
+        this.lastModified = lastModified;
+        this.filePath = filePath;
+    }
+
+    public FileListItem(String fileName, String type, String size, String lastModified, ArrayList<FileListItem> subfiles,String filePath) {
         this.fileName = fileName;
         this.type = type;
         this.size = size;
         this.lastModified = lastModified;
         this.subfiles = subfiles;
+        this.filePath=filePath;
+    }
+
+    public String getFilePath() {
+        return filePath;
+    }
+
+    public void setFilePath(String filePath) {
+        this.filePath = filePath;
     }
 
     public ArrayList<FileListItem> getSubfiles() {
