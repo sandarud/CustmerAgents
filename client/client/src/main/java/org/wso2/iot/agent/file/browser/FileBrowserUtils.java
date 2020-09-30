@@ -44,15 +44,15 @@ public class FileBrowserUtils {
                         ArrayList<FileListItem> filesInSubFolder = new ArrayList<>();
                         filesInSubFolder = FileBrowserUtils.getFileAndFolders(file.getPath());
                         folderSize = folderSizeConversion(folderSize(file));
-                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastModDate.toString(), filesInSubFolder));
+                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastModDate.toString(), filesInSubFolder,file.getAbsolutePath()));
                     } else {
-                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastModDate.toString()));
+                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastModDate.toString(),file.getAbsolutePath()));
                     }
                 }
             }
         } else {
             Date lastModDate = new Date(folder.lastModified());
-            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastModDate.toString()));
+            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastModDate.toString(),folder.getAbsolutePath()));
         }
         return fileListItems;
     }
