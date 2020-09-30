@@ -33,6 +33,8 @@
 
 package org.wso2.iot.agent.beans;
 
+import java.util.List;
+
 /**
  * This class represents the basic information of
  * the policy feature compliance
@@ -42,6 +44,7 @@ public class ComplianceFeature {
 
     private String featureCode;
     private boolean compliance;
+    private List<Integer> correctiveActionIds;
     private String message;
 
     public String getFeatureCode() {
@@ -66,5 +69,13 @@ public class ComplianceFeature {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public List<Integer> getCorrectiveActionIds() {
+        return correctiveActionIds;
+    }
+
+    public void setCorrectiveActionIds(List<Integer> correctiveActionIds) {
+        this.correctiveActionIds = correctiveActionIds;
     }
 }

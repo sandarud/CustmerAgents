@@ -38,9 +38,11 @@ import android.content.Context;
 import android.os.Build;
 import android.util.Log;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.location.Geofence;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
@@ -51,7 +53,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * This class handles all the functionalities related to device management operations.
@@ -339,7 +345,15 @@ public class OperationProcessor {
                 break;
             case Constants.Operation.CORRECTIVE_POLICY:
                 Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
-                        operation.getPayLoad().toString());
+                                     operation.getPayLoad().toString());
+                //operation response is not built cause the operation depends on policy bundle
+                // and gets applied when policy bundle gets non compliant during monitoring
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                break;
+            case Constants.Operation.POLICY_ACTIONS:
+                //Latest version of corrective policy handle
+                List<Operation> correctiveOperationList = getCorrectiveOperationList(operation);
+                storeCorrectiveActions(correctiveOperationList);
                 //operation response is not built cause the operation depends on policy bundle
                 // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -353,6 +367,14 @@ public class OperationProcessor {
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                 operationManager.setEnterpriseFactoryResetProtection(operation);
                 break;
+            case Constants.Operation.GEOFENCE:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    operationManager.addGeoFences(operation);
+                } else {
+                    operation.setOperationResponse("Not supported");
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operationManager.getResultBuilder().build(operation);
+                }
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
@@ -365,6 +387,37 @@ public class OperationProcessor {
         }
     }
 
+    private void storeCorrectiveActions(List<Operation> correctiveOperationList) {
+        for (Operation operation : correctiveOperationList) {
+            if (Constants.Operation.CORRECTIVE_ACTION_POLICY.equals(operation.getCode())) {
+                int policyId = operation.getId();
+                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                        .concat(String.valueOf(policyId));
+                Preference.putString(context, key, operation.getPayLoad().toString());
+            } else if (Constants.Operation.CORRECTIVE_ACTION_EMAIL.equals(operation.getCode())) {
+                Preference.putString(context, Constants.CORRECTIVE_EMAIL, Constants.CORRECTIVE_EMAIL_ENABLED);
+            }
+            //Add check for another corrective types in future implementations
+        }
+    }
+
+    private List<Operation> getCorrectiveOperationList(Operation operation)
+            throws AndroidAgentException {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        try {
+            return mapper.readValue((String) operation.getPayLoad(),
+                                    mapper.getTypeFactory()
+                                            .constructCollectionType(List.class,
+                                                                     Operation.class));
+        } catch (JsonProcessingException e) {
+            String msg = "Error occurred while parsing JSON payload of the corrective operation " +
+                         "list";
+            Log.e(TAG, msg + operation.getPayLoad());
+            throw new AndroidAgentException(msg, e);
+        }
+    }
     public List<org.wso2.iot.agent.beans.Operation> getResultPayload() {
         return operationManager.getResultPayload();
     }
@@ -412,6 +465,19 @@ public class OperationProcessor {
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
+                    /*if (!op.getCode().contains("POLICY") && !op.getCode()
+                            .equals(Constants.Operation.POLICY_MONITOR)) {
+                        Set<String> idSet = new HashSet<>();
+                        List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
+                        if (correctiveActionIds != null) {
+                            for (Integer correctiveActionId : correctiveActionIds) {
+                                idSet.add(String.valueOf(correctiveActionId));
+                            }
+                            if (!Preference.hasPreferenceKey(context, op.getCode())) {
+                                Preference.putStringSet(context, op.getCode(), idSet);
+                            }
+                        }
+                    }*/
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
@@ -439,28 +505,14 @@ public class OperationProcessor {
      * @throws AndroidAgentException when there is an error while applying corrective policy
      */
     public void setCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {
-        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
         try {
-            List<Operation> correctivePolicyOperations = mapper.readValue(correctivePolicy,
-                    mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
-            for (Operation op : correctivePolicyOperations) {
-                if (Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
-                    op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    continue;
-                }
-                op = operationsMapper.getOperation(op);
-                this.doTask(op);
-            }
-        } catch (IOException e) {
-            String msg = "Error occurred while parsing corrective policy bundle stream to " +
-                    "apply corrective policy.";
+            applyCorrectivePolicyBundle(correctivePolicy);
+            Preference.putString(context, "APPLIED_CORRECTIVE_POLICY", correctivePolicy);
+        } catch (AndroidAgentException e) {
+            String msg = "Error occurred while applying corrective policy bundle";
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
         }
-        Preference.putString(context, "APPLIED_CORRECTIVE_POLICY", correctivePolicy);
     }
 
     /**
@@ -474,5 +526,101 @@ public class OperationProcessor {
         }
     }
 
+    private void applyCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        try {
+            List<Operation> correctivePolicyOperations = mapper
+                    .readValue(correctivePolicy, mapper.getTypeFactory()
+                            .constructCollectionType(List.class, Operation.class));
+            for (Operation op : correctivePolicyOperations) {
+                if (Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
+                    Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                    op.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    continue;
+                }
+                op = operationsMapper.getOperation(op);
+                this.doTask(op);
+            }
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                         "apply corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+    }
+
+    /**
+     * Set corrective policy bundle which is attached to the feature (new architecture)
+     * @param correctivePolicy corrective policy bundle payload to be applied
+     * @param correctiveActionId id of the corrective action
+     * @throws AndroidAgentException when there is an error while applying corrective policy
+     */
+    public void setCorrectivePolicyBundle(String correctivePolicy, Integer correctiveActionId)
+            throws AndroidAgentException {
+        try {
+            String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                    .concat(String.valueOf(correctiveActionId));
+            String alreadyAppliedCorrectivePolicy = Preference.getString(context, key);
+            if (alreadyAppliedCorrectivePolicy != null) {
+                String msg = "The corrective policy with ID " + correctiveActionId + " is already" +
+                             " applied to the device as a corrective policy of another feature. " +
+                             "Hence avoided applying the policy again";
+                Log.i(TAG, msg);
+                return;
+            }
+            applyCorrectivePolicyBundle(correctivePolicy);
+            Preference.putString(context, key, correctivePolicy);
+            Set<String> policyIds = Preference
+                    .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
+            if (policyIds == null) {
+                policyIds = new HashSet<>();
+            }
+            policyIds.add(key);
+            Preference.putStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS, policyIds);
+        } catch (AndroidAgentException e) {
+            String msg = "Error occurred while applying corrective policy bundle";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+    }
+
+    /**
+     * Set the policy for the detected Geofence transition
+     * @param policyPayload content of the policy
+     * @param policyId Id of the policy
+     * @param transitionType Transition type is fence in or fence out
+     * @throws AndroidAgentException for the errors occurred while applying the policy corrective
+     * bundle
+     */
+    public void setGeofencePolicyBundle(String policyPayload, String policyId, String transitionType)
+            throws AndroidAgentException {
+        String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+        String alreadyAppliedCorrectivePolicy = Preference.getString(context, key);
+        if (alreadyAppliedCorrectivePolicy != null) {
+            String msg = "The corrective policy with ID " + policyId + " is already" +
+                         " applied to the device as a corrective policy of another feature. " +
+                         "Hence avoided applying the policy as a Geofence policy";
+            Log.i(TAG, msg);
+            return;
+        }
+        String appliedGeoPolicy = Preference.getString(context, Constants.APPLIED_GEOFENCE_POLICY);
+        if (appliedGeoPolicy != null) {
+            String appliedGeoPolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+            CommonUtils.revokeCorrectivePolicy(context, appliedGeoPolicy, appliedGeoPolicyKey);
+            Preference.removePreference(context, Constants.APPLIED_GEOFENCE_POLICY);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Revoked previously applied Geofence policy : "+appliedGeoPolicy);
+            }
+        }
+        setCorrectivePolicyBundle(policyPayload, Integer.parseInt(policyId));
+        if (Constants.DEBUG_MODE_ENABLED) {
+            String msg = "Applied Geofence policy for "+transitionType;
+            Log.d(TAG, msg);
+        }
+        Preference.putString(context, Constants.APPLIED_GEOFENCE_POLICY, policyPayload);
+    }
 }
 
