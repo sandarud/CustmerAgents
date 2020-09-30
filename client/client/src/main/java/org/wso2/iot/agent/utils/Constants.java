@@ -179,6 +179,7 @@ public class Constants {
     public static final String IS_REGISTERED_ENDPOINT = "/status";
     public static final String UNREGISTER_ENDPOINT = REGISTER_ENDPOINT;
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
+    public static final String DEVICE_LOCATION_ENDPOINT = "/api/device-mgt/android/v1.0/admin/devices/location/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
     public static final String OPERATIONS_ENDPOINT  = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
@@ -318,6 +319,7 @@ public class Constants {
     public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
     public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
     public static final int GEOFENCE_OPERATION_REQUEST_CODE = 326;
+    public static final int DEVICE_LOCATION_REQUEST_CODE = 327;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -742,6 +744,8 @@ public class Constants {
         public static final String TIME_STAMP = "timeStamp";
         public static final String DISTANCE = "distance";
         public static final String LOCATION = "location";
+        public static final String LOCATIONS = "locations";
+        public static final String DEVICE_LOCATION_TIME_STAMP = "timestamp";
 
         private LocationInfo() {
             throw new AssertionError();
