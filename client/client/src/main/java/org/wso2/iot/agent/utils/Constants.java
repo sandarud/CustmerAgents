@@ -219,6 +219,10 @@ public class Constants {
     public static final String OFFLINE_UNREGISTER_KEY = "offlineUnregisterKey";
     public static final String CONFIRM_INTENT = "confirmIntent";
     public static final String LOCK_CODE = "lockCode";
+    public static final String CORRECTIVE_POLICY_PREFIX = "POL_ID:";
+    public static final int CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION = 3;
+    public static final String APPLIED_CORRECTIVE_POLICY_PREFIX = "APPLIED_COR_POL_ID:";
+    public static final String APPLIED_CORRECTIVE_POLICY_IDS = "COR_POL_IDS";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -534,6 +538,8 @@ public class Constants {
         public static final String DEFAULT_CERT_NAME = "User Certificate";
 
         public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
+        public static final String POLICY_ACTIONS = "POLICY_ACTIONS";
+        public static final String CORRECTIVE_ACTION_POLICY = "POLICY_ACTION";
 
         private Operation() {
             throw new AssertionError();

@@ -117,12 +117,12 @@ import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
-import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -1678,11 +1678,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void
+    monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
-        boolean isPolicyCompliant = true;
         String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -1691,6 +1691,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
         ArrayList<ComplianceFeature> result = new ArrayList<>();
+        int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
 
         try {
             if (payload != null) {
@@ -1703,35 +1704,73 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     op = operationsMapper.getOperation(op);
                     complianceFeature = policyChecker.checkPolicyState(op);
                     result.add(complianceFeature);
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
-                        if (!complianceFeature.isCompliance()) {
-                            isPolicyCompliant = false;
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
+                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                        if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                            && !complianceFeature.isCompliance()) {
+                            for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(correctiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, correctiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
+                                    }
+                                }
+                            }
+                        } else if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
+                            if (Preference.hasPreferenceKey(context, op.getCode())) {
+                                Set<String> idSet = Preference.getStringSet(context, op.getCode());
+                                for (String id : idSet) {
+                                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(id));
+                                    String appliedCorrectivePolicy = Preference.getString(context, key);
+                                    if (appliedCorrectivePolicy != null) {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "Policy is compliant. There is an applied " +
+                                                       "corrective policy bundle, hence revoking the " +
+                                                       "corrective policy bundle");
+                                        }
+                                        CommonUtils.revokeCorrectivePolicy(context,
+                                                                           appliedCorrectivePolicy, key);
+                                    }
+                                }
+                            }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && !complianceFeature.isCompliance()) {
+                            String correctivePolicy = Preference
+                                    .getString(context, Constants.Operation.CORRECTIVE_POLICY);
+                            if (correctivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is not compliant, hence applying corrective " +
+                                               "policy bundle");
+                                }
+                                OperationProcessor operationProcessor = new OperationProcessor(context);
+                                operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
+                            }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
+                            String appliedCorrectivePolicy = Preference
+                                    .getString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                            if (appliedCorrectivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is compliant. There is an applied corrective " +
+                                               "policy bundle, hence revoking the corrective policy bundle");
+                                }
+                                CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
+                            }
                         }
                     }
                 }
             }
-            if (!isPolicyCompliant) {
-                String correctivePolicy = Preference.getString(context,
-                        Constants.Operation.CORRECTIVE_POLICY);
-                if (correctivePolicy != null) {
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Policy is not compliant, hence applying corrective " +
-                                "policy bundle");
-                    }
-                    OperationProcessor operationProcessor = new OperationProcessor(context);
-                    operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
-                }
-            } else {
-                String appliedCorrectivePolicy = Preference.getString(context,
-                        Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
-                if (appliedCorrectivePolicy != null) {
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Policy is compliant. There is an applied corrective " +
-                                "policy bundle, hence revoking the corrective policy bundle");
-                    }
-                    CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
-                }
-            }
+
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setPayLoad(mapper.writeValueAsString(result));
             resultBuilder.build(operation);
@@ -1758,32 +1797,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String appliedCorrectivePolicy = Preference.getString(context,
                 Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
         if (appliedCorrectivePolicy != null) {
-            PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
-            ObjectMapper mapper = new ObjectMapper();
-            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-            PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
-            try {
-                List<Operation> correctivePolicyOperations = mapper.
-                        readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
-                                constructCollectionType(List.class, Operation.class));
-                for (Operation op : correctivePolicyOperations) {
-                    //corrective policy cannot have a corrective policy to monitor
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
-                        op = operationsMapper.getOperation(op);
-                        if (!policyChecker.checkPolicyState(op).isCompliance()) {
-                            policy.setCompliance(false);
-                            return policy;
-                        }
-                    }
-                }
-                policy.setCompliance(true);
-            } catch (IOException e) {
-                String msg = "Error occurred while parsing corrective policy bundle stream to " +
-                        "monitor corrective policy.";
-                Log.e(TAG, msg);
-                throw new AndroidAgentException(msg, e);
-            }
+            return checkComplianceStateOfCorrectivePolicy(appliedCorrectivePolicy, policy);
         } else {
             policy.setMessage("Corrective policy has not been applied yet. " +
                     "This could be due to no policy violation yet.");
@@ -1792,6 +1806,73 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    /**
+     * Monitor applied corrective policies per each feature
+     * @param policy to set the compliance status
+     * @return {@link ComplianceFeature} which has policy status
+     * @throws AndroidAgentException is thrown when there is an error while monitoring
+     * corrective policy bundle
+     */
+    public ComplianceFeature monitorCorrectivePolicyList(ComplianceFeature policy)
+            throws AndroidAgentException {
+        Set<String> policyIds = Preference
+                .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
+        if (policyIds != null) {
+            for (String policyId : policyIds) {
+                String correctivePayload = Preference.getString(context, policyId);
+                if (correctivePayload != null) {
+                    ComplianceFeature complianceFeature =
+                            checkComplianceStateOfCorrectivePolicy(correctivePayload, policy);
+                    if (!complianceFeature.isCompliance()) {
+                        return complianceFeature;
+                    }
+                } else {
+                    String msg = "Error! Cannot find corrective policy payload for " +
+                                 policy.getFeatureCode();
+                    Log.e(TAG, msg);
+                    throw new AndroidAgentException(msg);
+                }
+            }
+        } else {
+            policy.setMessage("Corrective policy has not been applied yet. " +
+                              "This could be due to no policy violation yet.");
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    private ComplianceFeature checkComplianceStateOfCorrectivePolicy(String appliedCorrectivePolicy,
+                                                                     ComplianceFeature policy)
+            throws AndroidAgentException {
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
+        try {
+            List<Operation> correctivePolicyOperations = mapper.
+                    readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
+                            constructCollectionType(List.class, Operation.class));
+            for (Operation op : correctivePolicyOperations) {
+                //corrective policy cannot have a corrective policy to monitor
+                if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
+                    !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                    op = operationsMapper.getOperation(op);
+                    if (!policyChecker.checkPolicyState(op).isCompliance()) {
+                        policy.setCompliance(false);
+                        return policy;
+                    }
+                }
+            }
+            policy.setCompliance(true);
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                         "monitor corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+        return policy;
+    }
 
     /**
      * Revoke currently enforced policy.

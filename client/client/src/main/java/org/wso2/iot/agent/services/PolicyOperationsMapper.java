@@ -144,6 +144,7 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.VPN:
 			case Constants.Operation.ENROLLMENT_APP_INSTALL:
 			case Constants.Operation.CORRECTIVE_POLICY:
+			case Constants.Operation.POLICY_ACTIONS:
 				return operation;
 			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
 				return buildDisplayMessageOperation(operation);
