@@ -317,6 +317,7 @@ public class Constants {
     public static final int IME_REQUEST_CODE = 323;
     public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
     public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
+    public static final int GEOFENCE_OPERATION_REQUEST_CODE = 326;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;

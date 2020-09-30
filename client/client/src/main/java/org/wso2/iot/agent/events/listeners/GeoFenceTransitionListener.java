@@ -55,9 +55,12 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                 Log.e(TAG, msg, e);
             }
         } else if (Preference.hasPreferenceKey(context, Constants.CORRECTIVE_EMAIL)){
-            CommonUtils.callSecuredAPI(context, "/{DEVICE_TYPE}/{DEVICE_ID}/{corrective}/{email}",
-                                       org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST
-                    , null, GeoFenceTransitionListener.this, 400);
+            String requestParams = "{actions : [EMAIL]}";
+            String url = CommonUtils.getServerURL(context) + "/admin/devices/"+CommonUtils
+                    .getDeviceId(context)+"/"+Constants.Operation.GEOFENCE;
+            CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
+                                       requestParams, GeoFenceTransitionListener.this,
+                                       Constants.GEOFENCE_OPERATION_REQUEST_CODE);
         } else {
             String msg = "No associated geo fence transition actions found for the transition";
             Log.i(TAG, msg);
@@ -66,6 +69,20 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
 
     @Override
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-
+        String responseStatus;
+        String response;
+        if (requestCode == Constants.GEOFENCE_OPERATION_REQUEST_CODE) {
+            if (result != null) {
+                responseStatus = result.get(Constants.STATUS_KEY);
+                if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
+                    response = result.get(Constants.RESPONSE);
+                    if (response != null && !response.isEmpty()) {
+                        Log.i(TAG, "Successfully sent geofence transition details");
+                        return;
+                    }
+                }
+            }
+        }
+        Log.e(TAG, "Failed to send geofence transition details");
     }
 }
