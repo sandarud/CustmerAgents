@@ -52,7 +52,6 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
-import eu.faircode.netguard.EntgraVpnService;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -62,7 +61,6 @@ import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
-import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
@@ -72,9 +70,6 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * This class is used to revoke the existing policy on the device.

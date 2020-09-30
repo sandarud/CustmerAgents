@@ -37,13 +37,11 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.provider.Settings;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -58,11 +56,11 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
-import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.GeoFenceTransitionListener;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
+import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -71,11 +69,12 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * This class holds the function implementations of the location service.
  */
-public class LocationService extends Service implements LocationListener {
+public class LocationService extends Service implements LocationListener, APIResultCallBack {
 
     private static final String TAG = LocationService.class.getSimpleName();
 
@@ -83,8 +82,9 @@ public class LocationService extends Service implements LocationListener {
     private LocationManager locationManager = null;
     private static final long MIN_DISTANCE_CHANGE_FOR_UPDATES = 1; //If more than 1Km
     private static final long MIN_TIME_BW_UPDATES = 1000 * 60 * 5; //If more than 5 minutes
-    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 60;
+    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 10;
     private static final long FASTEST_INTERVAL = 1000 * 60; //Only receive at most once a minute
+    private static final long FASTEST_INTERVAL_CONTINUOUSLY = 1000 * 3; //
     private List<String> providers = new ArrayList<>();
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
@@ -107,6 +107,17 @@ public class LocationService extends Service implements LocationListener {
             onLocationChanged(location);
         }
     };
+
+    @Override public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        if (result != null) {
+            if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
+                Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
+                Log.i(TAG,"Continuous location publish successful");
+            }else {
+                Log.e(TAG,"Continuous location publish error"+result);
+            }
+        }
+    }
 
     public class LocalBinder extends Binder {
         LocationService getService() {
@@ -175,7 +186,7 @@ public class LocationService extends Service implements LocationListener {
         List<String> _providers = locationManager.getProviders(true);
         for (String p : _providers) {
             @SuppressLint("MissingPermission") //This method will not call if location permissions not granted
-            Location l = locationManager.getLastKnownLocation(p);
+                    Location l = locationManager.getLastKnownLocation(p);
             if (l != null && l.getTime() > locationTime) {
                 locationTime = l.getTime();
                 location = l;
@@ -261,8 +272,13 @@ public class LocationService extends Service implements LocationListener {
         if (mFusedLocationClient != null) {
             LocationRequest mLocationRequest = new LocationRequest();
             mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-            mLocationRequest.setInterval(1000 * 60);
-            mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+            if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
+                mLocationRequest.setInterval(MIN_TIME_BW_UPDATE_CONTINUOUSLY);
+                mLocationRequest.setFastestInterval(FASTEST_INTERVAL_CONTINUOUSLY);
+            }else {
+                mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
+                mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+            }
 
             // Create LocationSettingsRequest object using location request
             LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
@@ -290,7 +306,6 @@ public class LocationService extends Service implements LocationListener {
                         if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
                             locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATE_CONTINUOUSLY,
                                     MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
-
                         }else {
                             locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
                                     MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
@@ -317,23 +332,37 @@ public class LocationService extends Service implements LocationListener {
     @Override
     public void onLocationChanged(Location location) {
         if (location != null) {
-            JSONArray previousLocationsList = new JSONArray();
+            JSONArray oldLocationsArray = new JSONArray();
             JSONObject currentLocation = new JSONObject();
-            JSONObject locationData = new JSONObject();
-            String locationPayload = Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
+            JSONObject locationDataPayload = new JSONObject();
+            String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
+                    + CommonUtils.getDeviceId(this) ;
+
             try {
-                currentLocation.put(Constants.LocationInfo.TIME_STAMP, System.currentTimeMillis());
-                locationData.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
-                locationData.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
-                currentLocation.put(Constants.LocationInfo.LOCATION, locationData);
-                if (locationPayload == null) {
-                    previousLocationsList.put(currentLocation);
-                } else {
-                    previousLocationsList = new JSONArray(locationPayload);
-                    previousLocationsList.put(currentLocation.toString());
+                currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
+                currentLocation.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                currentLocation.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+
+                if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA)) {
+                    oldLocationsArray = new JSONArray(
+                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+
                 }
-                Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, previousLocationsList.toString());
-                checkTransition(previousLocationsList);
+                oldLocationsArray.put(currentLocation);
+
+                locationDataPayload.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                locationDataPayload.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+                locationDataPayload.put(Constants.OPERATION_ID,Constants.DEVICE_LOCATION_REQUEST_CODE);
+                locationDataPayload.put(Constants.LocationInfo.LOCATIONS,oldLocationsArray);
+                Preference.putString(this,Constants.PreferenceFlag.DEVICE_LOCATION_DATA,
+                        oldLocationsArray.toString());
+
+                if (oldLocationsArray.length() >= 10) {
+                    CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+                            locationDataPayload.toString(), LocationService.this, Constants.DEVICE_LOCATION_REQUEST_CODE);
+                    Log.i(TAG,"locations published");
+                }
+                checkTransition(oldLocationsArray);
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location data payload", e);
             } catch (JsonProcessingException e) {
@@ -524,5 +553,4 @@ public class LocationService extends Service implements LocationListener {
                 Constants.PERMISSION_MISSING,
                 Constants.PERMISSION_MISSING_NOTIFICATION_ID);
     }
-
 }
