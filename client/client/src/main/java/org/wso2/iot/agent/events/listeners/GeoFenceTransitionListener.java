@@ -55,7 +55,7 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                 Log.e(TAG, msg, e);
             }
         } else if (Preference.hasPreferenceKey(context, Constants.CORRECTIVE_EMAIL)){
-            String requestParams = "{actions : [EMAIL]}";
+            String requestParams = "{actions : [MAIL]}";
             String url = CommonUtils.getServerURL(context) + "/admin/devices/"+CommonUtils
                     .getDeviceId(context)+"/"+Constants.Operation.GEOFENCE;
             CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,

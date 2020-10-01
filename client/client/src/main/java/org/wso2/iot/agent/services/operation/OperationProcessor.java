@@ -608,9 +608,10 @@ public class OperationProcessor {
         }
         String appliedGeoPolicy = Preference.getString(context, Constants.APPLIED_GEOFENCE_POLICY);
         if (appliedGeoPolicy != null) {
-            String appliedGeoPolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX.concat(policyId);
+            String appliedGeoPolicyKey = Preference.getString(context, Constants.APPLIED_GEOFENCE_POLICY_ID);
             CommonUtils.revokeCorrectivePolicy(context, appliedGeoPolicy, appliedGeoPolicyKey);
             Preference.removePreference(context, Constants.APPLIED_GEOFENCE_POLICY);
+            Preference.removePreference(context, Constants.APPLIED_GEOFENCE_POLICY_ID);
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Revoked previously applied Geofence policy : "+appliedGeoPolicy);
             }
@@ -621,6 +622,7 @@ public class OperationProcessor {
             Log.d(TAG, msg);
         }
         Preference.putString(context, Constants.APPLIED_GEOFENCE_POLICY, policyPayload);
+        Preference.putString(context, Constants.APPLIED_GEOFENCE_POLICY_ID, key);
     }
 }
 

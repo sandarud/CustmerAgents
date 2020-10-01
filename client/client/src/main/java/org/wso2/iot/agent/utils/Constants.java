@@ -231,6 +231,7 @@ public class Constants {
     public static final String APPLIED_GEOFENCE_POLICY = "APPLIED_GEO_POLICY";
     public static final String CORRECTIVE_EMAIL = "CORRECTIVE_EMAIL";
     public static final String CORRECTIVE_EMAIL_ENABLED = "EMAIL_ENABLED";
+    public static final String APPLIED_GEOFENCE_POLICY_ID = "GEO_POL_ID";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -557,7 +558,7 @@ public class Constants {
 
         //Geofence Operation
         public static final String GEOFENCE = "GEOFENCE_POLICY";
-        public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
+        public static final String CORRECTIVE_ACTION_EMAIL = "MAIL";
 
         private Operation() {
             throw new AssertionError();
