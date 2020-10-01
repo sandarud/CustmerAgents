@@ -558,7 +558,7 @@ public class Constants {
 
         //Geofence Operation
         public static final String GEOFENCE = "GEOFENCE_POLICY";
-        public static final String CORRECTIVE_ACTION_EMAIL = "MAIL";
+        public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
 
         private Operation() {
             throw new AssertionError();
