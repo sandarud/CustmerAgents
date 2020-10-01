@@ -1381,22 +1381,6 @@ public class CommonUtils {
 
     public static void storeGeoFenceActions(Operation operation, Context context) {
         Preference.putString(context,Constants.GeoFence.FENCE_DATA, operation.getPayLoad().toString());
-        /*if (operation.getCorrectiveActionIds() != null && operation.getReactiveActionIds() != null) {
-            if (!operation.getCorrectiveActionIds().isEmpty() || !operation.getReactiveActionIds().isEmpty()) {
-                Set<String> reactiveActionIdSet = new HashSet<>(operation.getReactiveActionIds().size());
-                for (Integer reactiveActionId : operation.getReactiveActionIds()) {
-                    reactiveActionIdSet.add(String.valueOf(reactiveActionId));
-                }
-                Preference.putStringSet(context, Constants.GEO_EXIT_ACTIONS, reactiveActionIdSet);
-
-                Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
-                for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
-                    correctiveActionIdSet.add(String.valueOf(correctiveActionId));
-                }
-                Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, correctiveActionIdSet);
-            }
-        }*/
-
         if (operation.getCorrectiveActionIds() != null && !operation.getCorrectiveActionIds().isEmpty()) {
             Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
             for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
