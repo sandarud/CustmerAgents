@@ -33,16 +33,17 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                     for (String enterActionId : enterActionIds) {
                         applyGeoFenceTransitionActions(context, enterActionId);
                     }
-                    Intent intent2 = new Intent(context, BackgroundActivity.class);
-                    CommonUtils.displayNotification(context,
-                                                    R.drawable.data_encryption_96,
-                                                    "Entered Geo fence",
-                                                    "You've entered to a geofence",
-                                                    intent2,
-                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                    100);
-                    Log.i(TAG, "++++++++Enter+++++");
+
                 }
+                Intent intent2 = new Intent(context, BackgroundActivity.class);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                "Entered Geo fence",
+                                                "You've entered to a geofence",
+                                                intent2,
+                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                100);
+                Log.i(TAG, "++++++++Enter+++++");
                 break;
             case Constants.GeoFence.TRANSITION_EXIT:
                 if (Preference.hasPreferenceKey(context, Constants.GEO_EXIT_ACTIONS)) {
@@ -50,15 +51,16 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                     for (String exitActionId : exitActionIds) {
                         applyGeoFenceTransitionActions(context, exitActionId);
                     }
-                    Intent intent2 = new Intent(context, BackgroundActivity.class);
-                    CommonUtils.displayNotification(context,
-                                                    R.drawable.data_encryption_96,
-                                                    "Exited from geofence",
-                                                    "You've exited from a geofence",
-                                                    intent2,
-                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                    100);
+
                 }
+                intent2 = new Intent(context, BackgroundActivity.class);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                "Exited from geofence",
+                                                "You've exited from a geofence",
+                                                intent2,
+                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                100);
         }
     }
 
