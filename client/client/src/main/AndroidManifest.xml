@@ -420,14 +420,6 @@
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
         </service>
-        <service
-                android:name="eu.faircode.netguard.EntgraVpnService"
-                android:label="@string/app_name"
-                android:permission="android.permission.BIND_VPN_SERVICE">
-            <intent-filter>
-                <action android:name="android.net.VpnService" />
-            </intent-filter>
-        </service>
         <receiver android:name=".services.geofencing.GeofenceTransitionIntentService"
                 android:exported="false"/>
     </application>

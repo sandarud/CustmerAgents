@@ -46,6 +46,8 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
 import android.location.Location;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.RemoteException;
@@ -1396,5 +1398,26 @@ public class CommonUtils {
             }
             Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, reactiveActionIdSet);
         }
+    }
+
+    public static boolean isConnectedToVPN(Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        Network[] networks;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            networks = cm.getAllNetworks();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                networks = new Network[] {cm.getActiveNetwork()};
+            }
+
+            for(int i = 0; i < networks.length; i++) {
+                NetworkCapabilities capabilities = cm.getNetworkCapabilities(networks[i]);
+                if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    Log.i(TAG, "Device is connected to VPN " + networks[i].toString());
+                    return true;
+                }
+            }
+        }
+        Log.i(TAG, "Device is not connected to a VPN ");
+        return false;
     }
 }

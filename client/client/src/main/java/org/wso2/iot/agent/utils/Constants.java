@@ -1216,6 +1216,7 @@ public class Constants {
     public static final String APPLY_APP_USAGE_POLICY = "APPLY_APP_USAGE_POLICY";
     public static final String REMOVE_APP_USAGE_POLICY = "REMOVE_APP_USAGE_POLICY";
     public static final String START_FIREWALL_VPN = "START_FIREWALL_VPN";
+    public static final String IS_FIREWALL_UP = "IS_FIREWALL_UP";
 
     /**
      * Geofence operation specific constants.

@@ -826,7 +826,7 @@ public class PolicyRevokeHandler {
 
     private void revokeAppUsageTimeConfigurationPolicy(Operation operation) throws AndroidAgentException {
         String appList = Preference.getString(context, Constants.PreferenceFlag.DATA_USAGE_BLOCKED_APPS);
-        operationManager.sendCommand(appList, Constants.REMOVE_APP_USAGE_POLICY);
+//        operationManager.sendCommand(appList, Constants.REMOVE_APP_USAGE_POLICY);
     }
 
 

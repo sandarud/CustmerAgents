@@ -37,6 +37,7 @@ import android.content.ServiceConnection;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiInfo;
@@ -60,6 +61,8 @@ import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -309,6 +312,10 @@ public class AgentForegroundService extends Service {
         }
         Notification notification = notificationBuilder.build();
         startForeground(SERVICE_ID, notification);
+
+        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
+        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        registerReceiver(firewallStatusReciever, intentFilter);
     }
 
     @Override
@@ -387,10 +394,12 @@ public class AgentForegroundService extends Service {
                     registerReceiver(bluetoothStatusReceiver, intentFilter);
                     break;
                 case Constants.FIREWALL.FIREWALL_RESTART_SERVICE_CALL:
-                    Intent ringInt = new Intent(this, FirewallStatusActivity.class);
-                    ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                            Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
-                    this.startActivity(ringInt);
+                    if (!CommonUtils.isConnectedToVPN(this)) {
+                        Intent ringInt = new Intent(this, FirewallStatusActivity.class);
+                        ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                        this.startActivity(ringInt);
+                    }
                     break;
                 case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION:
                     if (bluetoothStatusReceiver != null) {
@@ -421,9 +430,7 @@ public class AgentForegroundService extends Service {
         }
 
 
-        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
-        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
-        registerReceiver(firewallStatusReciever, intentFilter);
+
 
         isServiceRunning = true;
         mHandler.post(syncMessages);
