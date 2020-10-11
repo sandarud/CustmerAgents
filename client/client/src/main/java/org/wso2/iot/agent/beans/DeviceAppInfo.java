@@ -46,6 +46,15 @@ public class DeviceAppInfo {
     private String icon;
     private boolean isSystemApp;
     private boolean isRunning;
+    private boolean isPermissionGranted; // If the package is granted with a given permission
+
+    public boolean isPermissionGranted() {
+        return isPermissionGranted;
+    }
+
+    public void setPermissionGranted(boolean permissionGranted) {
+        isPermissionGranted = permissionGranted;
+    }
 
     public String getAppname() {
         return appName;

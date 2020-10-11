@@ -902,6 +902,7 @@ public class Constants {
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
         public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
+        public static final String CUSTOM_BILLING_DATE_DATA_USAGE = "CUSTOM_BILLING_DATE_DATA_USAGE";
 
         private PreferenceFlag() {
             throw new AssertionError();

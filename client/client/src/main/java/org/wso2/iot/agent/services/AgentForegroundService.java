@@ -23,9 +23,11 @@
 
 package org.wso2.iot.agent.services;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothDevice;
@@ -313,9 +315,20 @@ public class AgentForegroundService extends Service {
         Notification notification = notificationBuilder.build();
         startForeground(SERVICE_ID, notification);
 
+        // Registering the broadcast reliever for firewall VPN shutdown by user
         IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
         FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
+
+        scheduleAppUsageAlarm();
+    }
+
+    private void scheduleAppUsageAlarm() {
+        Intent intent = new Intent(this, AppUsageAlarmService.class);
+        intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+        PendingIntent pendingIntent = PendingIntent.getService(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        AlarmManager alarmManager = (AlarmManager) this.getSystemService(Context.ALARM_SERVICE);
+        alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), 1000 * 60, pendingIntent);
     }
 
     @Override
@@ -428,10 +441,6 @@ public class AgentForegroundService extends Service {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             startService(serviceIntent);
         }
-
-
-
-
         isServiceRunning = true;
         mHandler.post(syncMessages);
         return START_STICKY;

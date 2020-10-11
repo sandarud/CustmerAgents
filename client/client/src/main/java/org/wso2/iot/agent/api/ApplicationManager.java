@@ -203,6 +203,51 @@ public class ApplicationManager {
         return appList;
     }
 
+    /**
+     * Get the installed applications which also has a give permission granted to it.
+     *
+     * @param permissionRequired Filter the apps with the provided permission
+     * @return App list matching the filter
+     */
+    public Map<String, DeviceAppInfo> getInstalledAppsWithPermission(String permissionRequired) {
+        Log.d(TAG, "Checking installed packages with " + permissionRequired + " permission.");
+        Map<String, DeviceAppInfo> appList = new HashMap<>(); // Fetch all installed apps
+        List<PackageInfo> packages = packageManager.getInstalledPackages(SYSTEM_APPS_DISABLED_FLAG);
+        DeviceAppInfo app;
+
+        for (PackageInfo packageInformation : packages) {
+            PackageInfo packageInfo;
+            try {
+                // Get packages and their granted permission details
+                packageInfo = packageManager.getPackageInfo(packageInformation
+                        .packageName, PackageManager.GET_PERMISSIONS);
+            } catch (PackageManager.NameNotFoundException e) {
+                packageInfo = packageInformation;
+            }
+            app = new DeviceAppInfo();
+            app.setAppname(packageInfo.applicationInfo.loadLabel(packageManager).toString());
+            app.setPackagename(packageInfo.packageName);
+            app.setVersionName(packageInfo.versionName);
+            app.setVersionCode(packageInfo.versionCode);
+
+            boolean isPermissionAvailable = false;
+            if (packageInfo.requestedPermissions != null) {
+                for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                    String permission = packageInfo.requestedPermissions[i];
+                    int permissionFlag = packageInfo.requestedPermissionsFlags[i];
+                    if (permissionRequired.equals(permission)
+                            && (permissionFlag & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0) {
+                        isPermissionAvailable = true;
+                    }
+                }
+            }
+            app.setPermissionGranted(isPermissionAvailable);
+            appList.put(packageInfo.packageName, app);
+        }
+        Log.d(TAG, appList.size() + " packages with " + permissionRequired + " was found.");
+        return appList;
+    }
+
     private boolean isAppRunning(String packageName) {
         boolean isRunning = false;
         try {

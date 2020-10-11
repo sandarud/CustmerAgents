@@ -890,17 +890,8 @@ public class CommonUtils {
     }
 
     public static long getAppsDataUsage(Context context, int networkType, String subscriberId,
-                                        String packageName, long start, long end)
-            throws AndroidAgentException {
-
-        String appPackageName = null;
-        List<String> installedAppPackages = CommonUtils.getInstalledAppPackages(context);
-        for (String appName : installedAppPackages) {
-            if (appName.equals(packageName)) {
-                appPackageName = packageName;
-            }
-        }
-
+                                        String appPackageName, long start, long end) {
+        long usage = 0;
         if (appPackageName != null) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                 NetworkStatsManager networkStatsManager = (NetworkStatsManager)
@@ -926,12 +917,11 @@ public class CommonUtils {
                     } catch (PackageManager.NameNotFoundException e) {
                         String msg = "Error in parsing package name.";
                         Log.e(TAG, msg, e);
-                        throw new AndroidAgentException(msg, e);
                     }
                 }
             }
         }
-        return 0;
+        return usage;
     }
 
     /**

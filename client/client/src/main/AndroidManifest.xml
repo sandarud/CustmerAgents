@@ -307,6 +307,9 @@
             android:name=".services.AppUsageTimeAlarmService"
             android:exported="false"/>
         <service
+            android:name=".services.AppUsageAlarmService"
+            android:exported="false"/>
+        <service
             android:name=".services.screenshare.ScreenSharingService"
             android:exported="false" />
 
