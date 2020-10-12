@@ -50,6 +50,7 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
+import com.google.gson.JsonArray;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -382,22 +383,14 @@ public class LocationService extends Service implements LocationListener, APIRes
     }
 
     private boolean pointInPolygon(double pointLat, double pointLng, List<LatLngBound> bounds) {
-        int i, j, nvert = bounds.size();
+        int i, j, nVerticles = bounds.size();
         boolean c = false;
-
-        /*for(i = 0, j = nvert - 1; i < nvert; j = i++) {
-            if( ( (points[i].y >= point.y ) != (points[j].y >= point.y) ) &&
-                (point.x <= (points[j].x - points[i].x) * (point.y - points[i].y) / (points[j].y - points[i].y) + points[i].x)
-            )
-                c = !c;
-        }*/
-
-        for(i = 0, j = nvert - 1; i < nvert; j   = i++) {
+        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
             if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
-                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) / (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
+                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
+                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
             ) c = !c;
         }
-
         return c;
     }
 
@@ -412,13 +405,16 @@ public class LocationService extends Service implements LocationListener, APIRes
                 GeofenceData geoFenceData = mapper.readValue(fencePayload,
                                                              new TypeReference<GeofenceData>(){});
                 if (geoFenceData.getGeoJson() != null) {
+                    String geoJson = new JSONArray(geoFenceData.getGeoJson())
+                            .getJSONArray(0).toString();
+                    geoFenceData.setGeoJson(geoJson);
                     latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
                                                     new TypeReference<List<LatLngBound>>() {});
                 }
                 for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
                     JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
                     if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
-                        if (pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                        if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
                                        previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
                                        latLngBounds)) {
                             count++;
