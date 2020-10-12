@@ -35,6 +35,8 @@ public class GeofenceData implements Serializable {
     private String name;
     private int compliancePolicyId;
     private int correctivePolicyId;
+    private String fenceShape;
+    private String geoJson;
 
     public long getExpirationInMillis() {
         return expirationInMillis;
@@ -104,5 +106,21 @@ public class GeofenceData implements Serializable {
 
     public void setCorrectivePolicyId(int correctivePolicyId) {
         this.correctivePolicyId = correctivePolicyId;
+    }
+
+    public String getFenceShape() {
+        return fenceShape;
+    }
+
+    public void setFenceShape(String fenceShape) {
+        this.fenceShape = fenceShape;
+    }
+
+    public String getGeoJson() {
+        return geoJson;
+    }
+
+    public void setGeoJson(String geoJson) {
+        this.geoJson = geoJson;
     }
 }
