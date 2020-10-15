@@ -42,6 +42,7 @@ import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.NetworkStateInfo;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -65,7 +66,6 @@ public class NetworkSateInfoService extends Service {
     private static final String RESET_TIME = Constants.RESET_TIME;
     private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private static NetworkSateInfoService thisInstance;
-    private DeviceState deviceState;
     private final IBinder mBinder = new NetworkSateInfoService.LocalBinder();
     private NetworkConnectedReceiver networkConnectedReceiver;
 
@@ -112,7 +112,6 @@ public class NetworkSateInfoService extends Service {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Creating service");
         }
-        deviceState = new DeviceState(thisInstance.getApplicationContext());
         //create the NetworkConnectedReceiver to Broadcast the
         // Network connection state (WIFI/MOBILE_DATA/NOT_CONNECTED)
         networkConnectedReceiver = new NetworkConnectedReceiver();
@@ -158,7 +157,7 @@ public class NetworkSateInfoService extends Service {
         TOTAL_DATA_USAGE_FOR_DAY = endTotalDataUsage - START_TOTAL_DATA_USAGE;
         TOTAL_DATA_MOBILE_USAGE_FOR_DAY = endTotalMobileDataUsage - START_TOTAL_MOBILE_DATA_USAGE;
         TOTAL_DATA_WIFI_USAGE_FOR_DAY = endTotalWifiDataUsage - START_TOTAL_WIFI_DATA_USAGE;
-        if (deviceState.formatSizeInGb(START_TOTAL_DATA_USAGE) == deviceState.formatSizeInGb(endTotalDataUsage) ||
+        if (UnitConversionUtil.formatSizeInGb(START_TOTAL_DATA_USAGE) == UnitConversionUtil.formatSizeInGb(endTotalDataUsage) ||
                 TOTAL_DATA_WIFI_USAGE_FOR_DAY < 0) {
             TOTAL_DATA_WIFI_USAGE_FOR_DAY = 0;
         }

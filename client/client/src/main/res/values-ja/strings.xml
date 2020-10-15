@@ -364,6 +364,7 @@
     <string name="txt_dismiss">却下</string>
     <string name="txt_pswd_reset_authorization_title">リモートパスワードのリセットを承認します。</string>
     <string name="txt_pswd_reset_authorization_msg">リモートパスワード再設定を承認するためあなたのパスワードを入力してください。</string>
+    <string name="tx_mobile">モバイルデータ</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">証明書のインストール</string>

@@ -264,6 +264,7 @@
         <service android:name=".services.kiosk.KioskLockDownService" />
         <service android:name=".services.kiosk.KioskUnlockService" />
 
+        <activity android:name=".activities.DisplayAppInfoActivity" />
         <activity android:name=".activities.AlreadyRegisteredActivity" />
         <activity android:name=".activities.FirewallStatusActivity" />
         <activity

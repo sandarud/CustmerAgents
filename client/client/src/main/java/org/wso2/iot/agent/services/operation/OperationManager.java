@@ -101,6 +101,9 @@ import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
+import org.wso2.iot.agent.beans.DataUsageHistory;
+import org.wso2.iot.agent.beans.DataUsagePolicyApp;
+import org.wso2.iot.agent.beans.DataUsageRule;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Notification;
@@ -111,6 +114,7 @@ import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.DataUsageDBService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
@@ -131,7 +135,9 @@ import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
+import org.wso2.iot.agent.utils.PayloadParseUtil;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -155,6 +161,11 @@ import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
+    public static final String WIFI = "wifi";
+    public static final String WIFI_AND_MOBILE = "wifiAndMobile";
+    public static final String MOBILE = "mobile";
+    public static final String MB = "1024";
+    public static final String FIREWALL_VPN_PACKAGE = "eu.faircode.netguard";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
     private final ComponentName cdmDeviceAdmin;
@@ -411,51 +422,249 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    void setAppUsage(org.wso2.iot.agent.beans.Operation operation) {
+    public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
-        JSONArray applicationsUsageBlockPayload;
-        JSONObject usageBlockedAppsPayload;
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
-        if (operation.getPayLoad() != null) {
+        if (payload != null) {
             try {
-                operationData = new JSONObject(operation.getPayLoad().toString());
-                if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
-                    ArrayList<String> appsToBlockNetUsage = new ArrayList<>();
-                    applicationsUsageBlockPayload = operationData.
+                operationData = new JSONObject(payload);
+
+                // This is for blocking data usage of all apps or a set of apps completely without
+                // considering the type of network, or usage limits.
+                if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE) && changeToPolicy) {
+                    JSONArray applicationsUsageBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_NETWORK_USAGE_TABLE_DATA);
-                    if (operationData.getString(Constants.BLOCK_NET_USAGE_RESTRICTION_TYPE)
-                            .equals(Constants.ALLOW_NET_USAGE_RESTRICTION_ALLOW)) {
-                        for (DeviceAppInfo infoApp : apps) {
-                            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
-                                JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
-                                if (!infoApp.getPackagename().equals(jsonobject.getString("packageName"))
-                                        && !infoApp.getPackagename().equals(Constants.AGENT_PACKAGE)
-                                        && !infoApp.getPackagename().equals("eu.faircode.netguard")) {
-                                    appsToBlockNetUsage.add(infoApp.getPackagename());
-                                }
-                            }
-                        }
-                    } else {
-                        for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
-                            usageBlockedAppsPayload = new JSONObject(applicationsUsageBlockPayload.getString(i));
-                            if (!usageBlockedAppsPayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
-                                appsToBlockNetUsage.add(usageBlockedAppsPayload.getString(Constants.APP_USAGE_PACKAGE_NAME));
-                            }
-                        }
-                    }
-                    if (!appsToBlockNetUsage.isEmpty()) {
-                        Gson gson = new Gson();
-                        String appsListPayload = gson.toJson(appsToBlockNetUsage);
-                        sendCommand(appsListPayload, Constants.APPLY_APP_USAGE_POLICY);
-                        Preference.putString(context, Constants.PreferenceFlag.DATA_USAGE_BLOCKED_APPS, String.valueOf(appsToBlockNetUsage));
-                        Log.e(TAG, "BLOCKED_APPS___" + appsToBlockNetUsage);
-                    } else {
-                        Log.e(TAG, "BLOCKED_APPS___" + "empty");
-                    }
+                    String restrictionType =
+                            operationData.getString(Constants.BLOCK_NET_USAGE_RESTRICTION_TYPE);
+                    enforceDataUsageBlackListWhitelist(applicationsUsageBlockPayload, restrictionType);
                 }
+
+                // This is to selectively block data usage of apps based on the network and a given
+                // predefined data usage limit.
+                if (operationData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
+                    JSONArray applicationsUsageTimePayload = operationData
+                            .getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
+                    if (operationData.has(Constants.NETWORK_USAGE_BILLING_DATE)) {
+                        int currentBillingDate = Preference.getInt(context, Constants.PreferenceFlag
+                                .NETWORK_USAGE_BILLING_DATE);
+                        int policyBillingDate = operationData.getInt(Constants
+                                .NETWORK_USAGE_BILLING_DATE);
+                        if (currentBillingDate != 0 && currentBillingDate != policyBillingDate) {
+                            // Change of a billing date.
+                            Log.w(TAG, "Critical change: A change of billing date from "
+                                            + currentBillingDate +  " to " + policyBillingDate);
+                            DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
+                            dataUsageDBService.resetBillingCycle(0);
+
+                        }
+                        Preference.putInt(context, Constants.PreferenceFlag
+                                .NETWORK_USAGE_BILLING_DATE, policyBillingDate);
+                    }
+                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
+                }
+
+                Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {
                 Log.e(TAG, "Invalid App usage policy");
             }
+        }
+    }
+
+    private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
+                                                    String restrictionType) throws JSONException {
+        List<DataUsageRule> usageRules = new ArrayList<>();
+
+        // Fetch all installed apps
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
+
+        if (restrictionType.equals(Constants.ALLOW_NET_USAGE_RESTRICTION_ALLOW)) {
+            // Block all apps outside of the given list
+            for (DeviceAppInfo infoApp : apps) {
+                for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+                    JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
+                    if (!infoApp.getPackagename().equals(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME))
+                            && !infoApp.getPackagename().equals(Constants.AGENT_PACKAGE)
+                            && !infoApp.getPackagename().equals(FIREWALL_VPN_PACKAGE)) {
+                        DataUsageRule dataUsageRule = new DataUsageRule(infoApp
+                                .getPackagename(), false, false);
+                        usageRules.add(dataUsageRule);
+                    }
+                }
+            }
+        } else {
+            // Block only a given app list
+            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+                JSONObject usageBlockedAppsPayload = new JSONObject(applicationsUsageBlockPayload.getString(i));
+                if (!usageBlockedAppsPayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
+                    DataUsageRule dataUsageRule = new DataUsageRule(usageBlockedAppsPayload
+                            .getString(Constants.APP_USAGE_PACKAGE_NAME), false, false);
+                    usageRules.add(dataUsageRule);
+                }
+            }
+        }
+        Gson gson = new Gson();
+        sendCommand(gson.toJson(usageRules), Constants.APPLY_APP_USAGE_POLICY);
+    }
+
+    private void enforceDataUsagePerAppPerNetwork(String policy) {
+        ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
+                .getAppUsagePolicyAppList(policy);
+        // Fetch all installed apps
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
+        DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
+        List<DataUsageRule> usageRules = new ArrayList<>();
+        List<String> appsInPolicy = new ArrayList<>(); // Adding for the ease of search later
+
+        for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
+            DataUsageHistory storedAppUsage = dataUsageDBService.
+                    getAppUsage(dataUsagePolicyApp.getPackageName());
+
+            // Calculate how many bytes allowed per app
+            long allowedDataInBytes;
+            if (dataUsagePolicyApp.getAllowedDataType().equals(MB)) { // MB
+                allowedDataInBytes = UnitConversionUtil.bytesToMB(dataUsagePolicyApp.getAllowedData());
+            } else { // GB
+                allowedDataInBytes = UnitConversionUtil.bytesToGB(dataUsagePolicyApp.getAllowedData());
+            }
+
+            if (storedAppUsage != null) {
+                appsInPolicy.add(dataUsagePolicyApp.getPackageName());
+                long wifiUsageOfApp = 0;
+                long mobileUsageOfApp = 0;
+                long wifiAndMobileUsageOfApp = 0;
+                DataUsageRule usageRule = new DataUsageRule();
+                usageRule.setPackageName(dataUsagePolicyApp.getPackageName());
+                switch (dataUsagePolicyApp.getPeriodTimeType()) {
+                    case 86400: // Per day
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiDailyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileDailyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileDailyTotal()
+                                        + storedAppUsage.getWifiDailyTotal();
+                                break;
+                        }
+                        break;
+                    case 604800: // Per week
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiWeeklyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal()
+                                        + storedAppUsage.getWifiWeeklyTotal();
+                                break;
+                        }
+                        break;
+                    case 2592000: // Per month
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiMonthlyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal()
+                                        + storedAppUsage.getWifiMonthlyTotal();
+                                break;
+                        }
+                        break;
+                    case 300: // Per custom billing date
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiCustomRangeTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal()
+                                        + storedAppUsage.getWifiCustomRangeTotal();
+                                break;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+
+                switch (dataUsagePolicyApp.getNetworkType()) {
+                    case WIFI:
+                        if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
+                            usageRule.setWifiOff(true);
+                        }
+                        break;
+                    case MOBILE:
+                        if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
+                            usageRule.setMobileOff(true);
+                        }
+                        break;
+                    case WIFI_AND_MOBILE:
+                        if (wifiAndMobileUsageOfApp != 0
+                                && wifiAndMobileUsageOfApp > allowedDataInBytes) {
+                            usageRule.setWifiOff(true);
+                            usageRule.setMobileOff(true);
+                        }
+                        break;
+                }
+
+                appendUsageRule(usageRule, usageRules);
+            }
+        }
+
+        // Adding the default rule for the reset of the apps
+        for (DeviceAppInfo app : apps) {
+            if (app.getPackagename().equals(Constants.AGENT_PACKAGE)
+                    || app.getPackagename().equals(FIREWALL_VPN_PACKAGE)) {
+                continue;
+            }
+            if(!appsInPolicy.contains(app.getPackagename())) {
+                DataUsageRule usageRule = new DataUsageRule();
+                usageRule.setPackageName(app.getPackagename());
+                usageRule.setWifiOff(false);
+                usageRule.setMobileOff(false);
+                usageRules.add(usageRule);
+            }
+        }
+
+
+        Gson gson = new Gson();
+        sendCommand(gson.toJson(usageRules), Constants.APPLY_APP_USAGE_POLICY);
+    }
+
+    private void offDataIfNecessery() {
+
+    }
+
+    // There can be 2 entries per app example, mobile and wifi seperately defined
+    // Therefore, we need to check if such condition is met and if so merge
+    private void appendUsageRule(DataUsageRule usageRule, List<DataUsageRule> usageRules) {
+        if (usageRule.getPackageName().equals(Constants.AGENT_PACKAGE)
+                || usageRule.getPackageName().equals(FIREWALL_VPN_PACKAGE)) {
+            return;
+        }
+        boolean packageAlreadyInRules = false;
+        for (DataUsageRule rule : usageRules) {
+            if (rule.getPackageName().equals(usageRule.getPackageName())) {
+                if(usageRule.isMobileOff()) {
+                    rule.setMobileOff(true);
+                }
+                if(usageRule.isWifiOff()) {
+                    rule.setWifiOff(true);
+                }
+                packageAlreadyInRules = true;
+            }
+        }
+
+        // This is the first insert of the package related rule to the rule list
+        if (!packageAlreadyInRules) {
+            usageRules.add(usageRule);
         }
     }
 
@@ -3910,6 +4119,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         public void onServiceConnected(ComponentName name, IBinder boundService) {
             firewallService = IFirewall.Stub.asInterface((IBinder) boundService);
+            Log.d(TAG, "Sending command " + command);
             try {
                 switch (command) {
                     case Constants.APPLY_APP_USAGE_POLICY:

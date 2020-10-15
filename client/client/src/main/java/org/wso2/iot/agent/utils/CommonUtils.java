@@ -924,6 +924,43 @@ public class CommonUtils {
         return usage;
     }
 
+//    public static long getAppsDataUsage(Context context, int networkType, String subscriberId,
+//                                        String appPackageName, long start, long end) {
+//        long usage = 0;
+//        if (appPackageName != null) {
+//            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+//                NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+//                        context.getSystemService(Context.NETWORK_STATS_SERVICE);
+//                if (networkStatsManager != null) {
+//                    networkStatsManager = (NetworkStatsManager) context.getApplicationContext().
+//                            getSystemService(Context.NETWORK_STATS_SERVICE);
+//                    NetworkStats networkStatsByApp;
+//                    try {
+//                        networkStatsByApp = networkStatsManager.querySummary(networkType, subscriberId, 0, end);
+//                        do {
+//                            int uid = context.getPackageManager().getApplicationInfo(appPackageName,
+//                                                                                 0).uid;
+//                            NetworkStats.Bucket bucket = new NetworkStats.Bucket();
+//                            networkStatsByApp.getNextBucket(bucket);
+//                            if (bucket.getUid() == uid) {
+//                                // in some devices this is immediately looping twice
+//                                // and the second iteration is returning correct value.
+//                                // So result is returned in the end.
+//                                usage = (bucket.getRxBytes() + bucket.getTxBytes());
+//                            }
+//                        } while (networkStatsByApp.hasNextBucket());
+//                    } catch (PackageManager.NameNotFoundException e) {
+//                        String msg = "Error in parsing package name.";
+//                        Log.e(TAG, msg, e);
+//                    } catch (RemoteException e) {
+//                        e.printStackTrace();
+//                    }
+//                }
+//            }
+//        }
+//        return usage;
+//    }
+
     /**
      * Get relevant policy key for the operation
      *

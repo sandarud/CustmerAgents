@@ -35,6 +35,8 @@ import android.util.Log;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.DataUsageHistory;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
@@ -52,6 +54,7 @@ public class AppUsageAlarmService extends IntentService {
     private static boolean isTimestampsWithinSameWeek = false;
     private static boolean isTimestampsWithinSameMonth = false;
     private static boolean isTimestampsWithinLastBillingCycle = false;
+    private OperationManager operationManager;
 
     public AppUsageAlarmService() {
         super(TAG);
@@ -98,7 +101,7 @@ public class AppUsageAlarmService extends IntentService {
         isTimestampsWithinSameMonth = false;
         isTimestampsWithinLastBillingCycle = false;
         billingDate = Preference.getInt(this, Constants.PreferenceFlag
-                .CUSTOM_BILLING_DATE_DATA_USAGE);
+                .NETWORK_USAGE_BILLING_DATE);
 
         String subscriberIdMobile = getSubscriberId(this, ConnectivityManager.TYPE_MOBILE);
         String subscriberIdWiFi = getSubscriberId(this, ConnectivityManager.TYPE_WIFI);
@@ -131,6 +134,17 @@ public class AppUsageAlarmService extends IntentService {
                     latestUsage.setWifiCustomRangeTotal(0);
                     latestUsage.setMobileCustomRangeTotal(0);
                 } else {
+                    if (wifiBytes < dataUsageHistory.getWifiLastTotal()) {
+                        Log.w(TAG, "Counter reset detected");
+                        /** Due to some reason the OS counters has been reset. This has been observed
+                         * happening during factory reset/OS patch updates even without a reset.
+                         * Lets reset out wifi and mobile total counters to fix this issue
+                         */
+                        dataUsageDBService.resetCounters();
+                        calculateDataUsage(); // retry the calculation.
+                        return;
+                    }
+
                     /** The from the CommonUtils.getAppsDataUsage we get the total usage of
                      * mobile/wifi of an app from the beginning of a factory reset. We store the last
                      * time/cycle total and subtract the new total to get the usage from the
@@ -147,20 +161,20 @@ public class AppUsageAlarmService extends IntentService {
                                 .isTimestampsWithinSameMonth(dataUsageHistory.getLastUpdated(), timeNow);
 
 
-                        if (billingDate > 0) {
-                            // TODO: handle billing date change in policy revoke
+                        if (0 < billingDate) {
+                            // TODO: test billing date change in policy revoke
                             isTimestampsWithinLastBillingCycle = DateUtils
                                     .isTimestampsWithinLastBillingCycle(dataUsageHistory
                                             .getLastUpdated(), timeNow, billingDate);
                         }
-                        // So that this is calculation is not done again for this cycle
+                        /** Last updated time is same for all app records since they are inserted
+                         * as a batch. So that this is calculation is not needed to be
+                         * done again for this cycle
+                         */
                         isCycleCalculationDone = true;
                     }
                     updateUsages(dataUsageHistory, latestUsage, latestUsageMobile, latestUsageWifi);
 
-                    // TODO: custom range
-                    latestUsage.setMobileCustomRangeTotal(mobileBytes);
-                    latestUsage.setWifiCustomRangeTotal(wifiBytes);
                 }
 
                 // TODO: remove this log
@@ -174,6 +188,13 @@ public class AppUsageAlarmService extends IntentService {
             }
         }
         dataUsageDBService.addAppUsages(latestUsageList, this);
+        String payload = Preference.getString(this, Constants
+                .PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD);
+        if (payload != null) {
+            OperationManagerFactory operationManagerFactory = new OperationManagerFactory(this);
+            operationManager = operationManagerFactory.getOperationManager();
+            operationManager.setAppDataUsage(payload, false);
+        }
         Log.d(TAG, "calculate data usage end");
     }
 
@@ -186,7 +207,6 @@ public class AppUsageAlarmService extends IntentService {
             newUsage.setMobileDailyTotal(lastUsage.getMobileDailyTotal() + mobileBytes);
             newUsage.setWifiDailyTotal(lastUsage.getWifiDailyTotal() + wifiBytes);
         } else {
-            // TODO: revoke any enforcements if applicable.
             // It a new day
             newUsage.setMobileDailyTotal(mobileBytes);
             newUsage.setWifiDailyTotal(wifiBytes);
@@ -199,7 +219,6 @@ public class AppUsageAlarmService extends IntentService {
             newUsage.setMobileWeeklyTotal(lastUsage.getMobileWeeklyTotal() + mobileBytes);
             newUsage.setWifiWeeklyTotal(lastUsage.getWifiWeeklyTotal() + wifiBytes);
         } else {
-            // TODO: revoke any enforcements if applicable.
             // It a new day
             newUsage.setMobileWeeklyTotal(mobileBytes);
             newUsage.setWifiWeeklyTotal(wifiBytes);
@@ -212,7 +231,6 @@ public class AppUsageAlarmService extends IntentService {
             newUsage.setMobileMonthlyTotal(lastUsage.getMobileMonthlyTotal() + mobileBytes);
             newUsage.setWifiMonthlyTotal(lastUsage.getWifiMonthlyTotal() + wifiBytes);
         } else {
-            // TODO: revoke any enforcements if applicable.
             // It a new day
             newUsage.setMobileMonthlyTotal(mobileBytes);
             newUsage.setWifiMonthlyTotal(wifiBytes);
@@ -226,7 +244,6 @@ public class AppUsageAlarmService extends IntentService {
                 newUsage.setMobileCustomRangeTotal(lastUsage.getMobileCustomRangeTotal() + mobileBytes);
                 newUsage.setWifiCustomRangeTotal(lastUsage.getWifiCustomRangeTotal() + wifiBytes);
             } else {
-                // TODO: revoke any enforcements if applicable.
                 // It a new billing cycle
                 newUsage.setMobileCustomRangeTotal(mobileBytes);
                 newUsage.setWifiCustomRangeTotal(wifiBytes);

@@ -48,7 +48,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = DatabaseHelper.class.getSimpleName();
 
     private static final String DATABASE_NAME = "emm_db";
-    private static final int DATABASE_VERSION = 8;
+    private static final int DATABASE_VERSION = 2;
 
     // Information related to the notification table
     private static final String CREATE_NOTIFICATION_TABLE = "CREATE TABLE IF NOT EXISTS " + Constants.NotificationTable.NAME +

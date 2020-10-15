@@ -70,4 +70,33 @@ public class DataUsageDBService {
             appUsageDAO.close();
         }
     }
+
+    public List<DataUsageHistory> getAllAppUsage() {
+        try {
+            appUsageDAO.open();
+            return appUsageDAO.getAllApps();
+        } finally {
+            appUsageDAO.close();
+        }
+    }
+
+    public void resetBillingCycle(long date) {
+        try {
+            Log.w(TAG, "Resetting billing date to " + date);
+            appUsageDAO.open();
+            appUsageDAO.resetBillingCycle(date);
+        } finally {
+            appUsageDAO.close();
+        }
+    }
+
+    public int resetCounters() {
+        try {
+            Log.w(TAG, "Resetting wifi and mobile counters");
+            appUsageDAO.open();
+            return appUsageDAO.setCounters(0, 0);
+        } finally {
+            appUsageDAO.close();
+        }
+    }
 }

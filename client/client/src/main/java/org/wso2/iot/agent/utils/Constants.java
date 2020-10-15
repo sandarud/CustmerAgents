@@ -902,7 +902,7 @@ public class Constants {
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
         public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
-        public static final String CUSTOM_BILLING_DATE_DATA_USAGE = "CUSTOM_BILLING_DATE_DATA_USAGE";
+        public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1160,7 +1160,7 @@ public class Constants {
         public static final String FIREWALL_PACKAGE = "eu.faircode.netguard";
         public static final String FIREWALL_RESTART_BROADCAST = "eu.faircode.netguard.Restart";
         public static final String FIREWALL_RESTART_SERVICE_CALL = "eu.faircode.netguard.service.call";
-        public static final String FIREWALL_SERVICE_COMMAND = "eu.faircode.FIREWALL_SERVICE_COMMAND.service.call";
+        public static final String FIREWALL_SERVICE_COMMAND = "io.entgra.firewall.ChangePolicy";
     }
 
     public static final class ServerVersion {
@@ -1205,6 +1205,7 @@ public class Constants {
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
     public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String NETWORK_USAGE_BILLING_DATE = "appsNetworkUsageDataBillingDate";
     public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
     public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";
     public static final String NETWORK_USAGE_ALLOWED_DATA_TYPE = "allowedDataType";

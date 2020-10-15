@@ -953,6 +953,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void registerResultCallBack(IResultCallback resultCallBack) throws RemoteException {
         if (mResultCallback != null) {
+
             throw new RemoteException("Service has pending results");
         }
         this.mResultCallback = resultCallBack;

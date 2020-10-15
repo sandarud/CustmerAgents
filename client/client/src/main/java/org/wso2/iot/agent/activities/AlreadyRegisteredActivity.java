@@ -285,6 +285,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
         //configureFirewall();
+//        Intent i = new Intent(this, DisplayAppInfoActivity.class);
+//        startActivity(i);
     }
 
     private void startOfflineUnRegister() {

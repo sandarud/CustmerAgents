@@ -30,12 +30,9 @@ import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
 
 import org.wso2.iot.agent.beans.DataUsageHistory;
-import org.wso2.iot.agent.beans.Notification;
-import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DatabaseHelper;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -78,7 +75,7 @@ public class AppUsageDAO {
             values.put("wifi_weekly_total", dataUsageHistory.getWifiWeeklyTotal());
             values.put("wifi_monthly_total", dataUsageHistory.getWifiMonthlyTotal());
             values.put("wifi_custom_range_total", dataUsageHistory.getWifiCustomRangeTotal());
-            db.replace("APP_DATA_USAGE", null, values);
+            db.replace("app_data_usage", null, values);
         }
     }
 
@@ -89,6 +86,28 @@ public class AppUsageDAO {
             return cursorToDataUsage(result);
         }
         return null;
+    }
+
+    public List<DataUsageHistory> getAllApps() {
+        Cursor result =  db.rawQuery("SELECT * FROM app_data_usage", null);
+        if (result.getCount() > 0) {
+            return cursorToDataUsages(result);
+        }
+        return null;
+    }
+
+    public void resetBillingCycle(long billingCycle) {
+        ContentValues args = new ContentValues();
+        args.put("wifi_custom_range_total", billingCycle);
+        args.put("wifi_custom_range_total", billingCycle);
+        db.update("APP_DATA_USAGE", args,null, null);
+    }
+
+    public int setCounters(long mobile, long wifi) {
+        ContentValues args = new ContentValues();
+        args.put("mobile_last_total", mobile);
+        args.put("wifi_last_total", wifi);
+        return db.update("APP_DATA_USAGE", args,null, null);
     }
 
 //    public void updateNotification(int id, Notification.Status status) {
@@ -127,6 +146,31 @@ public class AppUsageDAO {
         dataUsage.setWifiCustomRangeTotal(cursor.getLong(cursor.getColumnIndex("wifi_custom_range_total")));
         cursor.close();
         return dataUsage;
+    }
+
+    private List<DataUsageHistory> cursorToDataUsages(Cursor cursor) {
+        List<DataUsageHistory> results = new ArrayList<>();
+        try {
+            while (cursor.moveToNext()) {
+                DataUsageHistory dataUsage = new DataUsageHistory();
+                dataUsage.setPackageName(cursor.getString(cursor.getColumnIndex("package_name")));
+                dataUsage.setLastUpdated(cursor.getLong(cursor.getColumnIndex("last_updated")));
+                dataUsage.setMobileLastTotal(cursor.getLong(cursor.getColumnIndex("mobile_last_total")));
+                dataUsage.setWifiLastTotal(cursor.getLong(cursor.getColumnIndex("wifi_last_total")));
+                dataUsage.setMobileDailyTotal(cursor.getLong(cursor.getColumnIndex("mobile_daily_total")));
+                dataUsage.setMobileWeeklyTotal(cursor.getLong(cursor.getColumnIndex("mobile_weekly_total")));
+                dataUsage.setMobileMonthlyTotal(cursor.getLong(cursor.getColumnIndex("mobile_monthly_total")));
+                dataUsage.setMobileCustomRangeTotal(cursor.getLong(cursor.getColumnIndex("mobile_custom_range_total")));
+                dataUsage.setWifiDailyTotal(cursor.getLong(cursor.getColumnIndex("wifi_daily_total")));
+                dataUsage.setWifiWeeklyTotal(cursor.getLong(cursor.getColumnIndex("wifi_weekly_total")));
+                dataUsage.setWifiMonthlyTotal(cursor.getLong(cursor.getColumnIndex("wifi_monthly_total")));
+                dataUsage.setWifiCustomRangeTotal(cursor.getLong(cursor.getColumnIndex("wifi_custom_range_total")));
+                results.add(dataUsage);
+            }
+        } finally {
+            cursor.close();
+        }
+        return results;
     }
 
 }
