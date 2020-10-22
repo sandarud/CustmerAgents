@@ -81,6 +81,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -3427,10 +3428,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 end = start.plusDays(freeze - 1);// Since we are calculating from
                                 // start date, an additional day will include
                             } else {
-                                start = DateUtils.clone(start.from(nextStart));
-                                end = DateUtils.clone(end.from(nextStart)).plusDays(freeze);
+                                start = DateUtils.clone(LocalDate.from(nextStart));
+                                end = DateUtils.clone(LocalDate.from(nextStart)).plusDays(freeze);
                             }
-                            nextStart = nextStart.from(end.plusDays(1)).plusDays(unfreeze);
+                            nextStart = LocalDate.from(end.plusDays(1)).plusDays(unfreeze);
                         }
                         FreezePeriod freezePeriod = new FreezePeriod(MonthDay.from(start), MonthDay
                                 .from(end));
@@ -3451,9 +3452,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setOperationResponse(msg);
                 getResultBuilder().build(operation);
                 Log.e(TAG, msg);
-            } catch (SystemUpdatePolicy.ValidationFailedException ex) {
+            } catch (Exception ex) {
                 String msg = "Error with operation: " + operation.getCode()
-                        + ", Freeze period is invalid. " + ex.getMessage();
+                        + ", " + ex.getMessage();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (ex instanceof SystemUpdatePolicy.ValidationFailedException) {
+                        msg = "Freeze period is invalid. " + msg;
+                    }
+                }
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse(msg);
                 getResultBuilder().build(operation);

@@ -24,6 +24,7 @@
 package io.entgra.iot.agent;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
@@ -143,6 +144,7 @@ public class CLIProvisioningActivity extends Activity {
     };
 
     private final BroadcastReceiver provisionCommandReceiver = new BroadcastReceiver() {
+        @SuppressLint("HardwareIds")
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent == null) {

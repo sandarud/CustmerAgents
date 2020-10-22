@@ -17,6 +17,7 @@
  */
 package org.wso2.iot.agent.services.screenshare;
 
+import android.annotation.SuppressLint;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
@@ -49,6 +50,7 @@ public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
     private final ScreenSharingService svc;
     private Bitmap latestBitmap = null;
 
+    @SuppressLint("WrongConstant")
     ScreenImageReader(ScreenSharingService svc, int maxWidth, int maxHeight) {
         this.svc = svc;
         Display display = svc.getWindowManager().getDefaultDisplay();
