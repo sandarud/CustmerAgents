@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -31,7 +33,17 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                     for (String enterActionId : enterActionIds) {
                         applyGeoFenceTransitionActions(context, enterActionId);
                     }
+
                 }
+                Intent intent2 = new Intent(context, BackgroundActivity.class);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                "Entered Geo fence",
+                                                "You've entered to a geofence",
+                                                intent2,
+                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                100);
+                Log.i(TAG, "++++++++Enter+++++");
                 break;
             case Constants.GeoFence.TRANSITION_EXIT:
                 if (Preference.hasPreferenceKey(context, Constants.GEO_EXIT_ACTIONS)) {
@@ -39,7 +51,16 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                     for (String exitActionId : exitActionIds) {
                         applyGeoFenceTransitionActions(context, exitActionId);
                     }
+
                 }
+                intent2 = new Intent(context, BackgroundActivity.class);
+                CommonUtils.displayNotification(context,
+                                                R.drawable.data_encryption_96,
+                                                "Exited from geofence",
+                                                "You've exited from a geofence",
+                                                intent2,
+                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                100);
         }
     }
 
@@ -55,7 +76,7 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                 Log.e(TAG, msg, e);
             }
         } else if (Preference.hasPreferenceKey(context, Constants.CORRECTIVE_EMAIL)){
-            String requestParams = "{actions : [MAIL]}";
+            String requestParams = "[\"MAIL\"]";
             String url = CommonUtils.getServerURL(context) + "/admin/devices/"+CommonUtils
                     .getDeviceId(context)+"/"+Constants.Operation.GEOFENCE;
             CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,

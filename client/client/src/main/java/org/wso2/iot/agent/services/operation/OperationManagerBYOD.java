@@ -771,13 +771,6 @@ public class OperationManagerBYOD extends OperationManager {
                 Intent intent = new Intent(context, BackgroundActivity.class);
                 intent.putExtra(Constants.OPERATION_ID, operation.getId());
                 intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceList);
-                CommonUtils.displayNotification(context,
-                                                R.drawable.data_encryption_96,
-                                                context.getResources().getString(R.string.title_geofence_request),
-                                                context.getResources().getString(R.string.msg_geofence_request),
-                                                intent,
-                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                100); //TODO change to operation code
                 CommonUtils.storeGeoFenceActions(operation, context);
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operation.setOperationResponse("Install Cert Operation Successful");
