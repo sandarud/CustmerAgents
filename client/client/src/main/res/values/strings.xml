@@ -323,6 +323,8 @@
     <string name="txt_sync">Synchronizing…</string>
     <string name="chat_title">Chat</string>
     <string name="chat_description">Chat With Entgra Admin</string>
+    <string name="app_info_button_title">App Info</string>
+    <string name="app_info_button_description">View app usage details</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>

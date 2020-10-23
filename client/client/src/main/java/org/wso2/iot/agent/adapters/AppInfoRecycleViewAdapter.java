@@ -84,23 +84,23 @@ public class AppInfoRecycleViewAdapter
             holder.wifiUsage.setText(context.getResources().getString(R.string.txt_0_mb));
             holder.mobileUsage.setText(context.getResources().getString(R.string.txt_0_mb));
         } else {
-            String wifi = new StringBuilder().append(" d: ")
+            String wifi = new StringBuilder().append(" D: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getWifiDailyTotal()))
-                    .append(", w: ")
+                    .append(", W: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getWifiWeeklyTotal()))
-                    .append(", m: ")
+                    .append(", M: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getWifiMonthlyTotal()))
-                    .append(", c: ")
+                    .append(", B: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory
                             .getWifiCustomRangeTotal())).toString();
 
-            String mobile = new StringBuilder().append(" d: ")
+            String mobile = new StringBuilder().append(" D: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getMobileDailyTotal()))
-                    .append(", w: ")
+                    .append(", W: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getMobileWeeklyTotal()))
-                    .append(", m: ")
+                    .append(", M: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory.getMobileMonthlyTotal()))
-                    .append(", c: ")
+                    .append(", B: ")
                     .append(UnitConversionUtil.formatSizeInMbOrGB(dataUsageHistory
                             .getMobileCustomRangeTotal())).toString();
 

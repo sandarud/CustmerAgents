@@ -52,6 +52,7 @@ public class AgentApplication extends MultiDexApplication {
     // Configs
     private static final int REQUEST_CODE = 0;
     private static final int RELAUNCH_DELAY = 5000;
+    private static final String TAG = AgentApplication.class.getSimpleName();
 
     public AgentApplication() {
         // setup handler for uncaught exception
@@ -78,6 +79,7 @@ public class AgentApplication extends MultiDexApplication {
 
     public void onCreate() {
         super.onCreate();
+        Log.d(TAG, "Agent app starting");
         AndroidThreeTen.init(this);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             if (CommonUtils.isServiceNotRunning(this, AgentForegroundService.class)) {

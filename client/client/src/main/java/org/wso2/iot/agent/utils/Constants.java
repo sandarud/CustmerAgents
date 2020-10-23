@@ -903,6 +903,7 @@ public class Constants {
         public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
         public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
+        public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1127,6 +1128,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.UNINSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
+    public static final String VPN_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_VPN";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";

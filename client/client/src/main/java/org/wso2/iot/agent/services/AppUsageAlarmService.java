@@ -140,18 +140,13 @@ public class AppUsageAlarmService extends IntentService {
                          * happening during factory reset/OS patch updates even without a reset.
                          * Lets reset out wifi and mobile total counters to fix this issue
                          */
-                        dataUsageDBService.resetCounters();
-                        calculateDataUsage(); // retry the calculation.
-                        return;
+
+//                        dataUsageDBService.resetCounters();
+                        Log.e(TAG, "Counter App " + infoApp.getAppname() + ", mobile :"
+                                + mobileBytes + ", Wifi:" + wifiBytes);
+//                        calculateDataUsage(); // retry the calculation.
                     }
 
-                    /** The from the CommonUtils.getAppsDataUsage we get the total usage of
-                     * mobile/wifi of an app from the beginning of a factory reset. We store the last
-                     * time/cycle total and subtract the new total to get the usage from the
-                     * last time. i.e, this gives the data usage since the last time we calculated.
-                     */
-                    long latestUsageMobile = mobileBytes - dataUsageHistory.getMobileLastTotal();
-                    long latestUsageWifi = wifiBytes - dataUsageHistory.getWifiLastTotal();
                     if (!isCycleCalculationDone) {
                         isTimestampsWithinSameDay = DateUtils
                                 .isTimestampsWithinSameDay(dataUsageHistory.getLastUpdated(), timeNow);
@@ -173,6 +168,24 @@ public class AppUsageAlarmService extends IntentService {
                          */
                         isCycleCalculationDone = true;
                     }
+
+                    long latestUsageMobile = 0;
+                    long latestUsageWifi = 0;
+                    if (mobileBytes < dataUsageHistory.getMobileLastTotal()
+                            || wifiBytes < dataUsageHistory.getWifiLastTotal()) {
+                        latestUsage.setMobileLastTotal(dataUsageHistory.getMobileLastTotal());
+                        latestUsage.setWifiLastTotal(dataUsageHistory.getWifiLastTotal());
+                    } else {
+                        /** The from the CommonUtils.getAppsDataUsage we get the total usage of
+                         * mobile/wifi of an app from the beginning of a factory reset. We store the last
+                         * time/cycle total and subtract the new total to get the usage from the
+                         * last time. i.e, this gives the data usage since the last time we calculated.
+                         */
+                        latestUsageMobile = mobileBytes - dataUsageHistory.getMobileLastTotal();
+                        latestUsageWifi = wifiBytes - dataUsageHistory.getWifiLastTotal();
+                    }
+
+
                     updateUsages(dataUsageHistory, latestUsage, latestUsageMobile, latestUsageWifi);
 
                 }

@@ -808,6 +808,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                            @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
+            CommonUtils.checkFirewallRequirement(this);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 requestDataUsagePermission();
             } else {

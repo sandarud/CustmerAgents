@@ -22,61 +22,32 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
-import android.content.pm.PackageManager;
-import android.net.ConnectivityManager;
 import android.os.AsyncTask;
-import android.os.Build;
 import android.os.Bundle;
-import android.telephony.TelephonyManager;
-import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
-import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.lzyzsd.circleprogress.ArcProgress;
-
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppInfoRecycleViewAdapter;
-import org.wso2.iot.agent.adapters.DeviceInfoRecycleViewAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
-import org.wso2.iot.agent.api.DeviceInfo;
-import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DataUsageHistory;
-import org.wso2.iot.agent.beans.DataUsagePolicyApp;
-import org.wso2.iot.agent.beans.DataUsageRule;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.DeviceAppInfoHolder;
-import org.wso2.iot.agent.beans.DeviceInfoHolder;
-import org.wso2.iot.agent.events.EventAlarmReceiver;
-import org.wso2.iot.agent.events.listeners.RuntimeStateListener;
 import org.wso2.iot.agent.services.DataUsageDBService;
-import org.wso2.iot.agent.utils.CommonUtils;
-import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.lang.ref.WeakReference;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Activity which displays device information.
@@ -88,6 +59,7 @@ public class DisplayAppInfoActivity extends Activity {
     private boolean firstTime = true;
     RecyclerView recyclerView;
     ProgressBar appLoadingProgress;
+    private static long MINIMUM_DATA = 50000; //50kb
 
 
 
@@ -152,44 +124,59 @@ public class DisplayAppInfoActivity extends Activity {
         }
     }
 
-    // TODO: delete this
+//    // TODO: delete this
+//    private void initializeData() {
+//        itemList = new ArrayList<>();
+//
+//        DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this);
+//        DataUsageHistory dataUsageHistory = dataUsageDBService.getAppUsage("com.google.android.youtube");
+//        DeviceAppInfo app = new DeviceAppInfo();
+//        app.setPackagename("com.google.android.youtube");
+//        app.setAppname("Youtube");
+//        DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, dataUsageHistory);
+//        itemList.add(holder);
+//
+//    }
+
+    //TODO: uncomment
     private void initializeData() {
         itemList = new ArrayList<>();
+        ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
 
         DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this);
-        DataUsageHistory dataUsageHistory = dataUsageDBService.getAppUsage("com.google.android.youtube");
-        DeviceAppInfo app = new DeviceAppInfo();
-        app.setPackagename("com.google.android.youtube");
-        app.setAppname("Youtube");
-        DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, dataUsageHistory);
-        itemList.add(holder);
+        List<DataUsageHistory> storedAppUsage = dataUsageDBService.getAllAppUsage();
+        if (storedAppUsage == null) { // No data in DB yet
+            for (DeviceAppInfo app : apps) {
+                DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, null);
+                if (holder.getDataUsageHistory().isDataUseAboveThreshold(MINIMUM_DATA)) {
+                    itemList.add(holder);
+                }
+            }
+        } else {
+            for (DataUsageHistory dataUsageHistory : storedAppUsage) {
+                    for (DeviceAppInfo app : apps) {
+                        if (dataUsageHistory.getPackageName().equals(app.getPackagename())) {
+                            DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, dataUsageHistory);
+                            if (holder.getDataUsageHistory()
+                                    .isDataUseAboveThreshold(UnitConversionUtil.BYTES_IN_A_MB)) {
+                                itemList.add(holder);
+                            }
+                        }
+                    }
+            }
+        }
+        Collections.sort(itemList, new DataUsageSorter());
 
     }
 
-    //TODO: uncomment
-//    private void initializeData() {
-//        itemList = new ArrayList<>();
-//        ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
-//        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
-//
-//        DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this);
-//        List<DataUsageHistory> storedAppUsage = dataUsageDBService.getAllAppUsage();
-//        if (storedAppUsage == null) { // Do data in DB yet
-//            for (DeviceAppInfo app : apps) {
-//                DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, null);
-//                itemList.add(holder);
-//            }
-//        } else {
-//            for (DataUsageHistory dataUsageHistory : storedAppUsage) {
-//                    for (DeviceAppInfo app : apps) {
-//                        if (dataUsageHistory.getPackageName().equals(app.getPackagename())) {
-//                            DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, dataUsageHistory);
-//                            itemList.add(holder);
-//                        }
-//                    }
-//            }
-//        }
-//    }
+    public class DataUsageSorter implements Comparator<DeviceAppInfoHolder> {
+
+        @Override
+        public int compare(DeviceAppInfoHolder usage1, DeviceAppInfoHolder usage2) {
+            return Long.compare(usage2.getDataUsageHistory().getCalculatedHighestOverallTotal(), usage1.getDataUsageHistory().getCalculatedHighestOverallTotal());
+        }
+    }
 
 
 }

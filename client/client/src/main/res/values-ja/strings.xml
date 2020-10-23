@@ -311,6 +311,9 @@
     <string name="txt_sync">同期中..</string>
     <string name="chat_title">チャット</string>
     <string name="chat_description">Entgra管理者とチャット</string>
+    <string name="app_info_button_title">アプリ情報</string>
+    <string name="app_info_button_description">アプリの使用状況の詳細を表示する</string>
+
 
     <!-- Date Util -->
     <string name="date_util_term_less">未満</string>

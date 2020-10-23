@@ -4145,9 +4145,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     public boolean sendCommand(String payload, String command) {
-        firewallServiceConnection = new OperationManager.FirewallServiceConnection(payload, command);
-        Intent i = new Intent(Constants.FIREWALL.FIREWALL_SERVICE_COMMAND);
-        i.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
-        return context.bindService(i, firewallServiceConnection, Context.BIND_AUTO_CREATE);
+        if (applicationManager.isPackageInstalled(Constants.FIREWALL.FIREWALL_PACKAGE)) {
+            firewallServiceConnection = new OperationManager.FirewallServiceConnection(payload, command);
+            Intent i = new Intent(Constants.FIREWALL.FIREWALL_SERVICE_COMMAND);
+            i.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+            return context.bindService(i, firewallServiceConnection, Context.BIND_AUTO_CREATE);
+        }
+        return false;
     }
 }

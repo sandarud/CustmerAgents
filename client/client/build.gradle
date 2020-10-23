@@ -232,6 +232,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -400,6 +402,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -561,6 +565,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "true"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -723,6 +729,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }

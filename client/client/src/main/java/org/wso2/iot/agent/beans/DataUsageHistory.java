@@ -38,6 +38,25 @@ public class DataUsageHistory {
     long wifiMonthlyTotal;
     long wifiCustomRangeTotal;
 
+    long calculatedTotalMobile; // This is to hold runtime calculations and not for DB
+    long calculatedTotalWifi; // This is to hold runtime calculations and not for DB
+
+    public long getCalculatedTotalMobile() {
+        return calculatedTotalMobile;
+    }
+
+    public void setCalculatedTotalMobile(long calculatedTotalMobile) {
+        this.calculatedTotalMobile = calculatedTotalMobile;
+    }
+
+    public long getCalculatedTotalWifi() {
+        return calculatedTotalWifi;
+    }
+
+    public void setCalculatedTotalWifi(long calculatedTotalWifi) {
+        this.calculatedTotalWifi = calculatedTotalWifi;
+    }
+
     public long getMobileCustomRangeTotal() {
         return mobileCustomRangeTotal;
     }
@@ -160,5 +179,21 @@ public class DataUsageHistory {
                 ", wifiMonthlyTotal=" + wifiMonthlyTotal +
                 ", wifiCustomRangeTotal=" + wifiCustomRangeTotal +
                 '}';
+    }
+
+    public boolean isDataUseAboveThreshold(long threshold) {
+        if (mobileDailyTotal > threshold || mobileWeeklyTotal > threshold ||
+                mobileMonthlyTotal > threshold || mobileCustomRangeTotal > threshold ||
+                wifiDailyTotal > threshold || wifiWeeklyTotal > threshold ||
+                wifiMonthlyTotal > threshold || wifiCustomRangeTotal > threshold) {
+            return true;
+        }
+        return false;
+
+    }
+
+    public long getCalculatedHighestOverallTotal() {
+        return (mobileMonthlyTotal + mobileCustomRangeTotal + wifiMonthlyTotal
+                + wifiCustomRangeTotal);
     }
 }

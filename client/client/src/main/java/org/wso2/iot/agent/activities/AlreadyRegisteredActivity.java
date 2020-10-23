@@ -67,6 +67,7 @@ import com.jakewharton.threetenabp.AndroidThreeTen;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
@@ -284,9 +285,21 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
 
         RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
-        //configureFirewall();
-//        Intent i = new Intent(this, DisplayAppInfoActivity.class);
-//        startActivity(i);
+
+        RelativeLayout relativeLayoutApp = findViewById(R.id.appInfo);
+        relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+
+        // If VPN is not active start it up, Or this could be the VPN initialisation during enrollment
+        // FIREWALL_INSTALLATION_STARTED is used so see if the package was installed from agent.
+        ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
+        if (!CommonUtils.isVPNActive(this)
+                && Preference.getBoolean(this, Constants
+                .PreferenceFlag.FIREWALL_INSTALLATION_STARTED)
+                && applicationManager.isPackageInstalled(Constants.FIREWALL.FIREWALL_PACKAGE)) {
+            Intent firewallIntent = this
+                .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+            startActivity(firewallIntent);
+        }
     }
 
     private void startOfflineUnRegister() {
@@ -486,6 +499,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
+            CommonUtils.checkFirewallRequirement(this);
             List<String> missingPermissions = new ArrayList<>();
             for (int i = 0; i < permissions.length; i++) {
                 if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
@@ -725,6 +739,14 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 new Intent(AlreadyRegisteredActivity.this,
                         ChatActivity.class);
         intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
+
+    /**
+     * Load app usage info activity.
+     */
+    private void loadAppUsageActivity() {
+        Intent intent = new Intent(this, DisplayAppInfoActivity.class);
         startActivity(intent);
     }
 

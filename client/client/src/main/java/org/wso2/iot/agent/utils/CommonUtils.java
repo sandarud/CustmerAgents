@@ -106,6 +106,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.NetworkInterface;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -119,6 +120,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
@@ -1446,5 +1448,49 @@ public class CommonUtils {
         }
         Log.i(TAG, "Device is not connected to a VPN ");
         return false;
+    }
+
+    public static void checkFirewallRequirement(Context context) {
+        //TODO: only do if config is enabled and this is device admin
+        if (!Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)) {
+            ApplicationManager applicationManager = new ApplicationManager(context);
+            applicationManager.installAppFromAsset();
+            Preference.putBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_STARTED, true);
+        }
+    }
+
+    private static boolean isDeviceOwner(Context context) {
+        final DevicePolicyManager manager = (DevicePolicyManager) context
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (manager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                return manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE);
+            }
+        }
+        return false;
+    }
+
+    public static boolean isVPNActive(Context context) {
+        boolean isVPNActive = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network[] networks = cm.getAllNetworks();
+
+            Log.i(TAG, "Network count: " + networks.length);
+            for(int i = 0; i < networks.length; i++) {
+
+                NetworkCapabilities caps = cm.getNetworkCapabilities(networks[i]);
+                Log.i(TAG, "Network " + i + ": " + networks[i].toString());
+                Log.d(TAG, "VPN transport is: " + caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+                Log.d(TAG, "NOT_VPN capability is: " + caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN));
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                        && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    isVPNActive = true;
+                }
+
+            }
+        }
+        return isVPNActive;
     }
 }
