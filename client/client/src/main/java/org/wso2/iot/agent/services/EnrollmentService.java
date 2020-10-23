@@ -643,6 +643,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             Intent serviceIntent = new Intent(this, LocationService.class);
             this.startService(serviceIntent);
         }
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+            Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+            startService(locationServiceIntent);
+        }
         startEvents();
         startPolling();
         if (mResultCallback != null) {
