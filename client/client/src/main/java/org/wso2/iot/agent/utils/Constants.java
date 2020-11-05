@@ -494,6 +494,7 @@ public class Constants {
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
+        public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
@@ -628,6 +629,7 @@ public class Constants {
         public static final String BT_TETHERING_ENABLED = "BT_TETHERING_ENABLED";
         public static final String USB_TETHERING_ENABLED = "USB_TETHERING_ENABLED";
         public static final String IMSI = "IMSI";
+        public static final String IMSI_AT_ENROLLMENT = "IMSI_AT_ENROLLMENT";
         public static final String MODEL = "DEVICE_MODEL";
         public static final String VENDOR = "VENDOR";
         public static final String OS = "OS_VERSION";
