@@ -212,6 +212,7 @@
     <string name="txt_enable_location">このデバイスでは位置情報を無効にできません。位置情報を有効にしてデバイスのロックを解除してください。</string>
     <string name="txt_enable_airplane_mode">このデバイスでは機内モードを有効にできません。デバイスのロックを解除するには、機内モードをオフにしてください。</string>
     <string name="txt_enable_mobile_data">このデバイスではモバイルデータを無効にすることはできません。モバイルデータをオンにして、デバイスのロックを解除してください。</string>
+    <string name="txt_change_restricted_sim">このデバイスはこのSIMカードの使用を許可されていません。有効なSIMカードを使用してデバイスのロックを解除してください.</string>
     <string name="txt_lblpin">このPINコードは、管理者がデバイスに対して実行する重要なリモート操作 (リモートワイプアウトなど) を承認するために使用されます。</string>
     <string name="txt_disclaimer_title">免責事項</string>
     <string name="txt_disclaimer">
