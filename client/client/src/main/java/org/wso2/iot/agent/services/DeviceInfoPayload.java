@@ -238,18 +238,6 @@ public class DeviceInfoPayload {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             String dateTime = dateFormat.format(c.getTime());
 
-            if (!Preference.getString(context, Constants.Device.IMSI)
-                    .equals(Preference.getString(context, Constants.Device.IMSI_AT_ENROLLMENT))) {
-                Intent lockIntent = new Intent(context, LockActivity.class);
-                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                        Constants.Operation.DISALLOW_RESTRICTED_SIM);
-                context.startActivity(lockIntent);
-            } else {
-                Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                context.sendBroadcast(intentLock);
-            }
-
             List<Device.Property> simChangedProperties = new ArrayList<>();
             property = new Device.Property();
             property.setName(Constants.Device.NEW_SIM_IMSI);
@@ -279,6 +267,18 @@ public class DeviceInfoPayload {
             property.setName(Constants.Device.SIM_CHANGE_DATA);
             property.setValue(simChangeInfoPayload);
             properties.add(property);
+
+            if (!Preference.getString(context, Constants.Device.IMSI)
+                    .equals(Preference.getString(context, Constants.Device.IMSI_AT_ENROLLMENT))) {
+                Intent lockIntent = new Intent(context, LockActivity.class);
+                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                        Constants.Operation.DISALLOW_RESTRICTED_SIM);
+                context.startActivity(lockIntent);
+            } else {
+                Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                context.sendBroadcast(intentLock);
+            }
         }
 
         String imsiString = null;
