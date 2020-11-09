@@ -638,10 +638,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         sendCommand(gson.toJson(usageRules), Constants.APPLY_APP_USAGE_POLICY);
     }
 
-    private void offDataIfNecessery() {
-
-    }
-
     // There can be 2 entries per app example, mobile and wifi seperately defined
     // Therefore, we need to check if such condition is met and if so merge
     private void appendUsageRule(DataUsageRule usageRule, List<DataUsageRule> usageRules) {

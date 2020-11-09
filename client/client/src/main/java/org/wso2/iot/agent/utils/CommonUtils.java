@@ -1453,7 +1453,9 @@ public class CommonUtils {
     public static void checkFirewallRequirement(Context context) {
         //TODO: only do if config is enabled and this is device admin
         if (!Preference.getBoolean(context, Constants.PreferenceFlag
-                .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)) {
+                .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)
+            && Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_REQUIRED)) {
             ApplicationManager applicationManager = new ApplicationManager(context);
             applicationManager.installAppFromAsset();
             Preference.putBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_STARTED, true);

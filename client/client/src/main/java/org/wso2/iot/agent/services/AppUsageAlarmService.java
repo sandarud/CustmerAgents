@@ -105,13 +105,13 @@ public class AppUsageAlarmService extends IntentService {
 
         String subscriberIdMobile = getSubscriberId(this, ConnectivityManager.TYPE_MOBILE);
         String subscriberIdWiFi = getSubscriberId(this, ConnectivityManager.TYPE_WIFI);
-        for(DeviceAppInfo infoApp: apps) {
+        for (DeviceAppInfo infoApp : apps) {
             if (infoApp.isPermissionGranted()) {
 
                 long wifiBytes = CommonUtils
                         .getAppsDataUsage(this, ConnectivityManager.TYPE_WIFI,
                                 subscriberIdWiFi,
-                                infoApp.getPackagename(),0, nextDay.getTimeInMillis());
+                                infoApp.getPackagename(), 0, nextDay.getTimeInMillis());
                 long mobileBytes = CommonUtils
                         .getAppsDataUsage(this, ConnectivityManager.TYPE_MOBILE,
                                 subscriberIdMobile, infoApp.getPackagename(), 0,
@@ -203,7 +203,7 @@ public class AppUsageAlarmService extends IntentService {
         dataUsageDBService.addAppUsages(latestUsageList, this);
         String payload = Preference.getString(this, Constants
                 .PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD);
-        if (payload != null) {
+        if (payload != null) { // Enforcing policy
             OperationManagerFactory operationManagerFactory = new OperationManagerFactory(this);
             operationManager = operationManagerFactory.getOperationManager();
             operationManager.setAppDataUsage(payload, false);
