@@ -128,6 +128,11 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
+    public void setMonitoringPolicyBundle(Operation operation) {
+
+    }
+
+    @Override
     public void setRuntimePermissionPolicy(Operation operation) {
 
     }

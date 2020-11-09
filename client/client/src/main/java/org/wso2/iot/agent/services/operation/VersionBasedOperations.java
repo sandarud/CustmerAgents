@@ -215,6 +215,13 @@ public interface VersionBasedOperations {
     void setPolicyBundle(Operation operation);
 
     /**
+     * Set monitoring policy bundle.
+     *
+     * @param operation - Operation object.
+     */
+    void setMonitoringPolicyBundle(Operation operation);
+
+    /**
      * Restrict response to runtime permission requests by apps.
      * @param operation
      * @throws AndroidAgentException
