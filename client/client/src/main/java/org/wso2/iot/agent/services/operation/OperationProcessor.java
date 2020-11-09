@@ -182,6 +182,9 @@ public class OperationProcessor {
             case Constants.Operation.POLICY_BUNDLE:
                 this.setPolicyBundle(operation);
                 break;
+            case Constants.Operation.MONITOR_POLICY_BUNDLE:
+                this.setMonitoringPolicyBundle(operation);
+                break;
             case Constants.Operation.WORK_PROFILE:
                 operationManager.configureWorkProfile(operation);
                 break;
@@ -424,6 +427,57 @@ public class OperationProcessor {
             operation.setOperationResponse("Device administrator is not activated, hence cannot execute policies.");
             operationManager.setPolicyBundle(operation);
             throw new AndroidAgentException("Device administrator is not activated, hence cannot execute policies");
+        }
+    }
+
+    /**
+     * Set monitoring policy bundle
+     * When a policy bundle is applied and if any specific policies failed, such policies will
+     * be re-applied via this method.
+     * @param operation Policy operation payload to be re-applied
+     * @throws AndroidAgentException if there is error in re-applying the failed policies
+     */
+    private void setMonitoringPolicyBundle(org.wso2.iot.agent.beans.Operation operation)
+            throws AndroidAgentException {
+        if (CommonUtils.isDeviceAdminActive(context)) {
+            String payload = operation.getPayLoad().toString();
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Monitoring policy bundle payload: " + payload);
+            }
+            PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+            try {
+                List<Operation> operations = mapper.readValue(payload, mapper.getTypeFactory().
+                        constructCollectionType(List.class, org.wso2.iot.agent.beans.Operation.class));
+
+                for (org.wso2.iot.agent.beans.Operation op : operations) {
+                    op = operationsMapper.getOperation(op);
+                    this.doTask(op);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operationManager.setMonitoringPolicyBundle(operation);
+
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Monitoring Policy bundle applied");
+                }
+            } catch (IOException e) {
+                String msg = "Error occurred while parsing monitoring policy bundle stream of '"
+                        + Constants.Operation.MONITOR_POLICY_BUNDLE + "' operation.";
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                operationManager.setMonitoringPolicyBundle(operation);
+                throw new AndroidAgentException(msg, e);
+            }
+        } else {
+            String msg = "Device administrator is not activated, hence cannot execute policies in '"
+                    + Constants.Operation.MONITOR_POLICY_BUNDLE + "' operation.";
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            operationManager.setMonitoringPolicyBundle(operation);
+            throw new AndroidAgentException(msg);
         }
     }
 

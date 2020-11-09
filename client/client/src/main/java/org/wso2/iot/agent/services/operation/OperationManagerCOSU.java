@@ -590,6 +590,11 @@ public class OperationManagerCOSU extends OperationManager {
         getResultBuilder().build(operation);
     }
 
+    @Override
+    public void setMonitoringPolicyBundle(Operation operation) {
+        getResultBuilder().build(operation);
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override
     public void setRuntimePermissionPolicy(Operation operation) throws AndroidAgentException {
