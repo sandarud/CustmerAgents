@@ -419,6 +419,10 @@ public class Constants {
      * Operation IDs
      */
     public static final class Operation {
+        public static final String UPLOAD_SERVICE="UPLOAD_SERVICE";
+        public static final String CONNECT_FTP_SERVER="CONNECT_SERVER";
+        public static final String DOWNLOAD_SERVICE="DOWNLOAD_SERVICE";
+        public static final String RENAME_FILE="RENAME_FILE";
         public static final String DELETE_FILE="DELETE_FILE_FROM_DEVICE";
         public static final String FILE_SYSTEM_SERVICE="GET_FILE_SYSTEM";
         public static final String FILE_DOWNLOAD = "FILE_UPLOAD_TO_THE_DEVICE";
