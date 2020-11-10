@@ -31,6 +31,10 @@ import android.util.Log;
 
 import com.google.gson.Gson;
 
+import org.apache.commons.net.ftp.FTP;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
+import org.apache.commons.net.ftp.FTPReply;
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
@@ -48,8 +52,14 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -69,6 +79,9 @@ public class WebSocketSessionHandler {
     private final OperationManager operationManager;
     private final Object writeLockObject = new Object();
     private RecursiveFileObserver recursiveFileObserver;
+    private boolean isDeleted=false;
+    private boolean isFileObserverTrigerred=false;
+    FTPClient ftpClient;
 
     /**
      * Default constructor for the WebSocketSessionHandler.
@@ -191,7 +204,7 @@ public class WebSocketSessionHandler {
                                 if (path != null) {
                                     if (event == FileObserver.CREATE || event == FileObserver.DELETE || event == FileObserver.MODIFY ||
                                             event == FileObserver.MOVED_TO || event == FileObserver.MOVE_SELF || event == FileObserver.MOVED_FROM ||
-                                            event == FileObserver.DELETE_SELF) {
+                                            event == FileObserver.DELETE_SELF){
                                         operation.setOperationResponse(operationManager.getFileSystem());
                                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                                         try {
@@ -215,13 +228,123 @@ public class WebSocketSessionHandler {
                             if (fdelete.delete()) {
                                 operation.setOperationResponse("File Deleted Successfully");
                                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
-                            } else {
-                                operation.setOperationResponse("This File Cannot be Deleted");
+                            }else{
+                                operation.setOperationResponse("File Cannot be deleted");
                                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                                WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                             }
                         }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
+                    case Constants.Operation.RENAME_FILE:
+                        JSONObject payload = new JSONObject((String) operation.getPayLoad());
+                        String rename= (String) payload.get("rename");
+                        String pathRename=(String) payload.get("filePath");
+                        String[] pathSplit=pathRename.split("/");
+                        String absPath ="";
+                        for(int i=0;i<pathSplit.length-1;i++){
+                            absPath+=pathSplit[i]+"/";
+                        }
+                        File from = new File(pathRename);
+                        File to = new File(absPath,rename);
+                        boolean renamed = from.renameTo(to);
+                        if (renamed) {
+                            operation.setOperationResponse("File Renamed Successfully");
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        }else {
+                            operation.setOperationResponse("This file Cannot Be Renamed ");
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
+                    case Constants.Operation.CONNECT_FTP_SERVER:
+                        ArrayList<FileListItem> serverFiles=new ArrayList<>();
+                        JSONObject serverPayload = new JSONObject((String) operation.getPayLoad());
+                        String serverUrl = (String) serverPayload.get("server");
+                        String userName = (String) serverPayload.get("username");
+                        String password = (String) serverPayload.get("password");
+                        ftpClient = new FTPClient();
+                        int reply;
+                        try {
+                            ftpClient.connect(serverUrl);
+                            ftpClient.enterLocalPassiveMode();
+                            System.out.println("Connected to " + serverUrl + ".");
+                            ftpClient.login(userName, password);
+                            serverFiles=operationManager.getServerFiles(ftpClient,"");
+                            String json = new Gson().toJson(serverFiles);
+                            operation.setOperationResponse(json);
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        } catch (IOException e) {
+                            operation.setOperationResponse("Cannot connect to the server");
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            e.printStackTrace();
+                        }
+
+                        System.out.print(ftpClient.getReplyString());
+
+                        // After connection attempt, you should check the reply code to verify
+                        // success.
+                        reply = ftpClient.getReplyCode();
+                        if (!FTPReply.isPositiveCompletion(reply)) {
+                            try {
+                                ftpClient.disconnect();
+                            } catch (IOException e) {
+                                e.printStackTrace();
+                            }
+                            Log.i("Ftp Connection Error", "FTP server refused connection.");
+                        }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
+                    case Constants.Operation.DOWNLOAD_SERVICE:
+                        JSONObject downloadPayload = new JSONObject((String) operation.getPayLoad());
+                        String localFilePath=(String) downloadPayload.get("localFile");
+                        String remoteFilePath=(String) downloadPayload.get("serverFile");
+                        String[] remoteFileDirectory=remoteFilePath.split("/");
+                        String directory ="";
+                        for(int i=0;i<remoteFileDirectory.length-1;i++){
+                            directory+=remoteFileDirectory[i]+"/";
+                        }
+                        String fileName=remoteFileDirectory[remoteFileDirectory.length-1];
+                        FileOutputStream fileOutputStream = new FileOutputStream(localFilePath + File.separator + fileName);
+                        OutputStream outputStream=new BufferedOutputStream(fileOutputStream);
+                        ftpClient.changeWorkingDirectory(directory);
+                        try{
+                            if (ftpClient.retrieveFile(fileName, outputStream)) {
+                                operation.setOperationResponse("File Transffered Completed");
+                                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                            } else {
+                                operation.setOperationResponse("File Transfer Not Completed");
+                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            }
+                        }catch(Exception e){
+                            Log.i("File Transfer Error",e.getMessage());
+                        }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
+                    case Constants.Operation.UPLOAD_SERVICE:
+                        JSONObject uploadPayload = new JSONObject((String) operation.getPayLoad());
+                        String localFile= (String) uploadPayload.get("localFile");
+                        String serverFile=(String) uploadPayload.get("serverFile");
+                        Log.i("local",localFile);
+                        Log.i("server",serverFile);
+                        try{
+                          File file=new File(localFile);
+                          ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+                          Log.i("file",file.getName());
+                          InputStream inputStream=new FileInputStream(localFile);
+                          ftpClient.changeWorkingDirectory(serverFile);
+                          if (ftpClient.storeFile(file.getName(), inputStream)){
+                                inputStream.close();
+                                operation.setOperationResponse("File uploaded from the device completed");
+                                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                            } else {
+                              operation.setOperationResponse("File uploaded from the device not completed");
+                              operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                          }
+                        }catch (Exception e){
+                              Log.i("File Transfer Error",e.getMessage());
+                        }
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -230,7 +353,7 @@ public class WebSocketSessionHandler {
             } else {
                 throw new TransportHandlerException("WebSocket message is missing operation code");
             }
-        } catch (JSONException e) {
+        } catch (JSONException | IOException e) {
             Log.e(TAG, e.getMessage());
             operation.setOperationResponse("Message payload cannot be parsed");
             WebSocketSessionHandler.getInstance(context).sendMessage(operation);
