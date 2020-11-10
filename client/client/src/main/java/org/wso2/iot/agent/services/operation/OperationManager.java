@@ -80,6 +80,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -1909,6 +1911,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         fileListItems.addAll(sdCardFiles);
         String json = new Gson().toJson(fileListItems);
         return json;
+    }
+
+    public ArrayList<FileListItem> getServerFiles(FTPClient ftpClient,String path){
+        ArrayList<FileListItem> serverFiles=new ArrayList<>();
+        try {
+            FTPFile[] ftpFiles=ftpClient.listFiles(path);
+            for(FTPFile file:ftpFiles){
+                if(file.isDirectory()){
+                    ArrayList<FileListItem> filesInSubFolder=getServerFiles(ftpClient,path+"/"+file.getName());
+                    serverFiles.add(new FileListItem(file.getName(),"Folder",String.valueOf(file.getSize()),filesInSubFolder,path+"/"+file.getName()));
+                }else{
+                    serverFiles.add(new FileListItem(file.getName(),"File",String.valueOf(file.getSize()),path+"/"+file.getName()));
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return  serverFiles;
     }
 
     /**
