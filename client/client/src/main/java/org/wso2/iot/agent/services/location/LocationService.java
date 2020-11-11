@@ -331,44 +331,38 @@ public class LocationService extends Service implements LocationListener, APIRes
 
     @Override
     public void onLocationChanged(Location location) {
-//        if (location != null) {
-//            JSONArray oldLocationsArray = new JSONArray();
-//            JSONObject currentLocation = new JSONObject();
-//            JSONObject locationDataPayload = new JSONObject();
-//            String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
-//                    + CommonUtils.getDeviceId(this) ;
-//
-//            try {
-//                currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
-//                currentLocation.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
-//                currentLocation.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
-//
-//                if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA)) {
-//                    oldLocationsArray = new JSONArray(
-//                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
-//
-//                }
-//                oldLocationsArray.put(currentLocation);
-//
-//                locationDataPayload.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
-//                locationDataPayload.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
-//                locationDataPayload.put(Constants.OPERATION_ID,Constants.DEVICE_LOCATION_REQUEST_CODE);
-//                locationDataPayload.put(Constants.LocationInfo.LOCATIONS,oldLocationsArray);
-////                Preference.putString(this,Constants.PreferenceFlag.DEVICE_LOCATION_DATA,
-////                        oldLocationsArray.toString());
-//
-////                if (oldLocationsArray.length() >= 10) {
-////                    CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
-////                            locationDataPayload.toString(), LocationService.this, Constants.DEVICE_LOCATION_REQUEST_CODE);
-////                    Log.i(TAG,"locations published");
-////                }
-//                checkTransition(oldLocationsArray);
-//            } catch (JSONException e) {
-//                Log.e(TAG, "Error occurred while creating a location data payload", e);
-//            } catch (JsonProcessingException e) {
-//                e.printStackTrace();
-//            }
-//        }
+        if (location != null) {
+            JSONArray oldLocationsArray = new JSONArray();
+            JSONObject currentLocation = new JSONObject();
+            JSONObject locationDataPayload = new JSONObject();
+            String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
+                    + CommonUtils.getDeviceId(this) ;
+
+            try {
+                currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
+                currentLocation.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                currentLocation.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+
+                if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA)) {
+                    oldLocationsArray = new JSONArray(
+                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+
+                }
+                oldLocationsArray.put(currentLocation);
+
+                locationDataPayload.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                locationDataPayload.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+                locationDataPayload.put(Constants.OPERATION_ID,Constants.DEVICE_LOCATION_REQUEST_CODE);
+                locationDataPayload.put(Constants.LocationInfo.LOCATIONS,oldLocationsArray);
+                Preference.putString(this,Constants.PreferenceFlag.DEVICE_LOCATION_DATA,
+                        oldLocationsArray.toString());
+                checkTransition(oldLocationsArray);
+            } catch (JSONException e) {
+                Log.e(TAG, "Error occurred while creating a location data payload", e);
+            } catch (JsonProcessingException e) {
+                e.printStackTrace();
+            }
+        }
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG,

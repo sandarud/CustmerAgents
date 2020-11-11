@@ -926,9 +926,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                                 CommonUtils.getServerVersionCode(value));
                                     }
                                 } else if (Constants.LOCATION_PUBLISH_FREQUENCY.equals(prefConfigKey)){
-                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,Integer.parseInt(value));
+                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
+                                            Integer.parseInt(value));
                                 } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(prefConfigKey)){
-                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,Boolean.valueOf(value));
+                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
+                                            Boolean.valueOf(value));
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);

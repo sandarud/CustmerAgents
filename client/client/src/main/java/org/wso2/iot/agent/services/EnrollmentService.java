@@ -784,6 +784,13 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                     if (!TextUtils.isEmpty(value)) {
                                         licenseText = value;
                                     }
+                                } else if (Constants.LOCATION_PUBLISH_FREQUENCY
+                                        .equals(configKey)){
+                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
+                                            Integer.parseInt(value));
+                                } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(configKey)){
+                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
+                                            Boolean.valueOf(value));
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
