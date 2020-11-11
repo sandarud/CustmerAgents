@@ -44,6 +44,7 @@ import android.bluetooth.BluetoothPan;
 import android.bluetooth.BluetoothProfile;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -58,6 +59,7 @@ import com.google.gson.JsonObject;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -238,6 +240,8 @@ public class DeviceInfo {
 			if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 				if (telephonyManager.getSubscriberId() != null) {
 					if (Preference.getString(context, Constants.Device.IMSI) == null) {
+						Preference.putString(context, Constants.Device.IMSI_AT_ENROLLMENT,
+								telephonyManager.getSubscriberId());
 						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
 					}
 					if (!Preference.getString(context, Constants.Device.IMSI)

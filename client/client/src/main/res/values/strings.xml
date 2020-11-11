@@ -221,6 +221,7 @@
     <string name="txt_enable_location">This device is not allowed to disable location.Please enable location to unlock the device.</string>
     <string name="txt_enable_airplane_mode">This device is not allowed to enable airplane mode.Please turn off airplane mode to unlock the device.</string>
     <string name="txt_enable_mobile_data">This device is not allowed to disable mobile data.Please turn on mobile data to unlock the device.</string>
+    <string name="txt_change_restricted_sim">This device is not allowed to use this sim card. Please use a valid sim card to unlock the device.</string>
     <string name="txt_lblpin">This PIN code will be used to authorize critical remote operations (ex: remote device wipe) performed against the device by administrators.</string>
     <string name="txt_disclaimer_title">Disclaimer</string>
     <string name="txt_disclaimer">
