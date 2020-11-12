@@ -90,6 +90,8 @@ public class LockActivity extends Activity {
             }else if (intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)){
                 mobileDataEnableButton.setVisibility(View.VISIBLE);
                 adminMessage.setText(R.string.txt_enable_mobile_data);
+            }else if (intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(Constants.Operation.DISALLOW_RESTRICTED_SIM)){
+                adminMessage.setText(R.string.txt_change_restricted_sim);
             }
         }
 

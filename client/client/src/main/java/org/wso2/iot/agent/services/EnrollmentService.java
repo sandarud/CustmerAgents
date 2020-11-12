@@ -424,7 +424,6 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                 Constants.PreferenceFlag.REGISTERED, false);
                     }
                 } else {
-                    Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, false);
                     String msg = getString(R.string.error_enrollment_check_failed);
                     Log.e(TAG, msg);
                     handleError(Constants.AGENT_ENROLLMENT_STATUS_FAILURE_ACTION, msg);
