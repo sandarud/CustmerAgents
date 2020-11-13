@@ -50,6 +50,7 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
+import com.google.gson.JsonArray;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -57,6 +58,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
 import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.GeoFenceTransitionListener;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
@@ -380,27 +382,57 @@ public class LocationService extends Service implements LocationListener, APIRes
         publishLocationInfo(location);
     }
 
+    private boolean pointInPolygon(double pointLat, double pointLng, List<LatLngBound> bounds) {
+        int i, j, nVerticles = bounds.size();
+        boolean c = false;
+        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
+            if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
+                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
+                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
+            ) c = !c;
+        }
+        return c;
+    }
+
     private  void checkTransition(JSONArray previousLocationsList)
             throws JsonProcessingException, JSONException {
         if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.FENCE_DATA)) {
             int count = 0;
+            List<LatLngBound> latLngBounds = new ArrayList<>();
             if (previousLocationsList.length() > 5) {
                 String fencePayload = Preference.getString(getApplicationContext(), Constants.GeoFence.FENCE_DATA);
                 ObjectMapper mapper = new ObjectMapper();
                 GeofenceData geoFenceData = mapper.readValue(fencePayload,
                                                              new TypeReference<GeofenceData>(){});
-                float[] distance = new float[2];
+                if (geoFenceData.getGeoJson() != null) {
+                    String geoJson = new JSONArray(geoFenceData.getGeoJson())
+                            .getJSONArray(0).toString();
+                    geoFenceData.setGeoJson(geoJson);
+                    latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
+                                                    new TypeReference<List<LatLngBound>>() {});
+                }
                 for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
                     JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
-                    Location.distanceBetween(geoFenceData.getLatitude(),
-                                             geoFenceData.getLongitude(),
-                                             previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
-                                             previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
-                                             distance);
-                    if(distance[0] > geoFenceData.getRadius()) {
-                        count++;
+                    if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+                        if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                       previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                       latLngBounds)) {
+                            count++;
+                        } else {
+                            count--;
+                        }
                     } else {
-                        count--;
+                        float[] distance = new float[2];
+                        Location.distanceBetween(geoFenceData.getLatitude(),
+                                                 geoFenceData.getLongitude(),
+                                                 previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                                 previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                                 distance);
+                        if(distance[0] > geoFenceData.getRadius()) {
+                            count++;
+                        } else {
+                            count--;
+                        }
                     }
                 }
                 String lastTransition = Preference.getString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
