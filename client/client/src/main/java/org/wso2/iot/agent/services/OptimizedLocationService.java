@@ -30,6 +30,7 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.SystemClock;
@@ -53,6 +54,10 @@ public class OptimizedLocationService extends Service implements LocationListene
     private boolean isLocationManagerUpdatingLocation;
     private float currentSpeed = 0.0f; // meters/second
     private long runStartTimeInMillis;
+    private static final long LOCATION_AGE = 1000 * 10;
+    private static final long GPS_FREQ_IN_DISTANCE = 5; // meters
+    private static final int DISTANCE_BETWEEN_LOCATIONS = 60;
+    private static final int MAL_LOCATIONS_COUNT = 3;
 
     ArrayList<Location> locationList;
     ArrayList<Location> oldLocationList;
@@ -60,11 +65,13 @@ public class OptimizedLocationService extends Service implements LocationListene
     ArrayList<Location> inaccurateLocationList;
     ArrayList<Location> kalmanNGLocationList;
     KalmanLatLong kalmanFilter;
+    LocationManager locationManager;
 
     public OptimizedLocationService() {
     }
 
-    @Override public void onCreate() {
+    @Override
+    public void onCreate() {
         isLocationManagerUpdatingLocation = false;
         locationList = new ArrayList<>();
         noAccuracyLocationList = new ArrayList<>();
@@ -75,35 +82,40 @@ public class OptimizedLocationService extends Service implements LocationListene
         startUpdatingLocation();
     }
 
-    @Override public int onStartCommand(Intent i, int flags, int startId) {
+    @Override
+    public int onStartCommand(Intent i, int flags, int startId) {
         super.onStartCommand(i, flags, startId);
         return Service.START_STICKY;
     }
 
-    @Override public IBinder onBind(Intent intent) {
+    @Override
+    public IBinder onBind(Intent intent) {
         return binder;
     }
 
-    @Override public void onRebind(Intent intent) {
+    @Override
+    public void onRebind(Intent intent) {
         Log.d(TAG, "onRebind ");
     }
 
-    @Override public boolean onUnbind(Intent intent) {
-        Log.d(TAG, "onUnbind ");
+    @Override
+    public boolean onUnbind(Intent intent) {
         return true;
     }
 
-    @Override public void onDestroy() {
-        Log.d(TAG, "onDestroy ");
+    @Override
+    public void onDestroy() {
     }
 
-    @Override public void onTaskRemoved(Intent rootIntent) {
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
         Log.d(TAG, "onTaskRemoved ");
         this.stopUpdatingLocation();
         stopSelf();
     }
 
-    @Override public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+    @Override
+    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
         if (result != null) {
             if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
                 Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
@@ -120,19 +132,22 @@ public class OptimizedLocationService extends Service implements LocationListene
         }
     }
 
-    @Override public void onProviderDisabled(String provider) {
+    @Override
+    public void onProviderDisabled(String provider) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Provider disabled: " + provider);
         }
     }
 
-    @Override public void onProviderEnabled(String provider) {
+    @Override
+    public void onProviderEnabled(String provider) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Provider enabled: " + provider);
         }
     }
 
-    @Override public void onStatusChanged(String provider, int status, Bundle extras) {
+    @Override
+    public void onStatusChanged(String provider, int status, Bundle extras) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Status changed to: " + status + " Provider: " + provider);
         }
@@ -148,7 +163,7 @@ public class OptimizedLocationService extends Service implements LocationListene
             inaccurateLocationList.clear();
             kalmanNGLocationList.clear();
 
-            LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+            locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
 
             //Exception thrown when GPS or Network provider were not available on the user's device.
             try {
@@ -163,8 +178,7 @@ public class OptimizedLocationService extends Service implements LocationListene
                 criteria.setVerticalAccuracy(Criteria.ACCURACY_HIGH);
 
                 long gpsFreqInMillis = Preference.getInt(this, Constants.LOCATION_PUBLISH_FREQUENCY);
-                long gpsFreqInDistance = 5;  // in meters
-                locationManager.requestLocationUpdates(gpsFreqInMillis, gpsFreqInDistance, criteria, this, null);
+                locationManager.requestLocationUpdates(gpsFreqInMillis, GPS_FREQ_IN_DISTANCE, criteria, this, null);
 
             } catch (IllegalArgumentException e) {
                 Log.e(TAG, e.getLocalizedMessage());
@@ -177,20 +191,22 @@ public class OptimizedLocationService extends Service implements LocationListene
     }
 
     public void stopUpdatingLocation() {
-        if (this.isLocationManagerUpdatingLocation == true) {
-            LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (this.isLocationManagerUpdatingLocation) {
             locationManager.removeUpdates(this);
             isLocationManagerUpdatingLocation = false;
         }
     }
 
-    @Override public void onLocationChanged(final Location newLocation) {
+    @Override
+    public void onLocationChanged(final Location newLocation) {
+        //Add new location to filter method
         filterCurrentLocation(newLocation);
     }
 
-    @SuppressLint("NewApi") private long getLocationAge(Location newLocation) {
+    @SuppressLint("NewApi")
+    private long getLocationAge(Location newLocation) {
         long locationAge;
-        if (android.os.Build.VERSION.SDK_INT >= 17) {
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
             long currentTimeInMilli = SystemClock.elapsedRealtimeNanos() / 1000000;
             long locationTimeInMilli = newLocation.getElapsedRealtimeNanos() / 1000000;
             locationAge = currentTimeInMilli - locationTimeInMilli;
@@ -204,7 +220,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
         long age = getLocationAge(location);
 
-        if (age > 10 * 1000) {
+        if (age > LOCATION_AGE) {
             Log.i(TAG, "Location is old");
             oldLocationList.add(location);
             return false;
@@ -218,19 +234,18 @@ public class OptimizedLocationService extends Service implements LocationListene
 
         // Filter location using kalman filter
         float speed;
-        long locationTimeInMillis = (long) (location.getElapsedRealtimeNanos() / 1000000);
+        long locationTimeInMillis = location.getElapsedRealtimeNanos() / 1000000;
         long elapsedTimeInMillis = locationTimeInMillis - runStartTimeInMillis;
 
         if (currentSpeed == 0.0f) {
             //meters per second
-            speed = 1.0f;
+            speed = 3.0f;
         } else {
             speed = currentSpeed;
         }
 
-        kalmanFilter
-                .Process(location.getLatitude(), location.getLongitude(), location.getAccuracy(), elapsedTimeInMillis,
-                        speed);
+        kalmanFilter.Process(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
+                elapsedTimeInMillis, speed);
         double predictedLat = kalmanFilter.get_lat();
         double predictedLng = kalmanFilter.get_lng();
 
@@ -239,12 +254,12 @@ public class OptimizedLocationService extends Service implements LocationListene
         predictedLocation.setLongitude(predictedLng);
         float predictedDeltaInMeters = predictedLocation.distanceTo(location);
 
-        if (predictedDeltaInMeters > 60) {
-            //          Kalman Filter detects mal GPS, remove this from track
+        if (predictedDeltaInMeters > DISTANCE_BETWEEN_LOCATIONS) {
+            //Removing kalman Filter detected mal GPS
             kalmanFilter.consecutiveRejectCount += 1;
 
-            if (kalmanFilter.consecutiveRejectCount > 3) {
-                //reset Kalman Filter if it rejects more than 3 times in raw.
+            if (kalmanFilter.consecutiveRejectCount > MAL_LOCATIONS_COUNT) {
+                //reset kalman Filter if it rejects more than 3 times in raw.
                 kalmanFilter = new KalmanLatLong(3);
             }
             kalmanNGLocationList.add(location);

@@ -25,15 +25,15 @@ package org.wso2.iot.agent.services;
 public class KalmanLatLong {
 
 	private final float MinAccuracy = 1;
-	private float Q_metres_per_second;
+	private float MovingSpeed;
 	private long TimeStamp_milliseconds;
 	private double lat;
 	private double lng;
 	private float variance;
 	public int consecutiveRejectCount;
 
-	public KalmanLatLong(float Q_metres_per_second) {
-		this.Q_metres_per_second = Q_metres_per_second;
+	public KalmanLatLong(float MovingSpeed) {
+		this.MovingSpeed = MovingSpeed;
 		variance = -1;
 		consecutiveRejectCount = 0;
 	}
@@ -46,26 +46,26 @@ public class KalmanLatLong {
 		return lng;
 	}
 
-	public void Process(double lat_measurement, double lng_measurement, float accuracy, long TimeStamp_milliseconds,
-			float Q_metres_per_second) {
+	public void Process(double latitude, double longitude, float accuracy, long TimeStamp_milliseconds,
+			float MovingSpeed) {
 
-		this.Q_metres_per_second = Q_metres_per_second;
+		this.MovingSpeed = MovingSpeed;
 		
 		if (accuracy < MinAccuracy)
 			accuracy = MinAccuracy;
 		if (variance < 0) {
 			// if variance < 0, object is unitialised, so initialise with current values
 			this.TimeStamp_milliseconds = TimeStamp_milliseconds;
-			lat = lat_measurement;
-			lng = lng_measurement;
+			lat = latitude;
+			lng = longitude;
 			variance = accuracy * accuracy;
 		} else {
 			long TimeInc_milliseconds = TimeStamp_milliseconds
 					- this.TimeStamp_milliseconds;
 			if (TimeInc_milliseconds > 0) {
 				// time has moved on, so the uncertainty in the current position increases
-				variance += TimeInc_milliseconds * Q_metres_per_second
-						* Q_metres_per_second / 1000;
+				variance += TimeInc_milliseconds * MovingSpeed
+						* MovingSpeed / 1000;
 				this.TimeStamp_milliseconds = TimeStamp_milliseconds;
 			}
 
@@ -73,8 +73,8 @@ public class KalmanLatLong {
 			// NB: because K is dimensionless, it doesn't matter that variance has different units to lat and lng
 			float K = variance / (variance + accuracy * accuracy);
 			// apply K
-			lat += K * (lat_measurement - lat);
-			lng += K * (lng_measurement - lng);
+			lat += K * (latitude - lat);
+			lng += K * (longitude - lng);
 			// new Covarariance matrix is (IdentityMatrix - K) * Covarariance
 			variance = (1 - K) * variance;
 		}
