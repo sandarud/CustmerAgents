@@ -42,7 +42,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.google.android.gms.location.Geofence;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
@@ -53,8 +52,6 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -352,8 +349,7 @@ public class OperationProcessor {
                 break;
             case Constants.Operation.POLICY_ACTIONS:
                 //Latest version of corrective policy handle
-                List<Operation> correctiveOperationList = getCorrectiveOperationList(operation);
-                storeCorrectiveActions(correctiveOperationList);
+                storeCorrectiveActions(getCorrectiveOperationList(operation));
                 //operation response is not built cause the operation depends on policy bundle
                 // and gets applied when policy bundle gets non compliant during monitoring
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -388,35 +384,42 @@ public class OperationProcessor {
     }
 
     private void storeCorrectiveActions(List<Operation> correctiveOperationList) {
-        for (Operation operation : correctiveOperationList) {
-            if (Constants.Operation.CORRECTIVE_ACTION_POLICY.equals(operation.getCode())) {
-                int policyId = operation.getId();
-                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                        .concat(String.valueOf(policyId));
-                Preference.putString(context, key, operation.getPayLoad().toString());
-            } else if (Constants.Operation.CORRECTIVE_ACTION_EMAIL.equals(operation.getCode())) {
-                Preference.putString(context, Constants.CORRECTIVE_EMAIL, Constants.CORRECTIVE_EMAIL_ENABLED);
+        if (correctiveOperationList != null && !correctiveOperationList.isEmpty()) {
+            for (Operation operation : correctiveOperationList) {
+                if (Constants.Operation.CORRECTIVE_ACTION_POLICY.equals(operation.getCode())) {
+                    int policyId = operation.getId();
+                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                            .concat(String.valueOf(policyId));
+                    Preference.putString(context, key, operation.getPayLoad().toString());
+                } else if (Constants.Operation.CORRECTIVE_ACTION_EMAIL.equals(operation.getCode())) {
+                    Preference.putString(context, Constants.CORRECTIVE_EMAIL, Constants.CORRECTIVE_EMAIL_ENABLED);
+                }
+                //Add check for another corrective types in future implementations
             }
-            //Add check for another corrective types in future implementations
         }
     }
 
     private List<Operation> getCorrectiveOperationList(Operation operation)
             throws AndroidAgentException {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        try {
-            return mapper.readValue((String) operation.getPayLoad(),
-                                    mapper.getTypeFactory()
-                                            .constructCollectionType(List.class,
-                                                                     Operation.class));
-        } catch (JsonProcessingException e) {
-            String msg = "Error occurred while parsing JSON payload of the corrective operation " +
-                         "list";
-            Log.e(TAG, msg + operation.getPayLoad());
-            throw new AndroidAgentException(msg, e);
+        List<Operation> operations = null;
+        if (operation.getPayLoad() != null && !operation.getPayLoad().toString().isEmpty()) {
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+            try {
+                operations = mapper.readValue((String) operation.getPayLoad(),
+                                              mapper.getTypeFactory()
+                                                      .constructCollectionType(List.class,
+                                                                               Operation.class));
+            } catch (JsonProcessingException e) {
+                String msg = "Error occurred while parsing JSON payload of the corrective operation " +
+                             "list";
+                Log.e(TAG, msg + operation.getPayLoad());
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                throw new AndroidAgentException(msg, e);
+            }
         }
+        return operations;
     }
     public List<org.wso2.iot.agent.beans.Operation> getResultPayload() {
         return operationManager.getResultPayload();
@@ -465,19 +468,6 @@ public class OperationProcessor {
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     op = operationsMapper.getOperation(op);
                     this.doTask(op);
-                    /*if (!op.getCode().contains("POLICY") && !op.getCode()
-                            .equals(Constants.Operation.POLICY_MONITOR)) {
-                        Set<String> idSet = new HashSet<>();
-                        List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
-                        if (correctiveActionIds != null) {
-                            for (Integer correctiveActionId : correctiveActionIds) {
-                                idSet.add(String.valueOf(correctiveActionId));
-                            }
-                            if (!Preference.hasPreferenceKey(context, op.getCode())) {
-                                Preference.putStringSet(context, op.getCode(), idSet);
-                            }
-                        }
-                    }*/
                 }
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 operationManager.setPolicyBundle(operation);
