@@ -76,6 +76,8 @@ public class Constants {
     public static final float SERVER_API_VERSION = BuildConfig.SERVER_API_VERSION;
     public static final String SERVER_VERSION = "serverVersion";
     public static final String LICENSE_TEXT = "androidEula";
+    public static final String IS_CONTINUOUS_LOCATION_ENABLED = "isContinuousLocationEnabled";
+    public static final String LOCATION_PUBLISH_FREQUENCY = "locationPublishFrequency";
     public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String SYSTEM_APP_SERVICE_START_ACTION = "org.wso2.iot.system.service.START_SERVICE";
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
