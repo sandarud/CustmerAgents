@@ -562,6 +562,8 @@ public class Constants {
         //Geofence Operation
         public static final String GEOFENCE = "GEOFENCE_POLICY";
         public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
+        public static final String EVENT_CONFIG = "EVENT_CONFIG";
+        public static final String EVENT_REVOKE = "EVENT_REVOKE";
 
         private Operation() {
             throw new AssertionError();
@@ -1224,7 +1226,10 @@ public class Constants {
     /**
      * Geofence operation specific constants.
      */
-    public final class GeoFence {
+    public static final class GeoFence {
+        public GeoFence() {
+            throw new AssertionError();
+        }
         public static final String GEOFENCE_NOTIFICATION_TAG = "geofence_install_request";
         public static final String LONGITUDE = "longitude";
         public static final String LATITUDE = "latitude";
@@ -1233,7 +1238,8 @@ public class Constants {
         public static final String FENCE_EXPIRATION_MILLIS = "EXPIRE_TIME";
         public static final String GEOFENCE_LIST = "FENCE_LIST";
         public static final String GEOFENCE_PAYLOAD = "GEOFENCE_PAYLOAD";
-        public static final String FENCE_ID = "fenceId";
+        public static final String FENCE_ID = "id";
+        public static final String FENCE_ID_PREFIX = "FENCE_";
         public static final String COMPLIANCE_POLICY_ID = "compliancePolicyId";
         public static final String CORRECTIVE_POLICY_ID = "correctivePolicyId";
         public static final String TRANSITION_ENTER = "TRANSITION_ENTER";
@@ -1242,5 +1248,27 @@ public class Constants {
         public static final String TRANSITION_DETECTION = "GEO_TRANSITION";
         public static final String TRANSITION_TYPE = "TRANSITION_TYPE";
         public static final String FENCE_DATA = "FENCE_DATA";
+        public static final String FENCE_EVENTS = "FENCE_EVENTS";
+        public static final String IN_FENCE = "IN_FENCE";
+        public static final String TRANSITION_STAT = "TRANSITION_STAT";
+        public static final String EVENT_IN = "IN";
+        public static final String EVENT_OUT = "OUT";
+        public static final String EVENT_STAT = "STAT";
+    }
+
+    public static final class Event {
+        public Event() {
+            throw new AssertionError();
+        }
+        public static final String SOURCE = "eventSource";
+        public static final String GEOFENCE_EVENT = "GEOFENCE";
+        public static final String EVENT_DEFINITION = "eventDefinition";
+        public static final String EVENT_TRIGGERS = "eventTriggers";
+        public static final String DEFINITION_ID = "id";
+        public static final String EVENT_LOGIC = "eventLogic";
+        public static final String EVENT_ACTIONS = "actions";
+        public static final String ACTION_TYPE = "actionType";
+        public static final String ACTION_TYPE_MAIL = "MAIL";
+        public static final String ACTION_TYPE_POLICY = "POLICY";
     }
 }

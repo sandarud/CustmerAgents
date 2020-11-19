@@ -3626,49 +3626,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    public void addGeoFences(Operation operation){
-        GeofenceData geoFenceData;
-        if (operation.getPayLoad() != null) {
-            try {
-                String payLoad =(String) operation.getPayLoad();
-                ObjectMapper mapper = new ObjectMapper();
-                geoFenceData = mapper.readValue(payLoad,
-                                                    new TypeReference<GeofenceData>() {});
-                List<GeofenceData> geoFenceDataList = new ArrayList<>();
-                geoFenceDataList.add(geoFenceData);
-                int locationSetting = Settings.Secure.getInt(context.getContentResolver(),
-                                                             Settings.Secure.LOCATION_MODE);
-                if (locationSetting != Settings.Secure.LOCATION_MODE_HIGH_ACCURACY) {
-                    if (devicePolicyManager != null && devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                        devicePolicyManager.setSecureSetting(cdmDeviceAdmin, Settings.Secure
-                                .LOCATION_MODE, String.valueOf(Settings.Secure.LOCATION_MODE_HIGH_ACCURACY));
-                    } else {
-                        Log.e(TAG, "Device Policy Manager in null or App is not owned by Device " +
-                                   "Owner");
-                        return;
-                    }
-                }
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                getResultBuilder().build(operation);
-                CommonUtils.storeGeoFenceActions(operation, context);
-            } catch (Settings.SettingNotFoundException e) {
-                Log.e(TAG, "Location Mode Setting not available");
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                getResultBuilder().build(operation);
-            } catch (JsonParseException e) {
-                Log.e(TAG, "Cannot parse JSON payload to Java list", e);
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                getResultBuilder().build(operation);
-            } catch (IOException e) {
-                Log.e(TAG, "Error occurred while parsing Geo Fence policy payload stream to " +
-                           "GeoFenceData.");
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                getResultBuilder().build(operation);
-            }
-        }
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void handleOwnersRestriction(Operation operation) {
         boolean isEnable = operation.isEnabled();
@@ -3805,6 +3762,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Browser service is not available");
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             getResultBuilder().build(operation);
+        }
+    }
+
+    public void revokeEvents(Operation operation) {
+        try {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "revoke event started.");
+            }
+            CommonUtils.revokeEvents(operation, context);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "revoke event completed.");
+            }
+        } catch (AndroidAgentException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
         }
     }
 

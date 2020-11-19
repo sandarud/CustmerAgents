@@ -23,33 +23,46 @@
 
 package org.wso2.iot.agent.beans;
 
+import androidx.annotation.Nullable;
+
+import com.google.gson.Gson;
+
 import java.io.Serializable;
 
 public class GeofenceData implements Serializable {
     private static final long serialVersionUID = 7171177166476196849L;
 
-    private int fenceId;
+    private int id;
+    private String fenceName;
+    private String description;
     private double latitude;
     private double longitude;
     private float radius;
-    private String name;
-    private int compliancePolicyId;
-    private int correctivePolicyId;
     private String fenceShape;
     private String geoJson;
 
-    public long getExpirationInMillis() {
-        return expirationInMillis;
+    public int getId() {
+        return id;
     }
 
-    public void setExpirationInMillis(long expirationInMillis) {
-        this.expirationInMillis = expirationInMillis;
+    public void setId(int id) {
+        this.id = id;
     }
 
-    private long expirationInMillis;
+    public String getFenceName() {
+        return fenceName;
+    }
 
-    public static long getSerialVersionUID() {
-        return serialVersionUID;
+    public void setFenceName(String fenceName) {
+        this.fenceName = fenceName;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public double getLatitude() {
@@ -76,38 +89,6 @@ public class GeofenceData implements Serializable {
         this.radius = radius;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public int getFenceId() {
-        return fenceId;
-    }
-
-    public void setFenceId(int fenceId) {
-        this.fenceId = fenceId;
-    }
-
-    public int getCompliancePolicyId() {
-        return compliancePolicyId;
-    }
-
-    public void setCompliancePolicyId(int compliancePolicyId) {
-        this.compliancePolicyId = compliancePolicyId;
-    }
-
-    public int getCorrectivePolicyId() {
-        return correctivePolicyId;
-    }
-
-    public void setCorrectivePolicyId(int correctivePolicyId) {
-        this.correctivePolicyId = correctivePolicyId;
-    }
-
     public String getFenceShape() {
         return fenceShape;
     }
@@ -122,5 +103,18 @@ public class GeofenceData implements Serializable {
 
     public void setGeoJson(String geoJson) {
         this.geoJson = geoJson;
+    }
+
+    public String toJson() {
+        return new Gson().toJson(this);
+    }
+
+    @Override
+    public boolean equals(@Nullable Object obj) {
+        if (obj instanceof GeofenceData) {
+            GeofenceData fence = (GeofenceData) obj;
+            return fence.getId() == this.id;
+        }
+        return false;
     }
 }

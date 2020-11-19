@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
@@ -20,71 +23,97 @@ import java.util.Set;
 public class GeoFenceTransitionListener extends BroadcastReceiver implements APIResultCallBack {
 
     private static final String TAG = GeoFenceTransitionListener.class.getName();
-    private OperationProcessor operationProcessor;
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        operationProcessor = new OperationProcessor(context);
         String transitionType = intent.getStringExtra(Constants.GeoFence.TRANSITION_TYPE);
-        switch (transitionType) {
-            case Constants.GeoFence.TRANSITION_ENTER:
-                if (Preference.hasPreferenceKey(context, Constants.GEO_ENTER_ACTIONS)) {
-                    Set<String> enterActionIds = Preference.getStringSet(context, Constants.GEO_ENTER_ACTIONS);
-                    for (String enterActionId : enterActionIds) {
-                        applyGeoFenceTransitionActions(context, enterActionId);
-                    }
+        int fenceId = intent.getIntExtra(Constants.GeoFence.FENCE_ID, 0);
+        if (transitionType != null && fenceId > 0) {
+            switch (transitionType) {
+                case Constants.GeoFence.TRANSITION_ENTER:
+                    if (Preference.hasPreferenceKey(context, Constants.GeoFence.FENCE_EVENTS)) {
+                        Map<String, String> eventMap = Preference.getStringMap(context,
+                                                                        Constants.GeoFence.FENCE_EVENTS);
+                        String eventString = eventMap.get(Constants.GeoFence.FENCE_ID_PREFIX
+                                                                  .concat(Integer.toString(fenceId)));
+                        applyGeoFenceTransitionActions(context, eventString, Constants.GeoFence.EVENT_IN,
+                                                       Constants.Event.GEOFENCE_EVENT);
 
-                }
-                Intent intent2 = new Intent(context, BackgroundActivity.class);
-                CommonUtils.displayNotification(context,
-                                                R.drawable.data_encryption_96,
-                                                "Entered Geo fence",
-                                                "You've entered to a geofence",
-                                                intent2,
-                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                100);
-                Log.i(TAG, "++++++++Enter+++++");
-                break;
-            case Constants.GeoFence.TRANSITION_EXIT:
-                if (Preference.hasPreferenceKey(context, Constants.GEO_EXIT_ACTIONS)) {
-                    Set<String> exitActionIds = Preference.getStringSet(context, Constants.GEO_EXIT_ACTIONS);
-                    for (String exitActionId : exitActionIds) {
-                        applyGeoFenceTransitionActions(context, exitActionId);
                     }
-
-                }
-                intent2 = new Intent(context, BackgroundActivity.class);
-                CommonUtils.displayNotification(context,
-                                                R.drawable.data_encryption_96,
-                                                "Exited from geofence",
-                                                "You've exited from a geofence",
-                                                intent2,
-                                                Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                100);
+                    Intent intent2 = new Intent(context, BackgroundActivity.class);
+                    CommonUtils.displayNotification(context,
+                                                    R.drawable.data_encryption_96,
+                                                    "Entered Geo fence",
+                                                    "You've entered to a geofence",
+                                                    intent2,
+                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                    100);
+                    break;
+                case Constants.GeoFence.TRANSITION_EXIT:
+                    if (Preference.hasPreferenceKey(context, Constants.GeoFence.FENCE_EVENTS)) {
+                        Map<String, String> eventMap = Preference.getStringMap(context,
+                                                                               Constants.GeoFence.FENCE_EVENTS);
+                        String eventString = eventMap.get(Constants.GeoFence.FENCE_ID_PREFIX
+                                                                  .concat(Integer.toString(fenceId)));
+                        applyGeoFenceTransitionActions(context, eventString, Constants.GeoFence.EVENT_OUT, Constants.Event.GEOFENCE_EVENT);
+                    }
+                    intent2 = new Intent(context, BackgroundActivity.class);
+                    CommonUtils.displayNotification(context,
+                                                    R.drawable.data_encryption_96,
+                                                    "Exited from geofence",
+                                                    "You've exited from a geofence",
+                                                    intent2,
+                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                    100);
+                    break;
+                case Constants.GeoFence.TRANSITION_STAT:
+                    if (Preference.hasPreferenceKey(context, Constants.GeoFence.FENCE_EVENTS)) {
+                        Map<String, String> eventMap = Preference.getStringMap(context,
+                                                                               Constants.GeoFence.FENCE_EVENTS);
+                        String eventString = eventMap.get(Constants.GeoFence.FENCE_ID_PREFIX
+                                                                  .concat(Integer.toString(fenceId)));
+                        applyGeoFenceTransitionActions(context, eventString, Constants.GeoFence.EVENT_STAT, Constants.Event.GEOFENCE_EVENT);
+                    }
+                    intent2 = new Intent(context, BackgroundActivity.class);
+                    CommonUtils.displayNotification(context,
+                                                    R.drawable.data_encryption_96,
+                                                    "Stationary in fence",
+                                                    "You're stationary in geofence",
+                                                    intent2,
+                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
+                                                    100);
+            }
         }
     }
 
-    private void applyGeoFenceTransitionActions(Context context, String actionId) {
-        String policyKey = Constants.CORRECTIVE_POLICY_PREFIX.concat(String.valueOf(actionId));
-        if (Preference.hasPreferenceKey(context, policyKey)) {
-            String policyPayload = Preference.getString(context, policyKey);
-            try {
-                operationProcessor.setGeofencePolicyBundle(policyPayload, actionId, Constants.FENCE_IN);
-            } catch (AndroidAgentException e) {
-                String msg = "Error occurred while applying geo fence policy with" +
-                             " Id " + actionId;
-                Log.e(TAG, msg, e);
+    private void applyGeoFenceTransitionActions(Context context, String eventString,
+                                                String eventLogic, String eventSource) {
+        try {
+            JSONArray eventArray = new JSONArray(eventString);
+            for (int i = 0; i < eventArray.length(); i++) {
+                JSONObject event = eventArray.getJSONObject(i);
+                if (event.getString(Constants.Event.EVENT_LOGIC).equalsIgnoreCase(eventLogic)) {
+                    JSONArray eventActions = new JSONArray(event.getString(Constants.Event.EVENT_ACTIONS));
+                    for (int j = 0; j < eventActions.length(); j++) {
+                        JSONObject eventAction = eventActions.getJSONObject(j);
+                        String actionType = eventAction.getString(Constants.Event.ACTION_TYPE);
+                        if (actionType.equalsIgnoreCase(Constants.Event.ACTION_TYPE_MAIL)) {
+                            String requestParams = "[\"MAIL\"]";
+                            String url = CommonUtils.getServerURL(context) + "/admin/devices/"+CommonUtils
+                                    .getDeviceId(context)+"/"+Constants.Operation.GEOFENCE;
+                            CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
+                                                       requestParams, GeoFenceTransitionListener.this,
+                                                       Constants.GEOFENCE_OPERATION_REQUEST_CODE);
+                        } else if (actionType.equalsIgnoreCase(Constants.Event.ACTION_TYPE_POLICY)) {
+                            //not implemented yet
+                        } else {
+                            Log.w(TAG, "Invalid action type found for event " + eventSource);
+                        }
+                    }
+                }
             }
-        } else if (Preference.hasPreferenceKey(context, Constants.CORRECTIVE_EMAIL)){
-            String requestParams = "[\"MAIL\"]";
-            String url = CommonUtils.getServerURL(context) + "/admin/devices/"+CommonUtils
-                    .getDeviceId(context)+"/"+Constants.Operation.GEOFENCE;
-            CommonUtils.callSecuredAPI(context, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
-                                       requestParams, GeoFenceTransitionListener.this,
-                                       Constants.GEOFENCE_OPERATION_REQUEST_CODE);
-        } else {
-            String msg = "No associated geo fence transition actions found for the transition";
-            Log.i(TAG, msg);
+        } catch (JSONException e) {
+            Log.e(TAG, "Failed to parse event payload " + eventString, e);
         }
     }
 

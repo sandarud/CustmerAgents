@@ -90,6 +90,7 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.EventRevokeHandler;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.PolicyRevokeHandler;
@@ -118,8 +119,10 @@ import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
@@ -1379,22 +1382,55 @@ public class CommonUtils {
         return (resultCode == ConnectionResult.SUCCESS);
     }
 
-    public static void storeGeoFenceActions(Operation operation, Context context) {
-        Preference.putString(context,Constants.GeoFence.FENCE_DATA, operation.getPayLoad().toString());
-        if (operation.getCorrectiveActionIds() != null && !operation.getCorrectiveActionIds().isEmpty()) {
-            Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
-            for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
-                correctiveActionIdSet.add(String.valueOf(correctiveActionId));
+    public static void storeGeoFenceActions(Operation operation, Context context,
+                                            List<String> geoFenceList) {
+        Set<String> geoFenceDataSet;
+        Map<String, String> eventMap;
+        if (geoFenceList != null && !geoFenceList.isEmpty()) {
+            geoFenceDataSet = new HashSet<>();
+            eventMap = new HashMap<>();
+            for (String geoFenceData : geoFenceList) {
+                try {
+                    JSONObject geoFenceJson = new JSONObject(geoFenceData);
+                    int fenceId = geoFenceJson.getJSONObject(Constants.Event.EVENT_DEFINITION)
+                            .getInt(Constants.Event.DEFINITION_ID);
+                    geoFenceDataSet.add(geoFenceJson.getString(Constants.Event.EVENT_DEFINITION));
+                    eventMap.put(Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(fenceId)),
+                                 geoFenceJson.getString(Constants.Event.EVENT_TRIGGERS)); //FENCE_1
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
             }
-            Preference.putStringSet(context, Constants.GEO_EXIT_ACTIONS, correctiveActionIdSet);
+            Preference.putStringSet(context, Constants.GeoFence.FENCE_DATA, geoFenceDataSet);
+            Preference.putStringMap(context, Constants.GeoFence.FENCE_EVENTS, eventMap);
         }
+    }
 
-        if (operation.getReactiveActionIds() != null && !operation.getReactiveActionIds().isEmpty()) {
-            Set<String> reactiveActionIdSet = new HashSet<>(operation.getReactiveActionIds().size());
-            for (Integer reactiveActionId : operation.getReactiveActionIds()) {
-                reactiveActionIdSet.add(String.valueOf(reactiveActionId));
+    public static void revokeEvents(Operation operation, Context context)
+            throws AndroidAgentException {
+        Map<String, List<String>> revokeEventMap = new HashMap<>();
+        try {
+            JSONArray payload = new JSONArray(operation.getPayLoad().toString());
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Event payload: " + payload);
             }
-            Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, reactiveActionIdSet);
+
+            if (payload != null && payload.length() > 0) {
+                for (int i = 0; i < payload.length(); i++) {
+                    JSONObject revokeObject = payload.getJSONObject(i);
+                    String eventSource = revokeObject.getString(Constants.Event.SOURCE);
+                    List<String> revokeEventList = revokeEventMap.get(eventSource.toUpperCase());
+                    if (revokeEventList == null) {
+                        revokeEventList = new ArrayList<>();
+                    }
+                    revokeEventList.add(revokeObject.toString());
+                    revokeEventMap.put(eventSource.toUpperCase(), revokeEventList);
+                }
+                EventRevokeHandler eventRevokeHandler = new EventRevokeHandler(context);
+                eventRevokeHandler.revokeExistingEvents(revokeEventMap);
+            }
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Failed to parse event revoke operation payload " + operation.getPayLoad(), e);
         }
     }
 }
