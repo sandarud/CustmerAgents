@@ -60,6 +60,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -81,6 +83,8 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
@@ -1432,5 +1436,57 @@ public class CommonUtils {
         } catch (JSONException e) {
             throw new AndroidAgentException("Failed to parse event revoke operation payload " + operation.getPayLoad(), e);
         }
+    }
+
+    public static int checkGeoFenceState(JSONArray previousLocationsList, ObjectMapper mapper,
+                                   GeofenceData geoFenceData)
+            throws JSONException, JsonProcessingException {
+        List<LatLngBound> latLngBounds = new ArrayList<>();
+        if (geoFenceData.getGeoJson() != null) {
+            String geoJson = new JSONArray(geoFenceData.getGeoJson())
+                    .getJSONArray(0).toString();
+            geoFenceData.setGeoJson(geoJson);
+            latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
+                                            new TypeReference<List<LatLngBound>>() {});
+        }
+        int count = 0;
+        for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
+            JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
+            if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+                if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                    previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                    latLngBounds)) {
+                    count++;
+                } else {
+                    count--;
+                }
+            } else {
+                float[] distance = new float[2];
+                Location.distanceBetween(geoFenceData.getLatitude(),
+                                         geoFenceData.getLongitude(),
+                                         previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                         previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                         distance);
+                if(distance[0] > geoFenceData.getRadius()) {
+                    count++;
+                } else {
+                    count--;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static boolean pointInPolygon(double pointLat, double pointLng,
+                                        List<LatLngBound> bounds) {
+        int i, j, nVerticles = bounds.size();
+        boolean c = false;
+        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
+            if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
+                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
+                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
+            ) c = !c;
+        }
+        return c;
     }
 }

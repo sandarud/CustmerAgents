@@ -1254,6 +1254,8 @@ public class Constants {
         public static final String EVENT_IN = "IN";
         public static final String EVENT_OUT = "OUT";
         public static final String EVENT_STAT = "STAT";
+        public static final int FENCE_IN = -5;
+        public static final int FENCE_OUT = 5;
     }
 
     public static final class Event {

@@ -37,11 +37,8 @@ import androidx.core.content.FileProvider;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.CertList;
-import org.wso2.iot.agent.beans.GeofenceData;
-import org.wso2.iot.agent.beans.GeofenceList;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
-import org.wso2.iot.agent.services.geofencing.GeofenceRequestManager;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -67,7 +64,6 @@ public class BackgroundActivity extends Activity {
     private boolean isUnlockRequest;
     private String packageName = "";
     private byte[] token;
-    private List<GeofenceData> fenceList;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,24 +105,6 @@ public class BackgroundActivity extends Activity {
                         installCertFromList();
                     } catch (AndroidAgentException e) {
                         Log.e(TAG, e.getMessage(), e);
-                    }
-                } else {
-                    finish();
-                }
-            }
-        } else if (getIntent().hasExtra(Constants.GeoFence.GEOFENCE_LIST)) {
-            Serializable serializableExtra = getIntent().getSerializableExtra(Constants.GeoFence.GEOFENCE_LIST);
-            if (serializableExtra instanceof GeofenceList) {
-                GeofenceList geoFenceWrapper = (GeofenceList) serializableExtra;
-                fenceList = geoFenceWrapper.getFenceList();
-                if (!fenceList.isEmpty()) {
-                    LocationManager locationManager =
-                            (LocationManager) this.getSystemService(Context.LOCATION_SERVICE);
-                    if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                        enableLocationServices(geoFenceWrapper);
-                    } else {
-                        createGeoFence();
-                        this.finish();
                     }
                 } else {
                     finish();
@@ -373,17 +351,4 @@ public class BackgroundActivity extends Activity {
             throw new AndroidAgentException("Cert or cert content not found");
         }
     }
-
-    private void enableLocationServices(GeofenceList geoFenceWrapper) {
-        Intent intent = new Intent(getApplicationContext(), LocationRequestActivity.class);
-        intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceWrapper);
-        startActivityForResult(intent, Constants.GEOFENCE_OPERATION);//TODO handle
-    }
-
-    private void createGeoFence() {
-        GeofenceRequestManager geofenceRequestManager =
-                new GeofenceRequestManager(getApplicationContext());
-        geofenceRequestManager.createGeoFences(fenceList);
-    }
-
 }
