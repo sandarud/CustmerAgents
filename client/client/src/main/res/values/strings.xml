@@ -409,5 +409,11 @@
     <string name="title_geofence_request">Create GeoFence</string>
     <string name="msg_geofence_request">Your organization admin wants to create Geofence on your
         mobile.</string>
+    <string name="title_geofence_enter">Entered Geo fence</string>
+    <string name="msg_geofence_enter">You\'ve entered in to a geo fence</string>
+    <string name="title_geofence_exit">Exited from geo fence</string>
+    <string name="msg_geofence_exit">You\'ve exited from a geo fence</string>
+
+
 
 </resources>

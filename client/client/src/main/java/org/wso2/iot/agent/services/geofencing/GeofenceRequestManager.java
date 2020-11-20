@@ -62,68 +62,6 @@ public class GeofenceRequestManager {
     }
 
     public boolean createGeoFences(List<GeofenceData> geofenceList) {
-        if (geofenceList != null && !geofenceList.isEmpty()) {
-            for (GeofenceData geofenceData : geofenceList) {
-                configureGeoFence(geofenceData);
-            }
-            addGeoFences();
-        }
         return true; //TODO handle
-    }
-
-
-    private void configureGeoFence(GeofenceData geofenceData) {
-        if (geofenceData != null) {
-            Geofence fence = new Geofence.Builder()
-                    .setRequestId(geofenceData.getName())
-                    .setCircularRegion(geofenceData.getLongitude(), geofenceData.getLatitude(),
-                                       geofenceData.getRadius())
-                    .setExpirationDuration(Geofence.NEVER_EXPIRE)
-                    .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_ENTER |
-                                        Geofence.GEOFENCE_TRANSITION_EXIT |
-                                        Geofence.GEOFENCE_TRANSITION_DWELL)
-                    .setLoiteringDelay(3000)
-                    .build();
-            geoFenceList.add(fence);
-        }
-    }
-
-    private void addGeoFences() {
-        if (!geoFenceList.isEmpty()) {
-            if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) {
-                return;
-                //TODO handle
-            }
-            for (Geofence geofence : geoFenceList) {
-                geofencingClient
-                        .addGeofences(getGeoFencingRequest(geofence), getGeoFencePendingIntent())
-                        .addOnSuccessListener(new OnSuccessListener<Void>() {
-                            @Override
-                            public void onSuccess(Void aVoid) {
-                                Toast.makeText(context, "Added", Toast.LENGTH_LONG).show();
-                            }
-                        }).addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        Toast.makeText(context, "Failed", Toast.LENGTH_LONG).show();
-                    }
-                });
-            }
-        }
-    }
-
-    private GeofencingRequest getGeoFencingRequest(Geofence geofence) {
-        GeofencingRequest.Builder builder = new GeofencingRequest.Builder();
-        builder.setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_EXIT);
-        builder.addGeofence(geofence);
-        return builder.build();
-    }
-
-    private PendingIntent getGeoFencePendingIntent() {
-        Intent intent = new Intent(context, GeofenceTransitionIntentService.class);
-        geoFencePendingIntent = PendingIntent.getBroadcast(context, 0, intent,
-                                                         PendingIntent.FLAG_UPDATE_CURRENT);
-        return geoFencePendingIntent;
     }
 }
