@@ -26,6 +26,9 @@
     package="org.wso2.iot.agent"
     android:sharedUserId="${sharedUserId}">
 
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -400,6 +403,9 @@
         <service
             android:name=".services.MessageSyncService"
             android:enabled="true" />
+        <service
+                android:name=".services.OptimizedLocationService"
+                android:enabled="true" />
 
         <service
             android:name=".services.GestureDispatchService"

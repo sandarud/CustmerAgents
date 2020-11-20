@@ -37,7 +37,6 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -72,6 +71,7 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -188,6 +188,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         imageViewRefresh = findViewById(R.id.imageViewRefresh);
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
+
+        Intent serviceIntent = new Intent(this, OptimizedLocationService.class);
+        this.startService(serviceIntent);
 
         agentServiceIntent = new Intent(this, AgentForegroundService.class);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

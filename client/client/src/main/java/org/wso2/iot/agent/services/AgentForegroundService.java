@@ -441,6 +441,18 @@ public class AgentForegroundService extends Service {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             startService(serviceIntent);
         }
+
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+            Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+            startService(locationServiceIntent);
+        }
+
+        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
+        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        registerReceiver(firewallStatusReciever, intentFilter);
+
         isServiceRunning = true;
         mHandler.post(syncMessages);
         return START_STICKY;
@@ -502,6 +514,12 @@ public class AgentForegroundService extends Service {
         if (CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             stopService(serviceIntent);
+        }
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+            Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+            stopService(locationServiceIntent);
         }
         stopSelf();
     }

@@ -3853,7 +3853,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         return;
                     }
                 }
-                new GeofenceRequestManager(context).createGeoFences(geoFenceDataList);
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                 getResultBuilder().build(operation);
                 CommonUtils.storeGeoFenceActions(operation, context);
