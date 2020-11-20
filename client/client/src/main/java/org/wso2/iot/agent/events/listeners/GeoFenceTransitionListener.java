@@ -40,12 +40,12 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                                                        Constants.Event.GEOFENCE_EVENT);
 
                     }
-                    Intent intent2 = new Intent(context, BackgroundActivity.class);
+                    Intent fenceTransitionIntent = new Intent(context, BackgroundActivity.class);
                     CommonUtils.displayNotification(context,
                                                     R.drawable.data_encryption_96,
-                                                    "Entered Geo fence",
-                                                    "You've entered to a geofence",
-                                                    intent2,
+                                                    context.getResources().getString(R.string.title_geofence_enter),
+                                                    context.getResources().getString(R.string.msg_geofence_enter),
+                                                    fenceTransitionIntent,
                                                     Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
                                                     100);
                     break;
@@ -57,31 +57,17 @@ public class GeoFenceTransitionListener extends BroadcastReceiver implements API
                                                                   .concat(Integer.toString(fenceId)));
                         applyGeoFenceTransitionActions(context, eventString, Constants.GeoFence.EVENT_OUT, Constants.Event.GEOFENCE_EVENT);
                     }
-                    intent2 = new Intent(context, BackgroundActivity.class);
+                    fenceTransitionIntent = new Intent(context, BackgroundActivity.class);
                     CommonUtils.displayNotification(context,
                                                     R.drawable.data_encryption_96,
-                                                    "Exited from geofence",
-                                                    "You've exited from a geofence",
-                                                    intent2,
+                                                    context.getResources().getString(R.string.title_geofence_exit),
+                                                    context.getResources().getString(R.string.msg_geofence_exit),
+                                                    fenceTransitionIntent,
                                                     Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
                                                     100);
                     break;
-                case Constants.GeoFence.TRANSITION_STAT:
-                    if (Preference.hasPreferenceKey(context, Constants.GeoFence.FENCE_EVENTS)) {
-                        Map<String, String> eventMap = Preference.getStringMap(context,
-                                                                               Constants.GeoFence.FENCE_EVENTS);
-                        String eventString = eventMap.get(Constants.GeoFence.FENCE_ID_PREFIX
-                                                                  .concat(Integer.toString(fenceId)));
-                        applyGeoFenceTransitionActions(context, eventString, Constants.GeoFence.EVENT_STAT, Constants.Event.GEOFENCE_EVENT);
-                    }
-                    intent2 = new Intent(context, BackgroundActivity.class);
-                    CommonUtils.displayNotification(context,
-                                                    R.drawable.data_encryption_96,
-                                                    "Stationary in fence",
-                                                    "You're stationary in geofence",
-                                                    intent2,
-                                                    Constants.GeoFence.GEOFENCE_NOTIFICATION_TAG,
-                                                    100);
+                default:
+
             }
         }
     }

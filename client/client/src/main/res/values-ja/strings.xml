@@ -393,4 +393,8 @@
     <string name="title_geofence_request">ジオフェンスを作成</string>
     <string name="msg_geofence_request">組織の管理者がモバイルでジオフェンスを作成したいと考えています</string>
 
+    <string name="title_geofence_enter">ジオフェンスに入った</string>
+    <string name="msg_geofence_enter">ジオフェンスに入った</string>
+    <string name="title_geofence_exit">ジオフェンスを終了しました</string>
+    <string name="msg_geofence_exit">ジオフェンスを出ました</string>
 </resources>
