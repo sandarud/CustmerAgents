@@ -62,6 +62,8 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -83,6 +85,8 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
@@ -92,6 +96,7 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.EventRevokeHandler;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.PolicyRevokeHandler;
@@ -122,8 +127,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
@@ -1386,23 +1393,108 @@ public class CommonUtils {
         return (resultCode == ConnectionResult.SUCCESS);
     }
 
-    public static void storeGeoFenceActions(Operation operation, Context context) {
-        Preference.putString(context,Constants.GeoFence.FENCE_DATA, operation.getPayLoad().toString());
-        if (operation.getCorrectiveActionIds() != null && !operation.getCorrectiveActionIds().isEmpty()) {
-            Set<String> correctiveActionIdSet = new HashSet<>(operation.getCorrectiveActionIds().size());
-            for (Integer correctiveActionId : operation.getCorrectiveActionIds()) {
-                correctiveActionIdSet.add(String.valueOf(correctiveActionId));
+    public static void storeGeoFenceActions(Operation operation, Context context,
+                                            List<String> geoFenceList) {
+        Set<String> geoFenceDataSet;
+        Map<String, String> eventMap;
+        if (geoFenceList != null && !geoFenceList.isEmpty()) {
+            geoFenceDataSet = new HashSet<>();
+            eventMap = new HashMap<>();
+            for (String geoFenceData : geoFenceList) {
+                try {
+                    JSONObject geoFenceJson = new JSONObject(geoFenceData);
+                    int fenceId = geoFenceJson.getJSONObject(Constants.Event.EVENT_DEFINITION)
+                            .getInt(Constants.Event.DEFINITION_ID);
+                    geoFenceDataSet.add(geoFenceJson.getString(Constants.Event.EVENT_DEFINITION));
+                    eventMap.put(Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(fenceId)),
+                                 geoFenceJson.getString(Constants.Event.EVENT_TRIGGERS)); //FENCE_1
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
             }
-            Preference.putStringSet(context, Constants.GEO_EXIT_ACTIONS, correctiveActionIdSet);
+            Preference.putStringSet(context, Constants.GeoFence.FENCE_DATA, geoFenceDataSet);
+            Preference.putStringMap(context, Constants.GeoFence.FENCE_EVENTS, eventMap);
         }
+    }
 
-        if (operation.getReactiveActionIds() != null && !operation.getReactiveActionIds().isEmpty()) {
-            Set<String> reactiveActionIdSet = new HashSet<>(operation.getReactiveActionIds().size());
-            for (Integer reactiveActionId : operation.getReactiveActionIds()) {
-                reactiveActionIdSet.add(String.valueOf(reactiveActionId));
+    public static void revokeEvents(Operation operation, Context context)
+            throws AndroidAgentException {
+        Map<String, List<String>> revokeEventMap = new HashMap<>();
+        try {
+            JSONArray payload = new JSONArray(operation.getPayLoad().toString());
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Event payload: " + payload);
             }
-            Preference.putStringSet(context, Constants.GEO_ENTER_ACTIONS, reactiveActionIdSet);
+
+            if (payload != null && payload.length() > 0) {
+                for (int i = 0; i < payload.length(); i++) {
+                    JSONObject revokeObject = payload.getJSONObject(i);
+                    String eventSource = revokeObject.getString(Constants.Event.SOURCE);
+                    List<String> revokeEventList = revokeEventMap.get(eventSource.toUpperCase());
+                    if (revokeEventList == null) {
+                        revokeEventList = new ArrayList<>();
+                    }
+                    revokeEventList.add(revokeObject.toString());
+                    revokeEventMap.put(eventSource.toUpperCase(), revokeEventList);
+                }
+                EventRevokeHandler eventRevokeHandler = new EventRevokeHandler(context);
+                eventRevokeHandler.revokeExistingEvents(revokeEventMap);
+            }
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Failed to parse event revoke operation payload " + operation.getPayLoad(), e);
         }
+    }
+
+    public static int checkGeoFenceState(JSONArray previousLocationsList, ObjectMapper mapper,
+                                   GeofenceData geoFenceData)
+            throws JSONException, JsonProcessingException {
+        List<LatLngBound> latLngBounds = new ArrayList<>();
+        if (geoFenceData.getGeoJson() != null) {
+            String geoJson = new JSONArray(geoFenceData.getGeoJson())
+                    .getJSONArray(0).toString();
+            geoFenceData.setGeoJson(geoJson);
+            latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
+                                            new TypeReference<List<LatLngBound>>() {});
+        }
+        int count = 0;
+        for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
+            JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
+            if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+                if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                    previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                    latLngBounds)) {
+                    count++;
+                } else {
+                    count--;
+                }
+            } else {
+                float[] distance = new float[2];
+                Location.distanceBetween(geoFenceData.getLatitude(),
+                                         geoFenceData.getLongitude(),
+                                         previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                         previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                         distance);
+                if(distance[0] > geoFenceData.getRadius()) {
+                    count++;
+                } else {
+                    count--;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static boolean pointInPolygon(double pointLat, double pointLng,
+                                        List<LatLngBound> bounds) {
+        int i, j, nVerticles = bounds.size();
+        boolean c = false;
+        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
+            if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
+                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
+                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
+            ) c = !c;
+        }
+        return c;
     }
 
     public static boolean isConnectedToVPN(Context context) {

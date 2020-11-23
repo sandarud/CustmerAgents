@@ -745,40 +745,4 @@ public class OperationManagerBYOD extends OperationManager {
             throw new AndroidAgentException("Cert Load Failed", e);
         }
     }
-
-    @Override
-    @SuppressWarnings("unchecked")
-    public void addGeoFences(Operation operation) {
-        JSONObject geoFence = null;
-        try {
-            List<GeofenceData> geoFenceDataList = new ArrayList<>();
-            if (operation.getPayLoad() != null) {
-                geoFence = new JSONObject(operation.getPayLoad().toString());
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Geo Fence Payload : " + geoFence.toString());
-                }
-                GeofenceData geofenceData = new GeofenceData();
-                geofenceData.setFenceId(geoFence.getInt(Constants.GeoFence.FENCE_ID));
-                geofenceData.setRadius((float) geoFence.getDouble(Constants.GeoFence.RADIUS));
-                geofenceData.setLatitude(geoFence.getDouble(Constants.GeoFence.LATITUDE));
-                geofenceData.setLongitude(geoFence.getDouble(Constants.GeoFence.LONGITUDE));
-                geofenceData.setName(geoFence.getString(Constants.GeoFence.FENCE_NAME));
-                geofenceData.setExpirationInMillis(-1);
-                geoFenceDataList.add(geofenceData);
-                GeofenceList geoFenceList = new GeofenceList();
-                geoFenceList.setFenceList(geoFenceDataList);
-                Context context = getContext();
-                Intent intent = new Intent(context, BackgroundActivity.class);
-                intent.putExtra(Constants.OPERATION_ID, operation.getId());
-                intent.putExtra(Constants.GeoFence.GEOFENCE_LIST, geoFenceList);
-                CommonUtils.storeGeoFenceActions(operation, context);
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operation.setOperationResponse("Install Cert Operation Successful");
-                getResultBuilder().build(operation);
-            }
-        } catch (JSONException e) {
-            Log.e(TAG, "Geo Fence operation payload parse failed " + geoFence, e);
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        }
-    }
 }

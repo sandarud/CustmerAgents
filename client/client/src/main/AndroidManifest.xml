@@ -430,8 +430,6 @@
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
         </service>
-        <receiver android:name=".services.geofencing.GeofenceTransitionIntentService"
-                android:exported="false"/>
     </application>
 
 </manifest>

@@ -42,6 +42,7 @@ import androidx.core.content.ContextCompat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
@@ -72,6 +73,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * This class holds the function implementations of the location service.
@@ -361,8 +363,6 @@ public class LocationService extends Service implements LocationListener, APIRes
                 checkTransition(oldLocationsArray);
             } catch (JSONException e) {
                 Log.e(TAG, "Error occurred while creating a location data payload", e);
-            } catch (JsonProcessingException e) {
-                e.printStackTrace();
             }
         }
 
@@ -376,91 +376,74 @@ public class LocationService extends Service implements LocationListener, APIRes
         publishLocationInfo(location);
     }
 
-    private boolean pointInPolygon(double pointLat, double pointLng, List<LatLngBound> bounds) {
-        int i, j, nVerticles = bounds.size();
-        boolean c = false;
-        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
-            if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
-                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
-                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
-            ) c = !c;
-        }
-        return c;
-    }
+    private void checkTransition(JSONArray previousLocationsList) {
+        try {
+            if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.FENCE_DATA)) {
+                if (previousLocationsList.length() > 5) {
+                    Set<String> fenceList = Preference.getStringSet(getApplicationContext(),
+                                                                    Constants.GeoFence.FENCE_DATA);
+                    ObjectMapper mapper = new ObjectMapper();
+                    GeofenceData inFence = null;
+                    if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.IN_FENCE)) {
+                        //If the device recorded already inside a fence
+                        String inFenceData = Preference.getString(getApplicationContext(), Constants.GeoFence.IN_FENCE);
+                        inFence = mapper.readValue(inFenceData, new TypeReference<GeofenceData>(){});
+                        int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
+                                inFence);
+                        if (count == Constants.GeoFence.FENCE_IN) {
+                            Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                 Constants.GeoFence.TRANSITION_STAT);
+                            sendTransition(Constants.GeoFence.TRANSITION_STAT, inFence.getId());
+                            return;
+                        }
+                    }
 
-    private  void checkTransition(JSONArray previousLocationsList)
-            throws JsonProcessingException, JSONException {
-        if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.FENCE_DATA)) {
-            int count = 0;
-            List<LatLngBound> latLngBounds = new ArrayList<>();
-            if (previousLocationsList.length() > 5) {
-                String fencePayload = Preference.getString(getApplicationContext(), Constants.GeoFence.FENCE_DATA);
-                ObjectMapper mapper = new ObjectMapper();
-                GeofenceData geoFenceData = mapper.readValue(fencePayload,
-                                                             new TypeReference<GeofenceData>(){});
-                if (geoFenceData.getGeoJson() != null) {
-                    String geoJson = new JSONArray(geoFenceData.getGeoJson())
-                            .getJSONArray(0).toString();
-                    geoFenceData.setGeoJson(geoJson);
-                    latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
-                                                    new TypeReference<List<LatLngBound>>() {});
-                }
-                for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
-                    JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
-                    if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
-                        if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
-                                       previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
-                                       latLngBounds)) {
-                            count++;
-                        } else {
-                            count--;
+                    int fenceCount = fenceList.size();
+                    int index = 0;
+                    for (String fenceData : fenceList) {
+                        GeofenceData geoFenceData = mapper.readValue(fenceData, new TypeReference<GeofenceData>() {});
+                        index++;
+                        if (inFence != null && inFence.equals(geoFenceData) && fenceCount > 1) {
+                            continue;
                         }
-                    } else {
-                        float[] distance = new float[2];
-                        Location.distanceBetween(geoFenceData.getLatitude(),
-                                                 geoFenceData.getLongitude(),
-                                                 previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
-                                                 previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
-                                                 distance);
-                        if(distance[0] > geoFenceData.getRadius()) {
-                            count++;
-                        } else {
-                            count--;
+                        int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
+                                                        geoFenceData);
+                        if (count == Constants.GeoFence.FENCE_OUT && index == fenceCount) {
+                            String lastTransition = Preference.getString(getApplicationContext(),
+                                                                         Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
+                            if (lastTransition == null || !lastTransition.equalsIgnoreCase(Constants.GeoFence.TRANSITION_EXIT)) {
+                                Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                     Constants.GeoFence.TRANSITION_EXIT);
+                                Preference.removePreference(getApplicationContext(), Constants.GeoFence.IN_FENCE);
+                                sendTransition(Constants.GeoFence.TRANSITION_EXIT, geoFenceData.getId());
+                            }
+                        } else if (count == Constants.GeoFence.FENCE_IN) {
+                            Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                 Constants.GeoFence.TRANSITION_ENTER);
+                            Preference.putString(getApplicationContext(),
+                                                 Constants.GeoFence.IN_FENCE, geoFenceData.toJson());
+                            sendTransition(Constants.GeoFence.TRANSITION_ENTER, geoFenceData.getId());
                         }
-                    }
-                }
-                String lastTransition = Preference.getString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
-                if (lastTransition == null) {
-                    if (count == 5) {
-                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                             Constants.GeoFence.TRANSITION_EXIT);
-                        sendTransition(Constants.GeoFence.TRANSITION_EXIT);
-                    } else if (count == -5) {
-                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                             Constants.GeoFence.TRANSITION_ENTER);
-                        sendTransition(Constants.GeoFence.TRANSITION_ENTER);
-                    }
-                } else {
-                    if (lastTransition.equals(Constants.GeoFence.TRANSITION_ENTER) && count == 5) {
-                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                             Constants.GeoFence.TRANSITION_EXIT);
-                        sendTransition(Constants.GeoFence.TRANSITION_EXIT);
-                    } else if (lastTransition.equals(Constants.GeoFence.TRANSITION_EXIT) && count == -5) {
-                        Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                             Constants.GeoFence.TRANSITION_ENTER);
-                        sendTransition(Constants.GeoFence.TRANSITION_ENTER);
                     }
                 }
             }
+        } catch (JsonProcessingException e) {
+            Log.e(TAG, "Failed to retrieve geo fence state. Fence parsing error", e);
+        } catch (JSONException e) {
+            Log.e(TAG, "Failed while mapping json payload to Geofence bean", e);
         }
+
     }
 
-    private void sendTransition(String transitionType) {
+
+
+    private void sendTransition(String transitionType, int fenceId) {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "GeoFence transition detected " + transitionType);
         }
         Intent intent = new Intent(Constants.GeoFence.TRANSITION_DETECTION);
         intent.putExtra(Constants.GeoFence.TRANSITION_TYPE, transitionType);
+        intent.putExtra(Constants.GeoFence.FENCE_ID, fenceId);
         sendBroadcast(intent);
     }
 

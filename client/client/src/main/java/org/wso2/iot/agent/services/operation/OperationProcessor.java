@@ -43,6 +43,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.NotificationService;
@@ -52,8 +55,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -363,14 +369,12 @@ public class OperationProcessor {
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                 operationManager.setEnterpriseFactoryResetProtection(operation);
                 break;
-            case Constants.Operation.GEOFENCE:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    operationManager.addGeoFences(operation);
-                } else {
-                    operation.setOperationResponse("Not supported");
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
+            case Constants.Operation.EVENT_CONFIG:
+                this.setEventBundle(operation);
+                break;
+            case Constants.Operation.EVENT_REVOKE:
+                operationManager.revokeEvents(operation);
+                break;
             default:
                 if (Constants.SYSTEM_APP_ENABLED) {
                     operationManager.passOperationToSystemApp(operation);
@@ -502,6 +506,46 @@ public class OperationProcessor {
             String msg = "Error occurred while applying corrective policy bundle";
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
+        }
+    }
+
+    /**
+     * Process the event operation payload
+     * @param operation operation object which contains the EVENT_CONFIG operation
+     */
+    public void setEventBundle(Operation operation) throws AndroidAgentException {
+        try {
+            JSONArray payload = new JSONArray(operation.getPayLoad().toString());
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Event payload: " + payload);
+            }
+            Map<String, List<String>> eventMap = new HashMap<>();
+            if (payload != null && payload.length() > 0) {
+                for (int i = 0; i < payload.length(); i++) {
+                    JSONObject eventObj = payload.getJSONObject(i);
+                    String eventSource = eventObj.getString(Constants.Event.SOURCE);
+                    List<String> eventList = eventMap.get(eventSource.toUpperCase());
+                    if (eventList == null) {
+                        eventList = new ArrayList<>();
+                    }
+                    eventList.add(eventObj.toString());
+                    eventMap.put(eventSource.toUpperCase(), eventList);
+                }
+            }
+
+            for (String eventSource : eventMap.keySet()) {
+                if (eventSource.equalsIgnoreCase(Constants.Event.GEOFENCE_EVENT)) {
+                    CommonUtils.storeGeoFenceActions(operation, context, eventMap.get(eventSource));
+                }
+            }
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operationManager.getResultBuilder().build(operation);
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            String response = "Error occurred while parsing event bundle stream.";
+            operation.setOperationResponse(response);
+            operationManager.getResultBuilder().build(operation);
+            throw new AndroidAgentException(response, e);
         }
     }
 
