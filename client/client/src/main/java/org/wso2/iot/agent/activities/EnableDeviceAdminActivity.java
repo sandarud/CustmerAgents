@@ -267,7 +267,6 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
-            CommonUtils.checkFirewallRequirement(this);
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Permissions granting results received");
             }

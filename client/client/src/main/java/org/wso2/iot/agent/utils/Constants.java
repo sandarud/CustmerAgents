@@ -276,6 +276,7 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
+    public static final String IS_FIREWALL_ENABLED_CONFIG = "isVPNEnabled";
 
     /**
      * Device certificates.
@@ -909,6 +910,7 @@ public class Constants {
         public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
         public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
         public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
+        public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1168,6 +1170,8 @@ public class Constants {
         public static final String FIREWALL_RESTART_BROADCAST = "eu.faircode.netguard.Restart";
         public static final String FIREWALL_RESTART_SERVICE_CALL = "eu.faircode.netguard.service.call";
         public static final String FIREWALL_SERVICE_COMMAND = "io.entgra.firewall.ChangePolicy";
+        public static final String FIREWALL_SERVICE_ACTION = "eu.faircode.netguard.POLICY_ACTION";
+
     }
 
     public static final class ServerVersion {
@@ -1222,10 +1226,8 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
-    public static final String APPLY_APP_USAGE_POLICY = "APPLY_APP_USAGE_POLICY";
-    public static final String REMOVE_APP_USAGE_POLICY = "REMOVE_APP_USAGE_POLICY";
-    public static final String START_FIREWALL_VPN = "START_FIREWALL_VPN";
-    public static final String IS_FIREWALL_UP = "IS_FIREWALL_UP";
+    public static final String APPLY_APP_USAGE_POLICY = "eu.faircode.netguard.APPLY_APP_USAGE_POLICY";
+    public static final String REMOVE_APP_USAGE_POLICY = "eu.faircode.netguard.REMOVE_APP_USAGE_POLICY";
 
     /**
      * Geofence operation specific constants.

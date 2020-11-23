@@ -91,7 +91,6 @@ public class PolicyRevokeHandler {
     private BrowserAidlInterface service;
     private RemoteServiceConnection serviceConnection;
     private boolean browserServiceAvailable;
-    private final OperationManager operationManager;
 
     public PolicyRevokeHandler(Context context) {
         this.context = context;
@@ -100,8 +99,6 @@ public class PolicyRevokeHandler {
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         this.deviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
         this.applicationManager = new ApplicationManager(context.getApplicationContext());/* Get matching OperationManager from the Factory */
-        OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
-        operationManager = operationManagerFactory.getOperationManager();
     }
 
     /**
@@ -841,7 +838,7 @@ public class PolicyRevokeHandler {
         }
         if (usagePayload != null) {
             Gson gson = new Gson();
-            operationManager.sendCommand(gson.toJson(appsPackages), Constants.REMOVE_APP_USAGE_POLICY);
+            CommonUtils.messageFirewallService(context, Constants.REMOVE_APP_USAGE_POLICY, gson.toJson(appsPackages));
         }
         Preference.removePreference(context, Constants.PreferenceFlag
                 .APP_USAGE_TIME_POLICY_PAYLOAD);

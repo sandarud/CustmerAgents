@@ -302,6 +302,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             Intent firewallIntent = this
                 .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
             startActivity(firewallIntent);
+        } else {
+            Preference.putBoolean(this, Constants.PreferenceFlag
+                    .FIREWALL_INSTALLATION_COMPLETED, false);
         }
     }
 
@@ -502,7 +505,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
-            CommonUtils.checkFirewallRequirement(this);
             List<String> missingPermissions = new ArrayList<>();
             for (int i = 0; i < permissions.length; i++) {
                 if (grantResults[i] == PackageManager.PERMISSION_DENIED) {

@@ -165,7 +165,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public static final String WIFI_AND_MOBILE = "wifiAndMobile";
     public static final String MOBILE = "mobile";
     public static final String MB = "1024";
-    public static final String FIREWALL_VPN_PACKAGE = "eu.faircode.netguard";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
     private final ComponentName cdmDeviceAdmin;
@@ -206,8 +205,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     private float xPrev;
     private float yPrev;
-    private IFirewall firewallService;
-    private OperationManager.FirewallServiceConnection firewallServiceConnection;
 
     public OperationManager(Context context) {
         this.context = context;
@@ -430,7 +427,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
                 // This is for blocking data usage of all apps or a set of apps completely without
                 // considering the type of network, or usage limits.
-                if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE) && changeToPolicy) {
+                if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
                     JSONArray applicationsUsageBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_NETWORK_USAGE_TABLE_DATA);
                     String restrictionType =
@@ -448,16 +445,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 .NETWORK_USAGE_BILLING_DATE);
                         int policyBillingDate = operationData.getInt(Constants
                                 .NETWORK_USAGE_BILLING_DATE);
-                        if (currentBillingDate != 0 && currentBillingDate != policyBillingDate) {
-                            // Change of a billing date.
-                            Log.w(TAG, "Critical change: A change of billing date from "
-                                            + currentBillingDate +  " to " + policyBillingDate);
-                            DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
-                            dataUsageDBService.resetBillingCycle(0);
+                        if (0 < policyBillingDate && policyBillingDate <= 31) {
+                            if (currentBillingDate != policyBillingDate) {
+                                // Change of a billing date.
+                                Log.w(TAG, "Critical change: A change of billing date from "
+                                        + currentBillingDate + " to " + policyBillingDate);
+                                DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
+                                dataUsageDBService.resetBillingCycle(0);
 
+                            }
+                            Preference.putInt(context, Constants.PreferenceFlag
+                                    .NETWORK_USAGE_BILLING_DATE, policyBillingDate);
                         }
-                        Preference.putInt(context, Constants.PreferenceFlag
-                                .NETWORK_USAGE_BILLING_DATE, policyBillingDate);
                     }
                     enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
                 }
@@ -478,17 +477,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         if (restrictionType.equals(Constants.ALLOW_NET_USAGE_RESTRICTION_ALLOW)) {
             // Block all apps outside of the given list
+            List<String> appListInPolicy = new ArrayList<>();
+            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+                JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            }
+            appListInPolicy.add(Constants.AGENT_PACKAGE);
+            appListInPolicy.add(Constants.FIREWALL.FIREWALL_PACKAGE);
+
             for (DeviceAppInfo infoApp : apps) {
-                for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
-                    JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
-                    if (!infoApp.getPackagename().equals(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME))
-                            && !infoApp.getPackagename().equals(Constants.AGENT_PACKAGE)
-                            && !infoApp.getPackagename().equals(FIREWALL_VPN_PACKAGE)) {
-                        DataUsageRule dataUsageRule = new DataUsageRule(infoApp
-                                .getPackagename(), false, false);
-                        usageRules.add(dataUsageRule);
-                    }
+                DataUsageRule dataUsageRule;
+                if (appListInPolicy.contains(infoApp.getPackagename())) {
+                    dataUsageRule = new DataUsageRule(infoApp
+                            .getPackagename(), false, false);
+                } else {
+                    dataUsageRule = new DataUsageRule(infoApp
+                            .getPackagename(), true, true);
                 }
+                usageRules.add(dataUsageRule);
             }
         } else {
             // Block only a given app list
@@ -496,13 +502,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 JSONObject usageBlockedAppsPayload = new JSONObject(applicationsUsageBlockPayload.getString(i));
                 if (!usageBlockedAppsPayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
                     DataUsageRule dataUsageRule = new DataUsageRule(usageBlockedAppsPayload
-                            .getString(Constants.APP_USAGE_PACKAGE_NAME), false, false);
+                            .getString(Constants.APP_USAGE_PACKAGE_NAME), true, true);
                     usageRules.add(dataUsageRule);
                 }
             }
         }
         Gson gson = new Gson();
-        sendCommand(gson.toJson(usageRules), Constants.APPLY_APP_USAGE_POLICY);
+        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
     private void enforceDataUsagePerAppPerNetwork(String policy) {
@@ -621,7 +627,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         // Adding the default rule for the reset of the apps
         for (DeviceAppInfo app : apps) {
             if (app.getPackagename().equals(Constants.AGENT_PACKAGE)
-                    || app.getPackagename().equals(FIREWALL_VPN_PACKAGE)) {
+                    || app.getPackagename().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
                 continue;
             }
             if(!appsInPolicy.contains(app.getPackagename())) {
@@ -635,14 +641,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
 
         Gson gson = new Gson();
-        sendCommand(gson.toJson(usageRules), Constants.APPLY_APP_USAGE_POLICY);
+        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
     // There can be 2 entries per app example, mobile and wifi seperately defined
     // Therefore, we need to check if such condition is met and if so merge
     private void appendUsageRule(DataUsageRule usageRule, List<DataUsageRule> usageRules) {
         if (usageRule.getPackageName().equals(Constants.AGENT_PACKAGE)
-                || usageRule.getPackageName().equals(FIREWALL_VPN_PACKAGE)) {
+                || usageRule.getPackageName().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
             return;
         }
         boolean packageAlreadyInRules = false;
@@ -4102,50 +4108,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    class FirewallServiceConnection implements ServiceConnection {
-
-        String message;
-        String command;
-
-        public FirewallServiceConnection(String msg, String command) {
-            message = msg;
-            this.command = command;
-        }
-
-        public void onServiceConnected(ComponentName name, IBinder boundService) {
-            firewallService = IFirewall.Stub.asInterface((IBinder) boundService);
-            Log.d(TAG, "Sending command " + command);
-            try {
-                switch (command) {
-                    case Constants.APPLY_APP_USAGE_POLICY:
-                        firewallService.controlDataOfPackage(message);
-                        break;
-                    case Constants.REMOVE_APP_USAGE_POLICY:
-                        firewallService.revokePolicy(message);
-                        break;
-                    case Constants.START_FIREWALL_VPN:
-                        firewallService.start();
-                        break;
-                }
-
-                context.unbindService(firewallServiceConnection);
-            } catch (RemoteException e) {
-                Log.e(TAG, "could not bind to service " + e.getMessage());
-            }
-        }
-
-        public void onServiceDisconnected(ComponentName name) {
-            firewallService = null;
-        }
-    }
-
-    public boolean sendCommand(String payload, String command) {
-        if (applicationManager.isPackageInstalled(Constants.FIREWALL.FIREWALL_PACKAGE)) {
-            firewallServiceConnection = new OperationManager.FirewallServiceConnection(payload, command);
-            Intent i = new Intent(Constants.FIREWALL.FIREWALL_SERVICE_COMMAND);
-            i.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
-            return context.bindService(i, firewallServiceConnection, Context.BIND_AUTO_CREATE);
+    public boolean setAppRemovableStatus(String packageName, boolean isNotRemovable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            devicePolicyManager.setUninstallBlocked(cdmDeviceAdmin, packageName, isNotRemovable);
+            return true;
         }
         return false;
     }
+
 }

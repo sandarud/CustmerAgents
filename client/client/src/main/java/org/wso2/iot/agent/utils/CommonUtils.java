@@ -465,6 +465,19 @@ public class CommonUtils {
         Preference.removePreference(context, Constants.CLIENT_SECRET);
     }
 
+    public static void messageFirewallService(Context context, String operation, String payload) {
+        Intent intent = new Intent(operation);
+        Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
+        if (explicitIntent != null) {
+            intent = explicitIntent;
+        }
+        if (payload != null) {
+            intent.putExtra(Constants.INTENT_EXTRA_OPERATION_PAYLOAD, payload);
+        }
+        intent.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+        context.startService(intent);
+    }
+
     /**
      * Call EMM system app in COPE mode.
      *
@@ -1451,7 +1464,6 @@ public class CommonUtils {
     }
 
     public static void checkFirewallRequirement(Context context) {
-        //TODO: only do if config is enabled and this is device admin
         if (!Preference.getBoolean(context, Constants.PreferenceFlag
                 .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)
             && Preference.getBoolean(context, Constants.PreferenceFlag

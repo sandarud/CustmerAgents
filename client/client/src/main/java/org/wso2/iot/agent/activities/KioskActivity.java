@@ -34,7 +34,6 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -238,13 +237,6 @@ public class KioskActivity extends Activity {
         SeekBar seekBarBrightness = findViewById(R.id.seekBarBrightness);
         seekBarBrightness.setMax(255);
         keepDisplayAwake();
-
-        Intent prepare = VpnService.prepare(this);
-        if (prepare != null) {
-            startActivityForResult(prepare, 1);
-        } else {
-            Log.d(TAG, "Agent is already added as a trusted VPN ");
-        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)
