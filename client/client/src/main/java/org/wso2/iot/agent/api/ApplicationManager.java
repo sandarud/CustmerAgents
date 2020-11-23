@@ -1011,10 +1011,8 @@ public class ApplicationManager {
                 out.write(buffer, 0, read);
             }
             in.close();
-            in = null;
             out.flush();
             out.close();
-            out = null;
 
             Uri file = Uri.fromFile(new File(filePath));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -1022,6 +1020,8 @@ public class ApplicationManager {
             }
         } catch (IOException e) {
             Log.e(TAG, e.getMessage());
+        } finally {
+
         }
     }
 

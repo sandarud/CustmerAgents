@@ -140,11 +140,8 @@ public class AppUsageAlarmService extends IntentService {
                          * happening during factory reset/OS patch updates even without a reset.
                          * Lets reset out wifi and mobile total counters to fix this issue
                          */
-
-//                        dataUsageDBService.resetCounters();
                         Log.e(TAG, "Counter App " + infoApp.getAppname() + ", mobile :"
                                 + mobileBytes + ", Wifi:" + wifiBytes);
-//                        calculateDataUsage(); // retry the calculation.
                     }
 
                     if (!isCycleCalculationDone) {

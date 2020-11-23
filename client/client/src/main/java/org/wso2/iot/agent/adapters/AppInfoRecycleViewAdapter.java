@@ -75,7 +75,7 @@ public class AppInfoRecycleViewAdapter
             holder.iconImage.setImageDrawable(context.getPackageManager()
                     .getApplicationIcon(deviceInfoHolder.getDeviceAppInfo().getPackagename()));
         } catch (PackageManager.NameNotFoundException e) {
-            Log.e(TAG, "Cud not fetch icon for package"
+            Log.e(TAG, "Could not fetch icon for package"
                     + deviceInfoHolder.getDeviceAppInfo().getAppname());
         }
         holder.appName.setText(deviceInfoHolder.getDeviceAppInfo().getAppname());
@@ -106,7 +106,6 @@ public class AppInfoRecycleViewAdapter
 
             holder.wifiUsage.setText(wifi);
             holder.mobileUsage.setText(mobile);
-
         }
     }
 
@@ -125,10 +124,6 @@ public class AppInfoRecycleViewAdapter
         ViewHolder(View itemView) {
             super(itemView);
             iconImage = itemView.findViewById(R.id.iconImage);
-            //change the icon color
-//            int color = Color.parseColor("#" +
-//                    Integer.toHexString(ContextCompat.getColor(context, R.color.icon_color)));
-//            iconImage.setColorFilter(color);
             appName = itemView.findViewById(R.id.titleText);
             wifiUsage = itemView.findViewById(R.id.wifiUsage);
             mobileUsage = itemView.findViewById(R.id.mobileUsage);

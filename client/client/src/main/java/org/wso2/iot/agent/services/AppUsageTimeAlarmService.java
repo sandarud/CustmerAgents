@@ -671,28 +671,7 @@ public class AppUsageTimeAlarmService extends IntentService {
     private static long getNetworkUsage(Context context, String networkType, String packageName,
                                         long startTimeStamp, long endTimeStamp) throws AndroidAgentException{
 
-        long wifiBytes, mobileBytes, dataUsage=0;
-//        if (networkType.equals("wifi")) {
-//            dataUsage = CommonUtils.getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
-//                                                     getSubscriberId(context,
-//                                                                     ConnectivityManager.TYPE_WIFI),
-//                                                     packageName, startTimeStamp, endTimeStamp);
-//        } else if (networkType.equals("mobile")) {
-//            dataUsage = CommonUtils.getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
-//                                                     getSubscriberId(context,
-//                                                                     ConnectivityManager.TYPE_MOBILE),
-//                                                     packageName, startTimeStamp, endTimeStamp);
-//        } else {
-//            wifiBytes = CommonUtils.getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
-//                                                     getSubscriberId(context,
-//                                                                     ConnectivityManager.TYPE_WIFI),
-//                                                     packageName, startTimeStamp, endTimeStamp);
-//            mobileBytes = CommonUtils.getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
-//                                                       getSubscriberId(context,
-//                                                                       ConnectivityManager.TYPE_MOBILE),
-//                                                     packageName, startTimeStamp, endTimeStamp);
-//            dataUsage = wifiBytes + mobileBytes;
-//        }
+        long wifiBytes, mobileBytes, dataUsage = 0;
         return dataUsage;
     }
 

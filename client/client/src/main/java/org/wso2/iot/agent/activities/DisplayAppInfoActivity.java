@@ -76,7 +76,7 @@ public class DisplayAppInfoActivity extends Activity {
         vto.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
-                if (recyclerView.getChildCount() > 5 && DisplayAppInfoActivity.this.firstTime){
+                if (recyclerView.getChildCount() > 2 && DisplayAppInfoActivity.this.firstTime){
                     DisplayAppInfoActivity.this.firstTime = false;
                     appLoadingProgress.setVisibility(View.GONE);
                 }
@@ -124,21 +124,6 @@ public class DisplayAppInfoActivity extends Activity {
         }
     }
 
-//    // TODO: delete this
-//    private void initializeData() {
-//        itemList = new ArrayList<>();
-//
-//        DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this);
-//        DataUsageHistory dataUsageHistory = dataUsageDBService.getAppUsage("com.google.android.youtube");
-//        DeviceAppInfo app = new DeviceAppInfo();
-//        app.setPackagename("com.google.android.youtube");
-//        app.setAppname("Youtube");
-//        DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, dataUsageHistory);
-//        itemList.add(holder);
-//
-//    }
-
-    //TODO: uncomment
     private void initializeData() {
         itemList = new ArrayList<>();
         ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());

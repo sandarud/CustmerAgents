@@ -110,26 +110,6 @@ public class AppUsageDAO {
         return db.update("APP_DATA_USAGE", args,null, null);
     }
 
-//    public void updateNotification(int id, Notification.Status status) {
-//        ContentValues args = new ContentValues();
-//        args.put(Constants.NotificationTable.STATUS, status.toString());
-//        args.put(Constants.NotificationTable.RESPONSE_TIME, Calendar.getInstance().getTime().toString());
-//        db.update(Constants.NotificationTable.NAME, args, "id" + "=" + id, null);
-//    }
-//
-//    public List<Notification> getAllDismissedNotifications() {
-//        List<Notification> notifications = new ArrayList<>();
-//        Cursor result = db.rawQuery("SELECT * FROM " + Constants.NotificationTable.NAME + " WHERE status = 'DISMISSED'", null);
-//        result.moveToFirst();
-//        while (!result.isAfterLast()) {
-//            Notification comment = cursorToNotification(result);
-//            notifications.add(comment);
-//            result.moveToNext();
-//        }
-//        result.close();
-//        return notifications;
-//    }
-
     private DataUsageHistory cursorToDataUsage(Cursor cursor) {
         DataUsageHistory dataUsage = new DataUsageHistory();
         dataUsage.setPackageName(cursor.getString(cursor.getColumnIndex("package_name")));
