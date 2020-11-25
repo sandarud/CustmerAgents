@@ -238,10 +238,13 @@ public class DeviceInfoPayload {
             String dateTime = dateFormat.format(c.getTime());
 
             List<Device.Property> simChangedProperties = new ArrayList<>();
-            property = new Device.Property();
-            property.setName(Constants.Device.NEW_SIM_IMSI);
-            property.setValue(String.valueOf(deviceInfo.getIMSINumber()));
-            simChangedProperties.add(property);
+            String imsiNumber = deviceInfo.getIMSINumber();
+            if (imsiNumber != null) {
+                property = new Device.Property();
+                property.setName(Constants.Device.NEW_SIM_IMSI);
+                property.setValue(String.valueOf(imsiNumber));
+                simChangedProperties.add(property);
+            }
 
             property = new Device.Property();
             property.setName(Constants.Device.NEW_SIM_NUMBER);
@@ -268,13 +271,7 @@ public class DeviceInfoPayload {
             properties.add(property);
         }
 
-        String imsiString = null;
-        try{
-            imsiString = deviceInfo.getIMSINumber();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMSI", e);
-        }
-
+        String imsiString = deviceInfo.getIMSINumber();
         if (imsiString != null) {
             property = new Device.Property();
             property.setName(Constants.Device.IMSI);

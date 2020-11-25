@@ -269,12 +269,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         }
         itemList.add(new DeviceInfoHolder(R.drawable.cellular_network_96, "Operator", operators));
 
-        String imsiString = null;
-        try{
-            imsiString = deviceInfo.getIMSINumber();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMSI", e);
-        }
+        String imsiString = deviceInfo.getIMSINumber();
         if (imsiString != null) {
             itemList.add(new DeviceInfoHolder(R.drawable.sim_card_100, "IMSI", imsiString));
         }

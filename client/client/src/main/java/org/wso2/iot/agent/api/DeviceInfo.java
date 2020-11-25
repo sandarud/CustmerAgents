@@ -216,11 +216,10 @@ public class DeviceInfo {
 	 */
 	@SuppressLint({"MissingPermission", "HardwareIds"})
 	// We are checking the permission with hasPermission()
-	public String getIMSINumber() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		}
-		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+	public String getIMSINumber(){
+		if (telephonyManager != null &&
+				CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)
+			&& CommonUtils.isDeviceOrProfileOwner(context)) {
 			return telephonyManager.getSubscriberId();
 		}
 		return null;
@@ -231,22 +230,16 @@ public class DeviceInfo {
 	 * @return returns SIM change status
 	 */
 	@SuppressLint({ "MissingPermission", "HardwareIds" })
-	public Boolean isSimChanged() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		} else {
-			if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-				if (telephonyManager.getSubscriberId() != null) {
-					if (Preference.getString(context, Constants.Device.IMSI) == null) {
-						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
-					}
-					if (!Preference.getString(context, Constants.Device.IMSI)
-							.equals(telephonyManager.getSubscriberId())) {
-						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
-						return true;
-					}
-				}
-
+	public Boolean isSimChanged() {
+		String imsiNumber = getIMSINumber();
+		if (imsiNumber != null) {
+			if (Preference.getString(context, Constants.Device.IMSI) == null) {
+				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+			}
+			if (!Preference.getString(context, Constants.Device.IMSI)
+					.equals(telephonyManager.getSubscriberId())) {
+				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+				return true;
 			}
 		}
 		return false;

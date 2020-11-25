@@ -1056,6 +1056,9 @@ public class CommonUtils {
                 break;
             case Constants.Device.IMSI:
                 propValue = new DeviceInfo(context).getIMSINumber();
+                if (propValue == null) {
+                    throw new AndroidAgentException("IMSI is not available on this device.");
+                }
                 break;
             case Constants.Device.WIFI_MAC:
                 propValue = new DeviceInfo(context).getMACAddress();
@@ -1299,5 +1302,33 @@ public class CommonUtils {
         GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
         int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
         return (resultCode == ConnectionResult.SUCCESS);
+    }
+
+    public static boolean isDeviceOrProfileOwner(Context context) {
+        DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
+                || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE))) {
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean isDeviceOwner(Context context) {
+        DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean isProfileOwner(Context context) {
+        DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+            return true;
+        }
+        return false;
     }
 }
