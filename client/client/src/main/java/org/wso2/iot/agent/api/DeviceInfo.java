@@ -193,20 +193,25 @@ public class DeviceInfo {
 	 */
 	@SuppressLint({"MissingPermission", "HardwareIds"})
 	// We are checking the permission with hasPermission()
-	public String getIMEI() throws AndroidAgentException {
+	public String getIMEI() {
+		String deviceId = null;
 		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+			Log.e(TAG, "TelephonyManager is not available on this device.");
+			return null;
 		}
-		String deviceId;
 		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
+			Log.e(TAG, Manifest.permission.READ_PHONE_STATE + " has not granted.");
+			return null;
 		}
 
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
 			deviceId = telephonyManager.getDeviceId();
 		} else {
-			deviceId = telephonyManager.getImei();
+			if (CommonUtils.isDeviceOrProfileOwner(context)) {
+				deviceId = telephonyManager.getImei();
+			}
 		}
+
 		return deviceId;
 	}
 
@@ -214,13 +219,15 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"})
+	@SuppressLint("HardwareIds")
 	// We are checking the permission with hasPermission()
-	public String getIMSINumber(){
+	public String getIMSINumber() {
 		if (telephonyManager != null &&
 				CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)
 			&& CommonUtils.isDeviceOrProfileOwner(context)) {
 			return telephonyManager.getSubscriberId();
+		} else {
+			Log.e(TAG, "Could not fetch IMSI.");
 		}
 		return null;
 	}
@@ -382,6 +389,7 @@ public class DeviceInfo {
 			}
 			if ((serialNumber == null || serialNumber.equals(""))
 					&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+					&& CommonUtils.isDeviceOrProfileOwner(context)
 					&& CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 				serialNumber = Build.getSerial();
 			}

@@ -218,12 +218,7 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
-        String imeiString = null;
-        try{
-            imeiString = deviceInfo.getIMEI();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMEI", e);
-        }
+        String imeiString  = deviceInfo.getIMEI();
 
         if (imeiString != null) {
             property = new Device.Property();

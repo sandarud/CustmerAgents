@@ -1053,6 +1053,9 @@ public class CommonUtils {
                 break;
             case Constants.Device.IMEI:
                 propValue = new DeviceInfo(context).getIMEI();
+                if (propValue == null) {
+                    throw new AndroidAgentException("IMEI is not available on this device.");
+                }
                 break;
             case Constants.Device.IMSI:
                 propValue = new DeviceInfo(context).getIMSINumber();

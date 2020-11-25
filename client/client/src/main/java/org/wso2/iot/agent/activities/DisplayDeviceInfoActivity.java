@@ -250,12 +250,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         itemList.add(new DeviceInfoHolder(R.drawable.device_information_96, "Serial", deviceInfo.getDeviceSerialNumber()));
         itemList.add(new DeviceInfoHolder(R.drawable.wi_fi_96, "MAC Address", deviceInfo.getMACAddress()));
 
-        String imeiString = null;
-        try{
-            imeiString = deviceInfo.getIMEI();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMEI", e);
-        }
+        String imeiString = deviceInfo.getIMEI();
 
         if (imeiString == null) {
             imeiString = "N/A";
