@@ -1457,12 +1457,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     void disableCamera(org.wso2.iot.agent.beans.Operation operation) {
-        boolean camFunc = operation.isEnabled();
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        resultBuilder.build(operation);
-        devicePolicyManager.setCameraDisabled(cdmDeviceAdmin, !camFunc);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Camera enabled: " + camFunc);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            boolean camFunc = operation.isEnabled();
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            devicePolicyManager.setCameraDisabled(cdmDeviceAdmin, !camFunc);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Camera enabled: " + camFunc);
+            }
         }
     }
 
@@ -2563,10 +2565,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public ComplianceFeature checkCameraPolicy(Operation operation, ComplianceFeature policy) {
         boolean cameraStatus = getDevicePolicyManager().getCameraDisabled(getCdmDeviceAdmin());
 
-        if ((operation.isEnabled() && !cameraStatus) || (!operation.isEnabled() && cameraStatus)) {
-            policy.setCompliance(true);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            if ((operation.isEnabled() && !cameraStatus) || (!operation.isEnabled() && cameraStatus)) {
+                policy.setCompliance(true);
+            } else {
+                policy.setCompliance(false);
+            }
         } else {
-            policy.setCompliance(false);
+            policy.setCompliance(true); // Policy is not possible to enforce
         }
 
         return policy;
@@ -2718,31 +2724,35 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
-        boolean isParentProfileCompliant = true;
-        // If the device has a parent profile
-        if (getParentDevicePolicyManager() != null) {
-            if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
-                isParentProfileCompliant = false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            boolean isParentProfileCompliant = true;
+            // If the device has a parent profile
+            if (getParentDevicePolicyManager() != null) {
+                if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
+                    isParentProfileCompliant = false;
+                }
             }
-        }
 
-        // Child profile(work profile) or current profile
-        if (getDevicePolicyManager().isActivePasswordSufficient()) {
-            policy.setCompliance(true);
-        } else {
-            policy.setCompliance(false);
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            KeyguardManager keyguardManager = (KeyguardManager) context
-                    .getSystemService(Context.KEYGUARD_SERVICE);
-            if (!keyguardManager.isDeviceSecure()){
+            // Child profile(work profile) or current profile
+            if (getDevicePolicyManager().isActivePasswordSufficient()) {
+                policy.setCompliance(true);
+            } else {
                 policy.setCompliance(false);
             }
-        }
 
-        if (!isParentProfileCompliant) {
-            policy.setCompliance(false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                KeyguardManager keyguardManager = (KeyguardManager) context
+                        .getSystemService(Context.KEYGUARD_SERVICE);
+                if (!keyguardManager.isDeviceSecure()) {
+                    policy.setCompliance(false);
+                }
+            }
+
+            if (!isParentProfileCompliant) {
+                policy.setCompliance(false);
+            }
+        } else {
+            policy.setCompliance(true);
         }
 
         return policy;
@@ -3019,130 +3029,133 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     public void setPasswordPolicy(Operation operation) {
-        int specialChars = 1;
-        boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            int specialChars = 1;
+            boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
 
-        try {
-            //By default, the password will have at least numbers.
-            getDevicePolicyManager()
-                    .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
-            JSONObject policyData = new JSONObject(operation.getPayLoad().toString());
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE).toString().isEmpty()) {
-                    getDevicePolicyManager().setMaximumFailedPasswordsForWipe(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE));
-                }
-            }if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK).toString().isEmpty()) {
-                    Preference.putInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK,
-                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK));
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_LENGTH)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MIN_LENGTH).toString().isEmpty()) {
-                    getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_MIN_LENGTH));
-                } else {
-                    getDevicePolicyManager()
-                            .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_HISTORY)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_PIN_HISTORY).toString().isEmpty()) {
-                    getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_PIN_HISTORY));
-                } else {
-                    getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC)) {
-                if (policyData.get(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC) instanceof Boolean) {
-                    isAlphanumeric = policyData.getBoolean(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC);
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
-                    specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
-                    isComplexCharactorsNeeded = true;
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_ALLOW_SIMPLE)) {
-                if (policyData.get(Constants.POLICY_PASSWORD_ALLOW_SIMPLE) instanceof Boolean) {
-                    isSimple = policyData.getBoolean(Constants.POLICY_PASSWORD_ALLOW_SIMPLE);
-                }
-            }
-
-            // Is complex and is not simple have similar characteristics.
-            if (isComplexCharactorsNeeded || !isSimple) {
-                getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
+            try {
+                //By default, the password will have at least numbers.
                 getDevicePolicyManager()
-                        .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
-                // If is complex is set as well as isSimple, Complex has higher priority but the
-                // letters are optional.
-                if (isSimple) {
-                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
+                        .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
+                JSONObject policyData = new JSONObject(operation.getPayLoad().toString());
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE).toString().isEmpty()) {
+                        getDevicePolicyManager().setMaximumFailedPasswordsForWipe(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE));
+                    }
                 }
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK).toString().isEmpty()) {
+                        Preference.putInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK,
+                                policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK));
+                    }
+                }
 
-            if (isAlphanumeric) {
-                // isComplex has higher priority that alpha numeric.
-                getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
-                if (!isComplexCharactorsNeeded) {
-                    getDevicePolicyManager()
-                            .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC);
-                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_LENGTH)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_LENGTH).toString().isEmpty()) {
+                        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_MIN_LENGTH));
+                    } else {
+                        getDevicePolicyManager()
+                                .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
+                    }
                 }
-                if (!isSimple) {
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_HISTORY)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_PIN_HISTORY).toString().isEmpty()) {
+                        getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_PIN_HISTORY));
+                    } else {
+                        getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC)) {
+                    if (policyData.get(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC) instanceof Boolean) {
+                        isAlphanumeric = policyData.getBoolean(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC);
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
+                        specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
+                        isComplexCharactorsNeeded = true;
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_ALLOW_SIMPLE)) {
+                    if (policyData.get(Constants.POLICY_PASSWORD_ALLOW_SIMPLE) instanceof Boolean) {
+                        isSimple = policyData.getBoolean(Constants.POLICY_PASSWORD_ALLOW_SIMPLE);
+                    }
+                }
+
+                // Is complex and is not simple have similar characteristics.
+                if (isComplexCharactorsNeeded || !isSimple) {
+                    getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
                     getDevicePolicyManager()
                             .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
+                    // If is complex is set as well as isSimple, Complex has higher priority but the
+                    // letters are optional.
+                    if (isSimple) {
+                        getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
+                    }
                 }
-            } else {
-                // Under any situation, if alphanumeric check is not set, passcode will have no
-                // restriction on letters.
-                getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
-            }
 
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS).toString().isEmpty()) {
-                    int daysOfExp = policyData.getInt(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS);
-                    getDevicePolicyManager().setPasswordExpirationTimeout(getCdmDeviceAdmin(),
-                            daysOfExp * getDayMillisecondsMultiplier());
+                if (isAlphanumeric) {
+                    // isComplex has higher priority that alpha numeric.
+                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                    if (!isComplexCharactorsNeeded) {
+                        getDevicePolicyManager()
+                                .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC);
+                        getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                    }
+                    if (!isSimple) {
+                        getDevicePolicyManager()
+                                .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
+                    }
+                } else {
+                    // Under any situation, if alphanumeric check is not set, passcode will have no
+                    // restriction on letters.
+                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
                 }
-            }
 
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
-                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
-                int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
-                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
-                        maxTimeToLockInSecs * 1000);
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS).toString().isEmpty()) {
+                        int daysOfExp = policyData.getInt(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS);
+                        getDevicePolicyManager().setPasswordExpirationTimeout(getCdmDeviceAdmin(),
+                                daysOfExp * getDayMillisecondsMultiplier());
+                    }
+                }
 
-            if (!getDevicePolicyManager().isActivePasswordSufficient()) {
-                Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
-                CommonUtils.displayNotification(getContext(),
-                                                R.drawable.ic_warning_white_24dp,
-                                                getContextResources().getString(R.string.policy_violation_title),
-                                                getContextResources().getString(R.string.policy_violation_password_tail),
-                                                pass_intent,
-                                                Constants.CHANGE_PASSCODE,
-                                                Constants.CHANGE_PASSCODE_NOTIFICATION_ID);
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
+                        && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
+                    int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
+                    getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                            maxTimeToLockInSecs * 1000);
+                }
 
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Password policy set");
+                if (!getDevicePolicyManager().isActivePasswordSufficient()) {
+                    Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
+                    CommonUtils.displayNotification(getContext(),
+                            R.drawable.ic_warning_white_24dp,
+                            getContextResources().getString(R.string.policy_violation_title),
+                            getContextResources().getString(R.string.policy_violation_password_tail),
+                            pass_intent,
+                            Constants.CHANGE_PASSCODE,
+                            Constants.CHANGE_PASSCODE_NOTIFICATION_ID);
+                }
+
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Password policy set");
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing PASSWORD_POLICY payload.");
+                getResultBuilder().build(operation);
+                Log.e(TAG, e.getMessage());
             }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing PASSWORD_POLICY payload.");
-            getResultBuilder().build(operation);
-            Log.e(TAG, e.getMessage());
         }
     }
 

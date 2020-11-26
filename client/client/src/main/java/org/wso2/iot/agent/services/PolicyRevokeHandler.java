@@ -116,7 +116,9 @@ public class PolicyRevokeHandler {
                     revokeEncryptPolicy(operation);
                     break;
                 case Constants.Operation.PASSCODE_POLICY:
-                    revokePasswordPolicy(devicePolicyManager);
+                    if (Build.VERSION_CODES.Q < Build.VERSION.SDK_INT) {
+                        revokePasswordPolicy(devicePolicyManager);
+                    }
                     break;
                 case Constants.Operation.WIFI:
                     revokeWifiPolicy(operation);
@@ -209,7 +211,9 @@ public class PolicyRevokeHandler {
         } else {
             switch (operation.getCode()) {
                 case Constants.Operation.CAMERA:
-                    revokeCameraPolicy(operation);
+                    if(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+                        revokeCameraPolicy(operation);
+                    }
                     break;
                 case Constants.Operation.BACKUP_SERVICE:
                     revokeBackupPolicy(operation);
@@ -532,7 +536,7 @@ public class PolicyRevokeHandler {
      * @param operation - Operation object.
      */
     private void revokeCameraPolicy(org.wso2.iot.agent.beans.Operation operation) {
-        if (!operation.isEnabled()) {
+        if (!operation.isEnabled() && (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context))) {
             devicePolicyManager.setCameraDisabled(deviceAdmin, false);
         }
     }

@@ -38,12 +38,15 @@ import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.annotation.SuppressLint;
+import android.app.admin.DeviceAdminInfo;
 import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothPan;
 import android.bluetooth.BluetoothProfile;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -62,7 +65,9 @@ import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.xmlpull.v1.XmlPullParserException;
 
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -206,10 +211,9 @@ public class DeviceInfo {
 
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
 			deviceId = telephonyManager.getDeviceId();
-		} else {
-			if (CommonUtils.isDeviceOrProfileOwner(context)) {
-				deviceId = telephonyManager.getImei();
-			}
+		} else if ((Build.VERSION_CODES.O <= Build.VERSION.SDK_INT && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+				|| (Build.VERSION_CODES.O <= Build.VERSION.SDK_INT && CommonUtils.isDeviceOrProfileOwner(context))) {
+			deviceId = telephonyManager.getImei();
 		}
 
 		return deviceId;
@@ -223,11 +227,16 @@ public class DeviceInfo {
 	// We are checking the permission with hasPermission()
 	public String getIMSINumber() {
 		if (telephonyManager != null &&
-				CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)
-			&& CommonUtils.isDeviceOrProfileOwner(context)) {
-			return telephonyManager.getSubscriberId();
+				CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+			if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+					|| (Build.VERSION_CODES.Q <= Build.VERSION.SDK_INT && CommonUtils.isDeviceOrProfileOwner(context))) {
+				return telephonyManager.getSubscriberId();
+			} else {
+				Log.e(TAG, "Could not fetch IMSI due to enrollment type or OS version");
+			}
+
 		} else {
-			Log.e(TAG, "Could not fetch IMSI.");
+			Log.e(TAG, "Could not fetch IMSI due to permission or service unavailability.");
 		}
 		return null;
 	}
@@ -243,8 +252,7 @@ public class DeviceInfo {
 			if (Preference.getString(context, Constants.Device.IMSI) == null) {
 				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
 			}
-			if (!Preference.getString(context, Constants.Device.IMSI)
-					.equals(telephonyManager.getSubscriberId())) {
+			if (!Preference.getString(context, Constants.Device.IMSI).equals(imsiNumber)) {
 				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
 				return true;
 			}

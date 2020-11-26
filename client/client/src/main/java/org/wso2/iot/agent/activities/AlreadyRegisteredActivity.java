@@ -64,6 +64,7 @@ import androidx.core.app.ActivityCompat;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
