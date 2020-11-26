@@ -984,8 +984,8 @@ public class Constants {
     // Input Inject related constants
     public static final int INPUT_THRESHOLD = 20;
     public static final int MIN_DURATION = 10;
-    public static final float X_COORDINATE_OFFSET = 0;
-    public static final float Y_COORDINATE_OFFSET = 0.063f;
+    public static final float X_COORDINATE_OFFSET = 0.020f;
+    public static final float Y_COORDINATE_OFFSET = 0.099f;
 
     // Remote shell
     public static final int MESSAGE_RATE_MILLISECONDS = 2000;
