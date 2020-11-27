@@ -236,7 +236,7 @@ public class DeviceInfoPayload {
         if (deviceInfo.isSimChanged()){
             @SuppressLint("SimpleDateFormat")
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String dateTime = dateFormat.format(c.getTime());
+            String dateTime = dateFormat.format(new Date());
 
             List<Device.Property> simChangedProperties = new ArrayList<>();
             property = new Device.Property();
