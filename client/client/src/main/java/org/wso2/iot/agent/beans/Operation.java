@@ -42,6 +42,7 @@ import org.json.JSONObject;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 
 /**
  * This class represents the operation information.
@@ -59,6 +60,8 @@ public class Operation implements Serializable {
     private boolean enabled;
     private Object payLoad;
     private String operationResponse;
+    private List<Integer> correctiveActionIds;
+    private List<Integer> reactiveActionIds;
 
     public Operation() {
     }
@@ -156,4 +159,19 @@ public class Operation implements Serializable {
         this.operationResponse = operationResponse;
     }
 
+    public List<Integer> getCorrectiveActionIds() {
+        return correctiveActionIds;
+    }
+
+    public void setCorrectiveActionIds(List<Integer> correctiveActionIds) {
+        this.correctiveActionIds = correctiveActionIds;
+    }
+
+    public List<Integer> getReactiveActionIds() {
+        return reactiveActionIds;
+    }
+
+    public void setReactiveActionIds(List<Integer> reactiveActionIds) {
+        this.reactiveActionIds = reactiveActionIds;
+    }
 }

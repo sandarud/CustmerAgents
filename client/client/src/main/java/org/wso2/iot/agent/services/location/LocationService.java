@@ -26,6 +26,7 @@ package org.wso2.iot.agent.services.location;
 import android.annotation.SuppressLint;
 import android.app.Service;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationListener;
@@ -39,8 +40,10 @@ import android.util.Log;
 
 import androidx.core.content.ContextCompat;
 
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationCallback;
 import com.google.android.gms.location.LocationRequest;
@@ -48,25 +51,34 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
+import com.google.gson.JsonArray;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.events.listeners.GeoFenceTransitionListener;
 import org.wso2.iot.agent.events.publisher.HttpDataPublisher;
+import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * This class holds the function implementations of the location service.
  */
-public class LocationService extends Service implements LocationListener {
+public class LocationService extends Service implements LocationListener, APIResultCallBack {
 
     private static final String TAG = LocationService.class.getSimpleName();
 
@@ -74,13 +86,16 @@ public class LocationService extends Service implements LocationListener {
     private LocationManager locationManager = null;
     private static final long MIN_DISTANCE_CHANGE_FOR_UPDATES = 1; //If more than 1Km
     private static final long MIN_TIME_BW_UPDATES = 1000 * 60 * 5; //If more than 5 minutes
+    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 10;
     private static final long FASTEST_INTERVAL = 1000 * 60; //Only receive at most once a minute
+    private static final long FASTEST_INTERVAL_CONTINUOUSLY = 1000 * 3; //
     private List<String> providers = new ArrayList<>();
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
     private long lastPublishedLocationTime;
     private static double preLatitude;
     private static double preLongitude;
+    private GeoFenceTransitionListener geoFenceListener;
 
     private final LocationCallback mLocationCallback = new LocationCallback() {
         @Override
@@ -96,6 +111,17 @@ public class LocationService extends Service implements LocationListener {
             onLocationChanged(location);
         }
     };
+
+    @Override public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        if (result != null) {
+            if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
+                Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
+                Log.i(TAG,"Continuous location publish successful");
+            }else {
+                Log.e(TAG,"Continuous location publish error"+result);
+            }
+        }
+    }
 
     public class LocalBinder extends Binder {
         LocationService getService() {
@@ -164,7 +190,7 @@ public class LocationService extends Service implements LocationListener {
         List<String> _providers = locationManager.getProviders(true);
         for (String p : _providers) {
             @SuppressLint("MissingPermission") //This method will not call if location permissions not granted
-            Location l = locationManager.getLastKnownLocation(p);
+                    Location l = locationManager.getLastKnownLocation(p);
             if (l != null && l.getTime() > locationTime) {
                 locationTime = l.getTime();
                 location = l;
@@ -189,6 +215,10 @@ public class LocationService extends Service implements LocationListener {
 
     @Override
     public void onCreate() {
+        geoFenceListener = new GeoFenceTransitionListener();
+        IntentFilter filter = new IntentFilter(Constants.GeoFence.TRANSITION_DETECTION);
+        this.registerReceiver(geoFenceListener, filter);
+
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Creating service");
         }
@@ -203,6 +233,7 @@ public class LocationService extends Service implements LocationListener {
 
     @Override
     public void onDestroy() {
+        this.unregisterReceiver(geoFenceListener);
         if (isUpdateRequested) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
                     && ContextCompat.checkSelfPermission(this,
@@ -245,8 +276,13 @@ public class LocationService extends Service implements LocationListener {
         if (mFusedLocationClient != null) {
             LocationRequest mLocationRequest = new LocationRequest();
             mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-            mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
-            mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+            if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
+                mLocationRequest.setInterval(MIN_TIME_BW_UPDATE_CONTINUOUSLY);
+                mLocationRequest.setFastestInterval(FASTEST_INTERVAL_CONTINUOUSLY);
+            }else {
+                mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
+                mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
+            }
 
             // Create LocationSettingsRequest object using location request
             LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
@@ -271,8 +307,13 @@ public class LocationService extends Service implements LocationListener {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Requesting locations from provider: " + provider);
                         }
-                        locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
-                                MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATE_CONTINUOUSLY,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        }else {
+                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
+                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
+                        }
                     }
                     isUpdateRequested = true;
                 } else {
@@ -295,14 +336,115 @@ public class LocationService extends Service implements LocationListener {
     @Override
     public void onLocationChanged(Location location) {
         if (location != null) {
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Location changed> lat:" + location.getLatitude()
-                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider() +
-                        "speed: " + location.getSpeed() + "bearing: " + location.bearingTo(location) +
-                        "altitude: " + location.getAltitude() + "distance: " + location.distanceTo(location));
+            JSONArray oldLocationsArray = new JSONArray();
+            JSONObject currentLocation = new JSONObject();
+            JSONObject locationDataPayload = new JSONObject();
+            String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
+                    + CommonUtils.getDeviceId(this) ;
+
+            try {
+                currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
+                currentLocation.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                currentLocation.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+
+                if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA)) {
+                    oldLocationsArray = new JSONArray(
+                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+
+                }
+                oldLocationsArray.put(currentLocation);
+
+                locationDataPayload.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
+                locationDataPayload.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
+                locationDataPayload.put(Constants.OPERATION_ID,Constants.DEVICE_LOCATION_REQUEST_CODE);
+                locationDataPayload.put(Constants.LocationInfo.LOCATIONS,oldLocationsArray);
+                Preference.putString(this,Constants.PreferenceFlag.DEVICE_LOCATION_DATA,
+                        oldLocationsArray.toString());
+                checkTransition(oldLocationsArray);
+            } catch (JSONException e) {
+                Log.e(TAG, "Error occurred while creating a location data payload", e);
             }
-            publishLocationInfo(location);
         }
+
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG,
+                    "Location changed> lat:" + location.getLatitude() + " lon:" + location.getLongitude() + " provider:"
+                            + location.getProvider() + "speed: " + location.getSpeed() + "bearing: " + location
+                            .bearingTo(location) + "altitude: " + location.getAltitude() + "distance: " + location
+                            .distanceTo(location));
+        }
+        publishLocationInfo(location);
+    }
+
+    private void checkTransition(JSONArray previousLocationsList) {
+        try {
+            if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.FENCE_DATA)) {
+                if (previousLocationsList.length() > 5) {
+                    Set<String> fenceList = Preference.getStringSet(getApplicationContext(),
+                                                                    Constants.GeoFence.FENCE_DATA);
+                    ObjectMapper mapper = new ObjectMapper();
+                    GeofenceData inFence = null;
+                    if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.IN_FENCE)) {
+                        //If the device recorded already inside a fence
+                        String inFenceData = Preference.getString(getApplicationContext(), Constants.GeoFence.IN_FENCE);
+                        inFence = mapper.readValue(inFenceData, new TypeReference<GeofenceData>(){});
+                        int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
+                                inFence);
+                        if (count == Constants.GeoFence.FENCE_IN) {
+                            Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                 Constants.GeoFence.TRANSITION_STAT);
+                            sendTransition(Constants.GeoFence.TRANSITION_STAT, inFence.getId());
+                            return;
+                        }
+                    }
+
+                    int fenceCount = fenceList.size();
+                    int index = 0;
+                    for (String fenceData : fenceList) {
+                        GeofenceData geoFenceData = mapper.readValue(fenceData, new TypeReference<GeofenceData>() {});
+                        index++;
+                        if (inFence != null && inFence.equals(geoFenceData) && fenceCount > 1) {
+                            continue;
+                        }
+                        int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
+                                                        geoFenceData);
+                        if (count == Constants.GeoFence.FENCE_OUT && index == fenceCount) {
+                            String lastTransition = Preference.getString(getApplicationContext(),
+                                                                         Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
+                            if (lastTransition == null || !lastTransition.equalsIgnoreCase(Constants.GeoFence.TRANSITION_EXIT)) {
+                                Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                     Constants.GeoFence.TRANSITION_EXIT);
+                                Preference.removePreference(getApplicationContext(), Constants.GeoFence.IN_FENCE);
+                                sendTransition(Constants.GeoFence.TRANSITION_EXIT, geoFenceData.getId());
+                            }
+                        } else if (count == Constants.GeoFence.FENCE_IN) {
+                            Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
+                                                 Constants.GeoFence.TRANSITION_ENTER);
+                            Preference.putString(getApplicationContext(),
+                                                 Constants.GeoFence.IN_FENCE, geoFenceData.toJson());
+                            sendTransition(Constants.GeoFence.TRANSITION_ENTER, geoFenceData.getId());
+                        }
+                    }
+                }
+            }
+        } catch (JsonProcessingException e) {
+            Log.e(TAG, "Failed to retrieve geo fence state. Fence parsing error", e);
+        } catch (JSONException e) {
+            Log.e(TAG, "Failed while mapping json payload to Geofence bean", e);
+        }
+
+    }
+
+
+
+    private void sendTransition(String transitionType, int fenceId) {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "GeoFence transition detected " + transitionType);
+        }
+        Intent intent = new Intent(Constants.GeoFence.TRANSITION_DETECTION);
+        intent.putExtra(Constants.GeoFence.TRANSITION_TYPE, transitionType);
+        intent.putExtra(Constants.GeoFence.FENCE_ID, fenceId);
+        sendBroadcast(intent);
     }
 
     @Override
@@ -420,5 +562,4 @@ public class LocationService extends Service implements LocationListener {
                 Constants.PERMISSION_MISSING,
                 Constants.PERMISSION_MISSING_NOTIFICATION_ID);
     }
-
 }

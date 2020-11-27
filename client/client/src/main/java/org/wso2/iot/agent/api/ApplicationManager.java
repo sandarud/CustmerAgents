@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.api;
 
+import android.Manifest;
 import android.app.DownloadManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -37,6 +38,7 @@ import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.graphics.drawable.Icon;
@@ -203,6 +205,51 @@ public class ApplicationManager {
         return appList;
     }
 
+    /**
+     * Get the installed applications which also has a give permission granted to it.
+     *
+     * @param permissionRequired Filter the apps with the provided permission
+     * @return App list matching the filter
+     */
+    public Map<String, DeviceAppInfo> getInstalledAppsWithPermission(String permissionRequired) {
+        Log.d(TAG, "Checking installed packages with " + permissionRequired + " permission.");
+        Map<String, DeviceAppInfo> appList = new HashMap<>(); // Fetch all installed apps
+        List<PackageInfo> packages = packageManager.getInstalledPackages(SYSTEM_APPS_DISABLED_FLAG);
+        DeviceAppInfo app;
+
+        for (PackageInfo packageInformation : packages) {
+            PackageInfo packageInfo;
+            try {
+                // Get packages and their granted permission details
+                packageInfo = packageManager.getPackageInfo(packageInformation
+                        .packageName, PackageManager.GET_PERMISSIONS);
+            } catch (PackageManager.NameNotFoundException e) {
+                packageInfo = packageInformation;
+            }
+            app = new DeviceAppInfo();
+            app.setAppname(packageInfo.applicationInfo.loadLabel(packageManager).toString());
+            app.setPackagename(packageInfo.packageName);
+            app.setVersionName(packageInfo.versionName);
+            app.setVersionCode(packageInfo.versionCode);
+
+            boolean isPermissionAvailable = false;
+            if (packageInfo.requestedPermissions != null) {
+                for (int i = 0; i < packageInfo.requestedPermissions.length; i++) {
+                    String permission = packageInfo.requestedPermissions[i];
+                    int permissionFlag = packageInfo.requestedPermissionsFlags[i];
+                    if (permissionRequired.equals(permission)
+                            && (permissionFlag & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0) {
+                        isPermissionAvailable = true;
+                    }
+                }
+            }
+            app.setPermissionGranted(isPermissionAvailable);
+            appList.put(packageInfo.packageName, app);
+        }
+        Log.d(TAG, appList.size() + " packages with " + permissionRequired + " was found.");
+        return appList;
+    }
+
     private boolean isAppRunning(String packageName) {
         boolean isRunning = false;
         try {
@@ -244,9 +291,9 @@ public class ApplicationManager {
         return packagesInstalledByUser;
     }
 
-    public boolean isPackageInstalled(String packagename) {
+    public boolean isPackageInstalled(String packageName) {
         try {
-            PackageInfo packageInfo = packageManager.getPackageInfo(packagename, 0);
+            PackageInfo packageInfo = packageManager.getPackageInfo(packageName, 0);
             if (packageInfo != null) {
                 return true;
             }
@@ -288,7 +335,7 @@ public class ApplicationManager {
             int operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID);
             Intent intent = new Intent(context, BackgroundActivity.class);
             intent.putExtra(Constants.APP_INSTALL_URI, fileUri.getPath());
-            intent.putExtra(Constants.OPERATION_ID, operationId);
+//            intent.putExtra(Constants.OPERATION_ID, operationId);
             CommonUtils.displayNotification(context,
                     R.drawable.app_install_pending,
                     context.getResources().getString(R.string.title_app_install_request),
@@ -938,6 +985,74 @@ public class ApplicationManager {
                     Constants.AppState.DOWNLOAD_FAILED);
             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
                     "Unable to connect with downloading queue.");
+        }
+    }
+
+    public void installAppFromAsset() {
+        AssetManager assetManager = context.getAssets();
+        InputStream in;
+        OutputStream out;
+        final String APK_FILE_NAME = "firewall.apk";
+        try {
+            in = assetManager.open(APK_FILE_NAME);
+
+            String filePath;
+            if (CommonUtils.hasPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
+                filePath = Environment.getExternalStorageDirectory().getAbsolutePath();
+            } else {
+                filePath = context.getApplicationInfo().dataDir;
+            }
+            filePath += File.separator + APK_FILE_NAME;
+
+            out = new FileOutputStream(filePath);
+            byte[] buffer = new byte[1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) {
+                out.write(buffer, 0, read);
+            }
+            in.close();
+            out.flush();
+            out.close();
+
+            Uri file = Uri.fromFile(new File(filePath));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                preEnrollmentInstallation(file, Constants.FIREWALL.FIREWALL_PACKAGE);
+            }
+        } catch (IOException e) {
+            Log.e(TAG, e.getMessage());
+        } finally {
+
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void preEnrollmentInstallation(Uri fileUri, String packageName) {
+        InputStream in;
+        OutputStream out;
+        try {
+            File application = new File(fileUri.getPath());
+            in = new FileInputStream(application);
+            PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                    PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(packageName);
+            // set params
+            int sessionId = packageInstaller.createSession(params);
+            PackageInstaller.Session session = packageInstaller.openSession(sessionId);
+            out = session.openWrite(Constants.AGENT_PACKAGE, 0, -1);
+            byte[] buffer = new byte[65536];
+            int c;
+            while ((c = in.read(buffer)) != -1) {
+                out.write(buffer, 0, c);
+            }
+            session.fsync(out);
+            in.close();
+            out.close();
+
+            session.commit(createIntentSender(context, Constants.VPN_PACKAGE_INSTALL_RESULT_ACTION,
+                    sessionId, packageName));
+        } catch (IOException e) {
+            Log.e(TAG, "Error when installing " + packageName + " due to " + e.getMessage());
         }
     }
 

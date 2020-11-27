@@ -27,6 +27,9 @@
     android:installLocation="internalOnly"
     android:sharedUserId="${sharedUserId}">
 
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -182,6 +185,13 @@
                 android:name="android.app.device_admin"
                 android:resource="@xml/agent_device_admin" />
         </receiver>
+        <receiver
+            android:name=".services.FirewallStatusReciever"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="eu.faircode.netguard.Restart" />
+            </intent-filter>
+        </receiver>
         <receiver android:name=".services.AlarmReceiver" />
         <receiver android:name=".events.EventAlarmReceiver" />
         <receiver android:name=".utils.FileUploadReceiver" />
@@ -190,7 +200,7 @@
             android:name=".services.AgentStartupReceiver"
             android:enabled="true"
             android:exported="true">
-            <intent-filter>
+            <intent-filter android:priority="999">
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
@@ -273,7 +283,9 @@
         <service android:name=".services.kiosk.KioskLockDownService" />
         <service android:name=".services.kiosk.KioskUnlockService" />
 
+        <activity android:name=".activities.DisplayAppInfoActivity" />
         <activity android:name=".activities.AlreadyRegisteredActivity" />
+        <activity android:name=".activities.FirewallStatusActivity" />
         <activity
             android:name=".activities.AuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
@@ -313,6 +325,9 @@
             android:permission="io.entgra.iot.agent.permission.ACCESS" />
         <service
             android:name=".services.AppUsageTimeAlarmService"
+            android:exported="false"/>
+        <service
+            android:name=".services.AppUsageAlarmService"
             android:exported="false"/>
         <service
             android:name=".services.screenshare.ScreenSharingService"
@@ -404,6 +419,9 @@
         <service
             android:name=".services.MessageSyncService"
             android:enabled="true" />
+        <service
+                android:name=".services.OptimizedLocationService"
+                android:enabled="true" />
 
         <service
             android:name=".services.GestureDispatchService"

@@ -289,6 +289,7 @@ public class CLIProvisioningActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         if (requestCode == PERMISSION_REQUEST) {
+            CommonUtils.checkFirewallRequirement(this);
             for (int i = 0; i < permissions.length; i++) {
                 if (grantResults[i] == PackageManager.PERMISSION_DENIED) {
                     Log.w(TAG, permissions[i] + " is not granted");

@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.utils.Response;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -106,7 +107,7 @@ public class DeviceState {
      */
     public double getAvailableInternalMemorySize() {
         long freeBytesInternal = dataDirectory.getFreeSpace();
-        return formatSizeInGb(freeBytesInternal);
+        return UnitConversionUtil.formatSizeInGb(freeBytesInternal);
     }
 
     /**
@@ -116,7 +117,7 @@ public class DeviceState {
      */
     public double getTotalInternalMemorySize() {
         long totalBytesInternal = dataDirectory.getTotalSpace();
-        return formatSizeInGb(totalBytesInternal);
+        return UnitConversionUtil.formatSizeInGb(totalBytesInternal);
     }
 
     /**
@@ -132,7 +133,7 @@ public class DeviceState {
                     freeBytesExternal += dir.getFreeSpace();
                 }
             }
-            return formatSizeInGb(freeBytesExternal);
+            return UnitConversionUtil.formatSizeInGb(freeBytesExternal);
         } else {
             return MEMORY_NOT_AVAILABLE;
         }
@@ -151,7 +152,7 @@ public class DeviceState {
                     totalBytesExternal += dir.getTotalSpace();
                 }
             }
-            return formatSizeInGb(totalBytesExternal);
+            return UnitConversionUtil.formatSizeInGb(totalBytesExternal);
         } else {
             return MEMORY_NOT_AVAILABLE;
         }
@@ -167,7 +168,7 @@ public class DeviceState {
         ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         if (activityManager != null) {
             activityManager.getMemoryInfo(mi);
-            return formatSizeInGb(mi.availMem);
+            return UnitConversionUtil.formatSizeInGb(mi.availMem);
         } else {
             Log.e(TAG, "Activity manager unavailable.");
             return -1;
@@ -184,26 +185,11 @@ public class DeviceState {
         ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
         if (activityManager != null) {
             activityManager.getMemoryInfo(mi);
-            return formatSizeInGb(mi.totalMem);
+            return UnitConversionUtil.formatSizeInGb(mi.totalMem);
         } else {
             Log.e(TAG, "Activity manager unavailable.");
             return -1;
         }
-    }
-
-
-    /**
-     * Returns the string formatted value for the size.
-     *
-     * @param byteValue - Memory in bytes.
-     * @return - Memory formatted into GB.
-     */
-    public double formatSizeInGb(double byteValue) {
-        double gbValue = (byteValue / GB_DIVIDER);
-        BigDecimal roundedValue = new BigDecimal(gbValue).setScale(SCALE, RoundingMode.HALF_EVEN);
-        gbValue = roundedValue.doubleValue();
-
-        return gbValue;
     }
 
     /**

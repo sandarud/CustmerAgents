@@ -109,6 +109,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -230,6 +232,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -275,6 +279,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             //DEFAULT_HOST - Hardcode the server host to avoid having the user type it during
             //enrollment. If the user must type the hostname/IP during enrollment, leave it as null.
             buildConfigField "String", "DEFAULT_HOST", "null"
@@ -396,6 +402,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -432,6 +440,8 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "false"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
             buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
@@ -555,6 +565,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "true"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system"]
             debuggable true
@@ -592,9 +604,11 @@ android {
 
             //The apps that need to hide from KIOSK app drawer
             buildConfigField "String[]", "APPS_HIDE_ON_KIOSK", "{}"
+            //Continuously store device location
+            buildConfigField "boolean", "STORE_DEVICE_LOCATION_CONTINUOUSLY", "true"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
-            buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
+            buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "true"
             //API version that supported by the server
             buildConfigField "float", "SERVER_API_VERSION", "1.0f"
             // APP_MANAGER_HOST: If the App store host is different from the DEFAULT_HOST
@@ -715,6 +729,8 @@ android {
             buildConfigField "boolean", "SKIP_DEVICE_ADMIN", "false"
             // Disable this, if the server version does not support Google  enterprise
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
+            // Disable this, if the app usage list button is not needed to be shown in the UI
+            buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "true"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
         }
@@ -777,6 +793,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-auth:18.1.0'
     implementation 'com.journeyapps:zxing-android-embedded:3.1.0@aar'
     implementation 'com.google.zxing:core:3.4.0'
+    implementation 'com.jakewharton.threetenabp:threetenabp:1.2.4'
 }
 
 apply plugin: 'com.google.gms.google-services'
