@@ -414,6 +414,7 @@
             android:name=".services.OpenVPNConnectService"
             android:enabled="true" />
         <service
+            android:foregroundServiceType="mediaProjection|location"
             android:name=".services.AgentForegroundService"
             android:enabled="true" />
         <service
