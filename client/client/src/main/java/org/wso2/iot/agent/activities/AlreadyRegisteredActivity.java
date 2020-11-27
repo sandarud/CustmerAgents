@@ -37,7 +37,6 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.net.VpnService;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -62,9 +61,12 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.jakewharton.threetenabp.AndroidThreeTen;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
@@ -73,6 +75,7 @@ import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
@@ -189,11 +192,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         Intent serviceIntent = new Intent(this, OptimizedLocationService.class);
         this.startService(serviceIntent);
 
-        Intent prepare = VpnService.prepare(this);
-        if (prepare != null) {
-            startActivityForResult(prepare, 1);
-        }
-
         agentServiceIntent = new Intent(this, AgentForegroundService.class);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             bindService(agentServiceIntent, mAgentForegroundServiceConnection, BIND_AUTO_CREATE);
@@ -290,7 +288,24 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
 
         RelativeLayout relativeLayoutChat = findViewById(R.id.chat);
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
-        //configureFirewall();
+
+        RelativeLayout relativeLayoutApp = findViewById(R.id.appInfo);
+        relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+
+        // If VPN is not active start it up, Or this could be the VPN initialisation during enrollment
+        // FIREWALL_INSTALLATION_STARTED is used so see if the package was installed from agent.
+        ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
+        if (!CommonUtils.isVPNActive(this)
+                && Preference.getBoolean(this, Constants
+                .PreferenceFlag.FIREWALL_INSTALLATION_STARTED)
+                && applicationManager.isPackageInstalled(Constants.FIREWALL.FIREWALL_PACKAGE)) {
+            Intent firewallIntent = this
+                .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+            startActivity(firewallIntent);
+        } else {
+            Preference.putBoolean(this, Constants.PreferenceFlag
+                    .FIREWALL_INSTALLATION_COMPLETED, false);
+        }
     }
 
     private void startOfflineUnRegister() {
@@ -729,6 +744,14 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 new Intent(AlreadyRegisteredActivity.this,
                         ChatActivity.class);
         intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
+
+    /**
+     * Load app usage info activity.
+     */
+    private void loadAppUsageActivity() {
+        Intent intent = new Intent(this, DisplayAppInfoActivity.class);
         startActivity(intent);
     }
 

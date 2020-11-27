@@ -106,7 +106,7 @@ public class OperationProcessor {
                 operationManager.getApplicationList(operation);
                 break;
             case Constants.Operation.APP_USAGE:
-                operationManager.setAppUsage(operation);
+                operationManager.setAppDataUsage(operation.getPayLoad().toString(), true);
                 break;
             case Constants.Operation.SERVER_VERSION:
                 operationManager.setServerVersion(operation);

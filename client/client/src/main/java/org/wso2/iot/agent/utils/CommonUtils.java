@@ -46,6 +46,8 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
 import android.location.Location;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.RemoteException;
@@ -109,6 +111,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.NetworkInterface;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -122,6 +125,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -466,6 +470,19 @@ public class CommonUtils {
     public static void clearClientCredentials(Context context) {
         Preference.removePreference(context, Constants.CLIENT_ID);
         Preference.removePreference(context, Constants.CLIENT_SECRET);
+    }
+
+    public static void messageFirewallService(Context context, String operation, String payload) {
+        Intent intent = new Intent(operation);
+        Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
+        if (explicitIntent != null) {
+            intent = explicitIntent;
+        }
+        if (payload != null) {
+            intent.putExtra(Constants.INTENT_EXTRA_OPERATION_PAYLOAD, payload);
+        }
+        intent.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+        context.startService(intent);
     }
 
     /**
@@ -895,17 +912,8 @@ public class CommonUtils {
     }
 
     public static long getAppsDataUsage(Context context, int networkType, String subscriberId,
-                                        String packageName, long start, long end)
-            throws AndroidAgentException {
-
-        String appPackageName = null;
-        List<String> installedAppPackages = CommonUtils.getInstalledAppPackages(context);
-        for (String appName : installedAppPackages) {
-            if (appName.equals(packageName)) {
-                appPackageName = packageName;
-            }
-        }
-
+                                        String appPackageName, long start, long end) {
+        long usage = 0;
         if (appPackageName != null) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
                 NetworkStatsManager networkStatsManager = (NetworkStatsManager)
@@ -931,12 +939,11 @@ public class CommonUtils {
                     } catch (PackageManager.NameNotFoundException e) {
                         String msg = "Error in parsing package name.";
                         Log.e(TAG, msg, e);
-                        throw new AndroidAgentException(msg, e);
                     }
                 }
             }
         }
-        return 0;
+        return usage;
     }
 
     /**
@@ -1488,5 +1495,71 @@ public class CommonUtils {
             ) c = !c;
         }
         return c;
+    }
+
+    public static boolean isConnectedToVPN(Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        Network[] networks;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            networks = cm.getAllNetworks();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                networks = new Network[] {cm.getActiveNetwork()};
+            }
+
+            for(int i = 0; i < networks.length; i++) {
+                NetworkCapabilities capabilities = cm.getNetworkCapabilities(networks[i]);
+                if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    Log.i(TAG, "Device is connected to VPN " + networks[i].toString());
+                    return true;
+                }
+            }
+        }
+        Log.i(TAG, "Device is not connected to a VPN ");
+        return false;
+    }
+
+    public static void checkFirewallRequirement(Context context) {
+        if (!Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)
+            && Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_REQUIRED)) {
+            ApplicationManager applicationManager = new ApplicationManager(context);
+            applicationManager.installAppFromAsset();
+            Preference.putBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_STARTED, true);
+        }
+    }
+
+    private static boolean isDeviceOwner(Context context) {
+        final DevicePolicyManager manager = (DevicePolicyManager) context
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (manager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                return manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE);
+            }
+        }
+        return false;
+    }
+
+    public static boolean isVPNActive(Context context) {
+        boolean isVPNActive = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network[] networks = cm.getAllNetworks();
+
+            Log.i(TAG, "Network count: " + networks.length);
+            for(int i = 0; i < networks.length; i++) {
+
+                NetworkCapabilities caps = cm.getNetworkCapabilities(networks[i]);
+                Log.i(TAG, "Network " + i + ": " + networks[i].toString());
+                Log.d(TAG, "VPN transport is: " + caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+                Log.d(TAG, "NOT_VPN capability is: " + caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN));
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                        && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    isVPNActive = true;
+                }
+
+            }
+        }
+        return isVPNActive;
     }
 }

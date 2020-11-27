@@ -36,6 +36,8 @@ import android.util.Log;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.ApplicationStateListenerService;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -58,6 +60,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.w(TAG, "Invalid app state intent");
             return;
         }
+
         if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Log.i(TAG, "Silent app install result received");
@@ -116,6 +119,18 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                 updateAppDrawer(context, extras.getString(Constants.EXTRA_PACKAGE_NAME),
                         intent.getAction());
             }
+        } if (Constants.VPN_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
+                && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
+            OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
+            OperationManager operationManager = operationManagerFactory.getOperationManager();
+            operationManager.setAppRemovableStatus(Constants.FIREWALL.FIREWALL_PACKAGE, true);
+            if (!Preference.getBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_COMPLETED)) {
+                Intent firewallIntent = context
+                        .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+                context.startActivity(firewallIntent);
+            }
+
+            Preference.putBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_COMPLETED, true);
         } else if (intent.getData() != null) {
             Intent applicationStatusIntent = new Intent(context, ApplicationStateListenerService.class);
             applicationStatusIntent.setData(intent.getData());

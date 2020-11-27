@@ -14,11 +14,10 @@ public class FirewallStatusActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_firewall_status);
 
-        Intent x = this
+        Intent firewall = this
                 .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
-        startActivity(x);
+        startActivity(firewall);
         finish();
     }
 }

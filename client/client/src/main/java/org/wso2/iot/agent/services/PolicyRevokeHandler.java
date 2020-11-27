@@ -52,6 +52,8 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
+import com.google.gson.Gson;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -61,6 +63,7 @@ import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
@@ -68,6 +71,9 @@ import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
@@ -85,7 +91,6 @@ public class PolicyRevokeHandler {
     private BrowserAidlInterface service;
     private RemoteServiceConnection serviceConnection;
     private boolean browserServiceAvailable;
-    private final OperationManager operationManager;
 
     public PolicyRevokeHandler(Context context) {
         this.context = context;
@@ -94,8 +99,6 @@ public class PolicyRevokeHandler {
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         this.deviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
         this.applicationManager = new ApplicationManager(context.getApplicationContext());/* Get matching OperationManager from the Factory */
-        OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
-        operationManager = operationManagerFactory.getOperationManager();
     }
 
     /**
@@ -350,7 +353,7 @@ public class PolicyRevokeHandler {
                     revokeDisplayMessage();
                     break;
                 case Constants.Operation.APP_USAGE:
-                    revokeAppUsageTimeConfigurationPolicy(operation);
+                    revokeAppUsageTimeConfigurationPolicy();
                     break;
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
@@ -824,11 +827,22 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeAppUsageTimeConfigurationPolicy(Operation operation) throws AndroidAgentException {
-        String appList = Preference.getString(context, Constants.PreferenceFlag.DATA_USAGE_BLOCKED_APPS);
-        operationManager.sendCommand(appList, Constants.REMOVE_APP_USAGE_POLICY);
+    public void revokeAppUsageTimeConfigurationPolicy() {
+        String usagePayload = Preference.getString(context, Constants.PreferenceFlag
+                .APP_USAGE_TIME_POLICY_PAYLOAD);
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> appsPackages = new ArrayList<>();
+        for (DeviceAppInfo app : apps) {
+            appsPackages.add(app.getPackagename());
+        }
+        if (usagePayload != null) {
+            Gson gson = new Gson();
+            CommonUtils.messageFirewallService(context, Constants.REMOVE_APP_USAGE_POLICY, gson.toJson(appsPackages));
+        }
+        Preference.removePreference(context, Constants.PreferenceFlag
+                .APP_USAGE_TIME_POLICY_PAYLOAD);
     }
-
 
 //    private void revokeAppUsageTimeConfigurationPolicy(Operation operation) throws AndroidAgentException {
 //

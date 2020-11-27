@@ -791,6 +791,10 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                 } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(configKey)){
                                     Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
                                             Boolean.valueOf(value));
+                                } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(configKey)){
+                                    Preference.putBoolean(this,Constants.PreferenceFlag
+                                            .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
+                                    CommonUtils.checkFirewallRequirement(this);
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -965,6 +969,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void registerResultCallBack(IResultCallback resultCallBack) throws RemoteException {
         if (mResultCallback != null) {
+
             throw new RemoteException("Service has pending results");
         }
         this.mResultCallback = resultCallBack;

@@ -276,6 +276,7 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
+    public static final String IS_FIREWALL_ENABLED_CONFIG = "isVPNEnabled";
 
     /**
      * Device certificates.
@@ -908,6 +909,10 @@ public class Constants {
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
         public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
+        public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
+        public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
+        public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
+        public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1132,6 +1137,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.UNINSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
+    public static final String VPN_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_VPN";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
@@ -1165,7 +1171,9 @@ public class Constants {
         public static final String FIREWALL_PACKAGE = "eu.faircode.netguard";
         public static final String FIREWALL_RESTART_BROADCAST = "eu.faircode.netguard.Restart";
         public static final String FIREWALL_RESTART_SERVICE_CALL = "eu.faircode.netguard.service.call";
-        public static final String FIREWALL_SERVICE_COMMAND = "eu.faircode.FIREWALL_SERVICE_COMMAND.service.call";
+        public static final String FIREWALL_SERVICE_COMMAND = "io.entgra.firewall.ChangePolicy";
+        public static final String FIREWALL_SERVICE_ACTION = "eu.faircode.netguard.POLICY_ACTION";
+
     }
 
     public static final class ServerVersion {
@@ -1210,6 +1218,7 @@ public class Constants {
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
     public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String NETWORK_USAGE_BILLING_DATE = "appsNetworkUsageDataBillingDate";
     public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
     public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";
     public static final String NETWORK_USAGE_ALLOWED_DATA_TYPE = "allowedDataType";
@@ -1219,9 +1228,8 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
-    public static final String APPLY_APP_USAGE_POLICY = "APPLY_APP_USAGE_POLICY";
-    public static final String REMOVE_APP_USAGE_POLICY = "REMOVE_APP_USAGE_POLICY";
-    public static final String START_FIREWALL_VPN = "START_FIREWALL_VPN";
+    public static final String APPLY_APP_USAGE_POLICY = "eu.faircode.netguard.APPLY_APP_USAGE_POLICY";
+    public static final String REMOVE_APP_USAGE_POLICY = "eu.faircode.netguard.REMOVE_APP_USAGE_POLICY";
 
     /**
      * Geofence operation specific constants.
