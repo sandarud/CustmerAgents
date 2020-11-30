@@ -56,6 +56,7 @@ public class LockActivity extends Activity {
     private int lockTime ;
     private Button exitLockButton ;
     private TextView countDown;
+    private  int LOCK_TIMER_INCREMENT = 1000 * 30;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,7 +107,7 @@ public class LockActivity extends Activity {
         exitLockButton.setOnClickListener(V -> {
             Intent restrictionIntent = new Intent(getApplicationContext(), CheckRestriction.class);
             startService(restrictionIntent);
-            Preference.putBoolean(getApplicationContext(),Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED,false);
+            Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, false);
             Toast.makeText(LockActivity.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
             Log.i(TAG, "Lock task disabled");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -147,6 +148,7 @@ public class LockActivity extends Activity {
             }
         }
     }
+
     private void startLockTimer() {
         new CountDownTimer(lockTime, 1000) {
 
@@ -160,7 +162,7 @@ public class LockActivity extends Activity {
             public void onFinish() {
                 exitLockButton.setVisibility(View.VISIBLE);
                 countDown.setVisibility(View.INVISIBLE);
-                lockTime = lockTime +30000;
+                lockTime = lockTime + LOCK_TIMER_INCREMENT;
                 Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, lockTime);
             }
 
@@ -172,7 +174,8 @@ public class LockActivity extends Activity {
         Toast.makeText(this, "Device is locked", Toast.LENGTH_LONG).show();
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         super.onDestroy();
         if (receiver != null) {
             unregisterReceiver(receiver);

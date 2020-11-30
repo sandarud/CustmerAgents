@@ -116,6 +116,7 @@ public class Constants {
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
     //Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
+    public static final int APP_LOCK_TIME = 30 * 1000;
     //Is user consent required for share screen
     public static final boolean REQUIRE_CONSENT_FOR_SCREEN_SHARE = BuildConfig.REQUIRE_CONSENT_FOR_SCREEN_SHARE;
     public static final String SCREEN_SHARE_KEYBOARD_ENABLE = "screenShareKeyboardEnable";
@@ -138,7 +139,8 @@ public class Constants {
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_SETTINGS,
-            Manifest.permission.WRITE_SECURE_SETTINGS};
+            Manifest.permission.WRITE_SECURE_SETTINGS,
+            Manifest.permission.READ_PHONE_NUMBERS};
 
     public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
             Manifest.permission.READ_PHONE_STATE,
@@ -146,7 +148,9 @@ public class Constants {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.READ_CONTACTS};
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_PHONE_NUMBERS
+    };
 
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;

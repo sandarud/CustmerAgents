@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.Manifest;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -36,13 +37,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiConfiguration;
-import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -53,6 +54,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
@@ -166,22 +168,21 @@ public class AgentForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
+
             NetworkRequest.Builder builder = new NetworkRequest.Builder();
             builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
             builder.addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR);
             builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
             NetworkRequest networkRequest = builder.build();
 
-            ConnectivityManager connectivityManager = (ConnectivityManager) this
-                    .getSystemService(Context.CONNECTIVITY_SERVICE);
+            ConnectivityManager connectivityManager = (ConnectivityManager) this.getSystemService(Context.CONNECTIVITY_SERVICE);
             connectivityManager.registerNetworkCallback(networkRequest,
                 new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
                         Log.e(TAG, "connected");
                         if (authorizedSSID != null) {
-                            String authorizedSSID = Preference
-                                    .getString(AgentForegroundService.this,
+                            String authorizedSSID = Preference.getString(AgentForegroundService.this,
                                             Constants.PreferenceFlag.AUTHORIZED_SSID);
                             if (authorizedSSID != null) {
                                 WifiManager wifiManager = (WifiManager) getApplicationContext().
@@ -201,23 +202,23 @@ public class AgentForegroundService extends Service {
                                     }
                                 }
                             }
-                        } if (Preference.getBoolean(getApplicationContext(),
-                                        Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) &&
-                                Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                && Preference.getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
+                        }
+                        if (Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
+                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
+                                && Preference
+                                .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
                                 .equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
                             Log.d(TAG, "mobile data lock disabled" + Preference
                                     .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
                             Log.d(TAG, "mobile data lock disabled");
-                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
-                                    30000);
+                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
                             Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
                             stopService(intentLock);
-                            Intent changeLockTask = new Intent(
-                                    Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
                             getApplicationContext().sendBroadcast(changeLockTask);
                         }
-                }
+                    }
 
                     @Override
                     public void onLost(Network network) {

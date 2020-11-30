@@ -80,7 +80,7 @@
                     android:layout_alignParentEnd="true"
                     android:layout_alignParentTop="true"
                     android:contentDescription="@string/app_name"
-                    android:tint="@color/black"
+                    app:tint="@color/black"
                     app:srcCompat="@android:drawable/stat_notify_sync" />
 
                 <View

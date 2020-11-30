@@ -72,7 +72,7 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                 }else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                     Log.d(TAG,"location lock disabled");
                     Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,false);
-                    Preference.putInt(context, Constants.PreferenceFlag.DEVICE_LOCK_TIME, 30000);
+                    Preference.putInt(context, Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
                     Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
                     context.sendBroadcast(changeLockTask);
                     Intent checkRestriction = new Intent(context, CheckRestriction.class);

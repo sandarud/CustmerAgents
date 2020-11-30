@@ -22,7 +22,9 @@
  */
 package org.wso2.iot.agent.api;
 
+import android.Manifest;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.WifiConfiguration;
@@ -33,6 +35,7 @@ import android.util.Base64;
 import android.util.Log;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.WifiProfile;
@@ -356,6 +359,17 @@ public class WiFiConfig {
      * @param ssid - SSID of the WIFI profile which needs to be removed.
      */
     public void removeWifiConfigurationBySsid(String ssid) {
+        if (ActivityCompat.checkSelfPermission(context,
+                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
         List<WifiConfiguration> configuredNetworks = wifiManager.getConfiguredNetworks();
         for (WifiConfiguration configuration : configuredNetworks) {
             if (configuration.SSID != null && configuration.SSID.equals(ssid)) {
@@ -372,6 +386,17 @@ public class WiFiConfig {
      * @param ssid - SSID of the WIFI profile which needs to be found.
      */
     public boolean findWifiConfigurationBySsid(String ssid) {
+        if (ActivityCompat.checkSelfPermission(context,
+                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return false;
+        }
         List<WifiConfiguration> configuredNetworks = wifiManager.getConfiguredNetworks();
         boolean isAvailable = false;
         for (WifiConfiguration configuration : configuredNetworks) {

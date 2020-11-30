@@ -24,6 +24,7 @@
 package io.entgra.iot.agent;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
@@ -52,6 +53,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -143,6 +145,7 @@ public class CLIProvisioningActivity extends Activity {
     };
 
     private final BroadcastReceiver provisionCommandReceiver = new BroadcastReceiver() {
+        @SuppressLint("HardwareIds")
         @Override
         public void onReceive(Context context, Intent intent) {
             if (intent == null) {
@@ -159,14 +162,13 @@ public class CLIProvisioningActivity extends Activity {
                                 return;
                             }
                         }
-                        TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
-                        String imei;
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                            imei = telephonyManager.getImei();
+                        DeviceInfo deviceInfo = new DeviceInfo(context);
+                        String imei = deviceInfo.getIMEI();
+                        if (imei == null) {
+                            result.put("error", "Cannot access IMEI");
                         } else {
-                            imei = telephonyManager.getDeviceId();
+                            result.put("success", deviceInfo.getIMEI());
                         }
-                        result.put("success", imei);
                         break;
                     case ACTION_CLIPROVISION_START_ENROLLMENT:
                         String serverUrl = intent.getStringExtra("serverUrl");

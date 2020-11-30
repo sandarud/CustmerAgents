@@ -50,6 +50,8 @@ public class CheckRestriction<timer> extends Service {
     private Timer timer = null;
     private TimerTask timerTask = null;
     private static final String TAG = CheckRestriction.class.getSimpleName();
+    private static final long LOCK_TIMER_DELAY = 1000 * 30;
+    private static final long LOCK_TIMER_PERIOD = 1000 * 10;
 
     @Override
     public void onCreate() {
@@ -58,53 +60,59 @@ public class CheckRestriction<timer> extends Service {
     }
 
     private void startLockTimer() {
+        String deviceLockType = Preference
+                .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
         final Handler handler = new Handler();
         timer = new Timer(false);
         timerTask = new TimerTask() {
             @Override
             public void run() {
                 handler.post(() -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 &&
-                            !Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
-                        if( Preference.getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE).
-                                equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA) &&
-                                CommonUtils.isSimAvailable(getApplicationContext()) && !isNetworkConnectionAvailable()){
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2 && !Preference
+                            .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
+                        if (deviceLockType.equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA) && CommonUtils
+                                .isSimAvailable(getApplicationContext()) && !isNetworkConnectionAvailable()) {
                             Log.d(TAG, "mobile data lock enabled");
                             enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                        }if( Preference.getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE).
-                                equals(Constants.Operation.DISALLOW_AIRPLANE_MODE) && CommonUtils.isAirplaneModeOn(getApplicationContext())){
+                        }
+                        if (deviceLockType.equals(Constants.Operation.DISALLOW_AIRPLANE_MODE) && CommonUtils
+                                .isAirplaneModeOn(getApplicationContext())) {
                             Log.d(TAG, "airplane mode lock enabled");
                             enableDeviceLock(Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                        }if (Preference.getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE).
-                                equals(Constants.Operation.DISALLOW_CONFIG_LOCATION) &&
-                                !CommonUtils.isLocationEnabled(getApplicationContext())){
-                            Log.d(TAG,"location lock enabled"+CommonUtils.isLocationEnabled(getApplicationContext()));
+                        }
+                        if (deviceLockType.equals(Constants.Operation.DISALLOW_CONFIG_LOCATION) && !CommonUtils
+                                .isLocationEnabled(getApplicationContext())) {
+                            Log.d(TAG, "location lock enabled" + CommonUtils.isLocationEnabled(getApplicationContext()));
                             enableDeviceLock(Constants.Operation.DISALLOW_CONFIG_LOCATION);
                         }
                     }
                 });
             }
         };
-        timer.scheduleAtFixedRate(timerTask, 30000, 10000);
+        timer.scheduleAtFixedRate(timerTask, LOCK_TIMER_DELAY, LOCK_TIMER_PERIOD);
     }
+
     private boolean isNetworkConnectionAvailable() {
         boolean haveConnectedWifi = false;
         boolean haveConnectedMobile = false;
 
         ConnectivityManager connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo[] netInfo = connectivityManager.getAllNetworkInfo();
-        for (NetworkInfo ni : netInfo) {
-            if (ni.getTypeName().equalsIgnoreCase("WIFI"))
-                if (ni.isConnected())
+        for (NetworkInfo networkInfoList : netInfo) {
+            if (networkInfoList.isConnected()) {
+                if (networkInfoList.getTypeName().equalsIgnoreCase("WIFI")) {
                     haveConnectedWifi = true;
-            if (ni.getTypeName().equalsIgnoreCase("MOBILE"))
-                if (ni.isConnected())
+                }
+                if (networkInfoList.getTypeName().equalsIgnoreCase("MOBILE")) {
                     haveConnectedMobile = true;
+                }
+            }
         }
         return haveConnectedWifi || haveConnectedMobile;
     }
 
-    @Override public void onDestroy() {
+    @Override
+    public void onDestroy() {
         super.onDestroy();
         timer.cancel();
         timerTask.cancel();
@@ -130,9 +138,7 @@ public class CheckRestriction<timer> extends Service {
         Log.w(TAG, "Device Locked");
         Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
         Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
-        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                Intent.FLAG_ACTIVITY_CLEAR_TASK |
-                Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
         getApplicationContext().startActivity(lockIntent);

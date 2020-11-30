@@ -29,6 +29,7 @@ import android.app.IntentService;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
+import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
@@ -103,8 +104,8 @@ public class AppUsageAlarmService extends IntentService {
         billingDate = Preference.getInt(this, Constants.PreferenceFlag
                 .NETWORK_USAGE_BILLING_DATE);
 
-        String subscriberIdMobile = getSubscriberId(this, ConnectivityManager.TYPE_MOBILE);
-        String subscriberIdWiFi = getSubscriberId(this, ConnectivityManager.TYPE_WIFI);
+        String subscriberIdMobile = getSubscriberId(ConnectivityManager.TYPE_MOBILE);
+        String subscriberIdWiFi = getSubscriberId(ConnectivityManager.TYPE_WIFI);
         for (DeviceAppInfo infoApp : apps) {
             if (infoApp.isPermissionGranted()) {
 
@@ -262,12 +263,30 @@ public class AppUsageAlarmService extends IntentService {
 
     }
 
-    @SuppressLint({"MissingPermission", "HardwareIds"})
-    private String getSubscriberId(Context context, int networkType) {
+    /**
+     * Returns the subscriber id.
+     * @return - Device subscriber id.
+     */
+    @SuppressLint("HardwareIds")
+    // We are checking the permission with hasPermission()
+    public String getSubscriberId(int networkType) {
+        TelephonyManager telephonyManager = (TelephonyManager) this.getSystemService(Context.TELEPHONY_SERVICE);
         if (ConnectivityManager.TYPE_MOBILE == networkType) {
-            TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-            return tm.getSubscriberId();
+            if (telephonyManager != null &&
+                    CommonUtils.hasPermission(this, Manifest.permission.READ_PHONE_STATE)) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                        || (Build.VERSION_CODES.Q <= Build.VERSION.SDK_INT && CommonUtils.isDeviceOrProfileOwner(this))) {
+                    return telephonyManager.getSubscriberId();
+                } else {
+                    Log.e(TAG, "Could not fetch IMSI due to enrollment type or OS version");
+                }
+
+            } else {
+                Log.e(TAG, "Could not fetch IMSI due to permission or service unavailability.");
+            }
+        } else {
+            return "";
         }
-        return "";
+        return null;
     }
 }
