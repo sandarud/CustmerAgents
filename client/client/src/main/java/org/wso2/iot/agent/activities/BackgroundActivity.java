@@ -24,6 +24,7 @@ import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -350,5 +351,4 @@ public class BackgroundActivity extends Activity {
             throw new AndroidAgentException("Cert or cert content not found");
         }
     }
-
 }

@@ -73,8 +73,11 @@
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">Your screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
     <string name="policy_violation_password_tail_wp">Your work profile screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
+    <string name="policy_violation_app_usage_tail_screen">Your screen quotas are finished for following apps \n</string>
+    <string name="policy_violation_app_usage_tail_data">Your data quotas are finished for following apps \n</string>
     <string name="policy_violation_title">Device Passcode Settings</string>
     <string name="policy_violation_title_wp">Work Profile Passcode Settings</string>
+    <string name="policy_violation_title_app_usage">App Usage Configuration</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Passcode clearing is not supported in the BYOD enrollment for Android Nougat upwards</string>
@@ -94,6 +97,7 @@
     <string name="error_kiosk_multi_user_apps_not_installed">Configured apps are not installed to display</string>
     <string name="error_kiosk_multi_user_apps_not_configured">No apps configured for user</string>
     <string name="error_network_unavailable">Network connectivity is unavailable. Please check your network connectivity and make sure you are not in power saving mode.</string>
+    <string name="error_no_device_type">Device type not configured. Please contact administrator.</string>
     <string name="error_for_all_unknown_registration_failures">Cannot proceed the registration. Please contact administrator.</string>
     <string name="error_for_fcm_unavailability">Agent will use polling to sync with the server.</string>
     <string name="error_for_all_unknown_authentication_failures">Cannot proceed the authentication. Please contact administrator.</string>
@@ -141,7 +145,8 @@
     <string name="message_sim_card_not_detected">Sim Card not detected</string>
     <string name="message_phone_number_not_provided">Phone number is not provided by SIM card</string>
     <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
-
+    <string name="dialog_device_name_title">Your admin is requesting to change the name of the device</string>
+    <string name="dialog_device_name_hint">Device name</string>
 
     <!-- REGISTRATION -->
 
@@ -216,6 +221,7 @@
     <string name="txt_enable_location">This device is not allowed to disable location. Please enable location within 30 seconds after unlocking the device.</string>
     <string name="txt_enable_airplane_mode">This device is not allowed to enable airplane mode.Please turn off airplane mode within 30 seconds after unlocking the device.</string>
     <string name="txt_enable_mobile_data">This device is not allowed to disable mobile data.Please turn on mobile data within 30 seconds after unlocking the device.</string>
+    <string name="txt_change_restricted_sim">This device is not allowed to use this sim card. Please use a valid sim card to unlock the device.</string>
     <string name="txt_lblpin">This PIN code will be used to authorize critical remote operations (ex: remote device wipe) performed against the device by administrators.</string>
     <string name="txt_disclaimer_title">Disclaimer</string>
     <string name="txt_disclaimer">
@@ -272,21 +278,8 @@
 
 
     <!-- Validation Errors -->
-
-    <!-- Operation Result -->
-    <string name="operation_type">type</string>
-    <string name="operation_status">status</string>
-    <string name="app_download_progress">app_progress</string>
-    <string name="firmware_upgrade_retry_pending">firmwareUpgradeRetryPending</string>
-    <string name="firmware_upgrade_retries">firmwareUpgradeRetries</string>
-    <string name="firmware_upgrade_response_message">firmwareUpgradeResponseMessage</string>
-    <string name="firmware_upgrade_response_id">firmwareUpgradeResponseId</string>
-    <string name="firmware_upgrade_response_status">firmwareUpgradeResponseStatus</string>
-    <string name="is_automatic_firmware_upgrade">isAutomaticFirmwareUpgrade</string>
-    <string name="firmware_upgrade_automatic_retry">autoRetry</string>
-    <string name="operation_value_null">null</string>
-    <string name="operation_install">install</string>
-    <string name="operation_uninstall">uninstall</string>
+    <string name="validation_device_name_empty">Name cannot be empty</string>
+    <string name="validation_device_name_length">Name is too small</string>
 
     <string name="title_activity_lock">LockActivity</string>
     <string name="txt_lock_activity">Device is locked. Please contact administrator</string>
@@ -329,6 +322,10 @@
     <string name="txt_agent_version">Agent Version</string>
     <string name="txt_never">Never synced. Tap here to sync.</string>
     <string name="txt_sync">Synchronizing…</string>
+    <string name="chat_title">Chat</string>
+    <string name="chat_description">Chat With Entgra Admin</string>
+    <string name="app_info_button_title">App Info</string>
+    <string name="app_info_button_description">View app usage details</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>
@@ -384,6 +381,7 @@
     <string name="txt_pswd_reset_authorization_title">Authorize remote password reset</string>
     <string name="txt_pswd_reset_authorization_msg">Please provide your password to authorize remote
         password reset via Entgra Device Management Agent</string>
+    <string name="tx_mobile">Mobile</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Install Certificate</string>
@@ -402,5 +400,23 @@
     <string name="subtype_en_US">English (US)</string>
     <string name="managed_keyboard_label">Entgra IoT Remote Keyboard</string>
     <string name="managed_keyboard_description">Turn on this to enable Entgra remote keyboard</string>
+
+    <!--    Remote Chat-->
+    <string name="chat_initiate_dialogbox_title">Chat</string>
+    <string name="chat_initiate_dialogbox_message">Remote chat session has not initiated, do you want to initiate a chat session?</string>
+    <string name="chat_initiate_positive_button">Yes</string>
+    <string name="chat_initiate_negative_button">No</string>
+    <string name="user_initiated_chat_message">Chat session has initiated, waiting for a response form admin…</string>
+
+    <!--GeoFence-->
+    <string name="title_geofence_request">Create GeoFence</string>
+    <string name="msg_geofence_request">Your organization admin wants to create Geofence on your
+        mobile.</string>
+    <string name="title_geofence_enter">Entered Geo fence</string>
+    <string name="msg_geofence_enter">You\'ve entered in to a geo fence</string>
+    <string name="title_geofence_exit">Exited from geo fence</string>
+    <string name="msg_geofence_exit">You\'ve exited from a geo fence</string>
+
+
 
 </resources>

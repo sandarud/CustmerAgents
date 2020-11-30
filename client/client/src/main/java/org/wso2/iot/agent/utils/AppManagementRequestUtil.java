@@ -19,6 +19,7 @@
 package org.wso2.iot.agent.utils;
 
 import android.content.Context;
+import android.content.pm.PackageManager;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;

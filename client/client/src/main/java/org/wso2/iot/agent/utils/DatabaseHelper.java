@@ -48,10 +48,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = DatabaseHelper.class.getSimpleName();
 
     private static final String DATABASE_NAME = "emm_db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Information related to the notification table
-    private static final String CREATE_NOTIFICATION_TABLE = "CREATE TABLE " + Constants.NotificationTable.NAME +
+    private static final String CREATE_NOTIFICATION_TABLE = "CREATE TABLE IF NOT EXISTS " + Constants.NotificationTable.NAME +
                                                             "(" + Constants.NotificationTable.ID + " integer primary key, " +
                                                             Constants.NotificationTable.MESSAGE_TITLE + " text not null, " +
                                                             Constants.NotificationTable.MESSAGE_TEXT + " text not null, " +
@@ -59,6 +59,22 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                                                             Constants.NotificationTable.STATUS + " text, " +
                                                             Constants.NotificationTable.RESPONSE_TIME + " text)";
     private static final String DROP_NOTIFICATION_TABLE = "DROP TABLE IF EXISTS " + Constants.NotificationTable.NAME;
+    private static final String DROP_APP_DATA_USAGE_TABLE = "DROP TABLE IF EXISTS APP_DATA_USAGE";
+
+    private static final String CREATE_APP_USAGE_TABLE = "CREATE TABLE IF NOT EXISTS APP_DATA_USAGE (" +
+            "  package_name TEXT primary key, " +
+            "  last_updated REAL, " +
+            "  mobile_last_total REAL, " +
+            "  wifi_last_total REAL, " +
+            "  mobile_daily_total REAL, " +
+            "  mobile_weekly_total REAL, " +
+            "  mobile_monthly_total REAL, " +
+            "  wifi_daily_total REAL, " +
+            "  wifi_weekly_total REAL, " +
+            "  wifi_monthly_total REAL, " +
+            "  wifi_custom_range_total REAL, " +
+            "  mobile_custom_range_total REAL " +
+            ");";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -70,6 +86,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             Log.d(TAG, "Adding tables");
         }
         db.execSQL(CREATE_NOTIFICATION_TABLE);
+        db.execSQL(CREATE_APP_USAGE_TABLE);
     }
 
     @Override
@@ -77,7 +94,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Upgrading tables");
         }
-        db.execSQL(DROP_NOTIFICATION_TABLE);
+//        db.execSQL(DROP_APP_DATA_USAGE_TABLE);
+//        db.execSQL(DROP_APP_DATA_USAGE_TABLE);
         onCreate(db);
     }
 

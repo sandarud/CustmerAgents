@@ -56,6 +56,7 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
 import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -147,9 +148,9 @@ public class DisplayDeviceInfoActivity extends Activity {
             currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
         } else {
             subscriberId = telephonyManager.getSubscriberId();
-            currentTotalDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL)) + " GB");
-            currentWifiDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI)) + " GB");
-            currentMobileDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE)) + " GB");}
+            currentTotalDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.TOTAL)) + " GB");
+            currentWifiDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.WIFI)) + " GB");
+            currentMobileDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.MOBILE)) + " GB");}
     }
 
     @Override

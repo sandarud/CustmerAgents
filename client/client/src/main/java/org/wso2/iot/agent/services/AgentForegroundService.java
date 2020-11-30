@@ -23,9 +23,11 @@
 
 package org.wso2.iot.agent.services;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothDevice;
@@ -39,6 +41,8 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
+import android.net.wifi.WifiConfiguration;
+import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -52,13 +56,19 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.LockActivity;
+import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.util.List;
 
 import static android.os.UserManager.DISALLOW_SAFE_BOOT;
 
@@ -165,71 +175,70 @@ public class AgentForegroundService extends Service {
             ConnectivityManager connectivityManager = (ConnectivityManager) this
                     .getSystemService(Context.CONNECTIVITY_SERVICE);
             connectivityManager.registerNetworkCallback(networkRequest,
-                    new ConnectivityManager.NetworkCallback() {
-                        @Override
-                        public void onAvailable(Network network) {
-                            Log.e(TAG, "connected");
+                new ConnectivityManager.NetworkCallback() {
+                    @Override
+                    public void onAvailable(Network network) {
+                        Log.e(TAG, "connected");
+                        if (authorizedSSID != null) {
+                            String authorizedSSID = Preference
+                                    .getString(AgentForegroundService.this,
+                                            Constants.PreferenceFlag.AUTHORIZED_SSID);
                             if (authorizedSSID != null) {
-                                String authorizedSSID = Preference
-                                        .getString(AgentForegroundService.this,
-                                                Constants.PreferenceFlag.AUTHORIZED_SSID);
-                                if (authorizedSSID != null) {
-                                    WifiManager wifiManager = (WifiManager) getApplicationContext().
-                                            getSystemService(Context.WIFI_SERVICE);
-                                    if (wifiManager != null) {
-                                        String connectedSSID = wifiManager.getConnectionInfo().getSSID();
-                                        String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
-                                        if (!authorizedSSIDToCompare.equals(connectedSSID)) {
-                                            //to restrict the other unauthorized wifi networks
-                                            wifiManager.disconnect();
-                                            Toast.makeText(getApplicationContext(),
-                                                    "Disconnected! Please connect with \"" + authorizedSSID + "\"",
-                                                    Toast.LENGTH_SHORT).show();
-                                            Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
-                                        } else {
-                                            Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
-                                        }
+                                WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                        getSystemService(Context.WIFI_SERVICE);
+                                if (wifiManager != null) {
+                                    String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                    String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                    if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                        //to restrict the other unauthorized wifi networks
+                                        wifiManager.disconnect();
+                                        Toast.makeText(getApplicationContext(),
+                                                "Disconnected! Please connect with \"" + authorizedSSID + "\"",
+                                                Toast.LENGTH_SHORT).show();
+                                        Log.i(TAG, "Disconnected from the " + connectedSSID + "  wifi network");
+                                    } else {
+                                        Log.i(TAG, "Connected to the " + authorizedSSID + " wifi network");
                                     }
                                 }
-                            } if (Preference.getBoolean(getApplicationContext(),
-                                            Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
-                                    .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                    && Preference
-                                    .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
-                                    .equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
-                                Log.d(TAG, "mobile data lock disabled" + Preference
-                                        .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
-                                Log.d(TAG, "mobile data lock disabled");
-                                Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
-                                        30000);
-                                Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
-                                stopService(intentLock);
-                                Intent changeLockTask = new Intent(
-                                        Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                                getApplicationContext().sendBroadcast(changeLockTask);
                             }
-                    }
+                        } if (Preference.getBoolean(getApplicationContext(),
+                                        Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) &&
+                                Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
+                                && Preference.getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
+                                .equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                            Log.d(TAG, "mobile data lock disabled" + Preference
+                                    .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
+                            Log.d(TAG, "mobile data lock disabled");
+                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
+                                    30000);
+                            Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
+                            stopService(intentLock);
+                            Intent changeLockTask = new Intent(
+                                    Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                            getApplicationContext().sendBroadcast(changeLockTask);
+                        }
+                }
 
-                        @Override public void onLost(Network network) {
-                            if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                    && !CommonUtils.isMobileDataEnabled(getApplicationContext())
-                                    && authorizedSSID == null && !CommonUtils.isAirplaneModeOn(getApplicationContext())
-                                    && Preference.getBoolean(getApplicationContext(),
-                                    Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
-                                    .isSimAvailable(getApplicationContext())) {
-                                Log.d(TAG, "mobile data lock enabled");
-                                Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
-                                        Toast.LENGTH_LONG).show();
-                                Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                                        Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                                Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
-                                        30000);
-                                enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                            }
+                    @Override
+                    public void onLost(Network network) {
+                        if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
+                                && !CommonUtils.isMobileDataEnabled(getApplicationContext())
+                                && authorizedSSID == null && !CommonUtils.isAirplaneModeOn(getApplicationContext())
+                                && Preference.getBoolean(getApplicationContext(),
+                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
+                                .isSimAvailable(getApplicationContext())) {
+                            Log.d(TAG, "mobile data lock enabled");
+                            Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
+                                    Toast.LENGTH_LONG).show();
+                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                    Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
+                                    30000);
+                            enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
                         }
                     }
+                }
             );
-
         }
         Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
     }
@@ -274,6 +283,21 @@ public class AgentForegroundService extends Service {
         }
         Notification notification = notificationBuilder.build();
         startForeground(SERVICE_ID, notification);
+
+        // Registering the broadcast reliever for firewall VPN shutdown by user
+        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
+        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        registerReceiver(firewallStatusReciever, intentFilter);
+
+        scheduleAppUsageAlarm();
+    }
+
+    private void scheduleAppUsageAlarm() {
+        Intent intent = new Intent(this, AppUsageAlarmService.class);
+        intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+        PendingIntent pendingIntent = PendingIntent.getService(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+        AlarmManager alarmManager = (AlarmManager) this.getSystemService(Context.ALARM_SERVICE);
+        alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, System.currentTimeMillis(), 1000 * 60 * 2, pendingIntent);
     }
 
     @Override
@@ -351,6 +375,14 @@ public class AgentForegroundService extends Service {
                     bluetoothStatusReceiver = new BluetoothStatusReceiver();
                     registerReceiver(bluetoothStatusReceiver, intentFilter);
                     break;
+                case Constants.FIREWALL.FIREWALL_RESTART_SERVICE_CALL:
+                    if (!CommonUtils.isConnectedToVPN(this)) {
+                        Intent ringInt = new Intent(this, FirewallStatusActivity.class);
+                        ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
+                        this.startActivity(ringInt);
+                    }
+                    break;
                 case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION:
                     if (bluetoothStatusReceiver != null) {
                         unregisterReceiver(bluetoothStatusReceiver);
@@ -378,6 +410,17 @@ public class AgentForegroundService extends Service {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
             startService(serviceIntent);
         }
+
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+            Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+            startService(locationServiceIntent);
+        }
+
+        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
+        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        registerReceiver(firewallStatusReciever, intentFilter);
 
         isServiceRunning = true;
         mHandler.post(syncMessages);

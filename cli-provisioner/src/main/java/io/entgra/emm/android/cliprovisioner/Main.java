@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) 2019, Entgra (pvt) Ltd. (http://entgra.io)
+ *  Copyright (c) 2020, Entgra (pvt) Ltd. (http://entgra.io)
  *
  *  All Rights Reserved.
  *
@@ -53,9 +53,10 @@ public class Main {
     private static final String ALPHA_NUMERIC_STRING = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private static final String COMMA_DELIMITER = ",";
     private static final String TOOLS_DISTRIBUTION = "platform-tools.zip";
-    private static String OS = System.getProperty("os.name").toLowerCase();
+    private static final String OS = System.getProperty("os.name").toLowerCase();
     private static String kmUrl = null;
     private static String ADB_TOOL = "adb";
+    private static String JRE = null;
 
     public static void main(String[] args) throws Exception {
         String recordsFile = null;
@@ -65,21 +66,45 @@ public class Main {
         String adminPassword = null;
         String appIdentifier = "io.entgra.iot.agent";
         HashMap<String, Enrollment> records = null;
-        switch (args.length) {
-            case 7:
-                appIdentifier = args[6];
-            case 6:
-                ownership = args[5];
-            case 5:
-                adminPassword = args[4];
-            case 4:
-                adminUserName = args[3];
-            case 3:
-                gwUrl = args[2];
-            case 2:
-                kmUrl = args[1];
-            case 1:
-                recordsFile = args[0];
+
+        for ( int i = 0; i < args.length; i++ ) {
+            switch (args[i]) {
+                case "-sl":
+                    i++;
+                    recordsFile = args[i];
+                    break;
+                case "-km":
+                    i++;
+                    kmUrl = args[i];
+                    break;
+                case "-gw":
+                    i++;
+                    gwUrl = args[i];
+                    break;
+                case "-u":
+                    i++;
+                    adminUserName = args[i];
+                    break;
+                case "-p":
+                    i++;
+                    adminPassword = args[i];
+                    break;
+                case "-o":
+                    i++;
+                    ownership = args[i];
+                    break;
+                case "-a":
+                    i++;
+                    appIdentifier = args[i];
+                    break;
+                case "-j":
+                    i++;
+                    JRE = args[i];
+                    break;
+                default:
+                    System.out.println("Error, un recognized argument " + args[i]);
+            }
+
         }
 
         if (recordsFile != null) {
@@ -192,7 +217,7 @@ public class Main {
             System.out.println("* Allow fingerprint for debugging");
             System.out.println("=======================================");
             System.out.print(">> Press enter key to continue...");
-            System.in.read();
+            System.console().readLine();
             System.out.println();
             String selectedDeviceId;
             String[] respLines;
@@ -216,7 +241,7 @@ public class Main {
                     "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
 
             System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue");
-            System.in.read();
+            System.console().readLine();
             System.out.println();
 
             respLines = executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
@@ -320,11 +345,11 @@ public class Main {
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s",
                             selectedDeviceId, "reboot");
                     System.out.print("\n>>> Press enter key to continue once device is rebooted...");
-                    System.in.read();
+                    System.console().readLine();
                     executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
                             "start", "-n", appIdentifier + "/io.entgra.iot.agent.CLIProvisioningActivity");
                     System.out.print("\n>>> Allow runtime permission in the device screen and Press enter key to continue...");
-                    System.in.read();
+                    System.console().readLine();
                 }
             }
 
@@ -335,6 +360,10 @@ public class Main {
                         appIdentifier + "/org.wso2.iot.agent.services.AgentDeviceAdminReceiver");
             }
 
+            System.out.print("\nDo you want to provide a name for the device? " +
+                    "Press [enter] to use default: ");
+            String customDeviceName = System.console().readLine();
+
             String apiCredentials = OauthUtil.createApiApplication(gwUrl + "/api-application-registration/register", enrollment.getUserName(), password);
             Token token = OauthUtil.generateToken(gwUrl + "/token", apiCredentials, enrollment.getUserName(), password, "");
             System.out.println("\nEnrolling agent...");
@@ -342,6 +371,8 @@ public class Main {
             executeCommand("platform-tools" + File.separator + ADB_TOOL, "-s", selectedDeviceId, "shell", "am",
                     "broadcast", "-a", "io.entgra.iot.agent.cliprovision.START_ENROLLMENT",
                     "--es", "serverUrl", "\"" + gwUrl + "\"",
+                    "--es", "serverUrl", "\"" + gwUrl + "\"",
+                    "--es", "customDeviceName", "\"" + customDeviceName + "\"",
                     "--es", "adminToken", "\"" + token.getAccessToken() + "\"",
                     "--es", "ownership", "\"" + ownership.toUpperCase() + "\"");
             System.out.println("------------------------------\n\n");
@@ -360,6 +391,9 @@ public class Main {
 
     private static String executeCommand(String... cmd) {
         ProcessBuilder processBuilder = new ProcessBuilder();
+        if (JRE != null) {
+            processBuilder.environment().put("JAVA_HOME", JRE);
+        }
         processBuilder.command(cmd);
         StringBuilder sb = new StringBuilder();
         try {
@@ -406,8 +440,10 @@ public class Main {
         ZipFile zipFile = new ZipFile(TOOLS_DISTRIBUTION);
         zipFile.extractAll(Paths.get("").toAbsolutePath().toString());
         System.out.println("Tools extracted");
-        Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxr-xr-x");
-        Files.setPosixFilePermissions(Paths.get("platform-tools", ADB_TOOL), permissions);
+        if (!OS.contains("win")) {
+            Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxr-xr-x");
+            Files.setPosixFilePermissions(Paths.get("platform-tools", ADB_TOOL), permissions);
+        }
     }
 
     private static String addUser(UserAdminStub userAdminStub, Enrollment enrollment) throws Exception {

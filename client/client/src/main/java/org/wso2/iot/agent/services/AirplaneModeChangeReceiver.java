@@ -28,6 +28,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.UserManager;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -39,14 +40,12 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import static android.os.UserManager.DISALLOW_SAFE_BOOT;
-
 public class AirplaneModeChangeReceiver extends BroadcastReceiver {
 
     private static final String TAG = AirplaneModeChangeReceiver.class.getSimpleName();
 
-
-    @Override public void onReceive(Context context, Intent intent) {
+    @Override
+    public void onReceive(Context context, Intent intent) {
         if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
                 Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
                 !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
@@ -62,7 +61,7 @@ public class AirplaneModeChangeReceiver extends BroadcastReceiver {
 
                     // Disallowing Safe Boot
                     setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
-                            DISALLOW_SAFE_BOOT, true);
+                            UserManager.DISALLOW_SAFE_BOOT, true);
                 }
                 Log.w(TAG, "Device Locked");
                 Log.d(TAG,"airplane mode lock enabled");

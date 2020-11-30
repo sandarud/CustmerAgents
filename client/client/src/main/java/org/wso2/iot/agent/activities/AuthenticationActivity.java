@@ -40,6 +40,8 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.Editable;
@@ -85,6 +87,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -432,7 +435,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         } else if (Constants.SKIP_DEVICE_ADMIN) {
             String message = "Device admin functionalities are disabled.";
             Log.w(TAG, message);
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             checkManifestPermissions();
         } else {
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
@@ -667,14 +669,23 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     CommonDialogUtils.stopProgressDialog(progressDialog);
                     CommonDialogUtils.showNetworkUnavailableMessage(this);
                 }
-
             } else {
                 startDeviceAdminPrompt();
             }
-        } else if (deviceType != null) {
-            checkManifestPermissions();
+            return;
         }
 
+        if (deviceType == null) {
+            final AlertDialog.Builder builder =
+                    CommonDialogUtils.getAlertDialogWithOneButton(this,
+                            getResources().getString(R.string.error_no_device_type),
+                            getResources().getString(R.string.button_ok),
+                            null
+                    );
+            new Handler(Looper.getMainLooper()).post(builder::show);
+            return;
+        }
+        checkManifestPermissions();
     }
 
     /**
@@ -882,33 +893,48 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                             JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
                             for (int i = 0; i < configList.length(); i++) {
                                 JSONObject param = new JSONObject(configList.get(i).toString());
-                                if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().equals(
-                                        Constants.PreferenceFlag.NOTIFIER_TYPE)) {
-                                    String type = param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim();
-                                    if (type.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
-                                        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
-                                                Constants.NOTIFIER_FCM);
+                                String prefConfigKey = param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_KEY).trim();
+                                String value = null;
+                                if (param.has(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)) {
+                                    value = param.getString(Constants.PreferenceFlag
+                                            .SHARED_PREF_CONFIG_VALUE).trim();
+                                }
+                                if (Constants.PreferenceFlag.NOTIFIER_TYPE.equals(prefConfigKey)) {
+                                    if (value.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
+                                        Preference.putString(this, Constants.PreferenceFlag
+                                                .NOTIFIER_TYPE,Constants.NOTIFIER_FCM);
                                     } else {
-                                        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE,
-                                                Constants.NOTIFIER_LOCAL);
+                                        Preference.putString(this, Constants.PreferenceFlag
+                                                .NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
                                     }
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_FREQUENCY) && !param.getString(
-                                        Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
-                                    Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                                            Integer.parseInt(param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim()));
-                                } else if (param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_KEY).trim().
-                                        equals(Constants.PreferenceFlag.SHARED_PREF_GCM)) {
-                                    Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_SENDER_ID,
-                                            param.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE).trim());
-                                } else if (param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).equals(Constants.SERVER_VERSION)) {
-                                    String version = param.getString(Constants.PreferenceFlag
-                                            .SHARED_PREF_CONFIG_VALUE);
-                                    if (!TextUtils.isEmpty(version)) {
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_FREQUENCY.equals(prefConfigKey)
+                                        && !param.getString(Constants.PreferenceFlag
+                                        .SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
+                                    Preference.putInt(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_FREQUENCY,Integer.parseInt(value));
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_GCM.equals(prefConfigKey)) {
+                                    Preference.putString(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_SENDER_ID,value);
+                                } else if (Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME_REQUIRED
+                                        .equals(prefConfigKey)) {
+                                    Preference.putBoolean(this, Constants.PreferenceFlag
+                                            .SHARED_PREF_DEVICE_NAME_REQUIRED, Boolean.valueOf(value));
+                                } else if (Constants.SERVER_VERSION.equals(prefConfigKey)) {
+                                    if (!TextUtils.isEmpty(value)) {
                                         Preference.putInt(this, Constants.SERVER_VERSION,
-                                                CommonUtils.getServerVersionCode(version));
+                                                CommonUtils.getServerVersionCode(value));
                                     }
+                                } else if (Constants.LOCATION_PUBLISH_FREQUENCY.equals(prefConfigKey)){
+                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
+                                            Integer.parseInt(value));
+                                } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(prefConfigKey)){
+                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
+                                            Boolean.valueOf(value));
+                                } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(prefConfigKey)){
+                                    Preference.putBoolean(this,Constants.PreferenceFlag
+                                                    .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
+                                    CommonUtils.checkFirewallRequirement(this);
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -946,6 +972,12 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             if (CommonUtils.isServiceNotRunning(this, LocationService.class)) {
                 Intent serviceIntent = new Intent(this, LocationService.class);
                 startService(serviceIntent);
+            }
+            if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                    .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                    .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+                Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+                startService(locationServiceIntent);
             }
             loadNextActivity();
         }

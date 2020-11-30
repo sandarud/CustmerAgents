@@ -49,6 +49,7 @@ public class Constants {
 
     public static final String[] APPS_HIDE_ON_KIOSK = BuildConfig.APPS_HIDE_ON_KIOSK;
 
+    public static final boolean STORE_DEVICE_LOCATION_CONTINUOUSLY = BuildConfig.STORE_DEVICE_LOCATION_CONTINUOUSLY;
     public static final boolean DISCLAIMER_ENABLED = BuildConfig.DISCLAIMER_ENABLED;
     public static final boolean SYSTEM_APP_ENABLED = BuildConfig.SYSTEM_APP_ENABLED;
     public static final boolean ALLOW_ROOTED = BuildConfig.ALLOW_ROOTED;
@@ -75,6 +76,8 @@ public class Constants {
     public static final float SERVER_API_VERSION = BuildConfig.SERVER_API_VERSION;
     public static final String SERVER_VERSION = "serverVersion";
     public static final String LICENSE_TEXT = "androidEula";
+    public static final String IS_CONTINUOUS_LOCATION_ENABLED = "isContinuousLocationEnabled";
+    public static final String LOCATION_PUBLISH_FREQUENCY = "locationPublishFrequency";
     public static final String DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss";
     public static final String SYSTEM_APP_SERVICE_START_ACTION = "org.wso2.iot.system.service.START_SERVICE";
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
@@ -141,6 +144,7 @@ public class Constants {
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.ACCESS_COARSE_LOCATION,
             Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_CONTACTS};
 
@@ -160,6 +164,7 @@ public class Constants {
     public static final String AT_SYMBOL = "@";
     public static final String COMMA_SYMBOL = ",";
     public static final String UNDERSCORE_SYMBOL = "_";
+    public static final String LIST_SYMBOL = "\\[(.*)\\]";
     public static final String DEVICE_LOCK_NOTICE = "Device is locked until next operation time!";
     @SuppressWarnings("ConstantConditions")
     public static final String SERVER_APP_ENDPOINT = org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE
@@ -177,7 +182,9 @@ public class Constants {
     public static final String IS_REGISTERED_ENDPOINT = "/status";
     public static final String UNREGISTER_ENDPOINT = REGISTER_ENDPOINT;
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
+    public static final String DEVICE_LOCATION_ENDPOINT = "/api/device-mgt/android/v1.0/admin/devices/location/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
+    public static final String OPERATIONS_ENDPOINT  = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
     public final static String API_APPLICATION_CONTEXT =
             "/api-application-registration";
@@ -216,6 +223,18 @@ public class Constants {
     public static final String OFFLINE_UNREGISTER_KEY = "offlineUnregisterKey";
     public static final String CONFIRM_INTENT = "confirmIntent";
     public static final String LOCK_CODE = "lockCode";
+    public static final String CORRECTIVE_POLICY_PREFIX = "POL_ID:";
+    public static final int CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION = 3;
+    public static final String APPLIED_CORRECTIVE_POLICY_PREFIX = "APPLIED_COR_POL_ID:";
+    public static final String APPLIED_CORRECTIVE_POLICY_IDS = "COR_POL_IDS";
+    public static final String GEO_EXIT_ACTIONS = "GEO_EXIT_ACTIONS";
+    public static final String GEO_ENTER_ACTIONS = "GEO_ENTER_ACTIONS";
+    public static final String FENCE_IN = "Fence In";
+    public static final String FENCE_OUT = "Fence Out";
+    public static final String APPLIED_GEOFENCE_POLICY = "APPLIED_GEO_POLICY";
+    public static final String CORRECTIVE_EMAIL = "CORRECTIVE_EMAIL";
+    public static final String CORRECTIVE_EMAIL_ENABLED = "EMAIL_ENABLED";
+    public static final String APPLIED_GEOFENCE_POLICY_ID = "GEO_POL_ID";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -240,6 +259,8 @@ public class Constants {
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID = 4;
     public static final int CHANGE_PASSCODE_NOTIFICATION_ID_WP = 5;
     public static final int DEVICE_LOCK_NOTIFICATION_ID = 3;
+    public static final int APP_SCREEN_USAGE_VIOLATION_ID = 6;
+    public static final int APP_DATA_USAGE_VIOLATION_ID = 7;
     public static final String NOTIFIER_TYPE_KEY = "type";
     public static final String NOTIFIER_FREQUENCY_VALUE_KEY = "value";
     public static final String VIDEO_PLAYBACK_PAYLOAD = "video_playback_payload";
@@ -256,6 +277,7 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
+    public static final String IS_FIREWALL_ENABLED_CONFIG = "isVPNEnabled";
 
     /**
      * Device certificates.
@@ -297,9 +319,12 @@ public class Constants {
     public static final int ADMIN_ENABLE_INFO_REQUEST_CODE = 319;
     public static final int GOOGLE_USER_REGISTER_REQUEST_CODE = 320;
     public static final int ACCESSIBILITY_REQUEST_CODE = 321;
-    public static final int SERVER_TIME_REQUEST_CODE = 321;
+    public static final int SERVER_TIME_REQUEST_CODE = 322;
     public static final int IME_REQUEST_CODE = 323;
     public static final int DEVICE_LOCK_SETTINGS_REQUEST_CODE = 324;
+    public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
+    public static final int GEOFENCE_OPERATION_REQUEST_CODE = 326;
+    public static final int DEVICE_LOCATION_REQUEST_CODE = 327;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -322,6 +347,9 @@ public class Constants {
     public static final String BLUETOOTH_DEVICES = "bluetooth-devices";
     public static final String WHITELIST = "WHITELIST";
     public static final String BLACKLIST = "BLACKLIST";
+
+    //Geofence
+    public static final int GEOFENCE_OPERATION = 1800;
 
     /**
      * Log publishers
@@ -403,6 +431,7 @@ public class Constants {
         public static final String CLEAR_PASSWORD = "CLEAR_PASSWORD";
         public static final String WIPE_DATA = "WIPE_DATA";
         public static final String APPLICATION_LIST = "APPLICATION_LIST";
+        public static final String APP_USAGE = "APP_USAGE";
         public static final String SERVER_VERSION = "SERVER_VERSION";
         public static final String CHANGE_LOCK_CODE = "CHANGE_LOCK_CODE";
         public static final String INSTALL_APPLICATION = "INSTALL_APPLICATION";
@@ -469,6 +498,7 @@ public class Constants {
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
+        public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
@@ -510,6 +540,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
+        public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -517,6 +548,7 @@ public class Constants {
         public static final String REMOTE_LOGCAT = "REMOTE_LOGCAT";
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
+        public static final String CHAT = "CHAT";
 
         // SSL cert installation
         public static final String INSTALL_CERT = "INSTALL_CERT";
@@ -526,6 +558,14 @@ public class Constants {
         public static final String DEFAULT_CERT_NAME = "User Certificate";
 
         public static final String CORRECTIVE_POLICY = "CORRECTIVE_POLICY";
+        public static final String POLICY_ACTIONS = "POLICY_ACTIONS";
+        public static final String CORRECTIVE_ACTION_POLICY = "POLICY_ACTION";
+
+        //Geofence Operation
+        public static final String GEOFENCE = "GEOFENCE_POLICY";
+        public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
+        public static final String EVENT_CONFIG = "EVENT_CONFIG";
+        public static final String EVENT_REVOKE = "EVENT_REVOKE";
 
         private Operation() {
             throw new AssertionError();
@@ -595,6 +635,7 @@ public class Constants {
         public static final String BT_TETHERING_ENABLED = "BT_TETHERING_ENABLED";
         public static final String USB_TETHERING_ENABLED = "USB_TETHERING_ENABLED";
         public static final String IMSI = "IMSI";
+        public static final String IMSI_AT_ENROLLMENT = "IMSI_AT_ENROLLMENT";
         public static final String MODEL = "DEVICE_MODEL";
         public static final String VENDOR = "VENDOR";
         public static final String OS = "OS_VERSION";
@@ -711,6 +752,9 @@ public class Constants {
         public static final String ALTITUDE = "altitude";
         public static final String TIME_STAMP = "timeStamp";
         public static final String DISTANCE = "distance";
+        public static final String LOCATION = "location";
+        public static final String LOCATIONS = "locations";
+        public static final String DEVICE_LOCATION_TIME_STAMP = "timestamp";
 
         private LocationInfo() {
             throw new AssertionError();
@@ -753,9 +797,17 @@ public class Constants {
         public static final String SERVER_PORT = "serverPort";
         public static final String PROTOCOL = "serverProtocol";
         public static final String APPLIED_POLICY = "appliedPolicy";
+        public static final String CHECK_POLICY_VIOLATION_REVOKE = "checkPolicyViolationRevoke";
         public static final String IS_AGREED = "isAgreed";
         public static final String NOTIFIER_TYPE = "notifierType";
         public static final String FIRMWARE_UPGRADE_INITIATED_AT = "firmwareUpgradeInitiatedAt";
+        public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+        public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+        public static final String FIRMWARE_UPGRADE_IS_AUTOMATIC = "isAutomaticFirmwareUpgrade";
+        public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
         public static final String DOWNLOAD_INITIATED_AT = "downloadInitiatedAt";
         public static final String INSTALLATION_INITIATED_AT = "installationInitiatedAt";
         public static final String UNINSTALLATION_INITIATED_AT = "uninstallationInitiatedAt";
@@ -769,6 +821,8 @@ public class Constants {
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
+        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
+        public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
@@ -797,12 +851,13 @@ public class Constants {
         public static final String APP_UNINSTALL_CODE = "appUninstallOperationCode";
         public static final String APP_UNINSTALL_STATUS = "appUnInstallStatus";
         public static final String APP_UNINSTALL_FAILED_MESSAGE = "appUnInstallFailedMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
-        public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
         public static final String VIDEO_PLAY_OPERATION = "videoPlayOperation";
         public static final String VPN_STATUS = "vpnStatus";
 
+        public static final String APP_USAGE_TYPE = "appUsageType";
         public static final String VIOLATE_APPS_DATA = "violateAppsData";
+        public static final String DATA_USAGE_BLOCKED_APPS = "DATA_USAGE_BLOCKED_APPS";
+        public static final String BLOCK_SCREEN_VIOLATE_APPS = "blockScreenViolateApps";
         public static final String USAGE_START_TIME = "usageStartTime";
         public static final String MONTH_USAGE_START_TIME = "MonthUsageStartTime";
         public static final String APP_USAGE_TIME_POLICY_PAYLOAD = "AppUsageTimePolicyPayload";
@@ -813,6 +868,13 @@ public class Constants {
         public static final String APP_USAGE_TIME_REGISTER_ACTION = "APP_USAGE_TIME_REGISTER_ACTION";
         public static final String APP_USAGE_TIME_UNREGISTER_ACTION = "APP_USAGE_TIME_UNREGISTER_ACTION";
         public static final String DETECT_FOREGROUND_EVENT = "DetectForegroundEvent";
+        public static final String DATA_USAGE_START_TIME = "DataUsageStartTime";
+        public static final String VIOLATE_DATA_USAGE_APPS = "violateDataUsageApps";
+        public static final String BLOCK_DATA_VIOLATE_APPS = "blockDataViolateApps";
+        public static final String GLOBAL_SCREEN_USAGE_START_TIME = "globalScreenUsageStartTime";
+        public static final String GLOBAL_SCREEN_USAGE_VIOLATE_LIST = "globalScreenUsageViolateList";
+        public static final String GLOBAL_NETWORK_USAGE_START_TIME = "globalNetworkUsageStartTime";
+        public static final String GLOBAL_NETWORK_USAGE_VIOLATE = "globalNetworkUsageViolate";
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
@@ -822,6 +884,8 @@ public class Constants {
         public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
         public static final String SSID ="ssid";
+        public static final String WIFI_PASSWORD ="password";
+        public static final String WIFI_TYPE ="type";
 
         public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
 
@@ -841,8 +905,16 @@ public class Constants {
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
         public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
+        public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
 
+        public static final String CHAT_LIST = "CHAT_LIST";
+        public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
+        public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
+        public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
+        public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
+        public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
+        public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1039,6 +1111,24 @@ public class Constants {
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
 
+    //Operation Results
+    public static final String OPERATION_TYPE = "type";
+    public static final String OPERATION_STATUS = "status";
+    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
+    public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_ID = "firmwareUpgradeResponseId";
+    public static final String FIRMWARE_UPGRADE_RESPONSE_STATUS = "firmwareUpgradeResponseStatus";
+    public static final String IS_AUTOMATIC_FIRMWARE_UPGRADE = "isAutomaticFirmwareUpgrade";
+    public static final String FIRMWARE_UPGRADE_AUTOMATIC_RETRY = "autoRetry";
+    public static final String OPERATION_VALUE_NULL = "null";
+    public static final String OPERATION_INSTALL = "install";
+    public static final String OPERATION_UNINSTALL = "uninstall";
+
+
+
+
     //APPLICATION MANAGER
     public static final String APPLICATION_MGR_DOWNLOAD_LOCATION = "/Download/";
     public static final String APP_FILE_SUFFIX = "-app.apk";
@@ -1049,9 +1139,17 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.UNINSTALL_RESULT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
+    public static final String VPN_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_VPN";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";
+
+    //ENTERPRISE FACTORY RESET PROTECTION
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN = "factoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_ADMIN_DISABLE = "disableFactoryResetProtectionAdmin";
+    public static final String ENTERPRISE_FACTORY_RESET_PROTECTION_PAYLOAD_KEY = "enterpriseFactoryResetProtectionEmailInfo";
+    public static final String ANDROID_GMS_PACKAGE = "com.google.android.gms";
+    public static final String ANDROID_GMS_FRP_CONFIG_CHANGED_INTENT_ACTION = "com.google.android.gms.auth.FRP_CONFIG_CHANGED";
 
     //Data Usage Reset Time
     public static final String RESET_TIME = "00:00";
@@ -1071,6 +1169,15 @@ public class Constants {
         public static final String FILE_BROWSER_DATA = "FILE_BROWSER_DATA";
     }
 
+    public static final class FIREWALL {
+        public static final String FIREWALL_PACKAGE = "eu.faircode.netguard";
+        public static final String FIREWALL_RESTART_BROADCAST = "eu.faircode.netguard.Restart";
+        public static final String FIREWALL_RESTART_SERVICE_CALL = "eu.faircode.netguard.service.call";
+        public static final String FIREWALL_SERVICE_COMMAND = "io.entgra.firewall.ChangePolicy";
+        public static final String FIREWALL_SERVICE_ACTION = "eu.faircode.netguard.POLICY_ACTION";
+
+    }
+
     public static final class ServerVersion {
         public static final int IOTS_350 = 350;
         public static final int IOTS_380 = 380;
@@ -1079,4 +1186,101 @@ public class Constants {
     // Secure browser
     public static final String ENTGRA_BROWSER_INTENT_ACTION = "io.entgra.entgrabrowser.service.BrowserService";
     public static final String ENTGRA_BROWSER_PACKAGE = "io.entgra.entgrabrowser";
+
+    // Remote Chat
+    public static final String USER = "USER";
+    public static final String ADMIN = "ADMIN";
+    public static final String REMOTE_CHAT_REQUEST_ENDPOINT = "/request-chat";
+
+    // App usage policy related constants
+    public static final String GLOBAL_SCREEN_USAGE_ENABLE = "isGlobalScreenUsageEnabled";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME = "globalScreenAllowedTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOWED_TIME_TYPE = "globalScreenAllowedTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME_TYPE = "globalScreenPeriodTimeType";
+    public static final String GLOBAL_SCREEN_USAGE_PERIOD_TIME = "globalScreenPeriodTime";
+    public static final String GLOBAL_SCREEN_USAGE_ALLOW_BLOCK_ENABLE = "globalScreenAllowBlock";
+
+    public static final String GLOBAL_NETWORK_USAGE_ENABLE = "isGlobalNetworkUsageEnabled";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA = "globalNetworkAllowedData";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOWED_DATA_TYPE = "globalNetworkAllowedDataType";
+    public static final String GLOBAL_NETWORK_USAGE_NETWORK_TYPE = "globalNetworkConnectionType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME_TYPE = "globalNetworkPeriodTimeType";
+    public static final String GLOBAL_NETWORK_USAGE_PERIOD_TIME = "globalNetworkPeriodTime";
+    public static final String GLOBAL_NETWORK_USAGE_ALLOW_VPN_ENABLE = "globalNetworkAllowVpn";
+
+    public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
+    public static final String BLOCK_NET_USAGE_ENABLE = "isBlockNetUsageEnabled";
+    public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
+    public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
+    public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
+    public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
+    public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
+    public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
+    public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
+    public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
+    public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
+    public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String NETWORK_USAGE_BILLING_DATE = "appsNetworkUsageDataBillingDate";
+    public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
+    public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";
+    public static final String NETWORK_USAGE_ALLOWED_DATA_TYPE = "allowedDataType";
+    public static final String NETWORK_USAGE_NETWORK_TYPE = "networkType";
+    public static final String APP_USAGE_PACKAGE_NAME = "packageName";
+    public static final String APP_USAGE_PERIOD_TIME = "periodTime";
+    public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
+    public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
+    public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
+    public static final String APPLY_APP_USAGE_POLICY = "eu.faircode.netguard.APPLY_APP_USAGE_POLICY";
+    public static final String REMOVE_APP_USAGE_POLICY = "eu.faircode.netguard.REMOVE_APP_USAGE_POLICY";
+
+    /**
+     * Geofence operation specific constants.
+     */
+    public static final class GeoFence {
+        public GeoFence() {
+            throw new AssertionError();
+        }
+        public static final String GEOFENCE_NOTIFICATION_TAG = "geofence_install_request";
+        public static final String LONGITUDE = "longitude";
+        public static final String LATITUDE = "latitude";
+        public static final String RADIUS = "radius";
+        public static final String FENCE_NAME = "name";
+        public static final String FENCE_EXPIRATION_MILLIS = "EXPIRE_TIME";
+        public static final String GEOFENCE_LIST = "FENCE_LIST";
+        public static final String GEOFENCE_PAYLOAD = "GEOFENCE_PAYLOAD";
+        public static final String FENCE_ID = "id";
+        public static final String FENCE_ID_PREFIX = "FENCE_";
+        public static final String COMPLIANCE_POLICY_ID = "compliancePolicyId";
+        public static final String CORRECTIVE_POLICY_ID = "correctivePolicyId";
+        public static final String TRANSITION_ENTER = "TRANSITION_ENTER";
+        public static final String TRANSITION_EXIT = "TRANSITION_EXIT";
+        public static final String LAST_GEO_TRANSITION_TYPE = "LAST_GEO_TRANSITION";
+        public static final String TRANSITION_DETECTION = "GEO_TRANSITION";
+        public static final String TRANSITION_TYPE = "TRANSITION_TYPE";
+        public static final String FENCE_DATA = "FENCE_DATA";
+        public static final String FENCE_EVENTS = "FENCE_EVENTS";
+        public static final String IN_FENCE = "IN_FENCE";
+        public static final String TRANSITION_STAT = "TRANSITION_STAT";
+        public static final String EVENT_IN = "IN";
+        public static final String EVENT_OUT = "OUT";
+        public static final String EVENT_STAT = "STAT";
+        public static final int FENCE_IN = -5;
+        public static final int FENCE_OUT = 5;
+    }
+
+    public static final class Event {
+        public Event() {
+            throw new AssertionError();
+        }
+        public static final String SOURCE = "eventSource";
+        public static final String GEOFENCE_EVENT = "GEOFENCE";
+        public static final String EVENT_DEFINITION = "eventDefinition";
+        public static final String EVENT_TRIGGERS = "eventTriggers";
+        public static final String DEFINITION_ID = "id";
+        public static final String EVENT_LOGIC = "eventLogic";
+        public static final String EVENT_ACTIONS = "actions";
+        public static final String ACTION_TYPE = "actionType";
+        public static final String ACTION_TYPE_MAIL = "MAIL";
+        public static final String ACTION_TYPE_POLICY = "POLICY";
+    }
 }

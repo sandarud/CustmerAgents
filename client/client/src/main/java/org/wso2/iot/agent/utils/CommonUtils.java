@@ -35,13 +35,11 @@ import android.app.admin.DevicePolicyManager;
 import android.app.usage.NetworkStats;
 import android.app.usage.NetworkStatsManager;
 import android.app.usage.UsageEvents;
-import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
@@ -49,6 +47,8 @@ import android.content.res.Resources;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.RemoteException;
@@ -64,10 +64,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.JsonGenerationException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
@@ -83,6 +87,8 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
@@ -92,6 +98,7 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.EventRevokeHandler;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.PolicyRevokeHandler;
@@ -106,7 +113,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Method;
+import java.net.NetworkInterface;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -120,8 +127,13 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
 
@@ -393,6 +405,42 @@ public class CommonUtils {
      */
     public static void revokeCorrectivePolicy(Context context, String appliedCorrectivePolicy)
             throws AndroidAgentException {
+        revokePolicy(context, appliedCorrectivePolicy);
+        Preference.removePreference(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+        Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                appliedCorrectivePolicy);
+    }
+
+    /**
+     * Revoke corrective policies attached with operation
+     * @param context application context
+     * @param appliedCorrectivePolicy applied corrective policy bundle to be revoked
+     * @param key preference key of the specific corrective policy bundle to be revoked
+     * @throws AndroidAgentException is thrown when there is an error while revoking applied
+     * corrective policy bundle
+     */
+    public static void revokeCorrectivePolicy(Context context, String appliedCorrectivePolicy,
+                                              String key)
+            throws AndroidAgentException {
+        revokePolicy(context, appliedCorrectivePolicy);
+        Set<String> policyIds = Preference
+                .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
+        if (policyIds.contains(key)) {
+            policyIds.remove(key);
+            Preference.putStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS, policyIds);
+        }
+        Preference.removePreference(context, key);
+    }
+
+    /**
+     * Handle revoke of any corrective policy
+     * @param context application context
+     * @param appliedCorrectivePolicy applied corrective policy bundle to be revoked
+     * @throws AndroidAgentException is thrown when there is an error while revoking applied
+     * corrective policy bundle
+     */
+    private static void revokePolicy (Context context, String appliedCorrectivePolicy)
+            throws AndroidAgentException {
         PolicyRevokeHandler revokeHandler = new PolicyRevokeHandler(context);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -404,23 +452,18 @@ public class CommonUtils {
                             constructCollectionType(List.class, Operation.class));
             for (Operation op : appliedCorrectivePolicyOperations) {
                 if (!Constants.Operation.ENROLLMENT_APP_INSTALL.equals(op.getCode())
-                        && !Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
+                    && !Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
                     op = operationsMapper.getOperation(op);
                     revokeHandler.revokeExistingPolicy(op);
                 }
             }
         } catch (IOException e) {
             String msg = "Error occurred while parsing corrective policy bundle stream to " +
-                    "revoke corrective policy.";
+                         "revoke corrective policy.";
             Log.e(TAG, msg);
             throw new AndroidAgentException(msg, e);
-
         }
-        Preference.removePreference(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
-        Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
-                appliedCorrectivePolicy);
     }
-
     /**
      * Clear client credentials.
      *
@@ -429,6 +472,19 @@ public class CommonUtils {
     public static void clearClientCredentials(Context context) {
         Preference.removePreference(context, Constants.CLIENT_ID);
         Preference.removePreference(context, Constants.CLIENT_SECRET);
+    }
+
+    public static void messageFirewallService(Context context, String operation, String payload) {
+        Intent intent = new Intent(operation);
+        Intent explicitIntent = createExplicitFromImplicitIntent(context, intent);
+        if (explicitIntent != null) {
+            intent = explicitIntent;
+        }
+        if (payload != null) {
+            intent.putExtra(Constants.INTENT_EXTRA_OPERATION_PAYLOAD, payload);
+        }
+        intent.setPackage(Constants.FIREWALL.FIREWALL_PACKAGE);
+        context.startService(intent);
     }
 
     /**
@@ -457,25 +513,21 @@ public class CommonUtils {
                 if (Constants.Operation.UPGRADE_FIRMWARE.equals(operation)) {
                     try {
                         JSONObject upgradeData = new JSONObject(command);
-                        if (upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry)) && Preference.hasPreferenceKey(context, context
-                                .getResources().getString(R.string.is_automatic_firmware_upgrade))) {
-                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context, context
-                                    .getResources().getString(R.string.is_automatic_firmware_upgrade));
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), isFirmwareUpgradeAutoRetry);
+                        if (upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)
+                                && Preference.hasPreferenceKey(context,
+                                Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC)) {
+                            boolean isFirmwareUpgradeAutoRetry = Preference.getBoolean(context,
+                                    Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY,
+                                    isFirmwareUpgradeAutoRetry);
                             command = upgradeData.toString();
                             Log.d(TAG, "Updated payload: " + command);
-                        } else if (!upgradeData.isNull(context.getResources()
-                                .getString(R.string.firmware_upgrade_automatic_retry))) {
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), upgradeData.getBoolean(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry)));
+                        } else if (!upgradeData.isNull(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY)) {
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC,
+                                    upgradeData.getBoolean(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY));
                         } else {
-                            upgradeData.put(context.getResources()
-                                    .getString(R.string.firmware_upgrade_automatic_retry), false);
-                            Preference.putBoolean(context, context.getResources()
-                                    .getString(R.string.is_automatic_firmware_upgrade), false);
+                            upgradeData.put(Constants.PreferenceFlag.FIRMWARE_UPGRADE_AUTOMATIC_RETRY, false);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.FIRMWARE_UPGRADE_IS_AUTOMATIC, false);
                             Log.d(TAG, "Updated payload: " + command);
                         }
                     } catch (JSONException e) {
@@ -859,6 +911,41 @@ public class CommonUtils {
             }
         }
         return 0;
+    }
+
+    public static long getAppsDataUsage(Context context, int networkType, String subscriberId,
+                                        String appPackageName, long start, long end) {
+        long usage = 0;
+        if (appPackageName != null) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                NetworkStatsManager networkStatsManager = (NetworkStatsManager)
+                        context.getSystemService(Context.NETWORK_STATS_SERVICE);
+                if (networkStatsManager != null) {
+                    networkStatsManager = (NetworkStatsManager) context.getApplicationContext().
+                            getSystemService(Context.NETWORK_STATS_SERVICE);
+                    try {
+                        int uid = context.getPackageManager().getApplicationInfo(appPackageName,
+                                                                                 0).uid;
+                        NetworkStats networkStats = networkStatsManager.
+                                queryDetailsForUid(networkType, subscriberId, start, end, uid);
+                        NetworkStats.Bucket bucket = new NetworkStats.Bucket();
+
+                        long rxBytes = 0, txBytes = 0;
+                        while (networkStats.hasNextBucket()) {
+                            networkStats.getNextBucket(bucket);
+
+                            rxBytes += bucket.getRxBytes();
+                            txBytes += bucket.getTxBytes();
+                        }
+                        return rxBytes + txBytes;
+                    } catch (PackageManager.NameNotFoundException e) {
+                        String msg = "Error in parsing package name.";
+                        Log.e(TAG, msg, e);
+                    }
+                }
+            }
+        }
+        return usage;
     }
 
     /**
@@ -1334,5 +1421,186 @@ public class CommonUtils {
 
     public static boolean isAirplaneModeOn(Context context) {
         return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+    }
+
+    /**
+     * Check the device to make sure it has the Google Play Services.
+     * @param context Context of the caller
+     * @return true if play service is available, else false
+     */
+    public static boolean isPlayServicesAvailable(Context context) {
+        GoogleApiAvailability apiAvailability = GoogleApiAvailability.getInstance();
+        int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
+        return (resultCode == ConnectionResult.SUCCESS);
+    }
+
+    public static void storeGeoFenceActions(Operation operation, Context context,
+                                            List<String> geoFenceList) {
+        Set<String> geoFenceDataSet;
+        Map<String, String> eventMap;
+        if (geoFenceList != null && !geoFenceList.isEmpty()) {
+            geoFenceDataSet = new HashSet<>();
+            eventMap = new HashMap<>();
+            for (String geoFenceData : geoFenceList) {
+                try {
+                    JSONObject geoFenceJson = new JSONObject(geoFenceData);
+                    int fenceId = geoFenceJson.getJSONObject(Constants.Event.EVENT_DEFINITION)
+                            .getInt(Constants.Event.DEFINITION_ID);
+                    geoFenceDataSet.add(geoFenceJson.getString(Constants.Event.EVENT_DEFINITION));
+                    eventMap.put(Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(fenceId)),
+                                 geoFenceJson.getString(Constants.Event.EVENT_TRIGGERS)); //FENCE_1
+                } catch (JSONException e) {
+                    e.printStackTrace();
+                }
+            }
+            Preference.putStringSet(context, Constants.GeoFence.FENCE_DATA, geoFenceDataSet);
+            Preference.putStringMap(context, Constants.GeoFence.FENCE_EVENTS, eventMap);
+        }
+    }
+
+    public static void revokeEvents(Operation operation, Context context)
+            throws AndroidAgentException {
+        Map<String, List<String>> revokeEventMap = new HashMap<>();
+        try {
+            JSONArray payload = new JSONArray(operation.getPayLoad().toString());
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Event payload: " + payload);
+            }
+
+            if (payload != null && payload.length() > 0) {
+                for (int i = 0; i < payload.length(); i++) {
+                    JSONObject revokeObject = payload.getJSONObject(i);
+                    String eventSource = revokeObject.getString(Constants.Event.SOURCE);
+                    List<String> revokeEventList = revokeEventMap.get(eventSource.toUpperCase());
+                    if (revokeEventList == null) {
+                        revokeEventList = new ArrayList<>();
+                    }
+                    revokeEventList.add(revokeObject.toString());
+                    revokeEventMap.put(eventSource.toUpperCase(), revokeEventList);
+                }
+                EventRevokeHandler eventRevokeHandler = new EventRevokeHandler(context);
+                eventRevokeHandler.revokeExistingEvents(revokeEventMap);
+            }
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Failed to parse event revoke operation payload " + operation.getPayLoad(), e);
+        }
+    }
+
+    public static int checkGeoFenceState(JSONArray previousLocationsList, ObjectMapper mapper,
+                                   GeofenceData geoFenceData)
+            throws JSONException, JsonProcessingException {
+        List<LatLngBound> latLngBounds = new ArrayList<>();
+        if (geoFenceData.getGeoJson() != null) {
+            String geoJson = new JSONArray(geoFenceData.getGeoJson())
+                    .getJSONArray(0).toString();
+            geoFenceData.setGeoJson(geoJson);
+            latLngBounds = mapper.readValue(geoFenceData.getGeoJson(),
+                                            new TypeReference<List<LatLngBound>>() {});
+        }
+        int count = 0;
+        for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
+            JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
+            if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+                if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                    previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                    latLngBounds)) {
+                    count++;
+                } else {
+                    count--;
+                }
+            } else {
+                float[] distance = new float[2];
+                Location.distanceBetween(geoFenceData.getLatitude(),
+                                         geoFenceData.getLongitude(),
+                                         previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
+                                         previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
+                                         distance);
+                if(distance[0] > geoFenceData.getRadius()) {
+                    count++;
+                } else {
+                    count--;
+                }
+            }
+        }
+        return count;
+    }
+
+    private static boolean pointInPolygon(double pointLat, double pointLng,
+                                        List<LatLngBound> bounds) {
+        int i, j, nVerticles = bounds.size();
+        boolean c = false;
+        for(i = 0, j = nVerticles - 1; i < nVerticles; j   = i++) {
+            if( ( (bounds.get(i).getLat() >= pointLat ) != (bounds.get(j).getLat() >= pointLat) ) &&
+                (pointLng <= (bounds.get(j).getLng() - bounds.get(i).getLng()) * (pointLat - bounds.get(i).getLat()) /
+                             (bounds.get(j).getLat() - bounds.get(i).getLat()) + bounds.get(i).getLng())
+            ) c = !c;
+        }
+        return c;
+    }
+
+    public static boolean isConnectedToVPN(Context context) {
+        ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        Network[] networks;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            networks = cm.getAllNetworks();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                networks = new Network[] {cm.getActiveNetwork()};
+            }
+
+            for(int i = 0; i < networks.length; i++) {
+                NetworkCapabilities capabilities = cm.getNetworkCapabilities(networks[i]);
+                if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                    Log.i(TAG, "Device is connected to VPN " + networks[i].toString());
+                    return true;
+                }
+            }
+        }
+        Log.i(TAG, "Device is not connected to a VPN ");
+        return false;
+    }
+
+    public static void checkFirewallRequirement(Context context) {
+        if (!Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_STARTED) && isDeviceOwner(context)
+            && Preference.getBoolean(context, Constants.PreferenceFlag
+                .FIREWALL_INSTALLATION_REQUIRED)) {
+            ApplicationManager applicationManager = new ApplicationManager(context);
+            applicationManager.installAppFromAsset();
+            Preference.putBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_STARTED, true);
+        }
+    }
+
+    private static boolean isDeviceOwner(Context context) {
+        final DevicePolicyManager manager = (DevicePolicyManager) context
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (manager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                return manager.isDeviceOwnerApp(Constants.AGENT_PACKAGE);
+            }
+        }
+        return false;
+    }
+
+    public static boolean isVPNActive(Context context) {
+        boolean isVPNActive = false;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network[] networks = cm.getAllNetworks();
+
+            Log.i(TAG, "Network count: " + networks.length);
+            for(int i = 0; i < networks.length; i++) {
+
+                NetworkCapabilities caps = cm.getNetworkCapabilities(networks[i]);
+                Log.i(TAG, "Network " + i + ": " + networks[i].toString());
+                Log.d(TAG, "VPN transport is: " + caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN));
+                Log.d(TAG, "NOT_VPN capability is: " + caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN));
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+                        && !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+                    isVPNActive = true;
+                }
+
+            }
+        }
+        return isVPNActive;
     }
 }

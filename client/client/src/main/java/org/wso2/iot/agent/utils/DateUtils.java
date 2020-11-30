@@ -26,11 +26,85 @@ package org.wso2.iot.agent.utils;
 
  import androidx.annotation.RequiresApi;
 
+ import org.threeten.bp.Instant;
+ import org.threeten.bp.ZoneId;
+ import org.threeten.bp.ZonedDateTime;
+ import org.threeten.bp.temporal.WeekFields;
+
  import java.time.LocalDate;
  import java.util.Calendar;
  import java.util.Date;
 
  public class DateUtils {
+
+     public static boolean isTimestampsWithinSameDay(long start, long end) {
+         Instant timestampStart = Instant.ofEpochMilli(start);
+         ZonedDateTime startTime = timestampStart.atZone(ZoneId.systemDefault());
+         Instant timestampEnd = Instant.ofEpochMilli(end);
+         ZonedDateTime endTime = timestampEnd.atZone(ZoneId.systemDefault());
+         if (startTime.getYear() == endTime.getYear()
+                 && startTime.getMonth() == endTime.getMonth()
+                 && startTime.getDayOfMonth() == endTime.getDayOfMonth()) {
+             return true;
+         }
+         return false;
+     }
+
+     public static boolean isTimestampsWithinSameWeek(long start, long end) {
+         Instant timestampStart = Instant.ofEpochMilli(start);
+         ZonedDateTime startTime = timestampStart.atZone(ZoneId.systemDefault());
+         Instant timestampEnd = Instant.ofEpochMilli(end);
+         ZonedDateTime endTime = timestampEnd.atZone(ZoneId.systemDefault());
+         if (startTime.getYear() == endTime.getYear()
+                 && startTime.getMonth() == endTime.getMonth()) {
+             int startWeek = startTime.get(WeekFields.ISO.weekOfYear()); // ISO to avoid start of
+             int endWeek = endTime.get(WeekFields.ISO.weekOfYear()); // week as sunday in some countries
+             if (startWeek == endWeek) {
+                 return true;
+             }
+         }
+         return false;
+     }
+
+     public static boolean isTimestampsWithinSameMonth(long start, long end) {
+         Instant timestampStart = Instant.ofEpochMilli(start);
+         ZonedDateTime startTime = timestampStart.atZone(ZoneId.systemDefault());
+         Instant timestampEnd = Instant.ofEpochMilli(end);
+         ZonedDateTime endTime = timestampEnd.atZone(ZoneId.systemDefault());
+         if (startTime.getYear() == endTime.getYear()
+                 && startTime.getMonth() == endTime.getMonth()) {
+             return true;
+         }
+         return false;
+     }
+
+     public static boolean isTimestampsWithinLastBillingCycle(
+             long lastTimestamp, long newTimestamp, int billingStartDay) {
+         Instant timestampStart = Instant.ofEpochMilli(lastTimestamp);
+         ZonedDateTime lastTimestampZoned = timestampStart.atZone(ZoneId.systemDefault());
+
+         ZonedDateTime billingStart;
+         ZonedDateTime billingEnd;
+         if (lastTimestampZoned.getDayOfMonth() < billingStartDay) {
+             ZonedDateTime billingDate = lastTimestampZoned.withDayOfMonth(billingStartDay);
+             billingEnd = billingDate.minusDays(1);
+             billingStart = billingDate.minusMonths(1);
+         } else {
+             billingStart = lastTimestampZoned.withDayOfMonth(billingStartDay);
+             billingEnd = billingStart.minusDays(1).plusMonths(1);
+         }
+
+         billingStart = billingStart.withHour(0).withMinute(0).withSecond(0);
+         billingEnd = billingEnd.withHour(23).withMinute(59).withSecond(59);
+
+         Instant newTimestampStart = Instant.ofEpochMilli(newTimestamp);
+         ZonedDateTime newTimestampZoned = newTimestampStart.atZone(ZoneId.systemDefault());
+
+         if (newTimestampZoned.isAfter(billingStart) && newTimestampZoned.isBefore(billingEnd)) {
+             return true;
+         }
+         return false;
+     }
 
     public static long getLastHourMinute(int minutes, int seconds) {
         Calendar calendar = Calendar.getInstance();

@@ -44,6 +44,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
@@ -235,7 +236,7 @@ public class DeviceInfoPayload {
         if (deviceInfo.isSimChanged()){
             @SuppressLint("SimpleDateFormat")
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String dateTime = dateFormat.format(c.getTime());
+            String dateTime = dateFormat.format(new Date());
 
             List<Device.Property> simChangedProperties = new ArrayList<>();
             property = new Device.Property();
@@ -266,6 +267,18 @@ public class DeviceInfoPayload {
             property.setName(Constants.Device.SIM_CHANGE_DATA);
             property.setValue(simChangeInfoPayload);
             properties.add(property);
+
+            if (!Preference.getString(context, Constants.Device.IMSI)
+                    .equals(Preference.getString(context, Constants.Device.IMSI_AT_ENROLLMENT))) {
+                Intent lockIntent = new Intent(context, LockActivity.class);
+                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                        Constants.Operation.DISALLOW_RESTRICTED_SIM);
+                context.startActivity(lockIntent);
+            } else {
+                Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                context.sendBroadcast(intentLock);
+            }
         }
 
         String imsiString = null;
@@ -658,7 +671,7 @@ public class DeviceInfoPayload {
             property.setValue(randomKey);
             properties.add(property);
         }
-        device.setProperties(properties);
+            device.setProperties(properties);
     }
 
     /**

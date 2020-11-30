@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -53,8 +54,8 @@ public class LockActivity extends Activity {
     private static final String TAG = LockActivity.class.getSimpleName();
     private ResponseReceiver receiver;
     private int lockTime ;
-    Button exitLockButton ;
-    TextView countDown;
+    private Button exitLockButton ;
+    private TextView countDown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +64,7 @@ public class LockActivity extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                              WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_lock);
-        lockTime = Preference.getInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME);
+        lockTime = Preference.getInt(this, Constants.PreferenceFlag.DEVICE_LOCK_TIME);
         countDown = findViewById(R.id.countDown);
 
         IntentFilter filter = new IntentFilter();
@@ -87,17 +88,17 @@ public class LockActivity extends Activity {
         }
         exitLockButton = findViewById(R.id.exitLock);
         Intent intent = getIntent();
-        if (intent.hasExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE)){
+        if (intent.hasExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
             if (Constants.Operation.DISALLOW_CONFIG_LOCATION.
-                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))){
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                 startLockTimer();
                 adminMessage.setText(getResources().getString(R.string.txt_enable_location));
-            }else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.
-                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))){
+            } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                 startLockTimer();
                 adminMessage.setText(getResources().getString(R.string.txt_enable_airplane_mode));
-            }else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.
-                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))){
+            } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                 startLockTimer();
                 adminMessage.setText(getResources().getString(R.string.txt_enable_mobile_data));
             }

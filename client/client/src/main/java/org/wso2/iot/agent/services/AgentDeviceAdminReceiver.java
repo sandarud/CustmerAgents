@@ -196,6 +196,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (devicePolicyManager != null) {
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                    CommonUtils.checkFirewallRequirement(context);
+                }
                 if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                     CommonUtils.generateLockResetToken(context);
                 }

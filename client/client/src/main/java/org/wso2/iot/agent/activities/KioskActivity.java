@@ -286,7 +286,6 @@ public class KioskActivity extends Activity {
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
-
         //Brightness seekbar operation
         try {
             //Get the current system brightness state

@@ -272,4 +272,14 @@ public class Preference {
 		}
 	}
 
+	public static void registerPreference(Context context, SharedPreferences.OnSharedPreferenceChangeListener sharedPreferenceChangeListener){
+		SharedPreferences mainPref = context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		mainPref.registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
+	}
+
+	public static void unRegisterPreference(Context context, SharedPreferences.OnSharedPreferenceChangeListener sharedPreferenceChangeListener){
+		SharedPreferences mainPref = context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		mainPref.unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
+	}
+
 }
