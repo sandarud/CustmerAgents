@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.Manifest;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -36,13 +37,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiConfiguration;
-import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -54,6 +55,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
@@ -72,7 +74,6 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.List;
 
 import static android.os.UserManager.DISALLOW_SAFE_BOOT;
-import static android.os.UserManager.get;
 
 /**
  * With limitations introduced in Android O, it is mandatory to run a foreground service to
@@ -168,31 +169,42 @@ public class AgentForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-                connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-                NetworkRequest networkRequest = new NetworkRequest.Builder().build();
-                networkCallback = new ConnectivityManager.NetworkCallback() {
-                    @Override
-                    public void onAvailable(Network network) {
+            connectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkRequest networkRequest = new NetworkRequest.Builder().build();
+            networkCallback = new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(Network network) {
+                    if (authorizedSSID != null) {
+                        String authorizedSSID = Preference
+                                .getString(AgentForegroundService.this, Constants.PreferenceFlag.AUTHORIZED_SSID);
                         if (authorizedSSID != null) {
-                            String authorizedSSID = Preference
-                                    .getString(AgentForegroundService.this, Constants.PreferenceFlag.AUTHORIZED_SSID);
-                            if (authorizedSSID != null) {
-                                WifiManager wifiManager = (WifiManager) getApplicationContext().
-                                        getSystemService(Context.WIFI_SERVICE);
-                                if (wifiManager != null) {
-                                    String connectedSSID = wifiManager.getConnectionInfo().getSSID();
-                                    String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
-                                    if (!authorizedSSIDToCompare.equals(connectedSSID)) {
-                                        WifiConfiguration conf = new WifiConfiguration();
-                                        conf.SSID = "\"" + authorizedSSID + "\"";   // Please note the
-                                        if (Preference.hasPreferenceKey(getApplicationContext(),
-                                                Constants.PreferenceFlag.WIFI_PASSWORD)) {
-                                            String networkPass = Preference.getString(getApplicationContext(),
-                                                    Constants.PreferenceFlag.WIFI_PASSWORD);
-                                            conf.preSharedKey = "\"" + networkPass + "\"";
-                                        }
-                                        wifiManager.addNetwork(conf);
-                                        List<WifiConfiguration> ssidList = wifiManager.getConfiguredNetworks();
+                            WifiManager wifiManager = (WifiManager) getApplicationContext().
+                                    getSystemService(Context.WIFI_SERVICE);
+                            if (wifiManager != null) {
+                                String connectedSSID = wifiManager.getConnectionInfo().getSSID();
+                                String authorizedSSIDToCompare = "\"" + authorizedSSID + "\"";
+                                if (!authorizedSSIDToCompare.equals(connectedSSID)) {
+                                    WifiConfiguration conf = new WifiConfiguration();
+                                    conf.SSID = "\"" + authorizedSSID + "\"";   // Please note the
+                                    if (Preference.hasPreferenceKey(getApplicationContext(),
+                                            Constants.PreferenceFlag.WIFI_PASSWORD)) {
+                                        String networkPass = Preference.getString(getApplicationContext(),
+                                                Constants.PreferenceFlag.WIFI_PASSWORD);
+                                        conf.preSharedKey = "\"" + networkPass + "\"";
+                                    }
+                                    wifiManager.addNetwork(conf);
+                                    if (ActivityCompat.checkSelfPermission(AgentForegroundService.this,
+                                            Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                                        // TODO: Consider calling
+                                        //    ActivityCompat#requestPermissions
+                                        // here to request the missing permissions, and then overriding
+                                        //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                        //                                          int[] grantResults)
+                                        // to handle the case where the user grants the permission. See the documentation
+                                        // for ActivityCompat#requestPermissions for more details.
+                                        return;
+                                    }
+                                    List<WifiConfiguration> ssidList = wifiManager.getConfiguredNetworks();
                                         for( WifiConfiguration configuration : ssidList ) {
                                             if(configuration.SSID != null && configuration.SSID
                                                     .equals("\"" + authorizedSSID + "\"")) {

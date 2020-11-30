@@ -137,7 +137,8 @@ public class Constants {
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_SETTINGS,
-            Manifest.permission.WRITE_SECURE_SETTINGS};
+            Manifest.permission.WRITE_SECURE_SETTINGS,
+            Manifest.permission.READ_PHONE_NUMBERS};
 
     public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
             Manifest.permission.READ_PHONE_STATE,
@@ -145,7 +146,9 @@ public class Constants {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
-            Manifest.permission.READ_CONTACTS};
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_PHONE_NUMBERS
+    };
 
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
