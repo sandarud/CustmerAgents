@@ -25,6 +25,7 @@ package org.wso2.iot.agent.activities;
 import android.app.Activity;
 import android.content.Context;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -61,13 +62,10 @@ public class DisplayAppInfoActivity extends Activity {
     ProgressBar appLoadingProgress;
     private static long MINIMUM_DATA = 50000; //50kb
 
-
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_app_info);
-
 
         recyclerView = findViewById(R.id.deviceInfoRecycleView);
         appLoadingProgress = findViewById(R.id.appLoadingProgress);
@@ -159,7 +157,10 @@ public class DisplayAppInfoActivity extends Activity {
 
         @Override
         public int compare(DeviceAppInfoHolder usage1, DeviceAppInfoHolder usage2) {
-            return Long.compare(usage2.getDataUsageHistory().getCalculatedHighestOverallTotal(), usage1.getDataUsageHistory().getCalculatedHighestOverallTotal());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                return Long.compare(usage2.getDataUsageHistory().getCalculatedHighestOverallTotal(), usage1.getDataUsageHistory().getCalculatedHighestOverallTotal());
+            }
+            return 1;
         }
     }
 

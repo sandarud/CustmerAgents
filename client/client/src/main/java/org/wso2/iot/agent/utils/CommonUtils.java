@@ -1409,7 +1409,7 @@ public class CommonUtils {
                     eventMap.put(Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(fenceId)),
                                  geoFenceJson.getString(Constants.Event.EVENT_TRIGGERS)); //FENCE_1
                 } catch (JSONException e) {
-                    e.printStackTrace();
+                    Log.e(TAG, "Error when storing geo fence action " + e.getMessage());
                 }
             }
             Preference.putStringSet(context, Constants.GeoFence.FENCE_DATA, geoFenceDataSet);
