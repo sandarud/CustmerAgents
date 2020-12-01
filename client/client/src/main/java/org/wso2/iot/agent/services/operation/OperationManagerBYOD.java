@@ -37,6 +37,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -48,6 +49,8 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.GeofenceList;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;

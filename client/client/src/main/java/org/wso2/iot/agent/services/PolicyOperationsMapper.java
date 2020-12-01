@@ -42,6 +42,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.Constants;
@@ -144,10 +145,11 @@ public class PolicyOperationsMapper {
 			case Constants.Operation.VPN:
 			case Constants.Operation.ENROLLMENT_APP_INSTALL:
 			case Constants.Operation.CORRECTIVE_POLICY:
+			case Constants.Operation.POLICY_ACTIONS:
 				return operation;
 			case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
 				return buildDisplayMessageOperation(operation);
-			case Constants.Operation.APPLICATION_LIST:
+			case Constants.Operation.APP_USAGE:
 				return buildApplicationUsageTimeConfiguration(operation);
             case Constants.Operation.INSTALL_CERT:
                 return buildCertAddOperation(operation);
@@ -157,6 +159,8 @@ public class PolicyOperationsMapper {
 				return buildUserPeripherals(operation);
 			case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
 				return buildEnterpriseFactoryResetProtectionOperation(operation);
+			case Constants.Operation.GEOFENCE :
+				return operation;
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);

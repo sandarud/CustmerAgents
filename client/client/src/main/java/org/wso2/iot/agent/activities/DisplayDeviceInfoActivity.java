@@ -56,6 +56,7 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
 import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -74,6 +75,7 @@ public class DisplayDeviceInfoActivity extends Activity {
     private List<DeviceInfoHolder> itemList;
     private DeviceState deviceState;
     private String subscriberId;
+    private DeviceInfo deviceInfo;
 
     /**
      * Enum for Usage type
@@ -89,6 +91,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
         //set focus scrollbar to up on Create
+        deviceInfo = new DeviceInfo(this);
         NestedScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
         scrollView.setFocusableInTouchMode(true);
         scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
@@ -146,10 +149,10 @@ public class DisplayDeviceInfoActivity extends Activity {
             wifiText.setTextColor(getResources().getColor(R.color.disable_gray));
             currentCycleText.setTextColor(getResources().getColor(R.color.disable_gray));
         } else {
-            subscriberId = telephonyManager.getSubscriberId();
-            currentTotalDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.TOTAL)) + " GB");
-            currentWifiDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.WIFI)) + " GB");
-            currentMobileDataUsage.setText(deviceState.formatSizeInGb(getNetworkStateInfo(Type.MOBILE)) + " GB");}
+            subscriberId = deviceInfo.getIMSINumber();
+            currentTotalDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.TOTAL)) + " GB");
+            currentWifiDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.WIFI)) + " GB");
+            currentMobileDataUsage.setText(UnitConversionUtil.formatSizeInGb(getNetworkStateInfo(Type.MOBILE)) + " GB");}
     }
 
     @Override
@@ -203,7 +206,7 @@ public class DisplayDeviceInfoActivity extends Activity {
                 }
             case TOTAL:
                 long mobileDataUsage = 0;
-                long wifiDataUsage;
+                long wifiDataUsage = 0;
                 if (subscriberId != null) {
                     mobileDataUsage = CommonUtils.getDataUsageSummery(
                             DisplayDeviceInfoActivity.this,
@@ -212,23 +215,15 @@ public class DisplayDeviceInfoActivity extends Activity {
                             c.getTime().getTime(),//Past 30 days
                             new Date().getTime()// Current Date
                     );
-
-                    wifiDataUsage = CommonUtils.getDataUsageSummery(
-                            DisplayDeviceInfoActivity.this,
-                            ConnectivityManager.TYPE_WIFI,
-                            "",
-                            c.getTime().getTime(),//Past 30 days
-                            new Date().getTime()// Current Date
-                    );
-                } else {
-                    wifiDataUsage = CommonUtils.getDataUsageSummery(
-                            DisplayDeviceInfoActivity.this,
-                            ConnectivityManager.TYPE_WIFI,
-                            "",
-                            c.getTime().getTime(),//Past 30 days
-                            new Date().getTime()// Current Date
-                    );
                 }
+                wifiDataUsage = CommonUtils.getDataUsageSummery(
+                        DisplayDeviceInfoActivity.this,
+                        ConnectivityManager.TYPE_WIFI,
+                        "",
+                        c.getTime().getTime(),//Past 30 days
+                        new Date().getTime()// Current Date
+                );
+
                 return mobileDataUsage + wifiDataUsage;
             default:
                 return 0;
@@ -250,12 +245,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         itemList.add(new DeviceInfoHolder(R.drawable.device_information_96, "Serial", deviceInfo.getDeviceSerialNumber()));
         itemList.add(new DeviceInfoHolder(R.drawable.wi_fi_96, "MAC Address", deviceInfo.getMACAddress()));
 
-        String imeiString = null;
-        try{
-            imeiString = deviceInfo.getIMEI();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMEI", e);
-        }
+        String imeiString = deviceInfo.getIMEI();
 
         if (imeiString == null) {
             imeiString = "N/A";
@@ -269,12 +259,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         }
         itemList.add(new DeviceInfoHolder(R.drawable.cellular_network_96, "Operator", operators));
 
-        String imsiString = null;
-        try{
-            imsiString = deviceInfo.getIMSINumber();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMSI", e);
-        }
+        String imsiString = deviceInfo.getIMSINumber();
         if (imsiString != null) {
             itemList.add(new DeviceInfoHolder(R.drawable.sim_card_100, "IMSI", imsiString));
         }

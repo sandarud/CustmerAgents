@@ -19,6 +19,7 @@ package org.wso2.iot.agent.services.operation.util;
 
 import android.content.Context;
 
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
@@ -163,6 +164,11 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
+    public void setApplicationRestriction(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
     public ComplianceFeature checkWorkProfilePolicy(Operation operation, ComplianceFeature policy) {
         return null;
     }
@@ -170,6 +176,21 @@ public class MockOperationManager extends OperationManager {
     @Override
     public ComplianceFeature checkRuntimePermissionPolicy(Operation operation, ComplianceFeature policy) {
         return null;
+    }
+
+    @Override
+    public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
+    public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
+    public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
+
     }
 }
 

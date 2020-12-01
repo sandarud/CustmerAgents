@@ -38,12 +38,16 @@ import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.annotation.SuppressLint;
+import android.app.admin.DeviceAdminInfo;
 import android.app.admin.DevicePolicyManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothPan;
 import android.bluetooth.BluetoothProfile;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.content.Intent;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -58,11 +62,14 @@ import com.google.gson.JsonObject;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+import org.xmlpull.v1.XmlPullParserException;
 
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -193,20 +200,24 @@ public class DeviceInfo {
 	 */
 	@SuppressLint({"MissingPermission", "HardwareIds"})
 	// We are checking the permission with hasPermission()
-	public String getIMEI() throws AndroidAgentException {
+	public String getIMEI() {
+		String deviceId = null;
 		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
+			Log.e(TAG, "TelephonyManager is not available on this device.");
+			return null;
 		}
-		String deviceId;
 		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			throw new AndroidAgentException(Manifest.permission.READ_PHONE_STATE + " has not granted.");
+			Log.e(TAG, Manifest.permission.READ_PHONE_STATE + " has not granted.");
+			return null;
 		}
 
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
 			deviceId = telephonyManager.getDeviceId();
-		} else {
+		} else if ((Build.VERSION_CODES.O <= Build.VERSION.SDK_INT && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+				|| (Build.VERSION_CODES.O <= Build.VERSION.SDK_INT && CommonUtils.isDeviceOrProfileOwner(context))) {
 			deviceId = telephonyManager.getImei();
 		}
+
 		return deviceId;
 	}
 
@@ -214,14 +225,20 @@ public class DeviceInfo {
 	 * Returns the IMSI Number.
 	 * @return - Device IMSI number.
 	 */
-	@SuppressLint({"MissingPermission", "HardwareIds"})
+	@SuppressLint("HardwareIds")
 	// We are checking the permission with hasPermission()
-	public String getIMSINumber() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		}
-		if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-			return telephonyManager.getSubscriberId();
+	public String getIMSINumber() {
+		if (telephonyManager != null &&
+				CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+			if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+					|| (Build.VERSION_CODES.Q <= Build.VERSION.SDK_INT && CommonUtils.isDeviceOrProfileOwner(context))) {
+				return telephonyManager.getSubscriberId();
+			} else {
+				Log.e(TAG, "Could not fetch IMSI due to enrollment type or OS version");
+			}
+
+		} else {
+			Log.e(TAG, "Could not fetch IMSI due to permission or service unavailability.");
 		}
 		return null;
 	}
@@ -231,22 +248,15 @@ public class DeviceInfo {
 	 * @return returns SIM change status
 	 */
 	@SuppressLint({ "MissingPermission", "HardwareIds" })
-	public Boolean isSimChanged() throws AndroidAgentException {
-		if (telephonyManager == null) {
-			throw new AndroidAgentException("TelephonyManager is not available on this device.");
-		} else {
-			if (CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
-				if (telephonyManager.getSubscriberId() != null) {
-					if (Preference.getString(context, Constants.Device.IMSI) == null) {
-						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
-					}
-					if (!Preference.getString(context, Constants.Device.IMSI)
-							.equals(telephonyManager.getSubscriberId())) {
-						Preference.putString(context, Constants.Device.IMSI, telephonyManager.getSubscriberId());
-						return true;
-					}
-				}
-
+	public Boolean isSimChanged() {
+		String imsiNumber = getIMSINumber();
+		if (imsiNumber != null) {
+			if (Preference.getString(context, Constants.Device.IMSI) == null) {
+				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+			}
+			if (!Preference.getString(context, Constants.Device.IMSI).equals(imsiNumber)) {
+				Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+				return true;
 			}
 		}
 		return false;
@@ -389,6 +399,7 @@ public class DeviceInfo {
 			}
 			if ((serialNumber == null || serialNumber.equals(""))
 					&& Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+					&& CommonUtils.isDeviceOrProfileOwner(context)
 					&& CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
 				serialNumber = Build.getSerial();
 			}

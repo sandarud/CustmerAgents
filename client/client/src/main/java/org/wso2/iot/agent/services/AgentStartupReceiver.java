@@ -124,6 +124,13 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                     IntentFilter intentFilter = new IntentFilter();
                     intentFilter.addAction(Constants.PUBLIC_GPS_CHANGE_ACTION);
                     context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
+                } else if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)
+                        && Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)){
+
+                    AirplaneModeChangeReceiver locationUpdateReceiver = new AirplaneModeChangeReceiver();
+                    IntentFilter intentFilter = new IntentFilter();
+                    intentFilter.addAction(Constants.PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION);
+                    context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
                 }
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
                     if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals

@@ -18,6 +18,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -25,6 +26,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CountDownTimer;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
@@ -35,8 +37,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.services.CheckRestriction;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /**
  * This activity is used to lock the device.
@@ -47,6 +53,10 @@ public class LockActivity extends Activity {
 
     private static final String TAG = LockActivity.class.getSimpleName();
     private ResponseReceiver receiver;
+    private int lockTime ;
+    private Button exitLockButton ;
+    private TextView countDown;
+    private  int LOCK_TIMER_INCREMENT = 1000 * 30;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +65,8 @@ public class LockActivity extends Activity {
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
                              WindowManager.LayoutParams.FLAG_FULLSCREEN);
         setContentView(R.layout.activity_lock);
+        lockTime = Preference.getInt(this, Constants.PreferenceFlag.DEVICE_LOCK_TIME);
+        countDown = findViewById(R.id.countDown);
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
@@ -75,42 +87,33 @@ public class LockActivity extends Activity {
         if (extras != null && extras.getString(Constants.ADMIN_MESSAGE) != null) {
             adminMessage.setText(extras.getString(Constants.ADMIN_MESSAGE));
         }
-        Button locationButton = findViewById(R.id.enableLocation);
-        Button airplaneModeButton = findViewById(R.id.enableAirplaneMode);
-        Button mobileDataEnableButton = findViewById(R.id.enableMobileData);
+        exitLockButton = findViewById(R.id.exitLock);
         Intent intent = getIntent();
-        if (intent.hasExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE)){
-            if (intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(Constants.Operation.DISALLOW_CONFIG_LOCATION)){
-                locationButton.setVisibility(View.VISIBLE);
-                adminMessage.setText(R.string.txt_enable_location);
-            }else if (intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)){
-                airplaneModeButton.setVisibility(View.VISIBLE);
-                adminMessage.setText(R.string.txt_enable_airplane_mode);
-            }else if (intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)){
-                mobileDataEnableButton.setVisibility(View.VISIBLE);
-                adminMessage.setText(R.string.txt_enable_mobile_data);
+        if (intent.hasExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
+            if (Constants.Operation.DISALLOW_CONFIG_LOCATION.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                startLockTimer();
+                adminMessage.setText(getResources().getString(R.string.txt_enable_location));
+            } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                startLockTimer();
+                adminMessage.setText(getResources().getString(R.string.txt_enable_airplane_mode));
+            } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                startLockTimer();
+                adminMessage.setText(getResources().getString(R.string.txt_enable_mobile_data));
             }
         }
-
-        locationButton.setOnClickListener(V -> {
-            Intent intentLocation = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
-            this.startActivityForResult(intentLocation,Constants.DEVICE_LOCK_SETTINGS_REQUEST_CODE);
-        });
-        airplaneModeButton.setOnClickListener(V -> {
-            Intent intentAirplaneMode = new Intent(android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS);
-            this.startActivityForResult(intentAirplaneMode,Constants.DEVICE_LOCK_SETTINGS_REQUEST_CODE);
-        });
-        mobileDataEnableButton.setOnClickListener(V -> {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                Intent intentMobileData = new Intent(Settings.ACTION_DATA_USAGE_SETTINGS);
-                this.startActivityForResult(intentMobileData,Constants.DEVICE_LOCK_SETTINGS_REQUEST_CODE);
-            }else {
-                Intent intentMobileData = new Intent();
-                intentMobileData.setComponent(new ComponentName(
-                        "com.android.settings",
-                        "com.android.settings.Settings$DataUsageSummaryActivity"));
-                this.startActivityForResult(intentMobileData,Constants.DEVICE_LOCK_SETTINGS_REQUEST_CODE);
+        exitLockButton.setOnClickListener(V -> {
+            Intent restrictionIntent = new Intent(getApplicationContext(), CheckRestriction.class);
+            startService(restrictionIntent);
+            Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, false);
+            Toast.makeText(LockActivity.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
+            Log.i(TAG, "Lock task disabled");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                stopLockTask();
             }
+            finish();
         });
     }
 
@@ -132,8 +135,6 @@ public class LockActivity extends Activity {
                 stopLockTask();
                 finishActivity(Constants.DEVICE_LOCK_SETTINGS_REQUEST_CODE);
                 if (Preference.hasPreferenceKey(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE)){
-                    moveTaskToBack(true);
-                    finishAndRemoveTask();
                     Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
                 }else {
                     Intent splashActivityIntent = new Intent(LockActivity.this, SplashActivity.class);
@@ -148,12 +149,33 @@ public class LockActivity extends Activity {
         }
     }
 
+    private void startLockTimer() {
+        new CountDownTimer(lockTime, 1000) {
+
+            public void onTick(long millisUntilFinished) {
+                String text = String.format(Locale.getDefault(), "Device will be unlocked in %02d min : %02d sec",
+                        TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished) % 60,
+                        TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60);
+                countDown.setText(text);
+            }
+
+            public void onFinish() {
+                exitLockButton.setVisibility(View.VISIBLE);
+                countDown.setVisibility(View.INVISIBLE);
+                lockTime = lockTime + LOCK_TIMER_INCREMENT;
+                Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, lockTime);
+            }
+
+        }.start();
+    }
+
     @Override
     public void onBackPressed() {
         Toast.makeText(this, "Device is locked", Toast.LENGTH_LONG).show();
     }
 
-    @Override protected void onDestroy() {
+    @Override
+    protected void onDestroy() {
         super.onDestroy();
         if (receiver != null) {
             unregisterReceiver(receiver);

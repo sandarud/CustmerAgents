@@ -642,6 +642,12 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             Intent serviceIntent = new Intent(this, LocationService.class);
             this.startService(serviceIntent);
         }
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+            Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+            startService(locationServiceIntent);
+        }
         startEvents();
         startPolling();
         if (mResultCallback != null) {
@@ -778,6 +784,17 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                                     if (!TextUtils.isEmpty(value)) {
                                         licenseText = value;
                                     }
+                                } else if (Constants.LOCATION_PUBLISH_FREQUENCY
+                                        .equals(configKey)){
+                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
+                                            Integer.parseInt(value));
+                                } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(configKey)){
+                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
+                                            Boolean.valueOf(value));
+                                } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(configKey)){
+                                    Preference.putBoolean(this,Constants.PreferenceFlag
+                                            .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
+                                    CommonUtils.checkFirewallRequirement(this);
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -952,6 +969,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     public void registerResultCallBack(IResultCallback resultCallBack) throws RemoteException {
         if (mResultCallback != null) {
+
             throw new RemoteException("Service has pending results");
         }
         this.mResultCallback = resultCallBack;

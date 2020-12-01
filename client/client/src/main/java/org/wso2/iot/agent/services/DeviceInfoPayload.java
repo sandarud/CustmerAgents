@@ -44,6 +44,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
@@ -156,27 +157,9 @@ public class DeviceInfoPayload {
         c.setTimeInMillis(new Date().getTime());
         c.add(Calendar.DATE, -30);// get Past 30 Day
 
-        long mobileDataUsage = 0;
-        if (telephonyManager != null
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
-                == PackageManager.PERMISSION_GRANTED) {
-            String subscriberId = telephonyManager.getSubscriberId();
-            mobileDataUsage = CommonUtils.getDataUsageSummery(
-                    context,
-                    ConnectivityManager.TYPE_MOBILE,
-                    subscriberId,
-                    c.getTime().getTime(),//Past 30 days
-                    new Date().getTime()// Current Date
-            );
-        }
-
-        long wifiDataUsage = CommonUtils.getDataUsageSummery(
-                context,
-                ConnectivityManager.TYPE_WIFI,
-                "",
-                c.getTime().getTime(),//Past 30 days
-                new Date().getTime()// Current Date
-        );
+        long mobileDataUsage = getDataUsageHistory(telephonyManager, c.getTime().getTime(),//Past 30 days
+                new Date().getTime());// Current Date);
+        long wifiDataUsage = getWiFiUsageHistory(c.getTime().getTime(), new Date().getTime());
 
         Location deviceLocation = CommonUtils.getLocation(context);
         if (device == null) {
@@ -188,12 +171,13 @@ public class DeviceInfoPayload {
         device.setName(deviceInfo.getDeviceName());
 
         List<Device.Property> properties = new ArrayList<>();
-
-        //Mobile Data Usage
         Device.Property property = new Device.Property();
-        property.setName(Constants.Device.MOBILE_DATA_USAGE);
-        property.setValue(String.valueOf(mobileDataUsage));
-        properties.add(property);
+        //Mobile Data Usage
+        if (mobileDataUsage != -1) {
+            property.setName(Constants.Device.MOBILE_DATA_USAGE);
+            property.setValue(String.valueOf(mobileDataUsage));
+            properties.add(property);
+        }
 
         //WIFI Data Usage
         property = new Device.Property();
@@ -218,13 +202,7 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
-        String imeiString = null;
-        try{
-            imeiString = deviceInfo.getIMEI();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMEI", e);
-        }
-
+        String imeiString  = deviceInfo.getIMEI();
         if (imeiString != null) {
             property = new Device.Property();
             property.setName(Constants.Device.IMEI);
@@ -235,13 +213,16 @@ public class DeviceInfoPayload {
         if (deviceInfo.isSimChanged()){
             @SuppressLint("SimpleDateFormat")
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String dateTime = dateFormat.format(c.getTime());
+            String dateTime = dateFormat.format(new Date());
 
             List<Device.Property> simChangedProperties = new ArrayList<>();
-            property = new Device.Property();
-            property.setName(Constants.Device.NEW_SIM_IMSI);
-            property.setValue(String.valueOf(deviceInfo.getIMSINumber()));
-            simChangedProperties.add(property);
+            String imsiNumber = deviceInfo.getIMSINumber();
+            if (imsiNumber != null) {
+                property = new Device.Property();
+                property.setName(Constants.Device.NEW_SIM_IMSI);
+                property.setValue(String.valueOf(imsiNumber));
+                simChangedProperties.add(property);
+            }
 
             property = new Device.Property();
             property.setName(Constants.Device.NEW_SIM_NUMBER);
@@ -266,15 +247,21 @@ public class DeviceInfoPayload {
             property.setName(Constants.Device.SIM_CHANGE_DATA);
             property.setValue(simChangeInfoPayload);
             properties.add(property);
+
+            if (!Preference.getString(context, Constants.Device.IMSI)
+                    .equals(Preference.getString(context, Constants.Device.IMSI_AT_ENROLLMENT))) {
+                Intent lockIntent = new Intent(context, LockActivity.class);
+                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                        Constants.Operation.DISALLOW_RESTRICTED_SIM);
+                context.startActivity(lockIntent);
+            } else {
+                Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                context.sendBroadcast(intentLock);
+            }
         }
 
-        String imsiString = null;
-        try{
-            imsiString = deviceInfo.getIMSINumber();
-        } catch (AndroidAgentException e) {
-            Log.e(TAG, "Unable to get IMSI", e);
-        }
-
+        String imsiString = deviceInfo.getIMSINumber();
         if (imsiString != null) {
             property = new Device.Property();
             property.setName(Constants.Device.IMSI);
@@ -459,10 +446,12 @@ public class DeviceInfoPayload {
         property.setValue(String.valueOf(deviceInfo.isEncryptionEnabled()));
         deviceInfoProperties.add(property);
 
-        property = new Device.Property();
-        property.setName(Constants.Device.PASSCODE_STATUS);
-        property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
-        deviceInfoProperties.add(property);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            property = new Device.Property();
+            property.setName(Constants.Device.PASSCODE_STATUS);
+            property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
+            deviceInfoProperties.add(property);
+        }
 
         property = new Device.Property();
         property.setName(Constants.Device.MEMORY_INFO_INTERNAL_TOTAL);
@@ -691,19 +680,21 @@ public class DeviceInfoPayload {
         DataUsage dataUsage = new DataUsage();
         dataUsage.setDailyWifiData(lastDayWiFiUse);
         dataUsage.setHourlyWifiData(lastHourWiFiUse);
-        dataUsage.setDailyMobileData(lastDayMobileUse);
-        dataUsage.setHourlyMobileData(lastHourMobileUse);
+        if (lastDayMobileUse != -1) {
+            dataUsage.setDailyMobileData(lastDayMobileUse);
+        }
+        if (lastHourMobileUse != -1) {
+            dataUsage.setHourlyMobileData(lastHourMobileUse);
+        }
         return CommonUtils.toJSON(dataUsage);
 
     }
 
+    @SuppressLint("HardwareIds")
     private long getDataUsageHistory(TelephonyManager telephonyManager, long start, long end) {
         long mobileDataUsage = 0;
-        if (telephonyManager != null
-                && ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE)
-                == PackageManager.PERMISSION_GRANTED) {
-            @SuppressLint("HardwareIds")
-            String subscriberId = telephonyManager.getSubscriberId();
+        String subscriberId = deviceInfo.getIMSINumber();
+        if (subscriberId != null) {
             mobileDataUsage = CommonUtils.getDataUsageSummery(
                     context,
                     ConnectivityManager.TYPE_MOBILE,
@@ -711,7 +702,10 @@ public class DeviceInfoPayload {
                     start,
                     end
             );
+        } else {
+            mobileDataUsage = -1;
         }
+
         return mobileDataUsage;
     }
 

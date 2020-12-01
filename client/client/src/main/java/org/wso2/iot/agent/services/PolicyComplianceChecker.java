@@ -75,6 +75,7 @@ public class PolicyComplianceChecker {
 
         ComplianceFeature policy = new ComplianceFeature();
         policy.setFeatureCode(operation.getCode());
+        policy.setCorrectiveActionIds(operation.getCorrectiveActionIds());
 
         switch (operation.getCode()) {
 
@@ -102,7 +103,7 @@ public class PolicyComplianceChecker {
                 return operationManager.checkEnrollmentAppInstallPolicy(operation, policy);
             case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
                 return operationManager.checkDisplayMessagePolicy(operation, policy);
-            case Constants.Operation.APPLICATION_LIST:
+            case Constants.Operation.APP_USAGE:
                 return operationManager.checkAppUsageTimeConfigurationPolicy(policy);
             case Constants.Operation.USER_PERIPHERALS:
                 return operationManager.checkUserPeripheralsPolicy(operation, policy);
@@ -178,10 +179,13 @@ public class PolicyComplianceChecker {
             case Constants.Operation.CORRECTIVE_POLICY:
                 return operationManager.monitorCorrectivePolicy(policy);
             case Constants.Operation.SECURE_BROWSER:
+            case Constants.Operation.GEOFENCE:
                 policy.setCompliance(true);
                 return policy;
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                 return operationManager.checkEnterpriseFactoryResetProtection(policy);
+            case Constants.Operation.POLICY_ACTIONS:
+                return operationManager.monitorCorrectivePolicyList(policy);
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

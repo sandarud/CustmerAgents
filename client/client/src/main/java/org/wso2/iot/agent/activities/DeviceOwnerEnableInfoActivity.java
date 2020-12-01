@@ -65,6 +65,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
             handler.post(() -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
                     if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        CommonUtils.checkFirewallRequirement(DeviceOwnerEnableInfoActivity.this);
                         CommonUtils.generateLockResetToken(DeviceOwnerEnableInfoActivity.this);
                         enableActivity();
                         Intent intent = new Intent();

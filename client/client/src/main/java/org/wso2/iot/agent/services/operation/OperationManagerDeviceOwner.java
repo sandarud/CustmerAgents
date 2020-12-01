@@ -48,6 +48,7 @@ import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.AirplaneModeChangeReceiver;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
@@ -812,9 +813,10 @@ public class OperationManagerDeviceOwner extends OperationManager {
         }
         if (enabled) {
             Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE, true);
-            Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
-            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
-            getContext().startService(serviceIntent);
+            AirplaneModeChangeReceiver airplaneModeChangeReceiver = new AirplaneModeChangeReceiver();
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction(Constants.PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION);
+            getContext().getApplicationContext().registerReceiver(airplaneModeChangeReceiver, intentFilter);
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);

@@ -87,6 +87,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -924,6 +925,16 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                         Preference.putInt(this, Constants.SERVER_VERSION,
                                                 CommonUtils.getServerVersionCode(value));
                                     }
+                                } else if (Constants.LOCATION_PUBLISH_FREQUENCY.equals(prefConfigKey)){
+                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
+                                            Integer.parseInt(value));
+                                } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(prefConfigKey)){
+                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
+                                            Boolean.valueOf(value));
+                                } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(prefConfigKey)){
+                                    Preference.putBoolean(this,Constants.PreferenceFlag
+                                                    .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
+                                    CommonUtils.checkFirewallRequirement(this);
                                 }
                             }
                             String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
@@ -961,6 +972,12 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             if (CommonUtils.isServiceNotRunning(this, LocationService.class)) {
                 Intent serviceIntent = new Intent(this, LocationService.class);
                 startService(serviceIntent);
+            }
+            if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                    .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                    .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
+                Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
+                startService(locationServiceIntent);
             }
             loadNextActivity();
         }

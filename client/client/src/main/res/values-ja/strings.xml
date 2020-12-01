@@ -70,8 +70,11 @@
     <!-- POLICY VIOLATION MESSAGES -->
     <string name="policy_violation_password_tail">画面ロックのパスワードが現在のポリシー要件を満たしていません。パスコードを再設定してください。</string>
     <string name="policy_violation_password_tail_wp">仕事用プロファイルの画面ロックパスワードは現在のポリシー要件を満たしていません。パスコードを再設定してください\ n</string>
+    <string name="policy_violation_app_usage_tail_screen">次のアプリの画面割り当てが完了しました \n</string>
+    <string name="policy_violation_app_usage_tail_data">次のアプリのデータ割り当てが終了しました \n</string>
     <string name="policy_violation_title">デバイスのパスコード設定</string>
     <string name="policy_violation_title_wp">仕事用プロファイルのパスコード設定</string>
+    <string name="policy_violation_title_app_usage">アプリの使用構成</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Android Nougat (7.0 バージョン)のBYOD登録では、パスコードのクリアはサポートされていません</string>
@@ -206,9 +209,10 @@
     <string name="txt_sign_in_cloud">Entgra デバイス クラウドにデバイスを登録するには、サインインしてください。</string>
     <string name="txt_sign_up">アカウントを持っていませんか?クラウドサービスに無料でサインアップし、それを試してみてください!</string>
     <string name="txt_sign_up_linkify">サインアップ</string>
-    <string name="txt_enable_location">このデバイスでは位置情報を無効にできません。位置情報を有効にしてデバイスのロックを解除してください。</string>
-    <string name="txt_enable_airplane_mode">このデバイスでは機内モードを有効にできません。デバイスのロックを解除するには、機内モードをオフにしてください。</string>
-    <string name="txt_enable_mobile_data">このデバイスではモバイルデータを無効にすることはできません。モバイルデータをオンにして、デバイスのロックを解除してください。</string>
+    <string name="txt_enable_location">このデバイスでは位置情報を無効にすることはできません。デバイスのロックを解除してから30秒以内に位置情報を有効にしてください。</string>
+    <string name="txt_enable_airplane_mode">このデバイスでは機内モードを有効にできません。デバイスのロックを解除してから30秒以内に機内モードをオフにしてください。</string>
+    <string name="txt_enable_mobile_data">このデバイスではモバイルデータを無効にすることはできません。デバイスのロックを解除してから30秒以内にモバイルデータをオンにしてください。</string>
+    <string name="txt_change_restricted_sim">このデバイスはこのSIMカードの使用を許可されていません。有効なSIMカードを使用してデバイスのロックを解除してください.</string>
     <string name="txt_lblpin">このPINコードは、管理者がデバイスに対して実行する重要なリモート操作 (リモートワイプアウトなど) を承認するために使用されます。</string>
     <string name="txt_disclaimer_title">免責事項</string>
     <string name="txt_disclaimer">
@@ -308,6 +312,9 @@
     <string name="txt_sync">同期中..</string>
     <string name="chat_title">チャット</string>
     <string name="chat_description">Entgra管理者とチャット</string>
+    <string name="app_info_button_title">アプリ情報</string>
+    <string name="app_info_button_description">アプリの使用状況の詳細を表示する</string>
+
 
     <!-- Date Util -->
     <string name="date_util_term_less">未満</string>
@@ -361,6 +368,7 @@
     <string name="txt_dismiss">却下</string>
     <string name="txt_pswd_reset_authorization_title">リモートパスワードのリセットを承認します。</string>
     <string name="txt_pswd_reset_authorization_msg">リモートパスワード再設定を承認するためあなたのパスワードを入力してください。</string>
+    <string name="tx_mobile">モバイルデータ</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">証明書のインストール</string>
@@ -386,4 +394,11 @@
     <string name="chat_initiate_negative_button">番号</string>
     <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています…</string>
 
+    <string name="title_geofence_request">ジオフェンスを作成</string>
+    <string name="msg_geofence_request">組織の管理者がモバイルでジオフェンスを作成したいと考えています</string>
+
+    <string name="title_geofence_enter">ジオフェンスに入った</string>
+    <string name="msg_geofence_enter">ジオフェンスに入った</string>
+    <string name="title_geofence_exit">ジオフェンスを終了しました</string>
+    <string name="msg_geofence_exit">ジオフェンスを出ました</string>
 </resources>

@@ -24,14 +24,12 @@ package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
 import android.annotation.TargetApi;
-import android.app.AlarmManager;
+import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
-import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
-import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -44,6 +42,7 @@ import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
+import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -63,11 +62,14 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
@@ -81,6 +83,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -99,6 +102,9 @@ import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
 import org.wso2.iot.agent.beans.ComplianceFeature;
+import org.wso2.iot.agent.beans.DataUsageHistory;
+import org.wso2.iot.agent.beans.DataUsagePolicyApp;
+import org.wso2.iot.agent.beans.DataUsageRule;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
@@ -108,11 +114,12 @@ import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
-import org.wso2.iot.agent.services.AppUsageTimeAlarmService;
+import org.wso2.iot.agent.services.DataUsageDBService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
@@ -127,7 +134,9 @@ import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
+import org.wso2.iot.agent.utils.PayloadParseUtil;
 import org.wso2.iot.agent.utils.Preference;
+import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.io.File;
 import java.io.IOException;
@@ -139,11 +148,11 @@ import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import eu.faircode.netguard.IFirewall;
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
@@ -151,6 +160,10 @@ import static android.content.Context.WINDOW_SERVICE;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
+    public static final String WIFI = "wifi";
+    public static final String WIFI_AND_MOBILE = "wifiAndMobile";
+    public static final String MOBILE = "mobile";
+    public static final String MB = "1024";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
     private final ComponentName cdmDeviceAdmin;
@@ -173,6 +186,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_TAG_SCREEN_USAGE = "screenUsage";
     private static final String APP_INFO_HOURLY_APP_USAGE = "hourlyUsage";
     private static final String APP_INFO_DAILY_APP_USAGE = "dailyUsage";
+    private static final String APP_INFO_DAILY_APP_WIFI_DATA_USAGE = "dailyWifiDataUsage";
+    private static final String APP_INFO_DAILY_APP_MOBILE_DATA_USAGE = "dailyMobileDataUsage";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
 
@@ -369,69 +384,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    /**
-     * Retrieve device application information.
-     *
-     * @param operation - Operation object.
-     */
     void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
-        UsageStatsManager usageStatsManager = null;
-        Map<String, UsageStats> stats24Hr = null;
-        long lastHourStart = DateUtils.getLastHourMinute(0, 0);
-        long lastHourEnd = DateUtils.getLastHourMinute(59, 59);
-        long lastDayStart = DateUtils.getMinuteOfADay(-1,  0, 0, 0);
-        long lastDayEnd = DateUtils.getMinuteOfADay(-1,  23, 59, 59);
-        long lastHourStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START);
-        long lastDayStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START);
-        Calendar calendar = Calendar.getInstance();
-        long currentTime = calendar.getTimeInMillis();
-        calendar.add(Calendar.DATE, -1);
-        long startTime = calendar.getTimeInMillis();
-
-        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
-            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, currentTime);
-        }
-
-        JSONArray applicationsUsageTimePayload;
-        JSONObject appUsageTimePayload;
-        JSONObject payloadData;
-        JSONObject operationData;
-        UsageEvents usageEvents;
-        Intent intent;
-        Map<String, String> params = new HashMap<>();
-
-        boolean checkMonitor = Preference.
-                getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY);
-        if (operation.getPayLoad() != null) {
-            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
-            serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION);
-            context.startService(serviceIntent);
-            try {
-                operationData = new JSONObject(operation.getPayLoad().toString());
-                Preference.putString(context, Constants.
-                        PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, operationData.toString());
-                if (!checkMonitor) {
-                    intent = new Intent(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
-                    context.sendBroadcast(intent);
-                }
-                boolean checkTimeChange = Preference.
-                        getBoolean(context, Constants.PreferenceFlag.DETECT_TIME_CHANGE);
-                if (!checkMonitor && !checkTimeChange) {
-                    Preference.putLong(context, Constants.PreferenceFlag.MONTH_USAGE_START_TIME,
-                                       currentTime);
-                }
-            } catch (JSONException e) {
-                throw new AndroidAgentException("Invalid JSON format.", e);
-            }
-        }
-        boolean checkTimeChange = Preference.getBoolean(context,
-                                                        Constants.PreferenceFlag.DETECT_TIME_CHANGE);
-
         for (DeviceAppInfo infoApp : apps) {
             JSONObject app = new JSONObject();
             try {
@@ -444,109 +401,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (application != null) {
                     app.put(Constants.Device.USS, application.getUss());
                 }
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                    if (stats24Hr != null) {
-                        UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
-                        if (usageStats != null) {
-                            app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
-                            app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
-                            }
-                        }
-                    }
-                    if (lastHourStart != lastHourStartPrefVal) {
-                        app.put(APP_INFO_HOURLY_APP_USAGE,
-                                calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
-                                        lastHourStart, lastHourEnd));
-                    }
-                    if (lastDayStart != lastDayStartPrefVal) {
-                        app.put(APP_INFO_DAILY_APP_USAGE,
-                                calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
-                                        lastDayStart, lastDayEnd));
-                    }
-                }
-
-                String payloadTest = Preference.getString(context,
-                                                          Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD);
-                if (payloadTest != null && !checkTimeChange) {
-                    payloadData = new JSONObject(payloadTest);
-                    if (payloadData.length() != 0) {
-                        if (payloadData.getString("appUsageTimeCategory").equals("screenUsageTime")) {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                                usageStatsManager = (UsageStatsManager)
-                                        context.getSystemService(Context.USAGE_STATS_SERVICE);
-                                if (usageStatsManager != null) {
-                                    applicationsUsageTimePayload = payloadData.
-                                            getJSONArray("appTimeData");
-                                    for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
-                                        appUsageTimePayload = new
-                                                JSONObject(applicationsUsageTimePayload.getString(i));
-                                        if (!appUsageTimePayload.isNull("packageName")) {
-                                            if (!checkMonitor && operation.getPayLoad() != null) {
-                                                //store the usage start time one by one for every
-                                                // packages.Because start time is depend on the period
-                                                params.put(appUsageTimePayload.
-                                                        getString("packageName"),
-                                                           String.valueOf(currentTime));
-                                                Preference.putStringMap(context,
-                                                                        Constants.PreferenceFlag.USAGE_START_TIME,
-                                                                        params);
-                                            }
-                                            Map<String, String> usageStartTime = Preference.
-                                                    getStringMap(context,
-                                                                 Constants.PreferenceFlag.USAGE_START_TIME);
-                                            ArrayList<Integer> events = new ArrayList<>();
-
-                                            for (Map.Entry mapElement : usageStartTime.entrySet()) {
-                                                String packageTimeValue = ((String) mapElement.getValue());
-                                                usageEvents = usageStatsManager.
-                                                        queryEvents(Long.parseLong(packageTimeValue),
-                                                                    currentTime);
-                                                UsageEvents.Event event = new UsageEvents.Event();
-                                                long eventUsageTime = 0, totalAppUsage;
-                                                while (usageEvents.hasNextEvent()) {
-                                                    usageEvents.getNextEvent(event);
-                                                    String currentPackage = event.getPackageName();
-                                                    long foreGroundTimeStamp = 0, backGroundTimeStamp = 0;
-                                                    if (currentPackage.equals(infoApp.getPackagename())
-                                                        && currentPackage.equals(appUsageTimePayload.
-                                                            getString("packageName"))) {
-                                                        events.add(event.getEventType());
-                                                        //Single event has only a single event type.
-                                                        // It can be a foreground or a background
-                                                        if (event.getEventType() ==
-                                                            UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                                                            foreGroundTimeStamp = event.getTimeStamp();
-                                                        } else if (event.getEventType() ==
-                                                                   UsageEvents.Event.MOVE_TO_BACKGROUND) {
-                                                            backGroundTimeStamp = event.getTimeStamp();
-                                                        }
-                                                        eventUsageTime += backGroundTimeStamp -
-                                                                          foreGroundTimeStamp;
-                                                    }
-                                                }
-                                                //Call the method to calculate the final app usage time
-                                                totalAppUsage = CommonUtils.
-                                                        calculateAppUsageTime(context, events,
-                                                                              currentTime,
-                                                                              Long.parseLong(packageTimeValue),
-                                                                              eventUsageTime,
-                                                                              appUsageTimePayload.
-                                                                                      getString("packageName"));
-                                                if (totalAppUsage > 0) {
-                                                    app.put(APP_INFO_TAG_SCREEN_USAGE, totalAppUsage);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
                 result.put(app);
             } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
@@ -555,20 +409,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 throw new AndroidAgentException("Invalid JSON format.", e);
             }
         }
-
-        if (operation.getPayLoad() != null) {
-            intent = new Intent(getContext(), AppUsageTimeAlarmService.class);
-            intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
-            PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0,
-                                                                   intent,
-                                                                   PendingIntent.FLAG_UPDATE_CURRENT);
-            AlarmManager alarmManager = (AlarmManager) getContext()
-                    .getSystemService(Context.ALARM_SERVICE);
-            alarmManager.setInexactRepeating(AlarmManager.RTC_WAKEUP, currentTime,
-                                             1000 * 300, pendingIntent);
-        }
-        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START, lastHourStart);
-        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START, lastDayStart);
         operation.setOperationResponse(result.toString());
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
@@ -576,6 +416,550 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Application list sent");
         }
+    }
+
+    public void setAppDataUsage(String payload, boolean changeToPolicy) {
+        JSONObject operationData;
+        if (payload != null) {
+            try {
+                operationData = new JSONObject(payload);
+
+                // This is for blocking data usage of all apps or a set of apps completely without
+                // considering the type of network, or usage limits.
+                if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
+                    JSONArray applicationsUsageBlockPayload = operationData.
+                            getJSONArray(Constants.BLOCK_NETWORK_USAGE_TABLE_DATA);
+                    String restrictionType =
+                            operationData.getString(Constants.BLOCK_NET_USAGE_RESTRICTION_TYPE);
+                    enforceDataUsageBlackListWhitelist(applicationsUsageBlockPayload, restrictionType);
+                }
+
+                // This is to selectively block data usage of apps based on the network and a given
+                // predefined data usage limit.
+                if (operationData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
+                    JSONArray applicationsUsageTimePayload = operationData
+                            .getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
+                    if (operationData.has(Constants.NETWORK_USAGE_BILLING_DATE)) {
+                        int currentBillingDate = Preference.getInt(context, Constants.PreferenceFlag
+                                .NETWORK_USAGE_BILLING_DATE);
+                        int policyBillingDate = operationData.getInt(Constants
+                                .NETWORK_USAGE_BILLING_DATE);
+                        if (0 < policyBillingDate && policyBillingDate <= 31) {
+                            if (currentBillingDate != policyBillingDate) {
+                                // Change of a billing date.
+                                Log.w(TAG, "Critical change: A change of billing date from "
+                                        + currentBillingDate + " to " + policyBillingDate);
+                                DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
+                                dataUsageDBService.resetBillingCycle(0);
+
+                            }
+                            Preference.putInt(context, Constants.PreferenceFlag
+                                    .NETWORK_USAGE_BILLING_DATE, policyBillingDate);
+                        }
+                    }
+                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
+                }
+
+                Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
+            } catch (JSONException e) {
+                Log.e(TAG, "Invalid App usage policy");
+            }
+        }
+    }
+
+    private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
+                                                    String restrictionType) throws JSONException {
+        List<DataUsageRule> usageRules = new ArrayList<>();
+
+        // Fetch all installed apps
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
+
+        if (restrictionType.equals(Constants.ALLOW_NET_USAGE_RESTRICTION_ALLOW)) {
+            // Block all apps outside of the given list
+            List<String> appListInPolicy = new ArrayList<>();
+            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+                JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            }
+            appListInPolicy.add(Constants.AGENT_PACKAGE);
+            appListInPolicy.add(Constants.FIREWALL.FIREWALL_PACKAGE);
+
+            for (DeviceAppInfo infoApp : apps) {
+                DataUsageRule dataUsageRule;
+                if (appListInPolicy.contains(infoApp.getPackagename())) {
+                    dataUsageRule = new DataUsageRule(infoApp
+                            .getPackagename(), false, false);
+                } else {
+                    dataUsageRule = new DataUsageRule(infoApp
+                            .getPackagename(), true, true);
+                }
+                usageRules.add(dataUsageRule);
+            }
+        } else {
+            // Block only a given app list
+            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+                JSONObject usageBlockedAppsPayload = new JSONObject(applicationsUsageBlockPayload.getString(i));
+                if (!usageBlockedAppsPayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
+                    DataUsageRule dataUsageRule = new DataUsageRule(usageBlockedAppsPayload
+                            .getString(Constants.APP_USAGE_PACKAGE_NAME), true, true);
+                    usageRules.add(dataUsageRule);
+                }
+            }
+        }
+        Gson gson = new Gson();
+        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
+    }
+
+    private void enforceDataUsagePerAppPerNetwork(String policy) {
+        ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
+                .getAppUsagePolicyAppList(policy);
+        // Fetch all installed apps
+        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
+        DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
+        List<DataUsageRule> usageRules = new ArrayList<>();
+        List<String> appsInPolicy = new ArrayList<>(); // Adding for the ease of search later
+
+        for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
+            DataUsageHistory storedAppUsage = dataUsageDBService.
+                    getAppUsage(dataUsagePolicyApp.getPackageName());
+
+            // Calculate how many bytes allowed per app
+            long allowedDataInBytes;
+            if (dataUsagePolicyApp.getAllowedDataType().equals(MB)) { // MB
+                allowedDataInBytes = UnitConversionUtil.bytesToMB(dataUsagePolicyApp.getAllowedData());
+            } else { // GB
+                allowedDataInBytes = UnitConversionUtil.bytesToGB(dataUsagePolicyApp.getAllowedData());
+            }
+
+            if (storedAppUsage != null) {
+                appsInPolicy.add(dataUsagePolicyApp.getPackageName());
+                long wifiUsageOfApp = 0;
+                long mobileUsageOfApp = 0;
+                long wifiAndMobileUsageOfApp = 0;
+                DataUsageRule usageRule = new DataUsageRule();
+                usageRule.setPackageName(dataUsagePolicyApp.getPackageName());
+                switch (dataUsagePolicyApp.getPeriodTimeType()) {
+                    case 86400: // Per day
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiDailyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileDailyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileDailyTotal()
+                                        + storedAppUsage.getWifiDailyTotal();
+                                break;
+                        }
+                        break;
+                    case 604800: // Per week
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiWeeklyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal()
+                                        + storedAppUsage.getWifiWeeklyTotal();
+                                break;
+                        }
+                        break;
+                    case 2592000: // Per month
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiMonthlyTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal()
+                                        + storedAppUsage.getWifiMonthlyTotal();
+                                break;
+                        }
+                        break;
+                    case 300: // Per custom billing date
+                        switch (dataUsagePolicyApp.getNetworkType()) {
+                            case WIFI:
+                                wifiUsageOfApp = storedAppUsage.getWifiCustomRangeTotal();
+                                break;
+                            case MOBILE:
+                                mobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal();
+                                break;
+                            case WIFI_AND_MOBILE:
+                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal()
+                                        + storedAppUsage.getWifiCustomRangeTotal();
+                                break;
+                        }
+                        break;
+                    default:
+                        break;
+                }
+
+                switch (dataUsagePolicyApp.getNetworkType()) {
+                    case WIFI:
+                        if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
+                            usageRule.setWifiOff(true);
+                        }
+                        break;
+                    case MOBILE:
+                        if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
+                            usageRule.setMobileOff(true);
+                        }
+                        break;
+                    case WIFI_AND_MOBILE:
+                        if (wifiAndMobileUsageOfApp != 0
+                                && wifiAndMobileUsageOfApp > allowedDataInBytes) {
+                            usageRule.setWifiOff(true);
+                            usageRule.setMobileOff(true);
+                        }
+                        break;
+                }
+
+                appendUsageRule(usageRule, usageRules);
+            }
+        }
+
+        // Adding the default rule for the reset of the apps
+        for (DeviceAppInfo app : apps) {
+            if (app.getPackagename().equals(Constants.AGENT_PACKAGE)
+                    || app.getPackagename().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
+                continue;
+            }
+            if(!appsInPolicy.contains(app.getPackagename())) {
+                DataUsageRule usageRule = new DataUsageRule();
+                usageRule.setPackageName(app.getPackagename());
+                usageRule.setWifiOff(false);
+                usageRule.setMobileOff(false);
+                usageRules.add(usageRule);
+            }
+        }
+
+
+        Gson gson = new Gson();
+        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
+    }
+
+    // There can be 2 entries per app example, mobile and wifi seperately defined
+    // Therefore, we need to check if such condition is met and if so merge
+    private void appendUsageRule(DataUsageRule usageRule, List<DataUsageRule> usageRules) {
+        if (usageRule.getPackageName().equals(Constants.AGENT_PACKAGE)
+                || usageRule.getPackageName().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
+            return;
+        }
+        boolean packageAlreadyInRules = false;
+        for (DataUsageRule rule : usageRules) {
+            if (rule.getPackageName().equals(usageRule.getPackageName())) {
+                if(usageRule.isMobileOff()) {
+                    rule.setMobileOff(true);
+                }
+                if(usageRule.isWifiOff()) {
+                    rule.setWifiOff(true);
+                }
+                packageAlreadyInRules = true;
+            }
+        }
+
+        // This is the first insert of the package related rule to the rule list
+        if (!packageAlreadyInRules) {
+            usageRules.add(usageRule);
+        }
+    }
+
+//    /**
+//     * Retrieve device application information.
+//     *
+//     * @param operation - Operation object.
+//     */
+//    void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+//        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
+//        JSONArray result = new JSONArray();
+//        RuntimeInfo runtimeInfo = new RuntimeInfo(context);
+//        Map<String, Application> applications = runtimeInfo.getAppMemory();
+//        UsageStatsManager usageStatsManager = null;
+//        Map<String, UsageStats> stats24Hr = null;
+//        long lastHourStart = DateUtils.getLastHourMinute(0, 0);
+//        long lastHourEnd = DateUtils.getLastHourMinute(59, 59);
+//        long lastDayStart = DateUtils.getMinuteOfADay(-1,  0, 0, 0);
+//        long lastDayEnd = DateUtils.getMinuteOfADay(-1,  23, 59, 59);
+//        long lastHourStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START);
+//        long lastDayStartPrefVal = Preference.getLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START);
+//        Calendar calendar = Calendar.getInstance();
+//        long currentTime = calendar.getTimeInMillis();
+//        calendar.add(Calendar.DATE, -1);
+//        long startTime = calendar.getTimeInMillis();
+//        long wifiBytes, mobileBytes;
+//
+//        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+//            usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+//            stats24Hr = usageStatsManager.queryAndAggregateUsageStats(startTime, currentTime);
+//        }
+//
+//        JSONArray applicationsUsageTimePayload;
+//        JSONArray applicationsUsageBlockPayload;
+//        JSONObject usageBlockedAppsPayload;
+//        JSONObject appUsageTimePayload;
+//        JSONObject payloadData;
+//        JSONObject operationData;
+//        UsageEvents usageEvents;
+//        Intent intent;
+//        Map<String, String> params = new HashMap<>();
+//        Map<String, String> dataUsageParams = new HashMap<>();
+//        String payload = null;
+//
+//        boolean checkMonitor = Preference.
+//                getBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY);
+//        if (operation.getPayLoad() != null) {
+//            try {
+//                operationData = new JSONObject(operation.getPayLoad().toString());
+//                Preference.putString(context, Constants.
+//                        PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, operationData.toString());
+//                payload = operationData.toString();
+//                //apply when net work block is not enabled
+//                if (!checkMonitor) {
+//                    Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+//                    serviceIntent.setAction(Constants.PreferenceFlag.APP_USAGE_TIME_REGISTER_ACTION);
+//                    context.startService(serviceIntent);
+//
+//                    intent = new Intent(Constants.PreferenceFlag.TIME_CHANGE_RECEIVER);
+//                    context.sendBroadcast(intent);
+//                }
+//                boolean checkTimeChange = Preference.
+//                        getBoolean(context, Constants.PreferenceFlag.DETECT_TIME_CHANGE);
+//                if (!checkMonitor && !checkTimeChange) {
+//                    Preference.putLong(context, Constants.PreferenceFlag.MONTH_USAGE_START_TIME,
+//                                       currentTime);
+//                }
+//            } catch (JSONException e) {
+//                throw new AndroidAgentException("Invalid JSON format.", e);
+//            }
+//        }
+//        boolean checkTimeChange = Preference.getBoolean(context,
+//                                                        Constants.PreferenceFlag.DETECT_TIME_CHANGE);
+//        if (payload != null) {
+//            try {
+//                payloadData = new JSONObject(payload);
+//                if (payloadData.length() != 0) {
+//                    if (payloadData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
+//                        ArrayList<String> appsToBlockNetUsage = new ArrayList<>();
+//                        applicationsUsageBlockPayload = payloadData.
+//                                getJSONArray(Constants.BLOCK_NETWORK_USAGE_TABLE_DATA);
+//                        if (payloadData.getString(Constants.BLOCK_NET_USAGE_RESTRICTION_TYPE)
+//                                .equals(Constants.ALLOW_NET_USAGE_RESTRICTION_ALLOW)) {
+//                            for (DeviceAppInfo infoApp : apps) {
+//                                for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+//                                    JSONObject jsonobject = applicationsUsageBlockPayload.getJSONObject(i);
+//                                    if (!infoApp.getPackagename().equals(jsonobject.getString("packageName"))
+//                                            && !infoApp.getPackagename().equals(Constants.AGENT_PACKAGE)
+//                                            && !infoApp.getPackagename().equals("eu.faircode.netguard")) {
+//                                        appsToBlockNetUsage.add(infoApp.getPackagename());
+//                                    }
+//                                }
+//                            }
+//                        } else {
+//                            for (int i = 0; i < applicationsUsageBlockPayload.length(); i++) {
+//                                usageBlockedAppsPayload = new JSONObject(applicationsUsageBlockPayload.getString(i));
+//                                if (!usageBlockedAppsPayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
+//                                    appsToBlockNetUsage.add(usageBlockedAppsPayload.getString(Constants.APP_USAGE_PACKAGE_NAME));
+//                                }
+//                            }
+//                        }
+//                        if(!appsToBlockNetUsage.isEmpty()){
+//                            Intent intentVPN = new Intent(context, EntgraVpnService.class);
+//                            intentVPN.putStringArrayListExtra("packages", appsToBlockNetUsage);
+//                            context.startService(intentVPN);
+//                            Preference.putString(context, Constants.PreferenceFlag.DATA_USAGE_BLOCKED_APPS, String.valueOf(appsToBlockNetUsage));
+//                            Log.e(TAG,"BLOCKED_APPS___"+appsToBlockNetUsage);
+//                        }else {
+//                            Log.e(TAG,"BLOCKED_APPS___"+"empty");
+//                        }
+//
+//
+//                    } else {
+//                        for (DeviceAppInfo infoApp : apps) {
+//                            JSONObject app = new JSONObject();
+//                            try {
+//                                Application application = applications.get(infoApp.getPackagename());
+//                                app.put(APP_INFO_TAG_NAME, Uri.encode(infoApp.getAppname()));
+//                                app.put(APP_INFO_TAG_PACKAGE, infoApp.getPackagename());
+//                                app.put(APP_INFO_TAG_VERSION, infoApp.getVersionName());
+//                                app.put(APP_INFO_TAG_SYSTEM, infoApp.isSystemApp());
+//                                app.put(APP_INFO_TAG_RUNNING, infoApp.isRunning());
+//                                if (application != null) {
+//                                    app.put(Constants.Device.USS, application.getUss());
+//                                }
+//
+//                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+//                                    if (stats24Hr != null) {
+//                                        UsageStats usageStats = stats24Hr.get(infoApp.getPackagename());
+//                                        if (usageStats != null) {
+//                                            app.put(APP_INFO_LAST_APP_USAGE_TIME, usageStats.getLastTimeUsed());
+//                                            app.put(APP_INFO_TAG_USAGE_TIME, usageStats.getTotalTimeInForeground());
+//                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+//                                                app.put(APP_INFO_TAG_USAGE_LAUNCH_COUNT, usageStats.getAppLaunchCount());
+//                                            }
+//                                        }
+//                                    }
+//                                    if (lastHourStart != lastHourStartPrefVal) {
+//                                        app.put(APP_INFO_HOURLY_APP_USAGE, calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
+//                                                lastHourStart, lastHourEnd));
+//                                    }
+//                                    if (lastDayStart != lastDayStartPrefVal) {
+//                                        app.put(APP_INFO_DAILY_APP_USAGE, calculateAppUsage(usageStatsManager, infoApp.getPackagename(),
+//                                                lastDayStart, lastDayEnd));
+//                                        wifiBytes = CommonUtils.
+//                                                getAppsDataUsage(context, ConnectivityManager.TYPE_WIFI,
+//                                                        getSubscriberId(context, ConnectivityManager.TYPE_WIFI), infoApp.getPackagename(),
+//                                                        lastDayStart, lastDayEnd);
+//                                        mobileBytes = CommonUtils.
+//                                                getAppsDataUsage(context, ConnectivityManager.TYPE_MOBILE,
+//                                                        getSubscriberId(context, ConnectivityManager.TYPE_MOBILE),
+//                                                        infoApp.getPackagename(), lastDayStart, lastDayEnd);
+//                                        app.put(APP_INFO_DAILY_APP_WIFI_DATA_USAGE, wifiBytes);
+//                                        app.put(APP_INFO_DAILY_APP_MOBILE_DATA_USAGE, mobileBytes);
+//                                    }
+//                                }
+//                                if (payloadData.getBoolean(Constants.SCREEN_USAGE_ENABLE)) {
+//                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+//                                        usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+//                                        if (usageStatsManager != null) {
+//                                            applicationsUsageTimePayload = payloadData.
+//                                                    getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
+//                                            for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
+//                                                appUsageTimePayload = new JSONObject(
+//                                                        applicationsUsageTimePayload.getString(i));
+//                                                if (!appUsageTimePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
+//                                                    if (!checkMonitor && operation.getPayLoad() != null) {
+//                                                        //store the usage start time one by one for every
+//                                                        // packages.Because start time is depend on the period
+//                                                        params.put(appUsageTimePayload.
+//                                                                        getString(Constants.APP_USAGE_PACKAGE_NAME),
+//                                                                String.valueOf(currentTime));
+//                                                        Preference.putStringMap(context, Constants.PreferenceFlag.USAGE_START_TIME,
+//                                                                params);
+//                                                    }
+//                                                    Map<String, String> usageStartTime = Preference.
+//                                                            getStringMap(context, Constants.PreferenceFlag.USAGE_START_TIME);
+//                                                    ArrayList<Integer> events = new ArrayList<>();
+//                                                    for (Map.Entry mapElement : usageStartTime.entrySet()) {
+//                                                        String packageTimeValue = ((String) mapElement.getValue());
+//                                                        usageEvents = usageStatsManager.
+//                                                                queryEvents(Long.parseLong(packageTimeValue),
+//                                                                        currentTime);
+//                                                        UsageEvents.Event event = new UsageEvents.Event();
+//                                                        long eventUsageTime = 0, totalAppUsage;
+//                                                        while (usageEvents.hasNextEvent()) {
+//                                                            usageEvents.getNextEvent(event);
+//                                                            String currentPackage = event.getPackageName();
+//                                                            long foreGroundTimeStamp = 0, backGroundTimeStamp = 0;
+//                                                            if (currentPackage.equals(infoApp.getPackagename())
+//                                                                    && currentPackage.equals(appUsageTimePayload.
+//                                                                    getString(Constants.APP_USAGE_PACKAGE_NAME))) {
+//                                                                events.add(event.getEventType());
+//                                                                //Single event has only a single event type.
+//                                                                // It can be a foreground or a background
+//                                                                if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+//                                                                    foreGroundTimeStamp = event.getTimeStamp();
+//                                                                } else
+//                                                                    if (event.getEventType() == UsageEvents.Event.MOVE_TO_BACKGROUND) {
+//                                                                        backGroundTimeStamp = event.getTimeStamp();
+//                                                                    }
+//                                                                    eventUsageTime += backGroundTimeStamp - foreGroundTimeStamp;
+//                                                            }
+//                                                        }
+//                                                        //Call the method to calculate the final app usage time
+//                                                        totalAppUsage = CommonUtils.
+//                                                                calculateAppUsageTime(context, events,
+//                                                                        currentTime, Long.parseLong(packageTimeValue),
+//                                                                        eventUsageTime, appUsageTimePayload.
+//                                                                                getString(Constants.APP_USAGE_PACKAGE_NAME));
+//                                                        if (totalAppUsage > 0) {
+//                                                            app.put(APP_INFO_TAG_SCREEN_USAGE, totalAppUsage);
+//                                                        }
+//                                                    }
+//                                                }
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                                if (payloadData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
+//                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+//                                        applicationsUsageTimePayload = payloadData.
+//                                                getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
+//                                        for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
+//                                            appUsageTimePayload = new JSONObject(applicationsUsageTimePayload.getString(i));
+//                                            if (!appUsageTimePayload.isNull(Constants.APP_USAGE_PACKAGE_NAME)) {
+//                                                if (!checkMonitor && operation.getPayLoad() != null) {
+//                                                    //store the usage start time one by one for every
+//                                                    // packages.Because start time is depend on the period
+//                                                    dataUsageParams.put(appUsageTimePayload.
+//                                                            getString(Constants.APP_USAGE_PACKAGE_NAME), String.valueOf(currentTime));
+//                                                    Preference.putStringMap(context, Constants.PreferenceFlag.DATA_USAGE_START_TIME,
+//                                                            dataUsageParams);
+//                                                }
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                                if (payloadData.has(Constants.GLOBAL_SCREEN_USAGE_ENABLE)) {
+//                                    if (!checkMonitor && operation.getPayLoad() != null) {
+//                                        //Store the usage start time of the all packages.
+//                                        //Because start time is depend on the period
+//                                        Preference.putLong(context, Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_START_TIME,
+//                                                currentTime);
+//                                    }
+//                                }
+//                                if (payloadData.has(Constants.GLOBAL_NETWORK_USAGE_ENABLE)) {
+//                                    if (!checkMonitor && operation.getPayLoad() != null) {
+//                                        //Store the usage start time of the all packages.
+//                                        //Because start time is depend on the period
+//                                        Preference.putLong(context, Constants.PreferenceFlag.GLOBAL_NETWORK_USAGE_START_TIME,
+//                                                currentTime);
+//                                    }
+//                                }
+//                                result.put(app);
+//                            } catch (JSONException e) {
+//                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+//                                operation.setOperationResponse("Error in parsing application list.");
+//                                resultBuilder.build(operation);
+//                                throw new AndroidAgentException("Invalid JSON format.", e);
+//                            }
+//                        }
+//
+//                        if (operation.getPayLoad() != null && !checkMonitor && !payloadData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
+//                            intent = new Intent(getContext(), AppUsageTimeAlarmService.class);
+//                            intent.setAction(Constants.PreferenceFlag.REGISTER_KEY);
+//                            PendingIntent pendingIntent = PendingIntent.getService(getContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+//                            AlarmManager alarmManager = (AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE);
+//                            alarmManager.setInexactRepeating(AlarmManager.RTC, currentTime, 1000 * 300, pendingIntent);
+//                        }
+//                        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_HOUR_START, lastHourStart);
+//                        Preference.putLong(context, Constants.PreferenceFlag.APP_USAGE_LAST_DAY_START, lastDayStart);
+//                        operation.setOperationResponse(result.toString());
+//                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+//                        resultBuilder.build(operation);
+//
+//                        if (Constants.DEBUG_MODE_ENABLED) {
+//                            Log.d(TAG, "Application list sent");
+//                        }
+//                    }
+//                }
+//            } catch (JSONException e) {
+//                throw new AndroidAgentException("Invalid JSON format.", e);
+//            }
+//        }
+//    }
+
+    @SuppressLint({"MissingPermission", "HardwareIds"})
+    private String getSubscriberId(Context context, int networkType) {
+        if (ConnectivityManager.TYPE_MOBILE == networkType) {
+            TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+            return tm.getSubscriberId();
+        }
+        return "";
     }
 
     private long calculateAppUsage(UsageStatsManager usageStatsManager, String packageName,
@@ -1456,12 +1840,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @param operation - Operation object.
      */
     void disableCamera(org.wso2.iot.agent.beans.Operation operation) {
-        boolean camFunc = operation.isEnabled();
-        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        resultBuilder.build(operation);
-        devicePolicyManager.setCameraDisabled(cdmDeviceAdmin, !camFunc);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Camera enabled: " + camFunc);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            boolean camFunc = operation.isEnabled();
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            devicePolicyManager.setCameraDisabled(cdmDeviceAdmin, !camFunc);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Camera enabled: " + camFunc);
+            }
         }
     }
 
@@ -1587,11 +1973,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void
+    monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
-        boolean isPolicyCompliant = true;
         String payload = Preference.getString(context, Constants.PreferenceFlag.APPLIED_POLICY);
         PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
         ObjectMapper mapper = new ObjectMapper();
@@ -1600,6 +1986,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
         PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
         ArrayList<ComplianceFeature> result = new ArrayList<>();
+        int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
 
         try {
             if (payload != null) {
@@ -1612,35 +1999,92 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     op = operationsMapper.getOperation(op);
                     complianceFeature = policyChecker.checkPolicyState(op);
                     result.add(complianceFeature);
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
-                        if (!complianceFeature.isCompliance()) {
-                            isPolicyCompliant = false;
+                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) &&
+                        !Constants.Operation.POLICY_ACTIONS.equals(op.getCode()) &&
+                        !Constants.Operation.GEOFENCE.equals(op.getCode())) {
+                        if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                            && !complianceFeature.isCompliance()) {
+                            for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(correctiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, correctiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
+                                    }
+                                }
+                            }
+                        } else if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
+                            if (Preference.hasPreferenceKey(context, op.getCode())) {
+                                List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
+                                //Set<String> idSet = Preference.getStringSet(context, op.getCode
+                                // ());
+                                for (Integer id : correctiveActionIds) {
+                                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(id));
+                                    String appliedCorrectivePolicy = Preference.getString(context, key);
+                                    if (appliedCorrectivePolicy != null) {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "Policy is compliant. There is an applied " +
+                                                       "corrective policy bundle, hence revoking the " +
+                                                       "corrective policy bundle");
+                                        }
+                                        CommonUtils.revokeCorrectivePolicy(context,
+                                                                           appliedCorrectivePolicy, key);
+                                    }
+                                }
+                            }
+                            for (Integer reactiveActionId : op.getReactiveActionIds()) {
+                                String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                        .concat(String.valueOf(reactiveActionId));
+                                String correctivePolicy = Preference.getString(context, key);
+                                if (correctivePolicy != null) {
+                                    OperationProcessor operationProcessor =
+                                            new OperationProcessor(context);
+                                    operationProcessor.setCorrectivePolicyBundle
+                                            (correctivePolicy, reactiveActionId);
+                                } else {
+                                    if (Constants.DEBUG_MODE_ENABLED) {
+                                        Log.d(TAG, "No associated corrective policy for the " +
+                                                   "feature "+op.getCode());
+                                    }
+                                }
+                            }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && !complianceFeature.isCompliance()) {
+                            String correctivePolicy = Preference
+                                    .getString(context, Constants.Operation.CORRECTIVE_POLICY);
+                            if (correctivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is not compliant, hence applying corrective " +
+                                               "policy bundle");
+                                }
+                                OperationProcessor operationProcessor = new OperationProcessor(context);
+                                operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
+                            }
+                        } else if (serverVersion < Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
+                                   && complianceFeature.isCompliance()) {
+                            String appliedCorrectivePolicy = Preference
+                                    .getString(context, Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
+                            if (appliedCorrectivePolicy != null) {
+                                if (Constants.DEBUG_MODE_ENABLED) {
+                                    Log.d(TAG, "Policy is compliant. There is an applied corrective " +
+                                               "policy bundle, hence revoking the corrective policy bundle");
+                                }
+                                CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
+                            }
                         }
                     }
                 }
             }
-            if (!isPolicyCompliant) {
-                String correctivePolicy = Preference.getString(context,
-                        Constants.Operation.CORRECTIVE_POLICY);
-                if (correctivePolicy != null) {
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Policy is not compliant, hence applying corrective " +
-                                "policy bundle");
-                    }
-                    OperationProcessor operationProcessor = new OperationProcessor(context);
-                    operationProcessor.setCorrectivePolicyBundle(correctivePolicy);
-                }
-            } else {
-                String appliedCorrectivePolicy = Preference.getString(context,
-                        Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
-                if (appliedCorrectivePolicy != null) {
-                    if (Constants.DEBUG_MODE_ENABLED) {
-                        Log.d(TAG, "Policy is compliant. There is an applied corrective " +
-                                "policy bundle, hence revoking the corrective policy bundle");
-                    }
-                    CommonUtils.revokeCorrectivePolicy(context, appliedCorrectivePolicy);
-                }
-            }
+
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setPayLoad(mapper.writeValueAsString(result));
             resultBuilder.build(operation);
@@ -1667,32 +2111,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         String appliedCorrectivePolicy = Preference.getString(context,
                 Constants.PreferenceFlag.APPLIED_CORRECTIVE_POLICY);
         if (appliedCorrectivePolicy != null) {
-            PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
-            ObjectMapper mapper = new ObjectMapper();
-            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-            PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
-            try {
-                List<Operation> correctivePolicyOperations = mapper.
-                        readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
-                                constructCollectionType(List.class, Operation.class));
-                for (Operation op : correctivePolicyOperations) {
-                    //corrective policy cannot have a corrective policy to monitor
-                    if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode())) {
-                        op = operationsMapper.getOperation(op);
-                        if (!policyChecker.checkPolicyState(op).isCompliance()) {
-                            policy.setCompliance(false);
-                            return policy;
-                        }
-                    }
-                }
-                policy.setCompliance(true);
-            } catch (IOException e) {
-                String msg = "Error occurred while parsing corrective policy bundle stream to " +
-                        "monitor corrective policy.";
-                Log.e(TAG, msg);
-                throw new AndroidAgentException(msg, e);
-            }
+            return checkComplianceStateOfCorrectivePolicy(appliedCorrectivePolicy, policy);
         } else {
             policy.setMessage("Corrective policy has not been applied yet. " +
                     "This could be due to no policy violation yet.");
@@ -1701,6 +2120,73 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    /**
+     * Monitor applied corrective policies per each feature
+     * @param policy to set the compliance status
+     * @return {@link ComplianceFeature} which has policy status
+     * @throws AndroidAgentException is thrown when there is an error while monitoring
+     * corrective policy bundle
+     */
+    public ComplianceFeature monitorCorrectivePolicyList(ComplianceFeature policy)
+            throws AndroidAgentException {
+        Set<String> policyIds = Preference
+                .getStringSet(context, Constants.APPLIED_CORRECTIVE_POLICY_IDS);
+        if (policyIds != null) {
+            for (String policyId : policyIds) {
+                String correctivePayload = Preference.getString(context, policyId);
+                if (correctivePayload != null) {
+                    ComplianceFeature complianceFeature =
+                            checkComplianceStateOfCorrectivePolicy(correctivePayload, policy);
+                    if (!complianceFeature.isCompliance()) {
+                        return complianceFeature;
+                    }
+                } else {
+                    String msg = "Error! Cannot find corrective policy payload for " +
+                                 policy.getFeatureCode();
+                    Log.e(TAG, msg);
+                    throw new AndroidAgentException(msg);
+                }
+            }
+        } else {
+            policy.setMessage("Corrective policy has not been applied yet. " +
+                              "This could be due to no policy violation yet.");
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    private ComplianceFeature checkComplianceStateOfCorrectivePolicy(String appliedCorrectivePolicy,
+                                                                     ComplianceFeature policy)
+            throws AndroidAgentException {
+        PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        PolicyComplianceChecker policyChecker = new PolicyComplianceChecker(context);
+        try {
+            List<Operation> correctivePolicyOperations = mapper.
+                    readValue(appliedCorrectivePolicy, mapper.getTypeFactory().
+                            constructCollectionType(List.class, Operation.class));
+            for (Operation op : correctivePolicyOperations) {
+                //corrective policy cannot have a corrective policy to monitor
+                if (!Constants.Operation.CORRECTIVE_POLICY.equals(op.getCode()) ||
+                    !Constants.Operation.POLICY_ACTIONS.equals(op.getCode())) {
+                    op = operationsMapper.getOperation(op);
+                    if (!policyChecker.checkPolicyState(op).isCompliance()) {
+                        policy.setCompliance(false);
+                        return policy;
+                    }
+                }
+            }
+            policy.setCompliance(true);
+        } catch (IOException e) {
+            String msg = "Error occurred while parsing corrective policy bundle stream to " +
+                         "monitor corrective policy.";
+            Log.e(TAG, msg);
+            throw new AndroidAgentException(msg, e);
+        }
+        return policy;
+    }
 
     /**
      * Revoke currently enforced policy.
@@ -1882,7 +2368,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    void lockDevice(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void lockDevice(Operation operation) throws AndroidAgentException {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
         JSONObject inputData;
@@ -1935,7 +2421,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     Constants.LOCATION_DISABLED,
                     Constants.DEVICE_LOCK_NOTIFICATION_ID);
         }
-
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Device locked");
         }
@@ -2562,10 +3047,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public ComplianceFeature checkCameraPolicy(Operation operation, ComplianceFeature policy) {
         boolean cameraStatus = getDevicePolicyManager().getCameraDisabled(getCdmDeviceAdmin());
 
-        if ((operation.isEnabled() && !cameraStatus) || (!operation.isEnabled() && cameraStatus)) {
-            policy.setCompliance(true);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            if ((operation.isEnabled() && !cameraStatus) || (!operation.isEnabled() && cameraStatus)) {
+                policy.setCompliance(true);
+            } else {
+                policy.setCompliance(false);
+            }
         } else {
-            policy.setCompliance(false);
+            policy.setCompliance(true); // Policy is not possible to enforce
         }
 
         return policy;
@@ -2717,31 +3206,35 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      * @return policy - ComplianceFeature object.
      */
     public ComplianceFeature checkPasswordPolicy(ComplianceFeature policy) {
-        boolean isParentProfileCompliant = true;
-        // If the device has a parent profile
-        if (getParentDevicePolicyManager() != null) {
-            if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
-                isParentProfileCompliant = false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            boolean isParentProfileCompliant = true;
+            // If the device has a parent profile
+            if (getParentDevicePolicyManager() != null) {
+                if (!getParentDevicePolicyManager().isActivePasswordSufficient()) {
+                    isParentProfileCompliant = false;
+                }
             }
-        }
 
-        // Child profile(work profile) or current profile
-        if (getDevicePolicyManager().isActivePasswordSufficient()) {
-            policy.setCompliance(true);
-        } else {
-            policy.setCompliance(false);
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            KeyguardManager keyguardManager = (KeyguardManager) context
-                    .getSystemService(Context.KEYGUARD_SERVICE);
-            if (!keyguardManager.isDeviceSecure()){
+            // Child profile(work profile) or current profile
+            if (getDevicePolicyManager().isActivePasswordSufficient()) {
+                policy.setCompliance(true);
+            } else {
                 policy.setCompliance(false);
             }
-        }
 
-        if (!isParentProfileCompliant) {
-            policy.setCompliance(false);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                KeyguardManager keyguardManager = (KeyguardManager) context
+                        .getSystemService(Context.KEYGUARD_SERVICE);
+                if (!keyguardManager.isDeviceSecure()) {
+                    policy.setCompliance(false);
+                }
+            }
+
+            if (!isParentProfileCompliant) {
+                policy.setCompliance(false);
+            }
+        } else {
+            policy.setCompliance(true);
         }
 
         return policy;
@@ -2888,25 +3381,40 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
-    /**
-     * Checks app usage time policy on the device.
-     *
-     * @return policy - ComplianceFeature object.
-     */
     public ComplianceFeature checkAppUsageTimeConfigurationPolicy(ComplianceFeature policy) {
-
-        String appsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
-        boolean checkTimeChange = Preference.getBoolean(context,
-                                                        Constants.PreferenceFlag.DETECT_TIME_CHANGE);
-        if (appsList != null || checkTimeChange) {
-            policy.setCompliance(false);
-            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, true);
-        } else {
-            policy.setCompliance(true);
-            Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, false);
-        }
+        policy.setCompliance(true);
         return policy;
     }
+
+//    /**
+//     * Checks app usage time policy on the device.
+//     *
+//     * @return policy - ComplianceFeature object.
+//     */
+//    public ComplianceFeature checkAppUsageTimeConfigurationPolicy(ComplianceFeature policy) {
+//        if (Preference.hasPreferenceKey(context,Constants.PreferenceFlag.DATA_USAGE_BLOCKED_APPS)){
+//            policy.setCompliance(true);
+//            return policy;
+//        }else {
+//            String appsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_APPS_DATA);
+//            String violateDataAppsList = Preference.getString(context, Constants.PreferenceFlag.VIOLATE_DATA_USAGE_APPS);
+//            boolean checkTimeChange = Preference.getBoolean(context,
+//                                                            Constants.PreferenceFlag.DETECT_TIME_CHANGE);
+//            String checkGlobalScreenUsageViolation = Preference.
+//                    getString(context, Constants.PreferenceFlag.GLOBAL_SCREEN_USAGE_VIOLATE_LIST);
+//            boolean checkGlobalNetworkUsageViolation = Preference.
+//                    getBoolean(context, Constants.PreferenceFlag.GLOBAL_NETWORK_USAGE_VIOLATE);
+//            if ((appsList != null || violateDataAppsList != null) || checkTimeChange ||
+//                checkGlobalScreenUsageViolation != null || checkGlobalNetworkUsageViolation) {
+//                policy.setCompliance(false);
+//                Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, true);
+//            } else {
+//                policy.setCompliance(true);
+//                Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_REAPPLY, false);
+//            }
+//            return policy;
+//        }
+//    }
 
 
     /**
@@ -3018,130 +3526,133 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     public void setPasswordPolicy(Operation operation) {
-        int specialChars = 1;
-        boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+            int specialChars = 1;
+            boolean isAlphanumeric = false, isSimple = false, isComplexCharactorsNeeded = false;
 
-        try {
-            //By default, the password will have at least numbers.
-            getDevicePolicyManager()
-                    .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
-            JSONObject policyData = new JSONObject(operation.getPayLoad().toString());
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE).toString().isEmpty()) {
-                    getDevicePolicyManager().setMaximumFailedPasswordsForWipe(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE));
-                }
-            }if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK).toString().isEmpty()) {
-                    Preference.putInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK,
-                            policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK));
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_LENGTH)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MIN_LENGTH).toString().isEmpty()) {
-                    getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_MIN_LENGTH));
-                } else {
-                    getDevicePolicyManager()
-                            .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_HISTORY)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_PIN_HISTORY).toString().isEmpty()) {
-                    getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(),
-                            policyData.getInt(Constants.POLICY_PASSWORD_PIN_HISTORY));
-                } else {
-                    getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC)) {
-                if (policyData.get(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC) instanceof Boolean) {
-                    isAlphanumeric = policyData.getBoolean(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC);
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
-                    specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
-                    isComplexCharactorsNeeded = true;
-                }
-            }
-
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_ALLOW_SIMPLE)) {
-                if (policyData.get(Constants.POLICY_PASSWORD_ALLOW_SIMPLE) instanceof Boolean) {
-                    isSimple = policyData.getBoolean(Constants.POLICY_PASSWORD_ALLOW_SIMPLE);
-                }
-            }
-
-            // Is complex and is not simple have similar characteristics.
-            if (isComplexCharactorsNeeded || !isSimple) {
-                getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
+            try {
+                //By default, the password will have at least numbers.
                 getDevicePolicyManager()
-                        .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
-                // If is complex is set as well as isSimple, Complex has higher priority but the
-                // letters are optional.
-                if (isSimple) {
-                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
+                        .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
+                JSONObject policyData = new JSONObject(operation.getPayLoad().toString());
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE).toString().isEmpty()) {
+                        getDevicePolicyManager().setMaximumFailedPasswordsForWipe(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE));
+                    }
                 }
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK).toString().isEmpty()) {
+                        Preference.putInt(context, Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK,
+                                policyData.getInt(Constants.POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK));
+                    }
+                }
 
-            if (isAlphanumeric) {
-                // isComplex has higher priority that alpha numeric.
-                getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
-                if (!isComplexCharactorsNeeded) {
-                    getDevicePolicyManager()
-                            .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC);
-                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_LENGTH)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_LENGTH).toString().isEmpty()) {
+                        getDevicePolicyManager().setPasswordMinimumLength(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_MIN_LENGTH));
+                    } else {
+                        getDevicePolicyManager()
+                                .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
+                    }
                 }
-                if (!isSimple) {
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_HISTORY)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_PIN_HISTORY).toString().isEmpty()) {
+                        getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(),
+                                policyData.getInt(Constants.POLICY_PASSWORD_PIN_HISTORY));
+                    } else {
+                        getDevicePolicyManager().setPasswordHistoryLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC)) {
+                    if (policyData.get(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC) instanceof Boolean) {
+                        isAlphanumeric = policyData.getBoolean(Constants.POLICY_PASSWORD_REQUIRE_ALPHANUMERIC);
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
+                        specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
+                        isComplexCharactorsNeeded = true;
+                    }
+                }
+
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_ALLOW_SIMPLE)) {
+                    if (policyData.get(Constants.POLICY_PASSWORD_ALLOW_SIMPLE) instanceof Boolean) {
+                        isSimple = policyData.getBoolean(Constants.POLICY_PASSWORD_ALLOW_SIMPLE);
+                    }
+                }
+
+                // Is complex and is not simple have similar characteristics.
+                if (isComplexCharactorsNeeded || !isSimple) {
+                    getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
                     getDevicePolicyManager()
                             .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
+                    // If is complex is set as well as isSimple, Complex has higher priority but the
+                    // letters are optional.
+                    if (isSimple) {
+                        getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
+                    }
                 }
-            } else {
-                // Under any situation, if alphanumeric check is not set, passcode will have no
-                // restriction on letters.
-                getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
-            }
 
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS)) {
-                if (!policyData.get(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS).toString().isEmpty()) {
-                    int daysOfExp = policyData.getInt(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS);
-                    getDevicePolicyManager().setPasswordExpirationTimeout(getCdmDeviceAdmin(),
-                            daysOfExp * getDayMillisecondsMultiplier());
+                if (isAlphanumeric) {
+                    // isComplex has higher priority that alpha numeric.
+                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                    if (!isComplexCharactorsNeeded) {
+                        getDevicePolicyManager()
+                                .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_ALPHABETIC);
+                        getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 1);
+                    }
+                    if (!isSimple) {
+                        getDevicePolicyManager()
+                                .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
+                    }
+                } else {
+                    // Under any situation, if alphanumeric check is not set, passcode will have no
+                    // restriction on letters.
+                    getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
                 }
-            }
 
-            if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
-                    && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
-                int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
-                getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
-                        maxTimeToLockInSecs * 1000);
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS)) {
+                    if (!policyData.get(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS).toString().isEmpty()) {
+                        int daysOfExp = policyData.getInt(Constants.POLICY_PASSWORD_PIN_AGE_IN_DAYS);
+                        getDevicePolicyManager().setPasswordExpirationTimeout(getCdmDeviceAdmin(),
+                                daysOfExp * getDayMillisecondsMultiplier());
+                    }
+                }
 
-            if (!getDevicePolicyManager().isActivePasswordSufficient()) {
-                Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
-                CommonUtils.displayNotification(getContext(),
-                                                R.drawable.ic_warning_white_24dp,
-                                                getContextResources().getString(R.string.policy_violation_title),
-                                                getContextResources().getString(R.string.policy_violation_password_tail),
-                                                pass_intent,
-                                                Constants.CHANGE_PASSCODE,
-                                                Constants.CHANGE_PASSCODE_NOTIFICATION_ID);
-            }
+                if (!policyData.isNull(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK)
+                        && !policyData.get(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK).toString().isEmpty()) {
+                    int maxTimeToLockInSecs = policyData.getInt(Constants.POLICY_PASSWORD_MAX_TIME_TO_LOCK);
+                    getDevicePolicyManager().setMaximumTimeToLock(getCdmDeviceAdmin(),
+                            maxTimeToLockInSecs * 1000);
+                }
 
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            getResultBuilder().build(operation);
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Password policy set");
+                if (!getDevicePolicyManager().isActivePasswordSufficient()) {
+                    Intent pass_intent = new Intent(DevicePolicyManager.ACTION_SET_NEW_PASSWORD);
+                    CommonUtils.displayNotification(getContext(),
+                            R.drawable.ic_warning_white_24dp,
+                            getContextResources().getString(R.string.policy_violation_title),
+                            getContextResources().getString(R.string.policy_violation_password_tail),
+                            pass_intent,
+                            Constants.CHANGE_PASSCODE,
+                            Constants.CHANGE_PASSCODE_NOTIFICATION_ID);
+                }
+
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+                if (Constants.DEBUG_MODE_ENABLED) {
+                    Log.d(TAG, "Password policy set");
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing PASSWORD_POLICY payload.");
+                getResultBuilder().build(operation);
+                Log.e(TAG, e.getMessage());
             }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing PASSWORD_POLICY payload.");
-            getResultBuilder().build(operation);
-            Log.e(TAG, e.getMessage());
         }
     }
 
@@ -3427,10 +3938,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 end = start.plusDays(freeze - 1);// Since we are calculating from
                                 // start date, an additional day will include
                             } else {
-                                start = DateUtils.clone(start.from(nextStart));
-                                end = DateUtils.clone(end.from(nextStart)).plusDays(freeze);
+                                start = DateUtils.clone(LocalDate.from(nextStart));
+                                end = DateUtils.clone(LocalDate.from(nextStart)).plusDays(freeze);
                             }
-                            nextStart = nextStart.from(end.plusDays(1)).plusDays(unfreeze);
+                            nextStart = LocalDate.from(end.plusDays(1)).plusDays(unfreeze);
                         }
                         FreezePeriod freezePeriod = new FreezePeriod(MonthDay.from(start), MonthDay
                                 .from(end));
@@ -3451,9 +3962,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setOperationResponse(msg);
                 getResultBuilder().build(operation);
                 Log.e(TAG, msg);
-            } catch (SystemUpdatePolicy.ValidationFailedException ex) {
+            } catch (Exception ex) {
                 String msg = "Error with operation: " + operation.getCode()
-                        + ", Freeze period is invalid. " + ex.getMessage();
+                        + ", " + ex.getMessage();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (ex instanceof SystemUpdatePolicy.ValidationFailedException) {
+                        msg = "Freeze period is invalid. " + msg;
+                    }
+                }
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse(msg);
                 getResultBuilder().build(operation);
@@ -3481,6 +3997,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Browser service is not available");
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             getResultBuilder().build(operation);
+        }
+    }
+
+    public void revokeEvents(Operation operation) {
+        try {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "revoke event started.");
+            }
+            CommonUtils.revokeEvents(operation, context);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "revoke event completed.");
+            }
+        } catch (AndroidAgentException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
         }
     }
 
@@ -3572,4 +4105,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     "Android 5 and onwards");
         }
     }
+
+    public boolean setAppRemovableStatus(String packageName, boolean isNotRemovable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            devicePolicyManager.setUninstallBlocked(cdmDeviceAdmin, packageName, isNotRemovable);
+            return true;
+        }
+        return false;
+    }
+
 }
