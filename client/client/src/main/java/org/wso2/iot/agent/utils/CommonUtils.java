@@ -45,6 +45,7 @@ import android.content.pm.ResolveInfo;
 import android.content.pm.ServiceInfo;
 import android.content.res.Resources;
 import android.location.Location;
+import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -53,6 +54,7 @@ import android.os.Build;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
+import android.telephony.TelephonyManager;
 import android.util.Base64;
 import android.util.Log;
 import android.view.accessibility.AccessibilityManager;
@@ -1387,6 +1389,45 @@ public class CommonUtils {
         }
         return totalAppUsage;
     }
+    public static boolean isLocationEnabled(Context context){
+        LocationManager locationManager = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        boolean gpsEnabled = false;
+        boolean networkEnabled = false;
+        try {
+            gpsEnabled = locationManager.isProviderEnabled(LocationManager. GPS_PROVIDER ) ;
+        } catch (Exception e) {
+            Log.e(TAG, "fail to get GPS listeners", e);
+        }
+        try {
+            networkEnabled = locationManager.isProviderEnabled(LocationManager. NETWORK_PROVIDER ) ;
+        } catch (Exception e) {
+            Log.e(TAG, "fail to get network listeners", e);
+        }
+        return gpsEnabled && networkEnabled;
+    }
+    public static boolean isSimAvailable(Context context) {
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+    public static boolean isMobileDataEnabled(Context context){
+        ConnectivityManager connectivitymanager = (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo[] networkInfo = connectivitymanager.getAllNetworkInfo();
+        for (NetworkInfo netInfo : networkInfo) {
+            if (netInfo.getTypeName().equalsIgnoreCase("MOBILE") && netInfo.isConnected()){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean isAirplaneModeOn(Context context) {
+        return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+    }
 
     /**
      * Check the device to make sure it has the Google Play Services.
@@ -1398,7 +1439,6 @@ public class CommonUtils {
         int resultCode = apiAvailability.isGooglePlayServicesAvailable(context);
         return (resultCode == ConnectionResult.SUCCESS);
     }
-
 
     public static boolean isDeviceOrProfileOwner(Context context) {
         DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);

@@ -98,6 +98,7 @@ public class Constants {
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
+    public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -115,6 +116,7 @@ public class Constants {
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
     //Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
+    public static final int APP_LOCK_TIME = 30 * 1000;
     //Is user consent required for share screen
     public static final boolean REQUIRE_CONSENT_FOR_SCREEN_SHARE = BuildConfig.REQUIRE_CONSENT_FOR_SCREEN_SHARE;
     public static final String SCREEN_SHARE_KEYBOARD_ENABLE = "screenShareKeyboardEnable";
@@ -905,6 +907,7 @@ public class Constants {
         public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
+        public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
         public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
 

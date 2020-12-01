@@ -22,25 +22,15 @@
  */
 package org.wso2.iot.agent.services;
 
-import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.location.LocationManager;
 import android.os.Build;
-import android.provider.Settings;
 import android.util.Log;
-import android.widget.Toast;
 
-import androidx.annotation.RequiresApi;
-
-import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
-
-import static android.os.UserManager.DISALLOW_SAFE_BOOT;
 
 public class NetworkConnectedReceiver extends BroadcastReceiver {
 

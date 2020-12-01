@@ -394,6 +394,13 @@
                 <action android:name="android.location.PROVIDERS_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".services.AirplaneModeChangeReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.AIRPLANE_MODE"/>
+            </intent-filter>
+        </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
 
         <!-- android 7 requirement -->
@@ -421,9 +428,11 @@
             android:name=".services.MessageSyncService"
             android:enabled="true" />
         <service
+            android:name=".services.CheckRestriction"
+            android:enabled="true" />
+        <service
                 android:name=".services.OptimizedLocationService"
                 android:enabled="true" />
-
         <service
             android:name=".services.GestureDispatchService"
             android:label="@string/accessibility_service_label"
