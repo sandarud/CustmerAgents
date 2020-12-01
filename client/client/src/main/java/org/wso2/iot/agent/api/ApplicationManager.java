@@ -335,7 +335,7 @@ public class ApplicationManager {
             int operationId = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID);
             Intent intent = new Intent(context, BackgroundActivity.class);
             intent.putExtra(Constants.APP_INSTALL_URI, fileUri.getPath());
-//            intent.putExtra(Constants.OPERATION_ID, operationId);
+                intent.putExtra(Constants.OPERATION_ID, operationId);
             CommonUtils.displayNotification(context,
                     R.drawable.app_install_pending,
                     context.getResources().getString(R.string.title_app_install_request),
