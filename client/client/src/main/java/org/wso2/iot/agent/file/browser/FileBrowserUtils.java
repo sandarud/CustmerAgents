@@ -40,19 +40,25 @@ public class FileBrowserUtils {
             if (filesInFolder != null && filesInFolder.length != 0) {
                 for (File file : filesInFolder) { //For each of the entries do:
                     Date lastModDate = new Date(file.lastModified());
+                    String lastModifiedDate=lastModDate.toString();
+                    String[] dates=lastModifiedDate.split(" ");
+                    String lastMod=dates[1]+" "+dates[2]+" "+dates[5];
                     if (file.isDirectory()) { //check that it's not a dir
                         ArrayList<FileListItem> filesInSubFolder = new ArrayList<>();
                         filesInSubFolder = FileBrowserUtils.getFileAndFolders(file.getPath());
                         folderSize = folderSizeConversion(folderSize(file));
-                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastModDate.toString(), filesInSubFolder,file.getAbsolutePath()));
+                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastMod, filesInSubFolder,file.getAbsolutePath()));
                     } else {
-                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastModDate.toString(),file.getAbsolutePath()));
+                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastMod,file.getAbsolutePath()));
                     }
                 }
             }
         } else {
             Date lastModDate = new Date(folder.lastModified());
-            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastModDate.toString(),folder.getAbsolutePath()));
+            String lastModifiedDate=lastModDate.toString();
+            String[] dates=lastModifiedDate.split(" ");
+            String lastMod=dates[0]+" "+dates[1]+" "+dates[2]+" "+dates[5];
+            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastMod,folder.getAbsolutePath()));
         }
         return fileListItems;
     }
