@@ -1920,15 +1920,34 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             for(FTPFile file:ftpFiles){
                 if(file.isDirectory()){
                     ArrayList<FileListItem> filesInSubFolder=getServerFiles(ftpClient,path+"/"+file.getName());
-                    serverFiles.add(new FileListItem(file.getName(),"Folder",String.valueOf(file.getSize()),filesInSubFolder,path+"/"+file.getName()));
+                    serverFiles.add(new FileListItem(file.getName(),"Folder",FileBrowserUtils.folderSizeConversion(folderSize(ftpClient,path+"/"+file.getName())),filesInSubFolder,path+"/"+file.getName()));
                 }else{
-                    serverFiles.add(new FileListItem(file.getName(),"File",String.valueOf(file.getSize()),path+"/"+file.getName()));
+                    serverFiles.add(new FileListItem(file.getName(),"File",FileBrowserUtils.folderSizeConversion(file.getSize()),path+"/"+file.getName()));
                 }
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
         return  serverFiles;
+    }
+
+    public static long folderSize(FTPClient ftpClient,String path) {
+        long length = 0;
+        FTPFile[] filesInFolder = new FTPFile[0];
+        try {
+            filesInFolder = ftpClient.listFiles(path);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        if (filesInFolder != null && filesInFolder.length != 0) {
+            for (FTPFile file : filesInFolder) {
+                if (file.isFile())
+                    length += file.getSize();
+                else
+                    length += folderSize(ftpClient,path+"/"+file.getName());
+            }
+        }
+        return length;
     }
 
     /**

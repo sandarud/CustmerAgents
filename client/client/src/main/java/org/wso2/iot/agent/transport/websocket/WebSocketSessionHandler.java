@@ -282,9 +282,9 @@ public class WebSocketSessionHandler {
                     case Constants.Operation.CONNECT_FTP_SERVER:
                         ArrayList<FileListItem> serverFiles=new ArrayList<>();
                         JSONObject serverPayload = new JSONObject((String) operation.getPayLoad());
-                        String serverUrl = (String) serverPayload.get("server");
-                        String userName = (String) serverPayload.get("username");
-                        String password = (String) serverPayload.get("password");
+                        String serverUrl=(String) serverPayload.get("serverurl");
+                        String userName=(String) serverPayload.get("username");
+                        String password=(String) serverPayload.get("password");
                         ftpClient = new FTPClient();
                         int reply;
                         try {
@@ -313,6 +313,8 @@ public class WebSocketSessionHandler {
                             } catch (IOException e) {
                                 e.printStackTrace();
                             }
+                            operation.setOperationResponse("FTP server refused connection");
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                             Log.i("Ftp Connection Error", "FTP server refused connection.");
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -332,7 +334,7 @@ public class WebSocketSessionHandler {
                         ftpClient.changeWorkingDirectory(directory);
                         try{
                             if (ftpClient.retrieveFile(fileName, outputStream)) {
-                                operation.setOperationResponse("File Transffered Completed");
+                                operation.setOperationResponse("File Transfer Completed");
                                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                             } else {
                                 operation.setOperationResponse("File Transfer Not Completed");
