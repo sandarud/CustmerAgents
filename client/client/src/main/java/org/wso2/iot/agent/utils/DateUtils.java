@@ -37,6 +37,20 @@ package org.wso2.iot.agent.utils;
 
  public class DateUtils {
 
+     public static boolean isTimestampsWithinSameHour(long start, long end) {
+         Instant timestampStart = Instant.ofEpochMilli(start);
+         ZonedDateTime startTime = timestampStart.atZone(ZoneId.systemDefault());
+         Instant timestampEnd = Instant.ofEpochMilli(end);
+         ZonedDateTime endTime = timestampEnd.atZone(ZoneId.systemDefault());
+         if (startTime.getYear() == endTime.getYear()
+                 && startTime.getMonth() == endTime.getMonth()
+                 && startTime.getDayOfMonth() == endTime.getDayOfMonth()
+                 && startTime.getHour() == endTime.getHour()) {
+             return true;
+         }
+         return false;
+     }
+
      public static boolean isTimestampsWithinSameDay(long start, long end) {
          Instant timestampStart = Instant.ofEpochMilli(start);
          ZonedDateTime startTime = timestampStart.atZone(ZoneId.systemDefault());
