@@ -244,6 +244,9 @@
         adb shell dpm set-device-owner
 
     </string>
+    <string name="txt_enable_fully_managed">
+        デバイス管理がバックグラウンドで有効になっている間お待ちください
+    </string>
 
     <string name="hint_retype_pin">暗証番号の再入力</string>
     <!-- APPLICATION MANAGER -->

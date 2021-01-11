@@ -28,14 +28,14 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.0'
+        classpath 'com.android.tools.build:gradle:3.6.3'
         classpath 'com.google.gms:google-services:4.3.4'
     }
 }
 
 allprojects {
-    ext.versionCode = { return 4000014 }
-    ext.versionName = { return "4.0.14" }
+    ext.versionCode = { return 4000017 }
+    ext.versionName = { return "4.0.17" }
     repositories {
         google()
         jcenter()

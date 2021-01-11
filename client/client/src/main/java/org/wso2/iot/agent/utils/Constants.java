@@ -105,6 +105,7 @@ public class Constants {
     public static final String OWNERSHIP_COSU = "COSU";
     public static final String WORK_PROFILE = "WORK_PROFILE";
     public static final String GOOGLE_ENTERPRISE = "GOOGLE_ENTERPRISE";
+    public static final String OWNERSHIP_FULLY_MANAGED= "FULLY_MANAGED";
     public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
     public static final String PENDING_APP_UNINSTALLATIONS = "PENDING_APP_UNINSTALLATIONS";
@@ -920,6 +921,9 @@ public class Constants {
         public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
         public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
         public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
+
+        public static final String OWNERSHIP_FULLY_MANAGED= "OWNERSHIP_FULLY_MANAGED";
+        public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
 
         private PreferenceFlag() {
             throw new AssertionError();

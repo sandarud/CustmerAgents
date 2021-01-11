@@ -1595,7 +1595,7 @@ public class CommonUtils {
         }
     }
 
-    private static boolean isDeviceOwner(Context context) {
+    public static boolean isDeviceOwner(Context context) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (manager != null) {

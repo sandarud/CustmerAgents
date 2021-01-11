@@ -314,6 +314,7 @@ public class AppUsageAlarmService extends IntentService {
                 long start = currentTime - (1000 * 60);
                 int billingDate = 10;
                 ScreenUsageDBService screenUsageDBService = ScreenUsageDBService.getInstance(this);
+                // Get all app usages saved in the database
                 HashMap<String, ScreenUsageStatus> calculatedPackages = screenUsageDBService.getAllAppUsage();
                 UsageEvents usageEvents = usageStatsManager.queryEvents(start, currentTime);
                 ScreenUsagePolicyControl policyControl = new ScreenUsagePolicyControl();

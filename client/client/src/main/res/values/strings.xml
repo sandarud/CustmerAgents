@@ -254,6 +254,10 @@
 
     </string>
 
+    <string name="txt_enable_fully_managed">
+        Please wait while the device admin is being enabled in the background
+    </string>
+
     <string name="hint_retype_pin">Retype PIN Code</string>
     <!-- APPLICATION MANAGER -->
     <string name="downloader_message_title">Entgra Agent is downloading an application</string>
