@@ -186,8 +186,14 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
 
-        Intent serviceIntent = new Intent(this, OptimizedLocationService.class);
-        this.startService(serviceIntent);
+        if (Preference.hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
+                Preference.getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
+                CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class)){
+            Log.e(TAG,"Optimized location service started");
+            Intent serviceIntent = new Intent(this, OptimizedLocationService.class);
+            this.startService(serviceIntent);
+        }
+
 
         agentServiceIntent = new Intent(this, AgentForegroundService.class);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

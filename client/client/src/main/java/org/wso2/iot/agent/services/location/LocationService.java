@@ -78,7 +78,7 @@ import java.util.Set;
 /**
  * This class holds the function implementations of the location service.
  */
-public class LocationService extends Service implements LocationListener, APIResultCallBack {
+public class LocationService extends Service implements LocationListener {
 
     private static final String TAG = LocationService.class.getSimpleName();
 
@@ -86,12 +86,11 @@ public class LocationService extends Service implements LocationListener, APIRes
     private LocationManager locationManager = null;
     private static final long MIN_DISTANCE_CHANGE_FOR_UPDATES = 1; //If more than 1Km
     private static final long MIN_TIME_BW_UPDATES = 1000 * 60 * 5; //If more than 5 minutes
-    private static final long MIN_TIME_BW_UPDATE_CONTINUOUSLY = 1000 * 10;
     private static final long FASTEST_INTERVAL = 1000 * 60; //Only receive at most once a minute
-    private static final long FASTEST_INTERVAL_CONTINUOUSLY = 1000 * 3; //
     private List<String> providers = new ArrayList<>();
     private boolean isUpdateRequested = false;
     private final IBinder mBinder = new LocalBinder();
+
     private long lastPublishedLocationTime;
     private static double preLatitude;
     private static double preLongitude;
@@ -111,17 +110,6 @@ public class LocationService extends Service implements LocationListener, APIRes
             onLocationChanged(location);
         }
     };
-
-    @Override public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-        if (result != null) {
-            if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
-                Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
-                Log.i(TAG,"Continuous location publish successful");
-            }else {
-                Log.e(TAG,"Continuous location publish error"+result);
-            }
-        }
-    }
 
     public class LocalBinder extends Binder {
         LocationService getService() {
@@ -276,13 +264,8 @@ public class LocationService extends Service implements LocationListener, APIRes
         if (mFusedLocationClient != null) {
             LocationRequest mLocationRequest = new LocationRequest();
             mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
-            if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
-                mLocationRequest.setInterval(MIN_TIME_BW_UPDATE_CONTINUOUSLY);
-                mLocationRequest.setFastestInterval(FASTEST_INTERVAL_CONTINUOUSLY);
-            }else {
-                mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
-                mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
-            }
+            mLocationRequest.setInterval(MIN_TIME_BW_UPDATES);
+            mLocationRequest.setFastestInterval(FASTEST_INTERVAL);
 
             // Create LocationSettingsRequest object using location request
             LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder();
@@ -307,13 +290,8 @@ public class LocationService extends Service implements LocationListener, APIRes
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Requesting locations from provider: " + provider);
                         }
-                        if (Constants.STORE_DEVICE_LOCATION_CONTINUOUSLY){
-                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATE_CONTINUOUSLY,
-                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
-                        }else {
-                            locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
-                                    MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
-                        }
+                        locationManager.requestLocationUpdates(provider, MIN_TIME_BW_UPDATES,
+                                MIN_DISTANCE_CHANGE_FOR_UPDATES, this);
                     }
                     isUpdateRequested = true;
                 } else {
@@ -336,43 +314,14 @@ public class LocationService extends Service implements LocationListener, APIRes
     @Override
     public void onLocationChanged(Location location) {
         if (location != null) {
-            JSONArray oldLocationsArray = new JSONArray();
-            JSONObject currentLocation = new JSONObject();
-            JSONObject locationDataPayload = new JSONObject();
-            String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
-                    + CommonUtils.getDeviceId(this) ;
-
-            try {
-                currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
-                currentLocation.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
-                currentLocation.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
-
-                if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA)) {
-                    oldLocationsArray = new JSONArray(
-                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
-
-                }
-                oldLocationsArray.put(currentLocation);
-
-                locationDataPayload.put(Constants.LocationInfo.LATITUDE, location.getLatitude());
-                locationDataPayload.put(Constants.LocationInfo.LONGITUDE, location.getLongitude());
-                locationDataPayload.put(Constants.OPERATION_ID,Constants.DEVICE_LOCATION_REQUEST_CODE);
-                locationDataPayload.put(Constants.LocationInfo.LOCATIONS,oldLocationsArray);
-                Preference.putString(this,Constants.PreferenceFlag.DEVICE_LOCATION_DATA,
-                        oldLocationsArray.toString());
-            } catch (JSONException e) {
-                Log.e(TAG, "Error occurred while creating a location data payload", e);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Location changed> lat:" + location.getLatitude()
+                        + " lon:" + location.getLongitude() + " provider:" + location.getProvider() +
+                        "speed: " + location.getSpeed() + "bearing: " + location.bearingTo(location) +
+                        "altitude: " + location.getAltitude() + "distance: " + location.distanceTo(location));
             }
+            publishLocationInfo(location);
         }
-
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG,
-                    "Location changed> lat:" + location.getLatitude() + " lon:" + location.getLongitude() + " provider:"
-                            + location.getProvider() + "speed: " + location.getSpeed() + "bearing: " + location
-                            .bearingTo(location) + "altitude: " + location.getAltitude() + "distance: " + location
-                            .distanceTo(location));
-        }
-        publishLocationInfo(location);
     }
 
     @Override

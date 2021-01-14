@@ -64,6 +64,7 @@ public class OptimizedLocationService extends Service implements LocationListene
     private static final long GPS_FREQ_IN_DISTANCE = 5; // meters
     private static final int DISTANCE_BETWEEN_LOCATIONS = 60;
     private static final int MAL_LOCATIONS_COUNT = 3;
+    private Location previousLocation = null;
 
     ArrayList<Location> locationList;
     ArrayList<Location> oldLocationList;
@@ -226,6 +227,18 @@ public class OptimizedLocationService extends Service implements LocationListene
 
         long age = getLocationAge(location);
 
+        if (previousLocation != null){
+            double distance = previousLocation.distanceTo(location);
+            if (distance >= 25){
+                return false;
+            }
+        }
+        previousLocation = location;
+        if (location.getSpeed() == 0){
+            // not moving
+            return false;
+        }
+
         if (age > LOCATION_AGE) {
             Log.i(TAG, "Location is old");
             oldLocationList.add(location);
@@ -368,8 +381,6 @@ public class OptimizedLocationService extends Service implements LocationListene
         }
 
     }
-
-
 
     private void sendTransition(String transitionType, int fenceId) {
         if (Constants.DEBUG_MODE_ENABLED) {
