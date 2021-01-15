@@ -22,6 +22,7 @@ dev_deploy:
     - mkdir -p client/client/build/outputs/
     - cp -r /tmp/apk client/client/build/outputs/
     - aws s3 cp /home/gitlab-runner/builds/HsMMhrA5/0/entgra/android-agent/client/client/build/outputs/apk/debug/client-debug.apk s3://entgra-installation-packs/dev/android-agent.apk
+    - aws s3 cp /home/gitlab-runner/builds/HsMMhrA5/0/entgra/android-agent/client/client/build/outputs/apk/release/client-release.apk s3://entgra-installation-packs/android-agent.apk
   tags:
     - Android
   only:
