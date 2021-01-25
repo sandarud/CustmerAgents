@@ -23,7 +23,6 @@
 
 package org.wso2.iot.agent.services;
 
-import android.Manifest;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -37,13 +36,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
-import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.Build;
@@ -54,23 +51,18 @@ import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
-import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.LockActivity;
-import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
-import org.wso2.iot.agent.services.operation.OperationManager;
-import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
-
-import java.util.List;
 
 import static android.os.UserManager.DISALLOW_SAFE_BOOT;
 
@@ -481,8 +473,12 @@ public class AgentForegroundService extends Service {
             stopService(serviceIntent);
         }
 
-        if (CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
+        if (!CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
+            stopService(serviceIntent);
+        }
+        if (!CommonUtils.isServiceNotRunning(this, OpenStreetMapService.class)) {
+            Intent serviceIntent = new Intent(this, OpenStreetMapService.class);
             stopService(serviceIntent);
         }
         stopSelf();

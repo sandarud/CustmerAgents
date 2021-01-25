@@ -72,7 +72,7 @@ public class AppUsageAlarmService extends IntentService {
     @Override
     protected void onHandleIntent(Intent intent) {
         calculateDataUsage();
-        calculateScreenUsage();
+        //calculateScreenUsage();
     }
 
     /**

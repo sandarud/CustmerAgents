@@ -2377,7 +2377,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         try {
             if (operation.getPayLoad() != null) {
                 inputData = new JSONObject(operation.getPayLoad().toString());
-                message = inputData.getString(Constants.ADMIN_MESSAGE);
+                if (inputData.has(Constants.ADMIN_MESSAGE)) {
+                    message = inputData.getString(Constants.ADMIN_MESSAGE);
+                }
                 isHardLockEnabled = inputData.getBoolean(Constants.IS_HARD_LOCK_ENABLED);
             }
         } catch (JSONException e) {

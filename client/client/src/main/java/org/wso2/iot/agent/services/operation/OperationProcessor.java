@@ -159,6 +159,7 @@ public class OperationProcessor {
                 operationManager.installAppBundle(operation);
                 break;
             case Constants.Operation.UNINSTALL_APPLICATION:
+            case Constants.Operation.UNMANAGED_APP_UNINSTALL:
                 operationManager.uninstallApplication(operation);
                 break;
             case Constants.Operation.ENCRYPT_STORAGE:
