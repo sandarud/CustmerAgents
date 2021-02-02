@@ -177,6 +177,11 @@
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">Search</string>
 
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="all_set">You are all set!!</string>
+    <string name="finish">Finish</string>
+    <string name="press_finish">Press finish to complete enrollment</string>
+
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
     <string name="button_continue">Continue</string>

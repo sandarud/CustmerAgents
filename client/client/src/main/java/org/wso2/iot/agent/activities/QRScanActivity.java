@@ -202,6 +202,7 @@ public class QRScanActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
+        Log.i(TAG, "QR scan activity");
         if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
                 && Constants.DEFAULT_OWNERSHIP != null) {
             startService();
@@ -395,15 +396,23 @@ public class QRScanActivity extends AppCompatActivity {
                             } else {
                                 if (enrollmentType.equals(Constants.OWNERSHIP_COSU)
                                         || enrollmentType.equals(Constants.OWNERSHIP_COPE)
+                                        || enrollmentType.equals(Constants.OWNERSHIP_DEDICATED)
                                         || enrollmentType.equals(Constants.OWNERSHIP_FULLY_MANAGED)) {
 
-                                    if (enrollmentType.equals(Constants.OWNERSHIP_COPE)) {
-                                        Preference.putBoolean(this,
-                                                Constants.PreferenceFlag.OWNERSHIP_FULLY_MANAGED, true);
+                                    if (enrollmentType.equals(Constants.OWNERSHIP_FULLY_MANAGED)
+                                            || enrollmentType.equals(Constants.OWNERSHIP_DEDICATED)) {
+                                        Log.i(TAG, "Scanned a " + enrollmentType + " QR code");
+                                        Intent intentCope = new Intent(this, GoogleActivationActivity.class);
+                                        intentCope.putExtra(Constants.PROVISIONING_TOKEN, token);
+                                        intentCope.putExtra(Constants.PROVISIONING_SERVER_IP, serverIp);
+                                        intentCope.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, enrollmentType);
+                                        intentCope.putExtra(Constants.PROVISIONING_DEFAULT_AGENT_QR, true);
+                                        startActivity(intentCope);
+                                    } else {
+                                        Log.i(TAG, "Using legacy COPE mode");
+                                        Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
+                                        startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
                                     }
-                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
-                                    startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
-
                                 } else {
                                     if (isEnrolled) {
                                         Log.i(TAG, "The device is already enrolled ");
