@@ -22,13 +22,9 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.accounts.Account;
-import android.annotation.TargetApi;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.ProgressDialog;
-import android.app.admin.DeviceAdminReceiver;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -40,7 +36,6 @@ import android.content.ServiceConnection;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
-import android.os.PersistableBundle;
 import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
@@ -51,24 +46,8 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.accounts.Account;
-import android.annotation.TargetApi;
-import android.app.Activity;
-import android.app.admin.DeviceAdminReceiver;
-import android.app.admin.DevicePolicyManager;
-import android.content.ComponentName;
-import android.content.Context;
-import android.content.Intent;
-import android.os.Build;
-import android.os.PersistableBundle;
-import android.widget.Toast;
 
-import org.wso2.iot.agent.utils.CommonUtils;
-import org.wso2.iot.agent.utils.LaunchIntentUtil;
-
-import java.security.SecureRandom;
-import java.util.Collections;
-import java.util.Set;
+import org.wso2.iot.agent.utils.CommonUtils;;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
@@ -84,17 +63,8 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
-import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
-import org.wso2.iot.agent.utils.LaunchIntentUtil;
 import org.wso2.iot.agent.utils.Preference;
-import static android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_DEVICE;
-import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME;
-import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME;
-
-import java.security.SecureRandom;
-import java.util.Collections;
-import java.util.Set;
 
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;

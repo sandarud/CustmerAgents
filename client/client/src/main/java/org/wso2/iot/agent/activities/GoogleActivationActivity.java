@@ -103,8 +103,6 @@ public class GoogleActivationActivity extends Activity {
                 requestDataUsagePermission();
             }
         }
-
-
     }
 
     @Override
@@ -135,7 +133,6 @@ public class GoogleActivationActivity extends Activity {
         }
 
     }
-
 
     @RequiresApi(api = Build.VERSION_CODES.M)
     @Override

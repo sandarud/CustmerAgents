@@ -57,17 +57,16 @@ android {
 
     signingConfigs {
         config {
-            keyAlias 'release'
-            keyPassword 'IoTS3rv3r'
-            storeFile file('/Users/inoshperera/wso2/emm/entgra/keystores/playstore/android.keystore')
-            storePassword 'IoTS3rv3r'
-
+            keyAlias 'platform'
+            keyPassword 'android'
+            storeFile file('../../android.keystore')
+            storePassword 'android'
         }
         release {
-            keyAlias 'release'
-            keyPassword 'IoTS3rv3r'
-            storeFile file('/Users/inoshperera/wso2/emm/entgra/keystores/playstore/android.keystore')
-            storePassword 'IoTS3rv3r'
+            keyAlias keystoreProperties['keyAlias']
+            keyPassword keystoreProperties['keyPassword']
+            storeFile file('../../entgra.keystore')
+            storePassword keystoreProperties['storePassword']
         }
     }
 
@@ -579,7 +578,6 @@ android {
             signingConfig signingConfigs.config
         }
         debug {
-            signingConfig signingConfigs.config
             // DEBUG_MODE_ENABLED: Make the agent print the debug logs.
             // Make this false in production.
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"

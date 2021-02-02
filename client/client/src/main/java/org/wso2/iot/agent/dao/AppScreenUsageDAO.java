@@ -78,15 +78,6 @@ public class AppScreenUsageDAO {
         }
     }
 
-//    public ScreenUsageStatus getPackage(String packageName) {
-//        Cursor result =  db.rawQuery("SELECT * FROM app_screen_usage WHERE package_name = '" + packageName +"'", null);
-//        if (result.getCount() > 0) {
-//            result.moveToFirst();
-//            return cursorToDataUsage(result);
-//        }
-//        return null;
-//    }
-
     public HashMap<String, ScreenUsageStatus> getAllApps() {
         Cursor result =  db.rawQuery("SELECT * FROM app_screen_usage", null);
         if (result.getCount() > 0) {
@@ -94,24 +85,6 @@ public class AppScreenUsageDAO {
         }
         return new HashMap<>();
     }
-
-//    private ScreenUsageStatus cursorToDataUsage(Cursor cursor) {
-//        ScreenUsageStatus dataUsage = new ScreenUsageStatus();
-//        dataUsage.setPackageName(cursor.getString(cursor.getColumnIndex("package_name")));
-//        dataUsage.setLastUpdated(cursor.getLong(cursor.getColumnIndex("last_updated")));
-//        dataUsage.setMobileLastTotal(cursor.getLong(cursor.getColumnIndex("mobile_last_total")));
-//        dataUsage.setWifiLastTotal(cursor.getLong(cursor.getColumnIndex("wifi_last_total")));
-//        dataUsage.setMobileDailyTotal(cursor.getLong(cursor.getColumnIndex("mobile_daily_total")));
-//        dataUsage.setMobileWeeklyTotal(cursor.getLong(cursor.getColumnIndex("mobile_weekly_total")));
-//        dataUsage.setMobileMonthlyTotal(cursor.getLong(cursor.getColumnIndex("mobile_monthly_total")));
-//        dataUsage.setMobileCustomRangeTotal(cursor.getLong(cursor.getColumnIndex("mobile_custom_range_total")));
-//        dataUsage.setWifiDailyTotal(cursor.getLong(cursor.getColumnIndex("wifi_daily_total")));
-//        dataUsage.setWifiWeeklyTotal(cursor.getLong(cursor.getColumnIndex("wifi_weekly_total")));
-//        dataUsage.setWifiMonthlyTotal(cursor.getLong(cursor.getColumnIndex("wifi_monthly_total")));
-//        dataUsage.setWifiCustomRangeTotal(cursor.getLong(cursor.getColumnIndex("wifi_custom_range_total")));
-//        cursor.close();
-//        return dataUsage;
-//    }
 
     private HashMap<String, ScreenUsageStatus> cursorToDataUsages(Cursor cursor) {
         HashMap<String, ScreenUsageStatus> calculatedPackages = new HashMap<>();

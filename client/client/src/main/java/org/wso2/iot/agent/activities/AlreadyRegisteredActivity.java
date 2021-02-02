@@ -23,12 +23,10 @@
 package org.wso2.iot.agent.activities;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.AppOpsManager;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
-import android.app.admin.DeviceAdminReceiver;
 import android.app.admin.DevicePolicyManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -85,9 +83,6 @@ import java.util.TimerTask;
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.IResultCallback;
 
-import static android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_DEVICE;
-import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME;
-import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME;
 import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 /**
@@ -98,7 +93,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     private static final String TAG = AlreadyRegisteredActivity.class.getSimpleName();
     private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
-    private static final int REQUEST_PROVISION_DEVICE_OWNER = 49;
     private static final int DELAY_TIME = 0;
     private static final int PERIOD_TIME = 60 * 1000;
     private ProgressDialog progressDialog;
@@ -315,44 +309,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             Preference.putBoolean(this, Constants.PreferenceFlag
                     .FIREWALL_INSTALLATION_COMPLETED, false);
         }
-    }
-
-    private void maybeLaunchProvisioning(String intentAction, int requestCode) {
-    try {
-        Intent intent = new Intent(intentAction);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            intent.putExtra(EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME,
-                    CommonUtils.getComponentName(this));
-        } else {
-            intent.putExtra(EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME,
-                    this.getPackageName());
-        }
-
-//        if (!maybeSpecifyNExtras(intent)) {
-//            // Unable to handle user-input - can't continue.
-//            return;
-//        }
-//        PersistableBundle adminExtras = new PersistableBundle();
-//        maybeSpecifySyncAuthExtras(intent, adminExtras);
-//        maybePassAffiliationIds(intent, adminExtras);
-//        specifySkipUserConsent(intent);
-//        specifyKeepAccountMigrated(intent);
-//        specifySkipEncryption(intent);
-//        specifyDefaultDisclaimers(intent);
-//
-//        if (adminExtras.size() > 0) {
-//            intent.putExtra(EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, adminExtras);
-//        }
-        if (intent.resolveActivity(this.getPackageManager()) != null) {
-            startActivityForResult(intent, requestCode);
-        } else {
-            Toast.makeText(this, "provisioning not supported", Toast.LENGTH_SHORT)
-                    .show();
-        }
-    } catch (Exception e) {
-        Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT)
-                .show();
-    }
     }
 
     private void startOfflineUnRegister() {
@@ -873,14 +829,6 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
             // Once we returned form read network usage settings, we need to request permissions for do not disturb.
             requestDoNotDisturbPermission();
-
-//            maybeLaunchProvisioning(ACTION_PROVISION_MANAGED_DEVICE,
-//                    REQUEST_PROVISION_DEVICE_OWNER);
-        }
-
-        if (requestCode == REQUEST_PROVISION_DEVICE_OWNER) {
-            setResult(Activity.RESULT_OK);
-            //finish();
         }
 
         if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
