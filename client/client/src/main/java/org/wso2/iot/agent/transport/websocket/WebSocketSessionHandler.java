@@ -93,8 +93,6 @@ public class WebSocketSessionHandler {
     private final Object writeLockObject = new Object();
     private RecursiveFileObserver recursiveFileObserver;
     private final NotificationService notificationService;
-    private boolean isDeleted=false;
-    private boolean isFileObserverTrigerred=false;
     FTPClient ftpClient;
 
     /**
@@ -295,6 +293,7 @@ public class WebSocketSessionHandler {
                             operation.setOperationResponse(json);
                             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         } catch (IOException e) {
+                            Log.e("Connection error","Cannot connect to the server");
                             operation.setOperationResponse("Cannot connect to the server");
                             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                             e.printStackTrace();
@@ -313,7 +312,7 @@ public class WebSocketSessionHandler {
                             }
                             operation.setOperationResponse("FTP server refused connection");
                             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                            Log.i("Ftp Connection Error", "FTP server refused connection.");
+                            Log.e("Ftp Connection Error", "FTP server refused connection.");
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
@@ -339,7 +338,7 @@ public class WebSocketSessionHandler {
                                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                             }
                         }catch(Exception e){
-                            Log.i("File Transfer Error",e.getMessage());
+                            Log.e("File Transfer Error",e.getMessage());
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
@@ -364,7 +363,7 @@ public class WebSocketSessionHandler {
                               operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                           }
                         }catch (Exception e){
-                              Log.i("File Transfer Error",e.getMessage());
+                              Log.e("File Transfer Error",e.getMessage());
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;

@@ -1898,7 +1898,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public String getFileSystem(){
+    public String getFileSystem() {
         File root = new File(Environment.getExternalStorageDirectory().getAbsolutePath());
         ArrayList<FileListItem> fileListItems = new ArrayList<>();
         ArrayList<FileListItem> sdCardFiles = new ArrayList<>();
@@ -1913,25 +1913,28 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return json;
     }
 
-    public ArrayList<FileListItem> getServerFiles(FTPClient ftpClient,String path){
-        ArrayList<FileListItem> serverFiles=new ArrayList<>();
+    public ArrayList<FileListItem> getServerFiles(FTPClient ftpClient, String path) {
+        ArrayList<FileListItem> serverFiles = new ArrayList<>();
         try {
-            FTPFile[] ftpFiles=ftpClient.listFiles(path);
-            for(FTPFile file:ftpFiles){
-                if(file.isDirectory()){
-                    ArrayList<FileListItem> filesInSubFolder=getServerFiles(ftpClient,path+"/"+file.getName());
-                    serverFiles.add(new FileListItem(file.getName(),"Folder",FileBrowserUtils.folderSizeConversion(folderSize(ftpClient,path+"/"+file.getName())),filesInSubFolder,path+"/"+file.getName()));
-                }else{
-                    serverFiles.add(new FileListItem(file.getName(),"File",FileBrowserUtils.folderSizeConversion(file.getSize()),path+"/"+file.getName()));
+            FTPFile[] ftpFiles = ftpClient.listFiles(path);
+            for (FTPFile file : ftpFiles) {
+                if (file.isDirectory()) {
+                    ArrayList<FileListItem> filesInSubFolder = getServerFiles(ftpClient, path + "/" + file.getName());
+                    serverFiles.add(new FileListItem(file.getName(), "Folder",
+                            FileBrowserUtils.folderSizeConversion(folderSize(ftpClient, path + "/" + file.getName())),
+                            filesInSubFolder, path + "/" + file.getName()));
+                } else {
+                    serverFiles.add(new FileListItem(file.getName(), "File", FileBrowserUtils.folderSizeConversion(file.getSize()),
+                            path + "/" + file.getName()));
                 }
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return  serverFiles;
+        return serverFiles;
     }
 
-    public static long folderSize(FTPClient ftpClient,String path) {
+    public static long folderSize(FTPClient ftpClient, String path) {
         long length = 0;
         FTPFile[] filesInFolder = new FTPFile[0];
         try {
@@ -1944,7 +1947,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (file.isFile())
                     length += file.getSize();
                 else
-                    length += folderSize(ftpClient,path+"/"+file.getName());
+                    length += folderSize(ftpClient, path + "/" + file.getName());
             }
         }
         return length;

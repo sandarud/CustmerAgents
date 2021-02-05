@@ -29,36 +29,40 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-public class FileBrowserUtils {
+public final class FileBrowserUtils {
 
     public static ArrayList<FileListItem> getFileAndFolders(String path) {
         ArrayList<FileListItem> fileListItems = new ArrayList<>();
         String folderSize;
+        Date lastModDate;
+        String lastModifiedDate;
+        String[] dates;
+        String lastMod;
         File folder = new File(path);
         if (folder.isDirectory()) {
             File[] filesInFolder = folder.listFiles();
             if (filesInFolder != null && filesInFolder.length != 0) {
                 for (File file : filesInFolder) { //For each of the entries do:
-                    Date lastModDate = new Date(file.lastModified());
-                    String lastModifiedDate=lastModDate.toString();
-                    String[] dates=lastModifiedDate.split(" ");
-                    String lastMod=dates[1]+" "+dates[2]+" "+dates[5];
+                    lastModDate = new Date(file.lastModified());
+                    lastModifiedDate = lastModDate.toString();
+                    dates = lastModifiedDate.split(" ");
+                    lastMod = dates[1] + " " + dates[2] + " " + dates[5];
                     if (file.isDirectory()) { //check that it's not a dir
                         ArrayList<FileListItem> filesInSubFolder = new ArrayList<>();
                         filesInSubFolder = FileBrowserUtils.getFileAndFolders(file.getPath());
                         folderSize = folderSizeConversion(folderSize(file));
-                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastMod, filesInSubFolder,file.getAbsolutePath()));
+                        fileListItems.add(new FileListItem(file.getName(), "Folder", folderSize, lastMod, filesInSubFolder, file.getAbsolutePath()));
                     } else {
-                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastMod,file.getAbsolutePath()));
+                        fileListItems.add(new FileListItem(file.getName(), "File", getFileSize(file), lastMod, file.getAbsolutePath()));
                     }
                 }
             }
         } else {
-            Date lastModDate = new Date(folder.lastModified());
-            String lastModifiedDate=lastModDate.toString();
-            String[] dates=lastModifiedDate.split(" ");
-            String lastMod=dates[0]+" "+dates[1]+" "+dates[2]+" "+dates[5];
-            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastMod,folder.getAbsolutePath()));
+            lastModDate = new Date(folder.lastModified());
+            lastModifiedDate = lastModDate.toString();
+            dates = lastModifiedDate.split(" ");
+            lastMod = dates[0] + " " + dates[1] + " " + dates[2] + " " + dates[5];
+            fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastMod, folder.getAbsolutePath()));
         }
         return fileListItems;
     }
