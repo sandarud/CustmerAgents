@@ -61,6 +61,7 @@ public class FileBrowserActivity extends AppCompatActivity {
     private MyAdapter adapter;
     private FileBrowserRules browserRules;
 
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
