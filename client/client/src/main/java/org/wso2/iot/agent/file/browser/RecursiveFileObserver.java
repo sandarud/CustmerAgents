@@ -28,9 +28,9 @@ import java.util.Stack;
 public class RecursiveFileObserver extends FileObserver {
 
     public static int CHANGES_ONLY = CREATE | MOVE_SELF | MOVED_FROM | DELETE | DELETE_SELF | MODIFY | MOVED_TO;
-    List<SingleFileObserver> mObservers;
-    String mPath;
-    int mMask;
+    private List<SingleFileObserver> mObservers;
+    private String mPath;
+    private int mMask;
 
     public RecursiveFileObserver(String path) {
         this(path, ALL_EVENTS);
