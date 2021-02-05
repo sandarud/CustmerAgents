@@ -30,6 +30,12 @@ import android.os.FileObserver;
 import android.util.Log;
 
 import com.google.gson.Gson;
+
+import org.apache.commons.net.ftp.FTP;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
+import org.apache.commons.net.ftp.FTPReply;
+import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import org.apache.commons.net.ftp.FTP;
@@ -49,6 +55,9 @@ import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.browser.FileListItem;
+import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
@@ -65,9 +74,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
