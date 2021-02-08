@@ -333,14 +333,14 @@ public class WebSocketSessionHandler {
                         String localFilePath=(String) downloadPayload.get("localFile");
                         String remoteFilePath=(String) downloadPayload.get("serverFile");
                         String[] remoteFileDirectory=remoteFilePath.split("/");
-                        String directory ="";
+                        StringBuilder directory=new StringBuilder("");
                         for(int i=0;i<remoteFileDirectory.length-1;i++){
-                            directory+=remoteFileDirectory[i]+"/";
+                            directory.append(remoteFileDirectory[i]+"/");
                         }
                         String fileName=remoteFileDirectory[remoteFileDirectory.length-1];
                         FileOutputStream fileOutputStream = new FileOutputStream(localFilePath + File.separator + fileName);
                         OutputStream outputStream=new BufferedOutputStream(fileOutputStream);
-                        ftpClient.changeWorkingDirectory(directory);
+                        ftpClient.changeWorkingDirectory(String.valueOf(directory));
                         try{
                             if (ftpClient.retrieveFile(fileName, outputStream)) {
                                 operation.setOperationResponse("File Transfer Completed");
