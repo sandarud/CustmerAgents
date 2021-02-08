@@ -1028,24 +1028,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     @Override
     public void wipeDevice(Operation operation) throws AndroidAgentException {
-        String inputPin = null;
         String savedPin = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_PIN);
         JSONObject result = new JSONObject();
         String ownershipType = Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
         try {
-            JSONObject wipeKey;
             String status;
-            if (operation.getPayLoad() != null) {
-                wipeKey = new JSONObject(operation.getPayLoad().toString());
-                if (!wipeKey.isNull(Constants.PreferenceFlag.SHARED_PREF_PIN)) {
-                    inputPin = (String) wipeKey.get(Constants.PreferenceFlag.SHARED_PREF_PIN);
-                }
-            }
-
             if (Constants.OWNERSHIP_COPE.equals(ownershipType.trim())) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(Constants.OPERATION_STATUS, status);
-            } else if (inputPin != null && savedPin != null && inputPin.trim().equals(savedPin.trim())) {
+            } else if (savedPin != null) {
                 status = Constants.PreferenceFlag.SHARED_PREF_DEFAULT_STATUS;
                 result.put(Constants.OPERATION_STATUS, status);
             } else {
