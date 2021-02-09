@@ -26,6 +26,8 @@ package org.wso2.iot.agent.services;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.IntentService;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.net.ConnectivityManager;
@@ -36,6 +38,8 @@ import android.util.Log;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.DataUsageHistory;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
+import org.wso2.iot.agent.beans.ScreenUsagePolicyControl;
+import org.wso2.iot.agent.beans.ScreenUsageStatus;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -45,7 +49,11 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 // This is used to periodically get app data and screen usage and store
 public class AppUsageAlarmService extends IntentService {
@@ -64,6 +72,7 @@ public class AppUsageAlarmService extends IntentService {
     @Override
     protected void onHandleIntent(Intent intent) {
         calculateDataUsage();
+        //calculateScreenUsage();
     }
 
     /**
@@ -288,5 +297,73 @@ public class AppUsageAlarmService extends IntentService {
             return "";
         }
         return null;
+    }
+
+
+    ///////////////////// App Screen usage time related methods /////////////////////
+
+
+    private void calculateScreenUsage() {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            UsageStatsManager usageStatsManager = (UsageStatsManager) this
+                    .getSystemService(Context.USAGE_STATS_SERVICE);
+            if (usageStatsManager != null) {
+
+                long currentTime = Calendar.getInstance().getTimeInMillis();
+                long start = currentTime - (1000 * 60);
+                int billingDate = 10;
+                ScreenUsageDBService screenUsageDBService = ScreenUsageDBService.getInstance(this);
+                // Get all app usages saved in the database
+                HashMap<String, ScreenUsageStatus> calculatedPackages = screenUsageDBService.getAllAppUsage();
+                UsageEvents usageEvents = usageStatsManager.queryEvents(start, currentTime);
+                ScreenUsagePolicyControl policyControl = new ScreenUsagePolicyControl();
+                policyControl.setSameHour(DateUtils.isTimestampsWithinSameHour(start, currentTime));
+                policyControl.setSameDay(DateUtils.isTimestampsWithinSameDay(start, currentTime));
+                policyControl.setSameWeek(DateUtils.isTimestampsWithinSameWeek(start, currentTime));
+                policyControl.setSameMonth(DateUtils.isTimestampsWithinSameMonth(start, currentTime));
+                policyControl.setSameMonth(DateUtils.isTimestampsWithinLastBillingCycle(start, currentTime, billingDate));
+
+                // TODO: if only one app is in usageEvents this means only one app may be in foreground
+                while (usageEvents.hasNextEvent()) {
+                    UsageEvents.Event event = new UsageEvents.Event();
+                    usageEvents.getNextEvent(event);
+                    if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND
+                            || event.getEventType() == UsageEvents.Event.MOVE_TO_BACKGROUND) {
+                        String currentPackage = event.getPackageName();
+
+
+                        if (calculatedPackages.containsKey(currentPackage)) {
+                            calculatedPackages.get(currentPackage).addEvent(event, currentTime, policyControl);
+                        } else {
+                            // TODO: Here call DB to get values from last cycle
+
+                            ScreenUsageStatus screenUsageStatus = new ScreenUsageStatus(event.getPackageName());
+                            screenUsageStatus.addEvent(event, currentTime, policyControl);
+
+                            calculatedPackages.put(event.getPackageName(), screenUsageStatus);
+                        }
+                    }
+                }
+                print(calculatedPackages);
+            }
+        }
+    }
+
+    private void print(HashMap<String, ScreenUsageStatus> calculatedPackages) {
+        String x = "[";
+        Iterator it = calculatedPackages.entrySet().iterator();
+        int y =0;
+        while (it.hasNext()) {
+            if (y > 0) {
+                x += ",";
+            }
+            Map.Entry pair = (Map.Entry)it.next();
+            ScreenUsageStatus value = (ScreenUsageStatus) pair.getValue();
+            x += value.toString();
+            y++;
+        }
+        x += "]";
+        Log.e(TAG, x);
     }
 }

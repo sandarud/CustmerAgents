@@ -384,6 +384,7 @@
         <activity
             android:name="io.entgra.iot.agent.CLIProvisioningActivity"
             android:exported="true"/>
+        <activity android:name=".activities.GoogleActivationActivity" />
 
         <receiver
             android:name=".services.LocationUpdateReceiver"

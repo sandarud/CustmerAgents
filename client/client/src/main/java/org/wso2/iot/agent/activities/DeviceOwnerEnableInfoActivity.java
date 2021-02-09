@@ -56,6 +56,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
     private DevicePolicyManager devicePolicyManager;
     private ComponentName cdmDeviceAdmin;
     private Timer timer = null;
+
     // this will run when timer elapses
     final TimerTask ownerCheckTimer = new TimerTask() {
         @Override
@@ -86,12 +87,13 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_enable_info);
         devicePolicyManager = (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
+
         timer = new Timer();
         timer.schedule(ownerCheckTimer, 0, 1000);
         TextView adminComponentTextView = findViewById(R.id.adminComponent);
         adminComponentTextView.setText(
-                this.getResources().getString(R.string.txt_enable_device_owner) + " " + this.getBasePackageName() + "/"
-                        + AgentDeviceAdminReceiver.getComponentName(this).getShortClassName());
+                    this.getResources().getString(R.string.txt_enable_device_owner) + " " + this.getBasePackageName() + "/"
+                            + AgentDeviceAdminReceiver.getComponentName(this).getShortClassName());
     }
 
     public void enableActivity() {
