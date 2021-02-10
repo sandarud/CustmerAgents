@@ -1595,7 +1595,7 @@ public class CommonUtils {
         }
     }
 
-    private static boolean isDeviceOwner(Context context) {
+    public static boolean isDeviceOwner(Context context) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (manager != null) {
@@ -1627,5 +1627,23 @@ public class CommonUtils {
             }
         }
         return isVPNActive;
+    }
+
+    /**
+     * Add all COPE permissions
+     * @param context Context of the caller.
+     * @return true if service is enabled, false if service is not enabled
+     */
+    public static void grantCOPEPermissions(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M
+                && CommonUtils.isDeviceOrProfileOwner(context)) {
+            Log.i(TAG, "checking enabled yes");
+            DevicePolicyManager devicePolicyManager = getDevicePolicyManager(context);
+            ComponentName componentName = getComponentName(context);
+            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                devicePolicyManager.setPermissionGrantState(componentName, Constants.AGENT_PACKAGE, permission,
+                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+            }
+        }
     }
 }

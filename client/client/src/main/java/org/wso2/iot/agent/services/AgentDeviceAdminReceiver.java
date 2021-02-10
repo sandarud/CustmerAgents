@@ -39,7 +39,11 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.database.ContentObserver;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.PersistableBundle;
 import android.os.UserManager;
 import android.util.Log;
@@ -47,14 +51,20 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
+import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
+
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.DeviceOwnerEnableInfoActivity;
 import org.wso2.iot.agent.activities.EnableProfileActivity;
+import org.wso2.iot.agent.activities.GoogleActivationActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
+import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -72,6 +82,9 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
     private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
+    private static Context context;
+    AndroidForWorkAccountSupport androidForWorkAccountSupport;
+    private static String defaultHost;
 
     /**
      * Called when this application is approved to be a device administrator.
@@ -190,10 +203,12 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
 
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
-        Log.i(TAG, "Profile provisioning completed");
+        Log.i(TAG, "On provisioning completed");
+        this.context = context;
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (devicePolicyManager != null) {
+            Log.i(TAG, "On provisioned - policy service available");
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -206,22 +221,20 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
+                    Log.i(TAG, "On provisioned - bundle present");
                     String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                         Preference.putBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED,
                                 persistableBundle.getBoolean(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED));
                     }
-                    String defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
+                    defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
                     Log.i(TAG, "Device ownership: " + ownership);
                     if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
-                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
-                                    UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
-                            setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
-                                    UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+                            applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
                         }
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
@@ -236,43 +249,37 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
                         }
-                        // Setting Agent App to Lock Task mode
-                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
-                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-
-                        //save lock task applications
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
-                        if (kioskAppURL != null && !kioskAppURL.equals("")) {
-                            Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
-                        }
+                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
+                        continueDedicatedEnrollment(token, kioskAppURL);
 
-                        Intent kioskIntent = new Intent(context, KioskActivity.class);
-                        kioskIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
-                        kioskIntent.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
-                        kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR, true);
-                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        context.startActivity(kioskIntent);
-
-                    } else if (Constants.OWNERSHIP_COPE.equals(ownership)) {
+                    } else if (Constants.OWNERSHIP_COPE.equals(ownership) || Constants.OWNERSHIP_FULLY_MANAGED.equals(ownership)
+                            || Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
                         setPermissions(devicePolicyManager, cdmDeviceAdmin);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
+                            Log.i(TAG, "Device Admin is not active. Activating");
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
                         }
 
-                        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
-                        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.OAUTH_AUTHENTICATOR)) {
-                            String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-                            if (token != null && !token.equals("") && ownership != null && !ownership.equals("")) {
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
-                                agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, ownership);
+                        String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
+                        if (Constants.OWNERSHIP_FULLY_MANAGED.equals(ownership)) {
+                            Log.i(TAG, "On provisioned - fully managed");
+                            androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmDeviceAdmin);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
+                                initializeGooglePlay(token, persistableBundle.
+                                        getBoolean(Constants.PROVISIONING_DEFAULT_AGENT_QR), Constants.OWNERSHIP_FULLY_MANAGED);
                             }
-                        }
-                        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            context.startForegroundService(agentServiceIntent);
+                        } else if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
+                            Log.i(TAG, "On provisioned - fully dedicated device");
+                            androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmDeviceAdmin);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
+                                initializeGooglePlay(token, persistableBundle.
+                                        getBoolean(Constants.PROVISIONING_DEFAULT_AGENT_QR), Constants.OWNERSHIP_DEDICATED);
+                            }
                         } else {
-                            context.startService(agentServiceIntent);
+                            continueCOPEEnrollment(token);
                         }
                     }
                 } else if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.REGISTERED)) {
@@ -285,6 +292,69 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     context.startActivity(launch);
                 }
             }
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void applyDefaultSecurityPolicy(DevicePolicyManager devicePolicyManager,
+                                            ComponentName cdmDeviceAdmin) {
+        setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                UserManager.DISALLOW_INSTALL_UNKNOWN_SOURCES, true);
+        setUserRestriction(devicePolicyManager, cdmDeviceAdmin,
+                UserManager.DISALLOW_DEBUGGING_FEATURES, true);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void continueDedicatedEnrollment(String token, String kioskAppURL) {
+        Log.i(TAG, "Starting EMM enrollment - dedicated");
+        // Setting Agent App to Lock Task mode
+        CommonUtils.getDevicePolicyManager(context).setLockTaskPackages(CommonUtils
+                .getComponentName(context), new String[]{Constants.AGENT_PACKAGE});
+
+        //save lock task applications
+        if (kioskAppURL != null && !kioskAppURL.equals("")) {
+            Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
+        }
+
+        Intent kioskIntent = new Intent(context, KioskActivity.class);
+        kioskIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+        kioskIntent.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
+        kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR, true);
+        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(kioskIntent);
+
+    }
+
+    private void continueFullyManagedEnrollment(String token, boolean isAFWIdentifierEnrollment) {
+        Log.i(TAG, "Starting EMM enrollment - fully managed");
+        if (isAFWIdentifierEnrollment) {
+            continueCOPEEnrollment(token);
+        } else {
+            Intent agentServiceIntent = new Intent(context, GoogleActivationActivity.class);
+            agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+            agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_COPE);
+            agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+            agentServiceIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(agentServiceIntent);
+        }
+    }
+
+    /**
+     * This is for the flow where AFW identifier is used or for non Google COPE enrollments
+     *
+     * @param token access token
+     */
+    private void continueCOPEEnrollment(String token) {
+        Log.i(TAG, "Starting EMM enrollment - COPE");
+        Intent agentServiceIntent = new Intent(context, AgentForegroundService.class);
+        agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+        agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_COPE);
+        agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Log.i(TAG, "Starting as a foreground service - COPE");
+            context.startForegroundService(agentServiceIntent);
+        } else {
+            context.startService(agentServiceIntent);
         }
     }
 
@@ -337,6 +407,98 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onFail(int requestCode, String msg) {
         Log.e(TAG, "Dynamic client un-registration failed. " + msg);
+    }
+
+    private void initializeGooglePlay(String token, boolean isAFWBasedEnrollment, String enrolmentType) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Log.i(TAG, "Initialize GooglePlay enrollment");
+            WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
+                @Override
+                public void onSuccess() {
+                    Log.i(TAG, "Device supports AFW");
+                    if (CommonUtils.isNetworkAvailable(context)) {
+
+                        AgentDeviceAdminReceiver.AndroidIdObserver androidIdObserver =
+                                new AgentDeviceAdminReceiver.AndroidIdObserver(new Handler());
+                        context.getContentResolver().registerContentObserver
+                                (Uri.parse("content://com.google.android.gsf.gservices"),
+                                        false, androidIdObserver);
+                        String androidPlayId = androidIdObserver.getGsfAndroidId(context);
+                        while (androidPlayId == null) {
+                            try {
+                                Log.i(TAG, "Trying to fetch Android play EMM Id");
+                                Thread.sleep(1000);
+                                androidPlayId = androidIdObserver
+                                        .getGsfAndroidId(context);
+                            } catch (InterruptedException e) {
+                                Log.i(TAG, "Error while getting Android play EMM Id");
+                            }
+                        }
+
+                        Preference.putString(context,
+                                Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+                        Preference.putString(context,
+                                Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+                                CommonUtils.getDeviceId(context));
+                        Preference.putBoolean(context,
+                                Constants.PreferenceFlag.IS_PROVISIONING_COMPLETE, true);
+                        if (Constants.OWNERSHIP_DEDICATED.equals(enrolmentType)) {
+                            continueDedicatedEnrollment(token, null);
+                        } else {
+                            continueFullyManagedEnrollment(token, isAFWBasedEnrollment);
+                        }
+                    } else {
+                        Log.e(TAG, "Lost network during Google account creation.");
+                        try {
+                            Thread.sleep(1000);
+                            initializeGooglePlay(token, isAFWBasedEnrollment, enrolmentType);
+                        } catch (InterruptedException e) {
+                            Log.i(TAG, "Error while waiting for network");
+                        }
+                    }
+                }
+
+                @Override
+                public void onFailure(Error error) {
+                    // Notify user, handle error (check network connection)
+                    Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
+                }
+            };
+
+            androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
+        }
+    }
+
+    class AndroidIdObserver extends ContentObserver {
+        public AndroidIdObserver(Handler handler) {
+            super(handler);
+        }
+
+        @Override
+        public void onChange(boolean selfChange, Uri uri) {
+            // note : it may happen that this code is called,
+            // but that the android id has not been set yet.
+            // So we should check if the android id is not null at this point.
+            // display the android id
+            String id = getGsfAndroidId(context);
+            Log.i(TAG, "android id: " + id);
+        }
+
+        // get the android id
+        private String getGsfAndroidId(Context context) {
+            Uri URI = Uri.parse("content://com.google.android.gsf.gservices");
+            String ID_KEY = "android_id";
+            String params[] = {ID_KEY};
+            Cursor c = context.getContentResolver().query(URI, null, null,
+                    params, null);
+            if (!c.moveToFirst() || c.getColumnCount() < 2)
+                return null;
+            try {
+                return Long.toHexString(Long.parseLong(c.getString(1)));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
     }
 
 }

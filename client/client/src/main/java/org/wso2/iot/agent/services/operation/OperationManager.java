@@ -2004,19 +2004,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         !Constants.Operation.GEOFENCE.equals(op.getCode())) {
                         if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                             && !complianceFeature.isCompliance()) {
-                            for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
-                                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(correctiveActionId));
-                                String correctivePolicy = Preference.getString(context, key);
-                                if (correctivePolicy != null) {
-                                    OperationProcessor operationProcessor =
-                                            new OperationProcessor(context);
-                                    operationProcessor.setCorrectivePolicyBundle
-                                            (correctivePolicy, correctiveActionId);
-                                } else {
-                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                        Log.d(TAG, "No associated corrective policy for the " +
-                                                   "feature "+op.getCode());
+                            if (op.getCorrectiveActionIds() != null) {
+                                for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(correctiveActionId));
+                                    String correctivePolicy = Preference.getString(context, key);
+                                    if (correctivePolicy != null) {
+                                        OperationProcessor operationProcessor =
+                                                new OperationProcessor(context);
+                                        operationProcessor.setCorrectivePolicyBundle
+                                                (correctivePolicy, correctiveActionId);
+                                    } else {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "No associated corrective policy for the " +
+                                                    "feature " + op.getCode());
+                                        }
                                     }
                                 }
                             }
@@ -3162,13 +3164,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JsonArray appListArray = appListElement.getAsJsonObject()
                 .get(Constants.EnrollmentApplicationInstallPolicy.CODE).getAsJsonArray();
         for (JsonElement appElement : appListArray) {
-            String packageName = appElement.getAsJsonObject()
-                    .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
-            if (!CommonUtils.isAppInstalled(context, packageName)
-                    && !CommonUtils.isHiddenApplication(context, packageName)) {
-                appNames.add(appElement.getAsJsonObject()
-                        .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
-                compliance = false;
+            if (appElement != null && !appElement.isJsonNull()) {
+                String packageName = appElement.getAsJsonObject()
+                        .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
+                if (!CommonUtils.isAppInstalled(context, packageName)
+                        && !CommonUtils.isHiddenApplication(context, packageName)) {
+                    appNames.add(appElement.getAsJsonObject()
+                            .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
+                    compliance = false;
+                }
             }
         }
         if (compliance) {
@@ -3576,7 +3580,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
 
                 if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
-                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
+                    String complexChars = policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)
+                            .toString();
+                    if (!complexChars.isEmpty() && !complexChars.equalsIgnoreCase("None") ) {
                         specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
                         isComplexCharactorsNeeded = true;
                     }

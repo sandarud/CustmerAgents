@@ -61,7 +61,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DROP_NOTIFICATION_TABLE = "DROP TABLE IF EXISTS " + Constants.NotificationTable.NAME;
     private static final String DROP_APP_DATA_USAGE_TABLE = "DROP TABLE IF EXISTS APP_DATA_USAGE";
 
-    private static final String CREATE_APP_USAGE_TABLE = "CREATE TABLE IF NOT EXISTS APP_DATA_USAGE (" +
+    private static final String CREATE_APP_DATA_USAGE_TABLE = "CREATE TABLE IF NOT EXISTS APP_DATA_USAGE (" +
             "  package_name TEXT primary key, " +
             "  last_updated REAL, " +
             "  mobile_last_total REAL, " +
@@ -76,6 +76,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             "  mobile_custom_range_total REAL " +
             ");";
 
+    private static final String CREATE_APP_SCREEN_USAGE_TABLE = "CREATE TABLE IF NOT EXISTS APP_SCREEN_USAGE (" +
+            "  package_name TEXT primary key, " +
+            "  last_cycle_time REAL, " +
+            "  last_cycle_state TEXT, " +
+            "  last_foreground_event_time REAL, " +
+            "  hourly_total REAL, " +
+            "  daily_total REAL, " +
+            "  weekly_total REAL, " +
+            "  monthly_total REAL, " +
+            "  custom_total REAL " +
+            ");";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -86,7 +98,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             Log.d(TAG, "Adding tables");
         }
         db.execSQL(CREATE_NOTIFICATION_TABLE);
-        db.execSQL(CREATE_APP_USAGE_TABLE);
+        db.execSQL(CREATE_APP_DATA_USAGE_TABLE);
+        db.execSQL(CREATE_APP_SCREEN_USAGE_TABLE);
     }
 
     @Override
