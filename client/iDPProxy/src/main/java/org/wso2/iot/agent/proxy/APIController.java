@@ -53,6 +53,7 @@ public class APIController implements TokenCallBack {
 	private APIResultCallBack apiResultCallback;
 	private EndPointInfo apiEndPointInfo;
 	private int requestMethod;
+	private int requestCode;
 
 	public APIController(String clientKey, String clientSecret){
 		this.clientKey = clientKey;
@@ -81,12 +82,12 @@ public class APIController implements TokenCallBack {
 
 		this.apiResultCallback = apiResultCallBack;
 		this.apiEndPointInfo = apiEndPointInfo;
+		this.requestCode = requestCode;
 
 		if (IdentityProxy.getInstance().getContext() == null) {
 			IdentityProxy.getInstance().setContext(context);
 		}
 
-		IdentityProxy.getInstance().setRequestCode(requestCode);
 		IdentityProxy.getInstance().requestToken(IdentityProxy.getInstance().getContext(), this,
 		                                         this.clientKey,
 		                                         this.clientSecret);
@@ -103,7 +104,7 @@ public class APIController implements TokenCallBack {
 			Map<String, String> responseParams = new HashMap<>();
 			responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
 			responseParams.put(Constants.SERVER_RESPONSE_BODY, message);
-			apiResultCallback.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
+			apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
 		}
 	}
 
@@ -133,7 +134,7 @@ public class APIController implements TokenCallBack {
 			IdentityProxy.getInstance().setContext(context);
 		}
 		setRequestMethod(apiUtilities.getHttpMethod());
-		IdentityProxy.getInstance().setRequestCode(requestCode);
+		this.requestCode = requestCode;
 		sendRequest(callBack, apiUtilities, true);
 	}
 
@@ -166,7 +167,7 @@ public class APIController implements TokenCallBack {
 														  Map<String, String> responseParams = new HashMap<>();
 														  responseParams.put(Constants.SERVER_RESPONSE_BODY, responseBody);
 														  responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
-														  callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
+														  callBack.onReceiveAPIResult(responseParams, requestCode);
 			                                          }
 		                                          })
 
@@ -180,7 +181,7 @@ public class APIController implements TokenCallBack {
 				Map<String, String> responseParams = new HashMap<>();
 				responseParams.put(Constants.SERVER_RESPONSE_BODY, result);
 				responseParams.put(Constants.SERVER_RESPONSE_STATUS, String.valueOf(response.statusCode));
-				callBack.onReceiveAPIResult(responseParams, IdentityProxy.getInstance().getRequestCode());
+				callBack.onReceiveAPIResult(responseParams, requestCode);
 				return super.parseNetworkResponse(response);
 			}
 
