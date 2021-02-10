@@ -34,8 +34,8 @@ buildscript {
 }
 
 allprojects {
-    ext.versionCode = { return 4000015 }
-    ext.versionName = { return "4.0.15" }
+    ext.versionCode = { return 4001000 }
+    ext.versionName = { return "4.1.0" }
     repositories {
         google()
         jcenter()
