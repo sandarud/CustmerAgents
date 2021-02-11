@@ -124,6 +124,13 @@ public class Constants {
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
     public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
+    public static final String RENAME_FILE="rename";
+    public static final String FILE_PATH="filePath";
+    public static final String SERVER_URL="serverurl";
+    public static final String USER_NAME="username";
+    public static final String PASSWORD="password";
+    public static final String SERVER_FILE="serverFile";
+    public static final String LOCAL_FILE="localFile";
 
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;

@@ -268,8 +268,8 @@ public class WebSocketSessionHandler {
                         break;
                     case Constants.Operation.RENAME_FILE:
                         JSONObject payload = new JSONObject((String) operation.getPayLoad());
-                        String rename= (String) payload.get("rename");
-                        String pathRename=(String) payload.get("filePath");
+                        String rename= (String) payload.get(Constants.RENAME_FILE);
+                        String pathRename=(String) payload.get(Constants.FILE_PATH);
                         String[] pathSplit=pathRename.split("/");
                         String absPath ="";
                         for(int i=0;i<pathSplit.length-1;i++){
@@ -290,9 +290,9 @@ public class WebSocketSessionHandler {
                     case Constants.Operation.CONNECT_FTP_SERVER:
                         ArrayList<FileListItem> serverFiles=new ArrayList<>();
                         JSONObject serverPayload = new JSONObject((String) operation.getPayLoad());
-                        String serverUrl=(String) serverPayload.get("serverurl");
-                        String userName=(String) serverPayload.get("username");
-                        String password=(String) serverPayload.get("password");
+                        String serverUrl=(String) serverPayload.get(Constants.SERVER_URL);
+                        String userName=(String) serverPayload.get(Constants.USER_NAME);
+                        String password=(String) serverPayload.get(Constants.PASSWORD);
                         ftpClient = new FTPClient();
                         int reply;
                         try {
@@ -330,8 +330,8 @@ public class WebSocketSessionHandler {
                         break;
                     case Constants.Operation.DOWNLOAD_SERVICE:
                         JSONObject downloadPayload = new JSONObject((String) operation.getPayLoad());
-                        String localFilePath=(String) downloadPayload.get("localFile");
-                        String remoteFilePath=(String) downloadPayload.get("serverFile");
+                        String localFilePath=(String) downloadPayload.get(Constants.LOCAL_FILE);
+                        String remoteFilePath=(String) downloadPayload.get(Constants.SERVER_FILE);
                         String[] remoteFileDirectory=remoteFilePath.split("/");
                         StringBuilder directory=new StringBuilder("");
                         for(int i=0;i<remoteFileDirectory.length-1;i++){
@@ -356,14 +356,11 @@ public class WebSocketSessionHandler {
                         break;
                     case Constants.Operation.UPLOAD_SERVICE:
                         JSONObject uploadPayload = new JSONObject((String) operation.getPayLoad());
-                        String localFile= (String) uploadPayload.get("localFile");
-                        String serverFile=(String) uploadPayload.get("serverFile");
-                        Log.i("local",localFile);
-                        Log.i("server",serverFile);
+                        String localFile= (String) uploadPayload.get(Constants.LOCAL_FILE);
+                        String serverFile=(String) uploadPayload.get(Constants.SERVER_FILE);
                         try{
                           File file=new File(localFile);
                           ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
-                          Log.i("file",file.getName());
                           InputStream inputStream=new FileInputStream(localFile);
                           ftpClient.changeWorkingDirectory(serverFile);
                           if (ftpClient.storeFile(file.getName(), inputStream)){
