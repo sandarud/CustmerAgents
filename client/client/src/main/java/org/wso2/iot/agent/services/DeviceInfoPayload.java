@@ -102,7 +102,7 @@ public class DeviceInfoPayload {
         info.setOwnership(Constants.OWNERSHIP_BYOD.equals(type) ? Device.EnrolmentInfo.OwnerShip.BYOD
                 : Device.EnrolmentInfo.OwnerShip.COPE);
         device.setEnrolmentInfo(info);
-        getInfo();
+        getInfo(true);
     }
 
     /**
@@ -112,7 +112,7 @@ public class DeviceInfoPayload {
      */
     public void build() throws AndroidAgentException {
         device = new Device();
-        getInfo();
+        getInfo(false);
     }
 
     /**
@@ -121,7 +121,7 @@ public class DeviceInfoPayload {
      * @throws AndroidAgentException on error
      */
     @SuppressLint("HardwareIds")
-    private void getInfo() throws AndroidAgentException {
+    private void getInfo(boolean includeDeviceName) throws AndroidAgentException {
 
         DevicePolicyManager devicePolicyManager = CommonUtils.getDevicePolicyManager(context);
         ComponentName componentName = CommonUtils.getComponentName(context);
@@ -168,7 +168,9 @@ public class DeviceInfoPayload {
         deviceInfo = new DeviceInfo(context);
         device.setDeviceIdentifier(CommonUtils.getDeviceId(context));
         device.setDescription(deviceInfo.getDeviceName());
-        device.setName(deviceInfo.getDeviceName());
+        if (includeDeviceName) {
+            device.setName(deviceInfo.getDeviceName());
+        }
 
         List<Device.Property> properties = new ArrayList<>();
         Device.Property property = new Device.Property();
@@ -368,10 +370,12 @@ public class DeviceInfoPayload {
             properties.add(property);
         }
 
-        property = new Device.Property();
-        property.setName(Constants.Device.NAME);
-        property.setValue(deviceInfo.getDeviceName());
-        properties.add(property);
+        if (includeDeviceName) {
+            property = new Device.Property();
+            property.setName(Constants.Device.NAME);
+            property.setValue(deviceInfo.getDeviceName());
+            properties.add(property);
+        }
 
         if (deviceLocation != null) {
 
