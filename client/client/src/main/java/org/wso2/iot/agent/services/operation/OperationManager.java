@@ -2028,34 +2028,38 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
                                 //Set<String> idSet = Preference.getStringSet(context, op.getCode
                                 // ());
-                                for (Integer id : correctiveActionIds) {
-                                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
-                                            .concat(String.valueOf(id));
-                                    String appliedCorrectivePolicy = Preference.getString(context, key);
-                                    if (appliedCorrectivePolicy != null) {
-                                        if (Constants.DEBUG_MODE_ENABLED) {
-                                            Log.d(TAG, "Policy is compliant. There is an applied " +
-                                                       "corrective policy bundle, hence revoking the " +
-                                                       "corrective policy bundle");
+                                if (correctiveActionIds != null) {
+                                    for (Integer id : correctiveActionIds) {
+                                        String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                                .concat(String.valueOf(id));
+                                        String appliedCorrectivePolicy = Preference.getString(context, key);
+                                        if (appliedCorrectivePolicy != null) {
+                                            if (Constants.DEBUG_MODE_ENABLED) {
+                                                Log.d(TAG, "Policy is compliant. There is an applied " +
+                                                           "corrective policy bundle, hence revoking the " +
+                                                           "corrective policy bundle");
+                                            }
+                                            CommonUtils.revokeCorrectivePolicy(context,
+                                                                               appliedCorrectivePolicy, key);
                                         }
-                                        CommonUtils.revokeCorrectivePolicy(context,
-                                                                           appliedCorrectivePolicy, key);
                                     }
                                 }
                             }
-                            for (Integer reactiveActionId : op.getReactiveActionIds()) {
-                                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(reactiveActionId));
-                                String correctivePolicy = Preference.getString(context, key);
-                                if (correctivePolicy != null) {
-                                    OperationProcessor operationProcessor =
-                                            new OperationProcessor(context);
-                                    operationProcessor.setCorrectivePolicyBundle
-                                            (correctivePolicy, reactiveActionId);
-                                } else {
-                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                        Log.d(TAG, "No associated corrective policy for the " +
-                                                   "feature "+op.getCode());
+                            if (op.getReactiveActionIds() != null) {
+                                for (Integer reactiveActionId : op.getReactiveActionIds()) {
+                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(reactiveActionId));
+                                    String correctivePolicy = Preference.getString(context, key);
+                                    if (correctivePolicy != null) {
+                                        OperationProcessor operationProcessor =
+                                                new OperationProcessor(context);
+                                        operationProcessor.setCorrectivePolicyBundle
+                                                (correctivePolicy, reactiveActionId);
+                                    } else {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "No associated corrective policy for the " +
+                                                       "feature "+op.getCode());
+                                        }
                                     }
                                 }
                             }
