@@ -1939,16 +1939,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         FTPFile[] filesInFolder = new FTPFile[0];
         try {
             filesInFolder = ftpClient.listFiles(path);
+            if (filesInFolder != null && filesInFolder.length != 0) {
+                for (FTPFile file : filesInFolder) {
+                    if (file.isFile())
+                        length += file.getSize();
+                    else
+                        length += folderSize(ftpClient, path + "/" + file.getName());
+                }
+            }
         } catch (IOException e) {
             e.printStackTrace();
-        }
-        if (filesInFolder != null && filesInFolder.length != 0) {
-            for (FTPFile file : filesInFolder) {
-                if (file.isFile())
-                    length += file.getSize();
-                else
-                    length += folderSize(ftpClient, path + "/" + file.getName());
-            }
         }
         return length;
     }
