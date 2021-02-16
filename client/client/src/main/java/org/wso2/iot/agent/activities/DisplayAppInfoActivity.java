@@ -30,6 +30,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -130,12 +131,14 @@ public class DisplayAppInfoActivity extends Activity {
         DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this);
         List<DataUsageHistory> storedAppUsage = dataUsageDBService.getAllAppUsage();
         if (storedAppUsage == null) { // No data in DB yet
-            for (DeviceAppInfo app : apps) {
-                DeviceAppInfoHolder holder = new DeviceAppInfoHolder(app, null);
-                if (holder.getDataUsageHistory().isDataUseAboveThreshold(MINIMUM_DATA)) {
-                    itemList.add(holder);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    appLoadingProgress.setVisibility(View.GONE);
+                    TextView viewById = findViewById(R.id.textNoData);
+                    viewById.setVisibility(View.VISIBLE);
                 }
-            }
+            });
         } else {
             for (DataUsageHistory dataUsageHistory : storedAppUsage) {
                     for (DeviceAppInfo app : apps) {

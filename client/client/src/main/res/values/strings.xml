@@ -115,6 +115,8 @@
     <string name="error_unenrollment_failed">Unenrollment failed. Please contact administrator</string>
     <string name="error_unenrollment_no_response">Auto unenrollment failed, server failed to respond to the unenrollment request.</string>
     <string name="device_admin_canceled">Device admin prompt canceled by the user</string>
+    <string name="no_app_usage_data">No app data available yet. Please check again ine few minutes</string>
+
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_device_ringing">Your phone is ringing</string>
     <string name="dialog_authenticate">Authenticating</string>
