@@ -46,6 +46,7 @@ import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.RemoteException;
 import android.util.Log;
 import android.widget.Toast;
@@ -87,6 +88,7 @@ public class AgentForegroundService extends Service {
     private ConnectivityManager connectivityManager;
     private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
     private BluetoothStatusReceiver bluetoothStatusReceiver;
+    private PowerManager.WakeLock wakeLock;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -129,9 +131,11 @@ public class AgentForegroundService extends Service {
         @Override
         public void run() {
             if (!isServiceRunning) {
+                Log.e(TAG, "service is not running");
                 return;
             }
             if (CommonUtils.isNetworkAvailable(AgentForegroundService.this)) {
+                Log.e(TAG, "Syncing service started");
                 startService(syncServiceIntent);
             } else {
                 Log.w(TAG, "Ignoring polling attempt as network unavailable");
@@ -152,9 +156,22 @@ public class AgentForegroundService extends Service {
             } else if (Constants.FCM_FALLBACK_PULL_ENABLED) {
                 interval = Constants.DEFAULT_FCM_INTERVAL;
             }
+            Log.e(TAG, "End of sync message thread with frequency: " + interval);
             mHandler.postDelayed(this, interval);
         }
     };
+
+    public void requestImmediateSync() {
+        Log.e(TAG, "requestImmediateSync start");
+        if (mHandler != null) {
+            isServiceRunning = false;
+            mHandler.removeCallbacks(syncMessages);
+            isServiceRunning = true;
+            mHandler.postDelayed(syncMessages, 5000);
+        } else {
+            Log.e(TAG, "mHandler is null");
+        }
+    }
 
     public void registerNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -250,6 +267,11 @@ public class AgentForegroundService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+        wakeLock.acquire();
+
         //register the network callback to force connect to authorized wifi network connection
         registerNetworkCallbackMethod();
         mHandler = new Handler();
@@ -270,7 +292,7 @@ public class AgentForegroundService extends Service {
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(getResources().getString(R.string.app_name))
                 .setContentText(getResources().getString(R.string.background_service_message))
-                .setPriority(NotificationCompat.PRIORITY_LOW);
+                .setPriority(NotificationCompat.PRIORITY_MAX);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             notificationBuilder.setCategory(Notification.CATEGORY_SERVICE);
         }
@@ -297,9 +319,7 @@ public class AgentForegroundService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
 
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Starting service with ID: " + startId);
-        }
+        Log.i(TAG, "Starting service with ID: " + startId);
 
         if (intent != null && intent.getAction() != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
@@ -427,6 +447,11 @@ public class AgentForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        if (wakeLock != null) {
+            wakeLock.release();
+            wakeLock = null;
+        }
+
         if (isServiceRunning) {
             stopAgentService();
         }
@@ -482,17 +507,6 @@ public class AgentForegroundService extends Service {
             stopService(serviceIntent);
         }
         stopSelf();
-    }
-
-    public void requestImmediateSync() {
-        if (mHandler != null) {
-            isServiceRunning = false;
-            mHandler.removeCallbacks(syncMessages);
-            isServiceRunning = true;
-            mHandler.postDelayed(syncMessages, 5000);
-        } else {
-            Log.e(TAG, "mHandler is null");
-        }
     }
 
     private void enableDeviceLock(String type){

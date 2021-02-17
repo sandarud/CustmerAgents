@@ -63,8 +63,13 @@ public class AgentApplication extends MultiDexApplication {
                         PendingIntent.FLAG_ONE_SHOT);
                 AlarmManager alarmManager;
                 alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                        RELAUNCH_DELAY, pendingIntent);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                            RELAUNCH_DELAY, pendingIntent);
+                } else {
+                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                            RELAUNCH_DELAY, pendingIntent);
+                }
             } else {
                 Intent intent = new Intent(AgentApplication.this, AgentStartupReceiver.class);
                 intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");

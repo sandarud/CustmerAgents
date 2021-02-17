@@ -112,6 +112,8 @@
     <string name="error_unenrollment_failed">登録解除に失敗しました。管理者に連絡してください。</string>
     <string name="error_unenrollment_no_response">自動登録解除に失敗しました。サーバーは登録解除要求に応答できませんでした。</string>
     <string name="device_admin_canceled">デバイス管理者のプロンプトがユーザーによってキャンセルされました</string>
+    <string name="no_app_usage_data">利用可能なアプリデータはまだありません。数分後にもう一度確認してください</string>
+
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_device_ringing">電話が鳴っています。</string>
     <string name="dialog_authenticate">認証中</string>
