@@ -162,7 +162,7 @@ public class AgentForegroundService extends Service {
     };
 
     public void requestImmediateSync() {
-        Log.e(TAG, "requestImmediateSync start");
+        Log.i(TAG, "requestImmediateSync start");
         if (mHandler != null) {
             isServiceRunning = false;
             mHandler.removeCallbacks(syncMessages);

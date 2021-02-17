@@ -99,6 +99,8 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
                         Constants.AppState.UNINSTALLED);
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_UNINSTALL_APPS);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appUnInstaller = new Intent(context, BackgroundActivity.class);
                 appUnInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
@@ -110,6 +112,8 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             } else {
                 Preference.putString(context, Constants.PreferenceFlag.APP_UNINSTALL_STATUS,
                         Constants.AppState.UNINSTALL_FAILED);
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_UNINSTALL_APPS);
                 Log.e(TAG, "Silent app uninstalling failed.");
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     String msg = "Cause: " + extras.getString(PackageInstaller.EXTRA_STATUS_MESSAGE);

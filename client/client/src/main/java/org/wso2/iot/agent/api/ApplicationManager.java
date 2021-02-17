@@ -628,6 +628,15 @@ public class ApplicationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                 (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                         CommonUtils.hasPermission(context, android.Manifest.permission.DELETE_PACKAGES))) {
+            boolean disallowUninstall = Preference
+                    .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_UNINSTALL_APPS);
+            if (disallowUninstall) {
+                Log.i(TAG, "Temporarily disabling all uninstall restrictions.");
+                CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                        .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                        .Operation.DISALLOW_UNINSTALL_APPS));
+            }
             silentlyUninstallApplication(packageName);
         } else if (Constants.SYSTEM_APP_ENABLED) {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);
