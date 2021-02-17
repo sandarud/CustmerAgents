@@ -49,6 +49,7 @@ import androidx.core.app.ActivityCompat;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -58,6 +59,8 @@ import java.io.File;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 /**
  * Activity which handles device administrator activation for enrollment service.
@@ -194,9 +197,14 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                 }
                 finish();
             }
-        } else if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
-            // Once we returned form read network usage settings, we need to request permissions for do not disturb.
+        } else if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
+            // Once we returned form accessibility settings, we need
+            // to request permissions for do not disturb.
             requestDoNotDisturbPermission();
+        } else if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
+            // Once we returned form read network usage settings, we need to request
+            // permissions for remote control
+            requestRemoteControl();
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             if (mServiceBound) {
                 enrollmentService.finishEnrollment();
@@ -290,7 +298,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         }
         if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
             Log.i(TAG, "Skipping data usage permissions");
-            requestDoNotDisturbPermission();
+            requestRemoteControl();
             return;
         }
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
@@ -381,5 +389,24 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
         Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
         startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
     };
+
+    private void requestRemoteControl() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+                && !Preference.getBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT)) {
+            if (!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.accessibility_service_label),
+                        getResources().getString(R.string.accessibility_service_description),
+                        getResources().getString(R.string.button_ok), (dialog, which) -> {
+                            // This is to enable accessibility service for remote touch inputs
+                            Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                            startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
+                        });
+                Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
+            } else {
+                requestDoNotDisturbPermission();
+            }
+        }
+    }
 
 }

@@ -107,9 +107,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     @Override
     public void onCreate() {
         super.onCreate();
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Sync service created");
-        }
+        Log.i(TAG, "Sync service created");
         Intent agentServiceIntent = new Intent(this, AgentForegroundService.class);
         bindService(agentServiceIntent, mServiceConnection, Context.BIND_AUTO_CREATE);
     }
@@ -117,9 +115,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Starting service with ID: " + startId);
-        }
+        Log.i(TAG, "Sync service onStartCommand");
 
         long currentTime = System.currentTimeMillis();
         if (isInCriticalPath) {
@@ -146,15 +142,23 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     public void onDestroy() {
         super.onDestroy();
         if (mServiceBound) {
+            Log.i(TAG, "Unbinding message sync service");
             unbindService(mServiceConnection);
             mServiceBound = false;
         }
-        Log.d(TAG, "Sync service terminated");
+        Log.i(TAG, "Sync service terminated");
         replyPayload = null;
     }
 
-    private void finishSync() {
+    private void finishSync(boolean requireImmediateSyncing) {
         isInCriticalPath = false;
+        Log.i(TAG, "Finish syncing in message sync service.");
+        if (requireImmediateSyncing) {
+            Log.d(TAG, "Restarting to send quick update of received pending operations.");
+            if (mServiceBound) {
+                agentForegroundService.requestImmediateSync();
+            }
+        }
     }
 
     /**
@@ -164,7 +168,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
      * @param response Response received from the server that needs to be processed
      *                 and applied to the device.
      */
-    private void performOperation(String response) {
+    private boolean performOperation(String response) {
+        Log.i(TAG, "Perform operation started");
         List<Operation> operations = new ArrayList<>();
         try {
             if (response != null) {
@@ -179,29 +184,29 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             Log.e(TAG, "Error occurred while checking previous notification", e);
         }
 
-        if (!(operations.isEmpty() || (operations.size() == 1 && Constants.Operation.POLICY_MONITOR.equals(operations.get(0).getCode())))) {
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restarting to send quick update of received pending operations.");
-            }
-            if (mServiceBound) {
-                agentForegroundService.requestImmediateSync();
-            }
-        }
-
         for (Operation op : operations) {
             try {
                 operationProcessor.doTask(op);
             } catch (AndroidAgentException e) {
                 Log.e(TAG, "Failed to perform operation", e);
             }
+            Log.i(TAG, op.getType() + " operation finished with code: " + op.getCode());
         }
         replyPayload = operationProcessor.getResultPayload();
+        Log.i(TAG, "done execution of operations");
+        if (!(operations.isEmpty() || (operations.size() == 1
+                && Constants.Operation.POLICY_MONITOR.equals(operations.get(0).getCode())))) {
+            Log.e(TAG, "performOperation 1");
+            return true;
+        }
+        return false;
     }
 
     /**
      * Call the message retrieval end point of the server to get messages pending.
      */
     private void getMessages() {
+        Log.i(TAG, "Sync service getMessages");
         long currentTime = System.currentTimeMillis();
         lastSyncAt = currentTime;
         String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT
@@ -283,6 +288,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 isEnterpriseWipeTriggered = false;
                 isWipeTriggered = false;
                 isRebootTriggered = false;
+                Log.i(TAG, "Replying payload available");
                 for (Operation operation : replyPayload) {
                     if (operation == null) {
                         continue;
@@ -575,7 +581,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             requestParams = mapper.writeValueAsString(replyPayload);
         } catch (Exception e) {
             Log.e(TAG, "Issue in getting messages", e);
-            finishSync();
+            finishSync(false);
             return;
         }
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -650,6 +656,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
         String responseStatus;
         String response;
+        Log.i(TAG, "Response code received: " + requestCode);
         if (requestCode == Constants.NOTIFICATION_REQUEST_CODE) {
             if (isWipeTriggered) {
                 if (Constants.SYSTEM_APP_ENABLED) {
@@ -729,6 +736,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 CommonUtils.callSystemApp(this, Constants.Operation.UPGRADE_FIRMWARE, schedule, null);
             }
 
+            boolean requireImmediateSyncing = false;
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS_KEY);
                 response = result.get(Constants.RESPONSE);
@@ -742,7 +750,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Pending Operations List: " + response);
                         }
-                        performOperation(response);
+                        requireImmediateSyncing = performOperation(response);
+                        Log.i(TAG, "performOperation requireImmediateSyncing " + requireImmediateSyncing);
                     }
                     if (Preference.getBoolean(this, Constants.TOKEN_EXPIRED)) {
                         NotificationManager mNotificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -781,7 +790,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     }
                 }
             }
-            finishSync();
+
+            finishSync(requireImmediateSyncing);
         }
     }
 
