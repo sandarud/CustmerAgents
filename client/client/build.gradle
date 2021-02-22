@@ -219,7 +219,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
             //Is user consent required for screen share
@@ -389,7 +389,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "true"
             //Is user consent required for screen share
@@ -716,7 +716,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
             //Is user consent required for file upload from device to server

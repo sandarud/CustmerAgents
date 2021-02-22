@@ -1646,4 +1646,20 @@ public class CommonUtils {
             }
         }
     }
+
+    public static boolean setAppRemovableStatus(Context context, String packageName, boolean isNotRemovable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getDevicePolicyManager(context).setUninstallBlocked(getComponentName(context),
+                    packageName, isNotRemovable);
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean isAppRemoveBlocked(Context context, String packageName) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            return getDevicePolicyManager(context).isUninstallBlocked(getComponentName(context), packageName);
+        }
+        return false;
+    }
 }

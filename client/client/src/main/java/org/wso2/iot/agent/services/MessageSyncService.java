@@ -158,6 +158,11 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             if (mServiceBound) {
                 agentForegroundService.requestImmediateSync();
             }
+        } else {
+            Log.i(TAG, "Stopping sync");
+            if (mServiceBound) {
+                agentForegroundService.endSync();
+            }
         }
     }
 
@@ -196,7 +201,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         Log.i(TAG, "done execution of operations");
         if (!(operations.isEmpty() || (operations.size() == 1
                 && Constants.Operation.POLICY_MONITOR.equals(operations.get(0).getCode())))) {
-            Log.e(TAG, "performOperation 1");
+            Log.i(TAG, "Not a monitoring operation");
             return true;
         }
         return false;

@@ -284,7 +284,7 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
-    public static final String IS_FIREWALL_ENABLED_CONFIG = "isVPNEnabled";
+    public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
 
     /**
      * Device certificates.
@@ -924,6 +924,7 @@ public class Constants {
         public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
         public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
         public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
+        public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
 
         public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
 

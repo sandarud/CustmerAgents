@@ -933,6 +933,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                                             Boolean.valueOf(value));
                                 } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(prefConfigKey)){
                                     Preference.putBoolean(this,Constants.PreferenceFlag
+                                            .FIREWALL_SERVICE_ENABLED, Boolean.valueOf(value));
+                                    Preference.putBoolean(this,Constants.PreferenceFlag
                                                     .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
                                     CommonUtils.checkFirewallRequirement(this);
                                 }

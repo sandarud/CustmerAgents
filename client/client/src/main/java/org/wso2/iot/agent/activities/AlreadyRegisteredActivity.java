@@ -293,7 +293,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
 
         RelativeLayout relativeLayoutApp = findViewById(R.id.appInfo);
-        relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+        if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
+            relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+        } else {
+            relativeLayoutApp.setVisibility(View.GONE);
+        }
 
         // If VPN is not active start it up, Or this could be the VPN initialisation during enrollment
         // FIREWALL_INSTALLATION_STARTED is used so see if the package was installed from agent.

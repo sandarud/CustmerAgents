@@ -117,4 +117,12 @@ public class FCMMessagingService extends FirebaseMessagingService {
         }
     }
 
+    /**
+     * Handle https://firebase.google.com/docs/reference/android/com/google/firebase/messaging/FirebaseMessagingService#onDeletedMessages()
+     */
+    @Override
+    public void onDeletedMessages() {
+        super.onDeletedMessages();
+        syncMessages();
+    }
 }
