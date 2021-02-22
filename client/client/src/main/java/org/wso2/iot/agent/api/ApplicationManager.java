@@ -637,6 +637,9 @@ public class ApplicationManager {
                         .getComponentName(context), CommonUtils.getPolicyKey(Constants
                         .Operation.DISALLOW_UNINSTALL_APPS));
             }
+            if (CommonUtils.isAppRemoveBlocked(context, packageName)) {
+                CommonUtils.setAppRemovableStatus(context, packageName, false);
+            }
             silentlyUninstallApplication(packageName);
         } else if (Constants.SYSTEM_APP_ENABLED) {
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_UNINSTALL_APPLICATION, "", packageName);

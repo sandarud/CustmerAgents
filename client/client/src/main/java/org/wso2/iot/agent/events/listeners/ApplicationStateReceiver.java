@@ -125,9 +125,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             }
         } if (Constants.VPN_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
-            OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
-            OperationManager operationManager = operationManagerFactory.getOperationManager();
-            operationManager.setAppRemovableStatus(Constants.FIREWALL.FIREWALL_PACKAGE, true);
+            CommonUtils.setAppRemovableStatus(context, Constants.FIREWALL.FIREWALL_PACKAGE, true);
             if (!Preference.getBoolean(context, Constants.PreferenceFlag.FIREWALL_INSTALLATION_COMPLETED)) {
                 Intent firewallIntent = context
                         .getPackageManager().getLaunchIntentForPackage(Constants.FIREWALL.FIREWALL_PACKAGE);

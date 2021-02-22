@@ -4118,12 +4118,4 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public boolean setAppRemovableStatus(String packageName, boolean isNotRemovable) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            devicePolicyManager.setUninstallBlocked(cdmDeviceAdmin, packageName, isNotRemovable);
-            return true;
-        }
-        return false;
-    }
-
 }
