@@ -461,7 +461,11 @@ public class OperationProcessor {
                 //Bellow shared is used to check the revoke which happens after monitor failing.
                 //It can use to distinguish from a normal policy revoke.
                 Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE, true);
-                operationManager.revokePolicy(operation);
+                try {
+                    operationManager.revokePolicy(operation);
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error when revoking the payload.", e);
+                }
                 // Applied corrective policy is removed from the shared pref and then applied
                 // back in the shared pref because inside revoke policy, corrective policy will
                 // also be revoked. But corrective policy should only be revoked during device
