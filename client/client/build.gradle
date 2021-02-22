@@ -219,7 +219,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
             //Is user consent required for screen share
@@ -389,7 +389,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "true"
             //Is user consent required for screen share
@@ -716,7 +716,7 @@ android {
             //Show dialog to enable accessibility service
             buildConfigField "boolean", "ASK_TO_ENABLE_ACCESSIBILITY_SERVICE", "true"
             //Publish location changes to server
-            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "true"
+            buildConfigField "boolean", "LOCATION_PUBLISHING_ENABLED", "false"
             //Collect WiFi scan results
             buildConfigField "boolean", "WIFI_SCANNING_ENABLED", "false"
             //Is user consent required for file upload from device to server
@@ -777,7 +777,7 @@ dependencies {
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.5.0'
     implementation 'com.google.android.gms:play-services-location:17.1.0'
-    implementation 'com.google.firebase:firebase-messaging:20.3.0'
+    implementation  'com.google.firebase:firebase-messaging:21.0.1'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.0.rc1'

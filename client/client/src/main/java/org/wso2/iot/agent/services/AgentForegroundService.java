@@ -30,6 +30,7 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
+import android.app.usage.UsageStatsManager;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
@@ -164,12 +165,27 @@ public class AgentForegroundService extends Service {
     public void requestImmediateSync() {
         Log.i(TAG, "requestImmediateSync start");
         if (mHandler != null) {
+            if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
+                    Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                if (wakeLock == null || !wakeLock.isHeld()) {
+                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+                    wakeLock.acquire();
+                }
+            }
             isServiceRunning = false;
             mHandler.removeCallbacks(syncMessages);
             isServiceRunning = true;
             mHandler.postDelayed(syncMessages, 5000);
         } else {
             Log.e(TAG, "mHandler is null");
+        }
+    }
+
+    public void endSync() {
+        if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
+                Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+            releaseWakeLock();
         }
     }
 
@@ -304,7 +320,9 @@ public class AgentForegroundService extends Service {
         FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
 
-        scheduleAppUsageAlarm();
+        if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
+            scheduleAppUsageAlarm();
+        }
     }
 
     private void scheduleAppUsageAlarm() {
@@ -447,10 +465,7 @@ public class AgentForegroundService extends Service {
 
     @Override
     public void onDestroy() {
-        if (wakeLock != null) {
-            wakeLock.release();
-            wakeLock = null;
-        }
+        releaseWakeLock();
 
         if (isServiceRunning) {
             stopAgentService();
@@ -459,6 +474,13 @@ public class AgentForegroundService extends Service {
         Log.i(TAG, "Destroyed agent background service");
         //unregister the network callback
         unregisterNetworkCallbackMethod();
+    }
+
+    private void releaseWakeLock() {
+        if (wakeLock != null) {
+            wakeLock.release();
+            wakeLock = null;
+        }
     }
 
     public void stopAgentService() {
