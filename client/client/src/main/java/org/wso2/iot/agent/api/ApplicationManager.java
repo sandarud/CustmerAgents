@@ -240,6 +240,7 @@ public class ApplicationManager {
                     if (permissionRequired.equals(permission)
                             && (permissionFlag & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0) {
                         isPermissionAvailable = true;
+                        break;
                     }
                 }
             }
@@ -509,7 +510,6 @@ public class ApplicationManager {
 
         String appUrl;
         int serverVersion = Preference.getInt(context, Constants.SERVER_VERSION);
-        //noinspection ConstantConditions
         if (serverVersion < Constants.ServerVersion.IOTS_380
                 && url.contains(Constants.APP_DOWNLOAD_ENDPOINT) && Constants.APP_MANAGER_HOST != null) {
             url = url.substring(url.lastIndexOf("/"));
@@ -755,7 +755,8 @@ public class ApplicationManager {
         switch (status) {
             case Constants.AppState.DOWNLOAD_STARTED:
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                operation.setOperationResponse("Application download started");
+                operation.setOperationResponse(Preference.getString(context,
+                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS));
                 break;
             case Constants.AppState.DOWNLOAD_RETRY:
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
@@ -829,6 +830,9 @@ public class ApplicationManager {
             Log.d(TAG, "Downloading app from: " + url);
         }
 
+        Preference.putString(context,
+                Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "Application download started");
+
         new Thread(() -> {
             boolean downloading = true;
             while (downloading && downloadReference != -1) {
@@ -862,7 +866,7 @@ public class ApplicationManager {
 
                 Preference.putString(context,
                         Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
-                        String.valueOf(downloadProgress));
+                        downloadProgress + "% downloaded");
                 cursor.close();
                 try {
                     Thread.sleep(1000);
@@ -871,7 +875,7 @@ public class ApplicationManager {
                 }
             }
             Preference.putString(context,
-                    Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "100");
+                    Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS, "100% downloaded");
             if (Constants.AppState.DOWNLOAD_STARTED.equals(Preference.getString(
                     context, Constants.PreferenceFlag.APP_INSTALL_STATUS))) {
                 Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
@@ -892,6 +896,8 @@ public class ApplicationManager {
         } catch (IDPTokenManagerException e) {
             Log.e(TAG, "Failed to retrieve HTTP client", e);
         }
+        Preference.putString(context, Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
+                "Application download started without using download manager");
 
         volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
                 response -> {
@@ -992,7 +998,7 @@ public class ApplicationManager {
         if (queue != null) {
             queue.add(volleyDownloadRequest);
         } else {
-            Log.e(TAG, "Volly queue unavailable");
+            Log.e(TAG, "Volley queue unavailable");
             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
                     Constants.AppState.DOWNLOAD_FAILED);
             Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
@@ -1032,8 +1038,6 @@ public class ApplicationManager {
             }
         } catch (IOException e) {
             Log.e(TAG, e.getMessage());
-        } finally {
-
         }
     }
 

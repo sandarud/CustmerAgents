@@ -1126,7 +1126,7 @@ public class Constants {
     //Operation Results
     public static final String OPERATION_TYPE = "type";
     public static final String OPERATION_STATUS = "status";
-    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    //public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
     public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
     public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
     public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";
