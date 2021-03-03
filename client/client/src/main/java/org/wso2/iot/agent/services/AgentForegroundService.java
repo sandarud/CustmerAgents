@@ -185,7 +185,13 @@ public class AgentForegroundService extends Service {
     public void endSync() {
         if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
                 Constants.PreferenceFlag.NOTIFIER_TYPE))) {
-            releaseWakeLock();
+            String appInstallLastStatus = Preference.getString(this,
+                    Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS);
+            Log.i(TAG, "App Install Last Status: " + appInstallLastStatus);
+            if (!Constants.AppState.DOWNLOAD_STARTED.equals(appInstallLastStatus)
+                    && !Constants.AppState.DOWNLOAD_RETRY.equals(appInstallLastStatus)) {
+                releaseWakeLock();
+            }
         }
     }
 
@@ -478,6 +484,7 @@ public class AgentForegroundService extends Service {
 
     private void releaseWakeLock() {
         if (wakeLock != null) {
+            Log.i(TAG, "Wake lock released");
             wakeLock.release();
             wakeLock = null;
         }
