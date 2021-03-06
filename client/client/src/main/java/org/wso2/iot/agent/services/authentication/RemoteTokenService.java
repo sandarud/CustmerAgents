@@ -32,6 +32,7 @@ import android.util.Log;
 
 import org.wso2.iot.agent.proxy.APIController;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -52,6 +53,13 @@ public class RemoteTokenService extends Service implements APIResultCallBack {
             iResultCallback = callback;
             fetchToken();
         }
+
+        @Override
+        public String getServerUrl() throws RemoteException {
+            return CommonUtils.getServerURL(getApplicationContext());
+        }
+
+
     };
 
     private void fetchToken() {
