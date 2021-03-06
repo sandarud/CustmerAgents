@@ -22,8 +22,9 @@
  */
 
 package io.entgra.iot.agent.api;
+import io.entgra.iot.agent.api.IResultCallback;
 
 interface ITokenService {
 
-    String getToken(boolean doRefresh);
+    void getToken(IResultCallback callback);
 }

@@ -54,6 +54,7 @@ public class APIController implements TokenCallBack {
 	private EndPointInfo apiEndPointInfo;
 	private int requestMethod;
 	private int requestCode;
+	private boolean refreshTokenRequest = false;
 
 	public APIController(String clientKey, String clientSecret){
 		this.clientKey = clientKey;
@@ -61,6 +62,23 @@ public class APIController implements TokenCallBack {
 		if (Constants.DEBUG_ENABLED) {
 			Log.d(TAG, "APIController created.");
 		}
+	}
+
+	public String getSavedToken(Context context) {
+		SharedPreferences mainPref = context.getSharedPreferences(Constants.APPLICATION_PACKAGE,
+				Context.MODE_PRIVATE);
+		return mainPref.getString(Constants.ACCESS_TOKEN, null);
+	}
+
+	public void getToken(Context context, APIResultCallBack apiResultCallBack) {
+		refreshTokenRequest = true;
+		if (IdentityProxy.getInstance().getContext() == null) {
+			IdentityProxy.getInstance().setContext(context);
+		}
+		this.apiResultCallback = apiResultCallBack;
+		IdentityProxy.getInstance().requestToken(IdentityProxy.getInstance().getContext(), this,
+				this.clientKey,
+				this.clientSecret);
 	}
 
 	public APIController() {
@@ -95,16 +113,23 @@ public class APIController implements TokenCallBack {
 
 	@Override
 	public void onReceiveTokenResult(Token token, String status, String message) {
-		if (Constants.REQUEST_SUCCESSFUL.equals(status)) {
-			this.token = token;
-			setRequestMethod(apiEndPointInfo.getHttpMethod());
-			sendRequest(apiResultCallback, apiEndPointInfo, false);
-		} else if (Constants.ACCESS_FAILURE.equals(status)) {
-			Log.w(TAG, "Bad request: " + message);
+		if (refreshTokenRequest) {
 			Map<String, String> responseParams = new HashMap<>();
 			responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
 			responseParams.put(Constants.SERVER_RESPONSE_BODY, message);
 			apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
+		} else {
+			if (Constants.REQUEST_SUCCESSFUL.equals(status)) {
+				this.token = token;
+				setRequestMethod(apiEndPointInfo.getHttpMethod());
+				sendRequest(apiResultCallback, apiEndPointInfo, false);
+			} else if (Constants.ACCESS_FAILURE.equals(status)) {
+				Log.w(TAG, "Bad request: " + message);
+				Map<String, String> responseParams = new HashMap<>();
+				responseParams.put(Constants.SERVER_RESPONSE_STATUS, status);
+				responseParams.put(Constants.SERVER_RESPONSE_BODY, message);
+				apiResultCallback.onReceiveAPIResult(responseParams, requestCode);
+			}
 		}
 	}
 

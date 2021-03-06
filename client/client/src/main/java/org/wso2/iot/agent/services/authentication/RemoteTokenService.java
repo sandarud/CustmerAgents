@@ -28,18 +28,58 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.util.Log;
 
+import org.wso2.iot.agent.proxy.APIController;
+import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
+import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
+
+import java.util.Map;
+
+import io.entgra.iot.agent.api.IResultCallback;
 import io.entgra.iot.agent.api.ITokenService;
 
-public class RemoteTokenService extends Service {
+public class RemoteTokenService extends Service implements APIResultCallBack {
+
+    IResultCallback iResultCallback;
+    private static final String TAG = RemoteTokenService.class.getSimpleName();
 
     private final ITokenService.Stub iTokenServiceBinder = new ITokenService.Stub() {
 
         @Override
-        public String getToken(boolean doRefresh) throws RemoteException {
-            return "your_token_here"; // TODO: this needs to be returned properly
+        public void getToken(IResultCallback callback) throws RemoteException {
+            iResultCallback = callback;
+            fetchToken();
         }
     };
+
+    private void fetchToken() {
+        String clientKey = Preference.getString(getApplicationContext(), Constants.CLIENT_ID);
+        String clientSecret = Preference.getString(getApplicationContext(), Constants.CLIENT_SECRET);
+        if (clientKey != null && !clientKey.isEmpty() && !clientSecret.isEmpty()) {
+            APIController apiController = new APIController(clientKey, clientSecret);
+            apiController.getToken(getApplicationContext(), this);
+        }
+    }
+
+    @Override
+    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        APIController apiController = new APIController();
+        try {
+            if (result == null || !result.containsKey(Constants.STATUS)) {
+                iResultCallback.onFail(null);
+            } else {
+                if (Constants.Code.SUCCESS.equals(result.get(Constants.STATUS))) {
+                    iResultCallback.onSuccess(apiController.getSavedToken(getApplicationContext()));
+                } else {
+                    iResultCallback.onFail(null);
+                }
+            }
+        } catch (RemoteException e) {
+            Log.e(TAG, "Could not get token refreshed ", e);
+        }
+    }
 
     @Nullable
     @Override
