@@ -27,4 +27,5 @@ import io.entgra.iot.agent.api.IResultCallback;
 interface ITokenService {
 
     void getToken(IResultCallback callback);
+    String getServerUrl();
 }
