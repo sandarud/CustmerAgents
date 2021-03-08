@@ -30,6 +30,8 @@ import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
 
+import com.google.android.gms.common.internal.service.Common;
+
 import org.wso2.iot.agent.proxy.APIController;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -57,6 +59,11 @@ public class RemoteTokenService extends Service implements APIResultCallBack {
         @Override
         public String getServerUrl() throws RemoteException {
             return CommonUtils.getServerURL(getApplicationContext());
+        }
+
+        @Override
+        public String getDeviceId() throws RemoteException {
+            return CommonUtils.getDeviceId(getApplicationContext());
         }
 
 
