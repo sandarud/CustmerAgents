@@ -123,7 +123,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     private static final int ACTIVATION_REQUEST = 47;
     private static final int PERMISSION_REQUEST = 48;
-    private static final String[] SUBSCRIBED_API = new String[]{"android"};
+    private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
     private Tenant currentTenant;
     private DevicePolicyManager devicePolicyManager;
 
