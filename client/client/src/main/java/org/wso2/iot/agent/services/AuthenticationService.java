@@ -59,7 +59,7 @@ public class AuthenticationService implements ResultCallBack, APIAccessCallBack 
     private ResultCallBack resultCallBack;
 
     private static final String TAG = AuthenticationService.class.getSimpleName();
-    private static final String[] SUBSCRIBED_API = new String[]{"android"};
+    private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
 
     public AuthenticationService(Tenant tenant, String username, String password, Context context) {
         this.username = username;
