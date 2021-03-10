@@ -460,6 +460,15 @@
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".services.authentication.RemoteTokenService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.entgra.iot.agent.fetch.token.START_SERVICE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

@@ -49,7 +49,7 @@ import org.wso2.iot.agent.utils.Preference;
 public abstract class AuthenticationService implements ResultCallBack, APIAccessCallBack {
 
     private static final String TAG = AuthenticationService.class.getSimpleName();
-    private static final String[] SUBSCRIBED_API = new String[]{"android"};
+    private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
     private AuthenticationCallback authenticationCallback;
     private Context context;
     private String clientId;
