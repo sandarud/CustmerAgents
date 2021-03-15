@@ -34,8 +34,14 @@ buildscript {
 }
 
 allprojects {
-    ext.versionCode = { return 4001003 }
-    ext.versionName = { return "4.1.3" }
+    // yyx - Server major version, (we only use 1 digit now, but yy denotes future version increments)
+    // ff - Server feature version
+    // pp - Server patch version
+    // aa - Agent patch version
+    // version code has following format, yyxffppaa
+    //                         xffppaa
+    ext.versionCode = { return 4100001 }
+    ext.versionName = { return "4.1.0.1" }
     repositories {
         google()
         jcenter()
