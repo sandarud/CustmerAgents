@@ -1,1 +1,2 @@
-include ':app', ':iDPProxy', ':volley'
+rootProject.name='App Catalog'
+include ':app'
