@@ -355,6 +355,7 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
                     progressBar.setVisibility(View.GONE);
                 }
             });
+            linearLayout.removeView(imageView);
             imageView.setImageResource(R.drawable.device_not_enrolled);
             imageView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));
