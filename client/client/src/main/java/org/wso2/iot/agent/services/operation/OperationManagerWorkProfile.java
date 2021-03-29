@@ -528,67 +528,6 @@ public class OperationManagerWorkProfile extends OperationManager {
         Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    @Override
-    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
-        String profileName;
-        String enableSystemAppsData;
-        String hideSystemAppsData;
-        String unhideSystemAppsData;
-        String googlePlayAppsData;
-        try {
-            JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
-            if (!profileData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
-                profileName = (String) profileData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
-                changeProfileName(profileName);
-            }
-            if (!profileData.isNull(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS)) {
-                // generate the System app list which are configured by user and received to agent as a single String
-                // with packages separated by Commas.
-                enableSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS);
-                String[] systemAppList = enableSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    enableSystemApp(packageName);
-                    setApplicationHidden(packageName, false);
-                }
-            }
-            if (!profileData.isNull(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS)) {
-                // generate the System app list which are configured by user and received to agent as a single String
-                // with packages separated by Commas.
-                hideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS);
-                String[] systemAppList = hideSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    setApplicationHidden(packageName, true);
-                }
-            }
-            if (!profileData.isNull(Constants.INTENT_EXTRA_UN_HIDE_APPS)) {
-                // generate the System app list which are configured by user and received to agent as a single String
-                // with packages separated by Commas.
-                unhideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_UN_HIDE_APPS);
-                String[] systemAppList = unhideSystemAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    setApplicationHidden(packageName, false);
-                }
-            }
-            if (!profileData.isNull(Constants.INTENT_EXTRA_PLAY_APPS)) {
-                googlePlayAppsData = (String) profileData.get(Constants.INTENT_EXTRA_PLAY_APPS);
-                String[] systemAppList = googlePlayAppsData.split(getContextResources().getString(
-                        R.string.split_delimiter));
-                for (String packageName : systemAppList) {
-                    enableGooglePlayApps(packageName);
-                }
-            }
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing WORK_PROFILE payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
-
     @Override
     public void passOperationToSystemApp(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_ERROR);
