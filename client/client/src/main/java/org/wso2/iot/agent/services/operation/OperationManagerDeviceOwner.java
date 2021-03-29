@@ -401,29 +401,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
         handleOwnersRestriction(operation);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void changeProfileName(String name) {
-        getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void setApplicationHidden(String packageName, boolean isHidden) {
-        getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
-    }
-
-    private void enableGooglePlayApps(String packageName) {
-        triggerGooglePlayApp(0, packageName);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void enableSystemApp(String packageName) {
-        try {
-            getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
-        } catch (IllegalArgumentException e) {
-            Log.e(TAG, "App is not available on the device to enable. " + e.toString());
-        }
-    }
-
     @Override
     public void passOperationToSystemApp(Operation operation) {
         if(getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
