@@ -44,6 +44,7 @@ public class Constants {
     public static final boolean ACTIVATION_REQUIRED = BuildConfig.ACTIVATION_REQUIRED;
     public static final String ACTIVATION_TOKEN = BuildConfig.ACTIVATION_TOKEN;
     public static final String[] ACTIVATION_PROPERTIES = BuildConfig.ACTIVATION_PROPERTIES;
+    public static final boolean IS_ENROLLMENT_LOG_ENABLED = BuildConfig.IS_ENROLLMENT_LOG_ENABLED;
 
     public static final String DEVICE_ID_SOURCE = BuildConfig.DEVICE_ID_SOURCE;
 
@@ -927,6 +928,7 @@ public class Constants {
         public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
 
         public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
+        public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
 
         private PreferenceFlag() {
             throw new AssertionError();

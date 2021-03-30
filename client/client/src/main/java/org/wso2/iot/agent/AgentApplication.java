@@ -75,7 +75,7 @@ public class AgentApplication extends MultiDexApplication {
                 intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");
                 sendBroadcast(intent);
             }
-
+            AgentLogSender.log(this, "Agent error " + ex.getMessage());
             Log.e("AgentApplication", "UncaughtExceptionHandler got an exception", ex);
             System.exit(2);
         };
