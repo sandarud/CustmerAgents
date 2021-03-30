@@ -4126,7 +4126,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Operation not supported in BYOD mode.");
             getResultBuilder().build(operation);
             Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-            Log.e(TAG, "Operation " + operation.getCode() + " not supported.zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
         } else {
             String profileName;
             String enableSystemAppsData;
