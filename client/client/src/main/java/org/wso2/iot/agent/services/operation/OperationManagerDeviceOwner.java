@@ -50,6 +50,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;

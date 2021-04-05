@@ -40,6 +40,7 @@ import androidx.annotation.RequiresApi;
 
 import com.google.gson.Gson;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -47,13 +48,17 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OperationDBService;
 import org.wso2.iot.agent.services.ResultPayload;
+import org.wso2.iot.agent.services.ServiceResultCallback;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -974,7 +979,64 @@ public class OperationManagerCOSU extends OperationManager {
 
     @Override
     public void addGoogleAccount(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "addGoogleAccount restriction not supported for COSU");
+        if (Preference.getBoolean(getContext(),
+                Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Device is already provisioned");
+            getResultBuilder().build(operation);
+            return;
+        }
+
+        OperationDBService service = OperationDBService
+                .getInstance(getContext().getApplicationContext());
+        List<ServerOperation> operationById = service.getOperationById(operation.getId());
+        if (operationById != null) {
+            Log.i(TAG, "Already in-progress operation " + operation.getId());
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Android SDK version must be higher that lollipop");
+        } else if (Preference.contains(getContext(),
+                Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED) && !Preference.getBoolean(getContext(),
+                Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
+
+            List<ServerOperation> googleOperation = service
+                    .getOperationsByType(Constants.Operation.CREATE_GOOGLE_ACCOUNT, "NO");
+            if (googleOperation == null) {
+                DeviceInfo deviceInfo = new DeviceInfo(context);
+                List<String> accounts = deviceInfo.getAccounts("com.google.work");
+                if (accounts.size() > 0) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("There is already and account named "
+                            + accounts.get(0));
+                } else {
+                    Preference.removePreference(getContext(),
+                            Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED);
+                    addGoogleAccount(operation);
+                }
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("There is already an add Google operation.");
+            }
+        } else {
+            Operation operationDeepCopied = (Operation) SerializationUtils.clone(operation);
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            operationDeepCopied.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            operation.setOperationResponse("Started creating Google account");
+            service.addUnsentOperation(operation, Constants.OPERATION_VALUE_PROGRESS, null);
+            Preference.putBoolean(getContext(),
+                    Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, false);
+            GoogleAccountCreator.createGoogleAccount(getContext(), new ServiceResultCallback() {
+                @Override
+                public void onServiceCompletion(String status) {
+                    Preference.putBoolean(getContext(),
+                            Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, true);
+                }
+            }, operationDeepCopied);
+        }
+        getResultBuilder().build(operation);
     }
 
 }
