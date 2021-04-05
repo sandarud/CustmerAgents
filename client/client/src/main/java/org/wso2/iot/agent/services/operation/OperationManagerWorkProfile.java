@@ -923,4 +923,12 @@ public class OperationManagerWorkProfile extends OperationManager {
     @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
         Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
     }
+
+    @Override
+    public void addGoogleAccount(Operation operation) throws AndroidAgentException {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
 }

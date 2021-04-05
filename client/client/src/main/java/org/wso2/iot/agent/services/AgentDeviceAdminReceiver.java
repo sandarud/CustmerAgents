@@ -47,8 +47,6 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
-import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
-
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.AgentLogSender;
@@ -77,7 +75,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     private static final String TAG = AgentDeviceAdminReceiver.class.getSimpleName();
     private static final String DISALLOW_SAFE_BOOT = "no_safe_boot";
     private static Context context;
-    AndroidForWorkAccountSupport androidForWorkAccountSupport;
     private static String defaultHost;
 
     /**
@@ -268,7 +265,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             }
                         } else if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
                             Log.i(TAG, "On provisioned - fully dedicated device");
-                            androidForWorkAccountSupport = new AndroidForWorkAccountSupport(context, cdmDeviceAdmin);
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                                 applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
                                 continueDedicatedEnrollment(token, null);

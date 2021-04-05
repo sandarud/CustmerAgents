@@ -962,4 +962,9 @@ public class OperationManagerCOSU extends OperationManager {
         Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
     }
 
+    @Override
+    public void addGoogleAccount(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "addGoogleAccount restriction not supported for COSU");
+    }
+
 }
