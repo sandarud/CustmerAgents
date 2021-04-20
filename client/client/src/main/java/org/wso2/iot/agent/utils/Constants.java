@@ -576,6 +576,8 @@ public class Constants {
         public static final String EVENT_CONFIG = "EVENT_CONFIG";
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
 
+        public static final String SPEED_LIMIT = "SPEED_LIMIT";
+
         private Operation() {
             throw new AssertionError();
         }

@@ -23,6 +23,7 @@
 
 package io.entgra.appcatalog;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -32,15 +33,18 @@ import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
 import android.widget.ImageView;
@@ -52,7 +56,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.MultiFormatWriter;
+import com.google.zxing.WriterException;
+import com.google.zxing.common.BitMatrix;
+import com.journeyapps.barcodescanner.BarcodeEncoder;
 import com.mancj.materialsearchbar.MaterialSearchBar;
 
 import org.json.JSONException;
@@ -87,9 +97,12 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
     String applicationName = "all";
     String applicationType = Constants.ALL;
     private static final String TAG = ApplicationListActivity.class.getSimpleName();
-    LinearLayout linearLayout;
+    LinearLayout linearLayout, QRLinearLayout;
     Chip allChip, publicChip, enterpriseChip, webclipChip;
-    ImageView imageView;
+    ImageView imageView, QRImage;
+    FloatingActionButton registerFab;
+    Bitmap QRBitmap;
+    AlertDialog.Builder builder;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -104,6 +117,30 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         searchBar.setOnSearchActionListener(this);
         nestedScrollView = (NestedScrollView) findViewById(R.id.nested_scroll_view);
         progressBar = (ProgressBar) findViewById(R.id.progress_bar);
+
+        registerFab = (FloatingActionButton) findViewById(R.id.register_fab);
+
+        try {
+            QRBitmap = generateQRCode();
+        } catch (WriterException e) {
+            e.printStackTrace();
+        }
+        registerFab.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+
+                LayoutInflater inflater = getLayoutInflater();
+                View dialogLayout = inflater.inflate(R.layout.qr_dialog_box, null);
+
+                QRImage = (ImageView) dialogLayout.findViewById(R.id.qr_image);
+                QRImage.setImageBitmap(QRBitmap);
+
+                AlertDialog.Builder builder = new AlertDialog.Builder(ApplicationListActivity.this);
+                builder.setPositiveButton("OK", null);
+                builder.setView(dialogLayout);
+                builder.show();
+            }
+        });
 
         //get a list of installed apps.
         PackageManager pm = getPackageManager();
@@ -144,12 +181,23 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
                     progressBar.setVisibility(View.GONE);
                 }
             });
+            linearLayout.removeView(imageView);
             imageView.setImageResource(R.drawable.agent_not_running);
             imageView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));
             linearLayout.addView(imageView);
             Log.e(TAG, "Agent is not running", e);
         }
+    }
+
+    private Bitmap generateQRCode() throws WriterException {
+        MultiFormatWriter multiFormatWriter = new MultiFormatWriter();
+
+        BitMatrix bitMatrix = multiFormatWriter.encode("https://www.youtube.com/", BarcodeFormat.QR_CODE, 800,800);
+
+        BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
+
+        return barcodeEncoder.createBitmap(bitMatrix);
     }
 
     private void initializeChips() {
@@ -390,6 +438,7 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
                         progressBar.setVisibility(View.GONE);
                     }
                 });
+                linearLayout.removeView(imageView);
                 imageView.setImageResource(R.drawable.device_not_enrolled);
                 imageView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -452,6 +501,7 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
                     progressBar.setVisibility(View.GONE);
                 }
             });
+            linearLayout.removeView(imageView);
             imageView.setImageResource(R.drawable.agent_not_running);
             imageView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT));

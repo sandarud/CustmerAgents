@@ -161,6 +161,8 @@ public class PolicyOperationsMapper {
 				return buildEnterpriseFactoryResetProtectionOperation(operation);
 			case Constants.Operation.GEOFENCE :
 				return operation;
+			case Constants.Operation.SPEED_LIMIT :
+				return catchDeviceSpeed(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -343,6 +345,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildEnterpriseFactoryResetProtectionOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation catchDeviceSpeed(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

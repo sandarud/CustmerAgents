@@ -41,6 +41,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
+import android.location.LocationListener;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
@@ -1975,6 +1976,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     void
     monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        Log.d("MONITOR", "monitorPolicy started.");
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }
@@ -3464,6 +3466,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    public ComplianceFeature checkSpeedLimitPolicy(Operation operation, ComplianceFeature policy) {
+
+        Log.d("MONITOR", "check speed.");
+        if(Preference.getInt(context,"CURRENT_SPEED")>50){
+            Log.d("POLICY_LIMIT", "NON-comp");
+            policy.setCompliance(false);
+        }else{
+            Log.d("POLICY_LIMIT", "comp");
+            policy.setCompliance(true);
+        }
+        return policy;
+    }
+
     /**
      * Check the app restriction policy (black list or white list) for compliance
      *
@@ -4027,6 +4042,31 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             resultBuilder.build(operation);
         }
+    }
+
+    public void catchSpeedLimit(Operation operation) {
+        Log.d("SPEED_LIMIT", operation.getPayLoad().toString());
+//        new LocationListener(){
+//
+//            Location mLastLocation;
+//
+//            @Override
+//            public void onLocationChanged(Location pCurrentLocation) {
+//                double speed = 0;
+//                if (this.mLastLocation != null)
+//                    speed = Math.sqrt(
+//                            Math.pow(pCurrentLocation.getLongitude() - mLastLocation.getLongitude(), 2)
+//                                    + Math.pow(pCurrentLocation.getLatitude() - mLastLocation.getLatitude(), 2)
+//                    ) / (pCurrentLocation.getTime() - this.mLastLocation.getTime());
+//                //if there is speed from location
+//                if (pCurrentLocation.hasSpeed())
+//                    //get location speed
+//                    speed = pCurrentLocation.getSpeed();
+//                this.mLastLocation = pCurrentLocation;
+//
+//                Log.d("SPEED_LIMIT", String.valueOf(speed));
+//            }
+//        };
     }
 
     class RemoteServiceConnection implements ServiceConnection {

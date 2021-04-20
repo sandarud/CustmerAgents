@@ -35,6 +35,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.SystemClock;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -43,6 +44,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -204,10 +206,34 @@ public class OptimizedLocationService extends Service implements LocationListene
         }
     }
 
+    private Location mLastLocation;
+
     @Override
-    public void onLocationChanged(final Location newLocation) {
+    public void onLocationChanged(final Location pCurrentLocation) {
         //Add new location to filter method
-        filterCurrentLocation(newLocation);
+//        filterCurrentLocation(newLocation);
+
+        //calcul manually speed
+        double speed = 0;
+        if (this.mLastLocation != null)
+            speed = Math.sqrt(
+                    Math.pow(pCurrentLocation.getLongitude() - mLastLocation.getLongitude(), 2)
+                            + Math.pow(pCurrentLocation.getLatitude() - mLastLocation.getLatitude(), 2)
+            ) / (pCurrentLocation.getTime() - this.mLastLocation.getTime());
+        //if there is speed from location
+        if (pCurrentLocation.hasSpeed())
+            //get location speed
+            speed = pCurrentLocation.getSpeed();
+//        Log.d("SSSS_LAST", String.valueOf(this.mLastLocation));
+//        Log.d("SSSS_CURRENT", String.valueOf(pCurrentLocation));
+//
+        this.mLastLocation = pCurrentLocation;
+
+        Log.d("SSSS_OPTIMIZED", String.valueOf((int) ((speed * 3600) / 1000)));
+        int speedKM = (int) ((speed * 3600) / 1000);
+
+        Preference.putInt(this, "CURRENT_SPEED", speedKM);
+//        Toast.makeText(this, String.valueOf((int) ((speed * 3600) / 1000)), Toast.LENGTH_SHORT)
     }
 
     @SuppressLint("NewApi")
@@ -229,7 +255,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
         if (previousLocation != null){
             double distance = previousLocation.distanceTo(location);
-            if (distance >= 25){
+            if (distance >= 65){
                 return false;
             }
         }
@@ -262,6 +288,8 @@ public class OptimizedLocationService extends Service implements LocationListene
         } else {
             speed = currentSpeed;
         }
+
+        Log.d("OPTIMIZED", String.valueOf(speed));
 
         kalmanFilter.Process(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
                 elapsedTimeInMillis, speed);
