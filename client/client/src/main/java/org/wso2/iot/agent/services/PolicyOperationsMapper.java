@@ -161,7 +161,7 @@ public class PolicyOperationsMapper {
 				return buildEnterpriseFactoryResetProtectionOperation(operation);
 			case Constants.Operation.GEOFENCE :
 				return operation;
-			case Constants.Operation.SPEED_LIMIT :
+			case Constants.Operation.SPEED_LIMIT_CHECK :
 				return catchDeviceSpeed(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";

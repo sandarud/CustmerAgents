@@ -36,7 +36,6 @@ package org.wso2.iot.agent.services;
 
 import android.content.Context;
 import android.os.Build;
-import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -78,8 +77,6 @@ public class PolicyComplianceChecker {
         policy.setFeatureCode(operation.getCode());
         policy.setCorrectiveActionIds(operation.getCorrectiveActionIds());
 
-        Log.d("MONITOR", "Complience checker started.");
-
         switch (operation.getCode()) {
 
             case Constants.Operation.CAMERA:
@@ -110,7 +107,7 @@ public class PolicyComplianceChecker {
                 return operationManager.checkAppUsageTimeConfigurationPolicy(policy);
             case Constants.Operation.USER_PERIPHERALS:
                 return operationManager.checkUserPeripheralsPolicy(operation, policy);
-            case Constants.Operation.SPEED_LIMIT:
+            case Constants.Operation.SPEED_LIMIT_CHECK:
                 return operationManager.checkSpeedLimitPolicy(operation, policy);
             case Constants.Operation.VPN:
                 policy.setCompliance("CONNECTED".equals(

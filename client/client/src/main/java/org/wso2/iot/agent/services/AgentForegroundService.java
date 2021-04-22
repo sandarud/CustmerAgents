@@ -448,7 +448,9 @@ public class AgentForegroundService extends Service {
             startService(serviceIntent);
         }
 
-        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class)) {
+        if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
+                .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
+                .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
             Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
             startService(locationServiceIntent);
         }

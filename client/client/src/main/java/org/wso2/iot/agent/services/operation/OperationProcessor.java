@@ -380,7 +380,7 @@ public class OperationProcessor {
                 case Constants.Operation.EVENT_REVOKE:
                     operationManager.revokeEvents(operation);
                     break;
-                case Constants.Operation.SPEED_LIMIT:
+                case Constants.Operation.SPEED_LIMIT_CHECK:
                     operationManager.catchSpeedLimit(operation);
                     break;
                 default:

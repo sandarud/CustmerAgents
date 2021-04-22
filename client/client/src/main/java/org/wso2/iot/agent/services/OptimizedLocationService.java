@@ -39,19 +39,27 @@ import android.widget.Toast;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.GeofenceData;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -76,6 +84,8 @@ public class OptimizedLocationService extends Service implements LocationListene
     KalmanLatLong kalmanFilter;
     LocationManager locationManager;
 
+    private OperationManager operationManager;
+
     public OptimizedLocationService() {
     }
 
@@ -89,6 +99,9 @@ public class OptimizedLocationService extends Service implements LocationListene
         kalmanNGLocationList = new ArrayList<>();
         kalmanFilter = new KalmanLatLong(3);
         startUpdatingLocation();
+
+        OperationManagerFactory operationManagerFactory = new OperationManagerFactory(this);
+        operationManager = operationManagerFactory.getOperationManager();
     }
 
     @Override
@@ -208,10 +221,11 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     private Location mLastLocation;
 
+
     @Override
     public void onLocationChanged(final Location pCurrentLocation) {
         //Add new location to filter method
-//        filterCurrentLocation(newLocation);
+        filterCurrentLocation(pCurrentLocation);
 
         //calcul manually speed
         double speed = 0;
@@ -224,16 +238,68 @@ public class OptimizedLocationService extends Service implements LocationListene
         if (pCurrentLocation.hasSpeed())
             //get location speed
             speed = pCurrentLocation.getSpeed();
-//        Log.d("SSSS_LAST", String.valueOf(this.mLastLocation));
-//        Log.d("SSSS_CURRENT", String.valueOf(pCurrentLocation));
-//
+
         this.mLastLocation = pCurrentLocation;
 
-        Log.d("SSSS_OPTIMIZED", String.valueOf((int) ((speed * 3600) / 1000)));
         int speedKM = (int) ((speed * 3600) / 1000);
 
-        Preference.putInt(this, "CURRENT_SPEED", speedKM);
-//        Toast.makeText(this, String.valueOf((int) ((speed * 3600) / 1000)), Toast.LENGTH_SHORT)
+        String speedLimit = Preference.getString(this, Constants.PreferenceFlag.SPEED_LIMIT);
+        if (speedLimit != null) {
+            String payload = Preference.getString(this, Constants.PreferenceFlag.APPLIED_POLICY);
+            OperationProcessor operationProcessor = new OperationProcessor(this);
+            ObjectMapper mapper = new ObjectMapper();
+            PolicyOperationsMapper operationsMapper = new PolicyOperationsMapper();
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+
+            String correctivePolicy = null;
+            String alreadyAppliedCorrectivePolicy = null;
+            List<Integer> correctiveActionIds = new ArrayList<>();
+            String operationCode = null;
+            try {
+                List<org.wso2.iot.agent.beans.Operation> operations = mapper.readValue(payload, mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
+                for (org.wso2.iot.agent.beans.Operation op : operations) {
+                    if (Constants.Operation.SPEED_LIMIT_CHECK.equals(op.getCode())) {
+                        op = operationsMapper.getOperation(op);
+                        operationCode = op.getCode();
+                        correctiveActionIds = op.getCorrectiveActionIds();
+
+                        String correctivePolicyKey = Constants.CORRECTIVE_POLICY_PREFIX
+                                .concat(String.valueOf(correctiveActionIds.get(0)));
+                        correctivePolicy = Preference.getString(this, correctivePolicyKey);
+
+                        String appliedCorrectivePolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                .concat(String.valueOf(correctiveActionIds.get(0)));
+                        alreadyAppliedCorrectivePolicy = Preference.getString(this, appliedCorrectivePolicyKey);
+                    }
+                }
+            } catch (JsonProcessingException e) {
+                Log.e(TAG, "Error occurred while mapping operation bean " + e.getMessage());
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, "Error occurred while retrieving operation " + e.getMessage());
+            }
+
+
+            if (speedKM > Integer.parseInt(speedLimit) && operationCode != null && operationCode.equals(Constants.Operation.SPEED_LIMIT_CHECK)) {
+                try {
+                    if (alreadyAppliedCorrectivePolicy == null) {
+                        operationProcessor.setCorrectivePolicyBundle(correctivePolicy, correctiveActionIds.get(0));
+                    }
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error occurred while trying to set corrective policy bundle " + e.getMessage());
+                }
+            } else {
+                if (alreadyAppliedCorrectivePolicy != null) {
+                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                            .concat(String.valueOf(correctiveActionIds.get(0)));
+                    try {
+                        CommonUtils.revokeCorrectivePolicy(this, alreadyAppliedCorrectivePolicy, key);
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, "Error occurred while trying to revoke corrective policy " + e.getMessage());
+                    }
+                }
+            }
+        }
     }
 
     @SuppressLint("NewApi")

@@ -123,6 +123,7 @@ import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
@@ -3467,14 +3468,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     public ComplianceFeature checkSpeedLimitPolicy(Operation operation, ComplianceFeature policy) {
-
-        Log.d("MONITOR", "check speed.");
-        if(Preference.getInt(context,"CURRENT_SPEED")>50){
-            Log.d("POLICY_LIMIT", "NON-comp");
-            policy.setCompliance(false);
-        }else{
-            Log.d("POLICY_LIMIT", "comp");
-            policy.setCompliance(true);
+        if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+            Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+            context.startService(locationServiceIntent);
         }
         return policy;
     }
@@ -4045,28 +4041,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     public void catchSpeedLimit(Operation operation) {
-        Log.d("SPEED_LIMIT", operation.getPayLoad().toString());
-//        new LocationListener(){
-//
-//            Location mLastLocation;
-//
-//            @Override
-//            public void onLocationChanged(Location pCurrentLocation) {
-//                double speed = 0;
-//                if (this.mLastLocation != null)
-//                    speed = Math.sqrt(
-//                            Math.pow(pCurrentLocation.getLongitude() - mLastLocation.getLongitude(), 2)
-//                                    + Math.pow(pCurrentLocation.getLatitude() - mLastLocation.getLatitude(), 2)
-//                    ) / (pCurrentLocation.getTime() - this.mLastLocation.getTime());
-//                //if there is speed from location
-//                if (pCurrentLocation.hasSpeed())
-//                    //get location speed
-//                    speed = pCurrentLocation.getSpeed();
-//                this.mLastLocation = pCurrentLocation;
-//
-//                Log.d("SPEED_LIMIT", String.valueOf(speed));
-//            }
-//        };
+        try {
+            if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+                Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+                context.startService(locationServiceIntent);
+            }
+            JSONObject jsonObject = new JSONObject(operation.getPayLoad().toString());
+            String speedLimit = jsonObject.getString("speedLimit");
+            Preference.putString(context, Constants.PreferenceFlag.SPEED_LIMIT, speedLimit);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+        } catch (JSONException e) {
+            Log.e(TAG, "Could not set speed limit to preference " + e.getMessage());
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
+        }
     }
 
     class RemoteServiceConnection implements ServiceConnection {
