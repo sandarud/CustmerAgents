@@ -35,14 +35,12 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.SystemClock;
 import android.util.Log;
-import android.widget.Toast;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -321,7 +319,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
         if (previousLocation != null){
             double distance = previousLocation.distanceTo(location);
-            if (distance >= 65){
+            if (distance >= 25){
                 return false;
             }
         }
@@ -354,8 +352,6 @@ public class OptimizedLocationService extends Service implements LocationListene
         } else {
             speed = currentSpeed;
         }
-
-        Log.d("OPTIMIZED", String.valueOf(speed));
 
         kalmanFilter.Process(location.getLatitude(), location.getLongitude(), location.getAccuracy(),
                 elapsedTimeInMillis, speed);

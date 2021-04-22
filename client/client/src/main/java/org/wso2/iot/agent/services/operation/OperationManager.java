@@ -41,7 +41,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
 import android.location.Location;
-import android.location.LocationListener;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
