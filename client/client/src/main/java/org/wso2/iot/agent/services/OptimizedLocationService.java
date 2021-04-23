@@ -248,7 +248,8 @@ public class OptimizedLocationService extends Service implements LocationListene
             List<Integer> correctiveActionIds = new ArrayList<>();
             String operationCode = null;
             try {
-                List<org.wso2.iot.agent.beans.Operation> operations = mapper.readValue(payload, mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
+                List<org.wso2.iot.agent.beans.Operation> operations = mapper.readValue(payload, mapper.getTypeFactory()
+                        .constructCollectionType(List.class, Operation.class));
                 for (org.wso2.iot.agent.beans.Operation op : operations) {
                     if (Constants.Operation.SPEED_LIMIT_CHECK.equals(op.getCode())) {
                         op = operationsMapper.getOperation(op);
