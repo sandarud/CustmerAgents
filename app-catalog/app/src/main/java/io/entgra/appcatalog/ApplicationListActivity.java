@@ -39,10 +39,12 @@ import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -120,27 +122,6 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
 
         registerFab = (FloatingActionButton) findViewById(R.id.register_fab);
 
-        try {
-            QRBitmap = generateQRCode();
-        } catch (WriterException e) {
-            e.printStackTrace();
-        }
-        registerFab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-
-                LayoutInflater inflater = getLayoutInflater();
-                View dialogLayout = inflater.inflate(R.layout.qr_dialog_box, null);
-
-                QRImage = (ImageView) dialogLayout.findViewById(R.id.qr_image);
-                QRImage.setImageBitmap(QRBitmap);
-
-                AlertDialog.Builder builder = new AlertDialog.Builder(ApplicationListActivity.this);
-                builder.setPositiveButton("OK", null);
-                builder.setView(dialogLayout);
-                builder.show();
-            }
-        });
 
         //get a list of installed apps.
         PackageManager pm = getPackageManager();
@@ -188,15 +169,40 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
             linearLayout.addView(imageView);
             Log.e(TAG, "Agent is not running", e);
         }
+
+        if (Preference.getString(this, Constants.SERVER_URL) != null) {
+            try {
+                QRBitmap = generateQRCode();
+            } catch (WriterException e) {
+                Log.e(TAG, "Error occurred while generation QR code", e);
+            }
+            registerFab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    LayoutInflater inflater = getLayoutInflater();
+                    View dialogLayout = inflater.inflate(R.layout.qr_dialog_box, null);
+                    QRImage = (ImageView) dialogLayout.findViewById(R.id.qr_image);
+                    QRImage.setImageBitmap(QRBitmap);
+                    AlertDialog.Builder builder = new AlertDialog.Builder(ApplicationListActivity.this);
+                    builder.setTitle("Scan QR code to register vehicle");
+                    builder.setPositiveButton("OK", null);
+                    builder.setView(dialogLayout);
+                    builder.show();
+                }
+            });
+        }
     }
 
     private Bitmap generateQRCode() throws WriterException {
+        int width = Resources.getSystem().getDisplayMetrics().widthPixels;
         MultiFormatWriter multiFormatWriter = new MultiFormatWriter();
-
-        BitMatrix bitMatrix = multiFormatWriter.encode("https://www.youtube.com/", BarcodeFormat.QR_CODE, 800,800);
-
+        String validatorURL = Preference.getString(this, Constants.SERVER_URL)
+                .replace("8280", "443")
+                .replace("http", "https");
+        BitMatrix bitMatrix = multiFormatWriter.encode(
+                validatorURL + "/validator",
+                BarcodeFormat.QR_CODE, (int) (width*0.8), (int) (width*0.8));
         BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
-
         return barcodeEncoder.createBitmap(bitMatrix);
     }
 
