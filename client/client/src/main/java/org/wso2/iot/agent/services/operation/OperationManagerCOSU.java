@@ -534,14 +534,6 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-    }
-
-    @Override
     public void passOperationToSystemApp(Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(), operation.getCode(),
