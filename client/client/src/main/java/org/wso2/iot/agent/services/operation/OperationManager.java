@@ -1976,7 +1976,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     void
     monitorPolicy(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
-        Log.d("MONITOR", "monitorPolicy started.");
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "monitorPolicy started.");
         }

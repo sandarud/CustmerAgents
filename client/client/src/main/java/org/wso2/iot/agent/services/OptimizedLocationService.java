@@ -49,8 +49,6 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
-import org.wso2.iot.agent.services.operation.OperationManager;
-import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -82,8 +80,6 @@ public class OptimizedLocationService extends Service implements LocationListene
     KalmanLatLong kalmanFilter;
     LocationManager locationManager;
 
-    private OperationManager operationManager;
-
     public OptimizedLocationService() {
     }
 
@@ -97,9 +93,6 @@ public class OptimizedLocationService extends Service implements LocationListene
         kalmanNGLocationList = new ArrayList<>();
         kalmanFilter = new KalmanLatLong(3);
         startUpdatingLocation();
-
-        OperationManagerFactory operationManagerFactory = new OperationManagerFactory(this);
-        operationManager = operationManagerFactory.getOperationManager();
     }
 
     @Override
