@@ -31,6 +31,7 @@ public class Constants {
     public static final String API_PATH = "/api/application-mgt-store/v1.0";
     public static final String SERVER_URL = "SERVER_URL";
     public static final String DEVICE_ID = "DEVICE_ID";
+    public static final String USERNAME = "USERNAME";
     public static final String API_TOKEN = "API_TOKEN";
     public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
     public static final String REMOTE_SERVICE_ACTION = "io.entgra.iot.agent.fetch.token.START_SERVICE";

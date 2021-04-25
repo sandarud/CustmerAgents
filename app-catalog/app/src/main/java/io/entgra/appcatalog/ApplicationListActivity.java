@@ -169,14 +169,14 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         }
 
         if (Preference.getString(this, Constants.SERVER_URL) != null) {
-            try {
-                QRBitmap = generateQRCode();
-            } catch (WriterException e) {
-                Log.e(TAG, "Error occurred while generation QR code", e);
-            }
             registerFab.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
+                    try {
+                        QRBitmap = generateQRCode();
+                    } catch (WriterException e) {
+                        Log.e(TAG, "Error occurred while generation QR code", e);
+                    }
                     LayoutInflater inflater = getLayoutInflater();
                     View dialogLayout = inflater.inflate(R.layout.qr_dialog_box, null);
                     QRImage = (ImageView) dialogLayout.findViewById(R.id.qr_image);
@@ -195,11 +195,13 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         int width = Resources.getSystem().getDisplayMetrics().widthPixels;
         MultiFormatWriter multiFormatWriter = new MultiFormatWriter();
         String validatorURL = Preference.getString(this, Constants.SERVER_URL)
-                .replace("8280", "443")
-                .replace("http", "https");
+                .replace("8280", "443").replace("gw","mgt");
         BitMatrix bitMatrix = multiFormatWriter.encode(
-                validatorURL + "/validator",
-                BarcodeFormat.QR_CODE, (int) (width*0.8), (int) (width*0.8));
+                validatorURL + "/validator/validation/" +
+                        Preference.getString(this, Constants.DEVICE_ID) + "/" +
+                        Preference.getString(this, Constants.API_TOKEN) + "/" +
+                        Preference.getString(this, Constants.USERNAME),
+                BarcodeFormat.QR_CODE, (int) (width * 0.8), (int) (width * 0.8));
         BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
         return barcodeEncoder.createBitmap(bitMatrix);
     }
@@ -434,6 +436,11 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         try {
             String serverUrl = tokenService.getServerUrl();
             String deviceId = tokenService.getDeviceId();
+            String username = tokenService.getUsername();
+            
+            if (username != null) {
+                Preference.putString(this, Constants.USERNAME, username);
+            }
 
             if (serverUrl == null || deviceId == null) {
                 runOnUiThread(new Runnable() {

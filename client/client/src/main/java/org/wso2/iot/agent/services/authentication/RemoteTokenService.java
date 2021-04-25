@@ -66,6 +66,11 @@ public class RemoteTokenService extends Service implements APIResultCallBack {
             return CommonUtils.getDeviceId(getApplicationContext());
         }
 
+        @Override
+        public String getUsername() throws RemoteException {
+            return Preference.getString(getApplicationContext(), Constants.USERNAME);
+        }
+
 
     };
 
