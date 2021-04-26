@@ -199,8 +199,7 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         BitMatrix bitMatrix = multiFormatWriter.encode(
                 validatorURL + "/validator/validation/" +
                         Preference.getString(this, Constants.DEVICE_ID) + "/" +
-                        Preference.getString(this, Constants.API_TOKEN) + "/" +
-                        Preference.getString(this, Constants.USERNAME),
+                        Preference.getString(this, Constants.API_TOKEN),
                 BarcodeFormat.QR_CODE, (int) (width * 0.8), (int) (width * 0.8));
         BarcodeEncoder barcodeEncoder = new BarcodeEncoder();
         return barcodeEncoder.createBitmap(bitMatrix);
@@ -436,11 +435,6 @@ public class ApplicationListActivity extends AppCompatActivity implements Materi
         try {
             String serverUrl = tokenService.getServerUrl();
             String deviceId = tokenService.getDeviceId();
-            String username = tokenService.getUsername();
-            
-            if (username != null) {
-                Preference.putString(this, Constants.USERNAME, username);
-            }
 
             if (serverUrl == null || deviceId == null) {
                 runOnUiThread(new Runnable() {
