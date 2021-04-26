@@ -29,5 +29,4 @@ interface ITokenService {
     void getToken(IResultCallback callback);
     String getServerUrl();
     String getDeviceId();
-    String getUsername();
 }
