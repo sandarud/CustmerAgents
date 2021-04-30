@@ -133,14 +133,14 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                     context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
                 }
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
-                    if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                    if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                    } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                    } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
                     }
                 }

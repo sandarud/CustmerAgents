@@ -65,7 +65,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 			if (Constants.DEBUG_MODE_ENABLED) {
 				Log.d(TAG, "Triggering scheduled operation: " + operationCode);
 			}
-			if(operationCode != null && operationCode.trim().equals(Constants.Operation.INSTALL_APPLICATION)) {
+			if(operationCode != null && Constants.Operation.INSTALL_APPLICATION.equals(operationCode.trim())) {
 				String appUrl = intent.getStringExtra(Constants.EXTRA_URL);
 				Operation operation = null;
                 if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD)) {
@@ -78,7 +78,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 				} catch (AndroidAgentException e) {
 					Log.e(TAG, "This is very unlikely to happen since schedule is null");
 				}
-			} else if(operationCode != null && operationCode.trim().equals(Constants.Operation.UNINSTALL_APPLICATION)) {
+			} else if(operationCode != null && Constants.Operation.UNINSTALL_APPLICATION.equals(operationCode.trim())) {
 				String packageUri = intent.getStringExtra(Constants.EXTRA_PACKAGE_NAME);
                 Operation operation = null;
                 if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION_PAYLOAD)) {
