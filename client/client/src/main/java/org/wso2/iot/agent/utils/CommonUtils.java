@@ -1407,7 +1407,8 @@ public class CommonUtils {
     }
     public static boolean isSimAvailable(Context context) {
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
             return false;
         } else {
             return true;
@@ -1427,8 +1428,9 @@ public class CommonUtils {
 
     public static boolean isMobileSettingEnabled(Context context) {
         boolean isMobileDataEnabled = false;
-        TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (tm.getSimState() == TelephonyManager.SIM_STATE_READY) {
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_READY) {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
                 isMobileDataEnabled = Settings.Global.getInt(context.getContentResolver(), "mobile_data", 1) == 1;
             } else {
