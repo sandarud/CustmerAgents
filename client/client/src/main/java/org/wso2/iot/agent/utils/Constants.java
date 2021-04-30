@@ -929,6 +929,7 @@ public class Constants {
         public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
 
         public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
+        public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
 
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
 

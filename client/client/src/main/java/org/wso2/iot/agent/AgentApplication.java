@@ -35,6 +35,8 @@ import android.util.Log;
 
 import androidx.multidex.MultiDexApplication;
 
+import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.splunk.mint.Mint;
 
@@ -86,6 +88,12 @@ public class AgentApplication extends MultiDexApplication {
         super.onCreate();
         Log.d(TAG, "Agent app starting");
         AndroidThreeTen.init(this);
+        FirebaseAnalytics.getInstance(this);
+        String crashUserId = Preference.getString(this, Constants
+                .PreferenceFlag.CRASHLYTICS_USER_ID);
+        if (crashUserId != null) {
+            FirebaseCrashlytics.getInstance().setUserId(crashUserId);
+        }
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             if (CommonUtils.isServiceNotRunning(this, AgentForegroundService.class)) {
                 Intent intent = new Intent(this, AgentForegroundService.class);

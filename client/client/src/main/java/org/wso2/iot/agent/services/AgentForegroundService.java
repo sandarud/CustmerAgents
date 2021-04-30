@@ -30,7 +30,6 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
-import android.app.usage.UsageStatsManager;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
 import android.content.Context;
@@ -211,7 +210,7 @@ public class AgentForegroundService extends Service {
                 new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        Log.e(TAG, "connected");
+                        Log.i(TAG, "connected network");
                         if (authorizedSSID != null) {
                             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                                             Constants.PreferenceFlag.AUTHORIZED_SSID);
@@ -237,12 +236,11 @@ public class AgentForegroundService extends Service {
                         if (Preference.getBoolean(getApplicationContext(),
                                 Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
                                 .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                && Preference
-                                .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
-                                .equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
-                            Log.d(TAG, "mobile data lock disabled" + Preference
+                                && Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA
+                                .equals(Preference.getString(getApplicationContext(), Constants
+                                        .PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                            Log.i(TAG, "mobile data lock disabled" + Preference
                                     .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
-                            Log.d(TAG, "mobile data lock disabled");
                             Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
                             Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
                             stopService(intentLock);
@@ -255,7 +253,8 @@ public class AgentForegroundService extends Service {
                     public void onLost(Network network) {
                         if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
                                 && !CommonUtils.isMobileDataEnabled(getApplicationContext())
-                                && authorizedSSID == null && !CommonUtils.isAirplaneModeOn(getApplicationContext())
+                                && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
+                                && !CommonUtils.isAirplaneModeOn(getApplicationContext())
                                 && Preference.getBoolean(getApplicationContext(),
                                 Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
                                 .isSimAvailable(getApplicationContext())) {
