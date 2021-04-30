@@ -208,11 +208,11 @@ public class OperationManagerBYOD extends OperationManager {
     @Override
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
-            if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
-                    operation.getCode().equals(Constants.Operation.UPDATE_APPLICATION)) {
+            if (Constants.Operation.INSTALL_APPLICATION.equals(operation.getCode()) ||
+                    Constants.Operation.UPDATE_APPLICATION.equals(operation.getCode())) {
                 JSONObject appData = new JSONObject(operation.getPayLoad().toString());
                 installApplication(appData, operation);
-            } else if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION_BUNDLE)) {
+            } else if (Constants.Operation.INSTALL_APPLICATION_BUNDLE.equals(operation.getCode())) {
                 JSONArray jArray;
                 jArray = new JSONArray(operation.getPayLoad().toString());
                 for (int i = 0; i < jArray.length(); i++) {

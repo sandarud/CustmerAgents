@@ -36,6 +36,7 @@ import android.util.Log;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
@@ -58,6 +59,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * This class handles building of the device information payload to be sent to the server.
@@ -622,6 +624,19 @@ public class DeviceInfoPayload {
             property.setValue(afwDeviceId);
             properties.add(property);
         }
+
+        String crashUserId = Preference.getString(context, Constants
+                .PreferenceFlag.CRASHLYTICS_USER_ID);
+        if (crashUserId == null) {
+            crashUserId = UUID.randomUUID().toString();
+            Preference.putString(context, Constants
+                    .PreferenceFlag.CRASHLYTICS_USER_ID, crashUserId);
+            FirebaseCrashlytics.getInstance().setUserId(crashUserId);
+        }
+        property = new Device.Property();
+        property.setName(Constants.PreferenceFlag.CRASHLYTICS_USER_ID);
+        property.setValue(crashUserId);
+        properties.add(property);
 
         property = new Device.Property();
         property.setName(Constants.Device.AGENT_VERSION);

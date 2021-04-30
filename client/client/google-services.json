@@ -8,9 +8,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:944294562100:android:ba95ef2debc11033",
+        "mobilesdk_app_id": "1:944294562100:android:111ec84c4d7a055e0fbd61",
         "android_client_info": {
-          "package_name": "io.entgra.iot.agent"
+          "package_name": "io.entgra.agent.service"
         }
       },
       "oauth_client": [
@@ -25,15 +25,79 @@
         }
       ],
       "services": {
-        "analytics_service": {
-          "status": 1
-        },
         "appinvite_service": {
-          "status": 1,
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "944294562100-cn5rtk7dpprr0j2u7ict66tj1gbuhoa5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944294562100:android:ee6dff8b684cad76",
+        "android_client_info": {
+          "package_name": "io.entgra.egn.agent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "944294562100-u092mg1u9e64sf6oj4hanplfhake7260.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7qmK6xgP7Ihnu3RwkzvIKMs3gLC8wIjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "944294562100-cn5rtk7dpprr0j2u7ict66tj1gbuhoa5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:944294562100:android:ba95ef2debc11033",
+        "android_client_info": {
+          "package_name": "io.entgra.iot.agent"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "944294562100-9dsf2tlvjugm2gjn4t3aunr3atr3spt7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.entgra.iot.agent",
+            "certificate_hash": "0ab91914b88c079a0bcbbcda24bbab28ed4a6ac0"
+          }
         },
-        "ads_service": {
-          "status": 2
+        {
+          "client_id": "944294562100-u092mg1u9e64sf6oj4hanplfhake7260.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC7qmK6xgP7Ihnu3RwkzvIKMs3gLC8wIjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "944294562100-cn5rtk7dpprr0j2u7ict66tj1gbuhoa5.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

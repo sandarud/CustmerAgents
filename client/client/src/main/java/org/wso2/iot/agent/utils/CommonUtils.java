@@ -1407,7 +1407,8 @@ public class CommonUtils {
     }
     public static boolean isSimAvailable(Context context) {
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
             return false;
         } else {
             return true;
@@ -1418,12 +1419,27 @@ public class CommonUtils {
         ConnectivityManager connectivitymanager = (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo[] networkInfo = connectivitymanager.getAllNetworkInfo();
         for (NetworkInfo netInfo : networkInfo) {
-            if (netInfo.getTypeName().equalsIgnoreCase("MOBILE") && netInfo.isConnected()){
+            if ("MOBILE".equalsIgnoreCase(netInfo.getTypeName()) && netInfo.isConnected()){
                 return true;
             }
         }
         return false;
     }
+
+    public static boolean isMobileSettingEnabled(Context context) {
+        boolean isMobileDataEnabled = false;
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_READY) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                isMobileDataEnabled = Settings.Global.getInt(context.getContentResolver(), "mobile_data", 1) == 1;
+            } else {
+                isMobileDataEnabled = Settings.Secure.getInt(context.getContentResolver(), "mobile_data", 1) == 1;
+            }
+        }
+        return isMobileDataEnabled;
+    }
+
 
     public static boolean isAirplaneModeOn(Context context) {
         return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
@@ -1525,7 +1541,7 @@ public class CommonUtils {
         int count = 0;
         for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
             JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
-            if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+            if ("polygon".equalsIgnoreCase(geoFenceData.getFenceShape())) {
                 if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
                                     previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
                                     latLngBounds)) {
