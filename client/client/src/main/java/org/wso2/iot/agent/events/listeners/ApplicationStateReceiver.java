@@ -101,6 +101,20 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                         Constants.AppState.UNINSTALLED);
                 CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                         Constants.Operation.DISALLOW_UNINSTALL_APPS);
+                boolean disallowInstall = Preference
+                        .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                Constants.Operation.DISALLOW_INSTALL_APPS);
+                boolean disallowUnknownInstall = Preference
+                        .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+                if (disallowInstall){
+                    CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_APPS);
+                }
+                if (disallowUnknownInstall){
+                    CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+                }
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appUnInstaller = new Intent(context, BackgroundActivity.class);
                 appUnInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
