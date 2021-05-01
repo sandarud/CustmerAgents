@@ -147,6 +147,10 @@
         android:requestLegacyExternalStorage="true"
         tools:targetApi="m"
         android:banner="@drawable/ic_launcher">
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashlyticsCollectionEnabled}" />
+
         <activity android:name=".activities.RingActivity"/>
         <activity android:name=".activities.EnrollmentSelectionActivity"/>
         <activity android:name=".activities.EnrollmentInstructions" />
