@@ -759,11 +759,11 @@ android {
 }
 
 dependencies {
-    testImplementation 'junit:junit:4.13'
+    testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'org.apache.ftpserver:ftpserver-core:1.1.1'
     androidTestImplementation 'org.apache.sshd:sshd-sftp:2.4.0'
     androidTestImplementation 'org.apache.ftpserver:ftplet-api:1.1.1'
-    androidTestImplementation 'androidx.annotation:annotation:1.1.0'
+    androidTestImplementation 'androidx.annotation:annotation:1.2.0'
     androidTestImplementation 'org.hamcrest:hamcrest-library:2.2'
     androidTestImplementation('androidx.test.espresso:espresso-core:3.2.0', {
         exclude group: 'com.android.support', module: 'support-annotations'
@@ -777,7 +777,7 @@ dependencies {
     implementation 'commons-io:commons-io:2.5'
     implementation 'com.google.android.gms:play-services-base:17.6.0'
     implementation 'com.google.android.gms:play-services-location:18.0.0'
-    implementation 'com.google.firebase:firebase-messaging:21.0.1'
+    implementation 'com.google.firebase:firebase-messaging:21.1.0'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.0.rc1'
@@ -791,7 +791,7 @@ dependencies {
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'org.apache.commons:commons-lang3:3.10'
     implementation 'com.github.lzyzsd:circleprogress:1.2.1'
-    implementation 'androidx.recyclerview:recyclerview:1.1.0'
+    implementation 'androidx.recyclerview:recyclerview:1.2.0'
     implementation 'androidx.cardview:cardview:1.0.0'
     implementation 'com.scottyab:rootbeer-lib:0.0.8'
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'dependancies')
