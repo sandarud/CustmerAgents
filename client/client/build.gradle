@@ -240,7 +240,7 @@ android {
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
-            manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
+            manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"true"]
         }
         debugCope {
             signingConfig signingConfigs.config
@@ -410,7 +410,7 @@ android {
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
-            manifestPlaceholders = [sharedUserId: "android.uid.system"]
+            manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
         }
         debugTV {
@@ -573,7 +573,7 @@ android {
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             //Shared user ID of the agent process
-            manifestPlaceholders = [sharedUserId: "android.uid.system"]
+            manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
             signingConfig signingConfigs.config
         }
@@ -737,7 +737,7 @@ android {
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "true"
             //Shared user ID of the agent process
-            manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent"]
+            manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"false"]
         }
     }
     compileOptions {
