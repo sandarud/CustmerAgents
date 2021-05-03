@@ -179,6 +179,7 @@ public class LockActivity extends Activity {
         super.onDestroy();
         if (receiver != null) {
             unregisterReceiver(receiver);
+            receiver = null;
         }
     }
 }
