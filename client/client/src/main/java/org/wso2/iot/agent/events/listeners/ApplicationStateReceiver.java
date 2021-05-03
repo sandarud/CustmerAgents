@@ -128,6 +128,20 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                         Constants.AppState.UNINSTALL_FAILED);
                 CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                         Constants.Operation.DISALLOW_UNINSTALL_APPS);
+                boolean disallowInstall = Preference
+                        .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                Constants.Operation.DISALLOW_INSTALL_APPS);
+                boolean disallowUnknownInstall = Preference
+                        .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+                if (disallowInstall){
+                    CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_APPS);
+                }
+                if (disallowUnknownInstall){
+                    CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+                }
                 Log.e(TAG, "Silent app uninstalling failed.");
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     String msg = "Cause: " + extras.getString(PackageInstaller.EXTRA_STATUS_MESSAGE);
