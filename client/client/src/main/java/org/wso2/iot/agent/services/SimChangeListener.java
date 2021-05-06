@@ -23,7 +23,6 @@ public class SimChangeListener extends BroadcastReceiver {
             Log.d(TAG,"Sim card ready");
             CommonUtils.checkSimViolation(context);
         }
-
     }
 }
 

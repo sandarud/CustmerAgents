@@ -694,24 +694,5 @@ public class DeviceInfoPayload {
                 end
         );
     }
-    private void enableDeviceLock(String type){
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
-                .getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            // Setting Agent App to Lock Task mode
-            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
-                    new String[] { Constants.AGENT_PACKAGE });
-
-        }
-        Log.w(TAG, "Device Locked");
-        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
-        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                Intent.FLAG_ACTIVITY_CLEAR_TASK |
-                Intent.FLAG_ACTIVITY_NEW_TASK);
-        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
-        getApplicationContext().startActivity(lockIntent);
-    }
 
 }
