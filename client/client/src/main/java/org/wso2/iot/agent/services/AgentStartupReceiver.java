@@ -115,6 +115,9 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
+            // Check if user has changed the sim card while device off
+            CommonUtils.checkSimViolation(context);
+
             if(Preference.getBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                 Intent lockIntent = new Intent(context, LockActivity.class);
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
@@ -127,10 +130,10 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                 } else if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)
                         && Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)){
 
-                    AirplaneModeChangeReceiver locationUpdateReceiver = new AirplaneModeChangeReceiver();
+                    AirplaneModeChangeReceiver airplaneModeChangeReceiver = new AirplaneModeChangeReceiver();
                     IntentFilter intentFilter = new IntentFilter();
                     intentFilter.addAction(Constants.PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION);
-                    context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
+                    context.getApplicationContext().registerReceiver(airplaneModeChangeReceiver,intentFilter);
                 }
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
                     if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals
@@ -142,6 +145,9 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                     } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                    } else if (Constants.DISALLOW_RESTRICTED_SIM.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                     }
                 }
                 lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
