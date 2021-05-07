@@ -1728,7 +1728,9 @@ public class CommonUtils {
                         Set<String> existingData = Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY);
                         existingData.add(newSimData.toString());
                     }
-                    enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                    if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                        enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                    }
                     Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
 
                 } else if (Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
