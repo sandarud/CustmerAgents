@@ -19,8 +19,8 @@ public class SimChangeListener extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         int simState = telephonyManager.getSimState();
-        if (simState == TelephonyManager.SIM_STATE_READY){
-            Log.d(TAG,"Sim card ready");
+        if (simState == TelephonyManager.SIM_STATE_READY) {
+            Log.d(TAG,"Sim card is ready");
             CommonUtils.checkSimViolation(context);
         }
     }

@@ -1715,7 +1715,7 @@ public class CommonUtils {
                     } catch (JSONException e) {
                         Log.e(TAG, "Error occurred while building payload" + e);
                     } catch (AndroidAgentException e) {
-                        Log.w(TAG, e.getMessage(), e);
+                        Log.e(TAG, e.getMessage(), e);
                     }
 
                     Set<String> simData = new HashSet<>();
@@ -1727,12 +1727,12 @@ public class CommonUtils {
                             Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY) != null) {
                         Set<String> existingData = Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY);
                         existingData.add(newSimData.toString());
+                        Preference.putStringSet(context, Constants.Device.SIM_CHANGE_HISTORY, existingData);
                     }
                     if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                         enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                        Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                     }
-                    Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
-
                 } else if (Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
                         Constants.DISALLOW_RESTRICTED_SIM.equals(Preference.getString(getApplicationContext(),
                                 Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
