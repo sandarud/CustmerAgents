@@ -410,6 +410,13 @@
                 <action android:name="android.intent.action.AIRPLANE_MODE"/>
             </intent-filter>
         </receiver>
+        <receiver android:name=".services.SimChangeListener"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.SIM_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
 
         <!-- android 7 requirement -->

@@ -325,6 +325,13 @@ public class AgentForegroundService extends Service {
         FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
 
+        // Registering the broadcast reliever for device sim change done by user
+        SimChangeListener simChangeListener = new SimChangeListener(this);
+        IntentFilter intentFilterSim = new IntentFilter();
+        intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
+        this.getApplicationContext().registerReceiver(simChangeListener,intentFilterSim);
+
+
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();
         }
