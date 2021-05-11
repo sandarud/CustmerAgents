@@ -177,8 +177,7 @@ public class GoogleAccountCreator {
 
 
     private static void updateLogAndDB(String msg, Operation operation) {
-        String message = "Initialize GooglePlay enrollment";
-        Log.i(TAG, message);
+        Log.i(TAG, msg);
         if (operation != null) {
             service.addUnsentOperation(operation, operation.getStatus(), msg);
         }

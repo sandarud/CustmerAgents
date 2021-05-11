@@ -102,6 +102,9 @@ public class LockActivity extends Activity {
                     equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                 startLockTimer();
                 adminMessage.setText(getResources().getString(R.string.txt_enable_mobile_data));
+            } else if (Constants.DISALLOW_RESTRICTED_SIM.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                adminMessage.setText(getResources().getString(R.string.txt_change_restricted_sim));
             }
         }
         exitLockButton.setOnClickListener(V -> {
@@ -179,6 +182,7 @@ public class LockActivity extends Activity {
         super.onDestroy();
         if (receiver != null) {
             unregisterReceiver(receiver);
+            receiver = null;
         }
     }
 }

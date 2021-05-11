@@ -631,11 +631,29 @@ public class ApplicationManager {
             boolean disallowUninstall = Preference
                     .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                             Constants.Operation.DISALLOW_UNINSTALL_APPS);
+            boolean disallowInstall = Preference
+                    .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_APPS);
+            boolean disallowUnknownInstall = Preference
+                    .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                            Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
             if (disallowUninstall) {
                 Log.i(TAG, "Temporarily disabling all uninstall restrictions.");
                 CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
                         .getComponentName(context), CommonUtils.getPolicyKey(Constants
                         .Operation.DISALLOW_UNINSTALL_APPS));
+            }
+            if (disallowInstall) {
+                Log.i(TAG, "Temporarily disabling all install restrictions.");
+                CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                        .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                        .Operation.DISALLOW_INSTALL_APPS));
+            }
+            if (disallowUnknownInstall) {
+                Log.i(TAG, "Temporarily disabling all unknown location install restrictions.");
+                CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                        .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                        .Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES));
             }
             if (CommonUtils.isAppRemoveBlocked(context, packageName)) {
                 CommonUtils.setAppRemovableStatus(context, packageName, false);

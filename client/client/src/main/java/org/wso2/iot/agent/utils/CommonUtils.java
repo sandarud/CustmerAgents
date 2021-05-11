@@ -22,6 +22,7 @@
  */
 package org.wso2.iot.agent.utils;
 
+import android.Manifest;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.annotation.SuppressLint;
@@ -82,6 +83,7 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
@@ -125,6 +127,7 @@ import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -136,6 +139,8 @@ import java.util.Map;
 import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
+
+import static android.security.KeyStore.getApplicationContext;
 
 /**
  * This class represents all the common functions used throughout the application.
@@ -1407,7 +1412,8 @@ public class CommonUtils {
     }
     public static boolean isSimAvailable(Context context) {
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
             return false;
         } else {
             return true;
@@ -1418,12 +1424,27 @@ public class CommonUtils {
         ConnectivityManager connectivitymanager = (ConnectivityManager)context.getSystemService(Context.CONNECTIVITY_SERVICE);
         NetworkInfo[] networkInfo = connectivitymanager.getAllNetworkInfo();
         for (NetworkInfo netInfo : networkInfo) {
-            if (netInfo.getTypeName().equalsIgnoreCase("MOBILE") && netInfo.isConnected()){
+            if ("MOBILE".equalsIgnoreCase(netInfo.getTypeName()) && netInfo.isConnected()){
                 return true;
             }
         }
         return false;
     }
+
+    public static boolean isMobileSettingEnabled(Context context) {
+        boolean isMobileDataEnabled = false;
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null
+                && telephonyManager.getSimState() == TelephonyManager.SIM_STATE_READY) {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.JELLY_BEAN_MR1) {
+                isMobileDataEnabled = Settings.Global.getInt(context.getContentResolver(), "mobile_data", 1) == 1;
+            } else {
+                isMobileDataEnabled = Settings.Secure.getInt(context.getContentResolver(), "mobile_data", 1) == 1;
+            }
+        }
+        return isMobileDataEnabled;
+    }
+
 
     public static boolean isAirplaneModeOn(Context context) {
         return Settings.System.getInt(context.getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
@@ -1525,7 +1546,7 @@ public class CommonUtils {
         int count = 0;
         for (int i = (previousLocationsList.length() - 1); i >= (previousLocationsList.length() - 5); i--) {
             JSONObject previousLocation = new JSONObject(previousLocationsList.getString(i));
-            if (geoFenceData.getFenceShape().equalsIgnoreCase("polygon")) {
+            if ("polygon".equalsIgnoreCase(geoFenceData.getFenceShape())) {
                 if (!pointInPolygon(previousLocation.getDouble(Constants.LocationInfo.LATITUDE),
                                     previousLocation.getDouble(Constants.LocationInfo.LONGITUDE),
                                     latLngBounds)) {
@@ -1661,5 +1682,82 @@ public class CommonUtils {
             return getDevicePolicyManager(context).isUninstallBlocked(getComponentName(context), packageName);
         }
         return false;
+    }
+
+    @SuppressLint("HardwareIds")
+    public static void checkSimViolation(Context context) {
+        String imsiNumber = null;
+        DeviceInfo deviceInfo = new DeviceInfo(context);
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null &&
+                CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || CommonUtils.isDeviceOrProfileOwner(context)) {
+                imsiNumber = telephonyManager.getSubscriberId();
+            } else {
+                Log.e(TAG, "Could not fetch IMSI due to enrollment type or OS version");
+            }
+        }
+
+        @SuppressLint("SimpleDateFormat")
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        String dateTime = dateFormat.format(new Date());
+        if (CommonUtils.isSimAvailable(getApplicationContext())) {
+            if (imsiNumber != null) {
+                if (Preference.getString(context, Constants.Device.IMSI) == null) {
+                    Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+                } else if (!Preference.getString(context, Constants.Device.IMSI).equals(imsiNumber)) {
+                    JSONObject newSimData = new JSONObject();
+                    try {
+                        newSimData.put(Constants.Device.NEW_SIM_IMSI, deviceInfo.getIMSINumber());
+                        newSimData.put(Constants.Device.NEW_SIM_NUMBER, deviceInfo.getPhoneNumber());
+                        newSimData.put(Constants.Device.NETWORK_OPERATOR, deviceInfo.getNetworkOperatorName());
+                        newSimData.put(Constants.Device.SIM_CHANGE_DATE, dateTime);
+                    } catch (JSONException e) {
+                        Log.e(TAG, "Error occurred while building payload" + e);
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                    }
+
+                    Set<String> simData = new HashSet<>();
+                    if (!Preference.hasPreferenceKey(context, Constants.Device.SIM_CHANGE_HISTORY)) {
+                        simData.add(newSimData.toString());
+                        Preference.putStringSet(context, Constants.Device.SIM_CHANGE_HISTORY, simData);
+
+                    } else if (Preference.hasPreferenceKey(context, Constants.Device.SIM_CHANGE_HISTORY) &&
+                            Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY) != null) {
+                        Set<String> existingData = Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY);
+                        existingData.add(newSimData.toString());
+                        Preference.putStringSet(context, Constants.Device.SIM_CHANGE_HISTORY, existingData);
+                    }
+                    if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                        enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                        Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+                    }
+                } else if (Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                        Constants.DISALLOW_RESTRICTED_SIM.equals(Preference.getString(getApplicationContext(),
+                                Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                    getApplicationContext().sendBroadcast(changeLockTask);
+                }
+            }
+        }
+    }
+    private static void enableDeviceLock(String type){
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            // Setting Agent App to Lock Task mode
+            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
+                    new String[] { Constants.AGENT_PACKAGE });
+        }
+        Log.w(TAG, "Device Locked");
+        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
+                Intent.FLAG_ACTIVITY_CLEAR_TASK |
+                Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
+        getApplicationContext().startActivity(lockIntent);
     }
 }

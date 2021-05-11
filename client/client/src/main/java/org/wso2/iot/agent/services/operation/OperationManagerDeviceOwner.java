@@ -37,6 +37,7 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -401,14 +402,6 @@ public class OperationManagerDeviceOwner extends OperationManager {
     @Override
     public void handleDeviceOwnerRestriction(Operation operation) {
         handleOwnersRestriction(operation);
-    }
-
-    @Override
-    public void configureWorkProfile(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
 
     @Override

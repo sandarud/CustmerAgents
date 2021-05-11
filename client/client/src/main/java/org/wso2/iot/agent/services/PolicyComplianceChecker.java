@@ -107,6 +107,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkAppUsageTimeConfigurationPolicy(policy);
             case Constants.Operation.USER_PERIPHERALS:
                 return operationManager.checkUserPeripheralsPolicy(operation, policy);
+            case Constants.Operation.SPEED_LIMIT_CHECK:
+                return operationManager.checkSpeedLimitPolicy(operation, policy);
             case Constants.Operation.VPN:
                 policy.setCompliance("CONNECTED".equals(
                         Preference.getString(context, Constants.PreferenceFlag.VPN_STATUS)));

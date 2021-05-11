@@ -99,6 +99,7 @@ public class Constants {
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
+    public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
@@ -120,6 +121,7 @@ public class Constants {
     //Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
     public static final int APP_LOCK_TIME = 30 * 1000;
+    public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
     //Is user consent required for share screen
     public static final boolean REQUIRE_CONSENT_FOR_SCREEN_SHARE = BuildConfig.REQUIRE_CONSENT_FOR_SCREEN_SHARE;
     public static final String SCREEN_SHARE_KEYBOARD_ENABLE = "screenShareKeyboardEnable";
@@ -511,7 +513,6 @@ public class Constants {
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
-        public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
@@ -582,6 +583,8 @@ public class Constants {
         public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
         public static final String EVENT_CONFIG = "EVENT_CONFIG";
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
+
+        public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
 
         private Operation() {
             throw new AssertionError();
@@ -707,6 +710,7 @@ public class Constants {
         public static final String NEW_SIM_IMSI = "NEW_SIM_IMSI";
         public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
+        public static final String SIM_CHANGE_HISTORY = "SIM_CHANGE_HISTORY";
         public static final String AGENT_VERSION = "AGENT_VERSION";
         public static final String IS_ROOTED = "IS_ROOTED";
         public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
@@ -936,6 +940,9 @@ public class Constants {
         public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
         public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
         public static final String IS_GOOGLE_ACCOUNT_CREATED= "IS_GOOGLE_ACCOUNT_CREATED";
+        public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
+
+        public static final String SPEED_LIMIT = "SPEED_LIMIT";
 
         private PreferenceFlag() {
             throw new AssertionError();

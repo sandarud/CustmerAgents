@@ -22,24 +22,21 @@
  */
 package org.wso2.iot.agent.services;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdateInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.location.Location;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 
-import androidx.core.app.ActivityCompat;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
@@ -62,6 +59,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import static android.security.KeyStore.getApplicationContext;
 
 /**
  * This class handles building of the device information payload to be sent to the server.
@@ -212,55 +213,13 @@ public class DeviceInfoPayload {
             properties.add(property);
         }
 
-        if (deviceInfo.isSimChanged()){
-            @SuppressLint("SimpleDateFormat")
-            SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-            String dateTime = dateFormat.format(new Date());
-
-            List<Device.Property> simChangedProperties = new ArrayList<>();
-            String imsiNumber = deviceInfo.getIMSINumber();
-            if (imsiNumber != null) {
-                property = new Device.Property();
-                property.setName(Constants.Device.NEW_SIM_IMSI);
-                property.setValue(String.valueOf(imsiNumber));
-                simChangedProperties.add(property);
-            }
-
-            property = new Device.Property();
-            property.setName(Constants.Device.NEW_SIM_NUMBER);
-            property.setValue(String.valueOf(deviceInfo.getPhoneNumber()));
-            simChangedProperties.add(property);
-
-            property = new Device.Property();
-            property.setName(Constants.Device.SIM_CHANGE_DATE);
-            property.setValue(String.valueOf(dateTime));
-            simChangedProperties.add(property);
-
-            String simChangeInfoPayload;
-            try {
-                simChangeInfoPayload = mapper.writeValueAsString(simChangedProperties);
-            } catch (JsonProcessingException e) {
-                String errorMsg = "Error occurred while parsing property SIM change info object to json.";
-                Log.e(TAG, errorMsg, e);
-                throw new AndroidAgentException(errorMsg, e);
-            }
-
+        if (Preference.hasPreferenceKey(context, Constants.Device.SIM_CHANGE_HISTORY) &&
+                Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY) != null) {
             property = new Device.Property();
             property.setName(Constants.Device.SIM_CHANGE_DATA);
-            property.setValue(simChangeInfoPayload);
+            property.setValue(Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY).toString());
             properties.add(property);
-
-            if (!Preference.getString(context, Constants.Device.IMSI)
-                    .equals(Preference.getString(context, Constants.Device.IMSI_AT_ENROLLMENT))) {
-                Intent lockIntent = new Intent(context, LockActivity.class);
-                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                        Constants.Operation.DISALLOW_RESTRICTED_SIM);
-                context.startActivity(lockIntent);
-            } else {
-                Intent intentLock = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                context.sendBroadcast(intentLock);
-            }
+            Preference.removePreference(context, Constants.Device.SIM_CHANGE_HISTORY);
         }
 
         String imsiString = deviceInfo.getIMSINumber();
@@ -626,6 +585,19 @@ public class DeviceInfoPayload {
             property.setValue(afwDeviceId);
             properties.add(property);
         }
+
+        String crashUserId = Preference.getString(context, Constants
+                .PreferenceFlag.CRASHLYTICS_USER_ID);
+        if (crashUserId == null) {
+            crashUserId = UUID.randomUUID().toString();
+            Preference.putString(context, Constants
+                    .PreferenceFlag.CRASHLYTICS_USER_ID, crashUserId);
+            FirebaseCrashlytics.getInstance().setUserId(crashUserId);
+        }
+        property = new Device.Property();
+        property.setName(Constants.PreferenceFlag.CRASHLYTICS_USER_ID);
+        property.setValue(crashUserId);
+        properties.add(property);
 
         property = new Device.Property();
         property.setName(Constants.Device.AGENT_VERSION);

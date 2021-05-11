@@ -122,6 +122,7 @@ import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
@@ -3464,6 +3465,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    public ComplianceFeature checkSpeedLimitPolicy(Operation operation, ComplianceFeature policy) {
+        if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+            Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+            context.startService(locationServiceIntent);
+        }
+        return policy;
+    }
+
     /**
      * Check the app restriction policy (black list or white list) for compliance
      *
@@ -4029,6 +4038,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public void catchSpeedLimit(Operation operation) {
+        try {
+            if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+                Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+                context.startService(locationServiceIntent);
+            }
+            JSONObject jsonObject = new JSONObject(operation.getPayLoad().toString());
+            String speedLimit = jsonObject.getString("speedLimit");
+            Preference.putString(context, Constants.PreferenceFlag.SPEED_LIMIT, speedLimit);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+        } catch (JSONException e) {
+            Log.e(TAG, "Could not set speed limit to preference " + e.getMessage());
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
+        }
+    }
+
     class RemoteServiceConnection implements ServiceConnection {
 
         String message;
@@ -4118,4 +4145,94 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+        String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
+        if (Constants.OWNERSHIP_BYOD.equals(ownershipType)){
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Operation not supported in BYOD mode.");
+            getResultBuilder().build(operation);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+        } else {
+            String profileName;
+            String enableSystemAppsData;
+            String hideSystemAppsData;
+            String unhideSystemAppsData;
+            String googlePlayAppsData;
+            try {
+                JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
+                if (!profileData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
+                    profileName = (String) profileData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
+                    changeProfileName(profileName);
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    enableSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS);
+                    String[] systemAppList = enableSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        enableSystemApp(packageName);
+                        setApplicationHidden(packageName, false);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    hideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS);
+                    String[] systemAppList = hideSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, true);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_UN_HIDE_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    unhideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_UN_HIDE_APPS);
+                    String[] systemAppList = unhideSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, false);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_PLAY_APPS)) {
+                    googlePlayAppsData = (String) profileData.get(Constants.INTENT_EXTRA_PLAY_APPS);
+                    String[] systemAppList = googlePlayAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        enableGooglePlayApps(packageName);
+                    }
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing WORK_PROFILE payload.");
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            }
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void changeProfileName(String name) {
+        getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setApplicationHidden(String packageName, boolean isHidden) {
+        getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
+    }
+
+    private void enableGooglePlayApps(String packageName) {
+        triggerGooglePlayApp(0, packageName);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void enableSystemApp(String packageName) {
+        try {
+            getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
+        } catch (IllegalArgumentException e) {
+            Log.e(TAG, "App is not available on the device to enable. " + e.toString());
+        }
+    }
 }
