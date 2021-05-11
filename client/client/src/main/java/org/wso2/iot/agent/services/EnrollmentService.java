@@ -50,6 +50,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
+import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 import com.google.firebase.iid.FirebaseInstanceId;
 
 import org.json.JSONArray;
@@ -57,6 +58,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.Operation;
@@ -849,36 +851,45 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     private void registerDevice() {
-        Log.i(TAG, "EMM auto enrollment, registration started.");
-        DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(this);
-        String deviceIdentifier = CommonUtils.getDeviceId(this);
-        Preference.putString(this, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
-        String type = Preference.getString(this,
-                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
-        String username = Preference.getString(this,
-                Constants.PreferenceFlag.SHARED_PREF_USERNAME);
-        try {
-            deviceInfoBuilder.build(type, username);
-        } catch (AndroidAgentException e) {
-            String msg = getResources().getString(R.string.error_enrollment_failed_incorrect_device_info);
-            Log.e(TAG, msg, e);
-            handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
-            return;
-        }
-
-        // Check network connection availability before calling the API.
-        if (CommonUtils.isNetworkAvailable(this)) {
-            // Call device registration API.
-            CommonUtils.callSecuredAPI(EnrollmentService.this,
-                    CommonUtils.getServerURL(this) + Constants.REGISTER_ENDPOINT,
-                    org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
-                    deviceInfoBuilder.getDeviceInfoPayload(),
-                    EnrollmentService.this,
-                    Constants.REGISTER_REQUEST_CODE);
+        AgentLogSender.log(this, "registerDevice started");
+        if (Constants.OWNERSHIP_FULLY_MANAGED.equals(Preference.getString(this,
+                Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE)) && Preference.getString(EnrollmentService.this,
+                Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID) == null) {
+            AgentLogSender.log(this, "registerDevice started for Google play");
+            initializeGooglePlay();
         } else {
-            String msg = getResources().getString(R.string.error_enrollment_failed_network_issues);
-            Log.e(TAG, msg);
-            handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
+            AgentLogSender.log(this, "registerDevice progressing");
+            Log.i(TAG, "EMM auto enrollment, registration started.");
+            DeviceInfoPayload deviceInfoBuilder = new DeviceInfoPayload(this);
+            String deviceIdentifier = CommonUtils.getDeviceId(this);
+            Preference.putString(this, Constants.PreferenceFlag.REG_ID, deviceIdentifier);
+            String type = Preference.getString(this,
+                    Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
+            String username = Preference.getString(this,
+                    Constants.PreferenceFlag.SHARED_PREF_USERNAME);
+            try {
+                deviceInfoBuilder.build(type, username);
+            } catch (AndroidAgentException e) {
+                String msg = getResources().getString(R.string.error_enrollment_failed_incorrect_device_info);
+                Log.e(TAG, msg, e);
+                handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
+                return;
+            }
+
+            // Check network connection availability before calling the API.
+            if (CommonUtils.isNetworkAvailable(this)) {
+                // Call device registration API.
+                CommonUtils.callSecuredAPI(EnrollmentService.this,
+                        CommonUtils.getServerURL(this) + Constants.REGISTER_ENDPOINT,
+                        org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST,
+                        deviceInfoBuilder.getDeviceInfoPayload(),
+                        EnrollmentService.this,
+                        Constants.REGISTER_REQUEST_CODE);
+            } else {
+                String msg = getResources().getString(R.string.error_enrollment_failed_network_issues);
+                Log.e(TAG, msg);
+                handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);
+            }
         }
 
     }
@@ -984,6 +995,47 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     public class LocalBinder extends Binder {
         public EnrollmentService getService() {
             return EnrollmentService.this;
+        }
+    }
+
+    private void initializeGooglePlay() {
+        ComponentName componentName = CommonUtils.getComponentName(this);
+        AndroidForWorkAccountSupport androidForWorkAccountSupport
+                = new AndroidForWorkAccountSupport(this, componentName);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Log.i(TAG, "Initialize GooglePlay enrollment");
+            WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
+                @Override
+                public void onSuccess() {
+                    Log.i(TAG, "Device supports AFW");
+                    AgentLogSender.log(EnrollmentService.this, "Device supports AFW");
+                    new AndroidIdChangeObserver(new Handler(), EnrollmentService.this, new ServiceResultCallback() {
+                        @Override
+                        public void onServiceCompletion(String androidPlayId) {
+                            AgentLogSender.log(EnrollmentService.this, "Token fetched");
+                            Preference.putString(EnrollmentService.this,
+                                    Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+                            Preference.putString(EnrollmentService.this,
+                                    Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+                                    CommonUtils.getDeviceId(EnrollmentService.this));
+                            Preference.putBoolean(EnrollmentService.this,
+                                    Constants.PreferenceFlag.IS_PROVISIONING_COMPLETE, true);
+
+                            registerDevice();
+                        }
+                    });
+
+                }
+
+                @Override
+                public void onFailure(Error error) {
+                    // Notify user, handle error (check network connection)
+                    AgentLogSender.log(EnrollmentService.this, "Device does not supports AFW");
+                    Log.i(TAG, "Device does not supports google work profiles: " + error.toString());
+                }
+            };
+
+            androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
         }
     }
 

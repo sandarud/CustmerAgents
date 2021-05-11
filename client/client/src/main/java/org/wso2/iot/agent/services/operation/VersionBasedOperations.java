@@ -325,4 +325,11 @@ public interface VersionBasedOperations {
      */
     void disallowMobileDataOff(Operation operation) throws AndroidAgentException;
 
+    /**
+     * Add a new Google account
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void addGoogleAccount(Operation operation) throws AndroidAgentException;
+
 }

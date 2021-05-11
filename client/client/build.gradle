@@ -239,6 +239,8 @@ android {
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
+            // For debugging purposes, use this to publish logs.
+            buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"true"]
         }
@@ -409,6 +411,8 @@ android {
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
+            // For debugging purposes, use this to publish logs.
+            buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
@@ -572,6 +576,8 @@ android {
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
+            // For debugging purposes, use this to publish logs.
+            buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
@@ -736,6 +742,8 @@ android {
             buildConfigField "boolean", "GOOGLE_ENTERPRISE_ENABLED", "false"
             // Disable this, if the app usage list button is not needed to be shown in the UI
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "true"
+            // For debugging purposes, use this to publish logs.
+            buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"false"]
         }
@@ -799,6 +807,7 @@ dependencies {
     implementation 'com.journeyapps:zxing-android-embedded:3.1.0@aar'
     implementation 'com.google.zxing:core:3.4.0'
     implementation 'com.jakewharton.threetenabp:threetenabp:1.2.4'
+    implementation 'com.squareup.okhttp3:okhttp:4.9.0'
     implementation 'com.google.firebase:firebase-crashlytics:17.4.1'
     implementation 'com.google.firebase:firebase-analytics:18.0.3'
 }

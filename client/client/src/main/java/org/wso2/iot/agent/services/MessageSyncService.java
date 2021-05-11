@@ -53,6 +53,7 @@ import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
@@ -159,11 +160,23 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 agentForegroundService.requestImmediateSync();
             }
         } else {
+            updateOperationStatus();
             Log.i(TAG, "Stopping sync");
             if (mServiceBound) {
                 agentForegroundService.endSync();
             }
         }
+    }
+
+    public void updateOperationStatus() {
+        // Get all operation marked unsent and update as sent
+        OperationDBService service = OperationDBService.getInstance(this);
+        List<ServerOperation> serverOperation = service.getOperationsBySentStatus(
+                Constants.Operation.SERVER_SYNCED_STATUS_NO);
+        if (serverOperation != null) {
+            service.markAsSent(serverOperation);
+        }
+        service.deleteOperationByStatus(Constants.Operation.SERVER_SYNCED_STATUS_YES);
     }
 
     /**
@@ -188,6 +201,9 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         } catch (AndroidAgentException e) {
             Log.e(TAG, "Error occurred while checking previous notification", e);
         }
+
+        // Get the operations which has NOT been sent to server
+        operationProcessor.addDbOperationResponses();
 
         for (Operation op : operations) {
             try {

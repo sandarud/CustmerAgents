@@ -48,7 +48,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OperationDBService;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -380,6 +382,8 @@ public class OperationProcessor {
                 case Constants.Operation.EVENT_REVOKE:
                     operationManager.revokeEvents(operation);
                     break;
+                case Constants.Operation.CREATE_GOOGLE_ACCOUNT:
+                    operationManager.addGoogleAccount(operation);
                 case Constants.Operation.SPEED_LIMIT_CHECK:
                     operationManager.catchSpeedLimit(operation);
                     break;
@@ -633,6 +637,21 @@ public class OperationProcessor {
         for (Operation operation : operations) {
             operationManager.getResultBuilder().build(operation);
         }
+    }
+
+    public boolean addDbOperationResponses() {
+        // Get the operations with Google account operation code which has
+        // NOT been sent to server
+        OperationDBService service = OperationDBService.getInstance(context);
+        List<ServerOperation> serverOperation = service.getOperationsBySentStatus(
+                Constants.Operation.SERVER_SYNCED_STATUS_NO);
+        if (serverOperation != null) {
+            for (ServerOperation operation : serverOperation) {
+                operationManager.getResultBuilder().build(operation.convertToOperation());
+            }
+            return true;
+        }
+        return false;
     }
 
     private void applyCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {

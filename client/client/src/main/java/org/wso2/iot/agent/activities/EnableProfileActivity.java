@@ -33,9 +33,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
-import android.database.ContentObserver;
-import android.database.Cursor;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -52,8 +49,11 @@ import androidx.annotation.RequiresApi;
 import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AndroidIdChangeObserver;
+import org.wso2.iot.agent.services.ServiceResultCallback;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -319,37 +319,28 @@ public class EnableProfileActivity extends Activity {
             @Override
             public void onSuccess() {
                 Log.i(TAG, "Device supports work profiles");
-                if (CommonUtils.isNetworkAvailable(context)) {
-
-                    AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
-                    context.getContentResolver().registerContentObserver
-                            (Uri.parse("content://com.google.android.gsf.gservices"),
-                                    false, androidIdObserver);
-                    String androidPlayId = androidIdObserver
-                            .getGsfAndroidId(EnableProfileActivity.this);
-                    while (androidPlayId == null) {
-                        try {
-                            Log.i(TAG, "Trying to fetch Android play EMM Id");
-                            Thread.sleep(1000);
-                            androidPlayId =  androidIdObserver
-                                    .getGsfAndroidId(EnableProfileActivity.this);
-                        } catch (InterruptedException e) {
-                            Log.i(TAG, "Error while getting Android play EMM Id");
+                AgentLogSender.log(EnableProfileActivity.this, "Device supports AFW");
+                new AndroidIdChangeObserver(new Handler(),
+                        EnableProfileActivity.this, new ServiceResultCallback() {
+                    @Override
+                    public void onServiceCompletion(String androidPlayId) {
+                        if (androidPlayId == null) {
+                            Log.e(TAG, "Lost network during Google account creation.");
+                            CommonDialogUtils.stopProgressDialog(progressDialog);
+                            CommonDialogUtils.showNetworkUnavailableMessage(EnableProfileActivity.this);
+                        } else {
+                            AgentLogSender.log(EnableProfileActivity.this, "Token fetched");
+                            Preference.putString(EnableProfileActivity.this,
+                                    Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+                            Preference.putString(EnableProfileActivity.this,
+                                    Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+                                    CommonUtils.getDeviceId(EnableProfileActivity.this));
+                            Preference.putBoolean(EnableProfileActivity.this,
+                                    Constants.PreferenceFlag.IS_PROVISIONING_COMPLETE, true);
+                            startRegistration();
                         }
-
                     }
-
-                    Preference.putString(EnableProfileActivity.this,
-                            Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
-                    Preference.putString(EnableProfileActivity.this,
-                            Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
-                            CommonUtils.getDeviceId(context));
-                    startRegistration();
-                } else {
-                    Log.e(TAG, "Lost network during Google account creation.");
-                    CommonDialogUtils.stopProgressDialog(progressDialog);
-                    CommonDialogUtils.showNetworkUnavailableMessage(EnableProfileActivity.this);
-                }
+                });
             }
 
             @Override
@@ -360,39 +351,6 @@ public class EnableProfileActivity extends Activity {
         };
 
         androidForWorkAccountSupport.ensureWorkingEnvironment(callback);
-    }
-
-
-    class AndroidIdObserver extends ContentObserver {
-        public AndroidIdObserver(Handler handler) {
-            super(handler);
-        }
-
-        @Override
-        public void onChange(boolean selfChange, Uri uri) {
-            // note : it may happen that this code is called,
-            // but that the android id has not been set yet.
-            // So we should check if the android id is not null at this point.
-            // display the android id
-            String id = getGsfAndroidId(EnableProfileActivity.this);
-            Log.d(TAG, "android id: " + id);
-        }
-
-        // get the android id
-        private String getGsfAndroidId(Context context) {
-            Uri URI = Uri.parse("content://com.google.android.gsf.gservices");
-            String ID_KEY = "android_id";
-            String params[] = {ID_KEY};
-            Cursor c = context.getContentResolver().query(URI, null, null,
-                    params, null);
-            if (!c.moveToFirst() || c.getColumnCount() < 2)
-                return null;
-            try {
-                return Long.toHexString(Long.parseLong(c.getString(1)));
-            } catch (NumberFormatException e) {
-                return null;
-            }
-        }
     }
 
     @Override

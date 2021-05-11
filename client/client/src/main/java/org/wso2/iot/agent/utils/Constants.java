@@ -44,6 +44,7 @@ public class Constants {
     public static final boolean ACTIVATION_REQUIRED = BuildConfig.ACTIVATION_REQUIRED;
     public static final String ACTIVATION_TOKEN = BuildConfig.ACTIVATION_TOKEN;
     public static final String[] ACTIVATION_PROPERTIES = BuildConfig.ACTIVATION_PROPERTIES;
+    public static final boolean IS_ENROLLMENT_LOG_ENABLED = BuildConfig.IS_ENROLLMENT_LOG_ENABLED;
 
     public static final String DEVICE_ID_SOURCE = BuildConfig.DEVICE_ID_SOURCE;
 
@@ -210,6 +211,7 @@ public class Constants {
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
     public static final String SERVER_TIME_ENDPOINT = "/sync/time";
+    public static final String GOOGLE_ACCOUNT_UPDATE_ENDPOINT = "/google-account?status=";
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
@@ -334,6 +336,8 @@ public class Constants {
     public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
     public static final int GEOFENCE_OPERATION_REQUEST_CODE = 326;
     public static final int DEVICE_LOCATION_REQUEST_CODE = 327;
+    public static final int GOOGLE_ACCOUNT_INPROGRESS_CODE = 328;
+    public static final int GOOGLE_ACCOUNT_COMPLETED_CODE = 329;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -551,6 +555,9 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
+        public static final String CREATE_GOOGLE_ACCOUNT = "CREATE_GOOGLE_ACCOUNT";
+        public static final String SERVER_SYNCED_STATUS_NO = "NO";
+        public static final String SERVER_SYNCED_STATUS_YES = "YES";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -931,6 +938,8 @@ public class Constants {
         public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
 
         public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
+        public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
+        public static final String IS_GOOGLE_ACCOUNT_CREATED= "IS_GOOGLE_ACCOUNT_CREATED";
         public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
 
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
@@ -1129,6 +1138,8 @@ public class Constants {
     public static final String OPERATION_VALUE_PROGRESS = "IN_PROGRESS";
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
+    public static final String GOOGLE_ACCOUNT_CREATED = "GOOGLE_ACCOUNT_CREATED";
+    public static final String GOOGLE_ACCOUNT_INPROGRESS = "GOOGLE_ACCOUNT_INPROGRESS";
 
     //Operation Results
     public static final String OPERATION_TYPE = "type";

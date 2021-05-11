@@ -48,7 +48,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = DatabaseHelper.class.getSimpleName();
 
     private static final String DATABASE_NAME = "emm_db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Information related to the notification table
     private static final String CREATE_NOTIFICATION_TABLE = "CREATE TABLE IF NOT EXISTS " + Constants.NotificationTable.NAME +
@@ -60,6 +60,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                                                             Constants.NotificationTable.RESPONSE_TIME + " text)";
     private static final String DROP_NOTIFICATION_TABLE = "DROP TABLE IF EXISTS " + Constants.NotificationTable.NAME;
     private static final String DROP_APP_DATA_USAGE_TABLE = "DROP TABLE IF EXISTS APP_DATA_USAGE";
+    private static final String DROP_OPERATION_TABLE = "DROP TABLE IF EXISTS OPERATION";
 
     private static final String CREATE_APP_DATA_USAGE_TABLE = "CREATE TABLE IF NOT EXISTS APP_DATA_USAGE (" +
             "  package_name TEXT primary key, " +
@@ -88,6 +89,18 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             "  custom_total REAL " +
             ");";
 
+    private static final String CREATE_OPERATION_TABLE = "CREATE TABLE IF NOT EXISTS OPERATION (" +
+            "  id integer primary key, " +
+            "  operation_id TEXT, " +
+            "  operation_code TEXT, " +
+            "  operation_status TEXT, " +
+            "  operation_response TEXT, " +
+            "  payload TEXT, " +
+            "  server_update_status TEXT, " +
+            "  update_time REAL, " +
+            "  received_time REAL " +
+            ");";
+
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
@@ -100,6 +113,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(CREATE_NOTIFICATION_TABLE);
         db.execSQL(CREATE_APP_DATA_USAGE_TABLE);
         db.execSQL(CREATE_APP_SCREEN_USAGE_TABLE);
+        db.execSQL(CREATE_OPERATION_TABLE);
     }
 
     @Override
