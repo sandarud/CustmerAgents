@@ -118,6 +118,7 @@ public class Constants {
     public static final int APP_DOWNLOAD_TIMEOUT = 30 * 60 * 1000;
     public static final int APP_INSTALL_TIMEOUT = 10 * 60 * 1000;
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
+    public static final String SIM_CHANGED = "SIM_CHANGED";
     //Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
     public static final int APP_LOCK_TIME = 30 * 1000;

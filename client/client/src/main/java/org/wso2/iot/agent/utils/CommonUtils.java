@@ -1700,7 +1700,7 @@ public class CommonUtils {
         }
 
         @SuppressLint("SimpleDateFormat")
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String dateTime = dateFormat.format(new Date());
         if (CommonUtils.isSimAvailable(getApplicationContext())) {
             if (imsiNumber != null) {
