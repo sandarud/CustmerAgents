@@ -54,6 +54,7 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -61,6 +62,7 @@ import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
+import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -293,6 +295,16 @@ public class AgentForegroundService extends Service {
         wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
         wakeLock.acquire();
 
+        // Before the message syncing start, check if this service start up is happening as a
+        // result of an agent upgrade
+        int storedAgentVersion = Preference
+                .getInt(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+        if (storedAgentVersion != 0 &&  BuildConfig.VERSION_CODE > storedAgentVersion) {
+            Preference.removePreference(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+            Preference.putLong(this, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT, 0);
+            AppManagementRequestUtil.completeInstallation(this);
+        }
+
         //register the network callback to force connect to authorized wifi network connection
         registerNetworkCallbackMethod();
         mHandler = new Handler();
@@ -429,6 +441,11 @@ public class AgentForegroundService extends Service {
                 case Constants.PreferenceFlag.BLUETOOTH_RECEIVER_UNREGISTER_ACTION:
                     if (bluetoothStatusReceiver != null) {
                         unregisterReceiver(bluetoothStatusReceiver);
+                    }
+                    break;
+                case Constants.NOTIFY_APP_CHANGE:
+                    if (syncMessages != null) {
+                        requestImmediateSync();
                     }
                     break;
             }

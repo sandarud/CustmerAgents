@@ -1231,7 +1231,8 @@ public class CommonUtils {
      */
     public static void addRestrictionWithPreference(Context context, String preferenceName, String operationCode) {
         boolean isRestrictionSet = Preference.isValueInStringSet(context, preferenceName, operationCode);
-        if (isRestrictionSet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (isRestrictionSet && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
+                && CommonUtils.isDeviceOrProfileOwner(context)) {
             Log.i(TAG, "Adding back the temporally disabled restriction " + operationCode);
             CommonUtils.getDevicePolicyManager(context)
                     .addUserRestriction(CommonUtils

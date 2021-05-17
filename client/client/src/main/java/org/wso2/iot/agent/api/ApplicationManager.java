@@ -59,6 +59,7 @@ import com.android.volley.VolleyError;
 import com.android.volley.toolbox.HttpHeaderParser;
 
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.beans.AppInstallRequest;
@@ -305,9 +306,9 @@ public class ApplicationManager {
     }
 
     public void triggerInstallation(Uri fileUri) throws AndroidAgentException {
+        Preference.putLong(context, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT,
+                Calendar.getInstance().getTimeInMillis());
         if (Constants.SYSTEM_APP_ENABLED) {
-            Preference.putLong(context, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT,
-                    Calendar.getInstance().getTimeInMillis());
             CommonUtils.callSystemApp(context, Constants.Operation.SILENT_INSTALL_APPLICATION, "",
                     fileUri.toString());
         } else {
@@ -472,6 +473,10 @@ public class ApplicationManager {
         }
         if (packageName != null) {
             Preference.putString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP, packageName);
+            if (Constants.AGENT_PACKAGE.equals(packageName)) {
+                Preference.putInt(context, Constants.PreferenceFlag.IS_AGENT_UPGRADING, BuildConfig
+                        .VERSION_CODE);
+            }
         } else {
             Preference.removePreference(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP);
         }
@@ -770,23 +775,25 @@ public class ApplicationManager {
     }
 
     public Operation getApplicationStatus(Operation operation, String status, String message) {
+        String packageName = " " + Preference.getString(context, Constants.PreferenceFlag
+                .CURRENT_INSTALLING_APP);
         switch (status) {
             case Constants.AppState.DOWNLOAD_STARTED:
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                 operation.setOperationResponse(Preference.getString(context,
-                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS));
+                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS) + packageName);
                 break;
             case Constants.AppState.DOWNLOAD_RETRY:
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                operation.setOperationResponse(message);
+                operation.setOperationResponse(message + packageName);
                 break;
             case Constants.AppState.DOWNLOAD_COMPLETED:
                 operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                operation.setOperationResponse("Application download completed");
+                operation.setOperationResponse("Application download completed" + packageName);
                 break;
             case Constants.AppState.INSTALLED:
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                operation.setOperationResponse("Application installation completed");
+                operation.setOperationResponse("Application installation completed" + packageName);
                 break;
             case Constants.AppState.UNINSTALLED:
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -838,6 +845,7 @@ public class ApplicationManager {
         // Enqueue a new download and same the referenceId
         if (downloadManager != null) {
             downloadReference = downloadManager.enqueue(request);
+            Preference.putLong(context, Constants.PreferenceFlag.DOWNLOAD_REFERENCE, downloadReference);
         } else {
             Log.e(TAG, "Download manager unavailable");
             return;
