@@ -35,9 +35,11 @@ import android.util.Log;
 
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.ApplicationStateListenerService;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -66,10 +68,8 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.i(TAG, "Silent app install result received");
             Bundle extras = intent.getExtras();
             if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
-                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
-                        Constants.Operation.DISALLOW_INSTALL_APPS);
-                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                        Constants.AppState.INSTALLED);
+                AppManagementRequestUtil.completeInstallation(context);
+                notifyServer(context);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appInstaller = new Intent(context, BackgroundActivity.class);
                 appInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
@@ -91,6 +91,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                 }
                 updateAppDrawer(context, extras.getString(Constants.EXTRA_PACKAGE_NAME),
                         intent.getAction());
+                notifyServer(context);
             }
         } else if (Constants.APPLICATION_PACKAGE_UNINSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
@@ -115,6 +116,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                     CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
                             Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
                 }
+                notifyServer(context);
             } else if (PackageInstaller.STATUS_PENDING_USER_ACTION == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
                 Intent appUnInstaller = new Intent(context, BackgroundActivity.class);
                 appUnInstaller.putExtra(Intent.EXTRA_INTENT, (Bundle) intent.getParcelableExtra(Intent.EXTRA_INTENT));
@@ -150,6 +152,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
                 }
                 updateAppDrawer(context, extras.getString(Constants.EXTRA_PACKAGE_NAME),
                         intent.getAction());
+                notifyServer(context);
             }
         } if (Constants.VPN_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
@@ -169,6 +172,12 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
         } else {
             Log.w(TAG, "Invalid app state intent");
         }
+    }
+
+    private void notifyServer(Context context) {
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.NOTIFY_APP_CHANGE);
+        context.startService(serviceIntent);
     }
 
     private void updateAppDrawer(Context context, String packageName, String action) {

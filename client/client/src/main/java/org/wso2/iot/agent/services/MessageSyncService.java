@@ -521,10 +521,6 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                             Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS, null);
                     Log.e(TAG, "Clearing previous app installation request " + appInstallOperationId +
                             " as it is not responsive.");
-                } else if (installInitiatedAt == 0) {
-                    // Setting installation initiated timestamp as it is not set already.
-                    Preference.putLong(this, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT,
-                            Calendar.getInstance().getTimeInMillis());
                 }
             }
 

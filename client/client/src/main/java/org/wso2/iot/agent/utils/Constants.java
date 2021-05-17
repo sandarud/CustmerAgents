@@ -289,6 +289,7 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
     public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
+    public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
 
     /**
      * Device certificates.
@@ -941,6 +942,8 @@ public class Constants {
         public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
         public static final String IS_GOOGLE_ACCOUNT_CREATED= "IS_GOOGLE_ACCOUNT_CREATED";
         public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
+        public static final String IS_AGENT_UPGRADING = "IS_AGENT_UPGRADING";
+        public static final String DOWNLOAD_REFERENCE = "DOWNLOAD_REFERENCE";
 
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
 
