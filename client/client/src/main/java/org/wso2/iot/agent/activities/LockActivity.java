@@ -18,16 +18,14 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
-import android.app.admin.DevicePolicyManager;
+import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CountDownTimer;
-import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -37,7 +35,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.CheckRestriction;
+import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -55,8 +56,10 @@ public class LockActivity extends Activity {
     private ResponseReceiver receiver;
     private int lockTime ;
     private Button exitLockButton ;
+    private Button btnAck ;
     private TextView countDown;
     private  int LOCK_TIMER_INCREMENT = 1000 * 30;
+    private static final int DEFAULT_VALUE = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +70,7 @@ public class LockActivity extends Activity {
         setContentView(R.layout.activity_lock);
         lockTime = Preference.getInt(this, Constants.PreferenceFlag.DEVICE_LOCK_TIME);
         countDown = findViewById(R.id.countDown);
+        btnAck = findViewById(R.id.btn_ack);
 
         IntentFilter filter = new IntentFilter();
         filter.addAction(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
@@ -105,12 +109,34 @@ public class LockActivity extends Activity {
             } else if (Constants.DISALLOW_RESTRICTED_SIM.
                     equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                 adminMessage.setText(getResources().getString(R.string.txt_change_restricted_sim));
+            } else if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.
+                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                adminMessage.setText(intent.getStringExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE));
+                countDown.setText(intent.getStringExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT));
+                btnAck.setVisibility(View.VISIBLE);
             }
         }
         exitLockButton.setOnClickListener(V -> {
             Intent restrictionIntent = new Intent(getApplicationContext(), CheckRestriction.class);
             startService(restrictionIntent);
             Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, false);
+            Toast.makeText(LockActivity.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
+            Log.i(TAG, "Lock task disabled");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                stopLockTask();
+            }
+            finish();
+        });
+        btnAck.setOnClickListener(V -> {
+            int operationId = Preference.getInt(getApplicationContext(),Constants.PRIORITIZED_NOTIFICATION_OP_ID);
+            NotificationService.getInstance(getApplicationContext()).updateNotification(operationId); // updating notification state to DISMISSED
+            NotificationManager notificationManager = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+            if (notificationManager != null) {
+                notificationManager.cancel(operationId);
+            }
+            Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, false);
+            Preference.removePreference(LockActivity.this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE);
+            Preference.removePreference(LockActivity.this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA);
             Toast.makeText(LockActivity.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
             Log.i(TAG, "Lock task disabled");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

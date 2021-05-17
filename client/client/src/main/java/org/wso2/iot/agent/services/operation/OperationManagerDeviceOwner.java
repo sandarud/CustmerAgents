@@ -25,6 +25,7 @@ package org.wso2.iot.agent.services.operation;
 
 import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -43,16 +44,19 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.AirplaneModeChangeReceiver;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.OperationDBService;
+import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.ServiceResultCallback;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -68,28 +72,66 @@ public class OperationManagerDeviceOwner extends OperationManager {
     private static final String TAG = OperationManagerDeviceOwner.class.getSimpleName();
     private final NotificationService notificationService;
     private static final String STATUS = "status";
+    private final DevicePolicyManager devicePolicyManager;
+    private final ComponentName cdmDeviceAdmin;
+    private final Context context;
 
     @SuppressWarnings("WeakerAccess") //This operation manager should be able to use outside from the package.
     public OperationManagerDeviceOwner(Context context) {
         super(context);
         notificationService = super.getNotificationService();
+        this.devicePolicyManager =
+                (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        this.cdmDeviceAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+        this.context = context;
+
     }
 
     @Override
     public void displayNotification(Operation operation) throws AndroidAgentException {
         try {
-            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-            operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
-            getResultBuilder().build(operation);
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
             String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
             String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
+                if (inputData.has(Constants.INTENT_EXTRA_IS_PRIORITIZED_MESSAGE) &&
+                        inputData.getBoolean(Constants.INTENT_EXTRA_IS_PRIORITIZED_MESSAGE)) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                        if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                            Preference.putString(context,
+                                    Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE, messageTitle);
+                            Preference.putString(context,
+                                    Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA, messageText);
+                            Preference.putString(context,
+                                    Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                            // Setting Agent App to Lock Task mode
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+                            }
+                            Log.w(TAG, "Device Locked");
+                            Preference.putBoolean(getContext().getApplicationContext(),
+                                    Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                            Preference.putInt(getContext().getApplicationContext(),Constants.PRIORITIZED_NOTIFICATION_OP_ID,
+                                    operation.getId());
+                            Intent lockIntent = new Intent(getContext().getApplicationContext(), LockActivity.class);
+                            lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                    Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                            lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, messageText);
+                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE, messageTitle);
+                            getContext().getApplicationContext().startActivity(lockIntent);
+                        }
+                    }
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
+                getResultBuilder().build(operation);
                 //adding notification to the db
                 notificationService.addNotification(operation.getId(), messageTitle, messageText, Notification.Status.RECEIVED);
                 notificationService.showNotification(operation.getId(), messageTitle, messageText);
+
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Message title/text is empty. Please retry with valid inputs";

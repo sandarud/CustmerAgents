@@ -1718,7 +1718,6 @@ public class CommonUtils {
                     } catch (AndroidAgentException e) {
                         Log.e(TAG, e.getMessage(), e);
                     }
-
                     Set<String> simData = new HashSet<>();
                     if (!Preference.hasPreferenceKey(context, Constants.Device.SIM_CHANGE_HISTORY)) {
                         simData.add(newSimData.toString());
