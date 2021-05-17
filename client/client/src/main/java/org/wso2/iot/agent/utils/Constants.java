@@ -291,6 +291,7 @@ public class Constants {
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
     public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
     public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
+    public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
 
     /**
      * Device certificates.
@@ -1115,6 +1116,10 @@ public class Constants {
     public static final String FROM_ACTIVITY_NAME = "from_activity_name";
     public static final String INTENT_EXTRA_REG_ID = "regid";
     public static final String INTENT_EXTRA_MESSAGE_TITLE = "messageTitle";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE = "INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA = "INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA";
+    public static final String INTENT_EXTRA_IS_PRIORITIZED_MESSAGE = "isPrioritizedMessage";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE = "INTENT_EXTRA_PRIORITIZED_MESSAGE";
     public static final String INTENT_EXTRA_OPERATION_ID = "id";
     public static final String INTENT_EXTRA_OPERATION_PAYLOAD = "payload";
     public static final String INTENT_EXTRA_REFRESH_REG_FLAG = "freshRegFlag";

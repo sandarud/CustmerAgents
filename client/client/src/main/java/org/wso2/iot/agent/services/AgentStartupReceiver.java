@@ -148,6 +148,16 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                     } else if (Constants.DISALLOW_RESTRICTED_SIM.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+                    } else if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                        if (Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE) &&
+                                Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA)) {
+                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
+                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE));
+                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
+                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA));
+                        }
                     }
                 }
                 lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
