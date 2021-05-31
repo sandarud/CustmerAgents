@@ -385,7 +385,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getApplicationList(org.wso2.iot.agent.beans.Operation operation,
+                            boolean buildOperation) throws AndroidAgentException {
         ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
@@ -406,13 +407,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error in parsing application list.");
-                resultBuilder.build(operation);
+                if (buildOperation) {
+                    resultBuilder.build(operation);
+                }
                 throw new AndroidAgentException("Invalid JSON format.", e);
             }
         }
         operation.setOperationResponse(result.toString());
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        resultBuilder.build(operation);
+        if (buildOperation) {
+            resultBuilder.build(operation);
+        }
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Application list sent");

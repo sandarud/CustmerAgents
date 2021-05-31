@@ -595,6 +595,21 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 Preference.removePreference(this, Constants.FileTransfer.FILE_DOWNLOAD_ID);
             }
 
+            if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag
+                    .CHANGE_OF_INSTALLED_APPS)) {
+                Operation reactiveAppList = new Operation();
+                reactiveAppList.setCode(Constants.Operation.REACTIVE_APPLICATION_LIST);
+                reactiveAppList.setId(-1);
+                operationProcessor.doTask(reactiveAppList);
+                if (Constants.OPERATION_VALUE_COMPLETED.equals(reactiveAppList.getStatus())) {
+                    if (replyPayload == null) {
+                        replyPayload = new ArrayList<>();
+                    }
+                    replyPayload.add(reactiveAppList);
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceFlag
+                            .CHANGE_OF_INSTALLED_APPS, false);
+                }
+            }
             requestParams = mapper.writeValueAsString(replyPayload);
         } catch (Exception e) {
             Log.e(TAG, "Issue in getting messages", e);

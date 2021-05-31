@@ -561,6 +561,7 @@ public class Constants {
         public static final String CREATE_GOOGLE_ACCOUNT = "CREATE_GOOGLE_ACCOUNT";
         public static final String SERVER_SYNCED_STATUS_NO = "NO";
         public static final String SERVER_SYNCED_STATUS_YES = "YES";
+        public static final String REACTIVE_APPLICATION_LIST = "REACTIVE_APPLICATION_LIST";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -948,6 +949,7 @@ public class Constants {
         public static final String DOWNLOAD_REFERENCE = "DOWNLOAD_REFERENCE";
 
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
+        public static final String CHANGE_OF_INSTALLED_APPS = "CHANGE_OF_INSTALLED_APPS";
 
         private PreferenceFlag() {
             throw new AssertionError();
