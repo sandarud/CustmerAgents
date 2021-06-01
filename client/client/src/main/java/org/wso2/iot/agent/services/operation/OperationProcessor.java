@@ -165,6 +165,9 @@ public class OperationProcessor {
                 case Constants.Operation.UNMANAGED_APP_UNINSTALL:
                     operationManager.uninstallApplication(operation);
                     break;
+                case Constants.Operation.CLEAR_APPLICATION_DATA:
+                    operationManager.clearApplicationData(operation);
+                    break;
                 case Constants.Operation.ENCRYPT_STORAGE:
                     operationManager.encryptStorage(operation);
                     break;

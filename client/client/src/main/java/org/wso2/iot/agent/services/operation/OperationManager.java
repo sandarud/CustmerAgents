@@ -79,6 +79,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -233,6 +234,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /* Retrieve resultBuilder. */
     ResultPayload getResultBuilder() {
         return resultBuilder;
+    }
+
+    public void buildErrorPayload(Operation operation, String message) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse(message);
+        getResultBuilder().build(operation);
+    }
+
+    public void buildSuccessPayload(Operation operation, String message) {
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        operation.setOperationResponse(message);
+        getResultBuilder().build(operation);
     }
 
     /* Retrieve devicePolicyManager. */
@@ -1025,6 +1038,59 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
         resultBuilder.build(operation);
+    }
+
+    /**
+     * Clear application user data
+     *
+     * @param operation - Operation object.
+     */
+    public void clearApplicationData(Operation operation) throws AndroidAgentException {
+        String packageName;
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Clear application data started. Payload - " +
+                    operation.getPayLoad().toString());
+        }
+        if (CommonUtils.isDeviceOrProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
+                operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                getResultBuilder().build(operation);
+
+                packageName = appData.getString(Constants.APP_IDENTIFIER);
+                if (StringUtils.isEmpty(packageName)) {
+                    buildErrorPayload(operation, "The package name not specified");
+                } else {
+                    if (Constants.AGENT_PACKAGE.equals(packageName)) {
+                        buildErrorPayload(operation, "Cannot clear agent's data");
+                    } else {
+                        DevicePolicyManager.OnClearApplicationUserDataListener
+                                listener = new DevicePolicyManager.OnClearApplicationUserDataListener() {
+                            @Override
+                            public void onApplicationUserDataCleared(String packageName, boolean succeeded) {
+                                buildSuccessPayload(operation, "Cleared data of package " + packageName);
+                            }
+                        };
+                        getDevicePolicyManager().clearApplicationUserData(
+                                getCdmDeviceAdmin(),
+                                packageName,
+                                context.getMainExecutor(),
+                                listener);
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Clear application data started");
+                        }
+                    }
+                }
+            } catch (JSONException e) {
+                buildErrorPayload(operation, "Error in parsing APPLICATION payload.");
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            } catch (SecurityException e) {
+                buildErrorPayload(operation, "Admin should be device owner / profile owner");
+                throw new AndroidAgentException("Admin is not the device owner.", e);
+            }
+        } else {
+            buildErrorPayload(operation, "Unsupported operation.");
+        }
     }
 
     @Override
