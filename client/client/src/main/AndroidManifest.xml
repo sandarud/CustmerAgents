@@ -346,6 +346,10 @@
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <activity
+            android:name=".activities.FullScreenNotification"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+        <activity
             android:name=".activities.KioskMultipleUserAuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 

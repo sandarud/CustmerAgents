@@ -35,7 +35,7 @@ public class SimChangeListener extends BroadcastReceiver {
                     @Override
                     public void run() {
                         Preference.putBoolean(context, Constants.SIM_CHANGED, true);
-                        Log.d(TAG, "Check sim card violation");
+                        Log.d(TAG, "Check SIM card violation");
                         CommonUtils.checkSimViolation(context);
                     }
                 }, 10000);
