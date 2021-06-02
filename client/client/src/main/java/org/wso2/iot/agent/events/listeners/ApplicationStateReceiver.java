@@ -175,6 +175,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
     }
 
     private void notifyServer(Context context) {
+        Preference.putBoolean(context, Constants.PreferenceFlag.CHANGE_OF_INSTALLED_APPS, true);
         Intent serviceIntent = new Intent(context, AgentForegroundService.class);
         serviceIntent.setAction(Constants.NOTIFY_APP_CHANGE);
         context.startService(serviceIntent);

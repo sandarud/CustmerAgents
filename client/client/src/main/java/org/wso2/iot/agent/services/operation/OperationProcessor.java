@@ -106,7 +106,9 @@ public class OperationProcessor {
                     operationManager.getLocationInfo(operation);
                     break;
                 case Constants.Operation.APPLICATION_LIST:
-                    operationManager.getApplicationList(operation);
+                    operationManager.getApplicationList(operation, true);
+                case Constants.Operation.REACTIVE_APPLICATION_LIST:
+                    operationManager.getApplicationList(operation, false);
                     break;
                 case Constants.Operation.APP_USAGE:
                     operationManager.setAppDataUsage(operation.getPayLoad().toString(), true);
