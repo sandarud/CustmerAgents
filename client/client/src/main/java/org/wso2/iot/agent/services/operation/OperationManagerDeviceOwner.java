@@ -44,6 +44,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -115,7 +116,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
                                     Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
                             Preference.putInt(getContext().getApplicationContext(),Constants.PRIORITIZED_NOTIFICATION_OP_ID,
                                     operation.getId());
-                            Intent lockIntent = new Intent(getContext().getApplicationContext(), LockActivity.class);
+                            Intent lockIntent = new Intent(getContext().getApplicationContext(), FullScreenNotification.class);
                             lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
                                     Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
                             lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -411,4 +411,5 @@
     <string name="msg_geofence_enter">ジオフェンスに入った</string>
     <string name="title_geofence_exit">ジオフェンスを終了しました</string>
     <string name="msg_geofence_exit">ジオフェンスを出ました</string>
+    <string name="btn_acknowledged">"認めた "</string>
 </resources>

@@ -38,6 +38,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.beans.Operation;
@@ -115,7 +116,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
-            // Check if user has changed the sim card while device off
+            // Check if user has changed the SIM card while device off
             CommonUtils.checkSimViolation(context);
 
             if(Preference.getBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
@@ -139,24 +140,35 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                     if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
                     } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
                     } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
                     } else if (Constants.DISALLOW_RESTRICTED_SIM.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
                     } else if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.equals
                             (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                        Intent notificationLockIntent = new Intent(context, FullScreenNotification.class);
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
                         if (Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE) &&
                                 Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA)) {
-                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
+                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
                                     Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE));
-                            lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
+                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
                                     Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA));
+                            notificationLockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(notificationLockIntent);
                         }
                     }
                 }
