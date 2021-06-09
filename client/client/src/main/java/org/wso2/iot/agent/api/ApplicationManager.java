@@ -122,46 +122,50 @@ public class ApplicationManager {
                     DownloadManager.EXTRA_DOWNLOAD_ID, 0);
 
             if (downloadReference == referenceId) {
-                downloadReference = -1;
-                String downloadDirectoryPath = Environment.getExternalStoragePublicDirectory(Environment.
-                        DIRECTORY_DOWNLOADS).getPath();
-                String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
-                        Constants.APP_FILE_SUFFIX;
-                if (Constants.OWNERSHIP_COSU
-                        .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-                    fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
-                }
-                File file = new File(downloadDirectoryPath, fileName);
-                if (file.exists()) {
-                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                            Constants.AppState.DOWNLOAD_COMPLETED);
-                    PackageManager pm = context.getPackageManager();
-                    PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + fileName,
-                            PackageManager.GET_ACTIVITIES);
-                    if (info != null && info.packageName != null) {
-                        Preference.putString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP,
-                                info.packageName);
-                    }
-                    Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_FILE,
-                            fileName);
-                    try {
-                        triggerInstallation(Uri.fromFile(new File(downloadDirectoryPath + File.separator +
-                                fileName)));
-                    } catch (AndroidAgentException e) {
-                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                                Constants.AppState.INSTALL_FAILED);
-                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                                e.getMessage());
-                    }
-                } else {
-                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                            Constants.AppState.DOWNLOAD_FAILED);
-                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                            "App file creation failed on the device.");
-                }
+                verifyDownload(context);
             }
         }
     };
+
+    private void verifyDownload(Context context) {
+        downloadReference = -1;
+        String downloadDirectoryPath = Environment.getExternalStoragePublicDirectory(Environment.
+                DIRECTORY_DOWNLOADS).getPath();
+        String fileName = Preference.getInt(context, Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID) +
+                Constants.APP_FILE_SUFFIX;
+        if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+            fileName = Preference.getString(context, Constants.COSU_APP_FILE_NAME);
+        }
+        File file = new File(downloadDirectoryPath, fileName);
+        if (file.exists()) {
+            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                    Constants.AppState.DOWNLOAD_COMPLETED);
+            PackageManager pm = context.getPackageManager();
+            PackageInfo info = pm.getPackageArchiveInfo(downloadDirectoryPath + File.separator + fileName,
+                    PackageManager.GET_ACTIVITIES);
+            if (info != null && info.packageName != null) {
+                Preference.putString(context, Constants.PreferenceFlag.CURRENT_INSTALLING_APP,
+                        info.packageName);
+            }
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_INSTALLED_FILE,
+                    fileName);
+            try {
+                triggerInstallation(Uri.fromFile(new File(downloadDirectoryPath + File.separator +
+                        fileName)));
+            } catch (AndroidAgentException e) {
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                        Constants.AppState.INSTALL_FAILED);
+                Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                        e.getMessage());
+            }
+        } else {
+            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                    Constants.AppState.DOWNLOAD_FAILED);
+            Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                    "App file creation failed on the device.");
+        }
+    }
 
     public ApplicationManager(Context context) {
         this.context = context;
@@ -865,39 +869,54 @@ public class ApplicationManager {
                 DownloadManager.Query query = new DownloadManager.Query();
                 query.setFilterById(downloadReference);
                 Cursor cursor = downloadManager.query(query);
-                cursor.moveToFirst();
-                int bytesDownloaded = cursor.getInt(cursor.getColumnIndex(DownloadManager.
-                        COLUMN_BYTES_DOWNLOADED_SO_FAR));
-                int bytesTotal = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
-                if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
-                        STATUS_SUCCESSFUL) {
-                    downloading = false;
-                }
-                if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
-                        STATUS_FAILED) {
-                    downloading = false;
-                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
-                            Constants.AppState.DOWNLOAD_FAILED);
-                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
-                            "App download failed due to a connection issue.");
-                }
-                int downloadProgress = 0;
-                if (bytesTotal > 0) {
-                    downloadProgress = (int) ((bytesDownloaded * 100L) / bytesTotal);
-                }
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Downloaded: " + bytesDownloaded + " bytes");
-                    Log.d(TAG, "Downloading progress: " + downloadProgress + " %");
-                }
+                if (cursor!= null && cursor.moveToFirst()) {
+                    int bytesDownloaded = cursor.getInt(cursor.getColumnIndex(DownloadManager.
+                            COLUMN_BYTES_DOWNLOADED_SO_FAR));
+                    int bytesTotal = cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+                    if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
+                            STATUS_SUCCESSFUL) {
+                        downloading = false;
+                    }
+                    if (cursor.getInt(cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)) == DownloadManager.
+                            STATUS_FAILED) {
+                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                                Constants.AppState.DOWNLOAD_FAILED);
+                        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                                "App download failed due to a connection issue.");
+                        downloadReference = -1;
+                        return;
+                    }
+                    int downloadProgress = 0;
+                    if (bytesTotal > 0) {
+                        downloadProgress = (int) ((bytesDownloaded * 100L) / bytesTotal);
+                    }
+                    if (Constants.DEBUG_MODE_ENABLED) {
+                        Log.d(TAG, "Downloaded: " + bytesDownloaded + " bytes");
+                        Log.d(TAG, "Downloading progress: " + downloadProgress + " %");
+                    }
 
-                Preference.putString(context,
-                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
-                        downloadProgress + "% downloaded");
-                cursor.close();
-                try {
-                    Thread.sleep(1000);
-                } catch (InterruptedException e) {
-                    Log.e(TAG, "Download manager monitoring interrupted.", e);
+                    Preference.putString(context,
+                            Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS,
+                            downloadProgress + "% downloaded");
+                    cursor.close();
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException e) {
+                        Log.e(TAG, "Download manager monitoring interrupted.", e);
+                    }
+                } else if (cursor == null) {
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                                Constants.AppState.DOWNLOAD_FAILED);
+                    Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_FAILED_MESSAGE,
+                                "App download reference lost by download manager.");
+                    downloadReference = -1;
+                    return;
+                } else {
+                    Log.w(TAG, "Download reference no longer exists. " +
+                            "This could be due to failed download or completed one.");
+                    // Checking file is downloaded. If so proceed with the installation. Otherwise we can say FNF
+                    verifyDownload(context);
+                    return;
                 }
             }
             Preference.putString(context,
