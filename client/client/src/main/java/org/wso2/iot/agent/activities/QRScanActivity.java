@@ -181,7 +181,7 @@ public class QRScanActivity extends AppCompatActivity {
             scanIntegrator.setPrompt("Scan");
             scanIntegrator.setBeepEnabled(true);
             scanIntegrator.setCameraId(0);
-            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
+            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
             scanIntegrator.setOrientationLocked(false);
             scanIntegrator.setBarcodeImageEnabled(true);
             scanIntegrator.initiateScan();

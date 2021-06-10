@@ -25,6 +25,7 @@ package org.wso2.iot.agent.services;
 
 import android.Manifest;
 import android.accounts.Account;
+import android.annotation.NonNull;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -51,7 +52,9 @@ import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
-import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -913,17 +916,19 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                 Log.e(TAG, "Error while sending registration Id");
             }
         } else {
-            FirebaseInstanceId.getInstance()
-                    .getInstanceId().addOnSuccessListener(instanceIdResult -> {
-                String token1 = instanceIdResult.getToken();
-                Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
-                try {
-                    sendRegistrationId();
-                } catch (AndroidAgentException e) {
-                    Log.e(TAG, "Error while sending registration Id");
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                if(task.isComplete()){
+                    String token1 = task.getResult();
+                    Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
+                    try {
+                        sendRegistrationId();
+                    } catch (AndroidAgentException e) {
+                        Log.e(TAG, "Error while sending registration Id");
+                    }
                 }
-            }).addOnFailureListener(e -> {
-                Log.w(TAG, "Registration Id is not available during auto enrollment.", e);
+            });
+            FirebaseMessaging.getInstance().getToken().addOnFailureListener(task -> {
+                Log.w(TAG, "Registration Id is not available during auto enrollment.", task.fillInStackTrace());
                 completePreviousFirmwareUpgrades();
             });
         }

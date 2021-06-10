@@ -23,17 +23,20 @@
 
 package org.wso2.iot.agent.services;
 
-import android.annotation.NonNull;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.os.IBinder;
+import android.os.RemoteException;
 import android.util.Log;
+
+import androidx.annotation.NonNull;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -44,7 +47,7 @@ import org.wso2.iot.agent.utils.Preference;
 public class FCMMessagingService extends FirebaseMessagingService {
 
     private static final String TAG = FCMMessagingService.class.getName();
-    private volatile AgentForegroundService agentForegroundService;
+    private volatile IAgentServiceInterface agentForegroundService;
     private volatile boolean mServiceBound = false;
     private Intent agentServiceIntent;
 
@@ -57,8 +60,7 @@ public class FCMMessagingService extends FirebaseMessagingService {
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            AgentForegroundService.LocalBinder localBinder = (AgentForegroundService.LocalBinder) service;
-            agentForegroundService = localBinder.getService();
+            agentForegroundService = IAgentServiceInterface.Stub.asInterface((IBinder) service);
             mServiceBound = true;
         }
     };
@@ -109,7 +111,11 @@ public class FCMMessagingService extends FirebaseMessagingService {
     private synchronized void syncMessages() {
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             if (mServiceBound) {
-                agentForegroundService.requestImmediateSync();
+                try {
+                    agentForegroundService.requestImmediateSync();
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Remote exception thrown for agent foreground service.", e);
+                }
             } else {
                 bindService(agentServiceIntent, mServiceConnection, Context.BIND_AUTO_CREATE);
                 syncMessages();

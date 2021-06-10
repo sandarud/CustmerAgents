@@ -49,7 +49,7 @@ import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
-import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.AgentLogSender;
@@ -60,6 +60,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AndroidIdChangeObserver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
+import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.ServiceResultCallback;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -519,16 +520,18 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 					getResources().getString(R.string.dialog_configuring_fcm),
 					null);
 			Log.i(TAG, "FCM registration initiated.");
-			FirebaseInstanceId.getInstance().getInstanceId()
-					.addOnSuccessListener(RegistrationActivity.this, instanceIdResult -> {
-						String token1 = instanceIdResult.getToken();
-						Preference.putString(context, Constants.FCM_REG_ID, token1);
-						CommonDialogUtils.stopProgressDialog(progressDialog);
-						createGoogleAccount();
-					}).addOnFailureListener(RegistrationActivity.this, e -> {
-						Log.w(TAG, "Registration Id is not available during enrollment.", e);
-						displayFCMServicesError();
-					});
+			FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+				if(task.isComplete()){
+					String token1 = task.getResult();
+					Preference.putString(context, Constants.FCM_REG_ID, token1);
+					CommonDialogUtils.stopProgressDialog(progressDialog);
+					createGoogleAccount();
+				}
+			});
+			FirebaseMessaging.getInstance().getToken().addOnFailureListener(task -> {
+				Log.w(TAG, "Registration Id is not available during enrollment.", task.fillInStackTrace());
+				displayFCMServicesError();
+			});
 		}
 	}
 

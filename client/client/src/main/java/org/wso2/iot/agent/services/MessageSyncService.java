@@ -34,6 +34,7 @@ import android.content.ServiceConnection;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -45,6 +46,7 @@ import com.google.gson.Gson;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
@@ -87,7 +89,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private boolean isUpgradeTriggered = false;
     private boolean isEnterpriseWipeTriggered = false;
     private volatile List<Operation> replyPayload;
-    private volatile AgentForegroundService agentForegroundService;
+    private volatile IAgentServiceInterface agentForegroundService;
     private volatile boolean mServiceBound = false;
 
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
@@ -99,8 +101,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            AgentForegroundService.LocalBinder localBinder = (AgentForegroundService.LocalBinder) service;
-            agentForegroundService = localBinder.getService();
+            agentForegroundService = IAgentServiceInterface.Stub.asInterface((IBinder) service);
             mServiceBound = true;
         }
     };
@@ -157,13 +158,21 @@ public class MessageSyncService extends Service implements APIResultCallBack {
         if (requireImmediateSyncing) {
             Log.d(TAG, "Restarting to send quick update of received pending operations.");
             if (mServiceBound) {
-                agentForegroundService.requestImmediateSync();
+                try {
+                    agentForegroundService.requestImmediateSync();
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Remote exception thrown for agentForegroundService.requestImmediateSync", e);
+                }
             }
         } else {
             updateOperationStatus();
             Log.i(TAG, "Stopping sync");
             if (mServiceBound) {
-                agentForegroundService.endSync();
+                try {
+                    agentForegroundService.endSync();
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Remote exception thrown for agentForegroundService.endSync", e);
+                }
             }
         }
     }
@@ -796,7 +805,11 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         }
                         Preference.removePreference(this, Constants.TOKEN_EXPIRED);
                         if (mServiceBound) {
-                            agentForegroundService.requestImmediateSync();
+                            try {
+                                agentForegroundService.requestImmediateSync();
+                            } catch (RemoteException e) {
+                                Log.e(TAG, "Remote exception thrown for agentForegroundService.requestImmediateSync", e);
+                            }
                         }
                     }
                 } else if (Constants.Status.AUTHENTICATION_FAILED.equals(responseStatus) &&
@@ -806,7 +819,11 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         Log.i(TAG, "Requesting credentials to obtain new token pair.");
 
                         if (mServiceBound) {
-                            agentForegroundService.stopAgentService();
+                            try {
+                                agentForegroundService.stopAgentService();
+                            } catch (RemoteException e) {
+                                Log.e(TAG, "Remote exception thrown for agentForegroundService.stopAgentService", e);
+                            }
                             unbindService(mServiceConnection);
                             mServiceBound = false;
                         }

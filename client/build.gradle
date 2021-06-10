@@ -28,9 +28,9 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.2'
-        classpath 'com.google.gms:google-services:4.3.5'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.5.2'
+        classpath 'com.android.tools.build:gradle:4.2.1'
+        classpath 'com.google.gms:google-services:4.3.8'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.7.0'
     }
 }
 
@@ -41,8 +41,8 @@ allprojects {
     // aa - Agent patch version
     // version code has following format, yyxffppaa
     //                         xffppaa
-    ext.versionCode = { return 4100001 }
-    ext.versionName = { return "4.1.0.1" }
+    ext.versionCode = { return 404010025 }
+    ext.versionName = { return "4.01.00.25" }
     repositories {
         google()
         jcenter()
