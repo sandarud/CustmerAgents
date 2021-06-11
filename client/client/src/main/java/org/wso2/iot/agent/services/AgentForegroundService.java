@@ -42,7 +42,6 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
-import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -55,6 +54,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -79,7 +79,6 @@ public class AgentForegroundService extends Service {
     private static final String TAG = AgentForegroundService.class.getSimpleName();
     private static final int SERVICE_ID = 1;
 
-    private final IBinder mBinder = new AgentForegroundService.LocalBinder();
     private volatile boolean isServiceRunning = false;
     private boolean enrollmentServiceBound = false;
     private boolean unenrollmentServiceBound = false;
@@ -489,7 +488,22 @@ public class AgentForegroundService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        return mBinder;
+        return new IAgentServiceInterface.Stub() {
+            @Override
+            public void requestImmediateSync() throws RemoteException {
+                AgentForegroundService.this.requestImmediateSync();
+            }
+
+            @Override
+            public void stopAgentService() throws RemoteException {
+                AgentForegroundService.this.stopAgentService();
+            }
+
+            @Override
+            public void endSync() throws RemoteException {
+                AgentForegroundService.this.endSync();
+            }
+        };
     }
 
     @Override
@@ -584,11 +598,6 @@ public class AgentForegroundService extends Service {
         getApplicationContext().startActivity(lockIntent);
     }
 
-    public class LocalBinder extends Binder {
-        public AgentForegroundService getService() {
-            return AgentForegroundService.this;
-        }
-    }
     public static ComponentName getComponentName(Context context) {
         return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
     }

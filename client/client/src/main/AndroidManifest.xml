@@ -451,8 +451,8 @@
             android:name=".services.CheckRestriction"
             android:enabled="true" />
         <service
-                android:name=".services.OptimizedLocationService"
-                android:enabled="true" />
+            android:name=".services.OptimizedLocationService"
+            android:enabled="true" />
         <service
             android:name=".services.GestureDispatchService"
             android:label="@string/accessibility_service_label"
