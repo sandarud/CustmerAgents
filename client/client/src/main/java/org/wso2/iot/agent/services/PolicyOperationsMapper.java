@@ -163,6 +163,10 @@ public class PolicyOperationsMapper {
 				return operation;
 			case Constants.Operation.SPEED_LIMIT_CHECK :
 				return catchDeviceSpeed(operation);
+			case Constants.Operation.DEVICE_THEME_WALLPAPER:
+				return buildDeviceThemeWallpaperOperation(operation);
+			case Constants.Operation.DEVICE_THEME_AUDIO:
+				return buildDeviceThemeAudioOperation(operation);
 			default:
 				String msg = "Operation '" + operation.getCode() + "' is not supported";
 				operation.setId(INVALID_FLAG);
@@ -350,6 +354,16 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation catchDeviceSpeed(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildDeviceThemeWallpaperOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildDeviceThemeAudioOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

@@ -31,6 +31,7 @@ import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
+import android.app.WallpaperManager;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.ComponentName;
@@ -39,6 +40,8 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
@@ -57,15 +60,24 @@ import android.telephony.data.ApnSetting;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.Log;
+import android.util.Patterns;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
+import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.NetworkResponse;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.HttpHeaderParser;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -95,6 +107,7 @@ import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.InputEventHandler;
+import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
@@ -112,9 +125,12 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
+import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
+import org.wso2.iot.agent.services.AppUsageTimeAlarmService;
 import org.wso2.iot.agent.services.DataUsageDBService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
@@ -139,9 +155,13 @@ import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.PayloadParseUtil;
 import org.wso2.iot.agent.utils.Preference;
 import org.wso2.iot.agent.utils.UnitConversionUtil;
+import org.wso2.iot.agent.utils.StreamHandler;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
@@ -150,6 +170,7 @@ import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -159,6 +180,7 @@ import io.entgra.entgrabrowser.BrowserAidlInterface;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
 import static android.content.Context.WINDOW_SERVICE;
+import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
@@ -204,6 +226,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private BrowserAidlInterface service;
     private RemoteServiceConnection serviceConnection;
 
+    private AudioManager audioManager;
+    private static InputStreamVolleyRequest volleyDownloadRequest;
+    private static final int BUFFER_SIZE = 1024;
+    private static final int READ_FAILED = -1;
+    private static final int BUFFER_OFFSET = 0;
+
     private float xPrev;
     private float yPrev;
 
@@ -217,6 +245,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         this.applicationManager = new ApplicationManager(context.getApplicationContext());
         this.resultBuilder = new ResultPayload();
         notificationService = NotificationService.getInstance(context.getApplicationContext());
+        audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "New OperationManager created.");
         }
@@ -3463,6 +3492,359 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    /**
+     * Apply device theme wallpaper policy.
+     *
+     * @param operation - Operation object.
+     */
+    public void setDeviceThemeWallpaper(final Operation operation) {
+        try {
+            JSONObject themeData = new JSONObject(operation.getPayLoad().toString());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!themeData.isNull(Constants.DeviceThemePolicy.LOCK_SCREEN_WALLPAPER) && !StringUtils.isBlank(
+                        themeData.getString(Constants.DeviceThemePolicy.LOCK_SCREEN_WALLPAPER))) {
+                    processImage(WallpaperManager.FLAG_LOCK, themeData.getString(
+                            Constants.DeviceThemePolicy.LOCK_SCREEN_WALLPAPER));
+                }
+                if (!themeData.isNull(Constants.DeviceThemePolicy.SYSTEM_WALLPAPER)
+                        && !StringUtils.isBlank(themeData.getString(Constants.DeviceThemePolicy.SYSTEM_WALLPAPER))) {
+                    processImage(WallpaperManager.FLAG_SYSTEM, themeData.getString(
+                            Constants.DeviceThemePolicy.SYSTEM_WALLPAPER));
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+            } else {
+                String msg = "Not supported in API " + Build.VERSION.SDK_INT + " for device theme policy";
+                Log.e(TAG, msg);
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing device theme configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+        }
+    }
+
+    /**
+     * Apply device theme audio policy.
+     *
+     * @param operation - Operation object.
+     */
+    public void setDeviceThemeAudio(final Operation operation) {
+        try {
+            JSONObject themeData = new JSONObject(operation.getPayLoad().toString());
+                if (!themeData.isNull(Constants.DeviceThemePolicy.ALARM_STREAM_VOLUME)) {
+                    audioManager.setStreamVolume(AudioManager.STREAM_ALARM,
+                            mapVolume(themeData.getInt(Constants.DeviceThemePolicy.ALARM_STREAM_VOLUME),
+                                    AudioManager.STREAM_ALARM), AudioManager.FLAG_SHOW_UI);
+                }
+                if (!themeData.isNull(Constants.DeviceThemePolicy.MUSIC_STREAM_VOLUME)) {
+                    audioManager.setStreamVolume(AudioManager.STREAM_MUSIC,
+                            mapVolume(themeData.getInt(Constants.DeviceThemePolicy.MUSIC_STREAM_VOLUME),
+                                    AudioManager.STREAM_MUSIC), AudioManager.FLAG_SHOW_UI);
+                }
+                if (!themeData.isNull(Constants.DeviceThemePolicy.VOICE_CALL_STREAM_VOLUME)) {
+                    audioManager.setStreamVolume(AudioManager.STREAM_VOICE_CALL,
+                            mapVolume(themeData.getInt(Constants.DeviceThemePolicy.VOICE_CALL_STREAM_VOLUME),
+                                    AudioManager.STREAM_VOICE_CALL), AudioManager.FLAG_SHOW_UI);
+                }
+                if (!themeData.isNull(Constants.DeviceThemePolicy.SYSTEM_STREAM_VOLUME)) {
+                    int volumePercentage = themeData.getInt(Constants.DeviceThemePolicy.SYSTEM_STREAM_VOLUME);
+                    audioManager.setStreamVolume(AudioManager.STREAM_SYSTEM,
+                            mapVolume(volumePercentage, AudioManager.STREAM_SYSTEM), AudioManager.FLAG_SHOW_UI);
+                    audioManager.setStreamVolume(AudioManager.STREAM_DTMF,
+                            mapVolume(volumePercentage, AudioManager.STREAM_DTMF), AudioManager.FLAG_SHOW_UI);
+                    audioManager.setStreamVolume(AudioManager.STREAM_NOTIFICATION,
+                            mapVolume(volumePercentage, AudioManager.STREAM_NOTIFICATION), AudioManager.FLAG_SHOW_UI);
+                    audioManager.setStreamVolume(AudioManager.STREAM_RING,
+                            mapVolume(volumePercentage, AudioManager.STREAM_RING), AudioManager.FLAG_SHOW_UI);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+        } catch (JSONException e) {
+            String msg = "Error in parsing device theme configuration payload.";
+            Log.e(TAG, msg, e);
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse(msg);
+            resultBuilder.build(operation);
+        }
+    }
+
+    /**
+     * Prepare download directory and validate the link
+     *
+     * @param wallpaperType type of the wallpaper to be set
+     * @param wallpaperUrl link of the bitmap to be downloaded
+     */
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void processImage(int wallpaperType, String wallpaperUrl) {
+        String themeFolderPath = context.getFilesDir().getAbsolutePath() + File.separator +
+                Constants.DEVICE_THEME_DIRECTORY;
+        File themeFolder = new File(themeFolderPath);
+        boolean isDirCreated = themeFolder.exists();
+        if (!isDirCreated) {
+            isDirCreated = themeFolder.mkdir();
+            if (!isDirCreated) {
+                Log.e(TAG, "device theme media directory not created");
+            }
+        }
+        if (isDirCreated) {
+            String[] extension = {".jpg", ".png", ".jpeg"};
+            if (!TextUtils.isEmpty(wallpaperUrl) && Patterns.WEB_URL.matcher(wallpaperUrl).matches()) {
+                for (String ext : extension) {
+                    if (wallpaperUrl.endsWith(ext)) {
+                        downloadWallpaper(wallpaperUrl, wallpaperType, themeFolderPath);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Download the image files and set wallpaper
+     *
+     * @param url link of the bitmap to be downloaded
+     * @param wallpaperType type of the wallpaper to be set
+     * @param directory absolute path to download directory
+     */
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void downloadWallpaper(final String url, final int wallpaperType, final String directory) {
+        String fileName = ((wallpaperType == WallpaperManager.FLAG_LOCK)
+                ? Constants.DEVICE_THEME_LOCK_SCREEN_WALLPAPER
+                : Constants.DEVICE_THEME_SYSTEM_WALLPAPER) + url.substring(url.lastIndexOf("."));
+        final String savePath = directory + File.separator + fileName;
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, savePath);
+        }
+        File imageFile = new File(savePath);
+        if (imageFile.exists()) {
+            imageFile.delete();
+        }
+        RequestQueue queue = null;
+        try {
+            queue = ServerUtilities.getCertifiedHttpClient(url);
+        } catch (IDPTokenManagerException e) {
+            Log.e(TAG, "Failed to retrieve HTTP client", e);
+        }
+
+        volleyDownloadRequest = new InputStreamVolleyRequest(Request.Method.GET, url,
+                response -> {
+                    if (response != null) {
+                        FileOutputStream outStream = null;
+                        InputStream inStream = null;
+                        try {
+                            final File outputFile = new File(savePath);
+                            outStream = new FileOutputStream(outputFile);
+                            inStream = new ByteArrayInputStream(response);
+
+                            byte[] buffer = new byte[BUFFER_SIZE];
+                            int lengthFile;
+                            while ((lengthFile = inStream.read(buffer)) != READ_FAILED) {
+                                outStream.write(buffer, BUFFER_OFFSET, lengthFile);
+                            }
+                            Log.i(TAG, "download complete");
+                            boolean disAllowedSetWallpaper = Preference
+                                    .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                            Constants.Operation.DISALLOW_SET_WALLPAPER);
+                            WallpaperManager wallpaperManager
+                                    = (WallpaperManager) context.getSystemService(Context.WALLPAPER_SERVICE);
+                            Bitmap bitmap = BitmapFactory.decodeFile(savePath);
+                            if (disAllowedSetWallpaper) {
+                                getDevicePolicyManager().clearUserRestriction(getCdmDeviceAdmin(),
+                                        Constants.Operation.DISALLOW_SET_WALLPAPER);
+                            }
+                            wallpaperManager.setBitmap(bitmap, null, true, wallpaperType);
+                            if (disAllowedSetWallpaper) {
+                                getDevicePolicyManager().addUserRestriction(getCdmDeviceAdmin(),
+                                        Constants.Operation.DISALLOW_SET_WALLPAPER);
+                            }
+                            int currentId = wallpaperManager.getWallpaperId(wallpaperType);
+                            Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_SYSTEM_WALLPAPER_ID);
+                            Preference.putInt(context, wallpaperType == WallpaperManager.FLAG_SYSTEM
+                                    ? Constants.PreferenceFlag.SHARED_PREF_SYSTEM_WALLPAPER_ID
+                                    : Constants.PreferenceFlag.SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID, currentId);
+                        } catch (IOException e) {
+                            Log.e(TAG, "File download/save failure.", e);
+                        } finally {
+                            StreamHandler.closeOutputStream(outStream, TAG);
+                            StreamHandler.closeInputStream(inStream, TAG);
+                        }
+                    } else {
+                        Log.i(TAG, "download failed");
+                    }
+                    volleyDownloadRequest = null;
+                },
+                error -> {
+                    Log.e(TAG, error.toString());
+                    volleyDownloadRequest = null;
+                }, null) {
+            @Override
+            public Map<String, String> getHeaders() {
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Accept", "*/*");
+                String cookies = CookieManager.getInstance().getCookie(url +
+                        File.separator + fileName);
+                headers.put("cookie", cookies);
+                return headers;
+            }
+            @Override
+            protected Response<byte[]> parseNetworkResponse(NetworkResponse response) {
+                //Pass the response data here
+                if (response.statusCode == 200) {
+                    return Response.success(response.data, HttpHeaderParser.parseCacheHeaders(response));
+                } else {
+                    VolleyError error = new VolleyError("Invalid application file URL.");
+                    return Response.error(error);
+                }
+            }
+        };
+        volleyDownloadRequest.setRetryPolicy(
+                new DefaultRetryPolicy(10000, 5, DEFAULT_BACKOFF_MULT) {
+                    public void retry(VolleyError error) throws VolleyError {
+                        String message = "Download failed due to '" + error.toString() +
+                                "'. Retrying to download again. Attempt: " + getCurrentRetryCount();
+                        Log.w(TAG, message);
+                        super.retry(error);
+                    }
+                });
+
+        if (queue != null) {
+            queue.add(volleyDownloadRequest);
+        } else {
+            Log.e(TAG, "Volly queue unavailable");
+        }
+    }
+
+    /**
+     * Check the device theme wallpaper policy for compliance
+     *
+     * @param operation - Operation object
+     * @param policy    - ComplianceFeature object
+     * @return - ComplianceFeature object
+     * @throws AndroidAgentException - On invalid operation payload
+     */
+    public ComplianceFeature checkDeviceThemeWallpaperPolicy(Operation operation, ComplianceFeature policy) {
+        try {
+            int wallId;
+            int currentId;
+            JSONObject themeData = new JSONObject(operation.getPayLoad().toString());
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                if (!themeData.isNull(Constants.DeviceThemePolicy.SYSTEM_WALLPAPER)
+                        && !StringUtils.isBlank(themeData.getString(Constants.DeviceThemePolicy.SYSTEM_WALLPAPER))) {
+                    wallId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_SYSTEM_WALLPAPER_ID);
+                    if (wallId != 0) {
+                        WallpaperManager wallpaperManager
+                                = (WallpaperManager) context.getSystemService(Context.WALLPAPER_SERVICE);
+                        currentId = wallpaperManager.getWallpaperId(WallpaperManager.FLAG_SYSTEM);
+                        if (currentId != wallId) {
+                            policy.setCompliance(false);
+                            return policy;
+                        }
+                    }
+                }
+                if (!themeData.isNull(Constants.DeviceThemePolicy.LOCK_SCREEN_WALLPAPER) && !StringUtils.isBlank(
+                        themeData.getString(Constants.DeviceThemePolicy.LOCK_SCREEN_WALLPAPER))) {
+                    wallId = Preference.getInt(context, Constants.PreferenceFlag.SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID);
+                    if (wallId != 0) {
+                        WallpaperManager wallpaperManager
+                                = (WallpaperManager) context.getSystemService(Context.WALLPAPER_SERVICE);
+                        currentId = wallpaperManager.getWallpaperId(WallpaperManager.FLAG_LOCK);
+                        if (currentId != wallId) {
+                            policy.setCompliance(false);
+                            return policy;
+                        }
+                    }
+                }
+            } else {
+                Log.e(TAG, "Checking wallpaper set policy  is not supported by the device");
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing device theme configuration payload.";
+            Log.e(TAG, msg, e);
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    /**
+     * Check the device theme audio policy for compliance
+     *
+     * @param operation - Operation object
+     * @param policy    - ComplianceFeature object
+     * @return - ComplianceFeature object
+     * @throws AndroidAgentException - On invalid operation payload
+     */
+    public ComplianceFeature checkDeviceThemeAudioPolicy(Operation operation, ComplianceFeature policy) {
+        try {
+            JSONObject themeData = new JSONObject(operation.getPayLoad().toString());
+            if (!themeData.isNull(Constants.DeviceThemePolicy.ALARM_STREAM_VOLUME)) {
+                if (audioManager.getStreamVolume(AudioManager.STREAM_ALARM)
+                        != mapVolume(themeData.getInt(Constants.DeviceThemePolicy.ALARM_STREAM_VOLUME),
+                        AudioManager.STREAM_ALARM)) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+            if (!themeData.isNull(Constants.DeviceThemePolicy.MUSIC_STREAM_VOLUME)) {
+                if (audioManager.getStreamVolume(AudioManager.STREAM_MUSIC)
+                        != mapVolume(themeData.getInt(Constants.DeviceThemePolicy.MUSIC_STREAM_VOLUME),
+                        AudioManager.STREAM_MUSIC)) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+            if (!themeData.isNull(Constants.DeviceThemePolicy.VOICE_CALL_STREAM_VOLUME)) {
+                if (audioManager.getStreamVolume(AudioManager.STREAM_VOICE_CALL)
+                        != mapVolume(themeData.getInt(Constants.DeviceThemePolicy.VOICE_CALL_STREAM_VOLUME),
+                        AudioManager.STREAM_VOICE_CALL)) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+            if (!themeData.isNull(Constants.DeviceThemePolicy.SYSTEM_STREAM_VOLUME)) {
+                if (audioManager.getStreamVolume(AudioManager.STREAM_SYSTEM)
+                        != mapVolume(themeData.getInt(Constants.DeviceThemePolicy.SYSTEM_STREAM_VOLUME),
+                        AudioManager.STREAM_SYSTEM)) {
+                    policy.setCompliance(false);
+                    return policy;
+                }
+            }
+        } catch (JSONException e) {
+            String msg = "Error in parsing device theme configuration payload.";
+            Log.e(TAG, msg, e);
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    /**
+     * Map the user provided percentage value to volume index for a particular stream.
+     *
+     * @param volumePercentage The percentage volume value to set
+     * @param stream           The stream whose volume level should be set.
+     * @return mapped volume index for a particular stream
+     */
+    private int mapVolume(int volumePercentage, int stream) {
+        int maxVolumeIndex = audioManager.getStreamMaxVolume(stream);
+        int minVolumeIndex = Constants.DEVICE_THEME_VOLUME_INDEX_MIN;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            minVolumeIndex = audioManager.getStreamMinVolume(stream);
+        }
+        return (int) Math.round((volumePercentage - Constants.DEVICE_THEME_VOLUME_IN_MIN)
+                * (maxVolumeIndex - minVolumeIndex)
+                / (Constants.DEVICE_THEME_VOLUME_IN_MAX - Constants.DEVICE_THEME_VOLUME_IN_MIN) + minVolumeIndex);
+    }
+
+    /**
+     * Checks app usage time policy on the device.
+     *
+     * @return policy - ComplianceFeature object.
+     */
     public ComplianceFeature checkAppUsageTimeConfigurationPolicy(ComplianceFeature policy) {
         policy.setCompliance(true);
         return policy;

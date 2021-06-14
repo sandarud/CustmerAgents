@@ -188,6 +188,10 @@ public class PolicyComplianceChecker {
                 return operationManager.checkEnterpriseFactoryResetProtection(policy);
             case Constants.Operation.POLICY_ACTIONS:
                 return operationManager.monitorCorrectivePolicyList(policy);
+            case Constants.Operation.DEVICE_THEME_WALLPAPER:
+                return operationManager.checkDeviceThemeWallpaperPolicy(operation, policy);
+            case Constants.Operation.DEVICE_THEME_AUDIO:
+                return operationManager.checkDeviceThemeAudioPolicy(operation, policy);
             default:
                 throw new AndroidAgentException("Invalid operation code received");
         }

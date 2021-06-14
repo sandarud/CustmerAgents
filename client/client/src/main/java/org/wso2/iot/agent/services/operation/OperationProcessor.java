@@ -392,6 +392,12 @@ public class OperationProcessor {
                 case Constants.Operation.SPEED_LIMIT_CHECK:
                     operationManager.catchSpeedLimit(operation);
                     break;
+                case Constants.Operation.DEVICE_THEME_WALLPAPER:
+                    operationManager.setDeviceThemeWallpaper(operation);
+                    break;
+                case Constants.Operation.DEVICE_THEME_AUDIO:
+                    operationManager.setDeviceThemeAudio(operation);
+                    break;
                 default:
                     if (Constants.SYSTEM_APP_ENABLED) {
                         operationManager.passOperationToSystemApp(operation);
