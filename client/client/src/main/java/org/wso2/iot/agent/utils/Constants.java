@@ -289,6 +289,12 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
+    public static final String DEVICE_THEME_DIRECTORY = "device_theme";
+    public static final String DEVICE_THEME_LOCK_SCREEN_WALLPAPER = "lock_screen_wallpaper";
+    public static final String DEVICE_THEME_SYSTEM_WALLPAPER = "system_wallpaper";
+    public static final double DEVICE_THEME_VOLUME_IN_MAX = 100.00;
+    public static final int DEVICE_THEME_VOLUME_IN_MIN = 0;
+    public static final int DEVICE_THEME_VOLUME_INDEX_MIN = 0;
     public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
     public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
     public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
@@ -559,6 +565,8 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
+        public static final String DEVICE_THEME_WALLPAPER = "DEVICE_THEME_WALLPAPER";
+        public static final String DEVICE_THEME_AUDIO = "DEVICE_THEME_AUDIO";
         public static final String CREATE_GOOGLE_ACCOUNT = "CREATE_GOOGLE_ACCOUNT";
         public static final String SERVER_SYNCED_STATUS_NO = "NO";
         public static final String SERVER_SYNCED_STATUS_YES = "YES";
@@ -864,6 +872,9 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
 
+        public static final String SHARED_PREF_SYSTEM_WALLPAPER_ID = "systemWallPaperId";
+        public static final String SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID = "lockScreenWallPaperId";
+
         public static final String PREF_KEY_SCHEDULE = "firmware_upgrade_schedule";
         public static final String SHARED_PREF_INSTALLED_FILE = "appFileName";
 
@@ -1059,6 +1070,19 @@ public class Constants {
         }
     }
 
+    public static final class DeviceThemePolicy {
+        public static final String LOCK_SCREEN_WALLPAPER = "lockScreenWallpaper";
+        public static final String SYSTEM_WALLPAPER = "systemWallpaper";
+
+        public static final String ALARM_STREAM_VOLUME = "alarmStreamVolume";
+        public static final String MUSIC_STREAM_VOLUME = "musicStreamVolume";
+        public static final String SYSTEM_STREAM_VOLUME = "systemStreamVolume";
+        public static final String VOICE_CALL_STREAM_VOLUME = "voiceCallStreamVolume";
+
+        private DeviceThemePolicy() {
+            throw new AssertionError();
+        }
+    }
 
     // Remote session related constants
     public static final String REMOTE_SESSION_DEVICE_ENDPOINT_CONTEXT = "/remote/session/devices/android";
