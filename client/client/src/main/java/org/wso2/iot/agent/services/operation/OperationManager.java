@@ -80,6 +80,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.json.JSONArray;
@@ -129,6 +130,7 @@ import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
@@ -241,6 +243,18 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     /* Retrieve resultBuilder. */
     ResultPayload getResultBuilder() {
         return resultBuilder;
+    }
+
+    public void buildErrorPayload(Operation operation, String message) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse(message);
+        getResultBuilder().build(operation);
+    }
+
+    public void buildSuccessPayload(Operation operation, String message) {
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        operation.setOperationResponse(message);
+        getResultBuilder().build(operation);
     }
 
     /* Retrieve devicePolicyManager. */
@@ -393,7 +407,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    void getApplicationList(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    void getApplicationList(org.wso2.iot.agent.beans.Operation operation,
+                            boolean buildOperation) throws AndroidAgentException {
         ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
@@ -414,13 +429,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             } catch (JSONException e) {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 operation.setOperationResponse("Error in parsing application list.");
-                resultBuilder.build(operation);
+                if (buildOperation) {
+                    resultBuilder.build(operation);
+                }
                 throw new AndroidAgentException("Invalid JSON format.", e);
             }
         }
         operation.setOperationResponse(result.toString());
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-        resultBuilder.build(operation);
+        if (buildOperation) {
+            resultBuilder.build(operation);
+        }
 
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Application list sent");
@@ -1033,6 +1052,59 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
         resultBuilder.build(operation);
+    }
+
+    /**
+     * Clear application user data
+     *
+     * @param operation - Operation object.
+     */
+    public void clearApplicationData(Operation operation) throws AndroidAgentException {
+        String packageName;
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "Clear application data started. Payload - " +
+                    operation.getPayLoad().toString());
+        }
+        if (CommonUtils.isDeviceOrProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
+                operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                getResultBuilder().build(operation);
+
+                packageName = appData.getString(Constants.APP_IDENTIFIER);
+                if (StringUtils.isEmpty(packageName)) {
+                    buildErrorPayload(operation, "The package name not specified");
+                } else {
+                    if (Constants.AGENT_PACKAGE.equals(packageName)) {
+                        buildErrorPayload(operation, "Cannot clear agent's data");
+                    } else {
+                        DevicePolicyManager.OnClearApplicationUserDataListener
+                                listener = new DevicePolicyManager.OnClearApplicationUserDataListener() {
+                            @Override
+                            public void onApplicationUserDataCleared(String packageName, boolean succeeded) {
+                                buildSuccessPayload(operation, "Cleared data of package " + packageName);
+                            }
+                        };
+                        getDevicePolicyManager().clearApplicationUserData(
+                                getCdmDeviceAdmin(),
+                                packageName,
+                                context.getMainExecutor(),
+                                listener);
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Clear application data started");
+                        }
+                    }
+                }
+            } catch (JSONException e) {
+                buildErrorPayload(operation, "Error in parsing APPLICATION payload.");
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            } catch (SecurityException e) {
+                buildErrorPayload(operation, "Admin should be device owner / profile owner");
+                throw new AndroidAgentException("Admin is not the device owner.", e);
+            }
+        } else {
+            buildErrorPayload(operation, "Unsupported operation.");
+        }
     }
 
     @Override
@@ -2094,19 +2166,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         !Constants.Operation.GEOFENCE.equals(op.getCode())) {
                         if (serverVersion >= Constants.CORRECTIVE_POLICY_SUPPORT_SERVER_VERSION
                             && !complianceFeature.isCompliance()) {
-                            for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
-                                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(correctiveActionId));
-                                String correctivePolicy = Preference.getString(context, key);
-                                if (correctivePolicy != null) {
-                                    OperationProcessor operationProcessor =
-                                            new OperationProcessor(context);
-                                    operationProcessor.setCorrectivePolicyBundle
-                                            (correctivePolicy, correctiveActionId);
-                                } else {
-                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                        Log.d(TAG, "No associated corrective policy for the " +
-                                                   "feature "+op.getCode());
+                            if (op.getCorrectiveActionIds() != null) {
+                                for (Integer correctiveActionId : op.getCorrectiveActionIds()) {
+                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(correctiveActionId));
+                                    String correctivePolicy = Preference.getString(context, key);
+                                    if (correctivePolicy != null) {
+                                        OperationProcessor operationProcessor =
+                                                new OperationProcessor(context);
+                                        operationProcessor.setCorrectivePolicyBundle
+                                                (correctivePolicy, correctiveActionId);
+                                    } else {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "No associated corrective policy for the " +
+                                                    "feature " + op.getCode());
+                                        }
                                     }
                                 }
                             }
@@ -2116,34 +2190,38 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 List<Integer> correctiveActionIds = op.getCorrectiveActionIds();
                                 //Set<String> idSet = Preference.getStringSet(context, op.getCode
                                 // ());
-                                for (Integer id : correctiveActionIds) {
-                                    String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
-                                            .concat(String.valueOf(id));
-                                    String appliedCorrectivePolicy = Preference.getString(context, key);
-                                    if (appliedCorrectivePolicy != null) {
-                                        if (Constants.DEBUG_MODE_ENABLED) {
-                                            Log.d(TAG, "Policy is compliant. There is an applied " +
-                                                       "corrective policy bundle, hence revoking the " +
-                                                       "corrective policy bundle");
+                                if (correctiveActionIds != null) {
+                                    for (Integer id : correctiveActionIds) {
+                                        String key = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
+                                                .concat(String.valueOf(id));
+                                        String appliedCorrectivePolicy = Preference.getString(context, key);
+                                        if (appliedCorrectivePolicy != null) {
+                                            if (Constants.DEBUG_MODE_ENABLED) {
+                                                Log.d(TAG, "Policy is compliant. There is an applied " +
+                                                           "corrective policy bundle, hence revoking the " +
+                                                           "corrective policy bundle");
+                                            }
+                                            CommonUtils.revokeCorrectivePolicy(context,
+                                                                               appliedCorrectivePolicy, key);
                                         }
-                                        CommonUtils.revokeCorrectivePolicy(context,
-                                                                           appliedCorrectivePolicy, key);
                                     }
                                 }
                             }
-                            for (Integer reactiveActionId : op.getReactiveActionIds()) {
-                                String key = Constants.CORRECTIVE_POLICY_PREFIX
-                                        .concat(String.valueOf(reactiveActionId));
-                                String correctivePolicy = Preference.getString(context, key);
-                                if (correctivePolicy != null) {
-                                    OperationProcessor operationProcessor =
-                                            new OperationProcessor(context);
-                                    operationProcessor.setCorrectivePolicyBundle
-                                            (correctivePolicy, reactiveActionId);
-                                } else {
-                                    if (Constants.DEBUG_MODE_ENABLED) {
-                                        Log.d(TAG, "No associated corrective policy for the " +
-                                                   "feature "+op.getCode());
+                            if (op.getReactiveActionIds() != null) {
+                                for (Integer reactiveActionId : op.getReactiveActionIds()) {
+                                    String key = Constants.CORRECTIVE_POLICY_PREFIX
+                                            .concat(String.valueOf(reactiveActionId));
+                                    String correctivePolicy = Preference.getString(context, key);
+                                    if (correctivePolicy != null) {
+                                        OperationProcessor operationProcessor =
+                                                new OperationProcessor(context);
+                                        operationProcessor.setCorrectivePolicyBundle
+                                                (correctivePolicy, reactiveActionId);
+                                    } else {
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "No associated corrective policy for the " +
+                                                       "feature "+op.getCode());
+                                        }
                                     }
                                 }
                             }
@@ -3252,13 +3330,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         JsonArray appListArray = appListElement.getAsJsonObject()
                 .get(Constants.EnrollmentApplicationInstallPolicy.CODE).getAsJsonArray();
         for (JsonElement appElement : appListArray) {
-            String packageName = appElement.getAsJsonObject()
-                    .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
-            if (!CommonUtils.isAppInstalled(context, packageName)
-                    && !CommonUtils.isHiddenApplication(context, packageName)) {
-                appNames.add(appElement.getAsJsonObject()
-                        .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
-                compliance = false;
+            if (appElement != null && !appElement.isJsonNull()) {
+                String packageName = appElement.getAsJsonObject()
+                        .get(Constants.EnrollmentApplicationInstallPolicy.PACKAGE_NAME).getAsString();
+                if (!CommonUtils.isAppInstalled(context, packageName)
+                        && !CommonUtils.isHiddenApplication(context, packageName)) {
+                    appNames.add(appElement.getAsJsonObject()
+                            .get(Constants.EnrollmentApplicationInstallPolicy.APP_NAME).getAsString());
+                    compliance = false;
+                }
             }
         }
         if (compliance) {
@@ -3546,6 +3626,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return policy;
     }
 
+    public ComplianceFeature checkSpeedLimitPolicy(Operation operation, ComplianceFeature policy) {
+        if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+            Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+            context.startService(locationServiceIntent);
+        }
+        return policy;
+    }
+
     /**
      * Check the app restriction policy (black list or white list) for compliance
      *
@@ -3666,7 +3754,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 }
 
                 if (!policyData.isNull(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)) {
-                    if (!policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS).toString().isEmpty()) {
+                    String complexChars = policyData.get(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS)
+                            .toString();
+                    if (!complexChars.isEmpty() && !complexChars.equalsIgnoreCase("None") ) {
                         specialChars = policyData.getInt(Constants.POLICY_PASSWORD_MIN_COMPLEX_CHARS);
                         isComplexCharactorsNeeded = true;
                     }
@@ -4109,6 +4199,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public void catchSpeedLimit(Operation operation) {
+        try {
+            if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
+                Intent locationServiceIntent = new Intent(context, OptimizedLocationService.class);
+                context.startService(locationServiceIntent);
+            }
+            JSONObject jsonObject = new JSONObject(operation.getPayLoad().toString());
+            String speedLimit = jsonObject.getString("speedLimit");
+            Preference.putString(context, Constants.PreferenceFlag.SPEED_LIMIT, speedLimit);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+        } catch (JSONException e) {
+            Log.e(TAG, "Could not set speed limit to preference " + e.getMessage());
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
+        }
+    }
+
     class RemoteServiceConnection implements ServiceConnection {
 
         String message;
@@ -4198,12 +4306,94 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public boolean setAppRemovableStatus(String packageName, boolean isNotRemovable) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            devicePolicyManager.setUninstallBlocked(cdmDeviceAdmin, packageName, isNotRemovable);
-            return true;
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    public void configureWorkProfile(Operation operation) throws AndroidAgentException {
+        String ownershipType = Preference.getString(getContext(), Constants.DEVICE_TYPE);
+        if (Constants.OWNERSHIP_BYOD.equals(ownershipType)){
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Operation not supported in BYOD mode.");
+            getResultBuilder().build(operation);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+        } else {
+            String profileName;
+            String enableSystemAppsData;
+            String hideSystemAppsData;
+            String unhideSystemAppsData;
+            String googlePlayAppsData;
+            try {
+                JSONObject profileData = new JSONObject(operation.getPayLoad().toString());
+                if (!profileData.isNull(Constants.INTENT_EXTRA_PROFILE_NAME)) {
+                    profileName = (String) profileData.get(Constants.INTENT_EXTRA_PROFILE_NAME);
+                    changeProfileName(profileName);
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    enableSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_ENABLE_SYSTEM_APPS);
+                    String[] systemAppList = enableSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        enableSystemApp(packageName);
+                        setApplicationHidden(packageName, false);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    hideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_HIDE_SYSTEM_APPS);
+                    String[] systemAppList = hideSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, true);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_UN_HIDE_APPS)) {
+                    // generate the System app list which are configured by user and received to agent as a single String
+                    // with packages separated by Commas.
+                    unhideSystemAppsData = (String) profileData.get(Constants.INTENT_EXTRA_UN_HIDE_APPS);
+                    String[] systemAppList = unhideSystemAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        setApplicationHidden(packageName, false);
+                    }
+                }
+                if (!profileData.isNull(Constants.INTENT_EXTRA_PLAY_APPS)) {
+                    googlePlayAppsData = (String) profileData.get(Constants.INTENT_EXTRA_PLAY_APPS);
+                    String[] systemAppList = googlePlayAppsData.split(getContextResources().getString(
+                            R.string.split_delimiter));
+                    for (String packageName : systemAppList) {
+                        enableGooglePlayApps(packageName);
+                    }
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing WORK_PROFILE payload.");
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            }
         }
-        return false;
     }
 
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void changeProfileName(String name) {
+        getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setApplicationHidden(String packageName, boolean isHidden) {
+        getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
+    }
+
+    private void enableGooglePlayApps(String packageName) {
+        triggerGooglePlayApp(0, packageName);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void enableSystemApp(String packageName) {
+        try {
+            getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
+        } catch (IllegalArgumentException e) {
+            Log.e(TAG, "App is not available on the device to enable. " + e.toString());
+        }
+    }
 }

@@ -44,6 +44,7 @@ public class Constants {
     public static final boolean ACTIVATION_REQUIRED = BuildConfig.ACTIVATION_REQUIRED;
     public static final String ACTIVATION_TOKEN = BuildConfig.ACTIVATION_TOKEN;
     public static final String[] ACTIVATION_PROPERTIES = BuildConfig.ACTIVATION_PROPERTIES;
+    public static final boolean IS_ENROLLMENT_LOG_ENABLED = BuildConfig.IS_ENROLLMENT_LOG_ENABLED;
 
     public static final String DEVICE_ID_SOURCE = BuildConfig.DEVICE_ID_SOURCE;
 
@@ -98,6 +99,7 @@ public class Constants {
     public static final String INTERNAL_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.INTERNAL";
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
+    public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
@@ -105,6 +107,8 @@ public class Constants {
     public static final String OWNERSHIP_COSU = "COSU";
     public static final String WORK_PROFILE = "WORK_PROFILE";
     public static final String GOOGLE_ENTERPRISE = "GOOGLE_ENTERPRISE";
+    public static final String OWNERSHIP_FULLY_MANAGED= "FULLY_MANAGED";
+    public static final String OWNERSHIP_DEDICATED = "DEDICATED_DEVICE";
     public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
     public static final String PENDING_APP_UNINSTALLATIONS = "PENDING_APP_UNINSTALLATIONS";
@@ -114,9 +118,11 @@ public class Constants {
     public static final int APP_DOWNLOAD_TIMEOUT = 30 * 60 * 1000;
     public static final int APP_INSTALL_TIMEOUT = 10 * 60 * 1000;
     public static final int APP_UNINSTALL_TIMEOUT = 10 * 60 * 1000;
+    public static final String SIM_CHANGED = "SIM_CHANGED";
     //Should be grater than FIRMWARE_DOWNLOAD_TIMEOUT in the system service.
     public static final int FIRMWARE_DOWNLOAD_OPERATION_TIMEOUT = 6 * 60 * 1000;
     public static final int APP_LOCK_TIME = 30 * 1000;
+    public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
     //Is user consent required for share screen
     public static final boolean REQUIRE_CONSENT_FOR_SCREEN_SHARE = BuildConfig.REQUIRE_CONSENT_FOR_SCREEN_SHARE;
     public static final String SCREEN_SHARE_KEYBOARD_ENABLE = "screenShareKeyboardEnable";
@@ -168,6 +174,7 @@ public class Constants {
     public static final String KIOSK_APP_URL = "android.app.extra.appurl";
     public static final String PROVISIONING_DEFAULT_OWNERSHIP = "android.app.extra.defaultOwner";
     public static final String PROVISIONING_ADMIN_EXTRAS_BUNDLE = "android.app.extra.PROVISIONING_ADMIN_EXTRAS_BUNDLE";
+    public static final String PROVISIONING_DEFAULT_AGENT_QR = "android.app.extra.agentQR";
     public static final String PROVISIONING_SERVER_IP = "android.app.extra.serverIp";
     public static final String LAUNCHER_TIME_FORMAT = "HH:mm:ss";
     public static final String LAUNCHER_DATE_FORMAT = "dd/MM/yy";
@@ -212,6 +219,7 @@ public class Constants {
     public static final String USER_VALIDATION_ENDPOINT = "/api/device-mgt/v" +
             SERVER_API_VERSION + "/users/validate";
     public static final String SERVER_TIME_ENDPOINT = "/sync/time";
+    public static final String GOOGLE_ACCOUNT_UPDATE_ENDPOINT = "/google-account?status=";
     public static final String EMPTY_STRING = "";
     public static final String STATUS_KEY = "status";
     public static final String USERNAME = "username";
@@ -288,7 +296,9 @@ public class Constants {
     public static final String KIOSK_ORIENTATION_LANDSCAPE = "landscape";
     public static final String KIOSK_ORIENTATION_PORTRAIT = "portrait";
     public static final String KIOSK_IS_DISPLAY_ROTATED = "isRotated_90";
-    public static final String IS_FIREWALL_ENABLED_CONFIG = "isVPNEnabled";
+    public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
+    public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
+    public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
 
     /**
      * Device certificates.
@@ -336,6 +346,8 @@ public class Constants {
     public static final int IN_PROGRESS_OPERATION_REQUEST_CODE = 325;
     public static final int GEOFENCE_OPERATION_REQUEST_CODE = 326;
     public static final int DEVICE_LOCATION_REQUEST_CODE = 327;
+    public static final int GOOGLE_ACCOUNT_INPROGRESS_CODE = 328;
+    public static final int GOOGLE_ACCOUNT_COMPLETED_CODE = 329;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -455,6 +467,7 @@ public class Constants {
         public static final String INSTALL_APPLICATION = "INSTALL_APPLICATION";
         public static final String UNINSTALL_APPLICATION = "UNINSTALL_APPLICATION";
         public static final String UNMANAGED_APP_UNINSTALL = "UNMANAGED_APP_UNINSTALL";
+        public static final String CLEAR_APPLICATION_DATA = "CLEAR_APPLICATION_DATA";
         public static final String UPDATE_APPLICATION = "UPDATE_APPLICATION";
         public static final String BLACKLIST_APPLICATIONS = "BLACKLIST_APPLICATIONS";
         public static final String ENCRYPT_STORAGE = "ENCRYPT_STORAGE";
@@ -518,7 +531,6 @@ public class Constants {
         public static final String SET_STATUS_BAR_DISABLED = "SET_STATUS_BAR_DISABLED";
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
-        public static final String DISALLOW_RESTRICTED_SIM = "DISALLOW_RESTRICTED_SIM";
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
@@ -561,6 +573,10 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
+        public static final String CREATE_GOOGLE_ACCOUNT = "CREATE_GOOGLE_ACCOUNT";
+        public static final String SERVER_SYNCED_STATUS_NO = "NO";
+        public static final String SERVER_SYNCED_STATUS_YES = "YES";
+        public static final String REACTIVE_APPLICATION_LIST = "REACTIVE_APPLICATION_LIST";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -586,6 +602,8 @@ public class Constants {
         public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
         public static final String EVENT_CONFIG = "EVENT_CONFIG";
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
+
+        public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
 
         private Operation() {
             throw new AssertionError();
@@ -711,6 +729,7 @@ public class Constants {
         public static final String NEW_SIM_IMSI = "NEW_SIM_IMSI";
         public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
+        public static final String SIM_CHANGE_HISTORY = "SIM_CHANGE_HISTORY";
         public static final String AGENT_VERSION = "AGENT_VERSION";
         public static final String IS_ROOTED = "IS_ROOTED";
         public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
@@ -935,6 +954,17 @@ public class Constants {
         public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
         public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
         public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
+        public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
+
+        public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
+        public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
+        public static final String IS_GOOGLE_ACCOUNT_CREATED= "IS_GOOGLE_ACCOUNT_CREATED";
+        public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
+        public static final String IS_AGENT_UPGRADING = "IS_AGENT_UPGRADING";
+        public static final String DOWNLOAD_REFERENCE = "DOWNLOAD_REFERENCE";
+
+        public static final String SPEED_LIMIT = "SPEED_LIMIT";
+        public static final String CHANGE_OF_INSTALLED_APPS = "CHANGE_OF_INSTALLED_APPS";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1103,6 +1133,10 @@ public class Constants {
     public static final String FROM_ACTIVITY_NAME = "from_activity_name";
     public static final String INTENT_EXTRA_REG_ID = "regid";
     public static final String INTENT_EXTRA_MESSAGE_TITLE = "messageTitle";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE = "INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA = "INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA";
+    public static final String INTENT_EXTRA_IS_PRIORITIZED_MESSAGE = "isPrioritizedMessage";
+    public static final String INTENT_EXTRA_PRIORITIZED_MESSAGE = "INTENT_EXTRA_PRIORITIZED_MESSAGE";
     public static final String INTENT_EXTRA_OPERATION_ID = "id";
     public static final String INTENT_EXTRA_OPERATION_PAYLOAD = "payload";
     public static final String INTENT_EXTRA_REFRESH_REG_FLAG = "freshRegFlag";
@@ -1130,11 +1164,13 @@ public class Constants {
     public static final String OPERATION_VALUE_PROGRESS = "IN_PROGRESS";
     public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
     public static final String OPERATION_VALUE_ERROR = "ERROR";
+    public static final String GOOGLE_ACCOUNT_CREATED = "GOOGLE_ACCOUNT_CREATED";
+    public static final String GOOGLE_ACCOUNT_INPROGRESS = "GOOGLE_ACCOUNT_INPROGRESS";
 
     //Operation Results
     public static final String OPERATION_TYPE = "type";
     public static final String OPERATION_STATUS = "status";
-    public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
+    //public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
     public static final String FIRMWARE_UPGRADE_RETRY_PENDING = "firmwareUpgradeRetryPending";
     public static final String FIRMWARE_UPGRADE_RETRIES = "firmwareUpgradeRetries";
     public static final String FIRMWARE_UPGRADE_RESPONSE_MESSAGE = "firmwareUpgradeResponseMessage";

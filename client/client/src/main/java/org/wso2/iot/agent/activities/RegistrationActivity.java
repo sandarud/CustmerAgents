@@ -49,15 +49,19 @@ import com.google.android.apps.work.dpcsupport.AndroidForWorkAccountSupport;
 import com.google.android.apps.work.dpcsupport.ManagedConfigurationsSupport;
 import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
-import com.google.firebase.iid.FirebaseInstanceId;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AndroidIdChangeObserver;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
+import org.wso2.iot.agent.services.EnrollmentService;
+import org.wso2.iot.agent.services.ServiceResultCallback;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -134,43 +138,34 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 			Log.i(TAG, "Attempt to create a Google account");
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
 					&& devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-					&& Preference.getBoolean(context,Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
+					&& Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
 
 				WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
 					@Override
 					public void onSuccess() {
 						Log.i(TAG, "Device supports work profiles");
-						if (CommonUtils.isNetworkAvailable(context)) {
-
-							AndroidIdObserver androidIdObserver = new AndroidIdObserver(new Handler());
-							context.getContentResolver().registerContentObserver
-									(Uri.parse("content://com.google.android.gsf.gservices"),
-											false, androidIdObserver);
-							String androidPlayId = androidIdObserver
-									.getGsfAndroidId(RegistrationActivity.this);
-							while (androidPlayId == null) {
-								try {
-									Log.i(TAG, "Trying to fetch Android play EMM Id");
-									Thread.sleep(1000);
-									androidPlayId = androidIdObserver
-											.getGsfAndroidId(RegistrationActivity.this);
-								} catch (InterruptedException e) {
-									Log.i(TAG, "Error while getting Android play EMM Id");
+						AgentLogSender.log(RegistrationActivity.this, "Device supports AFW");
+						new AndroidIdChangeObserver(new Handler(),
+								RegistrationActivity.this, new ServiceResultCallback() {
+							@Override
+							public void onServiceCompletion(String androidPlayId) {
+								if (androidPlayId == null) {
+									Log.e(TAG, "Lost network during Google account creation.");
+									CommonDialogUtils.stopProgressDialog(progressDialog);
+									CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
+								} else {
+									AgentLogSender.log(RegistrationActivity.this, "Token fetched");
+									Preference.putString(RegistrationActivity.this,
+											Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
+									Preference.putString(RegistrationActivity.this,
+											Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
+											CommonUtils.getDeviceId(RegistrationActivity.this));
+									Preference.putBoolean(RegistrationActivity.this,
+											Constants.PreferenceFlag.IS_PROVISIONING_COMPLETE, true);
+									changeDeviceName();
 								}
-
 							}
-
-							Preference.putString(RegistrationActivity.this,
-									Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID, androidPlayId);
-							Preference.putString(RegistrationActivity.this,
-									Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID,
-									CommonUtils.getDeviceId(context));
-							changeDeviceName();
-						} else {
-							Log.e(TAG, "Lost network during Google account creation.");
-							CommonDialogUtils.stopProgressDialog(progressDialog);
-							CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
-						}
+						});
 					}
 
 					@Override
@@ -525,16 +520,18 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 					getResources().getString(R.string.dialog_configuring_fcm),
 					null);
 			Log.i(TAG, "FCM registration initiated.");
-			FirebaseInstanceId.getInstance().getInstanceId()
-					.addOnSuccessListener(RegistrationActivity.this, instanceIdResult -> {
-						String token1 = instanceIdResult.getToken();
-						Preference.putString(context, Constants.FCM_REG_ID, token1);
-						CommonDialogUtils.stopProgressDialog(progressDialog);
-						createGoogleAccount();
-					}).addOnFailureListener(RegistrationActivity.this, e -> {
-						Log.w(TAG, "Registration Id is not available during enrollment.", e);
-						displayFCMServicesError();
-					});
+			FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+				if(task.isComplete()){
+					String token1 = task.getResult();
+					Preference.putString(context, Constants.FCM_REG_ID, token1);
+					CommonDialogUtils.stopProgressDialog(progressDialog);
+					createGoogleAccount();
+				}
+			});
+			FirebaseMessaging.getInstance().getToken().addOnFailureListener(task -> {
+				Log.w(TAG, "Registration Id is not available during enrollment.", task.fillInStackTrace());
+				displayFCMServicesError();
+			});
 		}
 	}
 

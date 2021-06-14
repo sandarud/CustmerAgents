@@ -138,4 +138,11 @@ public class AppManagementRequestUtil {
             return request;
         }
     }
+
+    public static void completeInstallation(Context context) {
+        CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                Constants.Operation.DISALLOW_INSTALL_APPS);
+        Preference.putString(context, Constants.PreferenceFlag.APP_INSTALL_STATUS,
+                Constants.AppState.INSTALLED);
+    }
 }

@@ -63,6 +63,7 @@ import androidx.core.app.ActivityCompat;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.events.EventRegistry;
@@ -106,7 +107,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
     private Intent agentServiceIntent;
     private IEnrollmentService enrollmentService;
     private boolean mEnrollmentServiceBound = false;
-    private volatile AgentForegroundService agentForegroundService;
+    private volatile IAgentServiceInterface agentForegroundService;
     private volatile boolean mAgentForegroundServiceBound = false;
     private int offlineUnregister;
 
@@ -119,8 +120,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            AgentForegroundService.LocalBinder localBinder = (AgentForegroundService.LocalBinder) service;
-            agentForegroundService = localBinder.getService();
+            agentForegroundService = IAgentServiceInterface.Stub.asInterface((IBinder) service);
             mAgentForegroundServiceBound = true;
         }
     };
@@ -231,9 +231,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
 
         RelativeLayout relativeLayoutRegistration = findViewById(R.id.layoutRegistration);
-        if (Constants.HIDE_UNREGISTER_BUTTON || Preference
-                .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
-                .equals(Constants.OWNERSHIP_COPE)) {
+        if (Constants.HIDE_UNREGISTER_BUTTON || Constants.OWNERSHIP_COPE
+                .equals(Preference
+                        .getString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             relativeLayoutRegistration.setVisibility(View.GONE);
         } else {
             relativeLayoutRegistration.setOnClickListener(v -> showUnregisterDialog());
@@ -293,7 +293,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         relativeLayoutChat.setOnClickListener(v -> loadChatActivity());
 
         RelativeLayout relativeLayoutApp = findViewById(R.id.appInfo);
-        relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+        if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
+            relativeLayoutApp.setOnClickListener(v -> loadAppUsageActivity());
+        } else {
+            relativeLayoutApp.setVisibility(View.GONE);
+        }
 
         // If VPN is not active start it up, Or this could be the VPN initialisation during enrollment
         // FIREWALL_INSTALLATION_STARTED is used so see if the package was installed from agent.
@@ -785,7 +789,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
      */
     private void stopPolling() {
         if (mAgentForegroundServiceBound) {
-            agentForegroundService.stopAgentService();
+            try {
+                agentForegroundService.stopAgentService();
+            } catch (RemoteException e) {
+                Log.e(TAG, "Remote exception thrown for agentForegroundService.stopAgentService", e);
+            }
             unbindService(mAgentForegroundServiceConnection);
             mAgentForegroundServiceBound = false;
         }
@@ -846,7 +854,11 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         textViewLastSync.setText(R.string.txt_sync);
         textViewLastSync.invalidate();
         if (mAgentForegroundServiceBound) {
-            agentForegroundService.requestImmediateSync();
+            try {
+                agentForegroundService.requestImmediateSync();
+            } catch (RemoteException e) {
+                Log.e(TAG, "Remote exception thrown for agentForegroundService.requestImmediateSync", e);
+            }
         }
     }
 

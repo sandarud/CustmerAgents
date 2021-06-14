@@ -119,14 +119,14 @@ public class SplashActivity extends Activity {
             instantiatedActivityClass = LockActivity.class;
             Intent lockIntent = new Intent(this, LockActivity.class);
             if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
-                if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals(
-                        Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals(
+                        Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                     lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                } else if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                        (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals
+                        (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                     lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                } else if (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                        (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
+                        (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                     lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
                 }
             }

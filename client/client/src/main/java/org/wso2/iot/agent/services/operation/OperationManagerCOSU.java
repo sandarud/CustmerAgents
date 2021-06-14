@@ -534,14 +534,6 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
-    public void configureWorkProfile(Operation operation) {
-        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-        operation.setOperationResponse("Operation not supported.");
-        getResultBuilder().build(operation);
-        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
-    }
-
-    @Override
     public void passOperationToSystemApp(Operation operation) {
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             CommonUtils.callSystemApp(getContext(), operation.getCode(),
@@ -960,6 +952,11 @@ public class OperationManagerCOSU extends OperationManager {
 
     @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
         Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+    }
+
+    @Override
+    public void addGoogleAccount(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "addGoogleAccount restriction not supported for COSU");
     }
 
 }

@@ -282,4 +282,10 @@ public class Preference {
 		mainPref.unregisterOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
 	}
 
+	public static boolean contains(Context context, String key) {
+		SharedPreferences mainPref =
+				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+		return mainPref.contains(key);
+	}
+
 }

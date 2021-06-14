@@ -35,6 +35,8 @@ import android.util.Log;
 
 import androidx.multidex.MultiDexApplication;
 
+import com.google.firebase.analytics.FirebaseAnalytics;
+import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import com.jakewharton.threetenabp.AndroidThreeTen;
 import com.splunk.mint.Mint;
 
@@ -63,14 +65,19 @@ public class AgentApplication extends MultiDexApplication {
                         PendingIntent.FLAG_ONE_SHOT);
                 AlarmManager alarmManager;
                 alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
-                alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                        RELAUNCH_DELAY, pendingIntent);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                            RELAUNCH_DELAY, pendingIntent);
+                } else {
+                    alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                            RELAUNCH_DELAY, pendingIntent);
+                }
             } else {
                 Intent intent = new Intent(AgentApplication.this, AgentStartupReceiver.class);
                 intent.setAction("org.wso2.iot.agent.APPLICATION_CRASHED");
                 sendBroadcast(intent);
             }
-
+            AgentLogSender.log(this, "Agent error " + ex.getMessage());
             Log.e("AgentApplication", "UncaughtExceptionHandler got an exception", ex);
             System.exit(2);
         };
@@ -81,6 +88,12 @@ public class AgentApplication extends MultiDexApplication {
         super.onCreate();
         Log.d(TAG, "Agent app starting");
         AndroidThreeTen.init(this);
+        FirebaseAnalytics.getInstance(this);
+        String crashUserId = Preference.getString(this, Constants
+                .PreferenceFlag.CRASHLYTICS_USER_ID);
+        if (crashUserId != null) {
+            FirebaseCrashlytics.getInstance().setUserId(crashUserId);
+        }
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             if (CommonUtils.isServiceNotRunning(this, AgentForegroundService.class)) {
                 Intent intent = new Intent(this, AgentForegroundService.class);

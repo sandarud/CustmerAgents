@@ -42,10 +42,10 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.wifi.WifiManager;
-import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.RemoteException;
 import android.util.Log;
 import android.widget.Toast;
@@ -53,6 +53,8 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
+import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -60,6 +62,7 @@ import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
+import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -76,7 +79,6 @@ public class AgentForegroundService extends Service {
     private static final String TAG = AgentForegroundService.class.getSimpleName();
     private static final int SERVICE_ID = 1;
 
-    private final IBinder mBinder = new AgentForegroundService.LocalBinder();
     private volatile boolean isServiceRunning = false;
     private boolean enrollmentServiceBound = false;
     private boolean unenrollmentServiceBound = false;
@@ -87,6 +89,7 @@ public class AgentForegroundService extends Service {
     private ConnectivityManager connectivityManager;
     private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
     private BluetoothStatusReceiver bluetoothStatusReceiver;
+    private PowerManager.WakeLock wakeLock;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -129,9 +132,11 @@ public class AgentForegroundService extends Service {
         @Override
         public void run() {
             if (!isServiceRunning) {
+                Log.e(TAG, "service is not running");
                 return;
             }
             if (CommonUtils.isNetworkAvailable(AgentForegroundService.this)) {
+                Log.e(TAG, "Syncing service started");
                 startService(syncServiceIntent);
             } else {
                 Log.w(TAG, "Ignoring polling attempt as network unavailable");
@@ -152,9 +157,43 @@ public class AgentForegroundService extends Service {
             } else if (Constants.FCM_FALLBACK_PULL_ENABLED) {
                 interval = Constants.DEFAULT_FCM_INTERVAL;
             }
+            Log.e(TAG, "End of sync message thread with frequency: " + interval);
             mHandler.postDelayed(this, interval);
         }
     };
+
+    public void requestImmediateSync() {
+        Log.i(TAG, "requestImmediateSync start");
+        if (mHandler != null) {
+            if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
+                    Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+                if (wakeLock == null || !wakeLock.isHeld()) {
+                    PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+                    wakeLock.acquire();
+                }
+            }
+            isServiceRunning = false;
+            mHandler.removeCallbacks(syncMessages);
+            isServiceRunning = true;
+            mHandler.postDelayed(syncMessages, 5000);
+        } else {
+            Log.e(TAG, "mHandler is null");
+        }
+    }
+
+    public void endSync() {
+        if (Constants.NOTIFIER_FCM.equals(Preference.getString(this,
+                Constants.PreferenceFlag.NOTIFIER_TYPE))) {
+            String appInstallLastStatus = Preference.getString(this,
+                    Constants.PreferenceFlag.APP_INSTALLATION_LAST_STATUS);
+            Log.i(TAG, "App Install Last Status: " + appInstallLastStatus);
+            if (!Constants.AppState.DOWNLOAD_STARTED.equals(appInstallLastStatus)
+                    && !Constants.AppState.DOWNLOAD_RETRY.equals(appInstallLastStatus)) {
+                releaseWakeLock();
+            }
+        }
+    }
 
     public void registerNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -172,7 +211,7 @@ public class AgentForegroundService extends Service {
                 new ConnectivityManager.NetworkCallback() {
                     @Override
                     public void onAvailable(Network network) {
-                        Log.e(TAG, "connected");
+                        Log.i(TAG, "connected network");
                         if (authorizedSSID != null) {
                             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                                             Constants.PreferenceFlag.AUTHORIZED_SSID);
@@ -198,12 +237,11 @@ public class AgentForegroundService extends Service {
                         if (Preference.getBoolean(getApplicationContext(),
                                 Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
                                 .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                && Preference
-                                .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE)
-                                .equals(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
-                            Log.d(TAG, "mobile data lock disabled" + Preference
+                                && Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA
+                                .equals(Preference.getString(getApplicationContext(), Constants
+                                        .PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                            Log.i(TAG, "mobile data lock disabled" + Preference
                                     .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
-                            Log.d(TAG, "mobile data lock disabled");
                             Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
                             Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
                             stopService(intentLock);
@@ -216,7 +254,8 @@ public class AgentForegroundService extends Service {
                     public void onLost(Network network) {
                         if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
                                 && !CommonUtils.isMobileDataEnabled(getApplicationContext())
-                                && authorizedSSID == null && !CommonUtils.isAirplaneModeOn(getApplicationContext())
+                                && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
+                                && !CommonUtils.isAirplaneModeOn(getApplicationContext())
                                 && Preference.getBoolean(getApplicationContext(),
                                 Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
                                 .isSimAvailable(getApplicationContext())) {
@@ -250,6 +289,21 @@ public class AgentForegroundService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+        wakeLock.acquire();
+
+        // Before the message syncing start, check if this service start up is happening as a
+        // result of an agent upgrade
+        int storedAgentVersion = Preference
+                .getInt(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+        if (storedAgentVersion != 0 &&  BuildConfig.VERSION_CODE > storedAgentVersion) {
+            Preference.removePreference(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+            Preference.putLong(this, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT, 0);
+            AppManagementRequestUtil.completeInstallation(this);
+        }
+
         //register the network callback to force connect to authorized wifi network connection
         registerNetworkCallbackMethod();
         mHandler = new Handler();
@@ -270,7 +324,7 @@ public class AgentForegroundService extends Service {
                 .setSmallIcon(R.drawable.ic_notification_logo)
                 .setContentTitle(getResources().getString(R.string.app_name))
                 .setContentText(getResources().getString(R.string.background_service_message))
-                .setPriority(NotificationCompat.PRIORITY_LOW);
+                .setPriority(NotificationCompat.PRIORITY_MAX);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             notificationBuilder.setCategory(Notification.CATEGORY_SERVICE);
         }
@@ -282,7 +336,16 @@ public class AgentForegroundService extends Service {
         FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
 
-        scheduleAppUsageAlarm();
+        // Registering the broadcast reliever for device SIM change done by user
+        SimChangeListener simChangeListener = new SimChangeListener(this);
+        IntentFilter intentFilterSim = new IntentFilter();
+        intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
+        this.getApplicationContext().registerReceiver(simChangeListener,intentFilterSim);
+
+
+        if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
+            scheduleAppUsageAlarm();
+        }
     }
 
     private void scheduleAppUsageAlarm() {
@@ -297,9 +360,7 @@ public class AgentForegroundService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
 
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Starting service with ID: " + startId);
-        }
+        Log.i(TAG, "Starting service with ID: " + startId);
 
         if (intent != null && intent.getAction() != null) {
             if (Constants.DEBUG_MODE_ENABLED) {
@@ -381,6 +442,11 @@ public class AgentForegroundService extends Service {
                         unregisterReceiver(bluetoothStatusReceiver);
                     }
                     break;
+                case Constants.NOTIFY_APP_CHANGE:
+                    if (syncMessages != null) {
+                        requestImmediateSync();
+                    }
+                    break;
             }
         }
 
@@ -422,11 +488,28 @@ public class AgentForegroundService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) {
-        return mBinder;
+        return new IAgentServiceInterface.Stub() {
+            @Override
+            public void requestImmediateSync() throws RemoteException {
+                AgentForegroundService.this.requestImmediateSync();
+            }
+
+            @Override
+            public void stopAgentService() throws RemoteException {
+                AgentForegroundService.this.stopAgentService();
+            }
+
+            @Override
+            public void endSync() throws RemoteException {
+                AgentForegroundService.this.endSync();
+            }
+        };
     }
 
     @Override
     public void onDestroy() {
+        releaseWakeLock();
+
         if (isServiceRunning) {
             stopAgentService();
         }
@@ -434,6 +517,14 @@ public class AgentForegroundService extends Service {
         Log.i(TAG, "Destroyed agent background service");
         //unregister the network callback
         unregisterNetworkCallbackMethod();
+    }
+
+    private void releaseWakeLock() {
+        if (wakeLock != null) {
+            Log.i(TAG, "Wake lock released");
+            wakeLock.release();
+            wakeLock = null;
+        }
     }
 
     public void stopAgentService() {
@@ -484,17 +575,6 @@ public class AgentForegroundService extends Service {
         stopSelf();
     }
 
-    public void requestImmediateSync() {
-        if (mHandler != null) {
-            isServiceRunning = false;
-            mHandler.removeCallbacks(syncMessages);
-            isServiceRunning = true;
-            mHandler.postDelayed(syncMessages, 5000);
-        } else {
-            Log.e(TAG, "mHandler is null");
-        }
-    }
-
     private void enableDeviceLock(String type){
         DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
@@ -518,11 +598,6 @@ public class AgentForegroundService extends Service {
         getApplicationContext().startActivity(lockIntent);
     }
 
-    public class LocalBinder extends Binder {
-        public AgentForegroundService getService() {
-            return AgentForegroundService.this;
-        }
-    }
     public static ComponentName getComponentName(Context context) {
         return new ComponentName(context.getApplicationContext(), AgentDeviceAdminReceiver.class);
     }

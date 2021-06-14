@@ -115,6 +115,8 @@
     <string name="error_unenrollment_failed">Unenrollment failed. Please contact administrator</string>
     <string name="error_unenrollment_no_response">Auto unenrollment failed, server failed to respond to the unenrollment request.</string>
     <string name="device_admin_canceled">Device admin prompt canceled by the user</string>
+    <string name="no_app_usage_data">No app data available yet. Please check again ine few minutes</string>
+
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_device_ringing">Your phone is ringing</string>
     <string name="dialog_authenticate">Authenticating</string>
@@ -177,6 +179,11 @@
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">Search</string>
 
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="all_set">You are all set!!</string>
+    <string name="finish">Finish</string>
+    <string name="press_finish">Press finish to complete enrollment</string>
+
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
     <string name="button_continue">Continue</string>
@@ -211,6 +218,7 @@
     <string name="txt_cope_enrollment">COPE Enrollment</string>
     <string name="txt_enroll_with_qr">ENROLL WITH QR CODE</string>
     <string name="txt_namual_enrollment">MANUAL ENROLLMENT</string>
+    <string name="btn_acknowledged">Acknowledged</string>
     <string name="txt_skip_to_enrolling">Skip and go to Enrollment</string>
     <string name="toast_app_installation_failed">Application installation failed, please contact administrator</string>
     <string name="toast_app_removal_failed">Application removal failed, please contact administrator</string>
@@ -221,7 +229,7 @@
     <string name="txt_enable_location">This device is not allowed to disable location. Please enable location within 30 seconds after unlocking the device.</string>
     <string name="txt_enable_airplane_mode">This device is not allowed to enable airplane mode.Please turn off airplane mode within 30 seconds after unlocking the device.</string>
     <string name="txt_enable_mobile_data">This device is not allowed to disable mobile data.Please turn on mobile data within 30 seconds after unlocking the device.</string>
-    <string name="txt_change_restricted_sim">This device is not allowed to use this sim card. Please use a valid sim card to unlock the device.</string>
+    <string name="txt_change_restricted_sim">This device is not allowed to use this SIM card. Please use a valid SIM card to unlock the device.</string>
     <string name="txt_lblpin">This PIN code will be used to authorize critical remote operations (ex: remote device wipe) performed against the device by administrators.</string>
     <string name="txt_disclaimer_title">Disclaimer</string>
     <string name="txt_disclaimer">
@@ -252,6 +260,10 @@
         3. Open the command prompt and execute the following command\n\n\n
         adb shell dpm set-device-owner
 
+    </string>
+
+    <string name="txt_enable_fully_managed">
+        Please wait while the device admin is being enabled in the background
     </string>
 
     <string name="hint_retype_pin">Retype PIN Code</string>
@@ -416,7 +428,6 @@
     <string name="msg_geofence_enter">You\'ve entered in to a geo fence</string>
     <string name="title_geofence_exit">Exited from geo fence</string>
     <string name="msg_geofence_exit">You\'ve exited from a geo fence</string>
-
 
 
 </resources>

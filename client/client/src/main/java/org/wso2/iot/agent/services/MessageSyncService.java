@@ -34,6 +34,7 @@ import android.content.ServiceConnection;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.RemoteException;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -45,6 +46,7 @@ import com.google.gson.Gson;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
@@ -53,6 +55,7 @@ import org.wso2.iot.agent.api.ShellExecutor;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
@@ -86,7 +89,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     private boolean isUpgradeTriggered = false;
     private boolean isEnterpriseWipeTriggered = false;
     private volatile List<Operation> replyPayload;
-    private volatile AgentForegroundService agentForegroundService;
+    private volatile IAgentServiceInterface agentForegroundService;
     private volatile boolean mServiceBound = false;
 
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
@@ -98,8 +101,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
 
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
-            AgentForegroundService.LocalBinder localBinder = (AgentForegroundService.LocalBinder) service;
-            agentForegroundService = localBinder.getService();
+            agentForegroundService = IAgentServiceInterface.Stub.asInterface((IBinder) service);
             mServiceBound = true;
         }
     };
@@ -107,9 +109,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     @Override
     public void onCreate() {
         super.onCreate();
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Sync service created");
-        }
+        Log.i(TAG, "Sync service created");
         Intent agentServiceIntent = new Intent(this, AgentForegroundService.class);
         bindService(agentServiceIntent, mServiceConnection, Context.BIND_AUTO_CREATE);
     }
@@ -117,9 +117,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         super.onStartCommand(intent, flags, startId);
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Starting service with ID: " + startId);
-        }
+        Log.i(TAG, "Sync service onStartCommand");
 
         long currentTime = System.currentTimeMillis();
         if (isInCriticalPath) {
@@ -146,15 +144,48 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     public void onDestroy() {
         super.onDestroy();
         if (mServiceBound) {
+            Log.i(TAG, "Unbinding message sync service");
             unbindService(mServiceConnection);
             mServiceBound = false;
         }
-        Log.d(TAG, "Sync service terminated");
+        Log.i(TAG, "Sync service terminated");
         replyPayload = null;
     }
 
-    private void finishSync() {
+    private void finishSync(boolean requireImmediateSyncing) {
         isInCriticalPath = false;
+        Log.i(TAG, "Finish syncing in message sync service.");
+        if (requireImmediateSyncing) {
+            Log.d(TAG, "Restarting to send quick update of received pending operations.");
+            if (mServiceBound) {
+                try {
+                    agentForegroundService.requestImmediateSync();
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Remote exception thrown for agentForegroundService.requestImmediateSync", e);
+                }
+            }
+        } else {
+            updateOperationStatus();
+            Log.i(TAG, "Stopping sync");
+            if (mServiceBound) {
+                try {
+                    agentForegroundService.endSync();
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Remote exception thrown for agentForegroundService.endSync", e);
+                }
+            }
+        }
+    }
+
+    public void updateOperationStatus() {
+        // Get all operation marked unsent and update as sent
+        OperationDBService service = OperationDBService.getInstance(this);
+        List<ServerOperation> serverOperation = service.getOperationsBySentStatus(
+                Constants.Operation.SERVER_SYNCED_STATUS_NO);
+        if (serverOperation != null) {
+            service.markAsSent(serverOperation);
+        }
+        service.deleteOperationByStatus(Constants.Operation.SERVER_SYNCED_STATUS_YES);
     }
 
     /**
@@ -164,7 +195,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
      * @param response Response received from the server that needs to be processed
      *                 and applied to the device.
      */
-    private void performOperation(String response) {
+    private boolean performOperation(String response) {
+        Log.i(TAG, "Perform operation started");
         List<Operation> operations = new ArrayList<>();
         try {
             if (response != null) {
@@ -179,14 +211,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             Log.e(TAG, "Error occurred while checking previous notification", e);
         }
 
-        if (!(operations.isEmpty() || (operations.size() == 1 && Constants.Operation.POLICY_MONITOR.equals(operations.get(0).getCode())))) {
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Restarting to send quick update of received pending operations.");
-            }
-            if (mServiceBound) {
-                agentForegroundService.requestImmediateSync();
-            }
-        }
+        // Get the operations which has NOT been sent to server
+        operationProcessor.addDbOperationResponses();
 
         for (Operation op : operations) {
             try {
@@ -194,14 +220,23 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             } catch (AndroidAgentException e) {
                 Log.e(TAG, "Failed to perform operation", e);
             }
+            Log.i(TAG, op.getType() + " operation finished with code: " + op.getCode());
         }
         replyPayload = operationProcessor.getResultPayload();
+        Log.i(TAG, "done execution of operations");
+        if (!(operations.isEmpty() || (operations.size() == 1
+                && Constants.Operation.POLICY_MONITOR.equals(operations.get(0).getCode())))) {
+            Log.i(TAG, "Not a monitoring operation");
+            return true;
+        }
+        return false;
     }
 
     /**
      * Call the message retrieval end point of the server to get messages pending.
      */
     private void getMessages() {
+        Log.i(TAG, "Sync service getMessages");
         long currentTime = System.currentTimeMillis();
         lastSyncAt = currentTime;
         String url = CommonUtils.getServerURL(this) + Constants.DEVICES_ENDPOINT
@@ -283,6 +318,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 isEnterpriseWipeTriggered = false;
                 isWipeTriggered = false;
                 isRebootTriggered = false;
+                Log.i(TAG, "Replying payload available");
                 for (Operation operation : replyPayload) {
                     if (operation == null) {
                         continue;
@@ -572,10 +608,25 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 Preference.removePreference(this, Constants.FileTransfer.FILE_DOWNLOAD_ID);
             }
 
+            if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag
+                    .CHANGE_OF_INSTALLED_APPS)) {
+                Operation reactiveAppList = new Operation();
+                reactiveAppList.setCode(Constants.Operation.REACTIVE_APPLICATION_LIST);
+                reactiveAppList.setId(-1);
+                operationProcessor.doTask(reactiveAppList);
+                if (Constants.OPERATION_VALUE_COMPLETED.equals(reactiveAppList.getStatus())) {
+                    if (replyPayload == null) {
+                        replyPayload = new ArrayList<>();
+                    }
+                    replyPayload.add(reactiveAppList);
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceFlag
+                            .CHANGE_OF_INSTALLED_APPS, false);
+                }
+            }
             requestParams = mapper.writeValueAsString(replyPayload);
         } catch (Exception e) {
             Log.e(TAG, "Issue in getting messages", e);
-            finishSync();
+            finishSync(false);
             return;
         }
         if (Constants.DEBUG_MODE_ENABLED) {
@@ -650,6 +701,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
         String responseStatus;
         String response;
+        Log.i(TAG, "Response code received: " + requestCode);
         if (requestCode == Constants.NOTIFICATION_REQUEST_CODE) {
             if (isWipeTriggered) {
                 if (Constants.SYSTEM_APP_ENABLED) {
@@ -729,6 +781,7 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 CommonUtils.callSystemApp(this, Constants.Operation.UPGRADE_FIRMWARE, schedule, null);
             }
 
+            boolean requireImmediateSyncing = false;
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS_KEY);
                 response = result.get(Constants.RESPONSE);
@@ -742,7 +795,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         if (Constants.DEBUG_MODE_ENABLED) {
                             Log.d(TAG, "Pending Operations List: " + response);
                         }
-                        performOperation(response);
+                        requireImmediateSyncing = performOperation(response);
+                        Log.i(TAG, "performOperation requireImmediateSyncing " + requireImmediateSyncing);
                     }
                     if (Preference.getBoolean(this, Constants.TOKEN_EXPIRED)) {
                         NotificationManager mNotificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
@@ -751,7 +805,11 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         }
                         Preference.removePreference(this, Constants.TOKEN_EXPIRED);
                         if (mServiceBound) {
-                            agentForegroundService.requestImmediateSync();
+                            try {
+                                agentForegroundService.requestImmediateSync();
+                            } catch (RemoteException e) {
+                                Log.e(TAG, "Remote exception thrown for agentForegroundService.requestImmediateSync", e);
+                            }
                         }
                     }
                 } else if (Constants.Status.AUTHENTICATION_FAILED.equals(responseStatus) &&
@@ -761,7 +819,11 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                         Log.i(TAG, "Requesting credentials to obtain new token pair.");
 
                         if (mServiceBound) {
-                            agentForegroundService.stopAgentService();
+                            try {
+                                agentForegroundService.stopAgentService();
+                            } catch (RemoteException e) {
+                                Log.e(TAG, "Remote exception thrown for agentForegroundService.stopAgentService", e);
+                            }
                             unbindService(mServiceConnection);
                             mServiceBound = false;
                         }
@@ -781,7 +843,8 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                     }
                 }
             }
-            finishSync();
+
+            finishSync(requireImmediateSyncing);
         }
     }
 

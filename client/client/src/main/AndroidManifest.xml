@@ -29,6 +29,7 @@
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
     <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
@@ -65,6 +66,9 @@
     <uses-permission android:name="io.entgra.iot.agent.permission.ACCESS" />
 
     <!-- System permissions used to function when signed with platform signing key -->
+    <uses-permission
+        android:name="android.permission.INTERACT_ACROSS_USERS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission
         android:name="android.permission.WRITE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
@@ -145,6 +149,10 @@
         android:requestLegacyExternalStorage="true"
         tools:targetApi="m"
         android:banner="@drawable/ic_launcher">
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashlyticsCollectionEnabled}" />
+
         <activity android:name=".activities.RingActivity"/>
         <activity android:name=".activities.EnrollmentSelectionActivity"/>
         <activity android:name=".activities.EnrollmentInstructions" />
@@ -339,6 +347,10 @@
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <activity
+            android:name=".activities.FullScreenNotification"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+        <activity
             android:name=".activities.KioskMultipleUserAuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
@@ -385,6 +397,7 @@
         <activity
             android:name="io.entgra.iot.agent.CLIProvisioningActivity"
             android:exported="true"/>
+        <activity android:name=".activities.GoogleActivationActivity" />
 
         <receiver
             android:name=".services.LocationUpdateReceiver"
@@ -400,6 +413,13 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.AIRPLANE_MODE"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".services.SimChangeListener"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.SIM_STATE_CHANGED"/>
             </intent-filter>
         </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
@@ -432,8 +452,8 @@
             android:name=".services.CheckRestriction"
             android:enabled="true" />
         <service
-                android:name=".services.OptimizedLocationService"
-                android:enabled="true" />
+            android:name=".services.OptimizedLocationService"
+            android:enabled="true" />
         <service
             android:name=".services.GestureDispatchService"
             android:label="@string/accessibility_service_label"
@@ -455,6 +475,15 @@
             <meta-data android:name="android.view.im" android:resource="@xml/keyboard_method"/>
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".services.authentication.RemoteTokenService"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="io.entgra.iot.agent.fetch.token.START_SERVICE" />
             </intent-filter>
         </service>
     </application>

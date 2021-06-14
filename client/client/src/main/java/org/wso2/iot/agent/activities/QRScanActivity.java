@@ -47,6 +47,8 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.wso2.iot.agent.utils.CommonUtils;;
+
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
@@ -61,7 +63,6 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
-import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -171,7 +172,7 @@ public class QRScanActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
-
+        Log.i(TAG, "QR scan activity");
         if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
                 && Constants.DEFAULT_OWNERSHIP != null) {
             startService();
@@ -180,7 +181,7 @@ public class QRScanActivity extends AppCompatActivity {
             scanIntegrator.setPrompt("Scan");
             scanIntegrator.setBeepEnabled(true);
             scanIntegrator.setCameraId(0);
-            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE_TYPES);
+            scanIntegrator.setDesiredBarcodeFormats(IntentIntegrator.QR_CODE);
             scanIntegrator.setOrientationLocked(false);
             scanIntegrator.setBarcodeImageEnabled(true);
             scanIntegrator.initiateScan();
@@ -363,12 +364,25 @@ public class QRScanActivity extends AppCompatActivity {
                                 startWorkProfileManager();
 
                             } else {
-                                if (enrollmentType.equals(Constants.OWNERSHIP_COSU) || enrollmentType
-                                        .equals(Constants.OWNERSHIP_COPE)) {
+                                if (enrollmentType.equals(Constants.OWNERSHIP_COSU)
+                                        || enrollmentType.equals(Constants.OWNERSHIP_COPE)
+                                        || enrollmentType.equals(Constants.OWNERSHIP_DEDICATED)
+                                        || enrollmentType.equals(Constants.OWNERSHIP_FULLY_MANAGED)) {
 
-                                    Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
-                                    startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
-
+                                    if (enrollmentType.equals(Constants.OWNERSHIP_FULLY_MANAGED)
+                                            || enrollmentType.equals(Constants.OWNERSHIP_DEDICATED)) {
+                                        Log.i(TAG, "Scanned a " + enrollmentType + " QR code");
+                                        Intent intentCope = new Intent(this, GoogleActivationActivity.class);
+                                        intentCope.putExtra(Constants.PROVISIONING_TOKEN, token);
+                                        intentCope.putExtra(Constants.PROVISIONING_SERVER_IP, serverIp);
+                                        intentCope.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, enrollmentType);
+                                        intentCope.putExtra(Constants.PROVISIONING_DEFAULT_AGENT_QR, true);
+                                        startActivity(intentCope);
+                                    } else {
+                                        Log.i(TAG, "Using legacy COPE mode");
+                                        Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
+                                        startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
+                                    }
                                 } else {
                                     if (isEnrolled) {
                                         Log.i(TAG, "The device is already enrolled ");

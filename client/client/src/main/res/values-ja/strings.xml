@@ -112,6 +112,8 @@
     <string name="error_unenrollment_failed">登録解除に失敗しました。管理者に連絡してください。</string>
     <string name="error_unenrollment_no_response">自動登録解除に失敗しました。サーバーは登録解除要求に応答できませんでした。</string>
     <string name="device_admin_canceled">デバイス管理者のプロンプトがユーザーによってキャンセルされました</string>
+    <string name="no_app_usage_data">利用可能なアプリデータはまだありません。数分後にもう一度確認してください</string>
+
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_device_ringing">電話が鳴っています。</string>
     <string name="dialog_authenticate">認証中</string>
@@ -167,6 +169,11 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">検索</string>
+
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="all_set">準備万端です</string>
+    <string name="finish">終了</string>
+    <string name="press_finish">完了を押して登録を完了します</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
@@ -243,6 +250,9 @@
         3. コマンドプロンプトを開き、次のコマンドを実行します\n\n\n
         adb shell dpm set-device-owner
 
+    </string>
+    <string name="txt_enable_fully_managed">
+        デバイス管理がバックグラウンドで有効になっている間お待ちください
     </string>
 
     <string name="hint_retype_pin">暗証番号の再入力</string>
@@ -401,4 +411,5 @@
     <string name="msg_geofence_enter">ジオフェンスに入った</string>
     <string name="title_geofence_exit">ジオフェンスを終了しました</string>
     <string name="msg_geofence_exit">ジオフェンスを出ました</string>
+    <string name="btn_acknowledged">"認めた "</string>
 </resources>

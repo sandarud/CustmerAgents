@@ -52,6 +52,15 @@
                 android:visibility="gone"
                 android:layout_gravity="top|center_horizontal"
                 android:text="Exit" />
+            <Button
+                android:id="@+id/btn_ack"
+                android:layout_width="150dp"
+                android:layout_height="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/btn_prominent"
+                android:visibility="gone"
+                android:layout_gravity="top|center_horizontal"
+                android:text="Acknowledged" />
         </LinearLayout>
 
         <LinearLayout

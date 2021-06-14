@@ -48,7 +48,6 @@ public class IdentityProxy implements CallBack {
     private static String accessTokenURL;
     private APIAccessCallBack apiAccessCallBack;
     private TokenCallBack tokenCallBack;
-    private int requestCode = 0;
     private static volatile boolean IS_TOKEN_RENEWING = false;
 
     private IdentityProxy() {
@@ -56,14 +55,6 @@ public class IdentityProxy implements CallBack {
 
     public static synchronized IdentityProxy getInstance() {
         return identityProxy;
-    }
-
-    public int getRequestCode() {
-        return requestCode;
-    }
-
-    public synchronized void setRequestCode(int requestCode) {
-        this.requestCode = requestCode;
     }
 
     public String getAccessTokenURL() {

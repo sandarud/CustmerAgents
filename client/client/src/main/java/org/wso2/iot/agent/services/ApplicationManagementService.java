@@ -183,7 +183,7 @@ public class ApplicationManagementService extends IntentService implements APIRe
                 break;
             case Constants.Operation.GET_APP_DOWNLOAD_PROGRESS:
                 sendBroadcast(Constants.Status.SUCCESSFUL, Preference.getString(this, 
-                        Constants.APP_DOWNLOAD_PROGRESS));
+                        Constants.PreferenceFlag.APP_DOWNLOAD_PROGRESS));
                 break;
             case Constants.Operation.FIRMWARE_IMAGE_DOWNLOADING:
                 Preference.putInt(this, Constants.PreferenceFlag.FIRMWARE_UPGRADE_RETRIES, 0);

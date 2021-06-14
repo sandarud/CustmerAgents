@@ -48,7 +48,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.services.NotificationService;
+import org.wso2.iot.agent.services.OperationDBService;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -95,299 +97,322 @@ public class OperationProcessor {
      * @param operation - Operation object.
      */
     public void  doTask(Operation operation) throws AndroidAgentException {
-        switch (operation.getCode()) {
-            case Constants.Operation.DEVICE_INFO:
-                operationManager.getDeviceInfo(operation);
-                break;
-            case Constants.Operation.DEVICE_LOCATION:
-                operationManager.getLocationInfo(operation);
-                break;
-            case Constants.Operation.APPLICATION_LIST:
-                operationManager.getApplicationList(operation);
-                break;
-            case Constants.Operation.APP_USAGE:
-                operationManager.setAppDataUsage(operation.getPayLoad().toString(), true);
-                break;
-            case Constants.Operation.SERVER_VERSION:
-                operationManager.setServerVersion(operation);
-                break;
-            case Constants.Operation.REMOTE_CONNECT:
-                operationManager.connectToRemoteSession(operation);
-                break;
-            case Constants.Operation.DEVICE_LOCK:
-                operationManager.lockDevice(operation);
-                break;
-            case Constants.Operation.DEVICE_UNLOCK:
-                operationManager.unlockDevice(operation);
-                break;
-            case Constants.Operation.WIPE_DATA:
-                operationManager.wipeDevice(operation);
-                break;
-            case Constants.Operation.CLEAR_PASSWORD:
-                operationManager.clearPassword(operation);
-                break;
-            case Constants.Operation.NOTIFICATION:
-                operationManager.displayNotification(operation);
-                break;
-            case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
-                operationManager.displayMessage(operation);
-                break;
-            case Constants.Operation.WIFI:
-                operationManager.configureWifi(operation);
-                break;
-            case Constants.Operation.APN:
-                operationManager.configureAPN(operation);
-                break;
-            case Constants.Operation.GLOBAL_PROXY:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    operationManager.setRecommendedGlobalProxy(operation);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
-            case Constants.Operation.CAMERA:
-                operationManager.disableCamera(operation);
-                break;
-            case Constants.Operation.BACKUP_SERVICE:
-                operationManager.enableBackupService(operation);
-                break;
-            case Constants.Operation.INSTALL_APPLICATION:
-            case Constants.Operation.INSTALL_APPLICATION_BUNDLE:
-            case Constants.Operation.UPDATE_APPLICATION:
-                operationManager.installAppBundle(operation);
-                break;
-            case Constants.Operation.UNINSTALL_APPLICATION:
-            case Constants.Operation.UNMANAGED_APP_UNINSTALL:
-                operationManager.uninstallApplication(operation);
-                break;
-            case Constants.Operation.ENCRYPT_STORAGE:
-                operationManager.encryptStorage(operation);
-                break;
-            case Constants.Operation.DEVICE_RING:
-                operationManager.ringDevice(operation);
-                break;
-            case Constants.Operation.FILE_DOWNLOAD:
-                operationManager.downloadFile(operation);
-                break;
-            case Constants.Operation.FILE_UPLOAD:
-                operationManager.uploadFile(operation);
-                break;
-            case Constants.Operation.DEVICE_MUTE:
-                operationManager.muteDevice(operation);
-                break;
-            case Constants.Operation.CHANGE_LOCK_TASK_MODE:
-                operationManager.changeLockTaskMode(operation);
-                break;
-            case Constants.Operation.WEBCLIP:
-                operationManager.manageWebClip(operation);
-                break;
-            case Constants.Operation.PASSWORD_POLICY:
-                operationManager.setPasswordPolicy(operation);
-                break;
-            case Constants.Operation.INSTALL_GOOGLE_APP:
-                operationManager.installGooglePlayApp(operation);
-                break;
-            case Constants.Operation.CHANGE_LOCK_CODE:
-                operationManager.changeLockCode(operation);
-                break;
-            case Constants.Operation.POLICY_BUNDLE:
-                this.setPolicyBundle(operation);
-                break;
-            case Constants.Operation.MONITOR_POLICY_BUNDLE:
-                this.setMonitoringPolicyBundle(operation);
-                break;
-            case Constants.Operation.WORK_PROFILE:
-                operationManager.configureWorkProfile(operation);
-                break;
-            case Constants.Operation.POLICY_MONITOR:
-                operationManager.monitorPolicy(operation);
-                break;
-            case Constants.Operation.POLICY_REVOKE:
-                operationManager.revokePolicy(operation);
-                break;
-            case Constants.Operation.ENTERPRISE_WIPE:
-                operationManager.enterpriseWipe(operation);
-                break;
-            case Constants.Operation.BLACKLIST_APPLICATIONS:
-                operationManager.blacklistApps(operation);
-                break;
-            case Constants.Operation.DISENROLL:
-                operationManager.disenrollDevice(operation);
-                break;
-            case Constants.Operation.UPGRADE_FIRMWARE:
-                operationManager.upgradeFirmware(operation);
-                break;
-            case Constants.Operation.REBOOT:
-                operationManager.rebootDevice(operation);
-                break;
-            case Constants.Operation.EXECUTE_SHELL_COMMAND:
-                operationManager.executeShellCommand(operation);
-                break;
-            case Constants.Operation.SYSTEM_UPDATE_POLICY:
-                operationManager.setSystemUpdatePolicy(operation);
-                break;
-            case Constants.Operation.RUNTIME_PERMISSION_POLICY:
-                operationManager.setRuntimePermissionPolicy(operation);
-                break;
-            case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    Preference.putBoolean(context,
-                            Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
-                    CommonUtils.allowUnknownSourcesForProfile(context, !operation.isEnabled());
+        try {
+            switch (operation.getCode()) {
+                case Constants.Operation.DEVICE_INFO:
+                    operationManager.getDeviceInfo(operation);
+                    break;
+                case Constants.Operation.DEVICE_LOCATION:
+                    operationManager.getLocationInfo(operation);
+                    break;
+                case Constants.Operation.APPLICATION_LIST:
+                    operationManager.getApplicationList(operation, true);
+                case Constants.Operation.REACTIVE_APPLICATION_LIST:
+                    operationManager.getApplicationList(operation, false);
+                    break;
+                case Constants.Operation.APP_USAGE:
+                    operationManager.setAppDataUsage(operation.getPayLoad().toString(), true);
+                    break;
+                case Constants.Operation.SERVER_VERSION:
+                    operationManager.setServerVersion(operation);
+                    break;
+                case Constants.Operation.REMOTE_CONNECT:
+                    operationManager.connectToRemoteSession(operation);
+                    break;
+                case Constants.Operation.DEVICE_LOCK:
+                    operationManager.lockDevice(operation);
+                    break;
+                case Constants.Operation.DEVICE_UNLOCK:
+                    operationManager.unlockDevice(operation);
+                    break;
+                case Constants.Operation.WIPE_DATA:
+                    operationManager.wipeDevice(operation);
+                    break;
+                case Constants.Operation.CLEAR_PASSWORD:
+                    operationManager.clearPassword(operation);
+                    break;
+                case Constants.Operation.NOTIFICATION:
+                    operationManager.displayNotification(operation);
+                    break;
+                case Constants.Operation.DISPLAY_MESSAGE_CONFIGURATION:
+                    operationManager.displayMessage(operation);
+                    break;
+                case Constants.Operation.WIFI:
+                    operationManager.configureWifi(operation);
+                    break;
+                case Constants.Operation.APN:
+                    operationManager.configureAPN(operation);
+                    break;
+                case Constants.Operation.GLOBAL_PROXY:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        operationManager.setRecommendedGlobalProxy(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+                case Constants.Operation.CAMERA:
+                    operationManager.disableCamera(operation);
+                    break;
+                case Constants.Operation.BACKUP_SERVICE:
+                    operationManager.enableBackupService(operation);
+                    break;
+                case Constants.Operation.INSTALL_APPLICATION:
+                case Constants.Operation.INSTALL_APPLICATION_BUNDLE:
+                case Constants.Operation.UPDATE_APPLICATION:
+                    operationManager.installAppBundle(operation);
+                    break;
+                case Constants.Operation.UNINSTALL_APPLICATION:
+                case Constants.Operation.UNMANAGED_APP_UNINSTALL:
+                    operationManager.uninstallApplication(operation);
+                    break;
+                case Constants.Operation.CLEAR_APPLICATION_DATA:
+                    operationManager.clearApplicationData(operation);
+                    break;
+                case Constants.Operation.ENCRYPT_STORAGE:
+                    operationManager.encryptStorage(operation);
+                    break;
+                case Constants.Operation.DEVICE_RING:
+                    operationManager.ringDevice(operation);
+                    break;
+                case Constants.Operation.FILE_DOWNLOAD:
+                    operationManager.downloadFile(operation);
+                    break;
+                case Constants.Operation.FILE_UPLOAD:
+                    operationManager.uploadFile(operation);
+                    break;
+                case Constants.Operation.DEVICE_MUTE:
+                    operationManager.muteDevice(operation);
+                    break;
+                case Constants.Operation.CHANGE_LOCK_TASK_MODE:
+                    operationManager.changeLockTaskMode(operation);
+                    break;
+                case Constants.Operation.WEBCLIP:
+                    operationManager.manageWebClip(operation);
+                    break;
+                case Constants.Operation.PASSWORD_POLICY:
+                    operationManager.setPasswordPolicy(operation);
+                    break;
+                case Constants.Operation.INSTALL_GOOGLE_APP:
+                    operationManager.installGooglePlayApp(operation);
+                    break;
+                case Constants.Operation.CHANGE_LOCK_CODE:
+                    operationManager.changeLockCode(operation);
+                    break;
+                case Constants.Operation.POLICY_BUNDLE:
+                    this.setPolicyBundle(operation);
+                    break;
+                case Constants.Operation.MONITOR_POLICY_BUNDLE:
+                    this.setMonitoringPolicyBundle(operation);
+                    break;
+                case Constants.Operation.WORK_PROFILE:
+                    operationManager.configureWorkProfile(operation);
+                    break;
+                case Constants.Operation.POLICY_MONITOR:
+                    operationManager.monitorPolicy(operation);
+                    break;
+                case Constants.Operation.POLICY_REVOKE:
+                    operationManager.revokePolicy(operation);
+                    break;
+                case Constants.Operation.ENTERPRISE_WIPE:
+                    operationManager.enterpriseWipe(operation);
+                    break;
+                case Constants.Operation.BLACKLIST_APPLICATIONS:
+                    operationManager.blacklistApps(operation);
+                    break;
+                case Constants.Operation.DISENROLL:
+                    operationManager.disenrollDevice(operation);
+                    break;
+                case Constants.Operation.UPGRADE_FIRMWARE:
+                    operationManager.upgradeFirmware(operation);
+                    break;
+                case Constants.Operation.REBOOT:
+                    operationManager.rebootDevice(operation);
+                    break;
+                case Constants.Operation.EXECUTE_SHELL_COMMAND:
+                    operationManager.executeShellCommand(operation);
+                    break;
+                case Constants.Operation.SYSTEM_UPDATE_POLICY:
+                    operationManager.setSystemUpdatePolicy(operation);
+                    break;
+                case Constants.Operation.RUNTIME_PERMISSION_POLICY:
+                    operationManager.setRuntimePermissionPolicy(operation);
+                    break;
+                case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        Preference.putBoolean(context,
+                                Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES, true);
+                        CommonUtils.allowUnknownSourcesForProfile(context, !operation.isEnabled());
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        operationManager.getResultBuilder().build(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+                case Constants.Operation.VPN:
+                    operationManager.configureVPN(operation);
+                    break;
+                case Constants.Operation.APP_RESTRICTION:
+                    operationManager.restrictAccessToApplications(operation);
+                    break;
+                case Constants.Operation.COSU_PROFILE_POLICY:
+                    operationManager.configureCOSUProfile(operation);
+                case Constants.Operation.LOGCAT:
+                    operationManager.getLogcat(operation);
+                    break;
+                case Constants.Operation.NOTIFIER_FREQUENCY:
+                    operationManager.setNotifierFrequency(operation);
+                    break;
+                case Constants.Operation.DISALLOW_CONFIG_VPN:
+                case Constants.Operation.DISALLOW_ADJUST_VOLUME:
+                case Constants.Operation.DISALLOW_SMS:
+                case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
+                case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
+                case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
+                case Constants.Operation.DISALLOW_CONFIG_TETHERING:
+                case Constants.Operation.DISALLOW_CONFIG_WIFI:
+                case Constants.Operation.DISALLOW_SAFE_BOOT:
+                case Constants.Operation.DISALLOW_OUTGOING_CALLS:
+                case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
+                case Constants.Operation.DISALLOW_CREATE_WINDOWS:
+                case Constants.Operation.DISALLOW_FACTORY_RESET:
+                case Constants.Operation.DISALLOW_REMOVE_USER:
+                case Constants.Operation.DISALLOW_ADD_USER:
+                case Constants.Operation.DISALLOW_NETWORK_RESET:
+                case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
+                case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
+                case Constants.Operation.DISALLOW_SET_WALLPAPER:
+                case Constants.Operation.DISALLOW_SET_USER_ICON:
+                case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
+                case Constants.Operation.DISALLOW_AUTOFILL:
+                case Constants.Operation.DISALLOW_BLUETOOTH:
+                case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
+                case Constants.Operation.DISALLOW_DATA_ROAMING:
+                    operationManager.handleDeviceOwnerRestriction(operation);
+                    break;
+                case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
+                case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
+                case Constants.Operation.DISALLOW_APPS_CONTROL:
+                case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
+                case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
+                case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
+                case Constants.Operation.DISALLOW_OUTGOING_BEAM:
+                case Constants.Operation.DISALLOW_SHARE_LOCATION:
+                case Constants.Operation.ENSURE_VERIFY_APPS:
+                case Constants.Operation.DISALLOW_INSTALL_APPS:
+                case Constants.Operation.DISALLOW_UNINSTALL_APPS:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        operationManager.handleOwnersRestriction(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+                case Constants.Operation.DISALLOW_AIRPLANE_MODE:
+                case Constants.Operation.DISALLOW_CONFIG_LOCATION:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        operationManager.handleOwnersRestriction(operation);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                        operationManager.disAllowConfigureLocation(operation);
+                    } else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                        operationManager.disallowAirplaneMode(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+                case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+                    operationManager.disallowMobileDataOff(operation);
+                    break;
+                case Constants.Operation.AUTO_TIME:
+                    operationManager.setAutoTimeRequired(operation);
+                case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
+                    operationManager.setScreenCaptureDisabled(operation);
+                    break;
+                case Constants.Operation.SET_STATUS_BAR_DISABLED:
+                    operationManager.setStatusBarDisabled(operation);
+                    break;
+                case Constants.Operation.PLAY_VIDEO:
+                    operationManager.playVideo(operation);
+                    break;
+                case Constants.Operation.REMOTE_APP_CONFIG:
+                    operationManager.setApplicationRestriction(operation);
+                    break;
+                case Constants.Operation.INSTALL_CERT:
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        operationManager.installCertificate(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+                case Constants.Operation.ENROLLMENT_APP_INSTALL:
+                    operation.setOperationResponse("This is already added in plugin level");
+                    //operation response is not built cause the operation is alredy
+                    // added in device type level
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    operationManager.getResultBuilder().build(operation);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
-            case Constants.Operation.VPN:
-                operationManager.configureVPN(operation);
-                break;
-            case Constants.Operation.APP_RESTRICTION:
-                operationManager.restrictAccessToApplications(operation);
-                break;
-            case Constants.Operation.COSU_PROFILE_POLICY:
-                operationManager.configureCOSUProfile(operation);
-            case Constants.Operation.LOGCAT:
-                operationManager.getLogcat(operation);
-                break;
-            case Constants.Operation.NOTIFIER_FREQUENCY:
-                operationManager.setNotifierFrequency(operation);
-                break;
-            case Constants.Operation.DISALLOW_CONFIG_VPN:
-            case Constants.Operation.DISALLOW_ADJUST_VOLUME:
-            case Constants.Operation.DISALLOW_SMS:
-            case Constants.Operation.DISALLOW_CONFIG_CELL_BROADCASTS:
-            case Constants.Operation.DISALLOW_CONFIG_BLUETOOTH:
-            case Constants.Operation.DISALLOW_CONFIG_MOBILE_NETWORKS:
-            case Constants.Operation.DISALLOW_CONFIG_TETHERING:
-            case Constants.Operation.DISALLOW_CONFIG_WIFI:
-            case Constants.Operation.DISALLOW_SAFE_BOOT:
-            case Constants.Operation.DISALLOW_OUTGOING_CALLS:
-            case Constants.Operation.DISALLOW_MOUNT_PHYSICAL_MEDIA:
-            case Constants.Operation.DISALLOW_CREATE_WINDOWS:
-            case Constants.Operation.DISALLOW_FACTORY_RESET:
-            case Constants.Operation.DISALLOW_REMOVE_USER:
-            case Constants.Operation.DISALLOW_ADD_USER:
-            case Constants.Operation.DISALLOW_NETWORK_RESET:
-            case Constants.Operation.DISALLOW_UNMUTE_MICROPHONE:
-            case Constants.Operation.DISALLOW_USB_FILE_TRANSFER:
-            case Constants.Operation.DISALLOW_SET_WALLPAPER:
-            case Constants.Operation.DISALLOW_SET_USER_ICON:
-            case Constants.Operation.DISALLOW_REMOVE_MANAGEMENT_PROFILE:
-            case Constants.Operation.DISALLOW_AUTOFILL:
-            case Constants.Operation.DISALLOW_BLUETOOTH:
-            case Constants.Operation.DISALLOW_BLUETOOTH_SHARING:
-            case Constants.Operation.DISALLOW_DATA_ROAMING:
-                operationManager.handleDeviceOwnerRestriction(operation);
-                break;
-            case Constants.Operation.ALLOW_PARENT_PROFILE_APP_LINKING:
-            case Constants.Operation.DISALLOW_CONFIG_CREDENTIALS:
-            case Constants.Operation.DISALLOW_APPS_CONTROL:
-            case Constants.Operation.DISALLOW_CROSS_PROFILE_COPY_PASTE:
-            case Constants.Operation.DISALLOW_DEBUGGING_FEATURES:
-            case Constants.Operation.DISALLOW_MODIFY_ACCOUNTS:
-            case Constants.Operation.DISALLOW_OUTGOING_BEAM:
-            case Constants.Operation.DISALLOW_SHARE_LOCATION:
-            case Constants.Operation.ENSURE_VERIFY_APPS:
-            case Constants.Operation.DISALLOW_INSTALL_APPS:
-            case Constants.Operation.DISALLOW_UNINSTALL_APPS:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    operationManager.handleOwnersRestriction(operation);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
-            case Constants.Operation.DISALLOW_AIRPLANE_MODE:
-            case Constants.Operation.DISALLOW_CONFIG_LOCATION:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    operationManager.handleOwnersRestriction(operation);
-                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
-                    operationManager.disAllowConfigureLocation(operation);
-                }else if (operation.getCode().equals(Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
-                    operationManager.disallowAirplaneMode(operation);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
-            case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
-                operationManager.disallowMobileDataOff(operation);
-                break;
-            case Constants.Operation.AUTO_TIME:
-                operationManager.setAutoTimeRequired(operation);
-            case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
-                operationManager.setScreenCaptureDisabled(operation);
-                break;
-            case Constants.Operation.SET_STATUS_BAR_DISABLED:
-                operationManager.setStatusBarDisabled(operation);
-                break;
-            case Constants.Operation.PLAY_VIDEO:
-                operationManager.playVideo(operation);
-                break;
-            case Constants.Operation.REMOTE_APP_CONFIG:
-                operationManager.setApplicationRestriction(operation);
-                break;
-            case Constants.Operation.INSTALL_CERT:
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    operationManager.installCertificate(operation);
-                } else {
-                    operation.setOperationResponse("Not supported in API " + Build.VERSION.SDK_INT);
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
-            case Constants.Operation.ENROLLMENT_APP_INSTALL:
-                operation.setOperationResponse("This is already added in plugin level");
-                //operation response is not built cause the operation is alredy
-                // added in device type level
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                break;
-            case Constants.Operation.CORRECTIVE_POLICY:
-                Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
-                                     operation.getPayLoad().toString());
-                //operation response is not built cause the operation depends on policy bundle
-                // and gets applied when policy bundle gets non compliant during monitoring
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                break;
-            case Constants.Operation.POLICY_ACTIONS:
-                //Latest version of corrective policy handle
-                storeCorrectiveActions(getCorrectiveOperationList(operation));
-                //operation response is not built cause the operation depends on policy bundle
-                // and gets applied when policy bundle gets non compliant during monitoring
-                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                break;
-            case Constants.Operation.USER_PERIPHERALS:
-                operationManager.configurePeripherals(operation);
-                break;
-            case Constants.Operation.SECURE_BROWSER:
-                operationManager.sendSecureBrowserPolicy(operation);
-                break;
-            case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
-                operationManager.setEnterpriseFactoryResetProtection(operation);
-                break;
-            case Constants.Operation.EVENT_CONFIG:
-                this.setEventBundle(operation);
-                break;
-            case Constants.Operation.EVENT_REVOKE:
-                operationManager.revokeEvents(operation);
-                break;
-            default:
-                if (Constants.SYSTEM_APP_ENABLED) {
-                    operationManager.passOperationToSystemApp(operation);
-                } else {
-                    operation.setOperationResponse("Not supported");
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    operationManager.getResultBuilder().build(operation);
-                }
-                break;
+                    break;
+                case Constants.Operation.CORRECTIVE_POLICY:
+                    Preference.putString(context, Constants.Operation.CORRECTIVE_POLICY,
+                            operation.getPayLoad().toString());
+                    //operation response is not built cause the operation depends on policy bundle
+                    // and gets applied when policy bundle gets non compliant during monitoring
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    break;
+                case Constants.Operation.POLICY_ACTIONS:
+                    //Latest version of corrective policy handle
+                    storeCorrectiveActions(getCorrectiveOperationList(operation));
+                    //operation response is not built cause the operation depends on policy bundle
+                    // and gets applied when policy bundle gets non compliant during monitoring
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    break;
+                case Constants.Operation.USER_PERIPHERALS:
+                    operationManager.configurePeripherals(operation);
+                    break;
+                case Constants.Operation.SECURE_BROWSER:
+                    operationManager.sendSecureBrowserPolicy(operation);
+                    break;
+                case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
+                    operationManager.setEnterpriseFactoryResetProtection(operation);
+                    break;
+                case Constants.Operation.EVENT_CONFIG:
+                    this.setEventBundle(operation);
+                    break;
+                case Constants.Operation.EVENT_REVOKE:
+                    operationManager.revokeEvents(operation);
+                    break;
+                case Constants.Operation.CREATE_GOOGLE_ACCOUNT:
+                    operationManager.addGoogleAccount(operation);
+                case Constants.Operation.SPEED_LIMIT_CHECK:
+                    operationManager.catchSpeedLimit(operation);
+                    break;
+                default:
+                    if (Constants.SYSTEM_APP_ENABLED) {
+                        operationManager.passOperationToSystemApp(operation);
+                    } else {
+                        operation.setOperationResponse("Not supported");
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operationManager.getResultBuilder().build(operation);
+                    }
+                    break;
+            }
+        } catch (Exception e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            // Adding a placeholder so that this can be split out in the UI for better UX
+            operation.setOperationResponse("Unrecoverable error with payload" +
+                    " {io.entgra.iot.agent.seperator}" + Log.getStackTraceString(e));
+            operationManager.getResultBuilder().build(operation);
+            if (e instanceof AndroidAgentException) {
+                throw e;
+            } else {
+                throw new AndroidAgentException("Unrecoverable error with payload.", e);
+            }
         }
     }
 
@@ -448,7 +473,11 @@ public class OperationProcessor {
                 //Bellow shared is used to check the revoke which happens after monitor failing.
                 //It can use to distinguish from a normal policy revoke.
                 Preference.putBoolean(context, Constants.PreferenceFlag.CHECK_POLICY_VIOLATION_REVOKE, true);
-                operationManager.revokePolicy(operation);
+                try {
+                    operationManager.revokePolicy(operation);
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Error when revoking the payload.", e);
+                }
                 // Applied corrective policy is removed from the shared pref and then applied
                 // back in the shared pref because inside revoke policy, corrective policy will
                 // also be revoked. But corrective policy should only be revoked during device
@@ -613,6 +642,21 @@ public class OperationProcessor {
         for (Operation operation : operations) {
             operationManager.getResultBuilder().build(operation);
         }
+    }
+
+    public boolean addDbOperationResponses() {
+        // Get the operations with Google account operation code which has
+        // NOT been sent to server
+        OperationDBService service = OperationDBService.getInstance(context);
+        List<ServerOperation> serverOperation = service.getOperationsBySentStatus(
+                Constants.Operation.SERVER_SYNCED_STATUS_NO);
+        if (serverOperation != null) {
+            for (ServerOperation operation : serverOperation) {
+                operationManager.getResultBuilder().build(operation.convertToOperation());
+            }
+            return true;
+        }
+        return false;
     }
 
     private void applyCorrectivePolicyBundle(String correctivePolicy) throws AndroidAgentException {

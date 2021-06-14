@@ -38,6 +38,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.beans.Operation;
@@ -115,6 +116,9 @@ public class AgentStartupReceiver extends BroadcastReceiver {
         }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Constants.AGENT_UPDATED_BROADCAST_ACTION.equals(action)) {
+            // Check if user has changed the SIM card while device off
+            CommonUtils.checkSimViolation(context);
+
             if(Preference.getBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                 Intent lockIntent = new Intent(context, LockActivity.class);
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
@@ -127,21 +131,45 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                 } else if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)
                         && Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)){
 
-                    AirplaneModeChangeReceiver locationUpdateReceiver = new AirplaneModeChangeReceiver();
+                    AirplaneModeChangeReceiver airplaneModeChangeReceiver = new AirplaneModeChangeReceiver();
                     IntentFilter intentFilter = new IntentFilter();
                     intentFilter.addAction(Constants.PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION);
-                    context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
+                    context.getApplicationContext().registerReceiver(airplaneModeChangeReceiver,intentFilter);
                 }
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
-                    if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_CONFIG_LOCATION)) {
+                    if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_AIRPLANE_MODE)) {
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
+                    } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                    } else if (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE).equals
-                            (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA)) {
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
+                    } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
+                    } else if (Constants.DISALLOW_RESTRICTED_SIM.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
+                    } else if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.equals
+                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
+                        Intent notificationLockIntent = new Intent(context, FullScreenNotification.class);
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                        if (Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE) &&
+                                Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA)) {
+                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
+                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE));
+                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
+                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA));
+                            notificationLockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(notificationLockIntent);
+                        }
                     }
                 }
                 lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
