@@ -50,6 +50,7 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.FileUtils;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -91,6 +92,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
+import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -126,6 +129,8 @@ import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
@@ -194,6 +199,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private final ApplicationManager applicationManager;
     private final Resources resources;
     private final ResultPayload resultBuilder;
+    private FileBrowserUtils fileBrowserUtils;
 
     private final NotificationService notificationService;
 
@@ -1991,6 +1997,61 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);
         }
+    }
+
+    public String getFileSystem() {
+        File root = new File(Environment.getExternalStorageDirectory().getAbsolutePath());
+        ArrayList<FileListItem> fileListItems = new ArrayList<>();
+        ArrayList<FileListItem> sdCardFiles = new ArrayList<>();
+        fileListItems = FileBrowserUtils.getFileAndFolders(root.getPath());
+        String extStorageState = Environment.getExternalStorageState();
+        if (Environment.MEDIA_MOUNTED.equals(extStorageState)) {
+            File sdCard = context.getExternalFilesDir(null);
+            sdCardFiles = FileBrowserUtils.getFileAndFolders(sdCard.getPath());
+        }
+        fileListItems.addAll(sdCardFiles);
+        String json = new Gson().toJson(fileListItems);
+        return json;
+    }
+
+    public ArrayList<FileListItem> getServerFiles(FTPClient ftpClient, String path) {
+        ArrayList<FileListItem> serverFiles = new ArrayList<>();
+        try {
+            FTPFile[] ftpFiles = ftpClient.listFiles(path);
+            for (FTPFile file : ftpFiles) {
+                if (file.isDirectory()) {
+                    ArrayList<FileListItem> filesInSubFolder = getServerFiles(ftpClient, path + "/" + file.getName());
+                    serverFiles.add(new FileListItem(file.getName(), "Folder",
+                            FileBrowserUtils.folderSizeConversion(folderSize(ftpClient, path + "/" + file.getName())),
+                            filesInSubFolder, path + "/" + file.getName()));
+                } else {
+                    serverFiles.add(new FileListItem(file.getName(), "File", FileBrowserUtils.folderSizeConversion(file.getSize()),
+                            path + "/" + file.getName()));
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return serverFiles;
+    }
+
+    public static long folderSize(FTPClient ftpClient, String path) {
+        long length = 0;
+        FTPFile[] filesInFolder = new FTPFile[0];
+        try {
+            filesInFolder = ftpClient.listFiles(path);
+            if (filesInFolder != null && filesInFolder.length != 0) {
+                for (FTPFile file : filesInFolder) {
+                    if (file.isFile())
+                        length += file.getSize();
+                    else
+                        length += folderSize(ftpClient, path + "/" + file.getName());
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return length;
     }
 
     /**
