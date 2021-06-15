@@ -192,5 +192,9 @@ public class MockOperationManager extends OperationManager {
     public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
 
     }
+    @Override
+    public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+
+    }
 }
 

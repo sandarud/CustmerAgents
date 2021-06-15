@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services.operation;
 
+import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -33,6 +34,7 @@ import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -47,6 +49,7 @@ import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
+import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
@@ -59,6 +62,7 @@ import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.OperationDBService;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.ServiceResultCallback;
+import org.wso2.iot.agent.services.SimChangeListener;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -872,6 +876,42 @@ public class OperationManagerDeviceOwner extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
 
+    }
+
+    @Override public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+        boolean enabled;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+        if (enabled) {
+            Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD, true);
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+    @Override public void updateDefaultSIM(Operation operation) throws AndroidAgentException {
+        String imsiNumber = null;
+        TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (telephonyManager != null &&
+                CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || CommonUtils.isDeviceOrProfileOwner(context)) {
+                imsiNumber = telephonyManager.getSubscriberId();
+                Preference.putString(context, Constants.Device.IMSI, imsiNumber);
+                if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                    Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                    context.sendBroadcast(intent);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+            } else {
+                Log.e(TAG, "Could not fetch IMSI due to enrollment type or OS version");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
+            }
+        }
     }
 
     @Override

@@ -160,6 +160,7 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DISALLOW_CONFIG_LOCATION:
             case Constants.Operation.SYSTEM_UPDATE_POLICY:
             case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
+            case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
 
 
             if(applicationManager.isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
