@@ -298,6 +298,7 @@ public class Constants {
     public static final String IS_FIREWALL_ENABLED_CONFIG = "isFirewallEnabled";
     public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
     public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
+    public static final String IS_PRIORITIZED_NOTIFICATION_AVAILABLE = "IS_PRIORITIZED_NOTIFICATION_AVAILABLE";
 
     /**
      * Device certificates.
@@ -347,6 +348,9 @@ public class Constants {
     public static final int DEVICE_LOCATION_REQUEST_CODE = 327;
     public static final int GOOGLE_ACCOUNT_INPROGRESS_CODE = 328;
     public static final int GOOGLE_ACCOUNT_COMPLETED_CODE = 329;
+    public static final int DEVICE_LOCATION_SETTINGS_REQUEST_CODE = 330;
+    public static final int AIR_PLANE_MODE_SETTINGS_REQUEST_CODE = 331;
+    public static final int MOBILE_DATA_SETTINGS_REQUEST_CODE = 332;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -563,6 +567,8 @@ public class Constants {
         public static final String CHANGE_LOCK_TASK_MODE = "CHANGE_LOCK_TASK_MODE";
         public static final String FORCE_CONNECT_TO_WIFI_REGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_REGISTER_ACTION";
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
+        public static final String MOBILE_NETWORK_REGISTER_ACTION = "MOBILE_NETWORK_REGISTER_ACTION";
+        public static final String MOBILE_NETWORK_UNREGISTER_ACTION = "MOBILE_NETWORK_UNREGISTER_ACTION";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
         public static final String DEVICE_THEME_WALLPAPER = "DEVICE_THEME_WALLPAPER";
@@ -939,6 +945,7 @@ public class Constants {
         public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
+        public static final String DEVICE_LOCK_TYPE_SET = "DEVICE_LOCK_TYPE_SET";
         public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
         public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
@@ -996,6 +1003,7 @@ public class Constants {
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
         public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
+        public static final String LOCK_TASK_UPDATE = "LOCK_TASK_UPDATE";
         public static final String LOCK_TASK_MODE_CHANGE = "LOCK_TASK_MODE_CHANGE";
         public static final String LOCK_TASK_REMOVED = "LOCK_TASK_REMOVED";
         public static final String NOTIFICATION = "NOTIFICATION";
