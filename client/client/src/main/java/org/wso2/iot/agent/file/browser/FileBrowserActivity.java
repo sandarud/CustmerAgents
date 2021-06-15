@@ -29,6 +29,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,10 +45,15 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 
+import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.handshake.ServerHandshake;
+import org.json.JSONArray;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 
 public class FileBrowserActivity extends AppCompatActivity {
@@ -95,6 +101,8 @@ public class FileBrowserActivity extends AppCompatActivity {
             startActivity(intent);
         }
     }
+
+
 
     private void initialize() {
         EditText etSearch = findViewById(R.id.etSearch);
