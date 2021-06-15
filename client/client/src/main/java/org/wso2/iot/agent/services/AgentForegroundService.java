@@ -23,6 +23,7 @@
 
 package org.wso2.iot.agent.services;
 
+import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -195,6 +196,7 @@ public class AgentForegroundService extends Service {
         }
     }
 
+    @SuppressLint("MissingPermission")
     public void registerNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
@@ -202,7 +204,6 @@ public class AgentForegroundService extends Service {
 
             NetworkRequest.Builder builder = new NetworkRequest.Builder();
             builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
-            builder.addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR);
             builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
             NetworkRequest networkRequest = builder.build();
 
@@ -234,40 +235,6 @@ public class AgentForegroundService extends Service {
                                 }
                             }
                         }
-                        if (Preference.getBoolean(getApplicationContext(),
-                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && Preference
-                                .getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                && Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA
-                                .equals(Preference.getString(getApplicationContext(), Constants
-                                        .PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                            Log.i(TAG, "mobile data lock disabled" + Preference
-                                    .getString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE));
-                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
-                            Intent intentLock = new Intent(getApplicationContext(), CheckRestriction.class);
-                            stopService(intentLock);
-                            Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                            getApplicationContext().sendBroadcast(changeLockTask);
-                        }
-                    }
-
-                    @Override
-                    public void onLost(Network network) {
-                        if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
-                                && !CommonUtils.isMobileDataEnabled(getApplicationContext())
-                                && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
-                                && !CommonUtils.isAirplaneModeOn(getApplicationContext())
-                                && Preference.getBoolean(getApplicationContext(),
-                                Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
-                                .isSimAvailable(getApplicationContext())) {
-                            Log.d(TAG, "mobile data lock enabled");
-                            Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
-                                    Toast.LENGTH_LONG).show();
-                            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                                    Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                            Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
-                                    30000);
-                            enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                        }
                     }
                 }
             );
@@ -275,7 +242,50 @@ public class AgentForegroundService extends Service {
         Log.e(TAG, "This feature support only for LOLLIPOP and above versions");
     }
 
-    public void unregisterNetworkCallbackMethod() {
+    public void registerMobileNetworkCallbackMethod() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            NetworkRequest.Builder builder = new NetworkRequest.Builder();
+            builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+            builder.addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR);
+            builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+            NetworkRequest networkRequest = builder.build();
+
+            ConnectivityManager connectivityManager = (ConnectivityManager) this.getSystemService(Context.CONNECTIVITY_SERVICE);
+            connectivityManager.registerNetworkCallback(networkRequest,new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                super.onAvailable(network);
+                Log.i(TAG, "Mobile data connection available");
+            }
+            @Override
+            public void onLost(Network network) {
+                super.onLost(network);
+                if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
+                        && !CommonUtils.isMobileDataEnabled(getApplicationContext())
+                        && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
+                        && !CommonUtils.isAirplaneModeOn(getApplicationContext())
+                        && Preference.getBoolean(getApplicationContext(),
+                        Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
+                        .isSimAvailable(getApplicationContext())) {
+                    Log.d(TAG, "mobile data lock enabled");
+                    Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
+                            Toast.LENGTH_LONG).show();
+                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                            Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                    Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
+                            Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                    Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
+                            30000);
+                    enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
+                } else {
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                    getApplicationContext().sendBroadcast(changeLockTask);
+                }
+            }});
+        }
+    }
+
+        public void unregisterNetworkCallbackMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
@@ -406,6 +416,9 @@ public class AgentForegroundService extends Service {
                     return START_NOT_STICKY;
                 case Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION:
                     registerNetworkCallbackMethod();
+                    break;
+                case Constants.Operation.MOBILE_NETWORK_REGISTER_ACTION:
+                    registerMobileNetworkCallbackMethod();
                     break;
                 case Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION:
                     unregisterNetworkCallbackMethod();

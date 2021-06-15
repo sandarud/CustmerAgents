@@ -345,6 +345,9 @@
         <activity
             android:name=".activities.KioskActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity
+            android:name=".activities.FullScreenNotification"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <activity
             android:name=".activities.FullScreenNotification"
@@ -447,9 +450,6 @@
             android:enabled="true" />
         <service
             android:name=".services.MessageSyncService"
-            android:enabled="true" />
-        <service
-            android:name=".services.CheckRestriction"
             android:enabled="true" />
         <service
             android:name=".services.OptimizedLocationService"

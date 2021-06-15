@@ -63,19 +63,16 @@ public class FullScreenNotification extends Activity {
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         enablePinnedActivity();
 
-        Intent intent = getIntent();
-        if (intent.hasExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
-            if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.
-                    equals(intent.getStringExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                title.setText(intent.getStringExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE));
-                String messageData = intent.getStringExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT);
-                if (isHtml(messageData)) {
-                    messageWebView.setVisibility(View.VISIBLE);
-                    messageWebView.loadData(messageData, "text/html; charset=utf-8", "UTF-8");
-                } else {
-                    message.setVisibility(View.VISIBLE);
-                    message.setText(messageData);
-                }
+        Bundle extras = getIntent().getExtras();
+        if (extras != null) {
+            title.setText(extras.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE));
+            String messageData = extras.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
+            if (isHtml(messageData)) {
+                messageWebView.setVisibility(View.VISIBLE);
+                messageWebView.loadData(messageData, "text/html; charset=utf-8", "UTF-8");
+            } else {
+                message.setVisibility(View.VISIBLE);
+                message.setText(messageData);
             }
         }
         ackButton.setOnClickListener(V -> {
@@ -85,9 +82,9 @@ public class FullScreenNotification extends Activity {
             if (notificationManager != null) {
                 notificationManager.cancel(operationId);
             }
-            Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, false);
-            Preference.removePreference(FullScreenNotification.this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE);
-            Preference.removePreference(FullScreenNotification.this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA);
+            Preference.removePreference(this, Constants.IS_PRIORITIZED_NOTIFICATION_AVAILABLE);
+            Preference.removePreference(this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE);
+            Preference.removePreference(this, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA);
             Toast.makeText(FullScreenNotification.this, R.string.toast_message_lock_task_disabled, Toast.LENGTH_LONG).show();
             Log.i(TAG, "Lock task disabled");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {

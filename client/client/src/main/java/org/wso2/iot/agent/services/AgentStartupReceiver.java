@@ -119,22 +119,22 @@ public class AgentStartupReceiver extends BroadcastReceiver {
             // Check if user has changed the SIM card while device off
             CommonUtils.checkSimViolation(context);
 
-            if(Preference.getBoolean(context,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+            if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
                 Intent lockIntent = new Intent(context, LockActivity.class);
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
-                        Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION)){
+                        Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION)) {
 
                     LocationUpdateReceiver locationUpdateReceiver = new LocationUpdateReceiver();
                     IntentFilter intentFilter = new IntentFilter();
                     intentFilter.addAction(Constants.PUBLIC_GPS_CHANGE_ACTION);
-                    context.getApplicationContext().registerReceiver(locationUpdateReceiver,intentFilter);
+                    context.getApplicationContext().registerReceiver(locationUpdateReceiver, intentFilter);
                 } else if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)
-                        && Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)){
+                        && Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
 
                     AirplaneModeChangeReceiver airplaneModeChangeReceiver = new AirplaneModeChangeReceiver();
                     IntentFilter intentFilter = new IntentFilter();
                     intentFilter.addAction(Constants.PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION);
-                    context.getApplicationContext().registerReceiver(airplaneModeChangeReceiver,intentFilter);
+                    context.getApplicationContext().registerReceiver(airplaneModeChangeReceiver, intentFilter);
                 }
                 if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
                     if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals
@@ -157,30 +157,27 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         context.startActivity(lockIntent);
-                    } else if (Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE.equals
-                            (Preference.getString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                        Intent notificationLockIntent = new Intent(context, FullScreenNotification.class);
-                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
-                        if (Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE) &&
-                                Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA)) {
-                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
-                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE));
-                            notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
-                                    Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA));
-                            notificationLockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            context.startActivity(notificationLockIntent);
-                        }
                     }
+                } else if (Constants.OWNERSHIP_COSU
+                        .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                    Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, true);
+                    Intent i = new Intent(context, SplashActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(i);
                 }
-                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(lockIntent);
             }
-            else if (Constants.OWNERSHIP_COSU
-                    .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-                Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, true);
-                Intent i = new Intent(context, SplashActivity.class);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(i);
+            if (Preference.hasPreferenceKey(context, Constants.IS_PRIORITIZED_NOTIFICATION_AVAILABLE) &&
+                    Preference.getBoolean(context, Constants.IS_PRIORITIZED_NOTIFICATION_AVAILABLE)) {
+                Intent notificationLockIntent = new Intent(context, FullScreenNotification.class);
+                if (Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE) &&
+                        Preference.hasPreferenceKey(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA)) {
+                    notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE,
+                            Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE));
+                    notificationLockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT,
+                            Preference.getString(context, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA));
+                    notificationLockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(notificationLockIntent);
+                }
             }
         }
 

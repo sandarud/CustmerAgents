@@ -1702,7 +1702,7 @@ public class CommonUtils {
         @SuppressLint("SimpleDateFormat")
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         String dateTime = dateFormat.format(new Date());
-        if (CommonUtils.isSimAvailable(getApplicationContext())) {
+        if (CommonUtils.isSimAvailable(context)) {
             if (imsiNumber != null) {
                 if (Preference.getString(context, Constants.Device.IMSI) == null) {
                     Preference.putString(context, Constants.Device.IMSI, imsiNumber);
@@ -1729,12 +1729,12 @@ public class CommonUtils {
                         existingData.add(newSimData.toString());
                         Preference.putStringSet(context, Constants.Device.SIM_CHANGE_HISTORY, existingData);
                     }
-                    if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                    if (!Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                         enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
                         Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                     }
-                } else if (Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
-                        Constants.DISALLOW_RESTRICTED_SIM.equals(Preference.getString(getApplicationContext(),
+                } else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                        Constants.DISALLOW_RESTRICTED_SIM.equals(Preference.getString(context,
                                 Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
                     Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
                     getApplicationContext().sendBroadcast(changeLockTask);
