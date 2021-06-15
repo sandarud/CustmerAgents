@@ -47,36 +47,37 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                     Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
                     !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
                 if (!CommonUtils.isLocationEnabled(context)) {
-                    Toast.makeText(context, R.string.toast_message_turn_on_location, Toast.LENGTH_LONG)
-                            .show();
-                    DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
-                            .getSystemService(Context.DEVICE_POLICY_SERVICE);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        // Setting Agent App to Lock Task mode
-                        devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context),
-                                new String[] { Constants.AGENT_PACKAGE });
+                    if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                        Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                        context.sendBroadcast(changeLockTask);
+                    } else {
+                        Toast.makeText(context, R.string.toast_message_turn_on_location, Toast.LENGTH_LONG)
+                                .show();
+                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
+                                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            // Setting Agent App to Lock Task mode
+                            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context),
+                                    new String[] { Constants.AGENT_PACKAGE });
 
-                        // Disallowing Safe Boot
-                        setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
-                                DISALLOW_SAFE_BOOT, true);
+                            // Disallowing Safe Boot
+                            setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
+                                    DISALLOW_SAFE_BOOT, true);
+                        }
+                        Log.w(TAG, "Device Locked");
+                        Log.d(TAG,"location lock enabled");
+                        Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                        Preference.putString(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                                Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                        Preference.upsertStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
+                                Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                        Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,true);
+                        Intent lockIntent = new Intent(context, LockActivity.class);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                        context.startActivity(lockIntent);
                     }
-                    Log.w(TAG, "Device Locked");
-                    Log.d(TAG,"location lock enabled");
-                    Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-                    Preference.putString(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                    Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,true);
-                    Intent lockIntent = new Intent(context, LockActivity.class);
-                    lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                    context.startActivity(lockIntent);
-                }else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
-                    Log.d(TAG,"location lock disabled");
-                    Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,false);
-                    Preference.putInt(context, Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
-                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                    context.sendBroadcast(changeLockTask);
-                    Intent checkRestriction = new Intent(context, CheckRestriction.class);
-                    context.stopService(checkRestriction);
+
                 }
             }
         }

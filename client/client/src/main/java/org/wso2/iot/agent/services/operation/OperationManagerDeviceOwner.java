@@ -105,24 +105,19 @@ public class OperationManagerDeviceOwner extends OperationManager {
                                     Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_TITLE, messageTitle);
                             Preference.putString(context,
                                     Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE_DATA, messageText);
-                            Preference.putString(context,
-                                    Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                            Preference.putBoolean(context,Constants.IS_PRIORITIZED_NOTIFICATION_AVAILABLE,true);
                             // Setting Agent App to Lock Task mode
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                                 devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
                             }
                             Log.w(TAG, "Device Locked");
-                            Preference.putBoolean(getContext().getApplicationContext(),
-                                    Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-                            Preference.putInt(getContext().getApplicationContext(),Constants.PRIORITIZED_NOTIFICATION_OP_ID,
+                            Preference.putInt(context,Constants.PRIORITIZED_NOTIFICATION_OP_ID,
                                     operation.getId());
-                            Intent lockIntent = new Intent(getContext().getApplicationContext(), FullScreenNotification.class);
-                            lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                                    Constants.INTENT_EXTRA_PRIORITIZED_MESSAGE);
+                            Intent lockIntent = new Intent(context, FullScreenNotification.class);
                             lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, messageText);
                             lockIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TITLE, messageTitle);
-                            getContext().getApplicationContext().startActivity(lockIntent);
+                            context.startActivity(lockIntent);
                         }
                     }
                 }
@@ -871,7 +866,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         if (enabled) {
             Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA, true);
             Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
-            serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_REGISTER_ACTION);
+            serviceIntent.setAction(Constants.Operation.MOBILE_NETWORK_REGISTER_ACTION);
             getContext().startService(serviceIntent);
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);

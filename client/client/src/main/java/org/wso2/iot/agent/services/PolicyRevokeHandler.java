@@ -36,6 +36,7 @@ package org.wso2.iot.agent.services;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.app.WallpaperManager;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -71,6 +72,9 @@ import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.io.File;
+import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -361,6 +365,11 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
+                    break;
+                case Constants.Operation.DEVICE_THEME_WALLPAPER:
+                    revokeDeviceThemeWallpaper();
+                    break;
+                case Constants.Operation.DEVICE_THEME_AUDIO:
                     break;
                 case Constants.Operation.USER_PERIPHERALS:
                     revokeUserPeripheralsPolicy();
@@ -950,6 +959,28 @@ public class PolicyRevokeHandler {
         Intent i = new Intent(Constants.ENTGRA_BROWSER_INTENT_ACTION);
         i.setPackage(Constants.ENTGRA_BROWSER_PACKAGE);
         return context.bindService(i, serviceConnection, Context.BIND_AUTO_CREATE);
+    }
+
+    private void revokeDeviceThemeWallpaper() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID);
+            Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_SYSTEM_WALLPAPER_ID);
+            WallpaperManager wallpaperManager = (WallpaperManager) context.getSystemService(Context.WALLPAPER_SERVICE);
+            try {
+                wallpaperManager.clear(WallpaperManager.FLAG_LOCK);
+                wallpaperManager.clear(WallpaperManager.FLAG_SYSTEM);
+                File themeDir = new File(context.getFilesDir().getAbsolutePath() + File.separator +
+                        Constants.DEVICE_THEME_DIRECTORY);
+                if (themeDir.isDirectory()) {
+                    String[] children = themeDir.list();
+                    for (String child : children) {
+                        new File(themeDir, child).delete();
+                    }
+                }
+            } catch (IOException e) {
+                Log.e(TAG, "could not clear the wallpapers " + e.getMessage());
+            }
+        }
     }
 
     class RemoteServiceConnection implements ServiceConnection {

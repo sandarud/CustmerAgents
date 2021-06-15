@@ -48,39 +48,40 @@ public class AirplaneModeChangeReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
                 Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
-                !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
             if (CommonUtils.isAirplaneModeOn(context)) {
-                Toast.makeText(context, R.string.toast_message_turn_off_airplane_mode, Toast.LENGTH_LONG)
-                        .show();
-                DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
-                        .getSystemService(Context.DEVICE_POLICY_SERVICE);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    // Setting Agent App to Lock Task mode
-                    devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context),
-                            new String[] { Constants.AGENT_PACKAGE });
+                if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                    context.sendBroadcast(changeLockTask);
+                } else {
+                    Toast.makeText(context, R.string.toast_message_turn_off_airplane_mode, Toast.LENGTH_LONG)
+                            .show();
+                    DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
+                            .getSystemService(Context.DEVICE_POLICY_SERVICE);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        // Setting Agent App to Lock Task mode
+                        devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context),
+                                new String[]{Constants.AGENT_PACKAGE});
 
-                    // Disallowing Safe Boot
-                    setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
-                            UserManager.DISALLOW_SAFE_BOOT, true);
+                        // Disallowing Safe Boot
+                        setUserRestriction(devicePolicyManager, LocationUpdateReceiver.getComponentName(context),
+                                UserManager.DISALLOW_SAFE_BOOT, true);
+                    }
+                    Log.w(TAG, "Device Locked");
+                    Log.d(TAG, "airplane mode lock enabled");
+                    Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                    Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                            Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
+                            Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                    Preference.putBoolean(context, Constants.PreferenceFlag.LOCATION_LOCK_ENABLED, true);
+                    Intent lockIntent = new Intent(context, LockActivity.class);
+                    lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
+                            Constants.Operation.DISALLOW_AIRPLANE_MODE);
+                    context.startActivity(lockIntent);
                 }
-                Log.w(TAG, "Device Locked");
-                Log.d(TAG,"airplane mode lock enabled");
-                Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-                Preference.putString(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,true);
-                Intent lockIntent = new Intent(context, LockActivity.class);
-                lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                context.startActivity(lockIntent);
 
-            } else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
-                Log.d(TAG,"airplane mode lock disabled");
-                Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,false);
-                Preference.putInt(context, Constants.PreferenceFlag.DEVICE_LOCK_TIME, Constants.APP_LOCK_TIME);
-                Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
-                context.sendBroadcast(changeLockTask);
-                Intent checkRestriction = new Intent(context, CheckRestriction.class);
-                context.stopService(checkRestriction);
             }
         }
     }
