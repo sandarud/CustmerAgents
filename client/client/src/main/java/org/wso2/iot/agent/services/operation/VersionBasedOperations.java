@@ -326,6 +326,20 @@ public interface VersionBasedOperations {
     void disallowMobileDataOff(Operation operation) throws AndroidAgentException;
 
     /**
+     * Configure disallow default SIM change restriction
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException;
+
+    /**
+     * Register current SIM as the default SIM
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void updateDefaultSIM(Operation operation) throws AndroidAgentException;
+
+    /**
      * Add a new Google account
      * @param operation
      * @throws AndroidAgentException

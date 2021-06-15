@@ -25,11 +25,10 @@ public class SimChangeListener extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         int simState = telephonyManager.getSimState();
         if (simState == TelephonyManager.SIM_STATE_READY) {
+            Log.d(TAG, "Sim card is ready");
             if (!Preference.hasPreferenceKey(context, Constants.SIM_CHANGED)) {
                 Preference.putBoolean(context, Constants.SIM_CHANGED, true);
-            }
-            Log.d(TAG, "Sim card is ready");
-            if (Preference.getBoolean(context, Constants.SIM_CHANGED)) {
+            }else if (Preference.getBoolean(context, Constants.SIM_CHANGED)) {
                 Preference.putBoolean(context, Constants.SIM_CHANGED, false);
                 new Timer().schedule(new TimerTask() {
                     @Override

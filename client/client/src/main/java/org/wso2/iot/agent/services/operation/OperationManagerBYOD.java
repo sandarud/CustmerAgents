@@ -162,6 +162,12 @@ public class OperationManagerBYOD extends OperationManager {
     @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
         Log.w(TAG, "disallowAirplaneMode restriction not supported for BYOD");
     }
+    @Override public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disallowDefaultSIMChange restriction not supported for BYOD");
+    }
+    @Override public void updateDefaultSIM(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "updateDefaultSIM restriction not supported for BYOD");
+    }
 
     @Override
     public void addGoogleAccount(Operation operation) throws AndroidAgentException {

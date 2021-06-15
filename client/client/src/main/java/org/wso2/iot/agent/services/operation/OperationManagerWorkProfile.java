@@ -856,11 +856,17 @@ public class OperationManagerWorkProfile extends OperationManager {
     }
 
     @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+        Log.w(TAG, "disallowAirplaneMode restriction not supported for work profile");
     }
 
     @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "disAllowConfigureLocation restriction not supported for work profile");
+        Log.w(TAG, "disallowMobileDataOff restriction not supported for work profile");
+    }
+    @Override public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disallowDefaultSIMChange restriction not supported for work profile");
+    }
+    @Override public void updateDefaultSIM(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "updateDefaultSIM restriction not supported for work profile");
     }
 
     @Override
