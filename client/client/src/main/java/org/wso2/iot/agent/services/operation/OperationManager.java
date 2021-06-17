@@ -92,9 +92,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import org.apache.commons.io.input.ReversedLinesFileReader;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -130,12 +130,9 @@ import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
-<<<<<<< HEAD
+import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
-=======
-import org.wso2.iot.agent.proxy.IDPTokenManagerException;
->>>>>>> 6a8f1e521a30b381f1ee9b57d4926e8e3b8f9796
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;

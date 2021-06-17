@@ -202,6 +202,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
                     revokeDisallowDisableMobileData();
                     break;
+                case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
+                    revokeChangeDefaultSIM();
+                    break;
                 case Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES:
                     boolean isUnknownSourcesDisallowed = Preference.getBoolean(context,
                             Constants.PreferenceFlag.DISALLOW_UNKNOWN_SOURCES);
@@ -321,6 +324,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
                     revokeDisallowDisableMobileData();
                     break;
+                case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
+                    revokeChangeDefaultSIM();
+                    break;
                 case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -384,7 +390,8 @@ public class PolicyRevokeHandler {
         }
     }
 
-    private void revokeDisallowDisableMobileData() {
+    private void
+    revokeDisallowDisableMobileData() {
         Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA);
         Preference.removePreference(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE);
         if (!Preference.hasPreferenceKey(context, Constants.PreferenceFlag.AUTHORIZED_SSID) && !Preference
@@ -393,6 +400,9 @@ public class PolicyRevokeHandler {
             serviceIntent.setAction(Constants.Operation.FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION);
             context.startService(serviceIntent);
         }
+    }
+    private void revokeChangeDefaultSIM() {
+        Preference.removePreference(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD);
     }
 
     private void revokeDisallowAirplaneMode() {

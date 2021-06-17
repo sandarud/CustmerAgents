@@ -943,15 +943,22 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override public void disAllowConfigureLocation(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COSU");
     }
 
     @Override public void disallowAirplaneMode(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COSU");
     }
 
     @Override public void disallowMobileDataOff(Operation operation) throws AndroidAgentException {
-        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COPE");
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COSU");
+    }
+
+    @Override public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "disAllowConfigureLocation restriction not supported for COSU");
+    }
+    @Override public void updateDefaultSIM(Operation operation) throws AndroidAgentException {
+        Log.w(TAG, "updateDefaultSIM restriction not supported for COSU");
     }
 
     @Override

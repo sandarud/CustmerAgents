@@ -33,8 +33,8 @@ import com.google.gson.Gson;
 
 import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
+import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPReply;
-
 import com.google.gson.reflect.TypeToken;
 
 import org.java_websocket.drafts.Draft_6455;
@@ -51,6 +51,8 @@ import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
@@ -62,6 +64,7 @@ import org.wso2.iot.agent.utils.Preference;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -75,6 +78,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Arrays;
+import java.util.Map;
 
 /**
  * Class for handling web socket sessions

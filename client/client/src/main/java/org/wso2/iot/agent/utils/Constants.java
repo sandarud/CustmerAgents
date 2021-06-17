@@ -542,6 +542,8 @@ public class Constants {
         public static final String DISALLOW_AIRPLANE_MODE = "DISALLOW_AIRPLANE_MODE";
         public static final String DISALLOW_CONFIG_LOCATION = "DISALLOW_CONFIG_LOCATION";
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
+        public static final String DISALLOW_CHANGE_DEFAULT_SIM = "DISALLOW_CHANGE_DEFAULT_SIM";
+        public static final String UPDATE_DEFAULT_SIM = "UPDATE_DEFAULT_SIM";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
@@ -958,6 +960,7 @@ public class Constants {
         public static final String DISALLOW_TURN_OFF_MOBILE_DATA = "DISALLOW_TURN_OFF_MOBILE_DATA";
         public static final String DISALLOW_TURN_OFF_LOCATION = "DISALLOW_TURN_OFF_LOCATION";
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
+        public static final String DISALLOW_CHANGE_DEFAULT_SIM_CARD = "DISALLOW_CHANGE_DEFAULT_SIM_CARD";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
         public static final String DEVICE_LOCK_TYPE_SET = "DEVICE_LOCK_TYPE_SET";
         public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";

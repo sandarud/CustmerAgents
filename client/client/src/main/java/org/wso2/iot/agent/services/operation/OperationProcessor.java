@@ -329,6 +329,12 @@ public class OperationProcessor {
                 case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
                     operationManager.disallowMobileDataOff(operation);
                     break;
+                case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
+                    operationManager.disallowDefaultSIMChange(operation);
+                    break;
+                case Constants.Operation.UPDATE_DEFAULT_SIM:
+                    operationManager.updateDefaultSIM(operation);
+                    break;
                 case Constants.Operation.AUTO_TIME:
                     operationManager.setAutoTimeRequired(operation);
                 case Constants.Operation.SET_SCREEN_CAPTURE_DISABLED:
