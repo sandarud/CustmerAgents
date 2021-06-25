@@ -59,7 +59,7 @@ import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
-import org.wso2.iot.agent.activities.LockActivity;
+import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
@@ -260,7 +260,7 @@ public class AgentForegroundService extends Service {
             @Override
             public void onLost(Network network) {
                 super.onLost(network);
-                if (!Preference.getBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)
+                if (!Preference.getBoolean(getApplicationContext(), Constants.IS_RESTRICTION_LOCK_ENABLED)
                         && !CommonUtils.isMobileDataEnabled(getApplicationContext())
                         && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
                         && !CommonUtils.isAirplaneModeOn(getApplicationContext())
@@ -270,15 +270,13 @@ public class AgentForegroundService extends Service {
                     Log.d(TAG, "mobile data lock enabled");
                     Toast.makeText(getApplicationContext(), R.string.toast_message_turn_on_mobile_data,
                             Toast.LENGTH_LONG).show();
-                    Preference.putString(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                            Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                    Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
+                    Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_RESTRICTION_SET,
                             Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
                     Preference.putInt(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_TIME,
                             30000);
                     enableDeviceLock(Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
                 } else {
-                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.RESTRICTION_LOCK_UPDATE);
                     getApplicationContext().sendBroadcast(changeLockTask);
                 }
             }});
@@ -601,13 +599,11 @@ public class AgentForegroundService extends Service {
                     DISALLOW_SAFE_BOOT, true);
         }
         Log.w(TAG, "Device Locked");
-        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        Intent lockIntent = new Intent(getApplicationContext(), RestrictionLock.class);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
                 Intent.FLAG_ACTIVITY_CLEAR_TASK |
                 Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
         getApplicationContext().startActivity(lockIntent);
     }
 

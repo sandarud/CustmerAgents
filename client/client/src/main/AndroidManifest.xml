@@ -160,6 +160,7 @@
         <activity android:name=".activities.QRScanActivity"/>
         <activity android:name=".activities.RegistrationActivity"/>
         <activity android:name=".activities.DeviceOwnerEnableInfoActivity"/>
+        <activity android:name=".activities.RestrictionLock"></activity>
 
         <activity
                 android:name=".activities.Dialog"
@@ -345,10 +346,6 @@
         <activity
             android:name=".activities.KioskActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
-        <activity
-            android:name=".activities.FullScreenNotification"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
-
         <activity
             android:name=".activities.FullScreenNotification"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />

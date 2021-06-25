@@ -114,25 +114,29 @@ public class SplashActivity extends Activity {
     }
 
     private void startActivity() {
-        if (Preference.getBoolean(this,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+        if (Preference.getBoolean(this,Constants.IS_RESTRICTION_LOCK_ENABLED) &&
                 Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)){
-            instantiatedActivityClass = LockActivity.class;
-            Intent lockIntent = new Intent(this, LockActivity.class);
-            if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE)) {
-                if (Constants.Operation.DISALLOW_CONFIG_LOCATION.equals(
-                        Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                } else if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals
-                        (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                } else if (Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA.equals
-                        (Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                    lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA);
-                }
-            }
+            Log.i(TAG, "RestrictionLock");
+
+            instantiatedActivityClass = RestrictionLock.class;
+            Intent lockIntent = new Intent(this, RestrictionLock.class);
             lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             this.startActivity(lockIntent);
-        } else if (Constants.OWNERSHIP_COSU
+
+        }
+        if (Preference.getBoolean(this, Constants.IS_RESTRICTION_LOCK_ENABLED)) {
+            Intent lockIntent = new Intent(this, RestrictionLock.class);
+            this.startActivity(lockIntent);
+        }
+        if (Preference.getBoolean(this,Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
+                Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)){
+            Log.i(TAG, "POLICY_PASSWORD_IS_DEVICE_LOCKED");
+
+            Intent lockIntent = new Intent(this, LockActivity.class);
+            lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            this.startActivity(lockIntent);
+
+        }else if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) && Preference
                 .getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             instantiatedActivityClass = KioskActivity.class;
