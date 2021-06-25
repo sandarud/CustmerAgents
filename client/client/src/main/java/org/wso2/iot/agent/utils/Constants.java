@@ -745,6 +745,7 @@ public class Constants {
         public static final String NEW_SIM_NUMBER = "NEW_SIM_NUMBER";
         public static final String SIM_CHANGE_DATE = "SIM_CHANGE_DATE";
         public static final String SIM_CHANGE_HISTORY = "SIM_CHANGE_HISTORY";
+        public static final String IS_SIM_CHANGE_VIOLATED = "IS_SIM_CHANGE_VIOLATED";
         public static final String AGENT_VERSION = "AGENT_VERSION";
         public static final String IS_ROOTED = "IS_ROOTED";
         public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
@@ -961,7 +962,9 @@ public class Constants {
         public static final String DISALLOW_TURN_ON_AIRPLANE_MODE = "DISALLOW_TURN_ON_AIRPLANE_MODE";
         public static final String DISALLOW_CHANGE_DEFAULT_SIM_CARD = "DISALLOW_CHANGE_DEFAULT_SIM_CARD";
         public static final String DEVICE_LOCK_TYPE = "DEVICE_LOCK_TYPE";
-        public static final String DEVICE_LOCK_TYPE_SET = "DEVICE_LOCK_TYPE_SET";
+        public static final String DEVICE_LOCK_RESTRICTION_SET = "DEVICE_LOCK_RESTRICTION_SET";
+        public static final String DEVICE_LOCK_SET = "DEVICE_LOCK_SET";
+
         public static final String DEVICE_LOCK_TIME = "DEVICE_LOCK_TIME";
         public static final String LOCATION_LOCK_ENABLED = "LOCATION_LOCK_ENABLED";
         public static final String DEVICE_LOCATION_DATA = "DEVICE_LOCATION_DATA";
@@ -1019,7 +1022,8 @@ public class Constants {
         public static final String KIOSK_PRIMARY_USER_REFRESH_TOKEN = "kioskPrimaryUserRefreshToken";
         public static final String KIOSK_PRIMARY_USER_EXPIRE_TIME = "kioskPrimaryUserExpireTime";
         public static final String KIOSK_MULTI_USER_ACCESS_TOKENS = "kioskMultiUserAccessTokens";
-        public static final String LOCK_TASK_UPDATE = "LOCK_TASK_UPDATE";
+        public static final String RESTRICTION_LOCK_UPDATE = "RESTRICTION_LOCK_UPDATE";
+        public static final String DEVICE_LOCK_UPDATE = "DEVICE_LOCK_UPDATE";
         public static final String LOCK_TASK_MODE_CHANGE = "LOCK_TASK_MODE_CHANGE";
         public static final String LOCK_TASK_REMOVED = "LOCK_TASK_REMOVED";
         public static final String NOTIFICATION = "NOTIFICATION";
@@ -1148,6 +1152,8 @@ public class Constants {
     public static final String POLICY_PASSWORD_WORK_PROFILE_PASSCODE = "workProfilePasscode";
     public static final String POLICY_PASSWORD_MAX_TIME_TO_LOCK = "maxTimeToLock";
     public static final String POLICY_PASSWORD_IS_DEVICE_LOCKED = "POLICY_PASSWORD_IS_DEVICE_LOCKED";
+    public static final String IS_RESTRICTION_LOCK_ENABLED = "IS_RESTRICTION_LOCK_ENABLED";
+
 
     // Global Proxy Keys
     public static final String PROXY_CONFIG_TYPE = "proxyConfigType";

@@ -67,7 +67,6 @@ import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Toast;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
@@ -79,10 +78,8 @@ import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.HttpHeaderParser;
-import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
@@ -99,7 +96,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.BackgroundActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
@@ -135,7 +131,6 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
-import org.wso2.iot.agent.services.AppUsageTimeAlarmService;
 import org.wso2.iot.agent.services.DataUsageDBService;
 import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
@@ -148,7 +143,6 @@ import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
-import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -180,7 +174,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import eu.faircode.netguard.IFirewall;
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
 import static android.content.Context.INPUT_METHOD_SERVICE;
@@ -2572,7 +2565,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
                     }
-                    Log.w(TAG, "Device Locked");
+                    Preference.upsertStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                            Constants.Operation.DEVICE_LOCK);
                     Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
                     Intent lockIntent = new Intent(context, LockActivity.class);
                     lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

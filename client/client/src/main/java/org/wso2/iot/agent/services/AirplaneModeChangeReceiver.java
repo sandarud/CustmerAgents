@@ -35,7 +35,7 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.LockActivity;
+import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -47,11 +47,10 @@ public class AirplaneModeChangeReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
-                Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
-                !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
+                Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
             if (CommonUtils.isAirplaneModeOn(context)) {
-                if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
-                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                if (Preference.getBoolean(context, Constants.IS_RESTRICTION_LOCK_ENABLED)) {
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.RESTRICTION_LOCK_UPDATE);
                     context.sendBroadcast(changeLockTask);
                 } else {
                     Toast.makeText(context, R.string.toast_message_turn_off_airplane_mode, Toast.LENGTH_LONG)
@@ -69,13 +68,11 @@ public class AirplaneModeChangeReceiver extends BroadcastReceiver {
                     }
                     Log.w(TAG, "Device Locked");
                     Log.d(TAG, "airplane mode lock enabled");
-                    Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-                    Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
-                            Constants.Operation.DISALLOW_AIRPLANE_MODE);
-                    Preference.upsertStringSet(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
+                    Preference.putBoolean(context, Constants.IS_RESTRICTION_LOCK_ENABLED, true);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.DEVICE_LOCK_RESTRICTION_SET,
                             Constants.Operation.DISALLOW_AIRPLANE_MODE);
                     Preference.putBoolean(context, Constants.PreferenceFlag.LOCATION_LOCK_ENABLED, true);
-                    Intent lockIntent = new Intent(context, LockActivity.class);
+                    Intent lockIntent = new Intent(context, RestrictionLock.class);
                     lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
                             Constants.Operation.DISALLOW_AIRPLANE_MODE);

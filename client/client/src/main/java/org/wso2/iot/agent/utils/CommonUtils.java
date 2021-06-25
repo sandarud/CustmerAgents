@@ -1729,16 +1729,28 @@ public class CommonUtils {
                         existingData.add(newSimData.toString());
                         Preference.putStringSet(context, Constants.Device.SIM_CHANGE_HISTORY, existingData);
                     }
-                    if (!Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
-                            Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD) &&
+                    if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD) &&
                             Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD)) {
-                        enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
-                        Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+
+                        Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                                Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
+                        Preference.putBoolean(context, Constants.Device.IS_SIM_CHANGE_VIOLATED, true);
+                        if (!Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
+                            enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                            Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
+                        } else {
+                            Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
+                            getApplicationContext().sendBroadcast(changeLockTask);
+                        }
                     }
                 } else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
-                        Constants.DISALLOW_RESTRICTED_SIM.equals(Preference.getString(context,
-                                Constants.PreferenceFlag.DEVICE_LOCK_TYPE))) {
-                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
+                        Preference.getBoolean(context, Constants.Device.IS_SIM_CHANGE_VIOLATED)) {
+
+                    Preference.putBoolean(context, Constants.Device.IS_SIM_CHANGE_VIOLATED,false);
+                    Preference.removeFromStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                            Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
+                    Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
+                    Log.e(TAG,"DEVICE_LOCK_UPDATE2");
                     getApplicationContext().sendBroadcast(changeLockTask);
                 }
             }
@@ -1752,7 +1764,6 @@ public class CommonUtils {
             devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
                     new String[] { Constants.AGENT_PACKAGE });
         }
-        Log.w(TAG, "Device Locked");
         Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
         Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |

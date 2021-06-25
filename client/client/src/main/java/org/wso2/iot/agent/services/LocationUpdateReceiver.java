@@ -14,7 +14,7 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.LockActivity;
+import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.proxy.IdentityProxy;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -44,11 +44,12 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         if (Constants.PUBLIC_GPS_CHANGE_ACTION.equals(intent.getAction())) {
             if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
-                    Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION) &&
-                    !Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
+                    Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_OFF_LOCATION)){
                 if (!CommonUtils.isLocationEnabled(context)) {
-                    if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)){
-                        Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_UPDATE);
+                    Preference.upsertStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_RESTRICTION_SET,
+                            Constants.Operation.DISALLOW_CONFIG_LOCATION);
+                    if (Preference.getBoolean(context, Constants.IS_RESTRICTION_LOCK_ENABLED)){
+                        Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.RESTRICTION_LOCK_UPDATE);
                         context.sendBroadcast(changeLockTask);
                     } else {
                         Toast.makeText(context, R.string.toast_message_turn_on_location, Toast.LENGTH_LONG)
@@ -66,13 +67,11 @@ public class LocationUpdateReceiver extends BroadcastReceiver {
                         }
                         Log.w(TAG, "Device Locked");
                         Log.d(TAG,"location lock enabled");
-                        Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                        Preference.putBoolean(context, Constants.IS_RESTRICTION_LOCK_ENABLED, true);
                         Preference.putString(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE,
                                 Constants.Operation.DISALLOW_CONFIG_LOCATION);
-                        Preference.upsertStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_TYPE_SET,
-                                Constants.Operation.DISALLOW_CONFIG_LOCATION);
                         Preference.putBoolean(context,Constants.PreferenceFlag.LOCATION_LOCK_ENABLED,true);
-                        Intent lockIntent = new Intent(context, LockActivity.class);
+                        Intent lockIntent = new Intent(context, RestrictionLock.class);
                         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE,Constants.Operation.DISALLOW_CONFIG_LOCATION);
                         context.startActivity(lockIntent);
