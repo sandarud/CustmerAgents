@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
+  ~ All Rights Reserved.
+  ~
+  ~ Unauthorized copying/redistribution of this file, via any medium
+  ~ is strictly prohibited.
+  ~ Proprietary and confidential.
+  ~
+  ~ Licensed under the Entgra Commercial License,
+  ~ Version 1.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~
+  ~ Unless required by applicable law or agreed to in writing,
+  ~ software distributed under the License is distributed on an
+  ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+  ~ KIND, either express or implied.  See the License for the
+  ~ specific language governing permissions and limitations
+  ~ under the License.
+  ~
+  ~ You may obtain a copy of the License at
+  ~ https://entgra.io/licenses/entgra-commercial/1.0
+  -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Agente de administración de dispositivos de Entgra</string>
+    <string name="action_settings">Ajustes</string>
+    <string name="title_activity_display_device_info">DisplayDeviceInfo</string>
+    <string name="title_head_authentication_error">Autenticación fallida</string>
+    <string name="title_head_registration_error">Registro fallido</string>
+    <string name="title_head_fcm_unavailable">Servicio FCM no disponible</string>
+    <string name="title_head_connection_error">La conexión falló</string>
+    <string name="device_admin_disabled">Administrador de dispositivo inhabilitado</string>
+    <string name="device_not_compatible_error_title">Incapaz de lanzar el agente</string>
+    <string name="device_not_compatible_error">No puede inscribirse porque su dispositivo está rooteado y la versión del sistema operativo del dispositivo es anterior a 4.0.3</string>
+    <string name="device_not_compatible_error_os">No puede inscribirse porque la versión del sistema operativo de su dispositivo es anterior a 4.0.3</string>
+    <string name="device_not_compatible_error_root">No se le permite inscribirse porque su dispositivo está rooteado.</string>
+    <string name="device_not_compatible_with_android_for_work">El dispositivo no es compatible con Android For Work.</string>
+    <string name="device_compatible_with_android_for_work">El dispositivo es compatible con Android For Work.</string>
+    <string name="title_activity_notify">NotifyActivity</string>
+    <string name="title_activity_alert">Mensaje del servidor IoT</string>
+    <string name="device_admin_enable_alert">Esto permitirá la administración del dispositivo.</string>
+    <string name="background_service_message">El agente se está ejecutando en segundo plano.</string>
+    <string name="app_url">url</string>
+    <string name="app_type">tipo</string>
+    <string name="app_schedule">calendario</string>
+    <string name="alarm_scheduled_operation">programadaOperación</string>
+    <string name="alarm_scheduled_operation_payload">scheduleOperationPayload</string>
+    <string name="app_uri">packageUri</string>
+    <string name="alert_message">Mensaje</string>
+    <!-- TEXT FIELD HINTS -->
+    <string name="hint_new_pin">Nuevo código PIN</string>
+
+    <!-- TOAST MESSAGES -->
+    <string name="toast_message_pin_change_success">Código PIN cambiado correctamente</string>
+    <string name="toast_message_pin_change_failed">El código PIN anterior que ingresó es incorrecto. Vuelva a intentarlo.</string>
+    <string name="toast_message_enter_server_address">Ingrese la dirección del servidor, es decir: www.abc.com</string>
+    <string name="toast_error_username">Por favor ingrese el nombre de usuario</string>
+    <string name="toast_error_password">Por favor, ingrese contraseña</string>
+    <string name="toast_error_kiosk_username">El nombre de usuario introducido no está configurado para Kiosk Multiple User.</string>
+    <string name="toast_message_vpn">Perfil de VPN recibido del administrador del dispositivo</string>
+    <string name="toast_message_reboot_failed">El reinicio del dispositivo falló debido a privilegios insuficientes</string>
+    <string name="toast_message_disenroll">Dispositivo cancelado</string>
+    <string name="toast_message_disabled_reload">El administrador ha inhabilitado la recarga de la página</string>
+    <string name="toast_message_invalid_configurations">Configuraciones no válidas del código QR. Verifique las configuraciones de Android y vuelva a intentarlo.</string>
+    <string name="toast_message_invalid_QR_code">Código QR no válido. Inténtalo de nuevo.</string>
+    <string name="toast_message_invalid_server_address_from_QR_code">Dirección de servidor no válida del código QR.</string>
+    <string name="toast_message_turn_off_airplane_mode">Desactive el modo avión para desbloquear el dispositivo.</string>
+    <string name="toast_message_turn_on_mobile_data">Active los datos móviles para desbloquear el dispositivo.</string>
+    <string name="toast_message_turn_on_location">Habilite la ubicación para desbloquear el dispositivo.</string>
+
+
+    <!-- POLICY CONFIGURATION FIELDS -->
+
+    <!-- POLICY VIOLATION MESSAGES -->
+    <string name="policy_violation_password_tail">Su contraseña de bloqueo de pantalla no cumple con los requisitos de la política actual. Restablezca su contraseña \n</string>
+    <string name="policy_violation_password_tail_wp">La contraseña de bloqueo de pantalla de tu perfil de trabajo no cumple con los requisitos de la política actual. Restablezca su contraseña \n</string>
+    <string name="policy_violation_app_usage_tail_screen">Tus cuotas de pantalla están terminadas para las siguientes aplicaciones \n</string>
+    <string name="policy_violation_app_usage_tail_data">Tus cuotas de datos terminaron para las siguientes aplicaciones \n</string>
+    <string name="policy_violation_title">Configuración del código de acceso del dispositivo</string>
+    <string name="policy_violation_title_wp">Configuración del código de acceso del perfil de trabajo</string>
+    <string name="policy_violation_title_app_usage">Configuración de uso de la aplicación</string>
+
+    <!-- ERROR MESSAGES -->
+    <string name="error_clear_passcode_nougat">La eliminación de la contraseña no es compatible con la inscripción BYOD para Android Nougat en adelante</string>
+    <string name="error_clear_passcode">El dispositivo no admite la eliminación de la contraseña</string>
+    <string name="error_registration_failed">Registro fallido</string>
+    <string name="error_unregistration_failed">No se pudo anular el registro</string>
+    <string name="error_enrollment_failed">Inscripción fallida</string>
+    <string name="enrollment_success">El dispositivo está inscrito en el servidor IoT</string>
+    <string name="unenrollment_success">El dispositivo se da de baja del servidor de IoT</string>
+    <string name="error_enrollment_failed_detail">La inscripción falló, comuníquese con el administrador.</string>
+    <string name="error_enrollment_failed_no_default_host">Falló la inscripción automática, el host predeterminado no está configurado.</string>
+    <string name="error_enrollment_failed_network_issues">La inscripción automática falló debido a problemas de red.</string>
+    <string name="error_enrollment_failed_server_unavailable">Falló la inscripción automática, el servidor no respondió a la solicitud de inscripción.</string>
+    <string name="error_authentication_failed">Información para iniciar sesión incorrecta. Inténtalo de nuevo.</string>
+    <string name="error_kiosk_multi_user_login_failed">Login failed</string>
+    <string name="error_kiosk_multi_user_authentication_failed">Falló el inicio de sesión de varios usuarios en el kiosco.</string>
+    <string name="error_kiosk_multi_user_apps_not_installed">Las aplicaciones configuradas no están instaladas para mostrar</string>
+    <string name="error_kiosk_multi_user_apps_not_configured">No hay aplicaciones configuradas para el usuario</string>
+    <string name="error_network_unavailable">La conectividad de red no está disponible. Verifique la conectividad de su red y asegúrese de que no está en modo de ahorro de energía.</string>
+    <string name="error_no_device_type">Tipo de dispositivo no configurado. Comuníquese con el administrador.</string>
+    <string name="error_for_all_unknown_registration_failures">No se puede continuar con el registro. Comuníquese con el administrador..</string>
+    <string name="error_for_fcm_unavailability">El agente utilizará el sondeo para sincronizarse con el servidor.</string>
+    <string name="error_for_all_unknown_authentication_failures">No se puede continuar con la autenticación. Comuníquese con el administrador.</string>
+    <string name="error_internal_server">El servidor no está disponible. Comuníquese con el administrador.</string>
+    <string name="error_encrypt_policy">\nSu dispositivo debe estar cifrado de acuerdo con la política, habilite el cifrado del dispositivo a través de la configuración del dispositivo\n</string>
+    <string name="error_app_install_policy">\nLas siguientes aplicaciones deben estar instaladas en su dispositivo, instálelas.\n</string>
+    <string name="error_app_uninstall_policy">\nSu administrador de IoT ha incluido en la lista negra las siguientes aplicaciones; elimínelas.\n</string>
+    <string name="error_wifi_policy">\nNo está utilizando la cuenta WIFI de la empresa, cambie su configuración WIFI\n</string>
+    <string name="error_work_profile_policy">\nLas configuraciones de su perfil de trabajo no se adhieren a la política. Deshaga si se ha realizado alguna personalización.\n</string>
+    <string name="error_runtime_permission_policy">\nSu política de permisos de tiempo de ejecución actual ha cambiado de lo que solicitó el administrador.\n</string>
+    <string name="error_title">Error!</string>
+    <string name="error_auto_enrollment_fail">No se puede inscribir el dispositivo</string>
+    <string name="error_enrollment_failed_incorrect_device_info">Se produjo un error al compilar la carga útil de información del dispositivo.</string>
+    <string name="error_enrollment_check_failed">La verificación de inscripción falló. Comuníquese con el administrador</string>
+    <string name="error_unenrollment_failed">Falló la cancelación de la inscripción. Comuníquese con el administrador</string>
+    <string name="error_unenrollment_no_response">Falló la cancelación automática de la inscripción, el servidor no respondió a la solicitud de cancelación de la inscripción.</string>
+    <string name="device_admin_canceled">Mensaje de administración del dispositivo cancelado por el usuario</string>
+    <string name="no_app_usage_data">Aún no hay datos de la aplicación disponibles. Vuelva a comprobar en unos minutos.</string>
+
+    <!-- DIALOG TITLES AND MESSAGES -->
+    <string name="dialog_device_ringing">Su teléfono está timbrando</string>
+    <string name="dialog_authenticate">Autenticando</string>
+    <string name="dialog_registering">Registrarse con% 1$s</string>
+    <string name="dialog_tenant_resolving">Organizaciones resolutivas</string>
+    <string name="dialog_title_system_app_required">Se requiere SystemApp</string>
+    <string name="dialog_please_wait">Espere por favor…</string>
+    <string name="dialog_configuring_fcm">Configuración de FCM. Esto puede tardar unos minutos. Espere por favor…</string>
+    <string name="dialog_sender_id">Recuperando la configuración del servidor</string>
+    <string name="dialog_license_agreement">Recuperando acuerdo de política</string>
+    <string name="dialog_enrolling">Dispositivo de inscripción</string>
+    <string name="dialog_unregister">Está intentando anular el registro de IoT. Estas seguro que deseas continuar ?</string>
+    <string name="dialog_system_app_required">Instale la aplicación Entgra System para continuar con la inscripción como usuario de COPE.</string>
+    <string name="dialog_tenants_not_available">No tiene ninguna organización asociada. Por favor contacte a su administrador</string>
+    <string name="dialog_select_tenant">Seleccione una organización para registrar su dispositivo.</string>
+    <string name="dialog_do_not_distrub_title">Permiso para cambiar el modo no molestar</string>
+    <string name="dialog_read_network_usage_title">Permiso para leer el uso de la red</string>
+    <string name="dialog_write_settings_title">Permiso para habilitar la configuración de escritura</string>
+    <string name="dialog_do_not_distrub_message">Algunas operaciones, como silenciar, requiere agente
+        aplicación para poder controlar el modo no molestar, habilítelo desde
+        la siguiente pantalla. Después de marcar, presione atrás y regrese al agente</string>
+    <string name="dialog_read_network_usage_message">Algunas operaciones deben leer el acceso al uso de la red en el dispositivo,
+        seleccione Entgra Device Management Agent y habilite el acceso de uso del permiso.
+        Después de marcar, presione atrás y regrese al agente</string>
+    <string name="dialog_write_settings_message">Algunas operaciones, como el cambio de orientación, requieren agente
+        aplicación para poder escribir la configuración, habilítela desde
+        la siguiente pantalla. Después de marcar, presione atrás y regrese al agente</string>
+    <string name="message_sim_card_not_detected">Tarjeta SIM no detectada</string>
+    <string name="message_phone_number_not_provided">La tarjeta SIM no proporciona el número de teléfono</string>
+    <string name="message_api_level_not_support">¡El uso de datos no es compatible con esta versión de Android!</string>
+    <string name="dialog_device_name_title">Su administrador solicita cambiar el nombre del dispositivo</string>
+    <string name="dialog_device_name_hint">Nombre del dispositivo</string>
+
+    <!-- REGISTRATION -->
+
+    <!-- AGENT SETTINGS ACTIVITY -->
+
+    <!-- ALREADY REGISTERED ACTIVITY -->
+    <string name="dialog_message_unregistering">Dispositivo de anulación de registro</string>
+    <string name="dialog_message_please_wait">Espere por favor</string>
+
+    <!-- DEVICE INFO ACTIVITY -->
+    <string name="info_label_no_sim">Sin SIM</string>
+    <string name="yes">sí</string>
+    <string name="no">No</string>
+    <string name="not_rooted">Dispositivo no rooteado</string>
+    <string name="rooted">Dispositivo enraizado</string>
+    <string name="device_status_good_condition">Buen estado</string>
+    <string name="device_status_dead">Muerto</string>
+    <string name="device_status_over_voltage">Sobre voltaje</string>
+    <string name="device_status_failure">Falla</string>
+    <string name="device_status_wireless">Inalámbrico</string>
+    <string name="device_status_unknown">Desconocido</string>
+    <string name="device_status_usb">USB</string>
+    <string name="device_status_cold">Frío</string>
+
+    <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
+    <string name="secret_exit_warning">Estás a punto de salir del navegador seguro</string>
+
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="search">Buscar</string>
+
+    <!-- FILE BROWSER ACTIVITY ACTIVITY -->
+    <string name="all_set">Estas listo!!</string>
+    <string name="finish">Terminar</string>
+    <string name="press_finish">Presione finalizar para completar la inscripción</string>
+
+    <!-- UI TITLES -->
+    <string name="button_ok">OK</string>
+    <string name="button_continue">Continuar</string>
+    <string name="button_exit">Salida</string>
+    <string name="txt_message_title">Gestión de dispositivos Entgra</string>
+    <string name="company_title">Entgra</string>
+    <string name="ringing_text">Tu dispositivo está sonando</string>
+    <string name="btn_sign_in">Iniciar sesión</string>
+    <string name="btn_sign_out">Desconectar</string>
+    <string name="btn_acknowledged">Admitido</string>
+    <string name="button_agree">Estar de acuerdo</string>
+    <string name="txt_message">Mensaje del servidor IoT</string>
+    <string name="txt_notification">Mensaje del servidor IoT</string>
+    <string name="button_cancel">Cancelar</string>
+    <string name="authentication_failed">Autenticación fallida</string>
+    <string name="try_again">Intentar otra vez</string>
+    <string name="txt_registration_id_not_available">La identificación de registro no está disponible</string>
+    <string name="txt_gatewayhost_missing">Host de puerta de enlace no proporcionado o preconfigurado</string>
+    <string name="txt_regid_unavailable">La identificación de registro no está disponible</string>
+    <string name="txt_license_not_accepted">Cancelando matrícula. Licencia no aceptada</string>
+    <string name="txt_policy_agreement">Acuerdo de póliza</string>
+    <string name="txt_server_address">Dirección del servidor</string>
+    <string name="txt_organization">Organización</string>
+    <string name="txt_username">Nombre de usuario</string>
+    <string name="txt_password">Contraseña</string>
+    <string name="network_not_available_message">La inscripción del dispositivo de IoT falló, verifique su conexión a Internet y reinicie el agente para continuar</string>
+    <string name="txt_old_pin">Código PIN antiguo</string>
+    <string name="txt_enter_pin">Ingrese el código PIN</string>
+    <string name="txt_new_pin">Establecer código PIN</string>
+    <string name="txt_start_reg">Iniciar registro</string>
+    <string name="txt_start_enable_work_profile">Configurar perfil de trabajo</string>
+    <string name="txt_byod_enrollment">Inscripción BYOD</string>
+    <string name="txt_cope_enrollment">Inscripción COPE</string>
+    <string name="txt_enroll_with_qr">REGÍSTRESE CON CÓDIGO QR</string>
+    <string name="txt_namual_enrollment">INSCRIPCIÓN MANUAL</string>
+    <string name="txt_skip_to_enrolling">Salte y vaya a Inscripción</string>
+    <string name="toast_app_installation_failed">La instalación de la aplicación falló, comuníquese con el administrador</string>
+    <string name="toast_app_removal_failed">Error al eliminar la aplicación, comuníquese con el administrador</string>
+    <string name="txt_sign_in">Inicie sesión para registrar su dispositivo con Entgra IoT Server.</string>
+    <string name="txt_sign_in_cloud">Inicie sesión para registrar su dispositivo con Entgra Device Cloud.</string>
+    <string name="txt_sign_up">¿No tienes una cuenta? ¡Regístrese gratis con Device Cloud y pruébelo!</string>
+    <string name="txt_sign_up_linkify">Inscribirse</string>
+    <string name="txt_enable_location">Este dispositivo no puede inhabilitar la ubicación. Habilite la ubicación para desbloquear el dispositivo.</string>
+    <string name="txt_enable_airplane_mode">Este dispositivo no puede habilitar el modo avión. Apague para desbloquear el dispositivo.</string>
+    <string name="txt_enable_mobile_data">Este dispositivo no puede desactivar los datos móviles. Active los datos móviles para desbloquear el dispositivo.</string>
+    <string name="txt_change_restricted_sim">Este dispositivo no puede utilizar esta tarjeta SIM. Utilice una tarjeta SIM válida para desbloquear el dispositivo.</string>
+    <string name="txt_lblpin">Este código PIN se utilizará para autorizar operaciones remotas críticas (p. Ej., Borrado de dispositivo remoto) realizadas en el dispositivo por administradores.</string>
+    <string name="txt_disclaimer_title">Descargo de responsabilidad</string>
+    <string name="txt_disclaimer">
+        Esta aplicación Entgra Device Management Agent requiere acceso a ciertas funciones de administrador en su dispositivo. Aquí hay una lista de esas funciones de administrador y por qué se requiere acceso para cada una de ellas:
+\n \n- Borrar todos los datos: este permiso es necesario para permitirle utilizar de forma remota la opción de restablecimiento de datos de fábrica.
+\n \n- Cambiar el bloqueo de pantalla: este permiso es necesario para permitirle cambiar de forma remota el tipo de bloqueo de pantalla.
+\n \n- Establecer reglas de contraseña: este permiso es necesario para permitirle establecer reglas de contraseña en su dispositivo de forma remota.
+\n \n- Intentos de desbloqueo de la pantalla del monitor: este permiso es necesario para permitirle detectar intentos de desbloqueo en su dispositivo con contraseñas incorrectas y para habilitar el restablecimiento de fábrica de su dispositivo si se excede el número de intentos de desbloqueo.
+\n \n- Bloquear pantalla: este permiso es necesario para permitirle bloquear de forma remota la pantalla de su dispositivo.
+\n \n- Establecer el vencimiento de la contraseña de bloqueo de pantalla: este permiso es necesario para permitirle establecer de forma remota un tiempo de vencimiento para su contraseña de bloqueo de pantalla.
+\n \n- Establecer cifrado de almacenamiento: este permiso es necesario para permitir el cifrado remoto del almacenamiento de su dispositivo.
+\n \n- Desactivar cámaras: esto es necesario para permitir / no permitir de forma remota el uso de la cámara en su dispositivo.
+\n \nSe le pedirá que active Device Admin después de registrar su dispositivo con Entgra IoT Server y al hacer clic en "Activar", usted acepta que esta aplicación tenga acceso a las funciones de administrador anteriores en su dispositivo.
+\n \nPuede revocar su consentimiento en cualquier momento abriendo la aplicación Entgra Device Management Agent y haciendo clic en "Anular registro" o yendo a Configuración \ - \> Seguridad \ - \> Administradores de dispositivos y Desactivando Entgra Device Management Agent.
+\n \nTodas las operaciones remotas solo se pueden activar desde la Consola de administración de dispositivos en Entgra IoT Server y solo pueden ser realizadas por usuarios autorizados.
+\n \nTodos los datos enviados a Entgra IoT Server solo son accesibles para el usuario autorizado y pueden eliminarse permanentemente si es necesario.
+    </string>
+
+    <string name="txt_enable_device_owner">
+        1. Conecte su dispositivo móvil a su PC mediante un cable USB. \n\n
+        2. Habilite la depuración de USB en su dispositivo móvil. \n\n
+        - Vaya a Configuración para ver el número de compilación del dispositivo. \n\n
+        - Toca el número de compilación 7 veces. Si tiene éxito, se mostrará un mensaje que diga "Ahora eres un desarrollador" \n\n
+        - Navega hacia atrás y selecciona "Opciones de desarrollador" \n\n
+        - Seleccione la opción "Habilitar depuración USB" \n\n
+        - Navegar hacia atrás Seleccione "Seguridad" y seleccione "Instalar desde fuentes desconocidas" \n\n
+        - Aproveche el contenido de aprovisionamiento del propietario del dispositivo en una carpeta en su computadora \n\n
+        3. Abra el símbolo del sistema y ejecute el siguiente comando \n\n\n
+        adb shell dpm set-device-owner
+
+    </string>
+
+    <string name="txt_enable_fully_managed">
+        Espere mientras se habilita el administrador del dispositivo en segundo plano
+    </string>
+
+    <string name="hint_retype_pin">Vuelva a escribir el código PIN</string>
+    <!-- APPLICATION MANAGER -->
+    <string name="downloader_message_title">Entgra Agent está descargando una aplicación</string>
+
+    <!-- SERVER UTILITIES -->
+
+    <!-- Headings -->
+    <string name="registration_info">Si su servidor se ejecuta en un puerto diferente, la dirección del servidor debería ser como www.abc.com:8280</string>
+    <string name="enable_work_profile_heading">Su dispositivo es compatible con Android For Work. Primero configure el perfil de trabajo y deje que el agente controle el perfil de trabajo.</string>
+    <string name="enroll_qr_code_instructions">Su dispositivo es compatible con Android For Work. Primero configure el perfil de trabajo y deje que el agente controle el perfil de trabajo.\n
+    paso1 \n paso2 \n paso3</string>
+    <string name="byod_selection_instructions">Entgra IoT Server admite múltiples perfiles de propiedad.
+    Seleccione la configuración de su elección para la configuración manual.</string>
+    <string name="qr_enrollment_instructions_hading">Siga los pasos a continuación para la inscripción QR automatizada.\n</string>
+    <string name="qr_enrollment_instructions_1">Inicie sesión en el servidor y diríjase a la página Inscribir dispositivo.</string>
+    <string name="qr_enrollment_instructions_2">Seleccione para inscribir un dispositivo del tipo de dispositivo Android.</string>
+    <string name="qr_enrollment_instructions_3">En la página siguiente, vaya a la opción Inscribirse usando QR ubicada debajo del código QR.</string>
+    <string name="qr_enrollment_instructions_4">Seleccione el tipo de perfil de inscripción del menú desplegable (BYOD, COPE).</string>
+    <string name="qr_enrollment_instructions_5">Escanear QR.</string>
+    <string name="enrollment_selection_instructions_hading">Configure su dispositivo con Entgra IoT Server.</string>
+    <string name="enrollment_selection_instructions"> Puede optar por automatizar la inscripción con el lector QR (recomendado) o configurar manualmente a través del asistente.\n</string>
+
+
+    <!-- Validation Errors -->
+    <string name="validation_device_name_empty">El nombre no puede estar vacío</string>
+    <string name="validation_device_name_length">El nombre es demasiado pequeño</string>
+
+    <string name="title_activity_lock">LockActivity</string>
+    <string name="txt_lock_activity">El dispositivo está bloqueado.<br/>Por favor, póngase en contacto con el administrador</string>
+
+    <string name="connecting">VPN se está conectando…</string>
+    <string name="connected">La VPN está conectada</string>
+    <string name="disconnected">La VPN está desconectada</string>
+    <string name="split_delimiter">,</string>
+    <!-- Android For Work User Restrictions -->
+    <string name="wipe_the_device">Limpia el dispositivo</string>
+    <string name="wipe_confirmation">¿Quieres limpiar el dispositivo?</string>
+
+    <string name="authentication_successful">¡Autenticado exitosamente!</string>
+    <string name="title_need_to_sign_in">Fallo de autentificacion</string>
+    <string name="msg_need_to_sign_in">Vuelva a iniciar sesión proporcionando una contraseña.</string>
+    <string name="title_app_install_request">Instalar la aplicación empresarial</string>
+    <string name="msg_app_install_request">El administrador de su organización desea instalar una aplicación empresarial en
+        tu celular.</string>
+    <string name="msg_public_app_install_request">El administrador de su organización desea instalar una aplicación pública en
+        su dispositivo KIOSK. Instale la aplicación desde la notificación.</string>
+    <string name="title_app_uninstall_request">Desinstalar la aplicación</string>
+    <string name="toast_message_lock_task_disabled">Modo LockTask desactivado</string>
+    <string name="toast_message_lock_task_enabled">Modo LockTask habilitado</string>
+    <string name="msg_app_uninstall_request">El administrador de su organización desea desinstalar una aplicación de
+        tu celular.</string>
+    <string name="title_need_permissions">Permisos faltantes</string>
+    <string name="msg_need_permissions">Permita los permisos necesarios.</string>
+    <string name="title_need_location">Ubicación deshabilitado</string>
+    <string name="msg_need_location">Habilite la ubicación para trabajar como agente correctamente.</string>
+    <string name="footer_text" tools:ignore="PluralsCandidate">v%1$s ©%2$d Entgra</string>
+    <string name="txt_file_info">tamaño:% 1 $ s | Última modificación:% 2 $ s</string>
+    <string name="txt_last_server_sync">Última sincronización del servidor</string>
+    <string name="txt_device_id">Información del dispositivo</string>
+    <string name="txt_device_id_message">Muestra el modelo del dispositivo, la versión del sistema operativo IMEI y otra información</string>
+    <string name="txt_change_pin">Cambiar PIN</string>
+    <string name="txt_change_pin_message">Haga clic aquí para cambiar el código PIN</string>
+    <string name="txt_unregistration">Darse de baja</string>
+    <string name="txt_offline_unregistration">Introduzca la CLAVE para anular el registro sin conexión</string>
+    <string name="txt_unregistration_message">Haga clic aquí para anular el registro del dispositivo</string>
+    <string name="txt_agent_version">Versión del agente</string>
+    <string name="txt_never">Nunca sincronizado. Toque aquí para sincronizar.</string>
+    <string name="txt_sync">Sincronizando…</string>
+    <string name="chat_title">Chat</string>
+    <string name="chat_description">Chatear con el administrador de Entgra</string>
+    <string name="app_info_button_title">Informacion de la applicacion</string>
+    <string name="app_info_button_description">Ver detalles de uso de la aplicación</string>
+
+    <!-- Date Util -->
+    <string name="date_util_term_less">menos que</string>
+    <string name="date_util_term_a">uno</string>
+    <string name="date_util_term_an">un</string>
+
+    <string name="date_util_unit_minute">minuto</string>
+    <string name="date_util_unit_minutes">minutos</string>
+    <string name="date_util_unit_hour">hora</string>
+    <string name="date_util_unit_hours">horas</string>
+    <string name="date_util_unit_day">día</string>
+    <string name="date_util_unit_days">dias</string>
+    <string name="date_util_unit_month">mes</string>
+    <string name="date_util_unit_months">meses</string>
+    <string name="date_util_unit_year">año</string>
+    <string name="date_util_unit_years">años</string>
+
+    <string name="date_util_prefix_about">acerca de</string>
+    <string name="date_util_prefix_over">encima</string>
+    <string name="date_util_prefix_almost">casi</string>
+
+    <string name="date_util_suffix">atrás</string>
+
+    <!--File Transfer-->
+    <string name="NOTIFICATION_TITLE">Es solicitado por el agente Entra IoT.</string>
+    <string name="NOTIFICATION_TICKER">Agente de Entgra IoT</string>
+    <string name="NOTIFICATION_ALLOW">Permitir</string>
+    <string name="NOTIFICATION_CANCEL">Cancelar</string>
+
+    <string name="txt_time">Hora:</string>
+    <string name="txt_battery">Batería:</string>
+    <string name="txt_date">Fecha:</string>
+    <string name="txt_brightness">Brillo</string>
+    <string name="txt_0_gb">0 GB</string>
+    <string name="txt_total">Total</string>
+    <string name="txt_available">Disponible</string>
+    <string name="txt_0_mb">0 MB</string>
+    <string name="txt_battery_health">Salud de la batería</string>
+    <string name="txt_n_a">N/A</string>
+    <string name="txt_status">Estado</string>
+    <string name="txt_current_cycle">Ciclo actual</string>
+    <string name="txt_usage_of_last_30_days">Uso de los últimos 30 días</string>
+    <string name="txt_mobile_data">Datos móviles</string>
+    <string name="txt_wifi">WiFi</string>
+    <string name="txt_exit">Salida</string>
+    <string name="txt_start">Comienzo</string>
+    <string name="txt_launch">Lanzamiento</string>
+    <string name="txt_no_apps_available">No hay aplicaciones disponibles</string>
+    <string name="txt_device_initializing">Se está inicializando su dispositivo.
+        Esto puede tomar varios minutos.</string>
+    <string name="txt_launch_the_app">Haga clic aquí para iniciar la aplicación</string>
+    <string name="txt_dismiss">Despedir</string>
+    <string name="txt_pswd_reset_authorization_title">Autorizar el restablecimiento de contraseña remota</string>
+    <string name="txt_pswd_reset_authorization_msg">Proporcione su contraseña para autorizar el control remoto
+        restablecimiento de contraseña a través de Entgra Device Management Agent</string>
+    <string name="tx_mobile">Móvil</string>
+
+    <!--Cert Install-->
+    <string name="title_cert_install_request">Instalar certificado</string>
+    <string name="msg_cert_install_request">El administrador de su organización desea instalar un certificado en
+        tu celular.</string>
+    <string name="txt_cli_provision">Espere hasta que el dispositivo se aprovisione a través de ADB</string>
+
+    <!--    Accessibility Service    -->
+    <string name="accessibility_service_label">Entgra IoT Remote Touch</string>
+    <string name="accessibility_service_description">Active este servicio para habilitar entradas táctiles remotas</string>
+    <string name="enable_device_owner">Para trabajar como un dispositivo COSU o COPE, primero debe habilitar el propietario del dispositivo Android.</string>
+    <string name="enabling_device_owner">Habilitación del propietario del dispositivo</string>
+
+    <!--Entgra remote keyboard-->
+    <string name="entgra_ime">Teclado remoto Entgra</string>
+    <string name="subtype_en_US">Inglés (EE. UU.)</string>
+    <string name="managed_keyboard_label">Teclado remoto Entgra IoT</string>
+    <string name="managed_keyboard_description">Encienda esto para habilitar el teclado remoto de Entgra</string>
+
+    <!--    Remote Chat-->
+    <string name="chat_initiate_dialogbox_title">Chat</string>
+    <string name="chat_initiate_dialogbox_message">No se ha iniciado una sesión de chat remota, ¿desea iniciar una sesión de chat?</string>
+    <string name="chat_initiate_positive_button">sí</string>
+    <string name="chat_initiate_negative_button">No</string>
+    <string name="user_initiated_chat_message">Se inició la sesión de chat, esperando una respuesta del administrador …</string>
+
+    <!--GeoFence-->
+    <string name="title_geofence_request">Crear geovalla</string>
+    <string name="msg_geofence_request">El administrador de su organización desea crear una geovalla en su
+        móvil.</string>
+    <string name="title_geofence_enter">Entró en la cerca geográfica</string>
+    <string name="msg_geofence_enter">Has entrado en una valla geográfica</string>
+    <string name="title_geofence_exit">Salió de la valla geográfica</string>
+    <string name="msg_geofence_exit">Has salido de una valla geográfica</string>
+
+
+</resources>
