@@ -306,6 +306,7 @@ public class Constants {
     public static final String NOTIFY_APP_CHANGE = "NOTIFY_APP_CHANGE";
     public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
     public static final String IS_PRIORITIZED_NOTIFICATION_AVAILABLE = "IS_PRIORITIZED_NOTIFICATION_AVAILABLE";
+    public static final String ALLOWED_APP_LIST = "ALLOWED_APP_LIST";
 
     /**
      * Device certificates.
@@ -543,6 +544,7 @@ public class Constants {
         public static final String DISALLOW_DISABLE_MOBILE_DATA = "DISALLOW_DISABLE_MOBILE_DATA";
         public static final String DISALLOW_CHANGE_DEFAULT_SIM = "DISALLOW_CHANGE_DEFAULT_SIM";
         public static final String UPDATE_DEFAULT_SIM = "UPDATE_DEFAULT_SIM";
+        public static final String ALLOW_WHITE_LISTED_APPS_ONLY = "ALLOW_WHITE_LISTED_APPS_ONLY";
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";

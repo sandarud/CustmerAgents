@@ -327,6 +327,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
                     revokeChangeDefaultSIM();
                     break;
+                case Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY:
+                    Preference.removePreference(context, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY);
+                    break;
                 case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -641,6 +644,7 @@ public class PolicyRevokeHandler {
                 CommonUtils.getAppRestrictionTypeAndList(operation, null, null);
         if (Constants.AppRestriction.BLACK_LIST.equals(appRestriction.getRestrictionType()) ||
                 Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
+            Preference.removePreference(context,Constants.ALLOWED_APP_LIST);
             String disallowedApps = Preference.
                     getString(context, Constants.AppRestriction.DISALLOWED_APPS);
             if (disallowedApps != null) {
