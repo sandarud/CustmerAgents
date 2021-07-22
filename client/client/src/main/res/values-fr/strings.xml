@@ -23,27 +23,27 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="StringEscaping">
     <string name="app_name">Agent de gestion des périphériques Entgra</string>
     <string name="action_settings">Paramètres</string>
-    <string name="title_activity_display_device_info">Afficher les informations sur l'appareil</string>
+    <string name="title_activity_display_device_info">Afficher les informations sur l\'appareil</string>
     <string name="title_head_authentication_error">Authentification échouée</string>
-    <string name="title_head_registration_error">Échec de l/'enregistrement</string>
+    <string name="title_head_registration_error">Échec de l/\'enregistrement</string>
     <string name="title_head_fcm_unavailable">Service FCM indisponible</string>
     <string name="title_head_connection_error">La connexion a échoué</string>
-    <string name="device_admin_disabled">Administrateur de l'appareil désactivé</string>
-    <string name="device_not_compatible_error_title">Impossible de lancer l'agent</string>
-    <string name="device_not_compatible_error">Vous n'êtes pas autorisé à vous inscrire car votre appareil est enraciné et la version du système d'exploitation de l'appareil est antérieure à 4.0.3</string>
-    <string name="device_not_compatible_error_os">Vous n'êtes pas autorisé à vous inscrire car la version du système d'exploitation de votre appareil est antérieure à 4.0.3</string>
-    <string name="device_not_compatible_error_root">Vous n'êtes pas autorisé à vous inscrire car votre appareil est rooté.</string>
-    <string name="device_not_compatible_with_android_for_work">L'appareil est incompatible avec Android For Work.</string>
-    <string name="device_compatible_with_android_for_work">L'appareil est compatible avec Android For Work.</string>
+    <string name="device_admin_disabled">Administrateur de l\'appareil désactivé</string>
+    <string name="device_not_compatible_error_title">Impossible de lancer l\'agent</string>
+    <string name="device_not_compatible_error">Vous n\'êtes pas autorisé à vous inscrire car votre appareil est enraciné et la version du système d\'exploitation de l\'appareil est antérieure à 4.0.3</string>
+    <string name="device_not_compatible_error_os">Vous n\'êtes pas autorisé à vous inscrire car la version du système d\'exploitation de votre appareil est antérieure à 4.0.3</string>
+    <string name="device_not_compatible_error_root">Vous n\'êtes pas autorisé à vous inscrire car votre appareil est rooté.</string>
+    <string name="device_not_compatible_with_android_for_work">L\'appareil est incompatible avec Android For Work.</string>
+    <string name="device_compatible_with_android_for_work">L\'appareil est compatible avec Android For Work.</string>
     <string name="title_activity_notify">NotifierActivité</string>
     <string name="title_activity_alert">Message du serveur IoT</string>
-    <string name="device_admin_enable_alert">Cela permettra l'administration de l'appareil</string>
-    <string name="background_service_message">L'agent s'exécute en arrière-plan</string>
+    <string name="device_admin_enable_alert">Cela permettra l\'administration de l\'appareil</string>
+    <string name="background_service_message">L\'agent s\'exécute en arrière-plan</string>
     <string name="app_url">URL</string>
     <string name="app_type">taper</string>
     <string name="app_schedule">horaire</string>
     <string name="alarm_scheduled_operation">Opération programmée</string>
-    <string name="alarm_scheduled_operation_payload">charge utile d'opération programmée</string>
+    <string name="alarm_scheduled_operation_payload">charge utile d\'opération programmée</string>
     <string name="app_uri">paquetUri</string>
     <string name="alert_message">Un message</string>
     <!-- TEXT FIELD HINTS -->
@@ -51,71 +51,71 @@
 
     <!-- TOAST MESSAGES -->
     <string name="toast_message_pin_change_success">Code PIN modifié avec succès</string>
-    <string name="toast_message_pin_change_failed">L'ancien code PIN que vous avez entré est erroné, veuillez réessayer</string>
-    <string name="toast_message_enter_server_address">Veuillez entrer l'adresse du serveur, c'est-à-dire : www.abc.com</string>
-    <string name="toast_error_username">Veuillez saisir le nom d'utilisateur</string>
+    <string name="toast_message_pin_change_failed">L\'ancien code PIN que vous avez entré est erroné, veuillez réessayer</string>
+    <string name="toast_message_enter_server_address">Veuillez entrer l\'adresse du serveur, c\'est-à-dire : www.abc.com</string>
+    <string name="toast_error_username">Veuillez saisir le nom d\'utilisateur</string>
     <string name="toast_error_password">Veuillez entrer le mot de passe</string>
-    <string name="toast_error_kiosk_username">Le nom d'utilisateur saisi n'est pas configuré pour Kiosk Multiple User..</string>
-    <string name="toast_message_vpn">Profil VPN reçu de l'administrateur de l'appareil</string>
-    <string name="toast_message_reboot_failed">Le redémarrage de l'appareil a échoué en raison de privilèges insuffisants</string>
+    <string name="toast_error_kiosk_username">Le nom d\'utilisateur saisi n\'est pas configuré pour Kiosk Multiple User..</string>
+    <string name="toast_message_vpn">Profil VPN reçu de l\'administrateur de l\'appareil</string>
+    <string name="toast_message_reboot_failed">Le redémarrage de l\'appareil a échoué en raison de privilèges insuffisants</string>
     <string name="toast_message_disenroll">Appareil désinscrit</string>
-    <string name="toast_message_disabled_reload">L'administrateur a désactivé le rechargement de la page</string>
+    <string name="toast_message_disabled_reload">L\'administrateur a désactivé le rechargement de la page</string>
     <string name="toast_message_invalid_configurations">Configurations non valides à partir du code QR.Veuillez vérifier les configurations Android et réessayer.</string>
     <string name="toast_message_invalid_QR_code">Code QR non valide. Veuillez réessayer.</string>
     <string name="toast_message_invalid_server_address_from_QR_code">Adresse de serveur invalide à partir du code QR.</string>
-    <string name="toast_message_turn_off_airplane_mode">Veuillez désactiver le mode avion pour déverrouiller l'appareil.</string>
-    <string name="toast_message_turn_on_mobile_data">Veuillez activer les données mobiles pour déverrouiller l'appareil.</string>
-    <string name="toast_message_turn_on_location">Veuillez activer la localisation pour déverrouiller l'appareil.</string>
+    <string name="toast_message_turn_off_airplane_mode">Veuillez désactiver le mode avion pour déverrouiller l\'appareil.</string>
+    <string name="toast_message_turn_on_mobile_data">Veuillez activer les données mobiles pour déverrouiller l\'appareil.</string>
+    <string name="toast_message_turn_on_location">Veuillez activer la localisation pour déverrouiller l\'appareil.</string>
 
 
     <!-- POLICY CONFIGURATION FIELDS -->
 
     <!-- POLICY VIOLATION MESSAGES -->
-    <string name="policy_violation_password_tail">Votre mot de passe de verrouillage d'écran ne répond pas aux exigences de la politique actuelle. Veuillez réinitialiser votre mot de passe \n</string>
-    <string name="policy_violation_password_tail_wp">Le mot de passe de verrouillage de l'écran de votre profil professionnel ne répond pas aux exigences de la politique actuelle. Veuillez réinitialiser votre mot de passe \n</string>
-    <string name="policy_violation_app_usage_tail_screen">Vos quotas d'écran sont terminés pour les applications suivantes \n</string>
+    <string name="policy_violation_password_tail">Votre mot de passe de verrouillage d\'écran ne répond pas aux exigences de la politique actuelle. Veuillez réinitialiser votre mot de passe \n</string>
+    <string name="policy_violation_password_tail_wp">Le mot de passe de verrouillage de l\'écran de votre profil professionnel ne répond pas aux exigences de la politique actuelle. Veuillez réinitialiser votre mot de passe \n</string>
+    <string name="policy_violation_app_usage_tail_screen">Vos quotas d\'écran sont terminés pour les applications suivantes \n</string>
     <string name="policy_violation_app_usage_tail_data">Vos quotas de données sont terminés pour les applications suivantes \n</string>
-    <string name="policy_violation_title">Paramètres du code d'accès de l'appareil</string>
+    <string name="policy_violation_title">Paramètres du code d\'accès de l\'appareil</string>
     <string name="policy_violation_title_wp">Paramètres du code secret du profil professionnel</string>
-    <string name="policy_violation_title_app_usage">Configuration de l'utilisation de l'application</string>
+    <string name="policy_violation_title_app_usage">Configuration de l\'utilisation de l\'application</string>
 
     <!-- ERROR MESSAGES -->
-    <string name="error_clear_passcode_nougat">L'effacement du mot de passe n'est pas pris en charge dans l'inscription BYOD pour Android Nougat vers le haut</string>
-    <string name="error_clear_passcode">L'effacement du mot de passe n'est pas pris en charge par l'appareil</string>
-    <string name="error_registration_failed">Échec de l'enregistrement</string>
+    <string name="error_clear_passcode_nougat">L\'effacement du mot de passe n\'est pas pris en charge dans l\'inscription BYOD pour Android Nougat vers le haut</string>
+    <string name="error_clear_passcode">L\'effacement du mot de passe n\'est pas pris en charge par l\'appareil</string>
+    <string name="error_registration_failed">Échec de l\'enregistrement</string>
     <string name="error_unregistration_failed">Échec de la désinscription</string>
-    <string name="error_enrollment_failed">Échec de l'inscription</string>
-    <string name="enrollment_success">L'appareil est inscrit sur le serveur IoT</string>
-    <string name="unenrollment_success">L'appareil est désinscrit du serveur IoT</string>
-    <string name="error_enrollment_failed_detail">L'inscription a échoué, veuillez contacter l'administrateur.</string>
-    <string name="error_enrollment_failed_no_default_host">L'inscription automatique a échoué, l'hôte par défaut n'est pas défini.</string>
-    <string name="error_enrollment_failed_network_issues">L'inscription automatique a échoué en raison de problèmes de réseau.</string>
-    <string name="error_enrollment_failed_server_unavailable">L'inscription automatique a échoué, le serveur n'a pas répondu à la demande d'inscription.</string>
+    <string name="error_enrollment_failed">Échec de l\'inscription</string>
+    <string name="enrollment_success">L\'appareil est inscrit sur le serveur IoT</string>
+    <string name="unenrollment_success">L\'appareil est désinscrit du serveur IoT</string>
+    <string name="error_enrollment_failed_detail">L\'inscription a échoué, veuillez contacter l\'administrateur.</string>
+    <string name="error_enrollment_failed_no_default_host">L\'inscription automatique a échoué, l\'hôte par défaut n\'est pas défini.</string>
+    <string name="error_enrollment_failed_network_issues">L\'inscription automatique a échoué en raison de problèmes de réseau.</string>
+    <string name="error_enrollment_failed_server_unavailable">L\'inscription automatique a échoué, le serveur n\'a pas répondu à la demande d\'inscription.</string>
     <string name="error_authentication_failed">Informations de connexion incorrectes. Veuillez réessayer.</string>
     <string name="error_kiosk_multi_user_login_failed">Échec de la connexion</string>
     <string name="error_kiosk_multi_user_authentication_failed">Échec de la connexion multi-utilisateurs au kiosque.</string>
-    <string name="error_kiosk_multi_user_apps_not_installed">Les applications configurées ne sont pas installées pour s'afficher</string>
-    <string name="error_kiosk_multi_user_apps_not_configured">Aucune application configurée pour l'utilisateur</string>
-    <string name="error_network_unavailable">La connectivité réseau n'est pas disponible. Veuillez vérifier votre connectivité réseau et assurez-vous que vous n'êtes pas en mode d'économie d'énergie.</string>
-    <string name="error_no_device_type">Type d'appareil non configuré. Veuillez contacter l'administrateur.</string>
-    <string name="error_for_all_unknown_registration_failures">Impossible de procéder à l'enregistrement. Veuillez contacter l'administrateur.</string>
-    <string name="error_for_fcm_unavailability">L'agent utilisera l'interrogation pour se synchroniser avec le serveur.</string>
-    <string name="error_for_all_unknown_authentication_failures">Impossible de procéder à l'authentification. Veuillez contacter l'administrateur.</string>
-    <string name="error_internal_server">Le serveur est indisponible. Veuillez contacter l'administrateur.</string>
-    <string name="error_encrypt_policy">\nVotre appareil doit être chiffré conformément à la politique, veuillez activer le chiffrement de l'appareil via les paramètres de l'appareil\n</string>
+    <string name="error_kiosk_multi_user_apps_not_installed">Les applications configurées ne sont pas installées pour s\'afficher</string>
+    <string name="error_kiosk_multi_user_apps_not_configured">Aucune application configurée pour l\'utilisateur</string>
+    <string name="error_network_unavailable">La connectivité réseau n\'est pas disponible. Veuillez vérifier votre connectivité réseau et assurez-vous que vous n\'êtes pas en mode d\'économie d\'énergie.</string>
+    <string name="error_no_device_type">Type d\'appareil non configuré. Veuillez contacter l\'administrateur.</string>
+    <string name="error_for_all_unknown_registration_failures">Impossible de procéder à l\'enregistrement. Veuillez contacter l\'administrateur.</string>
+    <string name="error_for_fcm_unavailability">L\'agent utilisera l\'interrogation pour se synchroniser avec le serveur.</string>
+    <string name="error_for_all_unknown_authentication_failures">Impossible de procéder à l\'authentification. Veuillez contacter l\'administrateur.</string>
+    <string name="error_internal_server">Le serveur est indisponible. Veuillez contacter l\'administrateur.</string>
+    <string name="error_encrypt_policy">\nVotre appareil doit être chiffré conformément à la politique, veuillez activer le chiffrement de l\'appareil via les paramètres de l\'appareil\n</string>
     <string name="error_app_install_policy">\nLes applications suivantes doivent être installées sur votre appareil, veuillez les installer. \n</string>
     <string name="error_app_uninstall_policy">\nLes applications suivantes sont mises sur liste noire par votre administrateur IoT, veuillez les supprimer. \n</string>
-    <string name="error_wifi_policy">\nVous n'utilisez pas le compte WIFI de l'entreprise, veuillez modifier votre configuration WIFI \n</string>
+    <string name="error_wifi_policy">\nVous n\'utilisez pas le compte WIFI de l\'entreprise, veuillez modifier votre configuration WIFI \n</string>
     <string name="error_work_profile_policy">\nVos configurations de profil de travail ne respectent pas la politique, veuillez annuler si des personnalisations ont été effectuées. \n</string>
-    <string name="error_runtime_permission_policy">\\n Votre politique d'autorisation d'exécution actuelle a été modifiée par rapport à ce qui est demandé par l'administrateur. \n</string>
+    <string name="error_runtime_permission_policy">\\n Votre politique d\'autorisation d\'exécution actuelle a été modifiée par rapport à ce qui est demandé par l\'administrateur. \n</string>
     <string name="error_title">Erreur!</string>
-    <string name="error_auto_enrollment_fail">Impossible d'inscrire l'appareil</string>
-    <string name="error_enrollment_failed_incorrect_device_info">Une erreur s'est produite lors de la création de la charge utile des informations sur l'appareil.</string>
-    <string name="error_enrollment_check_failed">Le contrôle d'inscription a échoué. Veuillez contacter l'administrateur</string>
-    <string name="error_unenrollment_failed">La désinscription a échoué. Veuillez contacter l'administrateur</string>
-    <string name="error_unenrollment_no_response">Échec de la désinscription automatique, le serveur n'a pas répondu à la demande de désinscription.</string>
-    <string name="device_admin_canceled">Invite d'administration de l'appareil annulée par l'utilisateur</string>
-    <string name="no_app_usage_data">Aucune donnée d'application disponible pour le moment. Veuillez vérifier à nouveau dans quelques minutes</string>
+    <string name="error_auto_enrollment_fail">Impossible d\'inscrire l\'appareil</string>
+    <string name="error_enrollment_failed_incorrect_device_info">Une erreur s\'est produite lors de la création de la charge utile des informations sur l\'appareil.</string>
+    <string name="error_enrollment_check_failed">Le contrôle d\'inscription a échoué. Veuillez contacter l\'administrateur</string>
+    <string name="error_unenrollment_failed">La désinscription a échoué. Veuillez contacter l\'administrateur</string>
+    <string name="error_unenrollment_no_response">Échec de la désinscription automatique, le serveur n\'a pas répondu à la demande de désinscription.</string>
+    <string name="device_admin_canceled">Invite d\'administration de l\'appareil annulée par l\'utilisateur</string>
+    <string name="no_app_usage_data">Aucune donnée d\'application disponible pour le moment. Veuillez vérifier à nouveau dans quelques minutes</string>
 
     <!-- DIALOG TITLES AND MESSAGES -->
     <string name="dialog_device_ringing">Votre téléphone sonne</string>
@@ -123,31 +123,31 @@
     <string name="dialog_registering">Inscription avec %1$s</string>
     <string name="dialog_tenant_resolving">Organisations de résolution</string>
     <string name="dialog_title_system_app_required">SystemApp requis</string>
-    <string name="dialog_please_wait">S'il vous plaît, attendez…</string>
-    <string name="dialog_configuring_fcm">Configuration du FCM. Cela peut prendre quelques minutes. S'il vous plaît, attendez…</string>
+    <string name="dialog_please_wait">S\'il vous plaît, attendez…</string>
+    <string name="dialog_configuring_fcm">Configuration du FCM. Cela peut prendre quelques minutes. S\'il vous plaît, attendez…</string>
     <string name="dialog_sender_id">Récupération des paramètres du serveur</string>
-    <string name="dialog_license_agreement">Récupération de l'accord de politique</string>
-    <string name="dialog_enrolling">Appareil d'inscription</string>
-    <string name="dialog_unregister">Vous essayez de vous désinscrire de l'IoT. Êtes-vous sur de vouloir continuer?</string>
-    <string name="dialog_system_app_required">Veuillez installer l'application système Entgra pour continuer l'inscription en tant qu'utilisateur COPE.</string>
-    <string name="dialog_tenants_not_available">Vous n'avez aucune organisation associée. Veuillez contacter votre administrateur</string>
+    <string name="dialog_license_agreement">Récupération de l\'accord de politique</string>
+    <string name="dialog_enrolling">Appareil d\'inscription</string>
+    <string name="dialog_unregister">Vous essayez de vous désinscrire de l\'IoT. Êtes-vous sur de vouloir continuer?</string>
+    <string name="dialog_system_app_required">Veuillez installer l\'application système Entgra pour continuer l\'inscription en tant qu\'utilisateur COPE.</string>
+    <string name="dialog_tenants_not_available">Vous n\'avez aucune organisation associée. Veuillez contacter votre administrateur</string>
     <string name="dialog_select_tenant">Sélectionnez une organisation auprès de laquelle enregistrer votre appareil.</string>
     <string name="dialog_do_not_distrub_title">Autorisation pour le changement de mode Ne pas déranger</string>
     <string name="dialog_read_network_usage_title">Autorisation de lecture Utilisation du réseau</string>
-    <string name="dialog_write_settings_title">Autorisation d'activer les paramètres d'écriture</string>
+    <string name="dialog_write_settings_title">Autorisation d\'activer les paramètres d\'écriture</string>
     <string name="dialog_do_not_distrub_message">Certaines opérations, telles que la sourdine, nécessitent un agent
-        application pour pouvoir contrôler le mode Ne pas déranger, veuillez l'activer à partir de
-        l'écran suivant. Après avoir coché, veuillez appuyer sur retour et retourner à l'agent</string>
-    <string name="dialog_read_network_usage_message">Certaines opérations doivent lire l'accès à l'utilisation du réseau sur l'appareil,
-        sélectionnez l'agent de gestion des périphériques Entgra et activez l'accès à l'utilisation du permis.
-        Après avoir coché, veuillez appuyer sur retour et retourner à l'agent</string>
-    <string name="dialog_write_settings_message">Certaines opérations telles que le changement d'orientation, nécessitent un agent
-        application pour pouvoir écrire des paramètres, veuillez l'activer à partir de
-        l'écran suivant. Après avoir coché, veuillez appuyer sur retour et retourner à l'agent</string>
+        application pour pouvoir contrôler le mode Ne pas déranger, veuillez l\'activer à partir de
+        l\'écran suivant. Après avoir coché, veuillez appuyer sur retour et retourner à l\'agent</string>
+    <string name="dialog_read_network_usage_message">Certaines opérations doivent lire l\'accès à l\'utilisation du réseau sur l\'appareil,
+        sélectionnez l\'agent de gestion des périphériques Entgra et activez l\'accès à l\'utilisation du permis.
+        Après avoir coché, veuillez appuyer sur retour et retourner à l\'agent</string>
+    <string name="dialog_write_settings_message">Certaines opérations telles que le changement d\'orientation, nécessitent un agent
+        application pour pouvoir écrire des paramètres, veuillez l\'activer à partir de
+        l\'écran suivant. Après avoir coché, veuillez appuyer sur retour et retourner à l\'agent</string>
     <string name="message_sim_card_not_detected">Carte SIM non détectée</string>
-    <string name="message_phone_number_not_provided">Le numéro de téléphone n'est pas fourni par la carte SIM</string>
-    <string name="message_api_level_not_support">L'utilisation des données n'est pas prise en charge pour cette version Android!</string>
-    <string name="dialog_device_name_title">Votre administrateur demande de modifier le nom de l'appareil</string>
+    <string name="message_phone_number_not_provided">Le numéro de téléphone n\'est pas fourni par la carte SIM</string>
+    <string name="message_api_level_not_support">L\'utilisation des données n\'est pas prise en charge pour cette version Android!</string>
+    <string name="dialog_device_name_title">Votre administrateur demande de modifier le nom de l\'appareil</string>
     <string name="dialog_device_name_hint">Device name</string>
 
     <!-- REGISTRATION -->
@@ -155,8 +155,8 @@
     <!-- AGENT SETTINGS ACTIVITY -->
 
     <!-- ALREADY REGISTERED ACTIVITY -->
-    <string name="dialog_message_unregistering">Désenregistrement de l'appareil</string>
-    <string name="dialog_message_please_wait">S'il vous plaît, attendez</string>
+    <string name="dialog_message_unregistering">Désenregistrement de l\'appareil</string>
+    <string name="dialog_message_please_wait">S\'il vous plaît, attendez</string>
 
     <!-- DEVICE INFO ACTIVITY -->
     <string name="info_label_no_sim">Pas de Sim</string>
@@ -182,16 +182,16 @@
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Vous êtes prêt!!</string>
     <string name="finish">Finir</string>
-    <string name="press_finish">Appuyez sur Terminer pour terminer l'inscription</string>
+    <string name="press_finish">Appuyez sur Terminer pour terminer l\'inscription</string>
 
     <!-- UI TITLES -->
-    <string name="button_ok">d'accord</string>
+    <string name="button_ok">d\'accord</string>
     <string name="button_continue">Continuer</string>
     <string name="button_exit">Sortir</string>
     <string name="txt_message_title">Gestion des appareils Entgra</string>
     <string name="company_title">Entégra</string>
     <string name="ringing_text">Votre appareil sonne</string>
-    <string name="btn_sign_in">S'identifier</string>
+    <string name="btn_sign_in">S\'identifier</string>
     <string name="btn_sign_out">Sign Out</string>
     <string name="btn_acknowledged">Reconnu</string>
     <string name="button_agree">Accepter</string>
@@ -200,69 +200,69 @@
     <string name="button_cancel">Annuler</string>
     <string name="authentication_failed">Authentication Failed</string>
     <string name="try_again">Réessayer</string>
-    <string name="txt_registration_id_not_available">L'ID d'enregistrement n'est pas disponible</string>
+    <string name="txt_registration_id_not_available">L\'ID d\'enregistrement n\'est pas disponible</string>
     <string name="txt_gatewayhost_missing">Hôte de passerelle non fourni ou préconfiguré</string>
-    <string name="txt_regid_unavailable">L'ID d'enregistrement n'est pas disponible</string>
-    <string name="txt_license_not_accepted">Annulation de l'inscription. Licence non acceptée</string>
+    <string name="txt_regid_unavailable">L\'ID d\'enregistrement n\'est pas disponible</string>
+    <string name="txt_license_not_accepted">Annulation de l\'inscription. Licence non acceptée</string>
     <string name="txt_policy_agreement">Accord de politique</string>
     <string name="txt_server_address">Adresse du serveur</string>
     <string name="txt_organization">Organisation</string>
-    <string name="txt_username">Nom d'utilisateur</string>
+    <string name="txt_username">Nom d\'utilisateur</string>
     <string name="txt_password">Mot de passe</string>
-    <string name="network_not_available_message">Échec de l'inscription de l'appareil IoT, vérifiez votre connexion Internet et relancez l'agent pour continuer</string>
+    <string name="network_not_available_message">Échec de l\'inscription de l\'appareil IoT, vérifiez votre connexion Internet et relancez l\'agent pour continuer</string>
     <string name="txt_old_pin">Ancien code PIN</string>
     <string name="txt_enter_pin">Entrez le code PIN</string>
     <string name="txt_new_pin">Définir le code PIN</string>
-    <string name="txt_start_reg">Commencer l'inscription</string>
+    <string name="txt_start_reg">Commencer l\'inscription</string>
     <string name="txt_start_enable_work_profile">Configurer le profil de travail</string>
     <string name="txt_byod_enrollment">Inscription BYOD</string>
     <string name="txt_cope_enrollment">Inscription au COPE</string>
     <string name="txt_enroll_with_qr">INSCRIVEZ-VOUS AVEC UN QR CODE</string>
     <string name="txt_namual_enrollment">INSCRIPTION MANUELLE</string>
-    <string name="txt_skip_to_enrolling">Passer et aller à l'inscription</string>
-    <string name="toast_app_installation_failed">L'installation de l'application a échoué, veuillez contacter l'administrateur</string>
-    <string name="toast_app_removal_failed">Échec de la suppression de l'application, veuillez contacter l'administrateur</string>
+    <string name="txt_skip_to_enrolling">Passer et aller à l\'inscription</string>
+    <string name="toast_app_installation_failed">L\'installation de l\'application a échoué, veuillez contacter l\'administrateur</string>
+    <string name="toast_app_removal_failed">Échec de la suppression de l\'application, veuillez contacter l\'administrateur</string>
     <string name="txt_sign_in">Veuillez vous connecter pour enregistrer votre appareil avec Entgra IoT Server.</string>
     <string name="txt_sign_in_cloud">Veuillez vous connecter pour enregistrer votre appareil avec Entgra Device Cloud.</string>
-    <string name="txt_sign_up">Vous n'avez pas de compte ? Inscrivez-vous gratuitement avec Device cloud et essayez-le !</string>
-    <string name="txt_sign_up_linkify">S'inscrire</string>
-    <string name="txt_enable_location">Cet appareil n'est pas autorisé à désactiver la localisation. Veuillez activer la localisation pour déverrouiller l'appareil.</string>
-    <string name="txt_enable_airplane_mode">Cet appareil n'est pas autorisé à activer le mode avion. Veuillez l'éteindre pour déverrouiller l'appareil.</string>
-    <string name="txt_enable_mobile_data">Cet appareil n'est pas autorisé à désactiver les données mobiles. Veuillez activer les données mobiles pour déverrouiller l'appareil.</string>
-    <string name="txt_change_restricted_sim">Cet appareil n'est pas autorisé à utiliser cette carte SIM. Veuillez utiliser une carte SIM valide pour déverrouiller l'appareil.</string>
-    <string name="txt_lblpin">Ce code PIN sera utilisé pour autoriser les opérations à distance critiques (ex : effacement à distance de l'appareil) effectuées sur l'appareil par les administrateurs.</string>
+    <string name="txt_sign_up">Vous n\'avez pas de compte ? Inscrivez-vous gratuitement avec Device cloud et essayez-le !</string>
+    <string name="txt_sign_up_linkify">S\'inscrire</string>
+    <string name="txt_enable_location">Cet appareil n\'est pas autorisé à désactiver la localisation. Veuillez activer la localisation pour déverrouiller l\'appareil.</string>
+    <string name="txt_enable_airplane_mode">Cet appareil n\'est pas autorisé à activer le mode avion. Veuillez l\'éteindre pour déverrouiller l\'appareil.</string>
+    <string name="txt_enable_mobile_data">Cet appareil n\'est pas autorisé à désactiver les données mobiles. Veuillez activer les données mobiles pour déverrouiller l\'appareil.</string>
+    <string name="txt_change_restricted_sim">Cet appareil n\'est pas autorisé à utiliser cette carte SIM. Veuillez utiliser une carte SIM valide pour déverrouiller l\'appareil.</string>
+    <string name="txt_lblpin">Ce code PIN sera utilisé pour autoriser les opérations à distance critiques (ex : effacement à distance de l\'appareil) effectuées sur l\'appareil par les administrateurs.</string>
     <string name="txt_disclaimer_title">Avertissement</string>
     <string name="txt_disclaimer">
-        Cette application Entgra Device Management Agent nécessite l'accès à certaines fonctions d'administrateur sur votre appareil. Voici une liste de ces fonctions d'administrateur et pourquoi l'accès est requis pour chacune d'entre elles :
-\n\n- Effacer toutes les données : cette autorisation est requise pour vous permettre d'utiliser à distance l'option de réinitialisation des données d'usine.
-\n\n- Modifier le verrouillage de l'écran : cette autorisation est requise pour vous permettre de modifier à distance le type de verrouillage de l'écran.
+        Cette application Entgra Device Management Agent nécessite l\'accès à certaines fonctions d\'administrateur sur votre appareil. Voici une liste de ces fonctions d\'administrateur et pourquoi l\'accès est requis pour chacune d\'entre elles :
+\n\n- Effacer toutes les données : cette autorisation est requise pour vous permettre d\'utiliser à distance l\'option de réinitialisation des données d\'usine.
+\n\n- Modifier le verrouillage de l\'écran : cette autorisation est requise pour vous permettre de modifier à distance le type de verrouillage de l\'écran.
 \n\n- Définir des règles de mot de passe : cette autorisation est requise pour vous permettre de définir à distance des règles de mot de passe sur votre appareil.
-\n\n- Surveiller les tentatives de déverrouillage de l'écran : cette autorisation est requise pour vous permettre de détecter les tentatives de déverrouillage sur votre appareil avec des mots de passe incorrects et pour permettre la réinitialisation d'usine de votre appareil si le nombre de tentatives de déverrouillage est dépassé.
-\n\n- Verrouiller l'écran : cette autorisation est requise pour vous permettre de verrouiller à distance l'écran de votre appareil.
-\n\n- Définir l'expiration du mot de passe de verrouillage de l'écran : cette autorisation est requise pour vous permettre de définir à distance un délai d'expiration pour votre mot de passe de verrouillage de l'écran.
+\n\n- Surveiller les tentatives de déverrouillage de l\'écran : cette autorisation est requise pour vous permettre de détecter les tentatives de déverrouillage sur votre appareil avec des mots de passe incorrects et pour permettre la réinitialisation d\'usine de votre appareil si le nombre de tentatives de déverrouillage est dépassé.
+\n\n- Verrouiller l\'écran : cette autorisation est requise pour vous permettre de verrouiller à distance l\'écran de votre appareil.
+\n\n- Définir l\'expiration du mot de passe de verrouillage de l\'écran : cette autorisation est requise pour vous permettre de définir à distance un délai d\'expiration pour votre mot de passe de verrouillage de l\'écran.
 \n\n- Définir le cryptage du stockage : cette autorisation est requise pour permettre le cryptage à distance du stockage de votre appareil.
-\n\n- Désactiver les caméras : cela est nécessaire pour autoriser/interdire à distance l'utilisation de la caméra sur votre appareil.
-\n\nVous serez invité à activer l'administrateur de l'appareil après avoir enregistré votre appareil avec Entgra IoT Server et en cliquant sur "Activer", vous consentez à ce que cette application ait accès aux fonctions d'administrateur ci-dessus sur votre appareil.
-\n\nVous pouvez révoquer votre consentement à tout moment en ouvrant l'application Entgra Device Management Agent et en cliquant sur "Se désinscrire" ou en allant dans Paramètres \-\>Sécurité \-\> Device Administrators et en désactivant Entgra Device Management Agent.
-\n\nToutes les opérations à distance ne peuvent être déclenchées qu'à partir de la console de gestion des appareils du serveur Entgra IoT et ne peuvent être effectuées que par un utilisateur autorisé.
-\n\nToutes les données envoyées au serveur Entgra IoT ne sont accessibles qu'à l'utilisateur autorisé et peuvent être supprimées définitivement si nécessaire.</string>
+\n\n- Désactiver les caméras : cela est nécessaire pour autoriser/interdire à distance l\'utilisation de la caméra sur votre appareil.
+\n\nVous serez invité à activer l\'administrateur de l\'appareil après avoir enregistré votre appareil avec Entgra IoT Server et en cliquant sur "Activer", vous consentez à ce que cette application ait accès aux fonctions d\'administrateur ci-dessus sur votre appareil.
+\n\nVous pouvez révoquer votre consentement à tout moment en ouvrant l\'application Entgra Device Management Agent et en cliquant sur "Se désinscrire" ou en allant dans Paramètres \-\>Sécurité \-\> Device Administrators et en désactivant Entgra Device Management Agent.
+\n\nToutes les opérations à distance ne peuvent être déclenchées qu\'à partir de la console de gestion des appareils du serveur Entgra IoT et ne peuvent être effectuées que par un utilisateur autorisé.
+\n\nToutes les données envoyées au serveur Entgra IoT ne sont accessibles qu\'à l\'utilisateur autorisé et peuvent être supprimées définitivement si nécessaire.</string>
 
     <string name="txt_enable_device_owner">
         1. Connectez votre appareil mobile à votre PC via un câble USB.\n\n
         2. Activez le débogage USB sur votre appareil mobile.\n\n
-        - Accédez à Paramètres pour afficher le numéro de version de l'appareil.\n\n
+        - Accédez à Paramètres pour afficher le numéro de version de l\'appareil.\n\n
         - Tap the Build Number 7 times, if successful a message stating ‘You’re now a developer’ shall be displayed\n\n
-        - Appuyez 7 fois sur le numéro de build. En cas de succès, un message indiquant « Vous êtes maintenant un développeur » s'affichera\n\n
-        - Sélectionnez l'option 'Activer le débogage USB'\n\n
+        - Appuyez 7 fois sur le numéro de build. En cas de succès, un message indiquant « Vous êtes maintenant un développeur » s\'affichera\n\n
+        - Sélectionnez l\'option \'Activer le débogage USB\'\n\n
         - Revenez en arrière Sélectionnez « Sécurité » et sélectionnez « Installer à partir de sources inconnues »\n\n
-        - Disposez le contenu de provisionnement du propriétaire de l'appareil dans un dossier sur votre ordinateur\n\n
-        3. Ouvrez l'invite de commande et exécutez la commande suivante\n\n\n
+        - Disposez le contenu de provisionnement du propriétaire de l\'appareil dans un dossier sur votre ordinateur\n\n
+        3. Ouvrez l\'invite de commande et exécutez la commande suivante\n\n\n
         adb shell dpm set-device-owner
 
     </string>
 
     <string name="txt_enable_fully_managed">
-        Veuillez patienter pendant que l'administrateur de l'appareil est activé en arrière-plan
+        Veuillez patienter pendant que l\'administrateur de l\'appareil est activé en arrière-plan
     </string>
 
     <string name="hint_retype_pin">Retapez le code PIN</string>
@@ -272,20 +272,20 @@
     <!-- SERVER UTILITIES -->
 
     <!-- Headings -->
-    <string name="registration_info">Si votre serveur fonctionne sur un port différent, l'adresse du serveur doit être comme www.abc.com:8280</string>
-    <string name="enable_work_profile_heading">Votre appareil prend en charge Android For Work. Configurez d'abord le profil de travail et laissez l'agent contrôler le profil de travail.</string>
-    <string name="enroll_qr_code_instructions">Votre appareil prend en charge Android For Work. Configurez d'abord le profil de travail et laissez l'agent contrôler le profil de travail.\n
+    <string name="registration_info">Si votre serveur fonctionne sur un port différent, l\'adresse du serveur doit être comme www.abc.com:8280</string>
+    <string name="enable_work_profile_heading">Votre appareil prend en charge Android For Work. Configurez d\'abord le profil de travail et laissez l\'agent contrôler le profil de travail.</string>
+    <string name="enroll_qr_code_instructions">Votre appareil prend en charge Android For Work. Configurez d\'abord le profil de travail et laissez l\'agent contrôler le profil de travail.\n
     étape1 \n étape2 \n étape3</string>
     <string name="byod_selection_instructions">Entgra IoT Server prend en charge plusieurs profils de propriété.
     Sélectionnez la configuration de votre choix pour une configuration manuelle.</string>
     <string name="qr_enrollment_instructions_hading">Suivez les étapes ci-dessous pour une inscription QR automatisée.\n</string>
     <string name="qr_enrollment_instructions_1">Connectez-vous au serveur et rendez-vous sur la page Inscrire un appareil.</string>
     <string name="qr_enrollment_instructions_2">Sélectionnez pour inscrire un appareil de type Android.</string>
-    <string name="qr_enrollment_instructions_3">Dans la page suivante, accédez à l'option S'inscrire à l'aide d'un QR situé sous le code QR.</string>
-    <string name="qr_enrollment_instructions_4">Sélectionnez le type de profil d'inscription dans la liste déroulante (BYOD, COPE).</string>
+    <string name="qr_enrollment_instructions_3">Dans la page suivante, accédez à l\'option S\'inscrire à l\'aide d\'un QR situé sous le code QR.</string>
+    <string name="qr_enrollment_instructions_4">Sélectionnez le type de profil d\'inscription dans la liste déroulante (BYOD, COPE).</string>
     <string name="qr_enrollment_instructions_5">Scannez le QR.</string>
     <string name="enrollment_selection_instructions_hading">Configurez votre appareil avec Entgra IoT Server.</string>
-    <string name="enrollment_selection_instructions">Vous pouvez choisir d'automatiser l'inscription avec le lecteur QR (recommandé) ou de configurer manuellement via l'assistant.\n</string>
+    <string name="enrollment_selection_instructions">Vous pouvez choisir d\'automatiser l\'inscription avec le lecteur QR (recommandé) ou de configurer manuellement via l\'assistant.\n</string>
 
 
     <!-- Validation Errors -->
@@ -293,50 +293,50 @@
     <string name="validation_device_name_length">Le nom est trop petit</string>
 
     <string name="title_activity_lock">LockActivity</string>
-    <string name="txt_lock_activity">L'appareil est verrouillé.<br/>Veuillez contacter l'administrateur</string>
+    <string name="txt_lock_activity">L\'appareil est verrouillé.<br/>Veuillez contacter l\'administrateur</string>
 
     <string name="connecting">Le VPN se connecte…</string>
     <string name="connected">Le VPN est connecté</string>
     <string name="disconnected">Le VPN est déconnecté</string>
     <string name="split_delimiter">,</string>
     <!-- Android For Work User Restrictions -->
-    <string name="wipe_the_device">Essuyez l'appareil</string>
-    <string name="wipe_confirmation">Voulez-vous effacer l'appareil?</string>
+    <string name="wipe_the_device">Essuyez l\'appareil</string>
+    <string name="wipe_confirmation">Voulez-vous effacer l\'appareil?</string>
 
     <string name="authentication_successful">Authentifié avec succès!</string>
-    <string name="title_need_to_sign_in">Échec d'authentification</string>
+    <string name="title_need_to_sign_in">Échec d\'authentification</string>
     <string name="msg_need_to_sign_in">Veuillez vous reconnecter en fournissant un mot de passe.</string>
-    <string name="title_app_install_request">Installer l'application d'entreprise</string>
-    <string name="msg_app_install_request">L'administrateur de votre organisation souhaite installer une application d'entreprise sur
+    <string name="title_app_install_request">Installer l\'application d\'entreprise</string>
+    <string name="msg_app_install_request">L\'administrateur de votre organisation souhaite installer une application d\'entreprise sur
         votre téléphone portable.</string>
-    <string name="msg_public_app_install_request">L'administrateur de votre organisation souhaite installer une application publique sur
-        votre appareil KIOSK. Veuillez installer l'application à partir de la notification.</string>
-    <string name="title_app_uninstall_request">Désinstaller l'application</string>
+    <string name="msg_public_app_install_request">L\'administrateur de votre organisation souhaite installer une application publique sur
+        votre appareil KIOSK. Veuillez installer l\'application à partir de la notification.</string>
+    <string name="title_app_uninstall_request">Désinstaller l\'application</string>
     <string name="toast_message_lock_task_disabled">Mode LockTask désactivé</string>
     <string name="toast_message_lock_task_enabled">Mode LockTask activé</string>
-    <string name="msg_app_uninstall_request">L'administrateur de votre organisation souhaite désinstaller une application de
+    <string name="msg_app_uninstall_request">L\'administrateur de votre organisation souhaite désinstaller une application de
         votre téléphone portable.</string>
     <string name="title_need_permissions">Autorisations manquantes</string>
     <string name="msg_need_permissions">Veuillez autoriser les autorisations nécessaires.</string>
     <string name="title_need_location">Localisation désactivée</string>
-    <string name="msg_need_location">Veuillez activer l'emplacement pour que l'agent fonctionne correctement.</string>
+    <string name="msg_need_location">Veuillez activer l\'emplacement pour que l\'agent fonctionne correctement.</string>
     <string name="footer_text" tools:ignore="PluralsCandidate">v%1$s ©%2$d Entgra</string>
     <string name="txt_file_info">taille:%1$s | Dernière modification:%2$s</string>
     <string name="txt_last_server_sync">Dernière synchronisation du serveur</string>
-    <string name="txt_device_id">Informations sur l'appareil</string>
-    <string name="txt_device_id_message">Afficher le modèle de l'appareil, la version du système d'exploitation IMEI et d'autres informations</string>
+    <string name="txt_device_id">Informations sur l\'appareil</string>
+    <string name="txt_device_id_message">Afficher le modèle de l\'appareil, la version du système d\'exploitation IMEI et d\'autres informations</string>
     <string name="txt_change_pin">Changer le NIP</string>
     <string name="txt_change_pin_message">Cliquez ici pour changer le code PIN</string>
     <string name="txt_unregistration">Se désinscrire</string>
     <string name="txt_offline_unregistration">Veuillez saisir la clé de désinscription hors ligne</string>
-    <string name="txt_unregistration_message">Cliquez ici pour désinscrire l'appareil</string>
-    <string name="txt_agent_version">Version de l'agent</string>
+    <string name="txt_unregistration_message">Cliquez ici pour désinscrire l\'appareil</string>
+    <string name="txt_agent_version">Version de l\'agent</string>
     <string name="txt_never">Jamais synchronisé. Appuyez ici pour synchroniser.</string>
     <string name="txt_sync">Synchronisation……</string>
     <string name="chat_title">Discuter</string>
-    <string name="chat_description">Discutez avec l'administrateur Entgra</string>
-    <string name="app_info_button_title">Informations sur l'application</string>
-    <string name="app_info_button_description">Afficher les détails d'utilisation de l'application</string>
+    <string name="chat_description">Discutez avec l\'administrateur Entgra</string>
+    <string name="app_info_button_title">Informations sur l\'application</string>
+    <string name="app_info_button_description">Afficher les détails d\'utilisation de l\'application</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">moins que</string>
@@ -361,7 +361,7 @@
     <string name="date_util_suffix">depuis</string>
 
     <!--File Transfer-->
-    <string name="NOTIFICATION_TITLE">est demandé par l'agent Entgra IoT.</string>
+    <string name="NOTIFICATION_TITLE">est demandé par l\'agent Entgra IoT.</string>
     <string name="NOTIFICATION_TICKER">Agent IoT Entgra</string>
     <string name="NOTIFICATION_ALLOW">Permettre</string>
     <string name="NOTIFICATION_CANCEL">Annuler</string>
@@ -385,9 +385,9 @@
     <string name="txt_start">Démarrer</string>
     <string name="txt_launch">Lancer</string>
     <string name="txt_no_apps_available">Aucune application disponible</string>
-    <string name="txt_device_initializing">Votre appareil est en cours d'initialisation.
+    <string name="txt_device_initializing">Votre appareil est en cours d\'initialisation.
         Cela peut prendre plusieurs minutes.</string>
-    <string name="txt_launch_the_app">Veuillez cliquer ici pour lancer l'application</string>
+    <string name="txt_launch_the_app">Veuillez cliquer ici pour lancer l\'application</string>
     <string name="txt_dismiss">Rejeter</string>
     <string name="txt_pswd_reset_authorization_title">Autoriser la réinitialisation du mot de passe à distance</string>
     <string name="txt_pswd_reset_authorization_msg">Veuillez fournir votre mot de passe pour autoriser à distance
@@ -396,15 +396,15 @@
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Installer le certificat</string>
-    <string name="msg_cert_install_request">L'administrateur de votre organisation souhaite installer un certificat sur
+    <string name="msg_cert_install_request">L\'administrateur de votre organisation souhaite installer un certificat sur
         votre téléphone portable.</string>
-    <string name="txt_cli_provision">Veuillez patienter jusqu'à ce que l'appareil soit approvisionné via ADB</string>
+    <string name="txt_cli_provision">Veuillez patienter jusqu\'à ce que l\'appareil soit approvisionné via ADB</string>
 
     <!--    Accessibility Service    -->
     <string name="accessibility_service_label">Télécommande IoT Entgra</string>
     <string name="accessibility_service_description">Activez ce service pour activer les entrées tactiles à distance</string>
-    <string name="enable_device_owner">Pour fonctionner en tant qu'appareil COSU ou COPE, vous devez d'abord activer le propriétaire de l'appareil Android.</string>
-    <string name="enabling_device_owner">Activation du propriétaire de l'appareil</string>
+    <string name="enable_device_owner">Pour fonctionner en tant qu\'appareil COSU ou COPE, vous devez d\'abord activer le propriétaire de l\'appareil Android.</string>
+    <string name="enabling_device_owner">Activation du propriétaire de l\'appareil</string>
 
     <!--Entgra remote keyboard-->
     <string name="entgra_ime">Clavier à distance Entgra</string>
@@ -414,19 +414,19 @@
 
     <!--    Remote Chat-->
     <string name="chat_initiate_dialogbox_title">Discuter</string>
-    <string name="chat_initiate_dialogbox_message">La session de chat à distance n'a pas été lancée, voulez-vous lancer une session de chat?</string>
+    <string name="chat_initiate_dialogbox_message">La session de chat à distance n\'a pas été lancée, voulez-vous lancer une session de chat?</string>
     <string name="chat_initiate_positive_button">Oui</string>
     <string name="chat_initiate_negative_button">Non</string>
-    <string name="user_initiated_chat_message">La session de discussion a démarré, en attente d'un formulaire de réponse de l'administrateur…</string>
+    <string name="user_initiated_chat_message">La session de discussion a démarré, en attente d\'un formulaire de réponse de l\'administrateur…</string>
 
     <!--GeoFence-->
     <string name="title_geofence_request">Créer GeoFence</string>
-    <string name="msg_geofence_request">L'administrateur de votre organisation souhaite créer Geofence sur votre
+    <string name="msg_geofence_request">L\'administrateur de votre organisation souhaite créer Geofence sur votre
         mobile.</string>
     <string name="title_geofence_enter">Entré Geo clôture</string>
     <string name="msg_geofence_enter">Vous êtes entré dans une clôture géographique</string>
     <string name="title_geofence_exit">Sorti de la clôture géographique</string>
-    <string name="msg_geofence_exit">Vous êtes sorti d'une clôture géographique</string>
+    <string name="msg_geofence_exit">Vous êtes sorti d\'une clôture géographique</string>
 
 
 </resources>
