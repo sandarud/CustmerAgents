@@ -70,7 +70,9 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
 public class OperationManagerDeviceOwner extends OperationManager {
@@ -487,6 +489,8 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
         if (Constants.AppRestriction.WHITE_LIST.equals(appRestriction.getRestrictionType())) {
             StringBuilder disallowedApps = new StringBuilder();
+            Set<String> allowedApps = new HashSet<>(restrictedAppList);
+            Preference.putStringSet(context,Constants.ALLOWED_APP_LIST,allowedApps);
 
             for (String packageName : deviceAppList) {
                 if (!restrictedAppList.contains(packageName)) {

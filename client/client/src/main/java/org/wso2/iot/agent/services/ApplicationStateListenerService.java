@@ -40,6 +40,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.events.beans.ApplicationStatus;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.events.listeners.AlertEventListener;
@@ -50,6 +51,8 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
+import java.util.Set;
 
 public class ApplicationStateListenerService extends IntentService implements AlertEventListener {
 
@@ -69,6 +72,51 @@ public class ApplicationStateListenerService extends IntentService implements Al
         }
         switch (intent.getAction()) {
             case Intent.ACTION_PACKAGE_ADDED:
+                if (Preference.hasPreferenceKey(this, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY)
+                        && Preference.getBoolean(this, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY)) {
+                    Set<String> allowedAppList = new HashSet<>(Preference.getStringSet(this, Constants.ALLOWED_APP_LIST));
+                    String packageName = intent.getData().getEncodedSchemeSpecificPart();
+                    if (allowedAppList != null && !allowedAppList.contains(packageName)) {
+                        ApplicationManager applicationManager = new ApplicationManager(this);
+                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) this
+                                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                                (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                                        CommonUtils.hasPermission(this, android.Manifest.permission.DELETE_PACKAGES))) {
+                            boolean disallowUninstall = Preference
+                                    .isValueInStringSet(this, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                            Constants.Operation.DISALLOW_UNINSTALL_APPS);
+                            boolean disallowInstall = Preference
+                                    .isValueInStringSet(this, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                            Constants.Operation.DISALLOW_INSTALL_APPS);
+                            boolean disallowUnknownInstall = Preference
+                                    .isValueInStringSet(this, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                                            Constants.Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES);
+                            if (disallowUninstall) {
+                                Log.i(TAG, "Temporarily disabling all uninstall restrictions.");
+                                CommonUtils.getDevicePolicyManager(this).clearUserRestriction(CommonUtils
+                                        .getComponentName(this), CommonUtils.getPolicyKey(Constants
+                                        .Operation.DISALLOW_UNINSTALL_APPS));
+                            }
+                            if (disallowInstall) {
+                                Log.i(TAG, "Temporarily disabling all install restrictions.");
+                                CommonUtils.getDevicePolicyManager(this).clearUserRestriction(CommonUtils
+                                        .getComponentName(this), CommonUtils.getPolicyKey(Constants
+                                        .Operation.DISALLOW_INSTALL_APPS));
+                            }
+                            if (disallowUnknownInstall) {
+                                Log.i(TAG, "Temporarily disabling all unknown location install restrictions.");
+                                CommonUtils.getDevicePolicyManager(this).clearUserRestriction(CommonUtils
+                                        .getComponentName(this), CommonUtils.getPolicyKey(Constants
+                                        .Operation.DISALLOW_INSTALL_UNKNOWN_SOURCES));
+                            }
+                            if (CommonUtils.isAppRemoveBlocked(this, packageName)) {
+                                CommonUtils.setAppRemovableStatus(this, packageName, false);
+                            }
+                            applicationManager.silentlyUninstallApplication(packageName);
+                        }
+                    }
+                }
                 if (!Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                         .equals(Constants.OWNERSHIP_COSU)) {
                     applyEnforcement(intent.getData().getEncodedSchemeSpecificPart());
