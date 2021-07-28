@@ -112,7 +112,7 @@ public class GoogleAccountCreator {
                 @Override
                 public void onFailure(Error error) {
                     // Notify user, handle error (check network connection)
-                    markAsError("Device does not supports AFW", operation);
+                    markAsError("Device does not supports AFW " + error.toString(), operation);
                 }
             };
 
@@ -148,7 +148,8 @@ public class GoogleAccountCreator {
                     public void onFailure(Error error) {
                         // The account was not successfully added. Check that the token
                         // provided was valid (it expires after a certain period of time).
-                        markAsError("Failure in creating a google account on device ", operation);
+                        markAsError("Failure in creating a google account on device "
+                                + error.toString(), operation);
                     }
                 });
     }

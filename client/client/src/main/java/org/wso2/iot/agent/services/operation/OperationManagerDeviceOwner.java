@@ -55,6 +55,7 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ServerOperation;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.AirplaneModeChangeReceiver;
@@ -70,6 +71,7 @@ import org.wso2.iot.agent.utils.Preference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Set;
 
@@ -920,21 +922,52 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
     @Override
     public void addGoogleAccount(Operation operation) throws AndroidAgentException {
+        if (Preference.getBoolean(getContext(),
+                Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Device is already provisioned");
+            getResultBuilder().build(operation);
+            return;
+        }
+
+        OperationDBService service = OperationDBService
+                .getInstance(getContext().getApplicationContext());
+        List<ServerOperation> operationById = service.getOperationById(operation.getId());
+        if (operationById != null) {
+            Log.i(TAG, "Already in-progress operation " + operation.getId());
+            return;
+        }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("Android SDK version must be higher that lollipop");
         } else if (Preference.contains(getContext(),
+                Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED) && !Preference.getBoolean(getContext(),
                 Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Device already has a Google account provisioned");
+
+            List<ServerOperation> googleOperation = service
+                    .getOperationsByType(Constants.Operation.CREATE_GOOGLE_ACCOUNT, "NO");
+            if (googleOperation == null) {
+                DeviceInfo deviceInfo = new DeviceInfo(context);
+                List<String> accounts = deviceInfo.getAccounts("com.google.work");
+                if (accounts.size() > 0) {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("There is already and account named "
+                            + accounts.get(0));
+                } else {
+                    Preference.removePreference(getContext(),
+                            Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED);
+                    addGoogleAccount(operation);
+                }
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("There is already an add Google operation.");
+            }
         } else {
             Operation operationDeepCopied = (Operation) SerializationUtils.clone(operation);
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operationDeepCopied.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operation.setOperationResponse("Started creating Google account");
-            OperationDBService service = OperationDBService
-                    .getInstance(getContext().getApplicationContext());
             service.addUnsentOperation(operation, Constants.OPERATION_VALUE_PROGRESS, null);
             Preference.putBoolean(getContext(),
                     Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, false);
