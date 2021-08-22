@@ -376,6 +376,11 @@ public class WebSocketSessionHandler {
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
+                    case Constants.Operation.LIVE_FEED:
+                        operation.setOperationResponse(operationManager.getLiveFeed());
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -384,7 +389,7 @@ public class WebSocketSessionHandler {
             } else {
                 throw new TransportHandlerException("WebSocket message is missing operation code");
             }
-        } catch (JSONException | IOException e) {
+        } catch (JSONException | IOException | AndroidAgentException e) {
             Log.e(TAG, e.getMessage());
             operation.setOperationResponse("Message payload cannot be parsed");
             WebSocketSessionHandler.getInstance(context).sendMessage(operation);

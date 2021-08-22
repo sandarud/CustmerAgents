@@ -105,6 +105,7 @@ import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.InputEventHandler;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.api.RootChecker;
@@ -2017,6 +2018,32 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             e.printStackTrace();
         }
         return serverFiles;
+    }
+
+    public String getLiveFeed() throws AndroidAgentException, JSONException {
+        DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
+        deviceInfoPayload.build();
+        String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
+        JSONObject jsonObject = new JSONObject(replyPayload);
+        String jsonNetworkInfo=jsonObject.getJSONArray("properties").getJSONObject(22).getString("value");
+        String jsonDataUsageSummary=jsonObject.getJSONArray("properties").getJSONObject(1).getString("value");
+        DeviceState deviceState=new DeviceState(context);
+        HashMap<String,String > device=new HashMap<>();
+        device.put("Health",deviceState.getBatteryDetails().getHealth());
+        device.put("Status",deviceState.getBatteryDetails().getStatus());
+        device.put("Temp",String.valueOf(deviceState.getBatteryDetails().getTemperature()));
+        device.put("Level",String.valueOf(deviceState.getBatteryDetails().getLevel()));
+        device.put("Avg",String.valueOf(deviceState.getBatteryDetails().getCurrentAverage()));
+        device.put("TotalRam",String.valueOf(deviceState.getTotalRAMMemorySize()));
+        device.put("AvailableRam",String.valueOf(deviceState.getAvailableRAMMemorySize()));
+        device.put("TotalInternalMemory",String.valueOf(deviceState.getTotalInternalMemorySize()));
+        device.put("AvailableInternalMemory",String.valueOf(deviceState.getAvailableInternalMemorySize()));
+        device.put("TotalExternalMemory",String.valueOf(deviceState.getTotalExternalMemorySize()));
+        device.put("AvailableExternalMemory",String.valueOf(deviceState.getAvailableExternalMemorySize()));
+        device.put("NetworkInfo",jsonNetworkInfo);
+        device.put("Data",jsonDataUsageSummary);
+        String json = new Gson().toJson(device);
+        return json;
     }
 
     public static long folderSize(FTPClient ftpClient, String path) {

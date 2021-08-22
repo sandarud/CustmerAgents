@@ -621,6 +621,7 @@ public class Constants {
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
 
         public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
+        public static final String LIVE_FEED="LIVE_FEED";
 
         private Operation() {
             throw new AssertionError();
