@@ -35,28 +35,23 @@ import org.apache.commons.net.ftp.FTP;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
 import org.apache.commons.net.ftp.FTPReply;
-import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
-import org.apache.commons.net.ftp.FTP;
-import org.apache.commons.net.ftp.FTPClient;
-import org.apache.commons.net.ftp.FTPFile;
-import org.apache.commons.net.ftp.FTPReply;
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Message;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
+import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
-import org.wso2.iot.agent.file.browser.FileListItem;
 import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
@@ -74,18 +69,15 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.lang.reflect.Type;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
 
@@ -376,6 +368,11 @@ public class WebSocketSessionHandler {
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
+                    case Constants.Operation.LIVE_FEED:
+                        operation.setOperationResponse(operationManager.getLiveFeed());
+                        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+                        break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -384,7 +381,7 @@ public class WebSocketSessionHandler {
             } else {
                 throw new TransportHandlerException("WebSocket message is missing operation code");
             }
-        } catch (JSONException | IOException e) {
+        } catch (JSONException | IOException | AndroidAgentException e) {
             Log.e(TAG, e.getMessage());
             operation.setOperationResponse("Message payload cannot be parsed");
             WebSocketSessionHandler.getInstance(context).sendMessage(operation);
