@@ -449,7 +449,6 @@ public class Constants {
      * Operation IDs
      */
     public static final class Operation {
-        public static final String LIVE_FEED="LIVE_FEED";
         public static final String UPLOAD_SERVICE="UPLOAD_SERVICE";
         public static final String CONNECT_FTP_SERVER="CONNECT_SERVER";
         public static final String DOWNLOAD_SERVICE="DOWNLOAD_SERVICE";
