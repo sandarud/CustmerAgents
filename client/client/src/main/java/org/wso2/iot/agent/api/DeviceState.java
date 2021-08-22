@@ -295,5 +295,4 @@ public class DeviceState {
         }
         return healthString;
     }
-
 }
