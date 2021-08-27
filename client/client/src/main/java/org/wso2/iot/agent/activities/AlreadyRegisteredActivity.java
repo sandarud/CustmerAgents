@@ -61,6 +61,9 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.google.firebase.messaging.FirebaseMessaging;
+
+import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.IAgentServiceInterface;
@@ -312,6 +315,26 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         } else {
             Preference.putBoolean(this, Constants.PreferenceFlag
                     .FIREWALL_INSTALLATION_COMPLETED, false);
+        }
+        checkFailedFCMInit();
+    }
+
+    private void checkFailedFCMInit() {
+        String savedToken = Preference.getString(this, Constants.FCM_REG_ID);
+        String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
+        if (Constants.NOTIFIER_FCM.equals(notifierType) && StringUtils.isEmpty(savedToken)) {
+            try {
+                FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        String token = task.getResult();
+                        Preference.putString(this, Constants.FCM_REG_ID, token);
+                        syncWithServer();
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, e.getMessage());
+                // https://stackoverflow.com/questions/62562243/java-io-ioexception-authentication-failed-in-android-firebase-and-service-not
+            }
         }
     }
 

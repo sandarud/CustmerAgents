@@ -93,6 +93,8 @@ public class FCMMessagingService extends FirebaseMessagingService {
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "FCM Token: " + mToken);
         }
+        Intent provisioningIntent = new Intent(Constants.FCM_BROADCAST_ACTION);
+        sendBroadcast(provisioningIntent);
         Preference.putString(this, Constants.FCM_REG_ID, mToken);
     }
 

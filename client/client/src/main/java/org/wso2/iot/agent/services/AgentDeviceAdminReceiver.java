@@ -202,18 +202,14 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             Log.i(TAG, "On provisioned - policy service available");
             PersistableBundle persistableBundle;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
-                    CommonUtils.checkFirewallRequirement(context);
-                }
-                if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-                    CommonUtils.generateLockResetToken(context);
-                }
                 ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
                 persistableBundle = intent
                         .getParcelableExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE);
                 if (persistableBundle != null) {
                     Log.i(TAG, "On provisioned - bundle present");
                     String ownership = persistableBundle.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+                    Log.i(TAG, "Device ownership: " + ownership);
+                    Preference.putString(context, Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE, ownership);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                         Preference.putBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED,
                                 persistableBundle.getBoolean(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED));
@@ -221,9 +217,23 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
-                    Log.i(TAG, "Device ownership: " + ownership);
+                    if (Constants.GOOGLE_ENTERPRISE.equals(ownership)) {
+                        Preference.putString(context, Constants.PROVISIONING_TOKEN,
+                                persistableBundle.getString(Constants.PROVISIONING_TOKEN));
+                        Intent provisioningIntent = new Intent(Constants.PROVISIONING_BROADCAST_ACTION);
+                        context.sendBroadcast(provisioningIntent);
+                        return;
+                    }
+
+                    if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+                        CommonUtils.checkFirewallRequirement(context);
+                    }
+                    if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
+                        CommonUtils.generateLockResetToken(context);
+                    }
+
                     AgentLogSender.log(context, "Ownership " + ownership);
-                    Preference.putString(context, Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE, ownership);
+
                     if (Constants.WORK_PROFILE.equals(ownership) || Constants.GOOGLE_ENTERPRISE.equals(ownership)
                             && devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {

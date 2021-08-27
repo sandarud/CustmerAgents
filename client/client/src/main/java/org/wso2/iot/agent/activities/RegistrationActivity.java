@@ -27,10 +27,12 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.ProgressDialog;
 import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.database.ContentObserver;
 import android.database.Cursor;
@@ -521,7 +523,7 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 					null);
 			Log.i(TAG, "FCM registration initiated.");
 			FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
-				if(task.isComplete()){
+				if(task.isSuccessful()){
 					String token1 = task.getResult();
 					Preference.putString(context, Constants.FCM_REG_ID, token1);
 					CommonDialogUtils.stopProgressDialog(progressDialog);
@@ -532,6 +534,16 @@ getResources().getString(R.string.button_ok), fcmUnavailableOKBtnClickListener))
 				Log.w(TAG, "Registration Id is not available during enrollment.", task.fillInStackTrace());
 				displayFCMServicesError();
 			});
+
+			final BroadcastReceiver provisioningComplete = new BroadcastReceiver() {
+				@Override
+				public void onReceive(Context context, Intent intent) {
+					createGoogleAccount();
+				}
+			};
+
+			IntentFilter provisioningCompleteFilter = new IntentFilter(Constants.FCM_BROADCAST_ACTION);
+			registerReceiver(provisioningComplete, provisioningCompleteFilter);
 		}
 	}
 
