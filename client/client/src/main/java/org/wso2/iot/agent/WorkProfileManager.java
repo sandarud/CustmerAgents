@@ -34,7 +34,11 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.api.ApplicationManager;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+
+import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME;
+import static android.app.admin.DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME;
 
 public class WorkProfileManager extends Activity {
 
@@ -54,9 +58,13 @@ public class WorkProfileManager extends Activity {
         Activity activity = this;
         Intent intent =
                 new Intent(android.app.admin.DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE);
-        intent.putExtra(android.app.admin.
-                        DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME,
-                Constants.AGENT_PACKAGE);
+        if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            intent.putExtra(EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME,
+                    CommonUtils.getComponentName(this));
+        } else {
+            intent.putExtra(EXTRA_PROVISIONING_DEVICE_ADMIN_PACKAGE_NAME,
+                    Constants.AGENT_PACKAGE);
+        }
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
             Bundle extras = getIntent().getExtras();

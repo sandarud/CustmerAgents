@@ -84,6 +84,8 @@ public class Constants {
     public static final String SYSTEM_APP_BROADCAST_ACTION = "org.wso2.iot.system.service.MESSAGE_PROCESSED";
     public static final String LOCATION_UPDATE_BROADCAST_ACTION = "org.wso2.iot.agent.LOCATION_UPDATE";
     public static final String SYNC_BROADCAST_ACTION = "org.wso2.iot.agent.SERVER_SYNC";
+    public static final String PROVISIONING_BROADCAST_ACTION = "org.wso2.iot.agent.PROVISIONING_BROADCAST";
+    public static final String FCM_BROADCAST_ACTION = "org.wso2.iot.agent.FCM_BROADCAST";
     public static final String AGENT_UPDATED_BROADCAST_ACTION = "org.wso2.iot.agent.APPLICATION_UPDATED";
     public static final String AGENT_ENROLLMENT_SUCCESS_ACTION = "io.entgra.iot.agent.ENROLLMENT_SUCCESS";
     public static final String AGENT_UNENROLLMENT_SUCCESS_ACTION = "io.entgra.iot.agent.UNENROLLMENT_SUCCESS";

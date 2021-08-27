@@ -428,5 +428,6 @@
     <string name="title_geofence_exit">Sorti de la clôture géographique</string>
     <string name="msg_geofence_exit">Vous êtes sorti d\'une clôture géographique</string>
 
-
+    <!--ProvisioningSuccessActivity-->
+    <string name="provisioning_success_msg">L'appareil est en cours d'inscription</string>
 </resources>

@@ -429,5 +429,7 @@
     <string name="title_geofence_exit">Salió de la valla geográfica</string>
     <string name="msg_geofence_exit">Has salido de una valla geográfica</string>
 
+    <!--ProvisioningSuccessActivity-->
+    <string name="provisioning_success_msg">El dispositivo se está inscribiendo</string>
 
 </resources>

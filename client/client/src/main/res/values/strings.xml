@@ -429,5 +429,8 @@
     <string name="title_geofence_exit">Exited from geo fence</string>
     <string name="msg_geofence_exit">You\'ve exited from a geo fence</string>
 
+    <!--ProvisioningSuccessActivity-->
+    <string name="provisioning_success_msg">Device is being enrolled</string>
+
 
 </resources>

@@ -412,4 +412,7 @@
     <string name="title_geofence_exit">ジオフェンスを終了しました</string>
     <string name="msg_geofence_exit">ジオフェンスを出ました</string>
     <string name="btn_acknowledged">"認めた "</string>
+
+    <!--ProvisioningSuccessActivity-->
+    <string name="provisioning_success_msg">デバイスが登録されています</string>
 </resources>

@@ -28,9 +28,13 @@ import android.accounts.Account;
 import android.annotation.NonNull;
 import android.app.Service;
 import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import com.android.volley.RequestQueue;
+
+import android.content.IntentFilter;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
@@ -54,6 +58,7 @@ import com.google.android.apps.work.dpcsupport.WorkAccountAddedCallback;
 import com.google.android.apps.work.dpcsupport.WorkingEnvironmentCallback;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.iid.FirebaseInstanceIdReceiver;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONArray;
@@ -102,6 +107,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private IResultCallback mResultCallback = null;
     private ILicenseCallback mLicenseCallback = null;
     private boolean waitForLicenseAcceptance = false;
+    private static boolean fcmTokenReceived = false;
 
     private final IBinder mLocalBinder = new EnrollmentService.LocalBinder();
 
@@ -916,21 +922,46 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                 Log.e(TAG, "Error while sending registration Id");
             }
         } else {
-            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
-                if(task.isComplete()){
-                    String token1 = task.getResult();
-                    Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, token1);
-                    try {
-                        sendRegistrationId();
-                    } catch (AndroidAgentException e) {
-                        Log.e(TAG, "Error while sending registration Id");
+            try {
+                FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                    if (task.isSuccessful()) {
+                        String fcmToken = task.getResult();
+                        Preference.putString(EnrollmentService.this, Constants.FCM_REG_ID, fcmToken);
+                        proceedWithFCMToken();
                     }
-                }
-            });
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Error fetching FCM token " + e.getMessage());
+                // Google made a Boo boo
+                // https://stackoverflow.com/questions/62562243/java-io-ioexception-authentication-failed-in-android-firebase-and-service-not
+                completePreviousFirmwareUpgrades();
+            }
             FirebaseMessaging.getInstance().getToken().addOnFailureListener(task -> {
                 Log.w(TAG, "Registration Id is not available during auto enrollment.", task.fillInStackTrace());
                 completePreviousFirmwareUpgrades();
             });
+
+            final BroadcastReceiver provisioningComplete = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    proceedWithFCMToken();
+                }
+            };
+
+            IntentFilter provisioningCompleteFilter = new IntentFilter(Constants.FCM_BROADCAST_ACTION);
+            registerReceiver(provisioningComplete, provisioningCompleteFilter);
+
+        }
+    }
+
+    private synchronized void proceedWithFCMToken() {
+        if (!fcmTokenReceived) {
+            fcmTokenReceived = true;
+            try {
+                sendRegistrationId();
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, "Error while sending registration Id");
+            }
         }
     }
 
