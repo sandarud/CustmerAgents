@@ -161,6 +161,8 @@ public class PolicyComplianceChecker {
             case Constants.Operation.SYSTEM_UPDATE_POLICY:
             case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
             case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
+            case Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY:
+            case Constants.Operation.GLOBAL_PROXY:
 
 
             if(applicationManager.isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
