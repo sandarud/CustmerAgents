@@ -3514,7 +3514,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         String lockScreenMessage = messageData.getString("lockScreenMessage");
                         CharSequence deviceOwnerLockScreenInfo = devicePolicyManager.
                                 getDeviceOwnerLockScreenInfo();
-                        if (deviceOwnerLockScreenInfo.equals(lockScreenMessage)) {
+                        if (lockScreenMessage.equals(deviceOwnerLockScreenInfo)) {
                             policy.setCompliance(true);
                         } else {
                             policy.setCompliance(false);
@@ -3529,7 +3529,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 getString("settingAppSupportMessage");
                     CharSequence longSupportMessage = devicePolicyManager.
                                 getLongSupportMessage(cdmDeviceAdmin);
-                    if (longSupportMessage.equals(settingAppSupportMessage)) {
+                    if (settingAppSupportMessage.equals(longSupportMessage)) {
                         policy.setCompliance(true);
                     } else {
                         policy.setCompliance(false);
@@ -3540,7 +3540,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 getString("disabledSettingSupportMessage");
                     CharSequence shortSupportMessage = devicePolicyManager.
                                 getShortSupportMessage(cdmDeviceAdmin);
-                    if (shortSupportMessage.equals(disabledSettingSupportMessage)) {
+                    if (disabledSettingSupportMessage.equals(shortSupportMessage)) {
                         policy.setCompliance(true);
                     } else {
                         policy.setCompliance(false);
