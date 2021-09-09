@@ -91,6 +91,8 @@ public class AgentForegroundService extends Service {
     private DeviceTimeChangeReceiver deviceTimeChangeReceiver;
     private BluetoothStatusReceiver bluetoothStatusReceiver;
     private PowerManager.WakeLock wakeLock;
+    private FirewallStatusReciever firewallStatusReciever;
+    private SimChangeListener simChangeListener;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -298,24 +300,6 @@ public class AgentForegroundService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
-        wakeLock.acquire();
-
-        // Before the message syncing start, check if this service start up is happening as a
-        // result of an agent upgrade
-        int storedAgentVersion = Preference
-                .getInt(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
-        if (storedAgentVersion != 0 &&  BuildConfig.VERSION_CODE > storedAgentVersion) {
-            Preference.removePreference(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
-            Preference.putLong(this, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT, 0);
-            AppManagementRequestUtil.completeInstallation(this);
-        }
-
-        //register the network callback to force connect to authorized wifi network connection
-        registerNetworkCallbackMethod();
-        mHandler = new Handler();
-
         Log.i(TAG, "Creating agent foreground service");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -339,16 +323,36 @@ public class AgentForegroundService extends Service {
         Notification notification = notificationBuilder.build();
         startForeground(SERVICE_ID, notification);
 
+        //DO NOT ADD ANYTHING ABOVE THIS AS ANY DELAY TO CALL startForeground CAN CAUSE ANR
+
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
+        wakeLock.acquire();
+
+        // Before the message syncing start, check if this service start up is happening as a
+        // result of an agent upgrade
+        int storedAgentVersion = Preference
+                .getInt(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+        if (storedAgentVersion != 0 &&  BuildConfig.VERSION_CODE > storedAgentVersion) {
+            Preference.removePreference(this, Constants.PreferenceFlag.IS_AGENT_UPGRADING);
+            Preference.putLong(this, Constants.PreferenceFlag.INSTALLATION_INITIATED_AT, 0);
+            AppManagementRequestUtil.completeInstallation(this);
+        }
+
+        //register the network callback to force connect to authorized wifi network connection
+        registerNetworkCallbackMethod();
+        mHandler = new Handler();
+
         // Registering the broadcast reliever for firewall VPN shutdown by user
         IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
-        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
+        firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
 
         // Registering the broadcast reliever for device SIM change done by user
-        SimChangeListener simChangeListener = new SimChangeListener(this);
+        simChangeListener = new SimChangeListener(this);
         IntentFilter intentFilterSim = new IntentFilter();
         intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
-        this.getApplicationContext().registerReceiver(simChangeListener,intentFilterSim);
+        registerReceiver(simChangeListener,intentFilterSim);
 
 
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
@@ -488,10 +492,6 @@ public class AgentForegroundService extends Service {
             startService(locationServiceIntent);
         }
 
-        IntentFilter intentFilter = new IntentFilter(Constants.FIREWALL.FIREWALL_RESTART_BROADCAST);
-        FirewallStatusReciever firewallStatusReciever = new FirewallStatusReciever();
-        registerReceiver(firewallStatusReciever, intentFilter);
-
         isServiceRunning = true;
         mHandler.post(syncMessages);
         return START_STICKY;
@@ -520,7 +520,14 @@ public class AgentForegroundService extends Service {
     @Override
     public void onDestroy() {
         releaseWakeLock();
-
+        if (firewallStatusReciever != null) {
+            unregisterReceiver(firewallStatusReciever);
+            firewallStatusReciever = null;
+        }
+        if (simChangeListener != null) {
+            unregisterReceiver(simChangeListener);
+            simChangeListener = null;
+        }
         if (isServiceRunning) {
             stopAgentService();
         }

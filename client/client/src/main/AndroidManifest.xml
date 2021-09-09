@@ -204,13 +204,6 @@
                 android:name="android.app.device_admin"
                 android:resource="@xml/agent_device_admin" />
         </receiver>
-        <receiver
-            android:name=".services.FirewallStatusReciever"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="eu.faircode.netguard.Restart" />
-            </intent-filter>
-        </receiver>
         <receiver android:name=".services.AlarmReceiver" />
         <receiver android:name=".events.EventAlarmReceiver" />
         <receiver android:name=".utils.FileUploadReceiver" />
@@ -424,13 +417,6 @@
                 <action android:name="android.intent.action.AIRPLANE_MODE"/>
             </intent-filter>
         </receiver>
-        <receiver android:name=".services.SimChangeListener"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.SIM_STATE_CHANGED"/>
-            </intent-filter>
-        </receiver>
         <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
 
         <!-- android 7 requirement -->
@@ -490,6 +476,15 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="io.entgra.iot.agent.fetch.token.START_SERVICE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".services.AgentDeviceAdminService"
+            android:enabled="@bool/is_o_or_later"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_SERVICE" />
             </intent-filter>
         </service>
     </application>
