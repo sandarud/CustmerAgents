@@ -171,7 +171,7 @@ public class ChatActivity extends Activity
     // so listening to those changes is required to update the chat realtime
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(Constants.PreferenceFlag.CHAT_LIST)) {
+        if (Constants.PreferenceFlag.CHAT_LIST.equals(key)) {
             messageList = gson.fromJson(Preference.getString(this, Constants.PreferenceFlag.CHAT_LIST), type);
             setRecyclerViewAdapter(messageList);
         }

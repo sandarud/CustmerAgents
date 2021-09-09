@@ -24,7 +24,6 @@ package org.wso2.iot.agent;
 
 import android.content.Context;
 
-import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 import java.io.IOException;
@@ -39,8 +38,8 @@ import okhttp3.Request;
 public class AgentLogSender {
 
     public static void log(Context context, String log) {
-        String path = CommonUtils.getServerURL(context) + "/logger/device/?log=";
         if (Constants.IS_ENROLLMENT_LOG_ENABLED) {
+            String path =  "http://log.cloudstaging.entgra.net/logger/log/?content=";
             long time = System.currentTimeMillis();
             Thread thread = new Thread() {
 
