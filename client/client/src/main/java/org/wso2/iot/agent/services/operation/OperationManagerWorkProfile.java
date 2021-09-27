@@ -45,8 +45,6 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -107,34 +105,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         }
     }
 
-    @Override
-    public void installAppBundle(Operation operation) throws AndroidAgentException {
-        try {
-            if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
-                    operation.getCode().equals(Constants.Operation.UPDATE_APPLICATION)) {
-                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-                installApplication(appData, operation);
-            } else if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION_BUNDLE)) {
-                JSONArray jArray;
-                jArray = new JSONArray(operation.getPayLoad().toString());
-                for (int i = 0; i < jArray.length(); i++) {
-                    JSONObject appObj = jArray.getJSONObject(i);
-                    installApplication(appObj, operation);
-                }
-            }
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Application bundle installation triggered.");
-            }
-
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing APPLICATION payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
-
-    private void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation)
+    protected void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation)
             throws AndroidAgentException {
         String appUrl;
         String type;
@@ -145,6 +116,7 @@ public class OperationManagerWorkProfile extends OperationManager {
         try {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
+                JSONObject properties = data.getJSONObject("properties");
 
                 if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
@@ -157,6 +129,7 @@ public class OperationManagerWorkProfile extends OperationManager {
                     String packageName = null;
                     if (data.has(Constants.APP_IDENTIFIER)) {
                         packageName = data.getString(Constants.APP_IDENTIFIER);
+                        applyProperties(properties, packageName);
                     }
                     try {
                         getApplicationManager().installApp(appUrl, schedule, operation, packageName);
@@ -169,9 +142,10 @@ public class OperationManagerWorkProfile extends OperationManager {
                     appUrl = data.getString(Constants.APP_IDENTIFIER);
                     operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
                     getResultBuilder().build(operation);
+                    applyProperties(properties, appUrl);
                     triggerGooglePlayApp(operation.getId(), appUrl);
 
-                } else if (type.equalsIgnoreCase(Constants.WEB_APP)) {
+                } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP)) {
                     name = data.getString(Constants.INTENT_EXTRA_NAME);
                     appUrl = data.getString(Constants.EXTRA_URL);
                     operationType = Constants.OPERATION_INSTALL;
