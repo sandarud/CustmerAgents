@@ -2392,6 +2392,89 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void blacklistApps(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
 
     }
+    public void installAppBundle(Operation operation) throws AndroidAgentException {
+        try {
+            if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
+                    Constants.Operation.UPDATE_APPLICATION.equals(operation.getCode())) {
+                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
+                installApplication(appData, operation);
+            } else if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION_BUNDLE)) {
+                JSONArray apps;
+                apps = new JSONArray(operation.getPayLoad().toString());
+                for (int i = 0; i < apps.length(); i++) {
+                    JSONObject appObj = apps.getJSONObject(i);
+                    installApplication(appObj, operation);
+                }
+            }
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Application bundle installation triggered.");
+            }
+
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing APPLICATION payload.");
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
+    /**
+     * apply properties (i.e: block uninstall) for a given package
+     * @param properties
+     * @param packageName
+     * @throws JSONException
+     */
+    protected void applyProperties(JSONObject properties, String packageName) throws JSONException {
+        if(properties.has(Constants.PreferenceFlag.IS_BLOCK_UNINSTALL)) {
+            boolean isUninstallBlocked = properties.getBoolean(Constants.PreferenceFlag.IS_BLOCK_UNINSTALL);
+            applyBlockUninstallPolicy(isUninstallBlocked, packageName);
+        }
+    }
+
+    /**
+     * set uninstall block policy for given package
+     * @param isUninstallBlocked
+     * @param packageName
+     */
+    protected void applyBlockUninstallPolicy(boolean isUninstallBlocked, String packageName) {
+        DevicePolicyManager policyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (checkIfAppInstallableWAgent(policyManager)) {
+            CommonUtils.setAppRemovableStatus(context, packageName, isUninstallBlocked);
+        } else {
+            Log.i(TAG, "Not enough permissions to set app removable policy");
+        }
+    }
+
+    /**
+     * revoke block uninstall from a given package
+      * @param packageName
+     */
+    private void revokeBlockUninstallPolicy(String packageName) {
+        DevicePolicyManager policyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        if (checkIfAppInstallableWAgent(policyManager)) {
+            CommonUtils.setAppRemovableStatus(context, packageName, false);
+        } else {
+            Log.i(TAG, "Not enough permissions to revoke app removable policy");
+        }
+    }
+
+    /**
+     * check if agent has enough permission to install the app
+     * @param policyManager
+     * @return
+     */
+    private boolean checkIfAppInstallableWAgent(DevicePolicyManager policyManager) {
+        return Constants.SYSTEM_APP_ENABLED || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                (policyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
+                        CommonUtils.hasPermission(context, android.Manifest.permission.INSTALL_PACKAGES)));
+    }
+
+    /**
+     * Install an Application.:
+     *
+     * @param operation - Operation object.
+     */
+    protected abstract void installApplication(JSONObject appData, Operation operation) throws AndroidAgentException;
 
     /**
      * Uninstall application.
@@ -2423,6 +2506,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 manageWebClip(operation);
             } else {
                 packageName = appData.getString(Constants.APP_IDENTIFIER);
+                revokeBlockUninstallPolicy(packageName);
                 if (appData.has(Constants.EXTRA_SCHEDULE)) {
                     schedule = appData.getString(Constants.EXTRA_SCHEDULE);
                     operation.setOperationResponse("Scheduling to execute at " + schedule);

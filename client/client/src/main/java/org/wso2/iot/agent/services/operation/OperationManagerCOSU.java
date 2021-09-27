@@ -25,7 +25,6 @@ package org.wso2.iot.agent.services.operation;
 
 import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
-import android.app.admin.SystemUpdatePolicy;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -52,7 +51,6 @@ import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.KioskProfile;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
-import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.kiosk.KioskAlarmReceiver;
@@ -60,7 +58,6 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -109,39 +106,13 @@ public class OperationManagerCOSU extends OperationManager {
         }
     }
 
-    @Override
-    public void installAppBundle(Operation operation) throws AndroidAgentException {
-        try {
-            if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
-                    operation.getCode().equals(Constants.Operation.UPDATE_APPLICATION)) {
-                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-                installApplication(appData, operation);
-            } else if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION_BUNDLE)) {
-                JSONArray jArray;
-                jArray = new JSONArray(operation.getPayLoad().toString());
-                for (int i = 0; i < jArray.length(); i++) {
-                    JSONObject appObj = jArray.getJSONObject(i);
-                    installApplication(appObj, operation);
-                }
-            }
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Application bundle installation triggered.");
-            }
-
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing APPLICATION payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
-
     /**
      * Install an Application.
      *
      * @param operation - Operation object.
      */
-    private void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    @Override
+    protected void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         String appUrl;
         String type;
         String name;
@@ -151,6 +122,7 @@ public class OperationManagerCOSU extends OperationManager {
         try {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
+                JSONObject properties = data.getJSONObject("properties");
 
                 if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
@@ -160,8 +132,10 @@ public class OperationManagerCOSU extends OperationManager {
                     String packageName = null;
                     if (data.has(Constants.APP_IDENTIFIER)) {
                         packageName = data.getString(Constants.APP_IDENTIFIER);
+                        applyProperties(properties, packageName);
                     } else if (data.has(Constants.AppRestriction.PACKAGE_NAME)) {
                         packageName = data.getString(Constants.AppRestriction.PACKAGE_NAME);
+                        applyProperties(properties, packageName);
                     }
 
                     if (packageName != null) {
@@ -202,6 +176,7 @@ public class OperationManagerCOSU extends OperationManager {
                                 updatedItems.toArray(new String[0]));
                         updatedItems.remove(Constants.AGENT_PACKAGE);
                         Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+                        applyProperties(properties, packageName);
                     }
                     getResultBuilder().build(operation);
                     Preference.putInt(getContext(), Constants.PreferenceFlag.APP_INSTALL_OPERATION_ID,
