@@ -4823,6 +4823,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public void allowWhiteListedApps(Operation operation) throws AndroidAgentException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+            if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                boolean enabled ;
+                try {
+                    JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+                    enabled = payload.getBoolean("enabled");
+                } catch (JSONException e) {
+                    throw new AndroidAgentException("Invalid JSON format.", e);
+                }
+                Preference.putBoolean(context, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY,enabled);
+            }
+        }
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void changeProfileName(String name) {
         getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
