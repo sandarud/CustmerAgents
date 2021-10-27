@@ -1,6 +1,7 @@
+image: charithag/docker-android-mvn-jdk8:latest
+
 stages:
   - build
-  - dev_deploy
   - deploy
 
 build:
@@ -10,19 +11,6 @@ build:
     - cd client
     - gradle wrapper
     - ./gradlew assemble
-    - cp -r client/build/outputs/apk /tmp
-  tags:
-    - Android
-  only:
-    - master@entgra/android-agent
-
-dev_deploy:
-  stage: dev_deploy
-  script:
-    - mkdir -p client/client/build/outputs/
-    - cp -r /tmp/apk client/client/build/outputs/
-    - aws s3 cp /home/gitlab-runner/builds/HsMMhrA5/0/entgra/android-agent/client/client/build/outputs/apk/debug/client-debug.apk s3://entgra-installation-packs/dev/android-agent.apk
-    - aws s3 cp /home/gitlab-runner/builds/HsMMhrA5/0/entgra/android-agent/client/client/build/outputs/apk/release/client-release.apk s3://entgra-installation-packs/android-agent.apk
   tags:
     - Android
   only:
@@ -30,8 +18,6 @@ dev_deploy:
 
 deploy:
   stage: deploy
-  only:
-    - tags@entgra/android-agent
   script:
     - cp ci.properties client/local.properties
     - cd client
@@ -41,3 +27,5 @@ deploy:
     - ./gradlew upload
   tags:
     - Android
+  only:
+    - tags@entgra/android-agent
