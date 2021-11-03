@@ -39,6 +39,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.ChatActivity;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.dao.NotificationDAO;
@@ -131,7 +132,7 @@ public class NotificationService extends BroadcastReceiver {
      * @param messageText message text to be displayed
      */
     public void showNotification(int operationId, String messageTitle, String messageText) {
-
+        int chatOperationId = Preference.getInt(context, Constants.PreferenceFlag.CHAT_OPERATION_ID);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             int importance = NotificationManager.IMPORTANCE_HIGH;
             NotificationChannel mChannel = notifyManager
@@ -143,25 +144,27 @@ public class NotificationService extends BroadcastReceiver {
                 notifyManager.createNotificationChannel(mChannel);
             }
             NotificationCompat.Builder builder = new NotificationCompat
-                    .Builder(context, Constants.NOTIFICATION_CHANNEL_ID);
-            Intent notification = new Intent(context, NotificationReceiver.class);
-            notification.putExtra(Constants.OPERATION_ID, operationId);
-            PendingIntent pendingIntent = PendingIntent
-                    .getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
-            builder.setContentTitle(messageTitle)
+                    .Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
+                    .setContentTitle(messageTitle)
                     .setSmallIcon(R.drawable.ic_notifications_white_24dp)   // required
                     .setContentText(context.getString(R.string.app_name)) // required
                     .setDefaults(android.app.Notification.DEFAULT_ALL)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(messageText))
-                    .setAutoCancel(true)
-                    .setContentIntent(pendingIntent)
                     .setTicker(messageText)
                     .setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
+            if (operationId == chatOperationId) {
+                //Create PendingIntent to open chat activity if operation based on chat
+                Intent notification = new Intent(context, ChatActivity.class);
+                PendingIntent pendingIntent = PendingIntent.getActivity(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                builder.setAutoCancel(true).setContentIntent(pendingIntent);
+            } else {
+                Intent notification = new Intent(context, NotificationReceiver.class);
+                notification.putExtra(Constants.OPERATION_ID, operationId);
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                builder.setOngoing(true).addAction(R.drawable.dismiss, "Dismiss", pendingIntent);
+            }
             notifyManager.notify(operationId, builder.build());
         } else {
-            Intent notification = new Intent(context, NotificationReceiver.class);
-            notification.putExtra(Constants.OPERATION_ID, operationId);
-            PendingIntent dismiss = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
             NotificationCompat.Builder mBuilder =
                     new NotificationCompat.Builder(context, Constants.NOTIFICATION_CHANNEL_ID)
                             .setSmallIcon(R.drawable.ic_notifications_white_24dp)
@@ -172,11 +175,19 @@ public class NotificationService extends BroadcastReceiver {
                             .setDefaults(android.app.Notification.DEFAULT_SOUND)
                             .setCategory(android.app.Notification.CATEGORY_CALL)
                             .setStyle(new NotificationCompat.BigTextStyle().bigText(messageText))
-                            .setOngoing(true)
                             .setOnlyAlertOnce(true)
-                            .setTicker(context.getResources().getString(R.string.txt_notification))
-                            .addAction(R.drawable.dismiss, "Dismiss", dismiss);
-
+                            .setTicker(context.getResources().getString(R.string.txt_notification));
+            if (operationId == chatOperationId) {
+                //Create PendingIntent to open chat activity if operation based on chat
+                Intent notification = new Intent(context, ChatActivity.class);
+                PendingIntent pendingIntent = PendingIntent.getActivity(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                mBuilder.setAutoCancel(true).setContentIntent(pendingIntent);
+            } else {
+                Intent notification = new Intent(context, NotificationReceiver.class);
+                notification.putExtra(Constants.OPERATION_ID, operationId);
+                PendingIntent pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                mBuilder.setOngoing(true).addAction(R.drawable.dismiss, "Dismiss", pendingIntent);
+            }
             notifyManager.notify(operationId, mBuilder.build());
         }
     }
