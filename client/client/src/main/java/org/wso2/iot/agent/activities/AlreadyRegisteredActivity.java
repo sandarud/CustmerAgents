@@ -720,7 +720,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 getResources().getString(R.string.error_internal_server),
                 getResources().getString(R.string.button_ok),
                 null);
-        alertDialog.show();
+        if (!this.isFinishing()) {
+            alertDialog.show();
+        }
     }
 
     /**
