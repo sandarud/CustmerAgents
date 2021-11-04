@@ -4826,10 +4826,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void allowWhiteListedApps(Operation operation) throws AndroidAgentException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
             if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                boolean enabled ;
+                boolean enabled = false ;
                 try {
-                    JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-                    enabled = payload.getBoolean("enabled");
+                    if (operation.getPayLoad() != null) {
+                        JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+                        enabled = payload.getBoolean("enabled");
+                    }
                 } catch (JSONException e) {
                     throw new AndroidAgentException("Invalid JSON format.", e);
                 }
