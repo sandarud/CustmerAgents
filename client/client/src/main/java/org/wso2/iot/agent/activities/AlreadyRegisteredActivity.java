@@ -720,6 +720,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                 getResources().getString(R.string.error_internal_server),
                 getResources().getString(R.string.button_ok),
                 null);
+
+        // Error occurs when showing the dialog for a context that no longer exists (if activity is destroyed before shoe dialog)
+        // checking activity is not finished before show dialog
         if (!this.isFinishing()) {
             alertDialog.show();
         }
