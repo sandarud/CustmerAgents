@@ -73,7 +73,8 @@ public class ApplicationStateListenerService extends IntentService implements Al
         switch (intent.getAction()) {
             case Intent.ACTION_PACKAGE_ADDED:
                 if (Preference.hasPreferenceKey(this, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY)
-                        && Preference.getBoolean(this, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY)) {
+                        && Preference.getBoolean(this, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY) &&
+                        Preference.getStringSet(this, Constants.ALLOWED_APP_LIST) != null) {
                     Set<String> allowedAppList = new HashSet<>(Preference.getStringSet(this, Constants.ALLOWED_APP_LIST));
                     String packageName = intent.getData().getEncodedSchemeSpecificPart();
                     if (allowedAppList != null && !allowedAppList.contains(packageName)) {

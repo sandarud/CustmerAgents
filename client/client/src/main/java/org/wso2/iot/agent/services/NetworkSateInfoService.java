@@ -181,7 +181,7 @@ public class NetworkSateInfoService extends Service {
         );
         String jsonString = gson.toJson(networkStateInfo);
         String[] key = getCurrentDateAndTime().split(" ");
-        Preference.putString(thisInstance.getApplicationContext(), key[0], jsonString);
+        Preference.putString(this, key[0], jsonString);
         String networkStateInfoPref = Preference.getString(thisInstance.getApplicationContext(), key[0]);
         Log.i(TAG, networkStateInfoPref);
     }
