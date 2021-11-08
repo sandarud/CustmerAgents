@@ -161,7 +161,7 @@ public class NotificationService extends BroadcastReceiver {
                 Intent notification = new Intent(context, NotificationReceiver.class);
                 notification.putExtra(Constants.OPERATION_ID, operationId);
                 PendingIntent pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
-                builder.setOngoing(true).addAction(R.drawable.dismiss, "Dismiss", pendingIntent);
+                builder.setOngoing(true).addAction(R.drawable.dismiss, context.getResources().getString(R.string.dismiss), pendingIntent);
             }
             notifyManager.notify(operationId, builder.build());
         } else {

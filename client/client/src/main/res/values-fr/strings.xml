@@ -419,6 +419,7 @@
     <string name="chat_initiate_negative_button">Non</string>
     <string name="user_initiated_chat_message">La session de discussion a démarré, en attente d\'un formulaire de réponse de l\'administrateur…</string>
     <string name="new_message_from_admin">Nouveau message de l\'administrateur</string>
+    <string name="dismiss">Rejeter</string>
 
     <!--GeoFence-->
     <string name="title_geofence_request">Créer GeoFence</string>
