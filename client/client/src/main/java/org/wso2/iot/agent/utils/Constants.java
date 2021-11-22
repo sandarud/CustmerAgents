@@ -103,6 +103,11 @@ public class Constants {
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
+    public static final String APP_ADDED_ACTION = "android.intent.action.PACKAGE_ADDED";
+    public static final String APP_REMOVED_ACTION = "android.intent.action.PACKAGE_REMOVED";
+    public static final String APP_REPLACED_ACTION = "android.intent.action.PACKAGE_REPLACED";
+    public static final String APP_DATA_CLEARED_ACTION = "android.intent.action.PACKAGE_DATA_CLEARED";
+    public static final String APP_SCHEME = "package";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
