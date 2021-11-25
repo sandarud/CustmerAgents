@@ -333,7 +333,7 @@ public class OperationProcessor {
                     operationManager.disallowDefaultSIMChange(operation);
                     break;
                 case Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY:
-                    Preference.putBoolean(context, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY,true);
+                    operationManager.allowWhiteListedApps(operation);
                     break;
                 case Constants.Operation.UPDATE_DEFAULT_SIM:
                     operationManager.updateDefaultSIM(operation);

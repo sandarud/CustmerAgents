@@ -37,7 +37,6 @@ import androidx.core.app.NotificationCompat;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.gson.Gson;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -49,8 +48,6 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
-import org.wso2.iot.agent.beans.GeofenceData;
-import org.wso2.iot.agent.beans.GeofenceList;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
@@ -220,38 +217,7 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
-    public void installAppBundle(Operation operation) throws AndroidAgentException {
-        try {
-            if (Constants.Operation.INSTALL_APPLICATION.equals(operation.getCode()) ||
-                    Constants.Operation.UPDATE_APPLICATION.equals(operation.getCode())) {
-                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
-                installApplication(appData, operation);
-            } else if (Constants.Operation.INSTALL_APPLICATION_BUNDLE.equals(operation.getCode())) {
-                JSONArray jArray;
-                jArray = new JSONArray(operation.getPayLoad().toString());
-                for (int i = 0; i < jArray.length(); i++) {
-                    JSONObject appObj = jArray.getJSONObject(i);
-                    installApplication(appObj, operation);
-                }
-            }
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Application bundle installation triggered.");
-            }
-
-        } catch (JSONException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing APPLICATION payload.");
-            getResultBuilder().build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        }
-    }
-
-    /**
-     * Install an Application.
-     *
-     * @param operation - Operation object.
-     */
-    private void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation)
+    protected void installApplication(JSONObject data, org.wso2.iot.agent.beans.Operation operation)
             throws AndroidAgentException {
         String appUrl;
         String type;
@@ -262,6 +228,7 @@ public class OperationManagerBYOD extends OperationManager {
         try {
             if (!data.isNull(Constants.EXTRA_TYPE)) {
                 type = data.getString(Constants.EXTRA_TYPE);
+                JSONObject properties = data.getJSONObject("properties");
 
                 if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_ENTERPRISE)) {
                     appUrl = data.getString(Constants.EXTRA_URL);
@@ -273,6 +240,7 @@ public class OperationManagerBYOD extends OperationManager {
                     String packageName = null;
                     if (data.has(Constants.APP_IDENTIFIER)) {
                         packageName = data.getString(Constants.APP_IDENTIFIER);
+                        applyProperties(properties, packageName);
                     }
                     getApplicationManager().installApp(appUrl, schedule, operation, packageName);
                 } else if (type.equalsIgnoreCase(Constants.INTENT_EXTRA_PUBLIC)) {
@@ -283,6 +251,7 @@ public class OperationManagerBYOD extends OperationManager {
                             operation.getId());
                     Preference.putString(getContext(), Constants.PreferenceFlag.APP_INSTALL_CODE,
                             operation.getCode());
+                    applyProperties(properties, appUrl);
                     triggerGooglePlayApp(operation.getId(), appUrl);
                 } else if (type.equalsIgnoreCase(Constants.WEB_APP) || type.equalsIgnoreCase(Constants.WEB_CLIP) ){
                     name = data.getString(Constants.INTENT_EXTRA_NAME);

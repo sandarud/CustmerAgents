@@ -908,6 +908,7 @@ public class Constants {
         public static final String APP_INSTALL_OPERATION_ID = "appInstallOperationId";
         public static final String APP_INSTALL_STATUS = "appInstallStatus";
         public static final String APP_INSTALL_FAILED_MESSAGE = "appInstallFailedMessage";
+        public static final String IS_BLOCK_UNINSTALL = "isBlockUninstall";
         public static final String APP_DOWNLOAD_PROGRESS = "app_progress";
         public static final String APP_INSTALL_CODE = "appInstallOperationCode";
         public static final String APP_UNINSTALL_OPERATION_ID = "appUninstallOperationId";
