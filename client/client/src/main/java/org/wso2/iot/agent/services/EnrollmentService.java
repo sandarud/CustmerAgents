@@ -861,8 +861,10 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     private void registerDevice() {
         AgentLogSender.log(this, "registerDevice started");
-        if (Constants.OWNERSHIP_FULLY_MANAGED.equals(Preference.getString(this,
-                Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE)) && Preference.getString(EnrollmentService.this,
+        if ((Constants.OWNERSHIP_DEDICATED.equals(Preference.getString(this,
+                Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE)) ||
+                Constants.OWNERSHIP_FULLY_MANAGED.equals(Preference.getString(this,
+                Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE))) && Preference.getString(EnrollmentService.this,
                 Constants.PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID) == null) {
             AgentLogSender.log(this, "registerDevice started for Google play");
             initializeGooglePlay();

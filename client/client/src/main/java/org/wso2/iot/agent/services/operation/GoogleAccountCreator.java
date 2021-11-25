@@ -63,7 +63,9 @@ public class GoogleAccountCreator {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String msg = "Initialize GooglePlay enrollment";
             Log.i(TAG, msg);
-            service.addUnsentOperation(operation, Constants.OPERATION_VALUE_PROGRESS, msg);
+            if (operation != null) {
+                service.addUnsentOperation(operation, Constants.OPERATION_VALUE_PROGRESS, msg);
+            }
             WorkingEnvironmentCallback callback = new WorkingEnvironmentCallback() {
                 @Override
                 public void onSuccess() {

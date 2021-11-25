@@ -42,7 +42,9 @@ public class OperationManagerFactory {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             //noinspection ConstantConditions
             if (Constants.OWNERSHIP_COSU
-                    .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                    .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
+                    || Constants.OWNERSHIP_DEDICATED
+                            .equals(Preference.getString(context, Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE))) {
                 return new OperationManagerCOSU(context);
             } else if (manager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
                 return new OperationManagerWorkProfile(context);

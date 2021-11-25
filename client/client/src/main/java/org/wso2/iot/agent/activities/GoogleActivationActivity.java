@@ -66,6 +66,7 @@ public class GoogleActivationActivity extends Activity {
     RelativeLayout rlCompletion;
     private static boolean isNonAFWIdentifierBased;
     private static String accessToken;
+    private String ownership;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -83,7 +84,7 @@ public class GoogleActivationActivity extends Activity {
                 && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP_MR1) {
             PersistableBundle bundle = new PersistableBundle();
             accessToken = extras.getString(Constants.PROVISIONING_TOKEN);
-            String ownership = extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+            ownership = extras.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
             Log.i(TAG, ownership + " device preparing for Google provisioning");
             // This mean AFW identifier based enrollment
             if (extras.getBoolean(Constants.PROVISIONING_DEFAULT_AGENT_QR)) { // Agent QR code scaner used
@@ -231,10 +232,16 @@ public class GoogleActivationActivity extends Activity {
             BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent1) {
-                    Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(intent);
-                    finish();
+                    if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
+                        Intent kioskIntent = new Intent(context, KioskActivity.class);
+                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(kioskIntent);
+                    } else {
+                        Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                        finish();
+                    }
                 }
             };
             IntentFilter filter = new IntentFilter(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);

@@ -29,8 +29,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
+import android.util.Log;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -46,11 +48,14 @@ public class ProvisioningSuccessActivity extends AppCompatActivity {
             continueEnrollment();
         }
     };
+    private static final String TAG = ProvisioningSuccessActivity.class.getSimpleName();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_provisioning_success);
+        Log.i(TAG, "ProvisioningSuccessActivity started");
+        AgentLogSender.log(this, "Provisioning completed activity");
         String ownership = Preference.getString(this, Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE);
         if (!Constants.GOOGLE_ENTERPRISE.equals(ownership)) {
             finish();
@@ -65,8 +70,15 @@ public class ProvisioningSuccessActivity extends AppCompatActivity {
     }
 
     private synchronized void continueEnrollment() {
+        Log.i(TAG, "continueEnrollment from success");
         if (!proceedEnrollment) {
+            Log.i(TAG, "continueEnrollment proceeding");
             proceedEnrollment = true;
+            if (CommonUtils.isDeviceOwner(this)) {
+                CommonUtils.checkFirewallRequirement(this);
+            }
+            CommonUtils.generateLockResetToken(this);
+
             Intent intentEnableProfile = new Intent(ProvisioningSuccessActivity
                     .this, EnableProfileActivity.class);
             intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

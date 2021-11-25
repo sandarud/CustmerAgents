@@ -234,12 +234,14 @@ public class DeviceState {
             scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, DEFAULT_LEVEL);
             plugState = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, DEFAULT_LEVEL);
             healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_HEALTH, DEFAULT_LEVEL);
+            healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, DEFAULT_LEVEL);
         }
 
         power.setLevel(level);
         power.setScale(scale);
         power.setPlugged(getPlugType(plugState));
         power.setHealth(getHealth(healthState));
+        power.setVoltage(0);
         return power;
     }
 

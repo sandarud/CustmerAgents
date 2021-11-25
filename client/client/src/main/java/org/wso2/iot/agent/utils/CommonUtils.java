@@ -1617,6 +1617,18 @@ public class CommonUtils {
         }
     }
 
+    // Set all COPE based permissions
+    public static void setPermissions(Context context) {
+        //Setting permissions
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
+                getDevicePolicyManager(context).setPermissionGrantState(getComponentName(context),
+                        Constants.AGENT_PACKAGE, permission,
+                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+            }
+        }
+    }
+
     public static boolean isDeviceOwner(Context context) {
         final DevicePolicyManager manager = (DevicePolicyManager) context
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);

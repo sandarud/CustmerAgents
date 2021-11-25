@@ -24,9 +24,13 @@ package org.wso2.iot.agent;
 
 import android.content.Context;
 
+import com.google.android.mms.pdu.CharacterSets;
+
 import org.wso2.iot.agent.utils.Constants;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.Charset;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -39,19 +43,19 @@ public class AgentLogSender {
 
     public static void log(Context context, String log) {
         if (Constants.IS_ENROLLMENT_LOG_ENABLED) {
-            String path =  "http://log.cloudstaging.entgra.net/logger/log/?content=";
+            String path =  "https://log.cloudstaging.entgra.net/logger/log/?content=";
             long time = System.currentTimeMillis();
             Thread thread = new Thread() {
 
                 @Override
                 public void run() {
                     OkHttpClient client = new OkHttpClient();
-                    String url = path + time + ", " + log;
-                    Request request = new Request.Builder()
-                            .url(url)
-                            .build();
                     try {
-                        client.newCall(request).execute();
+                        String url = path + URLEncoder.encode(time + ", " + log, Charset.forName("UTF-8").name());
+                        Request request = new Request.Builder()
+                                .url(url)
+                                .build();
+                            client.newCall(request).execute();
                     } catch (IOException e) {
                     }
                 }

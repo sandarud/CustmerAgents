@@ -217,7 +217,12 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                     defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
-                    if (Constants.GOOGLE_ENTERPRISE.equals(ownership)) {
+                    // On Android O and above a new intent android.app.action.PROVISIONING_SUCCESSFUL
+                    // delivers the provisioning completed. Since this is an activity intent, it is delivered first
+                    // Additionally, spending more time on onProfileProvisioningComplete can
+                    // result in an ANR. So On O and above, ProvisioningSuccessActivity is added.
+                    if (Constants.GOOGLE_ENTERPRISE.equals(ownership)
+                            &&  Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         Preference.putString(context, Constants.PROVISIONING_TOKEN,
                                 persistableBundle.getString(Constants.PROVISIONING_TOKEN));
                         Intent provisioningIntent = new Intent(Constants.PROVISIONING_BROADCAST_ACTION);
@@ -239,7 +244,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         if (Preference.getBoolean(context, Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED)) {
                             applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
                         }
-                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
+                        CommonUtils.setPermissions(context);
                         Intent intentEnableProfile = new Intent(context, EnableProfileActivity.class);
                         intentEnableProfile.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         intentEnableProfile.putExtra(Constants.WorkProfile.IS_WORKPROFILE_ENABLED_QR, true);
@@ -248,17 +253,17 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                         intentEnableProfile.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
                         context.startActivity(intentEnableProfile);
                     } else if (Constants.OWNERSHIP_COSU.equals(ownership)) {
-                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
+                        CommonUtils.setPermissions(context);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
                         }
                         String kioskAppURL = (String) persistableBundle.get(Constants.KIOSK_APP_URL);
                         String token = (String) persistableBundle.get(Constants.PROVISIONING_TOKEN);
-                        continueDedicatedEnrollment(token, kioskAppURL);
+                        continueCOSUEnrollment(token, kioskAppURL);
 
                     } else if (Constants.OWNERSHIP_COPE.equals(ownership) || Constants.OWNERSHIP_FULLY_MANAGED.equals(ownership)
                             || Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
-                        setPermissions(devicePolicyManager, cdmDeviceAdmin);
+                        CommonUtils.setPermissions(context);
                         if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
                             Log.i(TAG, "Device Admin is not active. Activating");
                             startDeviceAdminPrompt(context, cdmDeviceAdmin);
@@ -277,7 +282,8 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                             Log.i(TAG, "On provisioned - fully dedicated device");
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
                                 applyDefaultSecurityPolicy(devicePolicyManager, cdmDeviceAdmin);
-                                continueDedicatedEnrollment(token, null);
+                                continueDedicatedEnrollment(token, null, persistableBundle
+                                        .getBoolean(Constants.PROVISIONING_DEFAULT_AGENT_QR));
                             }
                         } else {
                             continueCOPEEnrollment(token);
@@ -306,9 +312,31 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void continueDedicatedEnrollment(String token, String kioskAppURL) {
+    private void continueDedicatedEnrollment(String token, String kioskAppURL, boolean isAFWIdentifierEnrollment) {
         Log.i(TAG, "Starting EMM enrollment - dedicated");
-        // Setting Agent App to Lock Task mode
+
+        if (isAFWIdentifierEnrollment) {
+            continueCOSUEnrollment(token, kioskAppURL);
+        } else {
+            // Setting Agent App to Lock Task mode
+            CommonUtils.getDevicePolicyManager(context).setLockTaskPackages(CommonUtils
+                    .getComponentName(context), new String[]{Constants.AGENT_PACKAGE});
+
+            //save lock task applications
+            if (kioskAppURL != null && !kioskAppURL.equals("")) {
+                Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
+            }
+            Intent agentServiceIntent = new Intent(context, GoogleActivationActivity.class);
+            agentServiceIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
+            agentServiceIntent.putExtra(Constants.PROVISIONING_DEFAULT_OWNERSHIP, Constants.OWNERSHIP_DEDICATED);
+            agentServiceIntent.setAction(Constants.AGENT_FOREGROUND_START_ENROLLMENT_ACTION);
+            agentServiceIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(agentServiceIntent);
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void continueCOSUEnrollment(String token, String kioskAppURL) {
         CommonUtils.getDevicePolicyManager(context).setLockTaskPackages(CommonUtils
                 .getComponentName(context), new String[]{Constants.AGENT_PACKAGE});
 
@@ -316,14 +344,12 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
         if (kioskAppURL != null && !kioskAppURL.equals("")) {
             Preference.putString(context, Constants.KIOSK_APP_DOWNLOAD_URL, kioskAppURL);
         }
-
         Intent kioskIntent = new Intent(context, KioskActivity.class);
         kioskIntent.putExtra(Constants.PROVISIONING_TOKEN, token);
         kioskIntent.putExtra(Constants.PROVISIONING_SERVER_IP, defaultHost);
         kioskIntent.putExtra(Constants.IS_ENROLLMENT_TYPE_QR, true);
         kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(kioskIntent);
-
     }
 
     private void continueFullyManagedEnrollment(String token, boolean isAFWIdentifierEnrollment) {
@@ -356,18 +382,6 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
             context.startForegroundService(agentServiceIntent);
         } else {
             context.startService(agentServiceIntent);
-        }
-    }
-
-    private void setPermissions(DevicePolicyManager devicePolicyManager,
-                                ComponentName cdmDeviceAdmin) {
-        //Setting permissions
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            for (String permission : Constants.ANDROID_COSU_PERMISSIONS) {
-                devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
-                        Constants.AGENT_PACKAGE, permission,
-                        DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
-            }
         }
     }
 
