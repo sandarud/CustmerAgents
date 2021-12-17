@@ -701,7 +701,7 @@ public class PolicyRevokeHandler {
     private void revokePasswordPolicy(DevicePolicyManager devicePolicyManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
                 || CommonUtils.isDeviceOrProfileOwner(context)) {
-            devicePolicyManager.setPasswordQuality(deviceAdmin, DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
+            devicePolicyManager.setPasswordQuality(deviceAdmin, DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
             devicePolicyManager.setMaximumFailedPasswordsForWipe(deviceAdmin, 0);
             devicePolicyManager.setPasswordExpirationTimeout(deviceAdmin, 0);
             devicePolicyManager.setPasswordMinimumLength(deviceAdmin, 0);
