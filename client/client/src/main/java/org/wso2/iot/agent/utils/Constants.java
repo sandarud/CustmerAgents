@@ -755,6 +755,9 @@ public class Constants {
         public static final String IS_ROOTED = "IS_ROOTED";
         public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
         public static final String LOCK_TOKEN = "LOCK_TOKEN";
+        public static final String TIME_SINCE_LAST_REBOOT = "TIME_SINCE_LAST_REBOOT";
+        public static final String TIME_LAST_REBOOT = "TIME_LAST_REBOOT";
+
 
         private Device() {
             throw new AssertionError();
@@ -1383,5 +1386,15 @@ public class Constants {
         public static final String ACTION_TYPE = "actionType";
         public static final String ACTION_TYPE_MAIL = "MAIL";
         public static final String ACTION_TYPE_POLICY = "POLICY";
+    }
+
+    public static final class HardwareProperties{
+        public static final String DEVICE_TEMPERATURE_BATTERY = "DEVICE_TEMPERATURE_BATTERY";
+        public static final String DEVICE_TEMPERATURE_CPU = "DEVICE_TEMPERATURE_CPU";
+        public static final String DEVICE_TEMPERATURE_GPU = "DEVICE_TEMPERATURE_GPU";
+        public static final String DEVICE_TEMPERATURE_SKIN = "DEVICE_TEMPERATURE_SKIN";
+        public static final String DEVICE_FAN_SPEED = "DEVICE_FAN_SPEED";
+        public static final String DEVICE_CPU_USAGE = "DEVICE_CPU_USAGE";
+        public static final String DEVICE_AVERAGE_CPU_USAGE = "DEVICE_AVERAGE_CPU_USAGE";
     }
 }
