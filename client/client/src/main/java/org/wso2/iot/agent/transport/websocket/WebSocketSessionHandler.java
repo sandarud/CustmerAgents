@@ -22,6 +22,7 @@
  */
 package org.wso2.iot.agent.transport.websocket;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -47,6 +48,8 @@ import org.java_websocket.enums.ReadyState;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.ChatActivity;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.beans.Message;
 import org.wso2.iot.agent.beans.Notification;
@@ -222,8 +225,17 @@ public class WebSocketSessionHandler {
                         }
                         break;
                     case Constants.Operation.CHAT:
-                        notificationService.addNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString(), Notification.Status.RECEIVED);
-                        notificationService.showNotification(operation.getId(), "New Message From Admin", operation.getPayLoad().toString());
+                        ActivityManager activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+                        if (activityManager != null) {
+                            ActivityManager.RunningTaskInfo taskInfo = activityManager.getRunningTasks(1).get(0);
+                            if (taskInfo != null) {
+                                String topActivityName = taskInfo.topActivity.getClassName();
+                                if (!topActivityName.equalsIgnoreCase(ChatActivity.class.getName())) {
+                                    notificationService.showNotification(operation.getId(), context.getResources().getString(R.string.new_message_from_admin), operation.getPayLoad().toString());
+                                }
+                            }
+                        }
+                        notificationService.addNotification(operation.getId(), context.getResources().getString(R.string.new_message_from_admin), operation.getPayLoad().toString(), Notification.Status.RECEIVED);
                         setChatMessageToPref(operation.getPayLoad().toString());
                         break;
                     case Constants.Operation.FILE_SYSTEM_SERVICE:
