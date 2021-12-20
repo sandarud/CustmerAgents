@@ -31,8 +31,11 @@ import android.content.Intent;
 import android.location.Location;
 import android.net.ConnectivityManager;
 import android.os.Build;
+import android.os.CpuUsageInfo;
+import android.os.SystemClock;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+import android.os.HardwarePropertiesManager;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -128,6 +131,8 @@ public class DeviceInfoPayload {
         ComponentName componentName = CommonUtils.getComponentName(context);
         Long firstAvailable = null;
         String updateType = null;
+        HardwarePropertiesManager hardwarePropertiesManager;
+
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             if (devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
                     || devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
@@ -205,7 +210,7 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
-        String imeiString  = deviceInfo.getIMEI();
+        String imeiString = deviceInfo.getIMEI();
         if (imeiString != null) {
             property = new Device.Property();
             property.setName(Constants.Device.IMEI);
@@ -409,7 +414,7 @@ public class DeviceInfoPayload {
         property.setValue(String.valueOf(deviceInfo.isEncryptionEnabled()));
         deviceInfoProperties.add(property);
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q  || CommonUtils.isDeviceOrProfileOwner(context)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || CommonUtils.isDeviceOrProfileOwner(context)) {
             property = new Device.Property();
             property.setName(Constants.Device.PASSCODE_STATUS);
             property.setValue(String.valueOf(deviceInfo.isPasscodeEnabled()));
@@ -623,7 +628,114 @@ public class DeviceInfoPayload {
             property.setValue(randomKey);
             properties.add(property);
         }
-            device.setProperties(properties);
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N &&
+                CommonUtils.isDeviceOrProfileOwner(context)) {
+            hardwarePropertiesManager = context.getApplicationContext().getSystemService(HardwarePropertiesManager.class);
+
+            try {
+                float[] batteryTemp = hardwarePropertiesManager.getDeviceTemperatures(HardwarePropertiesManager.DEVICE_TEMPERATURE_BATTERY,
+                        HardwarePropertiesManager.TEMPERATURE_CURRENT);
+                if (batteryTemp.length != 0) {
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_TEMPERATURE_BATTERY);
+                    property.setValue(String.valueOf(batteryTemp[0]));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                float[] cpuTemp = hardwarePropertiesManager.getDeviceTemperatures(HardwarePropertiesManager.DEVICE_TEMPERATURE_CPU,
+                        HardwarePropertiesManager.TEMPERATURE_CURRENT);
+                if (cpuTemp.length != 0) {
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_TEMPERATURE_CPU);
+                    property.setValue(String.valueOf(cpuTemp[0]));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                float[] gpuTemp = hardwarePropertiesManager.getDeviceTemperatures(HardwarePropertiesManager.DEVICE_TEMPERATURE_GPU,
+                        HardwarePropertiesManager.TEMPERATURE_CURRENT);
+                if (gpuTemp.length != 0) {
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_TEMPERATURE_GPU);
+                    property.setValue(String.valueOf(gpuTemp[0]));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                float[] skinTemp = hardwarePropertiesManager.getDeviceTemperatures(HardwarePropertiesManager.DEVICE_TEMPERATURE_SKIN,
+                        HardwarePropertiesManager.TEMPERATURE_CURRENT);
+                if (skinTemp.length != 0) {
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_TEMPERATURE_SKIN);
+                    property.setValue(String.valueOf(skinTemp[0]));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                float[] fanSpeed = hardwarePropertiesManager.getFanSpeeds();
+                if (fanSpeed.length != 0) {
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_FAN_SPEED);
+                    property.setValue(String.valueOf(fanSpeed[0]));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                CpuUsageInfo[] cpuUsage = hardwarePropertiesManager.getCpuUsages();
+                long timeTot = 0, timeAvg;
+                if (cpuUsage.length != 0) {
+                    for (CpuUsageInfo cpuUsageInfo : cpuUsage) {
+                        timeTot = timeTot + cpuUsageInfo.getTotal();
+                    }
+                    timeAvg = timeTot / cpuUsage.length;
+                    property = new Device.Property();
+                    property.setName(Constants.HardwareProperties.DEVICE_AVERAGE_CPU_USAGE);
+                    // Average CPU active time in milliseconds since the system last booted.
+                    property.setValue(String.valueOf(timeAvg));
+                    properties.add(property);
+                }
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                property = new Device.Property();
+                property.setName(Constants.Device.TIME_SINCE_LAST_REBOOT);
+                property.setValue(String.valueOf(SystemClock.elapsedRealtime()));
+                properties.add(property);
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+
+            try {
+                long time = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+                property = new Device.Property();
+                property.setName(Constants.Device.TIME_LAST_REBOOT);
+                property.setValue(String.valueOf(time));
+                properties.add(property);
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+        }
+
+        device.setProperties(properties);
     }
 
     /**
@@ -646,7 +758,7 @@ public class DeviceInfoPayload {
     private String buildDataUsagePayload(TelephonyManager telephonyManager) throws AndroidAgentException {
         long lastHourStart = DateUtils.getLastHourMinute(0, 0);
         long lastHourEnd = DateUtils.getLastHourMinute(59, 59);
-        long lastDayStart = DateUtils.getMinuteOfADay(-1,  0, 0, 0);
+        long lastDayStart = DateUtils.getMinuteOfADay(-1, 0, 0, 0);
         long lastDayEnd = DateUtils.getMinuteOfADay(-1, 23, 59, 59);
         long lastHourMobileUse = getDataUsageHistory(telephonyManager, lastHourStart, lastHourEnd);
         long lastDayMobileUse = getDataUsageHistory(telephonyManager, lastDayStart, lastDayEnd);
