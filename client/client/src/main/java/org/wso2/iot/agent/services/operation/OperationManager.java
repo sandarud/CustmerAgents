@@ -2020,28 +2020,45 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return serverFiles;
     }
 
+
     public String getLiveFeed() throws AndroidAgentException, JSONException {
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build();
+        String deviceInfo = null;
+        String networkInfo = null;
+        String usageSummery = null;
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
+
         JSONObject jsonObject = new JSONObject(replyPayload);
-        String jsonNetworkInfo=jsonObject.getJSONArray("properties").getJSONObject(22).getString("value");
-        String jsonDataUsageSummary=jsonObject.getJSONArray("properties").getJSONObject(1).getString("value");
-        DeviceState deviceState=new DeviceState(context);
-        HashMap<String,String > device=new HashMap<>();
-        device.put("Health",deviceState.getBatteryDetails().getHealth());
-        device.put("Status",deviceState.getBatteryDetails().getStatus());
-        device.put("Temp",String.valueOf(deviceState.getBatteryDetails().getTemperature()));
-        device.put("Level",String.valueOf(deviceState.getBatteryDetails().getLevel()));
-        device.put("Avg",String.valueOf(deviceState.getBatteryDetails().getCurrentAverage()));
-        device.put("TotalRam",String.valueOf(deviceState.getTotalRAMMemorySize()));
-        device.put("AvailableRam",String.valueOf(deviceState.getAvailableRAMMemorySize()));
-        device.put("TotalInternalMemory",String.valueOf(deviceState.getTotalInternalMemorySize()));
-        device.put("AvailableInternalMemory",String.valueOf(deviceState.getAvailableInternalMemorySize()));
-        device.put("TotalExternalMemory",String.valueOf(deviceState.getTotalExternalMemorySize()));
-        device.put("AvailableExternalMemory",String.valueOf(deviceState.getAvailableExternalMemorySize()));
-        device.put("NetworkInfo",jsonNetworkInfo);
-        device.put("Data",jsonDataUsageSummary);
+        JSONArray properties = jsonObject.getJSONArray("properties");
+        for (int i = 0; i < properties.length(); i++) {
+            if (Constants.Device.NETWORK_INFO.equals(properties.getJSONObject(i).getString("name"))) {
+                networkInfo = properties.getJSONObject(i).getString("value");
+            }
+            if (Constants.Device.INFO.equals(properties.getJSONObject(i).getString("name"))) {
+                deviceInfo = properties.getJSONObject(i).getString("value");
+            }
+            if (Constants.Device.DATA_USAGE_SUMMERY.equals(properties.getJSONObject(i).getString("name"))) {
+                usageSummery = properties.getJSONObject(i).getString("value");
+            }
+        }
+        DeviceState deviceState = new DeviceState(context);
+        HashMap<String, String> device = new HashMap<>();
+        device.put("Health", deviceState.getBatteryDetails().getHealth());
+        device.put("Status", deviceState.getBatteryDetails().getStatus());
+        device.put("Temp", String.valueOf(deviceState.getBatteryDetails().getTemperature()));
+        device.put("NetworkDataInfo", networkInfo);
+        device.put("Level", String.valueOf(deviceState.getBatteryDetails().getLevel()));
+        device.put("Avg", String.valueOf(deviceState.getBatteryDetails().getCurrentAverage()));
+        device.put("TotalRam", String.valueOf(deviceState.getTotalRAMMemorySize()));
+        device.put("AvailableRam", String.valueOf(deviceState.getAvailableRAMMemorySize()));
+        device.put("TotalInternalMemory", String.valueOf(deviceState.getTotalInternalMemorySize()));
+        device.put("AvailableInternalMemory", String.valueOf(deviceState.getAvailableInternalMemorySize()));
+        device.put("TotalExternalMemory", String.valueOf(deviceState.getTotalExternalMemorySize()));
+        device.put("AvailableExternalMemory", String.valueOf(deviceState.getAvailableExternalMemorySize()));
+        device.put("NetworkInfo", deviceInfo);
+        device.put("Data", usageSummery);
+
         String json = new Gson().toJson(device);
         return json;
     }

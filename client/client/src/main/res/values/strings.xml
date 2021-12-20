@@ -172,6 +172,12 @@
     <string name="device_status_unknown">Unknown</string>
     <string name="device_status_usb">USB</string>
     <string name="device_status_cold">Cold</string>
+    <string name="no_signal">No signal</string>
+    <string name="exelent">Excellent</string>
+    <string name="good">Good</string>
+    <string name="fair">Fair</string>
+    <string name="poor">Poor</string>
+    <string name="unusable">Unusable</string>
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
     <string name="secret_exit_warning">You are about to exit secure browser</string>
@@ -294,7 +300,7 @@
     <string name="validation_device_name_length">Name is too small</string>
 
     <string name="title_activity_lock">LockActivity</string>
-    <string name="txt_lock_activity">Device is locked.<br/>Please contact administrator</string>
+    <string name="txt_lock_activity">Device is locked.<br />Please contact administrator</string>
 
     <string name="connecting">VPN is connecting…</string>
     <string name="connected">VPN is connected</string>
@@ -325,7 +331,9 @@
     <string name="txt_file_info">size: %1$s | Last Modified: %2$s</string>
     <string name="txt_last_server_sync">Last server sync</string>
     <string name="txt_device_id">Device Information</string>
+    <string name="txt_device_info_local">Device Statistics</string>
     <string name="txt_device_id_message">Show device model, OS version IMEI and other information</string>
+    <string name="txt_local_data_message">Show device network info</string>
     <string name="txt_change_pin">Change PIN</string>
     <string name="txt_change_pin_message">Click here to change PIN code</string>
     <string name="txt_unregistration">Unregister</string>
@@ -381,6 +389,7 @@
     <string name="txt_current_cycle">Current Cycle</string>
     <string name="txt_usage_of_last_30_days">Usage of Last 30 Days</string>
     <string name="txt_mobile_data">Mobile Data</string>
+    <string name="txt_none">None</string>
     <string name="txt_wifi">WiFi</string>
     <string name="txt_exit">Exit</string>
     <string name="txt_start">Start</string>

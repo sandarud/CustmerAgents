@@ -18,11 +18,13 @@
 
 package org.wso2.iot.agent.services;
 
+import android.Manifest;
 import android.app.Service;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.wifi.ScanResult;
@@ -30,10 +32,19 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Binder;
 import android.os.IBinder;
+import android.telephony.CellInfo;
+import android.telephony.CellInfoCdma;
+import android.telephony.CellInfoGsm;
+import android.telephony.CellInfoLte;
+import android.telephony.CellSignalStrengthCdma;
+import android.telephony.CellSignalStrengthGsm;
+import android.telephony.CellSignalStrengthLte;
 import android.telephony.PhoneStateListener;
 import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+
+import androidx.core.app.ActivityCompat;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -53,6 +64,7 @@ public class NetworkInfoService extends Service {
     private static final String TAG = NetworkInfoService.class.getSimpleName();
 
     private static int cellSignalStrength = 99; // Invalid signal strength is represented with 99.
+    private static String cellSignalType ;
     private static ObjectMapper mapper;
     private static NetworkInfo info;
     private static List<ScanResult> wifiScanResults;
@@ -72,18 +84,80 @@ public class NetworkInfoService extends Service {
         @Override
         public void onSignalStrengthsChanged(SignalStrength signalStrength) {
             super.onSignalStrengthsChanged(signalStrength);
-            if (signalStrength.isGsm()) {
-                if (signalStrength.getGsmSignalStrength() != 99) {
-                    // this is the equation used to convert a valid gsm signal to dbm.
-                    setCellSignalStrength(signalStrength.getGsmSignalStrength() * 2 - 113);
-                } else {
-                    setCellSignalStrength(signalStrength.getGsmSignalStrength());
-                }
-            } else {
-                setCellSignalStrength(signalStrength.getCdmaDbm());
-            }
+            setCellSignalStrength(cellGsmStrength());
+            setCellSignalType(getNetworkClass());
         }
     };
+
+    public int cellGsmStrength() {
+        int signalStrength = 115;
+        TelephonyManager telephonyManager = (TelephonyManager) this.getSystemService(Context.TELEPHONY_SERVICE);
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return signalStrength;
+        }
+
+        List<CellInfo> cellInfo = telephonyManager.getAllCellInfo();
+        if(cellInfo != null) {
+            for (int i = 0 ; i < cellInfo.size() ; i++) {
+                if (cellInfo.get(i).isRegistered()) {
+
+                    if (cellInfo.get(i) instanceof CellInfoGsm) {
+                        CellInfoGsm cellInfogsm = (CellInfoGsm) cellInfo.get(i);
+                        CellSignalStrengthGsm cellSignalStrengthGsm = cellInfogsm.getCellSignalStrength();
+                        signalStrength = cellSignalStrengthGsm.getDbm();
+                    } else if (cellInfo.get(i) instanceof CellInfoLte) {
+                        CellInfoLte cellInfoLte = (CellInfoLte) cellInfo.get(i);
+                        CellSignalStrengthLte cellSignalStrengthLte = cellInfoLte.getCellSignalStrength();
+                        signalStrength = cellSignalStrengthLte.getDbm();
+                    } else if (cellInfo.get(i) instanceof CellInfoCdma) {
+                        CellInfoCdma cellInfoCdma = (CellInfoCdma) cellInfo.get(i);
+                        CellSignalStrengthCdma cellSignalStrengthCdma = cellInfoCdma.getCellSignalStrength();
+                        signalStrength = cellSignalStrengthCdma.getDbm();
+                    }
+                }
+            }
+        }
+        return signalStrength;
+    }
+
+    public String getNetworkClass() {
+        TelephonyManager mTelephonyManager = (TelephonyManager)
+                this.getSystemService(Context.TELEPHONY_SERVICE);
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission
+                .READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+            int networkType = mTelephonyManager.getNetworkType();
+            switch (networkType) {
+                case TelephonyManager.NETWORK_TYPE_GPRS:
+                case TelephonyManager.NETWORK_TYPE_EDGE:
+                case TelephonyManager.NETWORK_TYPE_CDMA:
+                case TelephonyManager.NETWORK_TYPE_1xRTT:
+                case TelephonyManager.NETWORK_TYPE_IDEN:
+                    return "2G";
+                case TelephonyManager.NETWORK_TYPE_UMTS:
+                case TelephonyManager.NETWORK_TYPE_EVDO_0:
+                case TelephonyManager.NETWORK_TYPE_EVDO_A:
+                case TelephonyManager.NETWORK_TYPE_HSDPA:
+                case TelephonyManager.NETWORK_TYPE_HSUPA:
+                case TelephonyManager.NETWORK_TYPE_HSPA:
+                case TelephonyManager.NETWORK_TYPE_EVDO_B:
+                case TelephonyManager.NETWORK_TYPE_EHRPD:
+                case TelephonyManager.NETWORK_TYPE_HSPAP:
+                    return "3G";
+                case TelephonyManager.NETWORK_TYPE_LTE:
+                    return "4G";
+                case TelephonyManager.NETWORK_TYPE_NR:
+                    return "5G";
+            }
+        }
+        return "Unknown";
+    }
 
     private final BroadcastReceiver wifiScanReceiver = new BroadcastReceiver() {
         @Override
@@ -196,6 +270,11 @@ public class NetworkInfoService extends Service {
             property.setValue(String.valueOf(getCellSignalStrength()));
             properties.add(property);
 
+            property = new Device.Property();
+            property.setName(Constants.Device.MOBILE_CONNECTION_TYPE);
+            property.setValue(String.valueOf(getCellSignalType()));
+            properties.add(property);
+
             try {
                 payload = mapper.writeValueAsString(properties);
             } catch (JsonProcessingException e) {
@@ -208,12 +287,20 @@ public class NetworkInfoService extends Service {
         return payload;
     }
 
-    private static int getCellSignalStrength() {
+    public static int getCellSignalStrength() {
         return cellSignalStrength;
     }
 
     private static void setCellSignalStrength(int cellSignalStrength) {
         NetworkInfoService.cellSignalStrength = cellSignalStrength;
+    }
+
+    public static String getCellSignalType() {
+        return cellSignalType;
+    }
+
+    private static void setCellSignalType(String cellSignalType) {
+        NetworkInfoService.cellSignalType = cellSignalType;
     }
 
     public static String getWifiScanResult() throws AndroidAgentException {

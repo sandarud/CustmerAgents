@@ -428,6 +428,15 @@
     <string name="msg_geofence_enter">Has entrado en una valla geográfica</string>
     <string name="title_geofence_exit">Salió de la valla geográfica</string>
     <string name="msg_geofence_exit">Has salido de una valla geográfica</string>
+    <string name="txt_device_info_local">Device Information Local</string>
+    <string name="txt_none">Ninguno</string>
+    <string name="no_signal">Sin señal</string>
+    <string name="exelent">Excelente</string>
+    <string name="good">Buena</string>
+    <string name="fair">Justa</string>
+    <string name="poor">Pobre</string>
+    <string name="unusable">Inutilizable</string>
+    <string name="txt_local_data_message">Mostrar información de red del dispositivo</string>
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">El dispositivo se está inscribiendo</string>
