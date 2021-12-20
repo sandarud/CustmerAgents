@@ -132,6 +132,44 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/layoutDeviceDataLocal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:padding="5dp"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/textViewDeviceDataLocalTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_alignParentTop="true"
+                    android:text="@string/txt_device_info_local"
+                    android:textAppearance="@android:style/TextAppearance.DeviceDefault.Medium" />
+
+                <TextView
+                    android:id="@+id/textViewDataLocalName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/textViewDeviceDataLocalTitle"
+                    android:layout_alignParentStart="true"
+                    android:layout_marginTop="5dp"
+                    android:text="@string/txt_local_data_message" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_below="@+id/textViewDataLocalName"
+                    android:layout_marginTop="5dp"
+                    android:background="@android:color/darker_gray" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/layoutChangePIN"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
