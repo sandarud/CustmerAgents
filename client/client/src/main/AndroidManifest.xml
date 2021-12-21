@@ -64,7 +64,7 @@
     <uses-permission android:name="io.entgra.iot.agent.permission.C2D_MESSAGE" />
     <uses-permission android:name="io.entgra.iot.system.service.permission.ACCESS" />
     <uses-permission android:name="io.entgra.iot.agent.permission.ACCESS" />
-
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- System permissions used to function when signed with platform signing key -->
     <uses-permission
         android:name="android.permission.INTERACT_ACROSS_USERS"
@@ -435,6 +435,9 @@
             android:enabled="true" />
         <service
             android:name=".services.OpenVPNConnectService"
+            android:enabled="true" />
+        <service
+            android:name=".services.HighPriorityNotificationService"
             android:enabled="true" />
         <service
             android:foregroundServiceType="mediaProjection|location"

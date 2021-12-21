@@ -430,4 +430,5 @@
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">L\'appareil est en cours d\'inscription</string>
+    <string name="dialog_device_ringing_title">sonnerie</string>
 </resources>

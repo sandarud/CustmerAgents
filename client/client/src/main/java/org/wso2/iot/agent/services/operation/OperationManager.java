@@ -26,6 +26,7 @@ import android.Manifest;
 import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
@@ -70,6 +71,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -137,6 +139,7 @@ import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.HighPriorityNotificationService;
 import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
@@ -1290,18 +1293,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void ringDevice(org.wso2.iot.agent.beans.Operation operation) {
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    public void ringDevice(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        Intent ringInt = new Intent(context, RingActivity.class);
-        ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
-        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
-        ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                         Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
-        context.startActivity(ringInt);
-
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Ringing is activated on the device");
+        if (!devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName()) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent intent = new Intent(context, HighPriorityNotificationService.class);
+            context.startForegroundService(intent);
+        } else {
+            Intent ringInt = new Intent(context, RingActivity.class);
+            ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
+            ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
+            ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(ringInt);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Ringing is activated on the device");
+            }
         }
     }
 
