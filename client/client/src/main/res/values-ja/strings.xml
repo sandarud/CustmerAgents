@@ -426,4 +426,5 @@
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">デバイスが登録されています</string>
+    <string name="dialog_device_ringing_title">鳴っている</string>
 </resources>

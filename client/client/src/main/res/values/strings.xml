@@ -118,6 +118,7 @@
     <string name="no_app_usage_data">No app data available yet. Please check again ine few minutes</string>
 
     <!-- DIALOG TITLES AND MESSAGES -->
+    <string name="dialog_device_ringing_title">Ringing</string>
     <string name="dialog_device_ringing">Your phone is ringing</string>
     <string name="dialog_authenticate">Authenticating</string>
     <string name="dialog_registering">Registering with %1$s</string>

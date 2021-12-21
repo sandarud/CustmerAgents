@@ -102,6 +102,7 @@ public class Constants {
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
+    public static final String DEVICE_RING_ACTION = "DEVICE_RING_ACTION";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
@@ -588,6 +589,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String MOBILE_NETWORK_REGISTER_ACTION = "MOBILE_NETWORK_REGISTER_ACTION";
         public static final String MOBILE_NETWORK_UNREGISTER_ACTION = "MOBILE_NETWORK_UNREGISTER_ACTION";
+        public static final String FCM_DATA_KEY = "FCM_DATA_KEY";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
         public static final String DEVICE_THEME_WALLPAPER = "DEVICE_THEME_WALLPAPER";
@@ -1263,6 +1265,7 @@ public class Constants {
     public static final String ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT = "ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT";
 
     public static final String NOTIFICATION_CHANNEL_ID = AGENT_PACKAGE + ".notification.channel.id";
+    public static final String NOTIFICATION_CHANNEL_ID_RING = AGENT_PACKAGE + ".notification.channel.id.ring";
 
     public static final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
