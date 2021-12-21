@@ -61,6 +61,7 @@ import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.events.listeners.ApplicationStateReceiver;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
@@ -93,6 +94,7 @@ public class AgentForegroundService extends Service {
     private PowerManager.WakeLock wakeLock;
     private FirewallStatusReciever firewallStatusReciever;
     private SimChangeListener simChangeListener;
+    private ApplicationStateReceiver applicationStateReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -354,6 +356,15 @@ public class AgentForegroundService extends Service {
         intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
         registerReceiver(simChangeListener,intentFilterSim);
 
+        // Registering the ApplicationStateReceiver broadcast reliever
+        applicationStateReceiver = new ApplicationStateReceiver(this);
+        IntentFilter intentApplicationStateReceiver = new IntentFilter();
+        intentApplicationStateReceiver.addAction(Constants.APP_ADDED_ACTION);
+        intentApplicationStateReceiver.addAction(Constants.APP_REPLACED_ACTION);
+        intentApplicationStateReceiver.addAction(Constants.APP_DATA_CLEARED_ACTION);
+        intentApplicationStateReceiver.addAction(Constants.APP_REMOVED_ACTION);
+        intentApplicationStateReceiver.addDataScheme(Constants.APP_SCHEME);
+        registerReceiver(applicationStateReceiver,intentApplicationStateReceiver);
 
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();
