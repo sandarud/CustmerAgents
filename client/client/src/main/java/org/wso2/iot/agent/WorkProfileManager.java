@@ -94,6 +94,7 @@ public class WorkProfileManager extends Activity {
         }
 
         if (intent.resolveActivity(activity.getPackageManager()) != null) {
+            AgentLogSender.log(this, "Starting work profile creation");
             startActivityForResult(intent, REQUEST_PROVISION_MANAGED_PROFILE);
             activity.finish();
             try {

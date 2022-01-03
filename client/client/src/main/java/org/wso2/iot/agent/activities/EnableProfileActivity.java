@@ -65,6 +65,7 @@ import io.entgra.iot.agent.api.IResultCallback;
 
 /**
  * This activity is started after the provisioning is complete in {@link AgentDeviceAdminReceiver}.
+ * This is used for wor profiles only
  */
 public class EnableProfileActivity extends Activity {
 
@@ -319,7 +320,7 @@ public class EnableProfileActivity extends Activity {
             @Override
             public void onSuccess() {
                 Log.i(TAG, "Device supports work profiles");
-                AgentLogSender.log(EnableProfileActivity.this, "Device supports AFW");
+                AgentLogSender.log(EnableProfileActivity.this, TAG + " Device supports AFW");
                 new AndroidIdChangeObserver(new Handler(),
                         EnableProfileActivity.this, new ServiceResultCallback() {
                     @Override

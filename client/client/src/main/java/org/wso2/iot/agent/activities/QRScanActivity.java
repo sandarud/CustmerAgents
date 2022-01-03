@@ -47,6 +47,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.utils.CommonUtils;;
 
 import androidx.annotation.Nullable;
@@ -342,6 +343,7 @@ public class QRScanActivity extends AppCompatActivity {
                         token = provisioningData.getString(Constants.PROVISIONING_TOKEN);
                         serverIp = provisioningData.getString(Constants.PROVISIONING_SERVER_IP);
                         enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
+                        AgentLogSender.log(this, "QR code scanned with type " + enrollmentType);
                         if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
                             if (enrollmentType.equals(Constants.WORK_PROFILE) || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {

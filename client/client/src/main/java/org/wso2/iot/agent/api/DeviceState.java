@@ -236,6 +236,7 @@ public class DeviceState {
             scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, DEFAULT_LEVEL);
             plugState = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, DEFAULT_LEVEL);
             healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_HEALTH, DEFAULT_LEVEL);
+            healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, DEFAULT_LEVEL);
             temperature = batteryIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, DEFAULT_LEVEL);
         }
 
@@ -243,6 +244,7 @@ public class DeviceState {
         power.setScale(scale);
         power.setPlugged(getPlugType(plugState));
         power.setHealth(getHealth(healthState));
+        power.setVoltage(0);
         power.setTemperature(temperature/10);
         power.setCurrentAverage(5);
         return power;
