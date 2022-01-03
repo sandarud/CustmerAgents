@@ -4244,9 +4244,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
                 // Is complex and is not simple have similar characteristics.
                 if (isComplexCharactorsNeeded || !isSimple) {
-                    getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
                     getDevicePolicyManager()
                             .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
+                    getDevicePolicyManager().setPasswordMinimumSymbols(getCdmDeviceAdmin(), specialChars);
                     // If is complex is set as well as isSimple, Complex has higher priority but the
                     // letters are optional.
                     if (isSimple) {
@@ -4267,6 +4267,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 .setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
                     }
                 } else {
+                    getDevicePolicyManager().setPasswordQuality(getCdmDeviceAdmin(), DevicePolicyManager.PASSWORD_QUALITY_COMPLEX);
                     // Under any situation, if alphanumeric check is not set, passcode will have no
                     // restriction on letters.
                     getDevicePolicyManager().setPasswordMinimumLetters(getCdmDeviceAdmin(), 0);
