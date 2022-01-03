@@ -64,7 +64,7 @@
     <uses-permission android:name="io.entgra.iot.agent.permission.C2D_MESSAGE" />
     <uses-permission android:name="io.entgra.iot.system.service.permission.ACCESS" />
     <uses-permission android:name="io.entgra.iot.agent.permission.ACCESS" />
-
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <!-- System permissions used to function when signed with platform signing key -->
     <uses-permission
         android:name="android.permission.INTERACT_ACROSS_USERS"
@@ -114,7 +114,7 @@
     <uses-permission
         android:name="android.permission.REBOOT"
         tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <permission android:name="android.permission.REBOOT" />
     <permission android:name="android.permission.READ_LOGS" />
@@ -146,9 +146,11 @@
         android:largeHeap="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-        android:requestLegacyExternalStorage="true"
-        tools:targetApi="m"
-        android:banner="@drawable/ic_launcher">
+        tools:targetApi="m">
+        <activity
+            android:name=".activities.DeviceDataLocal"
+            android:exported="true" />
+
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${crashlyticsCollectionEnabled}" />
@@ -245,13 +247,13 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".events.listeners.ApplicationStateReceiver">
+        <receiver android:name=".events.listeners.ApplicationStateReceiver" android:exported="true"
+            tools:ignore="Instantiatable">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_ADDED" />
                 <action android:name="android.intent.action.PACKAGE_REMOVED" />
                 <action android:name="android.intent.action.PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.PACKAGE_DATA_CLEARED" />
-
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
@@ -301,8 +303,7 @@
         <activity
             android:name=".activities.AuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".activities.AuthenticationErrorActivity" />
+        <activity android:name=".activities.AuthenticationErrorActivity" />
         <activity android:name=".activities.ServerConfigsActivity" />
         <activity
             android:name=".activities.DisclaimerActivity"
@@ -435,6 +436,9 @@
             android:enabled="true" />
         <service
             android:name=".services.OpenVPNConnectService"
+            android:enabled="true" />
+        <service
+            android:name=".services.HighPriorityNotificationService"
             android:enabled="true" />
         <service
             android:foregroundServiceType="mediaProjection|location"

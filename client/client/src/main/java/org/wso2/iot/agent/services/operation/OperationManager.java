@@ -26,6 +26,7 @@ import android.Manifest;
 import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
@@ -70,6 +71,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.NotificationCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -137,6 +139,7 @@ import org.wso2.iot.agent.services.DeviceInfoPayload;
 import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.FileUploadService;
 import org.wso2.iot.agent.services.GestureDispatchService;
+import org.wso2.iot.agent.services.HighPriorityNotificationService;
 import org.wso2.iot.agent.services.InputMethodEditor;
 import org.wso2.iot.agent.services.LogPublisherFactory;
 import org.wso2.iot.agent.services.NotificationService;
@@ -1290,18 +1293,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      *
      * @param operation - Operation object.
      */
-    public void ringDevice(org.wso2.iot.agent.beans.Operation operation) {
+    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR2)
+    public void ringDevice(Operation operation) {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         resultBuilder.build(operation);
-        Intent ringInt = new Intent(context, RingActivity.class);
-        ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
-        ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
-        ringInt.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP |
-                         Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS );
-        context.startActivity(ringInt);
-
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Ringing is activated on the device");
+        if (!devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName()) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent intent = new Intent(context, HighPriorityNotificationService.class);
+            context.startForegroundService(intent);
+        } else {
+            Intent ringInt = new Intent(context, RingActivity.class);
+            ringInt.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
+            ringInt.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, context.getResources().getString(R.string.dialog_device_ringing));
+            ringInt.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(ringInt);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Ringing is activated on the device");
+            }
         }
     }
 
@@ -2020,28 +2028,45 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         return serverFiles;
     }
 
+
     public String getLiveFeed() throws AndroidAgentException, JSONException {
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build();
+        String deviceInfo = null;
+        String networkInfo = null;
+        String usageSummery = null;
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
+
         JSONObject jsonObject = new JSONObject(replyPayload);
-        String jsonNetworkInfo=jsonObject.getJSONArray("properties").getJSONObject(22).getString("value");
-        String jsonDataUsageSummary=jsonObject.getJSONArray("properties").getJSONObject(1).getString("value");
-        DeviceState deviceState=new DeviceState(context);
-        HashMap<String,String > device=new HashMap<>();
-        device.put("Health",deviceState.getBatteryDetails().getHealth());
-        device.put("Status",deviceState.getBatteryDetails().getStatus());
-        device.put("Temp",String.valueOf(deviceState.getBatteryDetails().getTemperature()));
-        device.put("Level",String.valueOf(deviceState.getBatteryDetails().getLevel()));
-        device.put("Avg",String.valueOf(deviceState.getBatteryDetails().getCurrentAverage()));
-        device.put("TotalRam",String.valueOf(deviceState.getTotalRAMMemorySize()));
-        device.put("AvailableRam",String.valueOf(deviceState.getAvailableRAMMemorySize()));
-        device.put("TotalInternalMemory",String.valueOf(deviceState.getTotalInternalMemorySize()));
-        device.put("AvailableInternalMemory",String.valueOf(deviceState.getAvailableInternalMemorySize()));
-        device.put("TotalExternalMemory",String.valueOf(deviceState.getTotalExternalMemorySize()));
-        device.put("AvailableExternalMemory",String.valueOf(deviceState.getAvailableExternalMemorySize()));
-        device.put("NetworkInfo",jsonNetworkInfo);
-        device.put("Data",jsonDataUsageSummary);
+        JSONArray properties = jsonObject.getJSONArray("properties");
+        for (int i = 0; i < properties.length(); i++) {
+            if (Constants.Device.NETWORK_INFO.equals(properties.getJSONObject(i).getString("name"))) {
+                networkInfo = properties.getJSONObject(i).getString("value");
+            }
+            if (Constants.Device.INFO.equals(properties.getJSONObject(i).getString("name"))) {
+                deviceInfo = properties.getJSONObject(i).getString("value");
+            }
+            if (Constants.Device.DATA_USAGE_SUMMERY.equals(properties.getJSONObject(i).getString("name"))) {
+                usageSummery = properties.getJSONObject(i).getString("value");
+            }
+        }
+        DeviceState deviceState = new DeviceState(context);
+        HashMap<String, String> device = new HashMap<>();
+        device.put("Health", deviceState.getBatteryDetails().getHealth());
+        device.put("Status", deviceState.getBatteryDetails().getStatus());
+        device.put("Temp", String.valueOf(deviceState.getBatteryDetails().getTemperature()));
+        device.put("NetworkDataInfo", networkInfo);
+        device.put("Level", String.valueOf(deviceState.getBatteryDetails().getLevel()));
+        device.put("Avg", String.valueOf(deviceState.getBatteryDetails().getCurrentAverage()));
+        device.put("TotalRam", String.valueOf(deviceState.getTotalRAMMemorySize()));
+        device.put("AvailableRam", String.valueOf(deviceState.getAvailableRAMMemorySize()));
+        device.put("TotalInternalMemory", String.valueOf(deviceState.getTotalInternalMemorySize()));
+        device.put("AvailableInternalMemory", String.valueOf(deviceState.getAvailableInternalMemorySize()));
+        device.put("TotalExternalMemory", String.valueOf(deviceState.getTotalExternalMemorySize()));
+        device.put("AvailableExternalMemory", String.valueOf(deviceState.getAvailableExternalMemorySize()));
+        device.put("NetworkInfo", deviceInfo);
+        device.put("Data", usageSummery);
+
         String json = new Gson().toJson(device);
         return json;
     }

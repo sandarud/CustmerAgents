@@ -403,6 +403,8 @@
     <string name="chat_initiate_positive_button">はい</string>
     <string name="chat_initiate_negative_button">番号</string>
     <string name="user_initiated_chat_message">チャットセッションが開始され、管理者の応答を待っています…</string>
+    <string name="new_message_from_admin">管理者からの新しいメッセージ</string>
+    <string name="dismiss">退出させる</string>
 
     <string name="title_geofence_request">ジオフェンスを作成</string>
     <string name="msg_geofence_request">組織の管理者がモバイルでジオフェンスを作成したいと考えています</string>
@@ -412,7 +414,17 @@
     <string name="title_geofence_exit">ジオフェンスを終了しました</string>
     <string name="msg_geofence_exit">ジオフェンスを出ました</string>
     <string name="btn_acknowledged">"認めた "</string>
+    <string name="txt_device_info_local">Device Information Local</string>
+    <string name="txt_none">なし</string>
+    <string name="no_signal">信号なし</string>
+    <string name="exelent">優秀な</string>
+    <string name="good">良い</string>
+    <string name="fair">公平</string>
+    <string name="poor">貧しい</string>
+    <string name="unusable">使用できません</string>
+    <string name="txt_local_data_message">デバイスのネットワーク情報を表示する</string>
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">デバイスが登録されています</string>
+    <string name="dialog_device_ringing_title">鳴っている</string>
 </resources>

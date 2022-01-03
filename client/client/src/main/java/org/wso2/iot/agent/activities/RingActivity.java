@@ -23,6 +23,7 @@
 package org.wso2.iot.agent.activities;
 
 import android.content.Context;
+import android.content.Intent;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.Ringtone;
@@ -42,6 +43,8 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.services.HighPriorityNotificationService;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 public class RingActivity extends AppCompatActivity {
@@ -59,6 +62,10 @@ public class RingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ring);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        }
         final Animation animation = AnimationUtils.loadAnimation(this, R.anim.pulse);
         Button btnOK = findViewById(R.id.ok_btn);
         btnOK.setAnimation(animation);
@@ -119,7 +126,12 @@ public class RingActivity extends AppCompatActivity {
         }
         audio.setStreamVolume(AudioManager.STREAM_RING, ringerVolume, DEFAULT_FLAG);
         audio.setRingerMode(ringerMode);
+        if (!CommonUtils.isServiceNotRunning(this, HighPriorityNotificationService.class)) {
+            Intent intent = new Intent(this, HighPriorityNotificationService.class);
+            stopService(intent);
+        }
         RingActivity.this.finish();
+
     }
 
     /***

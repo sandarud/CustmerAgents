@@ -102,7 +102,13 @@ public class Constants {
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
+    public static final String DEVICE_RING_ACTION = "DEVICE_RING_ACTION";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
+    public static final String APP_ADDED_ACTION = "android.intent.action.PACKAGE_ADDED";
+    public static final String APP_REMOVED_ACTION = "android.intent.action.PACKAGE_REMOVED";
+    public static final String APP_REPLACED_ACTION = "android.intent.action.PACKAGE_REPLACED";
+    public static final String APP_DATA_CLEARED_ACTION = "android.intent.action.PACKAGE_DATA_CLEARED";
+    public static final String APP_SCHEME = "package";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";
     public static final String OWNERSHIP_COPE = "COPE";
@@ -588,6 +594,7 @@ public class Constants {
         public static final String FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION = "FORCE_CONNECT_TO_WIFI_UNREGISTER_ACTION";
         public static final String MOBILE_NETWORK_REGISTER_ACTION = "MOBILE_NETWORK_REGISTER_ACTION";
         public static final String MOBILE_NETWORK_UNREGISTER_ACTION = "MOBILE_NETWORK_UNREGISTER_ACTION";
+        public static final String FCM_DATA_KEY = "FCM_DATA_KEY";
         public static final String SECURE_BROWSER = "SECURE_BROWSER";
         public static final String ENTERPRISE_FACTORY_RESET_PROTECTION = "ENTERPRISE_FACTORY_RESET_PROTECTION";
         public static final String DEVICE_THEME_WALLPAPER = "DEVICE_THEME_WALLPAPER";
@@ -755,6 +762,9 @@ public class Constants {
         public static final String IS_ROOTED = "IS_ROOTED";
         public static final String DATA_USAGE_SUMMERY = "DATA_USAGE_SUMMERY";
         public static final String LOCK_TOKEN = "LOCK_TOKEN";
+        public static final String TIME_SINCE_LAST_REBOOT = "TIME_SINCE_LAST_REBOOT";
+        public static final String TIME_LAST_REBOOT = "TIME_LAST_REBOOT";
+
 
         private Device() {
             throw new AssertionError();
@@ -1260,6 +1270,7 @@ public class Constants {
     public static final String ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT = "ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT";
 
     public static final String NOTIFICATION_CHANNEL_ID = AGENT_PACKAGE + ".notification.channel.id";
+    public static final String NOTIFICATION_CHANNEL_ID_RING = AGENT_PACKAGE + ".notification.channel.id.ring";
 
     public static final class KIOSK {
         public static final String KIOSK_BROWSER_DATA = "KIOSK_BROWSER_DATA";
@@ -1384,5 +1395,15 @@ public class Constants {
         public static final String ACTION_TYPE = "actionType";
         public static final String ACTION_TYPE_MAIL = "MAIL";
         public static final String ACTION_TYPE_POLICY = "POLICY";
+    }
+
+    public static final class HardwareProperties{
+        public static final String DEVICE_TEMPERATURE_BATTERY = "DEVICE_TEMPERATURE_BATTERY";
+        public static final String DEVICE_TEMPERATURE_CPU = "DEVICE_TEMPERATURE_CPU";
+        public static final String DEVICE_TEMPERATURE_GPU = "DEVICE_TEMPERATURE_GPU";
+        public static final String DEVICE_TEMPERATURE_SKIN = "DEVICE_TEMPERATURE_SKIN";
+        public static final String DEVICE_FAN_SPEED = "DEVICE_FAN_SPEED";
+        public static final String DEVICE_CPU_USAGE = "DEVICE_CPU_USAGE";
+        public static final String DEVICE_AVERAGE_CPU_USAGE = "DEVICE_AVERAGE_CPU_USAGE";
     }
 }
