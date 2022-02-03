@@ -356,16 +356,6 @@ public class AgentForegroundService extends Service {
         intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
         registerReceiver(simChangeListener,intentFilterSim);
 
-        // Registering the ApplicationStateReceiver broadcast reliever
-        applicationStateReceiver = new ApplicationStateReceiver(this);
-        IntentFilter intentApplicationStateReceiver = new IntentFilter();
-        intentApplicationStateReceiver.addAction(Constants.APP_ADDED_ACTION);
-        intentApplicationStateReceiver.addAction(Constants.APP_REPLACED_ACTION);
-        intentApplicationStateReceiver.addAction(Constants.APP_DATA_CLEARED_ACTION);
-        intentApplicationStateReceiver.addAction(Constants.APP_REMOVED_ACTION);
-        intentApplicationStateReceiver.addDataScheme(Constants.APP_SCHEME);
-        registerReceiver(applicationStateReceiver,intentApplicationStateReceiver);
-
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();
         }
