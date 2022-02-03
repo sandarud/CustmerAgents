@@ -54,9 +54,6 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
 
     private static final String TAG = ApplicationStateReceiver.class.getSimpleName();
 
-    public ApplicationStateReceiver(Context context) {
-    }
-
     @Override
     public void onReceive(Context context, final Intent intent) {
         if (intent == null || intent.getAction() == null) {
