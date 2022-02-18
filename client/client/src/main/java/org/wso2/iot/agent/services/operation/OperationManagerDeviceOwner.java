@@ -518,13 +518,14 @@ public class OperationManagerDeviceOwner extends OperationManager {
             restrictionPolicyData = new JSONObject(operation.getPayLoad().toString());
             if (!restrictionPolicyData.isNull(
                     Constants.RuntimePermissionPolicy.DEFAULT_PERMISSION_TYPE)) {
-                defaultPermissionType = Integer.parseInt(restrictionPolicyData.
-                        getString(Constants.RuntimePermissionPolicy.DEFAULT_PERMISSION_TYPE));
+                defaultPermissionType = restrictionPolicyData.
+                        getInt(Constants.RuntimePermissionPolicy.DEFAULT_PERMISSION_TYPE);
+
                 getDevicePolicyManager().
                         setPermissionPolicy(getCdmDeviceAdmin(), defaultPermissionType);
                 Log.d(TAG, "Default runtime-permission type changed.");
             }
-            if (!restrictionPolicyData.isNull(Constants.RuntimePermissionPolicy.PERMITTED_APPS)) {
+            if (!restrictionPolicyData.getString(Constants.RuntimePermissionPolicy.PERMITTED_APPS).isEmpty()) {
                 permittedApplicationsPayload = restrictionPolicyData.getJSONArray(
                         Constants.RuntimePermissionPolicy.PERMITTED_APPS);
                 for(int i = 0; i <permittedApplicationsPayload.length(); i++) {
@@ -683,7 +684,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
         try {
             JSONObject runtimePermissionData = new JSONObject(operation.getPayLoad().toString());
             if (!runtimePermissionData.isNull("defaultType")) {
-                policyPermissionType = Integer.parseInt(runtimePermissionData.get("defaultType").toString());
+                policyPermissionType = runtimePermissionData.getInt("defaultType");
                 currentPermissionType = getDevicePolicyManager().getPermissionPolicy(getCdmDeviceAdmin());
                 if(currentPermissionType != policyPermissionType){
                     policy.setCompliance(false);
