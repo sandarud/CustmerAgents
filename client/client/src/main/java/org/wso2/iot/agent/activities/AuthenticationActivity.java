@@ -163,8 +163,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             btnSignIn.setText(R.string.btn_sign_in);
             etPassword.setFocusable(true);
             etPassword.requestFocus();
+            String[] nameAndDomain = new String[0];
             String tenantedUserName = Preference.getString(this, Constants.USERNAME);
-            String[] nameAndDomain = tenantedUserName.split(Constants.AT_SYMBOL);
+            if (tenantedUserName != null) {
+                nameAndDomain = tenantedUserName.split(Constants.AT_SYMBOL);
+            }
             if (nameAndDomain.length == 3) {
                 etUsername.setText(nameAndDomain[0] + Constants.AT_SYMBOL + nameAndDomain[1]);
                 etDomain.setText(nameAndDomain[2]);

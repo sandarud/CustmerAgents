@@ -133,6 +133,8 @@ public class OptimizedLocationService extends Service implements LocationListene
             if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
                 Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
                 Log.i(TAG, "Continuous location publish successful");
+                Log.e(TAG, "Continuous location publish successful");
+
             } else {
                 Log.e(TAG, "Continuous location publish error" + result);
             }
@@ -255,11 +257,12 @@ public class OptimizedLocationService extends Service implements LocationListene
                         op = operationsMapper.getOperation(op);
                         operationCode = op.getCode();
                         correctiveActionIds = op.getCorrectiveActionIds();
-
-                        String correctivePolicyKey = Constants.CORRECTIVE_POLICY_PREFIX
-                                .concat(String.valueOf(correctiveActionIds.get(0)));
-                        correctivePolicy = Preference.getString(this, correctivePolicyKey);
-
+                        String correctivePolicyKey;
+                        if (correctiveActionIds.isEmpty() ) {
+                            correctivePolicyKey = Constants.CORRECTIVE_POLICY_PREFIX
+                                    .concat(String.valueOf(correctiveActionIds.get(0)));
+                            correctivePolicy = Preference.getString(this, correctivePolicyKey);
+                        }
                         String appliedCorrectivePolicyKey = Constants.APPLIED_CORRECTIVE_POLICY_PREFIX
                                 .concat(String.valueOf(correctiveActionIds.get(0)));
                         alreadyAppliedCorrectivePolicy = Preference.getString(this, appliedCorrectivePolicyKey);
