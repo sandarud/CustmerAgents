@@ -618,25 +618,26 @@ public class OperationManagerDeviceOwner extends OperationManager {
         int freezeTime = 0;
         try {
             JSONObject payload = new JSONObject(operation.getPayLoad().toString());
-            String deviceReleaseTime = payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime);
-            String deviceFreezeTime = payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime);
-            if (!TextUtils.isEmpty(deviceReleaseTime)) {
-                releaseTime = Integer.parseInt(deviceReleaseTime);
-            }
-            if (!TextUtils.isEmpty(deviceFreezeTime)) {
-                freezeTime = Integer.parseInt(deviceFreezeTime);
-            }
-            Preference.
-                    putInt(getContext(), Constants.PreferenceCOSUProfile.FREEZE_TIME, freezeTime);
-            Preference.
-                    putInt(getContext(), Constants.PreferenceCOSUProfile.RELEASE_TIME, releaseTime);
+            if (payload.has(Constants.COSUProfilePolicy.deviceReleaseTime) && payload.has(Constants.COSUProfilePolicy.deviceFreezeTime)) {
+                String deviceReleaseTime = payload.getString(Constants.COSUProfilePolicy.deviceReleaseTime);
+                String deviceFreezeTime = payload.getString(Constants.COSUProfilePolicy.deviceFreezeTime);
+                if (!TextUtils.isEmpty(deviceReleaseTime)) {
+                    releaseTime = Integer.parseInt(deviceReleaseTime);
+                }
+                if (!TextUtils.isEmpty(deviceFreezeTime)) {
+                    freezeTime = Integer.parseInt(deviceFreezeTime);
+                }
+                Preference.
+                        putInt(getContext(), Constants.PreferenceCOSUProfile.FREEZE_TIME, freezeTime);
+                Preference.
+                        putInt(getContext(), Constants.PreferenceCOSUProfile.RELEASE_TIME, releaseTime);
 
-            if(!Preference.getBoolean(getContext(),Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)) {
-                Preference.putBoolean(getContext(), Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN, true);
-                KioskAlarmReceiver kioskAlarmReceiver = new KioskAlarmReceiver();
-                kioskAlarmReceiver.startAlarm(getContext());
+                if (!Preference.getBoolean(getContext(), Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)) {
+                    Preference.putBoolean(getContext(), Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN, true);
+                    KioskAlarmReceiver kioskAlarmReceiver = new KioskAlarmReceiver();
+                    kioskAlarmReceiver.startAlarm(getContext());
+                }
             }
-
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
 
