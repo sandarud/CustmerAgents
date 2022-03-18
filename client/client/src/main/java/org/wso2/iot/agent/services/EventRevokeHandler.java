@@ -43,26 +43,33 @@ public class EventRevokeHandler {
     }
 
     private void revokeGeoFenceEvent(int eventDefId) throws JSONException {
-        Set<String> geoFenceDataSet = Preference.getStringSet(context, Constants.GeoFence.FENCE_DATA);
-        for (String geoFenceData : geoFenceDataSet) {
-            int fenceId = new JSONObject(geoFenceData).getInt(Constants.GeoFence.FENCE_ID);
-            if (fenceId == eventDefId) {
-                geoFenceDataSet.remove(geoFenceData);
-                break;
+
+        Set<String> geoFenceDataSet = null;
+        if (Preference.getStringSet(context, Constants.GeoFence.FENCE_DATA) != null) {
+            geoFenceDataSet = Preference.getStringSet(context, Constants.GeoFence.FENCE_DATA);
+            for (String geoFenceData : geoFenceDataSet) {
+                int fenceId = new JSONObject(geoFenceData).getInt(Constants.GeoFence.FENCE_ID);
+                if (fenceId == eventDefId) {
+                    geoFenceDataSet.remove(geoFenceData);
+                    break;
+                }
             }
         }
-        Map<String, String> fenceEventMap = Preference.getStringMap(context, Constants.GeoFence.FENCE_EVENTS);
-        String eventKey = Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(eventDefId));
-        String fenceEvents = fenceEventMap.get(eventKey);
-        if (fenceEvents != null) {
-            fenceEventMap.remove(eventKey);
+        Map<String, String> fenceEventMap = null;
+        if (Preference.getStringMap(context, Constants.GeoFence.FENCE_EVENTS) != null) {
+            fenceEventMap = Preference.getStringMap(context, Constants.GeoFence.FENCE_EVENTS);
+            String eventKey = Constants.GeoFence.FENCE_ID_PREFIX.concat(Integer.toString(eventDefId));
+            String fenceEvents = fenceEventMap.get(eventKey);
+            if (fenceEvents != null) {
+                fenceEventMap.remove(eventKey);
+            }
         }
-        if (!fenceEventMap.isEmpty()) {
+        if (fenceEventMap!=null) {
             Preference.putStringMap(context, Constants.GeoFence.FENCE_EVENTS, fenceEventMap);
         } else {
             Preference.removePreference(context, Constants.GeoFence.FENCE_EVENTS);
         }
-        if (!geoFenceDataSet.isEmpty()) {
+        if (geoFenceDataSet!=null) {
             Preference.putStringSet(context, Constants.GeoFence.FENCE_DATA, geoFenceDataSet);
         } else {
             Preference.removePreference(context, Constants.GeoFence.FENCE_DATA);
