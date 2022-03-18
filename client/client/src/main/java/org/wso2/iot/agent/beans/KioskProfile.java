@@ -33,6 +33,7 @@ public class KioskProfile implements Serializable {
     private static final long serialVersionUID = 7127842716454532152L;
     private String cosuProfileRestrictionStartTime;
     private String cosuProfileRestrictionEndTime;
+    private String kioskPackageNames;
     private boolean isDeviceGlobalConfigEnabled;
     private DeviceGlobalConfigurations deviceGlobalConfigurations;
     private ArrayList<PerAppConfigurations> perAppConfigurations = new ArrayList<>();
@@ -76,6 +77,10 @@ public class KioskProfile implements Serializable {
         return deviceGlobalConfigurations;
     }
 
+    public String getKioskPackageNames() {
+        return kioskPackageNames;
+    }
+
     // Setter Methods
     public void setCosuProfileRestrictionStartTime(String cosuProfileRestrictionStartTime) {
         this.cosuProfileRestrictionStartTime = cosuProfileRestrictionStartTime;
@@ -87,6 +92,9 @@ public class KioskProfile implements Serializable {
 
     public void setDeviceGlobalConfigurations(DeviceGlobalConfigurations deviceGlobalConfigurations) {
         this.deviceGlobalConfigurations = deviceGlobalConfigurations;
+    }
+    public void setKioskPackageNames(String kioskPackageNames) {
+        this.kioskPackageNames = kioskPackageNames;
     }
 
     public static class UserAppConfigurations implements Serializable {

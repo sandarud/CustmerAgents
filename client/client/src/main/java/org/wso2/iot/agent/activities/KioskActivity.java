@@ -22,6 +22,9 @@
  */
 package org.wso2.iot.agent.activities;
 
+import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.admin.DevicePolicyManager;
@@ -56,7 +59,9 @@ import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.RequiresApi;
+
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
 import com.android.volley.Request;
@@ -68,8 +73,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
-import io.entgra.iot.agent.api.IEnrollmentService;
-import io.entgra.iot.agent.api.IResultCallback;
+
 import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -89,7 +93,6 @@ import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.GestureDispatchService;
-import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -110,8 +113,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
-import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.IResultCallback;
 
 public class KioskActivity extends Activity {
 

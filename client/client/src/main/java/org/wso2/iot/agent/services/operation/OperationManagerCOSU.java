@@ -675,6 +675,32 @@ public class OperationManagerCOSU extends OperationManager {
         Gson operationPayload = new Gson();
         KioskProfile kioskProfile = operationPayload.fromJson(operation.getPayLoad().toString(),
                 KioskProfile.class);
+        String appList = kioskProfile.getKioskPackageNames();
+        if (appList != null) {
+            String[] kioskAppList = appList.split(Constants.COMMA_SYMBOL);
+            Set<String> allowedKioskApps = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
+
+            for (String packageName : kioskAppList) {
+                if (packageName != null) {
+                    Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
+                    Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+                    allowedKioskApps.add(packageName);
+
+                    if (existingItems != null && !existingItems.isEmpty()) {
+                        existingItems.add(packageName);
+                        updatedItems.addAll(existingItems);
+                    } else {
+                        updatedItems.add(packageName);
+                    }
+                    getDevicePolicyManager().setLockTaskPackages(getCdmDeviceAdmin(),
+                            updatedItems.toArray(new String[0]));
+                    updatedItems.remove(Constants.AGENT_PACKAGE);
+                    Preference.putStringSet(context, Constants.KIOSK_ITEMS, updatedItems);
+                }
+                allowedKioskApps.remove(Constants.AGENT_PACKAGE);
+                Preference.putStringSet(context, Constants.KIOSK_APP_LIST_APPROVED, allowedKioskApps);
+            }
+        }
         int freezeTime = 0;
         int releaseTime = 0;
         if (!TextUtils.isEmpty(kioskProfile.getCosuProfileRestrictionStartTime())) {
