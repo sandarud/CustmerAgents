@@ -78,6 +78,7 @@ import java.io.IOException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
@@ -830,6 +831,11 @@ public class PolicyRevokeHandler {
             if ((payloadLockTime == lockDownTime) && (payloadReleaseTime == releaseTime) &&
                     Preference.getBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN)) {
                 Preference.putBoolean(context, Constants.PreferenceCOSUProfile.ENABLE_LOCKDOWN, false);
+            }
+            if (Preference.getStringSet(context, Constants.KIOSK_APP_LIST_APPROVED) != null) {
+                Set<String> existingItems = Preference.getStringSet(context, Constants.KIOSK_ITEMS);
+                Set<String> approvedItems = Preference.getStringSet(context, Constants.KIOSK_APP_LIST_APPROVED);
+                existingItems.removeAll(approvedItems);
             }
 
         } catch (JSONException e) {
