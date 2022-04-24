@@ -263,6 +263,8 @@ public class BackgroundActivity extends Activity {
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 if (Constants.OWNERSHIP_COSU
+                        .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) ||
+                    Constants.OWNERSHIP_DEDICATED
                         .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                     //Set lock task mode disabled before toggle it
                     Preference.putBoolean(this, Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
@@ -306,6 +308,8 @@ public class BackgroundActivity extends Activity {
 
     private void updateAppDrawer(String packageName) {
         if (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) ||
+            Constants.OWNERSHIP_DEDICATED
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             Set<String> updatedItems = new HashSet<>(Collections.singletonList(Constants.AGENT_PACKAGE));
             Set<String> existingItems = Preference.getStringSet(this, Constants.KIOSK_ITEMS);

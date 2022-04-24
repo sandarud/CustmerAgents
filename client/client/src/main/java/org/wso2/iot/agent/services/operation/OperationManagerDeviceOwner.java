@@ -37,6 +37,7 @@ import android.os.Bundle;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
@@ -96,6 +97,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
             String messageTitle = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TITLE);
             String messageText = inputData.getString(Constants.INTENT_EXTRA_MESSAGE_TEXT);
+            Toast.makeText(context,"Downer",Toast.LENGTH_LONG).show();
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
