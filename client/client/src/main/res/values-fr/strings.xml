@@ -437,10 +437,10 @@
     <string name="fair">Équitable</string>
     <string name="poor">Pauvres</string>
     <string name="unusable">Inutilisable</string>
-    <string name="default_web_client_id" translatable="false">Afficher les informations sur le réseau de l\'appareil</string>
     <string name="txt_local_data_message">" Afficher les informations sur le réseau de l'appareil"</string>
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">L\'appareil est en cours d\'inscription</string>
     <string name="dialog_device_ringing_title">sonnerie</string>
+    <string name="txt_offline_kiosk_exit">" Déverrouiller l'appareil"</string>
 </resources>

@@ -620,12 +620,26 @@ public class DeviceInfoPayload {
             }
         }
 
-        if (!Preference.hasPreferenceKey(context, Constants.OFFLINE_UNREGISTER_KEY)) {
+        if (Preference.hasPreferenceKey(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED) &&
+                Preference.getBoolean(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED)) {
             String randomKey = RandomStringUtils.randomAlphanumeric(8);
             Preference.putString(context, Constants.OFFLINE_UNREGISTER_KEY, randomKey);
             property = new Device.Property();
             property.setName(Constants.OFFLINE_UNREGISTER_KEY);
             property.setValue(randomKey);
+            properties.add(property);
+            Preference.putBoolean(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED, false);
+        } else if (!Preference.hasPreferenceKey(context, Constants.OFFLINE_UNREGISTER_KEY)) {
+            String randomKey = RandomStringUtils.randomAlphanumeric(8);
+            Preference.putString(context, Constants.OFFLINE_UNREGISTER_KEY, randomKey);
+            property = new Device.Property();
+            property.setName(Constants.OFFLINE_UNREGISTER_KEY);
+            property.setValue(randomKey);
+            properties.add(property);
+        } else {
+            property = new Device.Property();
+            property.setName(Constants.OFFLINE_UNREGISTER_KEY);
+            property.setValue(Preference.getString(context, Constants.OFFLINE_UNREGISTER_KEY));
             properties.add(property);
         }
 

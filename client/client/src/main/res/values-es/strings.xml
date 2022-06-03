@@ -443,5 +443,6 @@
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">El dispositivo se está inscribiendo</string>
     <string name="dialog_device_ringing_title">El sonar</string>
+    <string name="txt_offline_kiosk_exit">Desbloquear dispositivo</string>
 
 </resources>

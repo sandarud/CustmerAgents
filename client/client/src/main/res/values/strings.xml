@@ -339,6 +339,7 @@
     <string name="txt_change_pin_message">Click here to change PIN code</string>
     <string name="txt_unregistration">Unregister</string>
     <string name="txt_offline_unregistration">Please enter offline unregister KEY</string>
+    <string name="txt_offline_kiosk_exit">Unlock Device</string>
     <string name="txt_unregistration_message">Click here to unregister device</string>
     <string name="txt_agent_version">Agent Version</string>
     <string name="txt_never">Never synced. Tap here to sync.</string>
