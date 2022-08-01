@@ -129,8 +129,11 @@ public class AgentStartupReceiver extends BroadcastReceiver {
                 lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(lockIntent);
             }
+//            OWNERSHIP_DEDICATED
             if (Constants.OWNERSHIP_COSU
-                    .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                    .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) ||
+                    Constants.OWNERSHIP_DEDICATED
+                            .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
                 Preference.putBoolean(context.getApplicationContext(), Constants.AGENT_FRESH_START, true);
                 Intent i = new Intent(context, SplashActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

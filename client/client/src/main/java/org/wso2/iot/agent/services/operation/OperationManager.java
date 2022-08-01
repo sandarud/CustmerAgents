@@ -69,6 +69,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
+import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
@@ -1986,7 +1987,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (Preference.getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
                 .equals(Constants.OWNERSHIP_COSU) || Preference
                 .getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
-                .equals(Constants.OWNERSHIP_COPE)) {
+                .equals(Constants.OWNERSHIP_COPE) || Preference
+                .getString(getContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
+                .equals(Constants.OWNERSHIP_DEDICATED)) {
             Intent intent = new Intent(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
             context.sendBroadcast(intent);
         }
@@ -2967,7 +2970,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public void displayNotification(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         try {
-
+            Toast.makeText(context,"Omanager",Toast.LENGTH_LONG).show();
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);

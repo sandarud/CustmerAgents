@@ -67,23 +67,28 @@ public class KioskRestrictionActivity extends Activity {
         }
 
         TextView textViewWipeData = this.findViewById(R.id.textViewWipeData);
-        if (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)
-                .equals(Constants.OWNERSHIP_COSU) && Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
-            textViewWipeData.setVisibility(View.VISIBLE);
-            textViewWipeData.setOnClickListener(view -> new AlertDialog.Builder(KioskRestrictionActivity.this)
-                    .setTitle(getString(R.string.app_name))
-                    .setMessage(R.string.wipe_confirmation)
-                    .setPositiveButton(android.R.string.yes, (dialog, whichButton) -> {
-                        DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                                getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                            devicePolicyManager.
-                                    wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
-                                            DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
-                        }
-                    })
-                    .setNegativeButton(android.R.string.no, null)
-                    .show());
+        if ((Constants.OWNERSHIP_COSU).equals
+                (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) ||
+                (Constants.OWNERSHIP_COSU).equals
+                        (Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+            if (Constants.DISPLAY_WIPE_DEVICE_BUTTON) {
+                textViewWipeData.setVisibility(View.VISIBLE);
+                textViewWipeData.setOnClickListener(view -> new AlertDialog.Builder(KioskRestrictionActivity.this)
+                        .setTitle(getString(R.string.app_name))
+                        .setMessage(R.string.wipe_confirmation)
+                        .setPositiveButton(android.R.string.yes, (dialog, whichButton) -> {
+                            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                                    getApplicationContext().getSystemService(Context.DEVICE_POLICY_SERVICE);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                devicePolicyManager.
+                                        wipeData(DevicePolicyManager.WIPE_EXTERNAL_STORAGE |
+                                                DevicePolicyManager.WIPE_RESET_PROTECTION_DATA);
+                            }
+                        })
+                        .setNegativeButton(android.R.string.no, null)
+                        .show());
+            }
+
         }
     }
 

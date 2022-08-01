@@ -42,6 +42,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
@@ -52,6 +53,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -126,14 +128,14 @@ public class KioskActivity extends Activity {
     private static InputStreamVolleyRequest volleyDownloadRequest;
     private final Set<String> primaryUserApps = new HashSet<>();
     private ResponseReceiver receiver;
-    private ImageView imageViewBatteryPlugged;
+    private ImageView imageViewBatteryPlugged,imageViewBrightness;
     private TextView textViewNoApps;
     private TextView textViewTime;
     private TextView textViewDate;
     private TextView textViewInitializingMsg;
     private TextView textViewBattery;
     private ProgressBar progressBarDeviceInitializing;
-    private int kioskExit;
+    private int kioskExit, offlineKioskExit;
     private GridView gridView;
     private AppDrawerAdapter appDrawerAdapter;
     private int brightness = 0;
@@ -226,6 +228,7 @@ public class KioskActivity extends Activity {
         textViewBattery = findViewById(R.id.textViewBattery);
         textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
         imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
+        imageViewBrightness = findViewById(R.id.brightness);
         /*
          * Event on which user clicks sign in to login as kiosk multi user.
          */
@@ -274,6 +277,24 @@ public class KioskActivity extends Activity {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         stopLockTask();
                         Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
+                    }
+                }
+            });
+        }
+        if (Constants.COSU_OFFLINE_EXIT) {
+            imageViewBrightness.setOnClickListener(v -> {
+                Toast.makeText(getApplicationContext(), Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE), Toast.LENGTH_LONG).show();
+
+                if (Preference.getBoolean(KioskActivity.this, Constants.PreferenceFlag.REGISTERED)) {
+
+                    Toast.makeText(getApplicationContext(), "Invalid unregister KEY", Toast.LENGTH_LONG).show();
+
+                    offlineKioskExit++;
+                    if (offlineKioskExit == 7) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            offlineUnlock();
+                            offlineKioskExit = 0;
+                        }
                     }
                 }
             });
@@ -383,6 +404,33 @@ public class KioskActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(this)) {
             Intent permissionIntent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
             startActivityForResult(permissionIntent, Constants.WRITE_SETTINGS_REQUEST_CODE);
+        }
+    }
+
+    private void offlineUnlock() {
+        if (Preference.hasPreferenceKey(this, Constants.OFFLINE_UNREGISTER_KEY)){
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle(getResources().getString(R.string.txt_offline_unregistration));
+
+            final EditText inputKey = new EditText(this);
+            inputKey.setInputType(InputType.TYPE_CLASS_TEXT);
+            builder.setView(inputKey);
+            builder.setPositiveButton(getResources().getString(R.string.txt_offline_kiosk_exit), (dialog, which) -> {
+                String dd = inputKey.getText().toString();
+
+                if (dd.equals(Preference.getString(getApplicationContext(), Constants.OFFLINE_UNREGISTER_KEY))) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
+                    }
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED, true);
+
+                } else {
+                    Toast.makeText(getApplicationContext(), "Invalid unregister KEY", Toast.LENGTH_LONG).show();
+                }
+            });
+            builder.setNegativeButton(getResources().getString(R.string.button_cancel), (dialog, which) -> dialog.cancel());
+            builder.show();
         }
     }
 

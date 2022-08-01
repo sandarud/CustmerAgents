@@ -176,6 +176,8 @@ public class Constants {
 
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
     public static final boolean COSU_SECRET_EXIT = BuildConfig.COSU_SECRET_EXIT;
+    public static final boolean COSU_OFFLINE_EXIT = BuildConfig.COSU_OFFLINE_EXIT;
+
     public static final String KIOSK_APP_DOWNLOAD_URL = "kioskAppDownlaodUrl";
     public static final String KIOSK_APP_PACKAGE_NAME = "kioskAppPackageName";
     public static final String AGENT_FRESH_START = "agentFreshStart";
@@ -1050,6 +1052,7 @@ public class Constants {
         public static final String NOTIFICATION_ID = "notification_id";
         public static final String NOTIFICATION_TITLE = "notification_title";
         public static final String NOTIFICATION_MESSAGE = "notification_message";
+        public static final String OFFLINE_KIOSK_EXIT_USED = "OFFLINE_KIOSK_EXIT_USED";
 
         private PreferenceCOSUProfile() {
             throw new AssertionError();
