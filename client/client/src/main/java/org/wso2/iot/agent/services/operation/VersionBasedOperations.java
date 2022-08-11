@@ -69,6 +69,13 @@ public interface VersionBasedOperations {
     void clearPassword(Operation operation);
 
     /**
+     * Remove device account.
+     *
+     * @param operation - Operation object.
+     */
+    void accountRemove(Operation operation) throws AndroidAgentException;
+
+    /**
      * Install application/bundle.
      *
      * @param operation - Operation object.
