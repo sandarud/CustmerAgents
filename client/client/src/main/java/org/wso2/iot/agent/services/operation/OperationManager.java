@@ -22,7 +22,16 @@
  */
 package org.wso2.iot.agent.services.operation;
 
+import static android.content.Context.ACCOUNT_SERVICE;
+import static android.content.Context.INPUT_METHOD_SERVICE;
+import static android.content.Context.WINDOW_SERVICE;
+import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
+
 import android.Manifest;
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.accounts.AuthenticatorException;
+import android.accounts.OperationCanceledException;
 import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
@@ -2555,6 +2564,90 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             operation.setOperationResponse("Error in parsing APPLICATION payload.");
             getResultBuilder().build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
+    /**
+     * Remove account.
+     *
+     * @param operation - Operation object.
+     */
+    public void accountRemove(Operation operation) throws AndroidAgentException {
+        if (Constants.DEBUG_MODE_ENABLED) {
+            Log.d(TAG, "removeAccount started. Payload - " +operation.getPayLoad().toString());
+        }
+        JSONObject appData;
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        if (accountManager != null) {
+            try {
+                Boolean isRemoved;
+                Bundle bundle;
+                appData = new JSONObject(operation.getPayLoad().toString());
+                Account accountForRemove = new Account(appData.getString(Constants.DEVICE_ACCOUNT_NAME),
+                        appData.getString(Constants.DEVICE_ACCOUNT_TYPE));
+                //check accountForRemove is available in a device account list
+                Account[] accounts = accountManager.getAccounts();
+                boolean hasAccount = false;
+                for (Account account : accounts) {
+                    if (account.equals(accountForRemove))
+                    {
+                        hasAccount = true;
+                        break;
+                    }
+                }
+                if (hasAccount) {
+                    //check device in device owner or profile owner type
+                    if (CommonUtils.isDeviceOrProfileOwner(context)) {
+                        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) {
+                            bundle = accountManager.removeAccount(accountForRemove, null, null, null).getResult();
+                            accountManager.removeAccount(accountForRemove, null, null, null);
+                            isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
+                        } else {
+                            isRemoved = accountManager.removeAccount(accountForRemove, null, null).getResult();
+                        }
+                        //check device removed account or not
+                        if (isRemoved) {
+                            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                            operation.setOperationResponse(appData.toString());
+                        } else {
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                            operation.setOperationResponse("Error in removing account, not removed.");
+                        }
+                        resultBuilder.build(operation);
+                        if (Constants.DEBUG_MODE_ENABLED) {
+                            Log.d(TAG, "Status of removing account : " + operation.getStatus());
+                        }
+                    } else {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse("This device ownership type not supported for remove account.");
+                        resultBuilder.build(operation);
+                    }
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Account not found in device.");
+                    resultBuilder.build(operation);
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in processing result payload.");
+                resultBuilder.build(operation);
+                throw new AndroidAgentException("Invalid JSON format.", e);
+            } catch (OperationCanceledException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in operation canceled exception.");
+                resultBuilder.build(operation);
+                throw new AndroidAgentException("Operation Canceled Exception.", e);
+            } catch (AuthenticatorException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in authenticator.");
+                resultBuilder.build(operation);
+                throw new AndroidAgentException("Invalid authenticator data.", e);
+            } catch (IOException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in IOException.");
+                resultBuilder.build(operation);
+                throw new AndroidAgentException("IOException.", e);
+            }
         }
     }
 

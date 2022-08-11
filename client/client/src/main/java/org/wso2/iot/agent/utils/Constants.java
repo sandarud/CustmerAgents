@@ -147,6 +147,10 @@ public class Constants {
     public static final String SERVER_FILE="serverFile";
     public static final String LOCAL_FILE="localFile";
 
+    // This is used to remove account
+    public static final String DEVICE_ACCOUNT_NAME="name";
+    public static final String DEVICE_ACCOUNT_TYPE="type";
+
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
     public static final boolean HIDE_LOGIN_UI = BuildConfig.HIDE_LOGIN_UI;
@@ -478,6 +482,7 @@ public class Constants {
         public static final String DEVICE_INFO = "DEVICE_INFO";
         public static final String ENTERPRISE_WIPE = "ENTERPRISE_WIPE";
         public static final String CLEAR_PASSWORD = "CLEAR_PASSWORD";
+        public static final String REMOVE_ACCOUNT = "REMOVE_ACCOUNT";
         public static final String WIPE_DATA = "WIPE_DATA";
         public static final String APPLICATION_LIST = "APPLICATION_LIST";
         public static final String APP_USAGE = "APP_USAGE";

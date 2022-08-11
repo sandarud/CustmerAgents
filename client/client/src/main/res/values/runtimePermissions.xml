@@ -7,6 +7,8 @@
         <item>android.permission.READ_CONTACTS</item>
         <item>android.permission.WRITE_CONTACTS</item>
         <item>android.permission.GET_ACCOUNTS</item>
+        <item>android.permission.AUTHENTICATE_ACCOUNTS</item>
+        <item>android.permission.MANAGE_ACCOUNTS</item>
         <item>android.permission.ACCESS_FINE_LOCATION</item>
         <item>android.permission.ACCESS_COARSE_LOCATION</item>
         <item>android.permission.RECORD_AUDIO</item>
