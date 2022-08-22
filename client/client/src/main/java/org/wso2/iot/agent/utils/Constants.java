@@ -1117,6 +1117,7 @@ public class Constants {
         public static final String KIOSK_VISIBLE_APP_LIST = "kioskVisibleAppList";
         public static final String IDENTITY = "identity";
         public static final String PRIMARY_USER = "primaryUser";
+        public static final String KIOSK_DEVICE_INFO = "kioskDeviceInfo";
 
         private COSUProfilePolicy() {
             throw new AssertionError();

@@ -55,6 +55,7 @@ import android.webkit.CookieManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -142,9 +143,8 @@ public class KioskActivity extends Activity {
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
     private Button btnKioskMultiUserSignIn;
-    private Button btnKioskDeviceInfo;
+    private ImageButton btnKioskDeviceInfo;
     private KioskProfile kioskProfile;
-    private DeviceDataLocal deviceDataLocal;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Handler idleTimerHandler;
     private String singleModeApplication = null;
@@ -237,6 +237,7 @@ public class KioskActivity extends Activity {
         btnKioskDeviceInfo = findViewById(R.id.btnKioskDeviceInfo);
         btnKioskDeviceInfo.setOnClickListener(v -> {
             Intent intentDeviceInfo = new Intent(KioskActivity.this, DisplayDeviceInfoActivity.class);
+            intentDeviceInfo.putExtra(Constants.COSUProfilePolicy.KIOSK_DEVICE_INFO, DisplayDeviceInfoActivity.class.getSimpleName());
             startActivity(intentDeviceInfo);
         });
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
@@ -1234,20 +1235,16 @@ public class KioskActivity extends Activity {
     }
 
     /**
-     * Check if kiosk network data is enabled through Kiosk Profile.
-     *
-     * @return boolean if kiosk network data enabled or not
+     * Check if kiosk device info is enabled through Kiosk Profile.
      */
-    private boolean provisionNetworkData() {
+    private void provisionNetworkData() {
         if (kioskProfile != null) {
             if (kioskProfile.getDeviceGlobalConfigurations() != null) {
                 if (kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo()){
                     btnKioskDeviceInfo.setVisibility(View.VISIBLE);
-                    return kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo();
                 }
             }
         }
-        return false;
     }
 
     /**

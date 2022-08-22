@@ -24,7 +24,9 @@
 package org.wso2.iot.agent.adapters;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,7 +38,10 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.DeviceDataLocal;
+import org.wso2.iot.agent.activities.DisplayDeviceInfoActivity;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
+import org.wso2.iot.agent.utils.Constants;
 
 import java.util.List;
 
@@ -49,6 +54,7 @@ public class DeviceInfoRecycleViewAdapter
     private final List<DeviceInfoHolder> mData;
     private final LayoutInflater mInflater;
     private final Context context;
+    private Bundle extras;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
         this.mInflater = LayoutInflater.from(context);
@@ -96,7 +102,22 @@ public class DeviceInfoRecycleViewAdapter
 
         @Override
         public void onClick(View view) {
+            int itemPosition = this.getLayoutPosition();
+            if (itemPosition == getItemCount()-1) {//assume last item always be advance info
+                Intent intentDeviceInfo = new Intent(context, DeviceDataLocal.class);
+                if (extras!=null) {
+                    String intentData = extras.getString(Constants.COSUProfilePolicy.KIOSK_DEVICE_INFO);
+                    if (intentData != null && intentData.equals(DisplayDeviceInfoActivity.class.getSimpleName())) {
+                        intentDeviceInfo.putExtra(Constants.COSUProfilePolicy.KIOSK_DEVICE_INFO, DeviceDataLocal.class.getSimpleName());
+                    }
+                }
+                context.startActivity(intentDeviceInfo);
+            }
         }
+    }
+
+    public void setExtraBundle(Bundle bundle){
+        extras = bundle;
     }
 
 }
