@@ -596,11 +596,17 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // DISCLAIMER_ENABLED: Show disclaimer activity before start registrations.
             buildConfigField "boolean", "DISCLAIMER_ENABLED", "true"
-            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
-            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
-            buildConfigField "String", "DEFAULT_USERNAME", "null"
-            buildConfigField "String", "DEFAULT_TENANT", "null"
-            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+//            buildConfigField "String", "DEFAULT_OWNERSHIP", "null"
+//            buildConfigField "String", "DEFAULT_HOSTNAME", "null"
+//            buildConfigField "String", "DEFAULT_USERNAME", "null"
+//            buildConfigField "String", "DEFAULT_TENANT", "null"
+//            buildConfigField "String", "DEFAULT_PASSWORD", "null"
+
+            buildConfigField "String", "DEFAULT_OWNERSHIP", "\"COSU\""
+            buildConfigField "String", "DEFAULT_HOSTNAME", "\"http://192.168.8.209:8280\""
+            buildConfigField "String", "DEFAULT_USERNAME", "\"admin\""
+            buildConfigField "String", "DEFAULT_TENANT", "\"carbon.super\""
+            buildConfigField "String", "DEFAULT_PASSWORD", "\"admin\""
 
             // This will allow to use one of below property as Device ID.
             // Allowed properties are: ANDROID_ID, SERIAL, IMEI, IMSI, WIFI_MAC, BLUETOOTH_MAC

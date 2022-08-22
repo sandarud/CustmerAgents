@@ -430,6 +430,7 @@
     <string name="title_geofence_exit">Sorti de la clôture géographique</string>
     <string name="msg_geofence_exit">Vous êtes sorti d\'une clôture géographique</string>
     <string name="txt_device_info_local">Device Information Local</string>
+    <string name="txt_advance_info">Advance Info</string>
     <string name="txt_none">Rien</string>
     <string name="no_signal">Pas de signal</string>
     <string name="exelent">Excellent</string>

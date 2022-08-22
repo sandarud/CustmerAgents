@@ -27,6 +27,7 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.os.Build;
@@ -35,6 +36,7 @@ import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -56,6 +58,7 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
 import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.text.SimpleDateFormat;
@@ -76,6 +79,7 @@ public class DisplayDeviceInfoActivity extends Activity {
     private DeviceState deviceState;
     private String subscriberId;
     private DeviceInfo deviceInfo;
+    private Button btnNetworkInfo;
 
     /**
      * Enum for Usage type
@@ -119,6 +123,12 @@ public class DisplayDeviceInfoActivity extends Activity {
         LinearLayout usageTitle = findViewById(R.id.usageTitle);
         LinearLayout usageData = findViewById(R.id.usageValues);
         usageNotSupportMessageLayout.setVisibility(View.GONE);
+
+        btnNetworkInfo = findViewById(R.id.btnNetworkInfo);
+        btnNetworkInfo.setOnClickListener(v -> {
+            Intent intentDeviceInfo = new Intent(DisplayDeviceInfoActivity.this, DeviceDataLocal.class);
+            startActivity(intentDeviceInfo);
+        });
 
         TelephonyManager telephonyManager = (TelephonyManager) getSystemService(Context.TELEPHONY_SERVICE);
         if (telephonyManager == null) {

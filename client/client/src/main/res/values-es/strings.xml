@@ -431,6 +431,7 @@
     <string name="title_geofence_exit">Salió de la valla geográfica</string>
     <string name="msg_geofence_exit">Has salido de una valla geográfica</string>
     <string name="txt_device_info_local">Device Information Local</string>
+    <string name="txt_advance_info">Advance Info</string>
     <string name="txt_none">Ninguno</string>
     <string name="no_signal">Sin señal</string>
     <string name="exelent">Excelente</string>

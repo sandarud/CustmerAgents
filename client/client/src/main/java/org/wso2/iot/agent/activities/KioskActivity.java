@@ -142,7 +142,9 @@ public class KioskActivity extends Activity {
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
     private Button btnKioskMultiUserSignIn;
+    private Button btnKioskDeviceInfo;
     private KioskProfile kioskProfile;
+    private DeviceDataLocal deviceDataLocal;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Handler idleTimerHandler;
     private String singleModeApplication = null;
@@ -232,6 +234,11 @@ public class KioskActivity extends Activity {
         /*
          * Event on which user clicks sign in to login as kiosk multi user.
          */
+        btnKioskDeviceInfo = findViewById(R.id.btnKioskDeviceInfo);
+        btnKioskDeviceInfo.setOnClickListener(v -> {
+            Intent intentDeviceInfo = new Intent(KioskActivity.this, DisplayDeviceInfoActivity.class);
+            startActivity(intentDeviceInfo);
+        });
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
         btnKioskMultiUserSignIn.setOnClickListener(v -> {
             Intent intent1 = new Intent(KioskActivity.this, KioskMultipleUserAuthenticationActivity.class);
@@ -457,6 +464,7 @@ public class KioskActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     provisionSingleModeApp();
                     provisionKioskMultiUser();
+                    provisionNetworkData();
                 }
                 if (kioskProfile.isDeviceGlobalConfigEnabled()) {
                     if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
@@ -488,6 +496,7 @@ public class KioskActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             loadDefaultTheme();
         }
+        btnKioskDeviceInfo.setVisibility(View.GONE);
         btnKioskMultiUserSignIn.setVisibility(View.GONE);
         primaryUserApps.clear();
         if (!TextUtils.isEmpty(singleModeApplication)) {
@@ -1222,6 +1231,23 @@ public class KioskActivity extends Activity {
                 btnKioskMultiUserSignIn.setVisibility(View.VISIBLE);
             }
         }
+    }
+
+    /**
+     * Check if kiosk network data is enabled through Kiosk Profile.
+     *
+     * @return boolean if kiosk network data enabled or not
+     */
+    private boolean provisionNetworkData() {
+        if (kioskProfile != null) {
+            if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+                if (kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo()){
+                    btnKioskDeviceInfo.setVisibility(View.VISIBLE);
+                    return kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo();
+                }
+            }
+        }
+        return false;
     }
 
     /**

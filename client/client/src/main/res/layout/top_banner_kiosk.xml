@@ -139,6 +139,19 @@
                         </LinearLayout>
 
                         <Button
+                            android:id="@+id/btnKioskDeviceInfo"
+                            android:textColor="@color/white"
+                            android:layout_marginRight="10dp"
+                            android:layout_width="65dp"
+                            android:layout_height="35dp"
+                            android:layout_gravity="right"
+                            android:layout_alignParentEnd="true"
+                            android:background="@drawable/btn_prominent"
+                            android:text="Info"
+                            android:textSize="12sp"
+                            android:visibility="gone"/>
+
+                        <Button
                                 android:id="@+id/btnKioskMultiUserSignIn"
                                 android:textColor="@color/white"
                                 android:layout_marginRight="10dp"
@@ -149,7 +162,7 @@
                                 android:background="@drawable/btn_prominent"
                                 android:text="@string/btn_sign_in"
                                 android:textSize="12sp"
-                                android:visibility="invisible"/>
+                                android:visibility="gone"/>
 
                     </LinearLayout>
 
