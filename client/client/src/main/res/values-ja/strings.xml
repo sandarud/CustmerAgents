@@ -415,7 +415,6 @@
     <string name="msg_geofence_exit">ジオフェンスを出ました</string>
     <string name="btn_acknowledged">"認めた "</string>
     <string name="txt_device_info_local">Device Information Local</string>
-    <string name="txt_advance_info">Advance Info</string>
     <string name="txt_none">なし</string>
     <string name="no_signal">信号なし</string>
     <string name="exelent">優秀な</string>
