@@ -2,6 +2,7 @@ package org.wso2.iot.agent.activities;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
+import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -40,6 +41,7 @@ import android.telephony.SignalStrength;
 import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.ImageView;
@@ -124,6 +126,10 @@ public class DeviceDataLocal extends AppCompatActivity {
         textViewLastSync = findViewById(R.id.textViewLastSync);
         imageViewRefresh = findViewById(R.id.imageViewRefresh);
         Bundle extras = getIntent().getExtras();
+
+        NestedScrollView scrollView = findViewById(R.id.deviceDataLoalScrollView);
+        scrollView.setFocusableInTouchMode(true);
+        scrollView.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
 
         getWifiStrength();
         wifiStrength.setText(Integer.toString(getWifiStrength()));
