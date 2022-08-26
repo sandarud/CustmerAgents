@@ -138,6 +138,14 @@
                                 android:orientation="horizontal">
                         </LinearLayout>
 
+                        <ImageButton
+                            android:id="@+id/btnKioskDeviceInfo"
+                            android:layout_width="35dp"
+                            android:layout_height="35dp"
+                            android:layout_marginEnd="10dp"
+                            android:background="@drawable/device_info"
+                            android:visibility="visible"/>
+
                         <Button
                                 android:id="@+id/btnKioskMultiUserSignIn"
                                 android:textColor="@color/white"
@@ -149,7 +157,7 @@
                                 android:background="@drawable/btn_prominent"
                                 android:text="@string/btn_sign_in"
                                 android:textSize="12sp"
-                                android:visibility="invisible"/>
+                                android:visibility="gone"/>
 
                     </LinearLayout>
 

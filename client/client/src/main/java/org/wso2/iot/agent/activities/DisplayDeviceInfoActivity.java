@@ -27,6 +27,7 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.os.Build;
@@ -35,6 +36,7 @@ import android.telephony.TelephonyManager;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -56,6 +58,7 @@ import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.beans.DeviceInfoHolder;
 import org.wso2.iot.agent.utils.CommonUtils;
+import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.text.SimpleDateFormat;
@@ -76,6 +79,7 @@ public class DisplayDeviceInfoActivity extends Activity {
     private DeviceState deviceState;
     private String subscriberId;
     private DeviceInfo deviceInfo;
+    private Bundle bundle;
 
     /**
      * Enum for Usage type
@@ -90,6 +94,7 @@ public class DisplayDeviceInfoActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
+        bundle = getIntent().getExtras();
         //set focus scrollbar to up on Create
         deviceInfo = new DeviceInfo(this);
         NestedScrollView scrollView = findViewById(R.id.deviceInfoScrollView);
@@ -277,6 +282,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         itemList.add(new DeviceInfoHolder(R.drawable.unlock_100, "Root", deviceInfo.isRooted() ? getResources().getString(R.string.rooted) : getResources().getString(R.string.not_rooted)));
         itemList.add(new DeviceInfoHolder(R.drawable.encrypt_96, "Encryption Enable",
                 deviceInfo.isEncryptionEnabled() ? getResources().getString(R.string.yes) : getResources().getString(R.string.no)));
+        itemList.add(new DeviceInfoHolder(R.drawable.advance_info, "Advance Information", ""));
     }
 
     /**
@@ -290,6 +296,7 @@ public class DisplayDeviceInfoActivity extends Activity {
         linearLayoutManager.setOrientation(RecyclerView.VERTICAL);
         recyclerView.setNestedScrollingEnabled(false);
         recyclerView.setLayoutManager(linearLayoutManager);
+        deviceInfoRecycleViewAdapter.setExtraBundle(bundle);// for inside adapter use
         recyclerView.setAdapter(deviceInfoRecycleViewAdapter);
         DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(recyclerView.getContext(),
                 linearLayoutManager.getOrientation());
