@@ -291,12 +291,7 @@ public class KioskActivity extends Activity {
         }
         if (Constants.COSU_OFFLINE_EXIT) {
             imageViewBrightness.setOnClickListener(v -> {
-                Toast.makeText(getApplicationContext(), Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE), Toast.LENGTH_LONG).show();
-
                 if (Preference.getBoolean(KioskActivity.this, Constants.PreferenceFlag.REGISTERED)) {
-
-                    Toast.makeText(getApplicationContext(), "Invalid unregister KEY", Toast.LENGTH_LONG).show();
-
                     offlineKioskExit++;
                     if (offlineKioskExit == 7) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
