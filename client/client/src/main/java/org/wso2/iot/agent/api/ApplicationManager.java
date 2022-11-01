@@ -401,7 +401,7 @@ public class ApplicationManager {
         }
     }
 
-    private static IntentSender createIntentSender(Context context, String action, int sessionId, String packageName) {
+    public static IntentSender createIntentSender(Context context, String action, int sessionId, String packageName) {
         Intent intent = new Intent(context, ApplicationStateReceiver.class);
         intent.setAction(action);
         intent.putExtra(Constants.OPERATION_ID, sessionId);

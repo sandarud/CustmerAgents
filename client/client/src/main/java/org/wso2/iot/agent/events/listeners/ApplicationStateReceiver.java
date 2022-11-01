@@ -34,9 +34,11 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.ApplicationStateListenerService;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -61,7 +63,19 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             return;
         }
 
-        if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
+        if (Constants.ALTERNATE_APP_INSTALL_RESULT_ACTION.equals(intent.getAction())
+                && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
+            Bundle extras = intent.getExtras();
+            if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
+                int operationId = Preference.getInt(context, Constants
+                        .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+                AlternateAppInstall appInstall = AlternateAppInstaller.getByID(context, String
+                        .valueOf(operationId));
+                AlternateAppInstaller.updateProgress(context, appInstall.getId(), Constants
+                        .AppState.INSTALLATION_TRIGGERED, Constants.AppState.INSTALLED);
+            }
+            notifyServer(context);
+        } else if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Log.i(TAG, "Silent app install result received");
             Bundle extras = intent.getExtras();

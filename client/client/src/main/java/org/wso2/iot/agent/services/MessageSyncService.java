@@ -52,6 +52,7 @@ import org.wso2.iot.agent.activities.AuthenticationActivity;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.ShellExecutor;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.AppInstallRequest;
 import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.Operation;
@@ -61,6 +62,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.operation.OperationManagerCOSU;
 import org.wso2.iot.agent.services.operation.OperationManagerDeviceOwner;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -606,6 +608,50 @@ public class MessageSyncService extends Service implements APIResultCallBack {
                 }
                 replyPayload.add(fileDownload);
                 Preference.removePreference(this, Constants.FileTransfer.FILE_DOWNLOAD_ID);
+            }
+
+            int operationId = Preference.getInt(this, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+            if (operationId > 0) {
+                AlternateAppInstall appInstall = AlternateAppInstaller
+                        .getByID(getApplicationContext(), String.valueOf(operationId));
+                String progressToSend = appInstall.getProgress();
+                Operation alternateInstallOp = new Operation();
+                alternateInstallOp.setCode(Constants.Operation.APP_ALTERNATE_INSTALL);
+                alternateInstallOp.setId(operationId);
+                if (Constants.AppState.INSTALLED.equals(appInstall.getOperationState())) {
+                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    Preference.removePreference(this, Constants
+                            .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+                    AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
+                } else if (Constants.AppState.DOWNLOAD_FAILED.equals(appInstall.getOperationState())
+                        || Constants.AppState.INSTALL_FAILED.equals(appInstall.getOperationState())) {
+                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    Preference.removePreference(this, Constants
+                            .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+                    AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
+                } else {
+                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                    appInstall.setProgress(""); // To avoid sending already sent progress.
+                    AlternateAppInstaller.updateProgress(getApplicationContext(), appInstall);
+                }
+
+                alternateInstallOp.setEnabled(true);
+                if (replyPayload == null) {
+                    replyPayload = new ArrayList<>();
+                }
+                if (progressToSend != null && progressToSend.contains(Constants.APP_LIST_SEPARATOR)) {
+                    String[] responses = progressToSend.split(Constants.APP_LIST_SEPARATOR);
+                    for (String response : responses) {
+                        Operation operation = (Operation) alternateInstallOp.clone();
+                        operation.setOperationResponse(response);
+                        replyPayload.add(operation);
+                    }
+
+                } else {
+                    alternateInstallOp.setOperationResponse(progressToSend);
+                    replyPayload.add(alternateInstallOp);
+                }
+
             }
 
             if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag

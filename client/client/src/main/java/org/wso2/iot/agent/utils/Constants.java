@@ -324,6 +324,7 @@ public class Constants {
     public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
     public static final String IS_PRIORITIZED_NOTIFICATION_AVAILABLE = "IS_PRIORITIZED_NOTIFICATION_AVAILABLE";
     public static final String ALLOWED_APP_LIST = "ALLOWED_APP_LIST";
+    public static final String APP_LIST_SEPARATOR = "<br>";
 
     /**
      * Device certificates.
@@ -499,6 +500,7 @@ public class Constants {
         public static final String UNMANAGED_APP_UNINSTALL = "UNMANAGED_APP_UNINSTALL";
         public static final String CLEAR_APPLICATION_DATA = "CLEAR_APPLICATION_DATA";
         public static final String UPDATE_APPLICATION = "UPDATE_APPLICATION";
+        public static final String APP_ALTERNATE_INSTALL = "APP_ALTERNATE_INSTALL";
         public static final String BLACKLIST_APPLICATIONS = "BLACKLIST_APPLICATIONS";
         public static final String ENCRYPT_STORAGE = "ENCRYPT_STORAGE";
         public static final String DEVICE_RING = "DEVICE_RING";
@@ -1026,6 +1028,9 @@ public class Constants {
         public static final String ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION = "ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION";
         public static final String ACCOUNT_RESTRICTION_PAYLOAD = "ACCOUNT_RESTRICTION_PAYLOAD";
 
+        public static final String APP_ALTERNATE_INSTALL_QUEUE = "APP_ALTERNATE_INSTALL_QUEUE";
+        public static final String APP_ALTERNATE_INSTALL_OPERATION = "APP_ALTERNATE_INSTALL_OPERATION";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -1037,11 +1042,13 @@ public class Constants {
         }
 
         public static final String DOWNLOAD_STARTED = "DOWNLOAD_STARTED";
+        public static final String DOWNLOADING = "DOWNLOADING";
         public static final String DOWNLOAD_RETRY = "DOWNLOAD_RETRY";
         public static final String DOWNLOAD_COMPLETED = "DOWNLOAD_COMPLETED";
         public static final String DOWNLOAD_FAILED = "DOWNLOAD_FAILED";
         public static final String INSTALL_FAILED = "INSTALL_FAILED";
         public static final String INSTALLED = "INSTALLED";
+        public static final String INSTALLATION_TRIGGERED = "INSTALLATION_TRIGGERED";
         public static final String UNINSTALLED = "UNINSTALLED";
         public static final String UNINSTALL_FAILED = "UNINSTALL_FAILED";
     }
@@ -1255,6 +1262,7 @@ public class Constants {
     public static final String OPERATION_VALUE_ERROR = "ERROR";
     public static final String GOOGLE_ACCOUNT_CREATED = "GOOGLE_ACCOUNT_CREATED";
     public static final String GOOGLE_ACCOUNT_INPROGRESS = "GOOGLE_ACCOUNT_INPROGRESS";
+    public static final String OPERATION_VALUE_SENDING = "OPERATION_VALUE_SENDING";
 
     //Operation Results
     public static final String OPERATION_TYPE = "type";
@@ -1270,6 +1278,7 @@ public class Constants {
     public static final String OPERATION_VALUE_NULL = "null";
     public static final String OPERATION_INSTALL = "install";
     public static final String OPERATION_UNINSTALL = "uninstall";
+    public static final String FULL_COMPLETE_PERCENTAGE = "FULL_COMPLETE_PERCENTAGE";
 
 
 
@@ -1285,6 +1294,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String VPN_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_VPN";
+    public static final String ALTERNATE_APP_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.ALTERNATE_APP_INSTALL_RESULT";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";

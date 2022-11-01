@@ -125,6 +125,7 @@ import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Address;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
@@ -159,6 +160,9 @@ import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.location.DeviceLocation;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
+import org.wso2.iot.agent.services.operation.util.DownloadTaskCallback;
+import org.wso2.iot.agent.services.operation.util.FileDownloader;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
@@ -2442,6 +2446,54 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void blacklistApps(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
 
     }
+
+    public void appAlternateInstall(Operation operation, Context context) throws AndroidAgentException {
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            AlternateAppInstall appInstallPayload = AlternateAppInstaller.getAppInstallPayload(operation);
+            if (appInstallPayload.getOperationErrorText() != null) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(appInstallPayload.getOperationErrorText());
+                getResultBuilder().build(operation);
+                return;
+            } else if (AlternateAppInstaller
+                    .isPackageAlreadyInQueue(context, appInstallPayload.getPackageName())) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                getResultBuilder().build(operation);
+                operation.setOperationResponse("App is already being installed");
+                getResultBuilder().build(operation);
+                return;
+            }
+            Preference.putInt(context, Constants.PreferenceFlag
+                    .APP_ALTERNATE_INSTALL_OPERATION, operation.getId());
+
+            AlternateAppInstaller.putAlternateAppInstall(appInstallPayload, context);
+//            try {
+//                applyProperties(appInstallPayload.getProperties(), appInstallPayload.getPackageName());
+//                //TODO: reverse this
+//            } catch (JSONException e) {
+//                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+//                operation.setOperationResponse("Alternate installer cannot apply block policy");
+//                getResultBuilder().build(operation);
+//            }
+
+            new FileDownloader(context, appInstallPayload, downloadTaskCallback -> {
+//                if (downloadTaskCallback.getOperationErrorText() != null
+//                        && downloadTaskCallback.getProgress().equals(Constants.FULL_COMPLETE_PERCENTAGE)) {
+//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+//                        File file = new File(context.getCacheDir(), appInstallPayload.getPackageName() + ".apk");
+//
+//                        AlternateAppInstaller.triggerAlternateAppInstall(file, appInstallPayload.getPackageName(), context);
+//                    }
+//                }
+            }).execute();
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Alternate installer does not support this enrolment.");
+            getResultBuilder().build(operation);
+        }
+    }
+
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
