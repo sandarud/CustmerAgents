@@ -1278,8 +1278,20 @@ public class CommonUtils {
     @SuppressLint({"HardwareIds", "MissingPermission"})
     //We need to identify device profile uniquely
     public static String getDeviceId(Context context) {
-
-        return "asdasdasdsdww2";
+        String deviceId = Preference.getString(context, DEVICE_ID);
+        if (StringUtils.isBlank(deviceId)) {
+            try {
+                deviceId = getDeviceIdProperty(context, Constants.DEVICE_ID_SOURCE);
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, e.getMessage() +" Hence using ANDROID_ID instead of " + Constants.DEVICE_ID_SOURCE);
+            }
+            if (StringUtils.isBlank(deviceId)) {
+                deviceId = Settings.Secure.getString(context.getContentResolver(),
+                        Settings.Secure.ANDROID_ID);
+            }
+            Preference.putString(context, DEVICE_ID, deviceId);
+        }
+        return deviceId;
     }
 
     public static String getDeviceIdProperty(Context context, String propName) throws AndroidAgentException {
