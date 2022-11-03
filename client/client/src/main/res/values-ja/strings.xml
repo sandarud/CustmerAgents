@@ -141,6 +141,9 @@
     <string name="dialog_device_name_title">管理者がデバイスの名前の変更を要求しています</string>
     <string name="dialog_device_name_hint">装置名</string>
 
+    <string name="dialog_all_fill_title">すべてのファイル アクセスを有効にする権限</string>
+    <string name="dialog_all_fill_message">Android 10 より上のデバイスでは、アプリケーションは
+         設定に移動して、ストレージへのアクセスを許可します。 これにより、エージェントはファイルを転送してデバイスと FTP 機能を管理できます。</string>
     <!-- REGISTRATION -->
 
     <!-- AGENT SETTINGS ACTIVITY -->
