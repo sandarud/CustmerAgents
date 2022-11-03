@@ -1051,6 +1051,8 @@ public class Constants {
         public static final String INSTALLATION_TRIGGERED = "INSTALLATION_TRIGGERED";
         public static final String UNINSTALLED = "UNINSTALLED";
         public static final String UNINSTALL_FAILED = "UNINSTALL_FAILED";
+        public static final String QUEUED = "QUEUED";
+        public static final String CANCELLED = "CANCELLED";
     }
 
     public static final class PreferenceCOSUProfile {

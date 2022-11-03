@@ -58,7 +58,6 @@ import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.RemoteException;
-import android.os.StrictMode;
 import android.os.UserManager;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
@@ -66,7 +65,6 @@ import android.util.Base64;
 import android.util.Log;
 import android.view.accessibility.AccessibilityManager;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
@@ -115,12 +113,10 @@ import org.wso2.iot.agent.services.PolicyRevokeHandler;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.SystemServiceResponseReceiver;
 import org.wso2.iot.agent.services.location.LocationService;
-import org.wso2.iot.agent.services.operation.util.DownloadCallback;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -173,7 +169,6 @@ public class CommonUtils {
     private static final String PORT_HTTP = "80";
     private static final String COLON = ":";
     private static final String DEVICE_ID = "DEVICE_ID";
-    private static final long UPDATE_THRESHOLD = 15000;
 
     private static String serverUrl = null;
 
@@ -633,79 +628,6 @@ public class CommonUtils {
         explicitIntent.setComponent(component);
 
         return explicitIntent;
-    }
-
-    public static boolean download(@NonNull String url, @NonNull File destFile,
-                                   DownloadCallback downloadCallback) throws IOException {
-        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
-        StrictMode.setThreadPolicy(policy);
-        OkHttpClient client = OkHttpSingleton.getInstance().getClient();
-        Request request = new Request.Builder().url(url).build();
-        okhttp3.Response response = client.newCall(request).execute();
-        ResponseBody body = response.body();
-        long contentLength = body.contentLength();
-        BufferedSource source = body.source();
-
-        BufferedSink sink = Okio.buffer(Okio.sink(destFile));
-        Buffer sinkBuffer = sink.buffer();
-
-        long totalBytesRead = 0;
-        int bufferSize = 8 * 1024;
-        Date startDate = Calendar.getInstance().getTime();
-        downloadCallback.callback("Start Time : " + startDate.toString()
-                + ", File Size: " + UnitConversionUtil.formatSizeInMbOrGB(contentLength)
-                + ", Progress: 0%");
-
-        long startTime = System.currentTimeMillis();
-        long totalElapsedTime = 0;
-        long bytesOnLastUpdate = 0;
-        long lastUpdatedTime = 0;
-        boolean firstProgressSent = false;
-        for (long bytesRead; (bytesRead = source.read(sinkBuffer, bufferSize)) != -1; ) {
-            sink.emit();
-            totalBytesRead += bytesRead;
-            int progress = (int) ((totalBytesRead * 100) / contentLength);
-            if (progress > 0 && !firstProgressSent) {
-                totalElapsedTime = System.currentTimeMillis() - startTime;
-                lastUpdatedTime = System.currentTimeMillis();
-                bytesOnLastUpdate = totalBytesRead;
-
-                double timeInSecs = (totalElapsedTime / 1000.0);
-                double speed = totalBytesRead / timeInSecs;
-                String message = "Progress: " + progress + "%, Total time(ms): "
-                        + totalElapsedTime + ", Current speed: " + speed + " B/ps";
-                firstProgressSent = true;
-                downloadCallback.callback(message);
-
-            } else {
-                if (firstProgressSent) {
-                    totalElapsedTime = System.currentTimeMillis() - startTime;
-                    if (progress == 100) {
-                        downloadCallback.callback("Progress: " + progress
-                                + "%, Total time(ms): " + totalElapsedTime);
-                    } else {
-                        long timeSinceLastUpdate = System.currentTimeMillis() - lastUpdatedTime;
-                        if (timeSinceLastUpdate > UPDATE_THRESHOLD) {
-                            long elapsedSinceLastUpdate = System.currentTimeMillis() - lastUpdatedTime;
-                            long bytesSinceLastUpdate = totalBytesRead - bytesOnLastUpdate;
-                            lastUpdatedTime = System.currentTimeMillis();
-                            double timeInSecs = elapsedSinceLastUpdate / 1000.0;
-                            double speed = bytesSinceLastUpdate / timeInSecs;
-                            String message = "Progress: " + progress + "%, Total time(ms): "
-                                    + totalElapsedTime + ", Current speed: " + speed + " B/ps";
-                            bytesOnLastUpdate = totalBytesRead;
-                            downloadCallback.callback(message);
-                        }
-                    }
-                }
-            }
-//            Log.i(TAG, "Download progress : " + progress);
-        }
-        sink.flush();
-        sink.close();
-        source.close();
-        downloadCallback.callback(String.valueOf("100"));
-        return true;
     }
 
     public static void registerSystemAppReceiver(Context context) {
@@ -1356,20 +1278,8 @@ public class CommonUtils {
     @SuppressLint({"HardwareIds", "MissingPermission"})
     //We need to identify device profile uniquely
     public static String getDeviceId(Context context) {
-        String deviceId = Preference.getString(context, DEVICE_ID);
-        if (StringUtils.isBlank(deviceId)) {
-            try {
-                deviceId = getDeviceIdProperty(context, Constants.DEVICE_ID_SOURCE);
-            } catch (AndroidAgentException e) {
-                Log.e(TAG, e.getMessage() +" Hence using ANDROID_ID instead of " + Constants.DEVICE_ID_SOURCE);
-            }
-            if (StringUtils.isBlank(deviceId)) {
-                deviceId = Settings.Secure.getString(context.getContentResolver(),
-                        Settings.Secure.ANDROID_ID);
-            }
-            Preference.putString(context, DEVICE_ID, deviceId);
-        }
-        return deviceId;
+
+        return "asdasdasdsdww2";
     }
 
     public static String getDeviceIdProperty(Context context, String propName) throws AndroidAgentException {
@@ -1474,6 +1384,18 @@ public class CommonUtils {
                     .addUserRestriction(CommonUtils
                             .getComponentName(context), CommonUtils
                             .getPolicyKey(operationCode));
+        }
+    }
+
+    public static void removeAppInstallBlock(Context context) {
+        boolean disallowInstall = Preference
+                .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
+        if (disallowInstall) {
+            Log.i(TAG, "Temporarily disabling all install restrictions.");
+            CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                    .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                    .Operation.DISALLOW_INSTALL_APPS));
         }
     }
 

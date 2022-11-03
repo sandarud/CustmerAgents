@@ -66,13 +66,22 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
         if (Constants.ALTERNATE_APP_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Bundle extras = intent.getExtras();
-            if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
-                int operationId = Preference.getInt(context, Constants
-                        .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
-                AlternateAppInstall appInstall = AlternateAppInstaller.getByID(context, String
-                        .valueOf(operationId));
-                AlternateAppInstaller.updateProgress(context, appInstall.getId(), Constants
-                        .AppState.INSTALLATION_TRIGGERED, Constants.AppState.INSTALLED);
+            int operationId = Preference.getInt(context, Constants
+                    .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+            AlternateAppInstall appInstall = AlternateAppInstaller.getByID(context, String
+                    .valueOf(operationId));
+            if (appInstall != null) {
+                if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
+                    AlternateAppInstaller.updateProgress(context, appInstall.getId(), Constants
+                            .AppState.INSTALLATION_TRIGGERED, Constants.AppState.INSTALLED);
+                } else if (extras.getInt(PackageInstaller.EXTRA_STATUS) > PackageInstaller.STATUS_SUCCESS) {
+                    // All failures
+                    AlternateAppInstaller.updateProgress(context, appInstall.getId(),
+                            "Failure: " + extras.getInt(PackageInstaller.EXTRA_STATUS),
+                            Constants.AppState.INSTALL_FAILED);
+                }
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
             }
             notifyServer(context);
         } else if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())

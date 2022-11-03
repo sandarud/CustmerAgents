@@ -43,6 +43,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.gson.Gson;
 
+import org.apache.commons.lang3.StringUtils;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
@@ -611,47 +612,56 @@ public class MessageSyncService extends Service implements APIResultCallBack {
             }
 
             int operationId = Preference.getInt(this, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
-            if (operationId > 0) {
-                AlternateAppInstall appInstall = AlternateAppInstaller
-                        .getByID(getApplicationContext(), String.valueOf(operationId));
-                String progressToSend = appInstall.getProgress();
-                Operation alternateInstallOp = new Operation();
-                alternateInstallOp.setCode(Constants.Operation.APP_ALTERNATE_INSTALL);
-                alternateInstallOp.setId(operationId);
-                if (Constants.AppState.INSTALLED.equals(appInstall.getOperationState())) {
-                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                    Preference.removePreference(this, Constants
-                            .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
-                    AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
-                } else if (Constants.AppState.DOWNLOAD_FAILED.equals(appInstall.getOperationState())
-                        || Constants.AppState.INSTALL_FAILED.equals(appInstall.getOperationState())) {
-                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_ERROR);
-                    Preference.removePreference(this, Constants
-                            .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
-                    AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
-                } else {
-                    alternateInstallOp.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-                    appInstall.setProgress(""); // To avoid sending already sent progress.
-                    AlternateAppInstaller.updateProgress(getApplicationContext(), appInstall);
-                }
+            List<AlternateAppInstall> allAppsInQueue = AlternateAppInstaller.getAllApps(getApplicationContext());
+            if (allAppsInQueue != null && allAppsInQueue.size() > 0) {
+                for (AlternateAppInstall appInstall : allAppsInQueue) {
+                    boolean isOperationCompleted = false;
+                    String progressToSend = appInstall.getProgress();
+                    Operation alternateInstallOp = new Operation();
+                    alternateInstallOp.setCode(Constants.Operation.APP_ALTERNATE_INSTALL);
+                    alternateInstallOp.setId(appInstall.getId());
 
-                alternateInstallOp.setEnabled(true);
-                if (replyPayload == null) {
-                    replyPayload = new ArrayList<>();
-                }
-                if (progressToSend != null && progressToSend.contains(Constants.APP_LIST_SEPARATOR)) {
-                    String[] responses = progressToSend.split(Constants.APP_LIST_SEPARATOR);
-                    for (String response : responses) {
-                        Operation operation = (Operation) alternateInstallOp.clone();
-                        operation.setOperationResponse(response);
-                        replyPayload.add(operation);
+                    if (Constants.AppState.INSTALLED.equals(appInstall.getOperationState())) {
+                        alternateInstallOp.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                        isOperationCompleted = true;
+                        AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
+                    } else if (Constants.AppState.DOWNLOAD_FAILED.equals(appInstall.getOperationState())
+                            || Constants.AppState.INSTALL_FAILED.equals(appInstall.getOperationState())
+                            || Constants.AppState.CANCELLED.equals(appInstall.getOperationState())) {
+                        alternateInstallOp.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        isOperationCompleted = true;
+                        AlternateAppInstaller.removeByID(getApplicationContext(), String.valueOf(operationId));
+                    } else {
+                        alternateInstallOp.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+                        appInstall.setProgress(""); // To avoid sending already sent progress.
+                        AlternateAppInstaller.updateProgress(getApplicationContext(), appInstall);
                     }
 
-                } else {
-                    alternateInstallOp.setOperationResponse(progressToSend);
-                    replyPayload.add(alternateInstallOp);
-                }
+                    if (appInstall.getId() == operationId && isOperationCompleted) {
+                        Preference.removePreference(this, Constants
+                                .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+                        AlternateAppInstaller.restartQueue(getApplicationContext());
+                    }
 
+                    alternateInstallOp.setEnabled(true);
+                    if (replyPayload == null) {
+                        replyPayload = new ArrayList<>();
+                    }
+
+                    if (StringUtils.isNotBlank(progressToSend)) {
+                        if (progressToSend.contains(Constants.APP_LIST_SEPARATOR)) {
+                            String[] responses = progressToSend.split(Constants.APP_LIST_SEPARATOR);
+                            for (String response : responses) {
+                                Operation operation = (Operation) alternateInstallOp.clone();
+                                operation.setOperationResponse(response);
+                                replyPayload.add(operation);
+                            }
+                        } else {
+                            alternateInstallOp.setOperationResponse(progressToSend);
+                            replyPayload.add(alternateInstallOp);
+                        }
+                    }
+                }
             }
 
             if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag

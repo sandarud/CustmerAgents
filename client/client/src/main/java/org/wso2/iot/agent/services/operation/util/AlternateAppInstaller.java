@@ -36,6 +36,9 @@ import org.json.JSONObject;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.services.operation.OperationManager;
+import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
@@ -66,6 +69,32 @@ public class AlternateAppInstaller {
             }
         }
         return false;
+    }
+
+    public static AlternateAppInstall getByPackageName(Context context, String packageName) {
+        if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE)) {
+            Map<String, String> stringSet = Preference.getStringMap(context, Constants
+                    .PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE);
+            for (Map.Entry<String, String> entry : stringSet.entrySet()) {
+                Gson gson = new Gson();
+                AlternateAppInstall alternateAppInstall = gson.fromJson(entry.getValue()
+                        , AlternateAppInstall.class);
+                if (alternateAppInstall.getPackageName().equals(packageName)) {
+                    return alternateAppInstall;
+                }
+            }
+        }
+        return null;
+    }
+
+    public static int getQueueSize(Context context) {
+        int size = 0;
+        if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE)) {
+            Map<String, String> stringSet = Preference
+                    .getStringMap(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE);
+            return stringSet.size();
+        }
+        return size;
     }
 
     public static boolean isIdAlreadyInQueue(Context context, String id) {
@@ -113,17 +142,15 @@ public class AlternateAppInstaller {
         return false;
     }
 
-    public static List<AlternateAppInstall> getAllApps(Context context, String id) {
+    public static List<AlternateAppInstall> getAllApps(Context context) {
         List<AlternateAppInstall> alternateAppInstalls = new ArrayList<>();
         if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE)) {
             Map<String, String> stringSet = Preference.getStringMap(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE);
             for (Map.Entry<String, String> entry : stringSet.entrySet()) {
-                if (id.equals(entry.getKey())) {
-                    Gson gson = new Gson();
-                    AlternateAppInstall alternateAppInstall = gson.fromJson(entry.getValue()
-                            , AlternateAppInstall.class);
-                    alternateAppInstalls.add(alternateAppInstall);
-                }
+                Gson gson = new Gson();
+                AlternateAppInstall alternateAppInstall = gson.fromJson(entry.getValue()
+                        , AlternateAppInstall.class);
+                alternateAppInstalls.add(alternateAppInstall);
             }
         }
         return alternateAppInstalls;
@@ -178,6 +205,8 @@ public class AlternateAppInstaller {
             String packageName = data.getString(Constants.APP_IDENTIFIER);
             alternateAppInstall.setPackageName(packageName);
             alternateAppInstall.setUrl(appUrl);
+            alternateAppInstall.setOperationState(Constants
+                    .AppState.QUEUED);
         } catch (JSONException e) {
             alternateAppInstall.setOperationErrorText("Error in parsing APP_ALTERNATE_INSTALL payload");
         }
@@ -220,6 +249,7 @@ public class AlternateAppInstaller {
         InputStream in;
         OutputStream out;
         try {
+            CommonUtils.removeAppInstallBlock(context);
             in = new FileInputStream(application);
             PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
@@ -244,18 +274,69 @@ public class AlternateAppInstaller {
                     sessionId, packageName));
         } catch (IOException e) {
             Log.e(TAG, "Error when installing " + packageName + " due to " + e.getMessage());
+            AlternateAppInstaller.updateProgress(context, id,
+                    "Failure: " + e.getMessage(),
+                    Constants.AppState.INSTALL_FAILED);
+            CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                    Constants.Operation.DISALLOW_INSTALL_APPS);
+        } catch (Exception e) {
+            // Catching all exceptions due to the fact that any runtime exceptions can cause the app
+            // installer to continuously retry and causing a complete device sync fail
+            Log.e(TAG, "Unexpected Error when installing " + packageName + " due to " + e.getMessage());
+            AlternateAppInstaller.updateProgress(context, id,
+                    "Unexpected Failure: " + e.getMessage(),
+                    Constants.AppState.INSTALL_FAILED);
+            CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                    Constants.Operation.DISALLOW_INSTALL_APPS);
         }
     }
 
     public static void updateProgress(Context context, int id, String progress, String state) {
         AlternateAppInstall appInstallPayload = AlternateAppInstaller.getByID(context, String.valueOf(id));
-        appInstallPayload.setOperationState(state);
-        String addedProgress = "State: " + state + ", " + progress;
-        if (appInstallPayload.getProgress() != null) {
-            addedProgress = appInstallPayload.getProgress() + Constants.APP_LIST_SEPARATOR
-                    + "State: " + state + ", " + progress;
+        if (appInstallPayload != null) {
+            appInstallPayload.setOperationState(state);
+            String addedProgress = "State: " + state + ", " + progress;
+            if (appInstallPayload.getProgress() != null) {
+                addedProgress = appInstallPayload.getProgress() + Constants.APP_LIST_SEPARATOR
+                        + "State: " + state + ", " + progress;
+            }
+            appInstallPayload.setProgress(addedProgress);
+            AlternateAppInstaller.updateProgress(context, appInstallPayload);
         }
-        appInstallPayload.setProgress(addedProgress);
-        AlternateAppInstaller.updateProgress(context, appInstallPayload);
+    }
+
+    public static void updateQueueOnAgentRestart(Context context) {
+        List<AlternateAppInstall> allAppsInQueue = AlternateAppInstaller.getAllApps(context);
+        if (allAppsInQueue != null && allAppsInQueue.size() > 0) {
+            for (AlternateAppInstall appInstall : allAppsInQueue) {
+                if (!Constants.AppState.INSTALLED.equals(appInstall.getOperationState())
+                        && !Constants.AppState.DOWNLOAD_FAILED.equals(appInstall.getOperationState())
+                        && !Constants.AppState.INSTALL_FAILED.equals(appInstall.getOperationState())
+                        && !Constants.AppState.CANCELLED.equals(appInstall.getOperationState())) {
+                    appInstall.setOperationState(Constants.AppState.QUEUED);
+                    AlternateAppInstaller.updateProgress(context, appInstall);
+                }
+            }
+        }
+    }
+
+    public static void restartQueue(Context context) {
+        List<AlternateAppInstall> allAppsInQueue = AlternateAppInstaller.getAllApps(context);
+        if (allAppsInQueue != null && allAppsInQueue.size() > 0) {
+            int operationId = Preference
+                    .getInt(context, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+            // Make sure the queue is started only if there is no app currently being downloaded/installed
+            if (operationId <= 0) {
+                for (AlternateAppInstall appInstall : allAppsInQueue) {
+                    if (Constants.AppState.QUEUED.equals(appInstall.getOperationState())) {
+                        OperationManagerFactory operationManagerFactory = new OperationManagerFactory(context);
+                        OperationManager operationManager = operationManagerFactory.getOperationManager();
+                        operationManager.triggerAlternateDownloader(appInstall);
+                        break;
+                    }
+                }
+
+            }
+        }
     }
 }
