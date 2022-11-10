@@ -40,6 +40,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.UserHandle;
@@ -554,6 +555,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        Log.e(TAG, "Request code : " + requestCode);
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == ACTIVATION_REQUEST) {
             if (resultCode == Activity.RESULT_OK) {
@@ -577,6 +579,10 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+            requestFullFillAccess();
+        }
+
+        if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
             // Once we enabled the do not disturb for agent, we are proceeding with pulling
             // configuration from the server.
             getConfigurationsFromServer();
@@ -763,6 +769,22 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         requestWriteSettingsPermission();
     }
 
+    private void requestFullFillAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                    getResources().getString(R.string.dialog_all_fill_title),
+                    getResources().getString(R.string.dialog_all_fill_message),
+                    getResources().getString(R.string.button_ok),
+                    (dialog, which) -> {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                        startActivityForResult(intent, Constants.ALL_FILE_ACCESS_REQUEST_CODE);
+                    });
+        } else {
+            Log.i(TAG, "Already has file access or bellow Android 11");
+            onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
+        }
+    }
+
     private void requestWriteSettingsPermission() {
         if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
@@ -783,7 +805,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     private void requestDoNotDisturbPermission() {
         if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
-            getConfigurationsFromServer();
+            onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
             return;
         }
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -795,7 +817,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             if (intent.resolveActivity(getPackageManager()) == null) {
                 Log.i(TAG, "Do not disturb permission does not support for this device.");
-                getConfigurationsFromServer();
+                onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
                 return;
             }
             CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
@@ -803,7 +825,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     getResources().getString(R.string.dialog_do_not_distrub_message),
                     getResources().getString(R.string.button_ok), doNotDisturbClickListener);
         } else {
-            getConfigurationsFromServer();
+            onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
         }
     }
 

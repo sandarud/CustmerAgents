@@ -36,6 +36,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.IBinder;
 import android.os.Process;
 import android.provider.Settings;
@@ -185,6 +186,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        Log.e(TAG, "Request code : " + requestCode);
         if (requestCode == ACTIVATION_REQUEST) {
             if (resultCode == Activity.RESULT_OK) {
                 CommonUtils.callSystemApp(getApplicationContext(), null, null, null);
@@ -206,10 +208,29 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             // permissions for remote control
             requestRemoteControl();
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
+            // Ask for full file access ok Android 11 and above.
+            requestFullFillAccess();
+        } else if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
             if (mServiceBound) {
                 enrollmentService.finishEnrollment();
             }
             finish();
+        }
+    }
+
+    private void requestFullFillAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                    getResources().getString(R.string.dialog_all_fill_title),
+                    getResources().getString(R.string.dialog_all_fill_message),
+                    getResources().getString(R.string.button_ok),
+                    (dialog, which) -> {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                        startActivityForResult(intent, Constants.ALL_FILE_ACCESS_REQUEST_CODE);
+                    });
+        } else {
+            Log.i(TAG, "Already has file access or bellow Android 11");
+            onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
         }
     }
 

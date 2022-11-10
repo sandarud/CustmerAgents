@@ -150,6 +150,9 @@
     <string name="dialog_device_name_title">Votre administrateur demande de modifier le nom de l\'appareil</string>
     <string name="dialog_device_name_hint">Device name</string>
 
+    <string name="dialog_all_fill_title">Autorisation d\'activer tous les accès aux fichiers</string>
+    <string name="dialog_all_fill_message">Sur les appareils au-dessus d\'Android 10, les applications nécessitent de
+         accordez l\'accès au stockage en accédant aux paramètres. Cela permet à l\'agent de transférer des fichiers pour gérer l\'appareil et les fonctionnalités FTP.</string>
     <!-- REGISTRATION -->
 
     <!-- AGENT SETTINGS ACTIVITY -->
