@@ -916,6 +916,7 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
+        public static final String OWNERSHIP_TYPE = "OWNERSHIP_TYPE";
 
         public static final String SHARED_PREF_SYSTEM_WALLPAPER_ID = "systemWallPaperId";
         public static final String SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID = "lockScreenWallPaperId";
