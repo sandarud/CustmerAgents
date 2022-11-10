@@ -151,6 +151,9 @@
     <string name="dialog_device_name_title">Your admin is requesting to change the name of the device</string>
     <string name="dialog_device_name_hint">Device name</string>
 
+    <string name="dialog_all_fill_title">Permission to enable all file access</string>
+    <string name="dialog_all_fill_message">On devices above android 10, the applications require to
+        grant access to storage by going to settings. This allows the agent to transfer files to manage the device and FTP features.</string>
     <!-- REGISTRATION -->
 
     <!-- AGENT SETTINGS ACTIVITY -->

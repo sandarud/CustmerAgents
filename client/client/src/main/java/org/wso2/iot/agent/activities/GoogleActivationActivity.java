@@ -32,6 +32,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.PersistableBundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -149,7 +150,26 @@ public class GoogleActivationActivity extends Activity {
         } else if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
             requestRemoteControl();
         } else if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
+            requestFullFillAccess();
+        } else if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
             completeEnrollment();
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private void requestFullFillAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                    getResources().getString(R.string.dialog_all_fill_title),
+                    getResources().getString(R.string.dialog_all_fill_message),
+                    getResources().getString(R.string.button_ok),
+                    (dialog, which) -> {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                        startActivityForResult(intent, Constants.ALL_FILE_ACCESS_REQUEST_CODE);
+                    });
+        } else {
+            Log.i(TAG, "Already has file access or bellow Android 11");
+            onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
         }
     }
 
@@ -222,7 +242,7 @@ public class GoogleActivationActivity extends Activity {
                         });
                 Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
             } else {
-                completeEnrollment();
+                requestFullFillAccess();
             }
         }
     }
