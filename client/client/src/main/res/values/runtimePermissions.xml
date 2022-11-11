@@ -11,6 +11,7 @@
         <item>android.permission.MANAGE_ACCOUNTS</item>
         <item>android.permission.ACCESS_FINE_LOCATION</item>
         <item>android.permission.ACCESS_COARSE_LOCATION</item>
+        <item>android.permission.ACCESS_BACKGROUND_LOCATION</item>
         <item>android.permission.RECORD_AUDIO</item>
         <item>android.permission.READ_PHONE_STATE</item>
         <item>android.permission.CALL_PHONE</item>

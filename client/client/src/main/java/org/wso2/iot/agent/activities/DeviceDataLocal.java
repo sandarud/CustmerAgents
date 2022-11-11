@@ -181,7 +181,7 @@ public class DeviceDataLocal extends AppCompatActivity {
             mobileRate.setText(calculateRate(cellGsmStrength()));
             mobileClass.setText(getNetworkClass());
             mobileType.setText(getConnectionType());
-            if (getConnectionType()!= getResources().getString(R.string.txt_wifi)){
+            if (!getConnectionType().equals(getResources().getString(R.string.txt_wifi))){
                 wifiStrength.setText("-");
                 wifiRate.setText("-");
             }
@@ -199,13 +199,14 @@ public class DeviceDataLocal extends AppCompatActivity {
         String type = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             ConnectivityManager connectivityManager = getSystemService(ConnectivityManager.class);
-//            Network currentNetwork = connectivityManager.getActiveNetwork();
-            if(connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_WIFI){
-                type = getResources().getString(R.string.txt_wifi);
-            } else if (connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_MOBILE){
-                type = getResources().getString(R.string.txt_mobile_data);
-            } else{
-                type = getResources().getString(R.string.txt_none);
+            if (connectivityManager != null){
+                if(connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_WIFI){
+                    type = getResources().getString(R.string.txt_wifi);
+                } else if (connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_MOBILE){
+                    type = getResources().getString(R.string.txt_mobile_data);
+                } else{
+                    type = getResources().getString(R.string.txt_none);
+                }
             }
         }
         return type;

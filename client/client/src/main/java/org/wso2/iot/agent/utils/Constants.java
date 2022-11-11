@@ -375,6 +375,7 @@ public class Constants {
     public static final int AIR_PLANE_MODE_SETTINGS_REQUEST_CODE = 331;
     public static final int MOBILE_DATA_SETTINGS_REQUEST_CODE = 332;
     public static final int ALL_FILE_ACCESS_REQUEST_CODE = 333;
+    public static final int DEVICE_LOCATION_CHUNK_REQUEST_CODE = 334;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -917,6 +918,7 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_OP_ID = "rebootOpId";
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
+        public static final String OWNERSHIP_TYPE = "OWNERSHIP_TYPE";
 
         public static final String SHARED_PREF_SYSTEM_WALLPAPER_ID = "systemWallPaperId";
         public static final String SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID = "lockScreenWallPaperId";
