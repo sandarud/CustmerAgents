@@ -374,6 +374,7 @@ public class Constants {
     public static final int DEVICE_LOCATION_SETTINGS_REQUEST_CODE = 330;
     public static final int AIR_PLANE_MODE_SETTINGS_REQUEST_CODE = 331;
     public static final int MOBILE_DATA_SETTINGS_REQUEST_CODE = 332;
+    public static final int DEVICE_LOCATION_CHUNK_REQUEST_CODE = 333;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
