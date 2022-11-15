@@ -36,6 +36,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.content.res.AssetManager;
@@ -205,6 +206,34 @@ public class ApplicationManager {
                 app.setIsSystemApp(false);
                 app.setIsRunning(isAppRunning(packageInfo.packageName));
                 appList.put(packageInfo.packageName, app);
+            }
+        }
+
+        if (!Constants.ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE) {
+            Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+            mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            final List<ResolveInfo> apps = packageManager.queryIntentActivities(
+                    mainIntent, 0);
+            for (ResolveInfo resolveInfo : apps) {
+                if (!appList.containsKey(resolveInfo.activityInfo.applicationInfo.packageName)) {
+                    try {
+                        PackageInfo packageInfo = packageManager.getPackageInfo(resolveInfo.activityInfo
+                                .applicationInfo.packageName, 0);
+                        app = new DeviceAppInfo();
+                        app.setAppname(packageInfo.applicationInfo.
+                                loadLabel(packageManager).toString());
+                        app.setPackagename(packageInfo.packageName);
+                        app.setVersionName(packageInfo.versionName);
+                        app.setVersionCode(packageInfo.versionCode);
+                        app.setIsSystemApp(isSystemPackage(packageInfo));
+                        app.setIsRunning(isAppRunning(packageInfo.packageName));
+                        appList.put(packageInfo.packageName, app);
+                    } catch (PackageManager.NameNotFoundException e) {
+                        Log.e(TAG, "issue with package " + resolveInfo.activityInfo
+                                .applicationInfo.packageName + e.getMessage());
+                    }
+
+                }
             }
         }
         return appList;
