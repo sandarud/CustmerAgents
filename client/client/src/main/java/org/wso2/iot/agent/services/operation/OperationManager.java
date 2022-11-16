@@ -3095,6 +3095,41 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
+
+    public void displayUsername(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+        try {
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
+            getResultBuilder().build(operation);
+            String notificationTitle = Constants.USERNAME_CHANGED;
+            String notificationText = (String) operation.getPayLoad();
+
+            if (notificationText != null && !notificationText.isEmpty()) {
+                //adding notification to the db
+                notificationService.addNotification(operation.getId(), notificationTitle,
+                        notificationText, Notification.Status.RECEIVED);
+                notificationService.showNotification(operation.getId(), notificationTitle,
+                        notificationText);
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                String errorMessage = "Username is empty. Please retry with valid inputs";
+                JSONObject errorResult = new JSONObject();
+                errorResult.put(STATUS, errorMessage);
+                operation.setOperationResponse(errorMessage);
+                getResultBuilder().build(operation);
+                Log.e(TAG, errorMessage);
+            }
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Notification received");
+            }
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing NOTIFICATION payload.");
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
     /**
      * Display Messages.
      *

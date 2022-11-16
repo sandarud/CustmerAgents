@@ -146,6 +146,7 @@ public class Constants {
     public static final String PASSWORD="password";
     public static final String SERVER_FILE="serverFile";
     public static final String LOCAL_FILE="localFile";
+    public static final String USERNAME_CHANGED = "Username has Changed";
 
     // This is used to remove account
     public static final String DEVICE_ACCOUNT_NAME="name";
@@ -612,6 +613,8 @@ public class Constants {
         public static final String SERVER_SYNCED_STATUS_NO = "NO";
         public static final String SERVER_SYNCED_STATUS_YES = "YES";
         public static final String REACTIVE_APPLICATION_LIST = "REACTIVE_APPLICATION_LIST";
+        public static final String SEND_USERNAME = "SEND_USERNAME";
+
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
