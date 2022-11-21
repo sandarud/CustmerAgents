@@ -619,6 +619,15 @@ public class DeviceInfoPayload {
                 //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
             }
         }
+        if (Preference.hasPreferenceKey(this.context, Constants.PreferenceFlag.OWNERSHIP_TYPE)) {
+            String ownershipType = Preference.getString(this.context, Constants.PreferenceFlag.OWNERSHIP_TYPE);
+            if (ownershipType != null) {
+                property = new Device.Property();
+                property.setName(Constants.PreferenceFlag.OWNERSHIP_TYPE);
+                property.setValue(ownershipType);
+                properties.add(property);
+            }
+        }
 
         if (Preference.hasPreferenceKey(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED) &&
                 Preference.getBoolean(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED)) {

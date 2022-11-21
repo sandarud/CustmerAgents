@@ -67,6 +67,7 @@ import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import io.entgra.iot.agent.CLIProvisioningActivity;
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
@@ -203,9 +204,12 @@ public class QRScanActivity extends AppCompatActivity {
                 @Override public void onLicensePrompt(final String licenseText) {
                     Log.i(TAG, "Prompting accept licence");
                     runOnUiThread(() -> {
-                        if (progressDialog != null && progressDialog.isShowing()) {
-                            progressDialog.dismiss();
-
+                        try {
+                            if (progressDialog != null && progressDialog.isShowing()) {
+                                progressDialog.dismiss();
+                            }
+                        } catch (Exception e) {
+                            Log.i(TAG, "Dialog dismisses failed");
                         }
                         QRScanActivity.licenceText = licenseText;
                         promptForDeviceName();
@@ -347,6 +351,7 @@ public class QRScanActivity extends AppCompatActivity {
                         serverIp = provisioningData.getString(Constants.PROVISIONING_SERVER_IP);
                         enrollmentType = provisioningData.getString(Constants.PROVISIONING_DEFAULT_OWNERSHIP);
                         AgentLogSender.log(this, "QR code scanned with type " + enrollmentType);
+                        Preference.putString(this,Constants.PreferenceFlag.OWNERSHIP_TYPE,enrollmentType);
                         if (Patterns.WEB_URL.matcher(serverIp).matches()) {
 
                             if (enrollmentType.equals(Constants.WORK_PROFILE) || enrollmentType.equals(Constants.GOOGLE_ENTERPRISE)) {

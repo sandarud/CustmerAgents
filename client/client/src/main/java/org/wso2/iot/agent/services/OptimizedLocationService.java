@@ -62,6 +62,9 @@ import java.util.Set;
 public class OptimizedLocationService extends Service implements LocationListener, APIResultCallBack {
 
     public static final String TAG = OptimizedLocationService.class.getSimpleName();
+    private static final int CHUCK_THRESHOLD = 200;
+    private static final int CHUCK_SIZE = 50;
+    private static boolean CHUNK_STARTED = false;
     private final LocationServiceBinder binder = new LocationServiceBinder();
     private boolean isLocationManagerUpdatingLocation;
     private float currentSpeed = 0.0f; // meters/second
@@ -129,14 +132,25 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     @Override
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-        if (result != null) {
-            if (Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
+        if (requestCode == Constants.DEVICE_LOCATION_REQUEST_CODE) {
+            if (result != null && Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
                 Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
                 Log.i(TAG, "Continuous location publish successful");
-                Log.e(TAG, "Continuous location publish successful");
-
             } else {
                 Log.e(TAG, "Continuous location publish error" + result);
+            }
+        } else if (requestCode == Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE) {
+            if (result != null && Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
+                try {
+                    removeChuck();
+                } catch (JSONException e) {
+                    CHUNK_STARTED = false;
+                    Log.i(TAG, "Chuck location publish remove error");
+                }
+                Log.i(TAG, "Chuck location publish successful");
+            } else {
+                CHUNK_STARTED = false;
+                Log.e(TAG, "Chuck location publish error" + result);
             }
         }
     }
@@ -217,6 +231,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     @Override
     public void onLocationChanged(final Location pCurrentLocation) {
+        Log.i(TAG, "Lat:" + pCurrentLocation.getLatitude() + " Long:" + pCurrentLocation.getLongitude());
         //Add new location to filter method
         filterCurrentLocation(pCurrentLocation);
 
@@ -313,10 +328,11 @@ public class OptimizedLocationService extends Service implements LocationListene
     private boolean filterCurrentLocation(Location location) {
 
         long age = getLocationAge(location);
-
         if (previousLocation != null){
             double distance = previousLocation.distanceTo(location);
-            if (distance >= 25){
+            if (distance >= 50){
+                Log.i(TAG, "Distance is greater that 50, speed " + location.getSpeed());
+                previousLocation = location;
                 return false;
             }
         }
@@ -398,24 +414,78 @@ public class OptimizedLocationService extends Service implements LocationListene
             locationDataPayload.put(Constants.OPERATION_ID, Constants.DEVICE_LOCATION_REQUEST_CODE);
             locationDataPayload.put(Constants.LocationInfo.LOCATIONS, oldLocationsArray);
             Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, oldLocationsArray.toString());
-            if (oldLocationsArray.length() >= 30) {
-                CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
-                        locationDataPayload.toString(), OptimizedLocationService.this,
-                        Constants.DEVICE_LOCATION_REQUEST_CODE);
-                Log.i(TAG, "locations published");
+            Log.i(TAG, "Points size " + oldLocationsArray.length());
+            if (oldLocationsArray.length() >= 30 && (oldLocationsArray.length() % 10 == 0) && !CHUNK_STARTED) {
+                if (oldLocationsArray.length() >= CHUCK_THRESHOLD) { // start batch mode
+                    CHUNK_STARTED = true;
+                    sendChunk();
+                    Log.i(TAG, "locations published batch mode. Points size:" + oldLocationsArray.length());
+                } else {
+                    CHUNK_STARTED = false;
+                    Log.i("LOCATION_TRACKING_LOG/" + TAG, "Single location publishing");
+                    CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+                            locationDataPayload.toString(), OptimizedLocationService.this,
+                            Constants.DEVICE_LOCATION_REQUEST_CODE);
+                    Log.i(TAG, "locations published");
+                }
             }
         } catch (JSONException e) {
+            CHUNK_STARTED = false;
             Log.e(TAG, "Error occurred while creating a location data payload", e);
         }
         return true;
     }
+
+    private void sendChunk() throws JSONException {
+        String url = CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT
+                + CommonUtils.getDeviceId(this);
+        JSONArray oldLocationsArray = new JSONArray(
+                Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+        JSONObject lastPositionInChuck = oldLocationsArray.getJSONObject(CHUCK_SIZE - 1);
+
+        JSONObject locationDataPayload = new JSONObject();
+        locationDataPayload.put(Constants.LocationInfo.LATITUDE, lastPositionInChuck.get(Constants.LocationInfo.LATITUDE));
+        locationDataPayload.put(Constants.LocationInfo.LONGITUDE, lastPositionInChuck.get(Constants.LocationInfo.LONGITUDE));
+        locationDataPayload.put(Constants.OPERATION_ID, Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE); // This has no use
+        JSONArray payloadArray = new JSONArray();
+        for (int i = 0; i < CHUCK_SIZE; i++) {
+            payloadArray.put(oldLocationsArray.get(i));
+        }
+        locationDataPayload.put(Constants.LocationInfo.LOCATIONS, payloadArray);
+        Log.i(TAG, "sending chuck out of " + oldLocationsArray.length());
+        CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+                locationDataPayload.toString(), OptimizedLocationService.this,
+                Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE);
+    }
+
+    private void removeChuck() throws JSONException {
+        JSONArray oldLocationsArray = new JSONArray(
+                Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+        for (int i = 0; i < CHUCK_SIZE; i++) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                oldLocationsArray.remove(i);
+            }
+        }
+        Log.i(TAG, "chunk removed");
+        Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, oldLocationsArray.toString());
+
+        oldLocationsArray = new JSONArray(
+                Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+        if (oldLocationsArray.length() > CHUCK_THRESHOLD) {
+            Log.i(TAG, "more chunks to send");
+            sendChunk();
+        } else {
+            CHUNK_STARTED = false;
+        }
+    }
+
 
     private void checkTransition(JSONArray previousLocationsList) {
         try {
             if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.FENCE_DATA)) {
                 if (previousLocationsList.length() > 5) {
                     Set<String> fenceList = Preference.getStringSet(getApplicationContext(),
-                                                                    Constants.GeoFence.FENCE_DATA);
+                            Constants.GeoFence.FENCE_DATA);
                     ObjectMapper mapper = new ObjectMapper();
                     GeofenceData inFence = null;
                     if (Preference.hasPreferenceKey(getApplicationContext(), Constants.GeoFence.IN_FENCE)) {
@@ -423,10 +493,10 @@ public class OptimizedLocationService extends Service implements LocationListene
                         String inFenceData = Preference.getString(getApplicationContext(), Constants.GeoFence.IN_FENCE);
                         inFence = mapper.readValue(inFenceData, new TypeReference<GeofenceData>(){});
                         int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
-                                                                   inFence);
+                                inFence);
                         if (count == Constants.GeoFence.FENCE_IN) {
                             Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                                 Constants.GeoFence.TRANSITION_STAT);
+                                    Constants.GeoFence.TRANSITION_STAT);
                             sendTransition(Constants.GeoFence.TRANSITION_STAT, inFence.getId());
                             return;
                         }
@@ -441,21 +511,21 @@ public class OptimizedLocationService extends Service implements LocationListene
                             continue;
                         }
                         int count = CommonUtils.checkGeoFenceState(previousLocationsList, mapper,
-                                                                   geoFenceData);
+                                geoFenceData);
                         if (count == Constants.GeoFence.FENCE_OUT && index == fenceCount) {
                             String lastTransition = Preference.getString(getApplicationContext(),
-                                                                         Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
+                                    Constants.GeoFence.LAST_GEO_TRANSITION_TYPE);
                             if (lastTransition == null || !lastTransition.equalsIgnoreCase(Constants.GeoFence.TRANSITION_EXIT)) {
                                 Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                                     Constants.GeoFence.TRANSITION_EXIT);
+                                        Constants.GeoFence.TRANSITION_EXIT);
                                 Preference.removePreference(getApplicationContext(), Constants.GeoFence.IN_FENCE);
                                 sendTransition(Constants.GeoFence.TRANSITION_EXIT, geoFenceData.getId());
                             }
                         } else if (count == Constants.GeoFence.FENCE_IN) {
                             Preference.putString(getApplicationContext(), Constants.GeoFence.LAST_GEO_TRANSITION_TYPE,
-                                                 Constants.GeoFence.TRANSITION_ENTER);
+                                    Constants.GeoFence.TRANSITION_ENTER);
                             Preference.putString(getApplicationContext(),
-                                                 Constants.GeoFence.IN_FENCE, geoFenceData.toJson());
+                                    Constants.GeoFence.IN_FENCE, geoFenceData.toJson());
                             sendTransition(Constants.GeoFence.TRANSITION_ENTER, geoFenceData.getId());
                         }
                     }

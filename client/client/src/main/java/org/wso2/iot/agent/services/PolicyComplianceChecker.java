@@ -36,6 +36,7 @@ package org.wso2.iot.agent.services;
 
 import android.content.Context;
 import android.os.Build;
+import android.util.Log;
 
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -43,6 +44,7 @@ import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
+import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -56,6 +58,8 @@ public class PolicyComplianceChecker {
     private final Context context;
     private final ApplicationManager applicationManager;
     private final OperationManager operationManager;
+    private static final String TAG = PolicyComplianceChecker.class.getSimpleName();
+
 
     public PolicyComplianceChecker(Context context) {
         this.context = context;
@@ -196,7 +200,9 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DEVICE_THEME_AUDIO:
                 return operationManager.checkDeviceThemeAudioPolicy(operation, policy);
             default:
-                throw new AndroidAgentException("Invalid operation code received");
+                Log.e(TAG,"Invalid operation code received");
+                policy.setCompliance(true);
+                return policy;
         }
     }
 }
