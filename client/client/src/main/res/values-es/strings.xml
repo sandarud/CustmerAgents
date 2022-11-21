@@ -398,6 +398,8 @@
     <string name="txt_pswd_reset_authorization_msg">Proporcione su contraseña para autorizar el control remoto
         restablecimiento de contraseña a través de Entgra Device Management Agent</string>
     <string name="tx_mobile">Móvil</string>
+    <string name="txt_agent_information">Información del agente</string>
+    <string name="txt_show_agent_information">Mostrar información del agente</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Instalar certificado</string>

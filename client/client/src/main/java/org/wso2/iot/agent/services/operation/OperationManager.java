@@ -3096,15 +3096,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public void displayUsername(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
+    public void displayUsername(org.wso2.iot.agent.beans.Operation operation) throws
+            AndroidAgentException {
         try {
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-            operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
+            operation.setOperationResponse(notificationService.
+                    buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
-            String notificationTitle = Constants.USERNAME_CHANGED;
-            String notificationText = (String) operation.getPayLoad();
+            String notificationTitle = Constants.CHANGED_DEVICE_NAME;
+            String notificationText = Constants.NEW_DEVICE_NAME + operation.getPayLoad();
+            Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+                    notificationText );
 
-            if (notificationText != null && !notificationText.isEmpty()) {
+            if (operation.getPayLoad() != null && !((String)operation.getPayLoad()).isEmpty()) {
                 //adding notification to the db
                 notificationService.addNotification(operation.getId(), notificationTitle,
                         notificationText, Notification.Status.RECEIVED);

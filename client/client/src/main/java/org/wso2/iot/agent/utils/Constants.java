@@ -146,7 +146,8 @@ public class Constants {
     public static final String PASSWORD="password";
     public static final String SERVER_FILE="serverFile";
     public static final String LOCAL_FILE="localFile";
-    public static final String USERNAME_CHANGED = "Username has Changed";
+    public static final String CHANGED_DEVICE_NAME = "Device name Changed";
+    public static final String NEW_DEVICE_NAME = "Device name changed to ";
 
     // This is used to remove account
     public static final String DEVICE_ACCOUNT_NAME="name";
@@ -615,7 +616,6 @@ public class Constants {
         public static final String REACTIVE_APPLICATION_LIST = "REACTIVE_APPLICATION_LIST";
         public static final String SEND_USERNAME = "SEND_USERNAME";
 
-
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
         public static final String REMOTE_SHELL = "REMOTE_SHELL";
@@ -905,6 +905,8 @@ public class Constants {
         public static final String SHARED_PREF_GCM = "gcmSenderId";
         public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
         public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
+        public static final String SHARED_PREF_CHANGED_DEVICE_NAME= "changedDeviceName";
+        public static final String SHARED_PREF_ENROLMENT_TIME= "enrolmentTime";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";

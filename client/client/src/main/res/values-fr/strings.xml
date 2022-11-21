@@ -396,6 +396,8 @@
     <string name="txt_pswd_reset_authorization_msg">Veuillez fournir votre mot de passe pour autoriser à distance
         réinitialisation du mot de passe via Entgra Device Management Agent</string>
     <string name="tx_mobile">Mobile</string>
+    <string name="txt_agent_information">Informations sur l\'agent</string>
+    <string name="txt_show_agent_information">Afficher les informations sur l\'agent</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Installer le certificat</string>

@@ -187,6 +187,16 @@ public class DeviceInfo {
 		}
 	}
 
+	public String getChangedDeviceName() {
+		String changedDeviceName = Preference.getString(context, Constants.PreferenceFlag
+				.SHARED_PREF_CHANGED_DEVICE_NAME);
+		if (changedDeviceName != null){
+			return changedDeviceName;
+		} else {
+			return android.os.Build.DEVICE;
+		}
+	}
+
 	/**
 	 * Returns the IMEI Number.
 	 * @return - Device IMEI number.

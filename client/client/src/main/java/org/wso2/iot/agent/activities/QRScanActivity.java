@@ -303,6 +303,9 @@ public class QRScanActivity extends AppCompatActivity {
                                 } else {
                                     Preference.putString(getApplicationContext(),
                                             Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, name);
+                                    Preference.putString(getApplicationContext(),
+                                            Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+                                            name);
                                     dialog.dismiss();
                                     showAgreement(QRScanActivity.licenceText, getString(R.string.txt_policy_agreement));
                                     ;

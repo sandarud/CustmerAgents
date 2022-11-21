@@ -1,26 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  ~ Copyright (C) 2020. Entgra (Pvt) Ltd, https://entgra.io
-  ~ All Rights Reserved.
-  ~
-  ~ Unauthorized copying/redistribution of this file, via any medium
-  ~ is strictly prohibited.
-  ~ Proprietary and confidential.
-  ~
-  ~ Licensed under the Entgra Commercial License,
-  ~ Version 1.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~
-  ~ Unless required by applicable law or agreed to in writing,
-  ~ software distributed under the License is distributed on an
-  ~ "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-  ~ KIND, either express or implied.  See the License for the
-  ~ specific language governing permissions and limitations
-  ~ under the License.
-  ~
-  ~ You may obtain a copy of the License at
-  ~ https://entgra.io/licenses/entgra-commercial/1.0
-  -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="org.wso2.iot.agent"
@@ -53,22 +31,19 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.MANAGE_ACCOUNTS"/>
-    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
+    <uses-permission android:name="android.permission.MANAGE_ACCOUNTS" />
+    <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
     <uses-permission android:name="com.android.launcher.permission.UNINSTALL_SHORTCUT" />
-    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES"/>
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
-
     <uses-permission android:name="io.entgra.iot.agent.permission.C2D_MESSAGE" />
     <uses-permission android:name="io.entgra.iot.system.service.permission.ACCESS" />
     <uses-permission android:name="io.entgra.iot.agent.permission.ACCESS" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <!-- System permissions used to function when signed with platform signing key -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" /> <!-- System permissions used to function when signed with platform signing key -->
     <uses-permission
         android:name="android.permission.INTERACT_ACROSS_USERS"
         tools:ignore="ProtectedPermissions" />
@@ -155,49 +130,55 @@
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${crashlyticsCollectionEnabled}" />
 
-        <activity android:name=".activities.DeviceDataLocal"/>
-        <activity android:name=".activities.RingActivity"/>
-        <activity android:name=".activities.EnrollmentSelectionActivity"/>
+        <activity android:name=".activities.DeviceDataLocal" />
+        <activity android:name=".activities.RingActivity" />
+        <activity android:name=".activities.EnrollmentSelectionActivity" />
         <activity android:name=".activities.EnrollmentInstructions" />
-        <activity android:name=".activities.KioskVideoActivity"/>
-        <activity android:name=".activities.QRScanActivity"/>
-        <activity android:name=".activities.RegistrationActivity"/>
-        <activity android:name=".activities.DeviceOwnerEnableInfoActivity"/>
-        <activity android:name=".activities.RestrictionLock"></activity>
+        <activity android:name=".activities.KioskVideoActivity" />
+        <activity android:name=".activities.QRScanActivity" />
+        <activity android:name=".activities.RegistrationActivity" />
+        <activity android:name=".activities.DeviceOwnerEnableInfoActivity" />
+        <activity android:name=".activities.RestrictionLock" />
         <activity
             android:name=".activities.ProvisioningSuccessActivity"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <intent-filter>
-                <action android:name="android.app.action.PROVISIONING_SUCCESSFUL"/>
-                <category android:name="android.intent.category.DEFAULT"/>
+                <action android:name="android.app.action.PROVISIONING_SUCCESSFUL" />
+
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-
         <activity
-                android:name=".activities.Dialog"
-                android:configChanges="keyboardHidden|orientation|screenSize"
-                android:launchMode="singleTask"
-                android:screenOrientation="user"
-                android:taskAffinity="net.everythingandroid.smspopup.popup"
-                android:theme="@style/DialogBox_Activity"/>
+            android:name=".activities.Dialog"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:launchMode="singleTask"
+            android:screenOrientation="user"
+            android:taskAffinity="net.everythingandroid.smspopup.popup"
+            android:theme="@style/DialogBox_Activity" />
         <activity
-                android:name="com.journeyapps.barcodescanner.CaptureActivity"
-                android:stateNotNeeded="true"/>
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:stateNotNeeded="true" />
         <activity
             android:name=".activities.DisplayDeviceInfoActivity"
             android:label="@string/title_activity_display_device_info" />
-        <activity android:windowSoftInputMode="adjustResize" android:name=".activities.ChatActivity" />
+        <activity
+            android:name=".activities.ChatActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
             android:label="@string/title_activity_display_device_info" />
+        <activity
+            android:name=".activities.AgentInformationActivity"
+            android:permission="io.entgra.iot.agent.permission.ACCESS" />
 
         <receiver
             android:name=".services.AgentDeviceAdminReceiver"
             android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <intent-filter>
+
                 <!-- This action is required -->
                 <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
                 <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
@@ -248,16 +229,20 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".events.listeners.ApplicationStateReceiver" android:exported="true"
+        <receiver
+            android:name=".events.listeners.ApplicationStateReceiver"
+            android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
                 <action android:name="android.intent.action.PACKAGE_ADDED" />
                 <action android:name="android.intent.action.PACKAGE_REMOVED" />
                 <action android:name="android.intent.action.PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.PACKAGE_DATA_CLEARED" />
+
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
+
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
         <service
@@ -318,9 +303,8 @@
         <activity
             android:name=".activities.LockActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
-            android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
-            android:label="@string/title_activity_lock" />
-        <!-- Managed Profile Manifest items -->
+            android:label="@string/title_activity_lock"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" /> <!-- Managed Profile Manifest items -->
         <activity
             android:name=".activities.EnableProfileActivity"
             android:label="@string/app_name" />
@@ -339,10 +323,10 @@
             android:permission="io.entgra.iot.agent.permission.ACCESS" />
         <service
             android:name=".services.AppUsageTimeAlarmService"
-            android:exported="false"/>
+            android:exported="false" />
         <service
             android:name=".services.AppUsageAlarmService"
-            android:exported="false"/>
+            android:exported="false" />
         <service
             android:name=".services.screenshare.ScreenSharingService"
             android:exported="false" />
@@ -353,15 +337,12 @@
         <activity
             android:name=".activities.FullScreenNotification"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
-
         <activity
             android:name=".activities.KioskMultipleUserAuthenticationActivity"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-
         <activity
             android:name=".activities.KioskMultipleUserProfileActivity"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
-
         <activity
             android:name=".activities.SplashActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
@@ -386,21 +367,21 @@
             android:theme="@style/FullscreenTheme" />
         <activity android:name=".file.browser.FileBrowserActivity" />
         <activity android:name=".activities.OpenVPNPermissionActivity" />
-        <activity android:name=".activities.BackgroundActivity" />
+        <activity android:name=".activities.BackgroundActivity" /> <!-- Sample activity showing background enrollment -->
+        <activity
+            android:name="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
+            android:label="Background enrollment sample">
 
-        <!--Sample activity showing background enrollment-->
-        <activity android:name="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
-            android:label="Background enrollment sample" >
-            <!--Uncomment below to see alternative UI for background enrollment-->
+            <!-- Uncomment below to see alternative UI for background enrollment -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
-                <!--<category android:name="android.intent.category.LAUNCHER" />-->
+                <!-- <category android:name="android.intent.category.LAUNCHER" /> -->
             </intent-filter>
         </activity>
         <activity
             android:name="io.entgra.iot.agent.CLIProvisioningActivity"
-            android:exported="true"/>
+            android:exported="true" />
         <activity android:name=".activities.GoogleActivationActivity" />
 
         <receiver
@@ -412,16 +393,15 @@
                 <action android:name="android.location.PROVIDERS_CHANGED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".services.AirplaneModeChangeReceiver"
+        <receiver
+            android:name=".services.AirplaneModeChangeReceiver"
             android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="android.intent.action.AIRPLANE_MODE"/>
+                <action android:name="android.intent.action.AIRPLANE_MODE" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".services.kiosk.KioskAlarmReceiver" />
-
-        <!-- android 7 requirement -->
+        <receiver android:name=".services.kiosk.KioskAlarmReceiver" /> <!-- android 7 requirement -->
         <provider
             android:name=".AgentFileProvider"
             android:authorities="${applicationId}.provider"
@@ -442,9 +422,9 @@
             android:name=".services.HighPriorityNotificationService"
             android:enabled="true" />
         <service
-            android:foregroundServiceType="mediaProjection|location"
             android:name=".services.AgentForegroundService"
-            android:enabled="true" />
+            android:enabled="true"
+            android:foregroundServiceType="mediaProjection|location" />
         <service
             android:name=".services.MessageSyncService"
             android:enabled="true" />
@@ -453,28 +433,29 @@
             android:enabled="true" />
         <service
             android:name=".services.GestureDispatchService"
-            android:label="@string/accessibility_service_label"
             android:description="@string/accessibility_service_description"
+            android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService"/>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
 
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config"/>
+                android:resource="@xml/accessibility_service_config" />
         </service>
         <service
             android:name=".services.InputMethodEditor"
             android:label="@string/entgra_ime"
-            android:permission="android.permission.BIND_INPUT_METHOD"
-            >
-            <meta-data android:name="android.view.im" android:resource="@xml/keyboard_method"/>
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/keyboard_method" />
+
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
             </intent-filter>
         </service>
-
         <service
             android:name=".services.authentication.RemoteTokenService"
             android:enabled="true"
