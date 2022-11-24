@@ -146,7 +146,7 @@ public class Constants {
     public static final String PASSWORD="password";
     public static final String SERVER_FILE="serverFile";
     public static final String LOCAL_FILE="localFile";
-    public static final String CHANGED_DEVICE_NAME = "Device name Changed";
+    public static final String CHANGED_DEVICE_NAME = "Device name changed";
     public static final String NEW_DEVICE_NAME = "Device name changed to ";
 
     // This is used to remove account

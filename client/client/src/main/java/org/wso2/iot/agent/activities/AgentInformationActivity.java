@@ -66,7 +66,7 @@ public class AgentInformationActivity extends Activity {
     private void initializeItems() {
         itemList = new ArrayList<>();
 
-        itemList.add(new DeviceInfoHolder(R.drawable.android_filled_96, "Device Name",
+        itemList.add(new DeviceInfoHolder(R.drawable.android_filled_96, getResources().getString(R.string.txt_device_name),
                 deviceInfo.getChangedDeviceName()));
 
         String username = Preference.getString(getApplicationContext(),
@@ -74,12 +74,12 @@ public class AgentInformationActivity extends Activity {
         if (username == null) {
             username = "N/A";
         }
-        itemList.add(new DeviceInfoHolder(R.drawable.person, "Username",
+        itemList.add(new DeviceInfoHolder(R.drawable.person, getResources().getString(R.string.txt_username),
                 username));
 
         String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME
                 + " (" + BuildConfig.VERSION_CODE + ") ";
-        itemList.add(new DeviceInfoHolder(R.drawable.android_os_100, "Android Agent",
+        itemList.add(new DeviceInfoHolder(R.drawable.android_os_100, getResources().getString(R.string.txt_android_agent),
                 versionText));
 
         String enrolmentTime = Preference.getString(getApplicationContext(),
@@ -93,14 +93,14 @@ public class AgentInformationActivity extends Activity {
         } else {
             enrolmentTimeView = "N/A";
         }
-        itemList.add(new DeviceInfoHolder(R.drawable.date, "Enrolment Date",
+        itemList.add(new DeviceInfoHolder(R.drawable.date, getResources().getString(R.string.txt_enrolment_date),
                 enrolmentTimeView));
-
     }
 
     private void initializeComponents() {
         RecyclerView recyclerView = findViewById(R.id.deviceInfoRecycleView);
-        DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter = new DeviceInfoRecycleViewAdapter(this, itemList, true);
+        DeviceInfoRecycleViewAdapter deviceInfoRecycleViewAdapter =
+                new DeviceInfoRecycleViewAdapter(this, itemList, true);
         LinearLayoutManager linearLayoutManager = new LinearLayoutManager(this);
         linearLayoutManager.setOrientation(RecyclerView.VERTICAL);
         recyclerView.setNestedScrollingEnabled(false);
