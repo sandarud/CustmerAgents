@@ -1185,8 +1185,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     @Override
     public void changeLockCode(Operation operation) throws AndroidAgentException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // password quality cannot be unspecified when a minimum password length is set
+            getDevicePolicyManager()
+                    .setPasswordQuality(getCdmDeviceAdmin(),
+                            DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
             getDevicePolicyManager()
                     .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordMinLength());
+            getDevicePolicyManager()
+                    .setPasswordQuality(getCdmDeviceAdmin(),
+                            DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
             String password = null;
             String lockToken;
             try {
@@ -1247,11 +1254,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     @Override
     public void clearPassword(Operation operation) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // password quality cannot be unspecified when a minimum password length is set
+            // but has to be unspecified during password reset else password won't be empty.
+            getDevicePolicyManager()
+                    .setPasswordQuality(getCdmDeviceAdmin(),
+                            DevicePolicyManager.PASSWORD_QUALITY_NUMERIC);
+            getDevicePolicyManager()
+                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
             getDevicePolicyManager()
                     .setPasswordQuality(getCdmDeviceAdmin(),
                             DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED);
-            getDevicePolicyManager()
-                    .setPasswordMinimumLength(getCdmDeviceAdmin(), getDefaultPasswordLength());
             String lockToken;
             try {
                 JSONObject lockData = new JSONObject(operation.getPayLoad().toString());
