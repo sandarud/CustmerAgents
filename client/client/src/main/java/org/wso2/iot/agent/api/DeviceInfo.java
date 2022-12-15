@@ -545,7 +545,7 @@ public class DeviceInfo {
 	 */
     public String getAccounts() throws AndroidAgentException {
 		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)) {
-			throw new AndroidAgentException(Manifest.permission.READ_CONTACTS + " has not granted.");
+			Log.e(TAG, "READ_CONTACTS permission has not granted");
 		}
 		List<JsonObject> accountNames = new ArrayList<>();
 		AccountManager accountManager = (AccountManager) context
