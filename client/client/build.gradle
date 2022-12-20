@@ -25,7 +25,7 @@ apply plugin: 'com.android.application'
 repositories {
     google()
     maven {
-        url "https://mint.splunk.com/gradle/"
+        url "https://nexus.entgra.io/repository/maven-releases/"
     }
     flatDir {
         dirs 'dependancies'
@@ -800,7 +800,7 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.0.rc1'
     implementation 'org.bouncycastle:bcprov-jdk16:1.46'
     implementation 'com.google.code.gson:gson:2.8.6'
-    implementation 'com.splunk.mint:mint:5.0.0'
+    implementation 'com.splunk.mint:mint:5.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
     implementation 'com.jcraft:jsch:0.1.55'
     implementation 'commons-net:commons-net:3.3'
