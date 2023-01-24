@@ -249,24 +249,29 @@ public class GoogleActivationActivity extends Activity {
 
     private void completeEnrollment() {
         if (isNonAFWIdentifierBased) {
-            BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent1) {
-                    if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
-                        Intent kioskIntent = new Intent(context, KioskActivity.class);
-                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        context.startActivity(kioskIntent);
-                    } else {
-                        Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(intent);
-                        finish();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                continueCOPEEnrollment(accessToken);
+                finish();
+            } else {
+                BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent1) {
+                        if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
+                            Intent kioskIntent = new Intent(context, KioskActivity.class);
+                            kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(kioskIntent);
+                        } else {
+                            Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
                     }
-                }
-            };
-            IntentFilter filter = new IntentFilter(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
-            registerReceiver(enrollmentCompleteListener, filter);
-            continueCOPEEnrollment(accessToken);
+                };
+                IntentFilter filter = new IntentFilter(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
+                registerReceiver(enrollmentCompleteListener, filter);
+                continueCOPEEnrollment(accessToken);
+            }
         } else {
             if (progressDialog != null && progressDialog.isShowing()) {
                 progressDialog.dismiss();

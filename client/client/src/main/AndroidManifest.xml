@@ -148,6 +148,7 @@
         android:largeHeap="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
+        android:testOnly="false"
         tools:targetApi="m">
 
         <meta-data
@@ -166,7 +167,8 @@
         <activity
             android:name=".activities.ProvisioningSuccessActivity"
             android:label="@string/app_name"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.app.action.PROVISIONING_SUCCESSFUL"/>
                 <category android:name="android.intent.category.DEFAULT"/>
@@ -191,6 +193,26 @@
             android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
             android:label="@string/title_activity_display_device_info" />
+        <activity
+            android:name=".activities.AdminPolicyComplianceActivity"
+            android:screenOrientation="portrait"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.app.action.ADMIN_POLICY_COMPLIANCE"/>
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".activities.ProvisioningModeActivity"
+            android:screenOrientation="portrait"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.app.action.GET_PROVISIONING_MODE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <receiver
             android:name=".services.AgentDeviceAdminReceiver"
@@ -365,7 +387,8 @@
             android:name=".activities.SplashActivity"
             android:configChanges="orientation|keyboardHidden|screenSize"
             android:label="@string/app_name"
-            android:theme="@style/FullscreenTheme">
+            android:theme="@style/FullscreenTheme"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -389,7 +412,7 @@
 
         <!--Sample activity showing background enrollment-->
         <activity android:name="io.entgra.iot.agent.sample.SampleBackgroundEnrollment"
-            android:label="Background enrollment sample" >
+            android:label="Background enrollment sample" android:exported="false">
             <!--Uncomment below to see alternative UI for background enrollment-->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -454,7 +477,8 @@
             android:name=".services.GestureDispatchService"
             android:label="@string/accessibility_service_label"
             android:description="@string/accessibility_service_description"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService"/>
             </intent-filter>
@@ -467,6 +491,7 @@
             android:name=".services.InputMethodEditor"
             android:label="@string/entgra_ime"
             android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="false"
             >
             <meta-data android:name="android.view.im" android:resource="@xml/keyboard_method"/>
             <intent-filter>

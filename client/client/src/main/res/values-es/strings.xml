@@ -449,4 +449,9 @@
     <string name="dialog_device_ringing_title">El sonar</string>
     <string name="txt_offline_kiosk_exit">Desbloquear dispositivo</string>
 
+    <!--ProvisioningModeActivity-->
+    <string name="provisioning_mode_work_profile">Inscripción de perfil de trabajo</string>
+    <string name="provisioning_mode_cope">Inscripción corporativa</string>
+    <string name="provisioning_mode_cope_not_supported">La inscripción corporativa no es compatible con este dispositivo</string>
+    <string name="provisioning_mode_work_profile_not_supported">La inscripción de perfil de trabajo no es compatible con este dispositivo</string>
 </resources>

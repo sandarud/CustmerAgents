@@ -448,5 +448,11 @@
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">Device is being enrolled</string>
 
+    <!--ProvisioningModeActivity-->
+    <string name="provisioning_mode_work_profile">Work Profile Enrollment</string>
+    <string name="provisioning_mode_cope">Corporate Enrollment</string>
+    <string name="provisioning_mode_cope_not_supported">Corporate Enrollment is not supported on this device</string>
+    <string name="provisioning_mode_work_profile_not_supported">Work Profile Enrollment is not supported on this device</string>
+
 
 </resources>

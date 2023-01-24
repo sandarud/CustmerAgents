@@ -44,7 +44,6 @@ import com.google.firebase.crashlytics.FirebaseCrashlytics;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
-import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
@@ -57,15 +56,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
-
-import static android.security.KeyStore.getApplicationContext;
 
 /**
  * This class handles building of the device information payload to be sent to the server.

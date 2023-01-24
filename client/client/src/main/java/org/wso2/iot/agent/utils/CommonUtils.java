@@ -115,7 +115,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.NetworkInterface;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -130,7 +129,6 @@ import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -140,7 +138,6 @@ import java.util.Set;
 
 import javax.security.auth.x500.X500Principal;
 
-import static android.security.KeyStore.getApplicationContext;
 
 /**
  * This class represents all the common functions used throughout the application.
@@ -1744,15 +1741,15 @@ public class CommonUtils {
                     if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD) &&
                             Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD)) {
 
-                        Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                        Preference.upsertStringSet(context.getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
                                 Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
                         Preference.putBoolean(context, Constants.Device.IS_SIM_CHANGE_VIOLATED, true);
                         if (!Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
-                            enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                            enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM, context);
                             Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                         } else {
                             Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
-                            getApplicationContext().sendBroadcast(changeLockTask);
+                            context.getApplicationContext().sendBroadcast(changeLockTask);
                         }
                     }
                 } else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
@@ -1763,26 +1760,26 @@ public class CommonUtils {
                             Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
                     Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
                     Log.e(TAG,"DEVICE_LOCK_UPDATE2");
-                    getApplicationContext().sendBroadcast(changeLockTask);
+                    context.getApplicationContext().sendBroadcast(changeLockTask);
                 }
             }
         }
     }
-    private static void enableDeviceLock(String type){
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
+    private static void enableDeviceLock(String type, Context context){
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getApplicationContext()
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             // Setting Agent App to Lock Task mode
-            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
+            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context.getApplicationContext()),
                     new String[] { Constants.AGENT_PACKAGE });
         }
-        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        Preference.putBoolean(context.getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+        Intent lockIntent = new Intent(context.getApplicationContext(), LockActivity.class);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
                 Intent.FLAG_ACTIVITY_CLEAR_TASK |
                 Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
-        getApplicationContext().startActivity(lockIntent);
+        context.getApplicationContext().startActivity(lockIntent);
     }
 }
