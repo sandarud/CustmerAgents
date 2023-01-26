@@ -181,6 +181,8 @@ public class PolicyComplianceChecker {
                 return policy;
             case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
+            case Constants.Operation.ACCOUNT_RESTRICTION:
+                return operationManager.checkAccountRestrictionPolicy(operation, policy);
             case Constants.Operation.INSTALL_CERT:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     return operationManager.checkCertPolicy(operation, policy);
@@ -198,12 +200,4 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DEVICE_THEME_WALLPAPER:
                 return operationManager.checkDeviceThemeWallpaperPolicy(operation, policy);
             case Constants.Operation.DEVICE_THEME_AUDIO:
-                return operationManager.checkDeviceThemeAudioPolicy(operation, policy);
-            default:
-                Log.e(TAG,"Invalid operation code received");
-                policy.setCompliance(true);
-                return policy;
-        }
-    }
-}
-
+                return operationMana

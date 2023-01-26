@@ -547,6 +547,14 @@ public class OperationManagerWorkProfile extends OperationManager {
         getResultBuilder().build(operation);
     }
 
+    @Override
+    public void restrictAccessToAccounts(Operation operation) throws AndroidAgentException {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "restrictAccessToAccounts restriction not supported for work profile");
+    }
+
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
     public void setApplicationRestriction(Operation operation) throws AndroidAgentException {

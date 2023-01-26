@@ -123,6 +123,7 @@ import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
+import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Address;
 import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
@@ -2613,13 +2614,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (hasAccount) {
                     //check device in device owner or profile owner type
                     if (CommonUtils.isDeviceOrProfileOwner(context)) {
-                        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) {
-                            bundle = accountManager.removeAccount(accountForRemove, null, null, null).getResult();
-                            accountManager.removeAccount(accountForRemove, null, null, null);
-                            isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
-                        } else {
-                            isRemoved = accountManager.removeAccount(accountForRemove, null, null).getResult();
-                        }
+                        List<Account> accountsForRemove = new ArrayList<>();
+                        accountsForRemove.add(accountForRemove);
+                        isRemoved = CommonUtils.removeAccounts(context, accountsForRemove);
                         //check device removed account or not
                         if (isRemoved) {
                             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -2638,7 +2635,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         resultBuilder.build(operation);
                     }
                 } else {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     operation.setOperationResponse("Account not found in device.");
                     resultBuilder.build(operation);
                 }
@@ -2647,21 +2644,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setOperationResponse("Error in processing result payload.");
                 resultBuilder.build(operation);
                 throw new AndroidAgentException("Invalid JSON format.", e);
-            } catch (OperationCanceledException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in operation canceled exception.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("Operation Canceled Exception.", e);
-            } catch (AuthenticatorException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in authenticator.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("Invalid authenticator data.", e);
-            } catch (IOException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in IOException.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("IOException.", e);
             }
         }
     }
@@ -4255,6 +4237,41 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * @param operation - Operation object
+     * @return - Compliance feature object
+     * @throws AndroidAgentException - On invalid operation payload
+     */
+    public ComplianceFeature checkAccountRestrictionPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        AccountRestriction accountRestriction =
+                CommonUtils.getAccountRestrictedConditionList(context, operation, null, null);
+
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            Log.i(TAG, "checkAccountRestrictionPolicy --> getDisallowAccountList()");
+            List<Account> a = accountRestriction.getDisallowAccountList();
+            if (accountRestriction.getDisallowAccountList() != null)
+                CommonUtils.removeAccounts(context, accountRestriction.getDisallowAccountList());
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("This device ownership type not supported for remove accounts of policy.");
+            resultBuilder.build(operation);
+        }
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        // if accounts removed correctly device account[] equal to allowed accounts
+        List<Account> afterUpdatedAccounts = Arrays.asList(accountManager.getAccounts());
+        if (afterUpdatedAccounts.retainAll(accountRestriction.getAllowAccountList())) {
+            if (afterUpdatedAccounts.size() > 0) {
+                policy.setCompliance(false);
+                return policy;
+            }
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    /**
      * Check if enterprise factory reset protection has been applied
      * @param policy compliance feature object
      * @return compliance feature object which contains if the policy is compliant or not
@@ -4975,25 +4992,4 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void changeProfileName(String name) {
-        getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void setApplicationHidden(String packageName, boolean isHidden) {
-        getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
-    }
-
-    private void enableGooglePlayApps(String packageName) {
-        triggerGooglePlayApp(0, packageName);
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void enableSystemApp(String packageName) {
-        try {
-            getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
-        } catch (IllegalArgumentException e) {
-            Log.e(TAG, "App is not available on the device to enable. " + e.toString());
-        }
-    }
-}
+    private void changeProfileName(String name)

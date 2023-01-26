@@ -189,6 +189,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
                     break;
+                case Constants.Operation.ACCOUNT_RESTRICTION:
+                    revokeAccountRestrictionPolicy();
+                    break;
                 case Constants.Operation.DISALLOW_CONFIG_LOCATION:
                 case Constants.Operation.DISALLOW_AIRPLANE_MODE:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -265,6 +268,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     revokeAppRestrictionPolicy(operation);
+                    break;
+                case Constants.Operation.ACCOUNT_RESTRICTION:
+                    revokeAccountRestrictionPolicy();
                     break;
                 case Constants.Operation.VPN:
                     revokeVPNPolicy(operation);
@@ -668,6 +674,18 @@ public class PolicyRevokeHandler {
                 Preference.putString(this.context, Constants.AppRestriction.WHITE_LIST_APPS, "");
             }
         }
+    }
+
+    /**
+     * Revoke account restriction policy (limit).
+     *
+     * @throws AndroidAgentException on error in revocation
+     */
+    private void revokeAccountRestrictionPolicy() {
+        Preference.removePreference(context, Constants.PreferenceFlag.ACCOUNT_RESTRICTION_PAYLOAD);
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        serviceIntent.setAction(Constants.PreferenceFlag.ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION);
+        context.startService(serviceIntent);
     }
 
     /**

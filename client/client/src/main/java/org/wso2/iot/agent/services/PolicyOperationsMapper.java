@@ -88,6 +88,8 @@ public class PolicyOperationsMapper {
                 return buildGlobalProxyOperation(operation);
 			case Constants.Operation.APP_RESTRICTION:
 				return buildApplicationRestrictionOpearation(operation);
+			case Constants.Operation.ACCOUNT_RESTRICTION:
+				return buildAccountRestrictionOperation(operation);
 			case Constants.Operation.WORK_PROFILE:
 				return buildWorkProfileOperation(operation);
 			case Constants.Operation.COSU_PROFILE_POLICY:
@@ -309,6 +311,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildApplicationRestrictionOpearation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildAccountRestrictionOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

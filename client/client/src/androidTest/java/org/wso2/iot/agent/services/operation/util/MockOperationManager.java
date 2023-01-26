@@ -124,6 +124,11 @@ public class MockOperationManager extends OperationManager {
     }
 
     @Override
+    public void restrictAccessToAccounts(Operation operation) {
+
+    }
+
+    @Override
     public void setPolicyBundle(Operation operation) {
 
     }

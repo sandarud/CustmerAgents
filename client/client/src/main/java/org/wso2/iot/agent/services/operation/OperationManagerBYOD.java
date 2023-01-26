@@ -541,6 +541,14 @@ public class OperationManagerBYOD extends OperationManager {
     }
 
     @Override
+    public void restrictAccessToAccounts(Operation operation) throws AndroidAgentException {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
+
+    @Override
     public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }
