@@ -25,6 +25,10 @@ package org.wso2.iot.agent.utils;
 import android.Manifest;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.accounts.AuthenticatorException;
+import android.accounts.OperationCanceledException;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
@@ -52,6 +56,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
@@ -88,6 +93,7 @@ import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
+import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.LatLngBound;
@@ -137,9 +143,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.security.auth.x500.X500Principal;
 
+import static android.content.Context.ACCOUNT_SERVICE;
 import static android.security.KeyStore.getApplicationContext;
 
 /**
@@ -639,6 +648,24 @@ public class CommonUtils {
     }
 
     /**
+     * Get type list of accounts in device
+     *
+     * @param context Context object
+     * @return list of account types
+     */
+    public static List<String> getAccountTypes(Context context) {
+        List<String> accountTypes = new ArrayList<>();
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        if (accountManager != null) {
+            Account[] accounts = accountManager.getAccounts();
+            for (Account accInfo : accounts) {
+                accountTypes.add(accInfo.type);
+            }
+        }
+        return accountTypes;
+    }
+
+    /**
      * Get installed package list of applications in device by user
      *
      * @param context Context object
@@ -691,6 +718,131 @@ public class CommonUtils {
 
         appRestriction.setRestrictedList(restrictedPackages);
         return appRestriction;
+    }
+
+    public static AccountRestriction getAccountRestrictedConditionList(Context context, Operation operation,
+                                                                       ResultPayload resultBuilder,
+                                                                       Resources resources)
+            throws AndroidAgentException {
+        AccountRestriction accountRestriction = new AccountRestriction();
+        JSONArray restrictedConditions = null;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            if (!payload.isNull(Constants.AccountRestriction.RESTRICTED_ACCOUNTS)) {
+                restrictedConditions = payload.getJSONArray(Constants.AccountRestriction.RESTRICTED_ACCOUNTS);
+            }
+        } catch (JSONException e) {
+            if (resources != null && resultBuilder != null) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing account restriction payload.");
+                resultBuilder.build(operation);
+            }
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        int restrictedConditionCount = restrictedConditions.length();
+        // find allowed account given pattern and limit and add those to list
+        List<Account> allowedAccounts = new ArrayList<>();
+        List<Account> disallowedAccounts = new ArrayList<>();
+        if (accountManager != null) {
+            if (restrictedConditionCount > 0) {
+                for (int i = 0; i < restrictedConditionCount; i++) {
+                    try {
+                        JSONObject restriction = restrictedConditions.getJSONObject(i);
+                        String resAccType = restriction.getString(Constants.DEVICE_ACCOUNT_TYPE);
+                        int foundCount = 0;
+                        // list given restriction type match accounts
+                        Account[] accountsByType = accountManager.getAccountsByType(resAccType);
+                        if (accountsByType.length > 0) {
+                            for (Account account : accountsByType) {
+                                Pattern pattern = Pattern.compile(restriction.getString(Constants.AccountRestriction.ACCOUNT_DOMAIN));
+                                Matcher matcher = pattern.matcher(account.name);
+                                // check given account name(domain) are exist in device or not
+                                if (matcher.find() && (foundCount < restriction.getInt(Constants.AccountRestriction.ACCOUNT_LIMIT))) {
+                                    foundCount++;
+                                    boolean accountAlreadyAdded = false;
+                                    for (Account allowAcc : allowedAccounts) {
+                                        // when have multiple restriction for same domain
+                                        // check whether already added this account to allowedAccounts list or not
+                                        if (account.name.equals(allowAcc.name)) {
+                                            accountAlreadyAdded = true;
+                                        }
+                                    }
+                                    if (!accountAlreadyAdded)
+                                        allowedAccounts.add(account);
+                                }
+                            }
+                        }
+                    } catch (JSONException e) {
+                        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                        operation.setOperationResponse("Error in parsing account restriction child object of account restriction array.");
+                        resultBuilder.build(operation);
+                        throw new AndroidAgentException("Invalid JSON format for account restriction child object.", e);
+                    }
+                }
+
+                // filter disallowed accounts using allowed accounts
+                Account[] allAccounts = accountManager.getAccounts();
+                for (Account accCheck : allAccounts) {
+                    boolean isFound = false;
+                    for (Account allowedAccCheck : allowedAccounts) {
+                        if (accCheck.name.equals(allowedAccCheck.name)) {
+                            isFound = true;
+                        }
+                    }
+                    if (!isFound) {
+                        disallowedAccounts.add(accCheck);
+                    }
+                }
+            }
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("This device AccountManager is null.");
+            resultBuilder.build(operation);
+        }
+
+        accountRestriction.setRestrictedConditionList(restrictedConditions);
+        if (allowedAccounts.size() > 0) {
+            accountRestriction.setAllowAccountList(allowedAccounts);
+        }
+        if (disallowedAccounts.size() > 0) {
+            accountRestriction.setDisallowAccountList(disallowedAccounts);
+        }
+        return accountRestriction;
+    }
+
+    // aware of when accountsForRemove.size == 0 also return true, that's mean no accounts to remove
+    public static boolean removeAccounts(Context context, List<Account> accountsForRemove) throws AndroidAgentException {
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        Boolean isAllRemoved = true;
+        if (accountsForRemove != null) {
+            for (Account disallowedAcc : accountsForRemove) {
+                try {
+                    Boolean isRemoved;
+                    if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) {
+                        Bundle bundle = accountManager.removeAccount(disallowedAcc, null, null, null).getResult();
+                        accountManager.removeAccount(disallowedAcc, null, null, null);
+                        isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
+                    } else {
+                        isRemoved = accountManager.removeAccount(disallowedAcc, null, null).getResult();
+                    }
+                    // check at least one account failed to remove
+                    if (!isRemoved) {
+                        isAllRemoved = false;
+                    }
+                } catch (OperationCanceledException e) {
+                    throw new AndroidAgentException("Operation Canceled Exception.", e);
+                } catch (AuthenticatorException e) {
+                    throw new AndroidAgentException("Invalid authenticator data.", e);
+                } catch (IOException e) {
+                    throw new AndroidAgentException("IOException.", e);
+                }
+            }
+        } else {
+            Log.i(TAG, "All disallowed account are removed & accountsForRemove=null");
+        }
+        return isAllRemoved;
     }
 
     public static String getServerURL(Context context) {

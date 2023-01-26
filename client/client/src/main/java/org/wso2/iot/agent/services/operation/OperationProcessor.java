@@ -261,6 +261,9 @@ public class OperationProcessor {
                 case Constants.Operation.APP_RESTRICTION:
                     operationManager.restrictAccessToApplications(operation);
                     break;
+                case Constants.Operation.ACCOUNT_RESTRICTION:
+                    operationManager.restrictAccessToAccounts(operation);
+                    break;
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     operationManager.configureCOSUProfile(operation);
                 case Constants.Operation.LOGCAT:

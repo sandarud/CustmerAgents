@@ -568,6 +568,7 @@ public class Constants {
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
+        public static final String ACCOUNT_RESTRICTION = "ACCOUNT_RESTRICTION";
         public static final String WORK_PROFILE = "WORK_PROFILE";
         public static final String GET_APPLICATION_LIST = "GET_APP_LIST";
         public static final String UNINSTALL_WEBCLIP = "UNINSTALL_WEBCLIP";
@@ -1021,6 +1022,10 @@ public class Constants {
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
         public static final String CHANGE_OF_INSTALLED_APPS = "CHANGE_OF_INSTALLED_APPS";
 
+        public static final String ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION = "ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION";
+        public static final String ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION = "ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION";
+        public static final String ACCOUNT_RESTRICTION_PAYLOAD = "ACCOUNT_RESTRICTION_PAYLOAD";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -1087,6 +1092,16 @@ public class Constants {
         public static final String APP_IDENTIFIER = "appIdentifier";
 
         private AppRestriction() {
+            throw new AssertionError();
+        }
+    }
+
+    public static final class AccountRestriction {
+        public static final String RESTRICTED_ACCOUNTS = "restricted-accounts";
+        public static final String ACCOUNT_DOMAIN= "domain";
+        public static final String ACCOUNT_LIMIT= "limit";
+
+        private AccountRestriction() {
             throw new AssertionError();
         }
     }
@@ -1420,8 +1435,4 @@ public class Constants {
         public static final String DEVICE_TEMPERATURE_CPU = "DEVICE_TEMPERATURE_CPU";
         public static final String DEVICE_TEMPERATURE_GPU = "DEVICE_TEMPERATURE_GPU";
         public static final String DEVICE_TEMPERATURE_SKIN = "DEVICE_TEMPERATURE_SKIN";
-        public static final String DEVICE_FAN_SPEED = "DEVICE_FAN_SPEED";
-        public static final String DEVICE_CPU_USAGE = "DEVICE_CPU_USAGE";
-        public static final String DEVICE_AVERAGE_CPU_USAGE = "DEVICE_AVERAGE_CPU_USAGE";
-    }
-}
+        public static final String DEVICE_
