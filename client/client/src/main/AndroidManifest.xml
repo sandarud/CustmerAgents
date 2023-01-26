@@ -191,6 +191,9 @@
             android:name=".activities.EnableDeviceAdminActivity"
             android:excludeFromRecents="true"
             android:label="@string/title_activity_display_device_info" />
+        <activity
+            android:name=".activities.AgentInformationActivity"
+            android:permission="io.entgra.iot.agent.permission.ACCESS" />
 
         <receiver
             android:name=".services.AgentDeviceAdminReceiver"
