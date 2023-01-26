@@ -55,11 +55,19 @@ public class DeviceInfoRecycleViewAdapter
     private final LayoutInflater mInflater;
     private final Context context;
     private Bundle extras;
+    private Boolean isFromUserInformation = false;
 
     public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data) {
         this.mInflater = LayoutInflater.from(context);
         this.mData = data;
         this.context = context;
+    }
+
+    public DeviceInfoRecycleViewAdapter(Context context, List<DeviceInfoHolder> data,Boolean isFromUserInformation) {
+        this.mInflater = LayoutInflater.from(context);
+        this.mData = data;
+        this.context = context;
+        this.isFromUserInformation = isFromUserInformation;
     }
 
     @NonNull
@@ -97,7 +105,10 @@ public class DeviceInfoRecycleViewAdapter
             iconImage.setColorFilter(color);
             titleText = itemView.findViewById(R.id.titleText);
             descriptionText = itemView.findViewById(R.id.descriptionText);
-            itemView.setOnClickListener(this);
+
+            if (!isFromUserInformation) {
+                itemView.setOnClickListener(this);
+            }
         }
 
         @Override

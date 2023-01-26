@@ -227,6 +227,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         RelativeLayout relativeLayoutDeviceInfo = findViewById(R.id.layoutDeviceInfo);
         relativeLayoutDeviceInfo.setOnClickListener(v -> loadDeviceInfoActivity());
 
+        RelativeLayout relativeLayoutUserInfo = findViewById(R.id.layoutUserInfo);
+        relativeLayoutUserInfo.setOnClickListener(v -> loadAgentInfoActivity());
+
         RelativeLayout relativeLayoutChangePIN = findViewById(R.id.layoutChangePIN);
         if (Constants.OWNERSHIP_BYOD.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             relativeLayoutChangePIN.setOnClickListener(v -> loadPinCodeActivity());
@@ -768,6 +771,14 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         Intent intent =
                 new Intent(AlreadyRegisteredActivity.this,
                         DisplayDeviceInfoActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
+        startActivity(intent);
+    }
+
+    private void loadAgentInfoActivity(){
+        Intent intent =
+                new Intent(AlreadyRegisteredActivity.this,
+                        AgentInformationActivity.class);
         intent.putExtra(Constants.FROM_ACTIVITY_NAME, AlreadyRegisteredActivity.class.getSimpleName());
         startActivity(intent);
     }

@@ -382,6 +382,11 @@
     <string name="txt_pswd_reset_authorization_title">リモートパスワードのリセットを承認します。</string>
     <string name="txt_pswd_reset_authorization_msg">リモートパスワード再設定を承認するためあなたのパスワードを入力してください。</string>
     <string name="tx_mobile">モバイルデータ</string>
+    <string name="txt_agent_information">エージェント情報</string>
+    <string name="txt_show_agent_information">エージェント情報を表示</string>
+    <string name="txt_device_name">装置名</string>
+    <string name="txt_android_agent">Android エージェント</string>
+    <string name="txt_enrolment_date">入学日</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">証明書のインストール</string>

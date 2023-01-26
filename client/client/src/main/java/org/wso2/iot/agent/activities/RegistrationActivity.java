@@ -69,6 +69,8 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.sql.Timestamp;
+import java.util.Date;
 import java.util.Map;
 
 /**
@@ -237,6 +239,15 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 					CommonUtils.getServerURL(context) + Constants.REGISTER_ENDPOINT,
 					HTTP_METHODS.POST, deviceInfoBuilder.getDeviceInfoPayload(),
 					RegistrationActivity.this, Constants.REGISTER_REQUEST_CODE);
+
+			if (Preference.getString(getApplicationContext(),
+					Constants.PreferenceFlag.SHARED_PREF_ENROLMENT_TIME) == null) {
+				Date date = new Date();
+				Timestamp enrolmentTime = new Timestamp(date.getTime());
+				Preference.putString(getApplicationContext(),
+						Constants.PreferenceFlag.SHARED_PREF_ENROLMENT_TIME, enrolmentTime.toString());
+			}
+
 		} else {
 			CommonDialogUtils.stopProgressDialog(progressDialog);
 			CommonDialogUtils.showNetworkUnavailableMessage(RegistrationActivity.this);
@@ -274,6 +285,9 @@ public class RegistrationActivity extends Activity implements APIResultCallBack 
 								} else {
 									Preference.putString(getApplicationContext(),
 											Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, name);
+									Preference.putString(getApplicationContext(),
+											Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+											name);
 									dialog.dismiss();
 									registerDevice();
 								}

@@ -413,6 +413,9 @@ public class OperationProcessor {
                 case Constants.Operation.DEVICE_THEME_AUDIO:
                     operationManager.setDeviceThemeAudio(operation);
                     break;
+                case Constants.Operation.SEND_USERNAME:
+                    operationManager.displayUsername(operation);
+                    break;
                 default:
                     if (Constants.SYSTEM_APP_ENABLED) {
                         operationManager.passOperationToSystemApp(operation);

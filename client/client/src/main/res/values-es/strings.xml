@@ -251,6 +251,9 @@
 \n \nTodas las operaciones remotas solo se pueden activar desde la Consola de administración de dispositivos en Entgra IoT Server y solo pueden ser realizadas por usuarios autorizados.
 \n \nTodos los datos enviados a Entgra IoT Server solo son accesibles para el usuario autorizado y pueden eliminarse permanentemente si es necesario.
     </string>
+    <string name="txt_device_name">Nombre del dispositivo</string>
+    <string name="txt_android_agent">Agente de Android</string>
+    <string name="txt_enrolment_date">Fecha de inscripción</string>
 
     <string name="txt_enable_device_owner">
         1. Conecte su dispositivo móvil a su PC mediante un cable USB. \n\n
@@ -398,6 +401,8 @@
     <string name="txt_pswd_reset_authorization_msg">Proporcione su contraseña para autorizar el control remoto
         restablecimiento de contraseña a través de Entgra Device Management Agent</string>
     <string name="tx_mobile">Móvil</string>
+    <string name="txt_agent_information">Información del agente</string>
+    <string name="txt_show_agent_information">Mostrar información del agente</string>
 
     <!--Cert Install-->
     <string name="title_cert_install_request">Instalar certificado</string>
