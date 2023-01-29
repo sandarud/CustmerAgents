@@ -42,6 +42,7 @@ import android.widget.TextView;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.HighPriorityNotificationService;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -62,6 +63,7 @@ public class RingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_ring);
+        AgentLogSender.log(this, "on create");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);

@@ -24,6 +24,7 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.Constants;
@@ -34,7 +35,7 @@ public class AdminPolicyComplianceActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_policy_compliance);
-
+        AgentLogSender.log(this, "on create");
         BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent1) {

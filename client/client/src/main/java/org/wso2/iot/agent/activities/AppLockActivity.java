@@ -29,6 +29,7 @@ import android.view.KeyEvent;
 import android.widget.Button;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -39,7 +40,7 @@ public class AppLockActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        AgentLogSender.log(this, "on create");
         setContentView(R.layout.activity_app_lock);
 
         Button btnOK = findViewById(R.id.btnOK);

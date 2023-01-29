@@ -62,6 +62,7 @@ import com.android.volley.Response;
 import com.android.volley.VolleyError;
 import com.android.volley.toolbox.HttpHeaderParser;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.beans.BrowserProperties;
@@ -120,6 +121,7 @@ public class SecureBrowserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_secure_browser);
+        AgentLogSender.log(this, "on create");
         context = this.getApplicationContext();
         secretExit = findViewById(R.id.ivSecreatExit);
         wwBrowser = findViewById(R.id.wwBrowser);

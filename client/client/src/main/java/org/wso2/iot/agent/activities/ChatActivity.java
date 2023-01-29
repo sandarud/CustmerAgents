@@ -39,6 +39,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.ChatMessageListAdapter;
 import org.wso2.iot.agent.beans.Message;
@@ -80,6 +81,7 @@ public class ChatActivity extends Activity
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat);
+        AgentLogSender.log(this, "on create");
 
         mMessageRecycler = findViewById(R.id.recyclerViewMessageList);
 

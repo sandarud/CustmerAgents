@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FullScreenNotification;
@@ -64,6 +65,7 @@ public class AgentStartupReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(final Context context, Intent intent) {
         String action = intent.getAction();
+        AgentLogSender.log(context, "on received:" + action);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Action received: " + action);
         }

@@ -34,6 +34,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.WorkProfileManager;
 import org.wso2.iot.agent.api.DeviceState;
@@ -66,6 +67,7 @@ public class WorkProfileSelectionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_enable_work_profile);
+        AgentLogSender.log(this, "on create");
 
         context = this.getApplicationContext();
         manager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);

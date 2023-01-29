@@ -30,6 +30,7 @@ import android.widget.LinearLayout;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -48,6 +49,7 @@ public class EnrollmentInstructions extends AppCompatActivity {
         Button qrButton = findViewById(R.id.qr_enrollment);
         Button byodButton = findViewById(R.id.byod_enrollment);
         Button copeButton = findViewById(R.id.cope_enrollment);
+        AgentLogSender.log(this, "on create");
 
         qrButton.setOnClickListener(v -> {
             Intent qrIntent = new Intent(getApplicationContext(), QRScanActivity.class);

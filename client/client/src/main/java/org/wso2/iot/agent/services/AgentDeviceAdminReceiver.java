@@ -195,6 +195,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
     @Override
     public void onProfileProvisioningComplete(Context context, Intent intent) {
         Log.i(TAG, "On provisioning completed");
+        AgentLogSender.log(context, "On provisioning completed");
         this.context = context;
         DevicePolicyManager devicePolicyManager =
                 (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);

@@ -152,6 +152,7 @@ public class EnableProfileActivity extends Activity {
         context = this;
         manager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmAdmin = new ComponentName(context, AgentDeviceAdminReceiver.class);
+        AgentLogSender.log(this, "on create");
 
         progressDialog = CommonDialogUtils.showProgressDialog(EnableProfileActivity.this,
                 getResources().getString(R.string.dialog_enrolling),

@@ -29,6 +29,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.utils.Constants;
@@ -48,6 +49,7 @@ public class FullScreenNotification extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_full_screen_notification);
+        AgentLogSender.log(this, "on create");
 
         title = findViewById(R.id.txt_title);
         message = findViewById(R.id.txt_message);

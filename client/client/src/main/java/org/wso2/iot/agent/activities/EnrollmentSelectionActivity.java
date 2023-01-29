@@ -28,6 +28,7 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -40,6 +41,7 @@ public class EnrollmentSelectionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_enrollmet_selection);
+        AgentLogSender.log(this, "on create");
 
         Button qrButton = findViewById(R.id.qr_enroll);
         qrButton.setOnClickListener(v -> {

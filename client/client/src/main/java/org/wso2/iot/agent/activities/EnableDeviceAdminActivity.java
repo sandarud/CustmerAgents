@@ -47,6 +47,7 @@ import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.EnrollmentService;
@@ -98,6 +99,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
+        AgentLogSender.log(this, "on create");
 
         Intent intent = new Intent(this, EnrollmentService.class);
         intent.setAction(Constants.INTERNAL_ENROLLMENT_ACTION);

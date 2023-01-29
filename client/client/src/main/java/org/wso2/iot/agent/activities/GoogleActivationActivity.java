@@ -43,6 +43,7 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.GestureDispatchService;
@@ -73,6 +74,7 @@ public class GoogleActivationActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_google_activate);
+        AgentLogSender.log(this, "on create");
         progressDialog = ProgressDialog.show(this,
                 getResources().getString(R.string.dialog_enrolling),
                 getResources().getString(R.string.dialog_message_please_wait),

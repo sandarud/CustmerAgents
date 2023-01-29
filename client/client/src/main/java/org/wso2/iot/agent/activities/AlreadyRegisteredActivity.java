@@ -65,6 +65,7 @@ import androidx.core.app.ActivityCompat;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.IAgentServiceInterface;
@@ -189,7 +190,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         imageViewRefresh = findViewById(R.id.imageViewRefresh);
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
-
+        AgentLogSender.log(this, "on create");
         if (Preference.hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 Preference.getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class)){

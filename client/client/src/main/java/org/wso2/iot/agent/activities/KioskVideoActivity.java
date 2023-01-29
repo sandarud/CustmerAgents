@@ -34,6 +34,7 @@ import android.widget.VideoView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import org.apache.commons.io.FilenameUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -46,6 +47,7 @@ public class KioskVideoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AgentLogSender.log(this, "on create");
         setContentView(R.layout.activity_kiosk_video);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         context = this.getApplicationContext();

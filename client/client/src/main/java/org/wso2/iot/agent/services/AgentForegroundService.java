@@ -54,6 +54,7 @@ import android.widget.Toast;
 import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
@@ -303,6 +304,7 @@ public class AgentForegroundService extends Service {
         super.onCreate();
 
         Log.i(TAG, "Creating agent foreground service");
+        AgentLogSender.log(this, "on create");
         syncServiceIntent = new Intent(this, MessageSyncService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel notificationChannel = new NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID,

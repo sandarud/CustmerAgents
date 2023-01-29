@@ -36,6 +36,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -70,6 +71,7 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		}
 
 		setContentView(R.layout.activity_server_configs);
+		AgentLogSender.log(this, "on create");
 
 		context = this.getApplicationContext();
 		editTextServerIP = findViewById(R.id.editTextServerIP);

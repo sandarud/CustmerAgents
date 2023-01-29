@@ -198,6 +198,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         Log.i(TAG, "Background enrollment service started");
         if (intent != null && intent.getAction() != null) {
             Log.i(TAG, "Start Action: " + intent.getAction());
+            AgentLogSender.log(this, "Start Action: " + intent.getAction());
             switch (intent.getAction()) {
                 case Constants.AGENT_ACTIVATE_ACTION:
                     String token = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN);
@@ -408,6 +409,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        AgentLogSender.log(this, "request code: " + requestCode);
         if (requestCode == Constants.IS_REGISTERED_REQUEST_CODE) {
             if (result != null) {
                 String responseStatus = result.get(Constants.STATUS);
@@ -626,6 +628,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     private void finishRegistration() {
+        AgentLogSender.log(this, "finish registration");
         String registrationId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
             registrationId = CommonUtils.getDeviceId(this);
@@ -638,6 +641,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     public void finishEnrollment() {
+        AgentLogSender.log(this, "finish enrollment");
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED)
                 && CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {

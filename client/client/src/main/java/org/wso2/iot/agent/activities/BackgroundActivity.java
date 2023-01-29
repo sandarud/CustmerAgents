@@ -35,6 +35,7 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.CertList;
 import org.wso2.iot.agent.beans.SSLCertificate;
@@ -70,6 +71,7 @@ public class BackgroundActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         operationId = getIntent().getIntExtra(Constants.OPERATION_ID, 0);
+        AgentLogSender.log(this, "on create");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             if (Constants.OWNERSHIP_COSU
                     .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {

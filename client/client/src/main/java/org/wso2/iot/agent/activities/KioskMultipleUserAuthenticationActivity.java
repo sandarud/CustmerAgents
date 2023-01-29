@@ -40,6 +40,7 @@ import com.google.gson.Gson;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.Credential;
@@ -87,6 +88,7 @@ public class KioskMultipleUserAuthenticationActivity extends Activity implements
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk_multiple_user_authentication);
+        AgentLogSender.log(this, "on create");
         context = this;
         authenticationCallback = this;
         resultCallBack = this;

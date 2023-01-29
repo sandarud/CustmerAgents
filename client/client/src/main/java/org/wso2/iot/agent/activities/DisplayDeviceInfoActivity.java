@@ -51,6 +51,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.lzyzsd.circleprogress.ArcProgress;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.DeviceInfoRecycleViewAdapter;
@@ -94,6 +95,7 @@ public class DisplayDeviceInfoActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_device_info);
+        AgentLogSender.log(this, "on create");
         bundle = getIntent().getExtras();
         //set focus scrollbar to up on Create
         deviceInfo = new DeviceInfo(this);

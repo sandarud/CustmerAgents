@@ -27,6 +27,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -40,6 +41,7 @@ public class DisclaimerActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_disclaimer);
+        AgentLogSender.log(this, "on create");
         Button btnContinue = findViewById(R.id.btn_continue);
         btnContinue.setOnClickListener(v -> {
             Class<?> nextActivityClass;

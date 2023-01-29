@@ -36,6 +36,7 @@ import android.widget.TextView;
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -87,6 +88,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_enable_info);
         devicePolicyManager = (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
         cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
+        AgentLogSender.log(this, "on create");
 
         timer = new Timer();
         timer.schedule(ownerCheckTimer, 0, 1000);

@@ -33,6 +33,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.DeviceState;
@@ -61,6 +62,7 @@ public class SplashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        AgentLogSender.log(this, "on create");
 
         String footerText = String.format(
                 getResources().getString(R.string.footer_text),

@@ -175,6 +175,7 @@ public class QRScanActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_qr_scan);
         Log.i(TAG, "QR scan activity");
+        AgentLogSender.log(this, "on create");
         if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
                 && Constants.DEFAULT_OWNERSHIP != null) {
             startService();

@@ -55,7 +55,7 @@ public class ProvisioningSuccessActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_provisioning_success);
         Log.i(TAG, "ProvisioningSuccessActivity started");
-        AgentLogSender.log(this, "Provisioning completed activity");
+        AgentLogSender.log(this, "on create");
         String ownership = Preference.getString(this, Constants.PreferenceFlag.DEVICE_ENROLLMENT_TYPE);
         if (!Constants.GOOGLE_ENTERPRISE.equals(ownership)) {
             finish();

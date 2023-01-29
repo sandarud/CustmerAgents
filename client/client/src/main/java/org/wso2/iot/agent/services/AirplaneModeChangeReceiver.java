@@ -34,6 +34,7 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -46,6 +47,7 @@ public class AirplaneModeChangeReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        AgentLogSender.log(context, "on received");
         if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE) &&
                 Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_TURN_ON_AIRPLANE_MODE)) {
             if (CommonUtils.isAirplaneModeOn(context)) {

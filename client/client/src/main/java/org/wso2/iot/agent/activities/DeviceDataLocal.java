@@ -48,6 +48,7 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
@@ -116,6 +117,7 @@ public class DeviceDataLocal extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_device_data_loal);
+        AgentLogSender.log(this, "on create");
         mobileStrength = findViewById(R.id.text_strength);
         mobileType = findViewById(R.id.signal_type);
         mobileRate = findViewById(R.id.text_rate);
