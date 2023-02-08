@@ -573,6 +573,8 @@ public class DeviceInfoPayload {
                 .PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID);
         String afwDeviceId = Preference.getString(context, Constants
                 .PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
+        String googleManagedEmail = Preference.getString(context, Constants
+                .PreferenceFlag.GOOGLE_MANAGED_EMAIL);
 
         if (afwAndroidId != null && afwDeviceId != null) {
             property = new Device.Property();
@@ -583,6 +585,13 @@ public class DeviceInfoPayload {
             property = new Device.Property();
             property.setName(Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
             property.setValue(afwDeviceId);
+            properties.add(property);
+        }
+
+        if (googleManagedEmail != null) {
+            property = new Device.Property();
+            property.setName(Constants.PreferenceFlag.GOOGLE_MANAGED_EMAIL);
+            property.setValue(googleManagedEmail);
             properties.add(property);
         }
 

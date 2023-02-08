@@ -36,6 +36,7 @@ import android.content.ServiceConnection;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.os.PersistableBundle;
 import android.os.RemoteException;
 import android.text.TextUtils;
 import android.util.Log;
@@ -67,7 +68,6 @@ import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import io.entgra.iot.agent.CLIProvisioningActivity;
 import io.entgra.iot.agent.api.IEnrollmentService;
 import io.entgra.iot.agent.api.ILicenseCallback;
 import io.entgra.iot.agent.api.IResultCallback;
@@ -380,6 +380,23 @@ public class QRScanActivity extends AppCompatActivity {
                                     if (enrollmentType.equals(Constants.OWNERSHIP_FULLY_MANAGED)
                                             || enrollmentType.equals(Constants.OWNERSHIP_DEDICATED)) {
                                         Log.i(TAG, "Scanned a " + enrollmentType + " QR code");
+                                        // This is a already provisioned managed-Google device. send the scanned result back
+                                        // to AdminPolicyComplianceActivity
+                                        if (Preference.getBoolean(this, Constants.PreferenceFlag.GOOGLE_MANAGED_ACCOUNT_FROM_SETUP)
+                                                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                                            Intent intent = new Intent();
+                                            PersistableBundle bundle = new PersistableBundle();
+                                            bundle.putString(Constants.PROVISIONING_TOKEN, token);
+                                            bundle.putString(Constants.PROVISIONING_DEFAULT_OWNERSHIP, enrollmentType);
+                                            bundle.putString(Constants.PROVISIONING_SERVER_IP,serverIp);
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                                                bundle.putBoolean(Constants.PROVISIONING_DEFAULT_AGENT_QR, false);
+                                            }
+                                            intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ADMIN_EXTRAS_BUNDLE, bundle);
+                                            setResult(RESULT_OK, intent);
+                                            finish();
+                                            return;
+                                        }
                                         Intent intentCope = new Intent(this, GoogleActivationActivity.class);
                                         intentCope.putExtra(Constants.PROVISIONING_TOKEN, token);
                                         intentCope.putExtra(Constants.PROVISIONING_SERVER_IP, serverIp);

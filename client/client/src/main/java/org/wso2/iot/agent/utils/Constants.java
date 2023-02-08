@@ -376,6 +376,7 @@ public class Constants {
     public static final int MOBILE_DATA_SETTINGS_REQUEST_CODE = 332;
     public static final int ALL_FILE_ACCESS_REQUEST_CODE = 333;
     public static final int DEVICE_LOCATION_CHUNK_REQUEST_CODE = 334;
+    public static final int GOOGLE_MANAGED_ACCOUNT_QR_REQUEST_CODE = 335;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;
@@ -401,6 +402,11 @@ public class Constants {
 
     //Geofence
     public static final int GEOFENCE_OPERATION = 1800;
+
+    // Google-managed accounts
+    public static final String EXTRA_ACCOUNT_NAME = "account_name";
+    public static final String EXTRA_IS_SETUP_WIZARD = "is_setup_wizard";
+    public static final String EXTRA_ACCOUNT = "account";
 
     /**
      * Log publishers
@@ -963,6 +969,7 @@ public class Constants {
 
         public static final String GOOGLE_AFW_EMM_ANDROID_ID = "googleEMMAndroidId";
         public static final String GOOGLE_AFW_DEVICE_ID = "googleEMMDeviceId";
+        public static final String GOOGLE_MANAGED_EMAIL = "googleManagedEmail";
 
         public static final String APPLIED_CORRECTIVE_POLICY = "APPLIED_CORRECTIVE_POLICY";
 
@@ -1015,6 +1022,8 @@ public class Constants {
 
         public static final String SPEED_LIMIT = "SPEED_LIMIT";
         public static final String CHANGE_OF_INSTALLED_APPS = "CHANGE_OF_INSTALLED_APPS";
+
+        public static final String GOOGLE_MANAGED_ACCOUNT_FROM_SETUP = "GOOGLE_MANAGED_ACCOUNT_FROM_SETUP";
 
         private PreferenceFlag() {
             throw new AssertionError();

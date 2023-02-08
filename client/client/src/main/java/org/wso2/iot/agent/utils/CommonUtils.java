@@ -25,6 +25,7 @@ package org.wso2.iot.agent.utils;
 import android.Manifest;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.accounts.Account;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AppOpsManager;
@@ -52,6 +53,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.os.Build;
+import android.os.PersistableBundle;
 import android.os.RemoteException;
 import android.os.UserManager;
 import android.provider.Settings;
@@ -1781,5 +1783,15 @@ public class CommonUtils {
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
         context.getApplicationContext().startActivity(lockIntent);
+    }
+
+    public static boolean isSynchronousAuthLaunch(Intent launchIntent) {
+        return launchIntent != null
+                && (launchIntent.getExtras() != null)
+                && (launchIntent.getExtras().get(Constants.EXTRA_IS_SETUP_WIZARD) != null);
+    }
+
+    public static Account getAddedAccount(Intent intent) {
+        return intent != null ? intent.<Account>getParcelableExtra(Constants.EXTRA_ACCOUNT) : null;
     }
 }

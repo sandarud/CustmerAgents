@@ -216,6 +216,7 @@ public class AgentDeviceAdminReceiver extends DeviceAdminReceiver implements API
                                 persistableBundle.getBoolean(Constants.WorkProfile.GOOGLE_ENTERPRISE_ENABLED));
                     }
                     defaultHost = persistableBundle.getString(Constants.PROVISIONING_SERVER_IP);
+                    AgentLogSender.log(context, "defaultHost" + defaultHost);
                     CommonUtils.saveHostDetails(context, defaultHost);
 
                     // On Android O and above a new intent android.app.action.PROVISIONING_SUCCESSFUL

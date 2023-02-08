@@ -109,6 +109,7 @@ public class AgentForegroundService extends Service {
             EnrollmentService enrollmentService = localBinder.getService();
             enrollmentServiceBound = true;
             try {
+                AgentLogSender.log(AgentForegroundService.this, "onServiceConnected");
                 enrollmentService.startEnrollment(CommonUtils.getServerURL(AgentForegroundService.this), accessToken);
             } catch (RemoteException e) {
                 Log.e(TAG, "Exception when starting enrollment", e);

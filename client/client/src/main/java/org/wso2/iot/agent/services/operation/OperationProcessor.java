@@ -401,6 +401,7 @@ public class OperationProcessor {
                     break;
                 case Constants.Operation.CREATE_GOOGLE_ACCOUNT:
                     operationManager.addGoogleAccount(operation);
+                    break;
                 case Constants.Operation.SPEED_LIMIT_CHECK:
                     operationManager.catchSpeedLimit(operation);
                     break;
