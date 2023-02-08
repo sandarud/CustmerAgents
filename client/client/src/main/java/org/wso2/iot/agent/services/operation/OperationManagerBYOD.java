@@ -97,14 +97,23 @@ public class OperationManagerBYOD extends OperationManager {
                 if (Constants.REQUIRE_CONSENT_FOR_FILE_UPLOAD) {
                     NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
                     if (manager != null) {
-                        PendingIntent requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
-                                PendingIntent.FLAG_CANCEL_CURRENT);
+                        PendingIntent requestPermission;
+                        PendingIntent cancel;
 
                         Intent cancelIntent = new Intent(context, FileUploadCancelReceiver.class);
                         cancelIntent.putExtra(Constants.FileTransfer.intent_extra_operation_object, operation);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
+                                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
+                            cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
+                                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
+                        } else {
+                            requestPermission = PendingIntent.getBroadcast(context, 0, uploadIntent,
+                                    PendingIntent.FLAG_CANCEL_CURRENT);
+                            cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
+                                    PendingIntent.FLAG_CANCEL_CURRENT);
+                        }
 
-                        PendingIntent cancel = PendingIntent.getBroadcast(context, 0, cancelIntent,
-                                PendingIntent.FLAG_CANCEL_CURRENT);
                         NotificationCompat.Builder mBuilder = new NotificationCompat.Builder(context,
                                 Constants.NOTIFICATION_CHANNEL_ID);
                         mBuilder.setSmallIcon(android.R.drawable.ic_menu_upload)

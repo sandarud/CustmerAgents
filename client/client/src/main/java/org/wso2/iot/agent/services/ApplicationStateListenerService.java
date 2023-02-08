@@ -236,8 +236,14 @@ public class ApplicationStateListenerService extends IntentService implements Al
                             restrictionIntent.setAction(Constants.APP_LOCK_SERVICE);
                             restrictionIntent.putStringArrayListExtra(
                                     Constants.AppRestriction.APP_LIST, restrictedApps);
-                            PendingIntent pendingIntent = PendingIntent.getService(this, 0,
-                                    restrictionIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                            PendingIntent pendingIntent;
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                pendingIntent = PendingIntent.getService(this, 0,
+                                        restrictionIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                            } else {
+                                pendingIntent = PendingIntent.getService(this, 0,
+                                        restrictionIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+                            }
                             AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                             Calendar calendar = Calendar.getInstance();
                             calendar.setTimeInMillis(System.currentTimeMillis());

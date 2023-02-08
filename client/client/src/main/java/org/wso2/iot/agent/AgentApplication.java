@@ -60,9 +60,16 @@ public class AgentApplication extends MultiDexApplication {
         // setup handler for uncaught exception
         Thread.UncaughtExceptionHandler _unCaughtExceptionHandler = (thread, ex) -> {
             if (Constants.AUTO_ENROLLMENT_BACKGROUND_SERVICE_ENABLED) {
-                PendingIntent pendingIntent = PendingIntent.getService(getApplicationContext(),
-                        REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
-                        PendingIntent.FLAG_ONE_SHOT);
+                PendingIntent pendingIntent;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    pendingIntent = PendingIntent.getService(getApplicationContext(),
+                            REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
+                            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+                } else {
+                    pendingIntent = PendingIntent.getService(getApplicationContext(),
+                            REQUEST_CODE, new Intent(getApplicationContext(), EnrollmentService.class),
+                            PendingIntent.FLAG_ONE_SHOT);
+                }
                 AlarmManager alarmManager;
                 alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

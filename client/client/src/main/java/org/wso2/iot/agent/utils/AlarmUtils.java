@@ -87,11 +87,20 @@ public class AlarmUtils {
         if(operation != null){
             requestCode = operation.getId();
         }
-        PendingIntent pendingIntent =
-                PendingIntent.getBroadcast(context,
-                        requestCode,
-                        alarmIntent,
-                        PendingIntent.FLAG_ONE_SHOT);
+        PendingIntent pendingIntent;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            pendingIntent =
+                    PendingIntent.getBroadcast(context,
+                            requestCode,
+                            alarmIntent,
+                            PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+        } else {
+            pendingIntent =
+                    PendingIntent.getBroadcast(context,
+                            requestCode,
+                            alarmIntent,
+                            PendingIntent.FLAG_ONE_SHOT);
+        }
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {

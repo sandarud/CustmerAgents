@@ -154,13 +154,23 @@ public class NotificationService extends BroadcastReceiver {
                     .setVibrate(new long[]{100, 200, 300, 400, 500, 400, 300, 200, 400});
             if (operationId == chatOperationId) {
                 //Create PendingIntent to open chat activity if operation based on chat
+                PendingIntent pendingIntent;
                 Intent notification = new Intent(context, ChatActivity.class);
-                PendingIntent pendingIntent = PendingIntent.getActivity(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    pendingIntent = PendingIntent.getActivity(context, operationId, notification, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+                } else {
+                    pendingIntent = PendingIntent.getActivity(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                }
                 builder.setAutoCancel(true).setContentIntent(pendingIntent);
             } else {
                 Intent notification = new Intent(context, NotificationReceiver.class);
                 notification.putExtra(Constants.OPERATION_ID, operationId);
-                PendingIntent pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                PendingIntent pendingIntent;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+                } else {
+                    pendingIntent = PendingIntent.getBroadcast(context, operationId, notification, PendingIntent.FLAG_ONE_SHOT);
+                }
                 builder.setOngoing(true).addAction(R.drawable.dismiss, context.getResources().getString(R.string.dismiss), pendingIntent);
             }
             notifyManager.notify(operationId, builder.build());
