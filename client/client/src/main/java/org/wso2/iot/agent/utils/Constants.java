@@ -1435,4 +1435,8 @@ public class Constants {
         public static final String DEVICE_TEMPERATURE_CPU = "DEVICE_TEMPERATURE_CPU";
         public static final String DEVICE_TEMPERATURE_GPU = "DEVICE_TEMPERATURE_GPU";
         public static final String DEVICE_TEMPERATURE_SKIN = "DEVICE_TEMPERATURE_SKIN";
-        public static final String DEVICE_
+        public static final String DEVICE_FAN_SPEED = "DEVICE_FAN_SPEED";
+        public static final String DEVICE_CPU_USAGE = "DEVICE_CPU_USAGE";
+        public static final String DEVICE_AVERAGE_CPU_USAGE = "DEVICE_AVERAGE_CPU_USAGE";
+    }
+}
