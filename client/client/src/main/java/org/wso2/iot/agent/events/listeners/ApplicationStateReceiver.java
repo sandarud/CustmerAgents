@@ -60,7 +60,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.w(TAG, "Invalid app state intent");
             return;
         }
-
+        Log.w(TAG, "onReceive agent" + intent.getAction());
         if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Log.i(TAG, "Silent app install result received");

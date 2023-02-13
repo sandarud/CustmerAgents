@@ -102,6 +102,7 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.EventRevokeHandler;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
@@ -795,7 +796,12 @@ public class CommonUtils {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true);
         if (resultIntent != null) {
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            PendingIntent pendingIntent;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                pendingIntent = PendingIntent.getActivity(context, id, resultIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+            } else {
+                pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            }
             builder.setContentIntent(pendingIntent);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

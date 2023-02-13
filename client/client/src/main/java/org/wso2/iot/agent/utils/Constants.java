@@ -103,6 +103,10 @@ public class Constants {
     public static final String PUBLIC_ENROLLMENT_ACTION = "io.entgra.iot.agent.enrollment.START_SERVICE";
     public static final String PUBLIC_GPS_CHANGE_ACTION = "android.location.PROVIDERS_CHANGED";
     public static final String PUBLIC_SIM_CHANGE_ACTION = "android.intent.action.SIM_STATE_CHANGED";
+    public static final String PACKAGE_ADDED_ACTION = "android.intent.action.PACKAGE_ADDED";
+    public static final String PACKAGE_REMOVED_ACTION = "android.intent.action.PACKAGE_REMOVED";
+    public static final String PACKAGE_REPLACED_ACTION = "android.intent.action.PACKAGE_REPLACED";
+    public static final String PACKAGE_DATA_CLEARED_ACTION = "android.intent.action.PACKAGE_DATA_CLEARED";
     public static final String DEVICE_RING_ACTION = "DEVICE_RING_ACTION";
     public static final String PUBLIC_AIR_PLANE_MODE_CHANGE_ACTION = "android.intent.action.AIRPLANE_MODE";
     public static final String APP_ADDED_ACTION = "android.intent.action.PACKAGE_ADDED";
@@ -1024,6 +1028,7 @@ public class Constants {
         public static final String CHANGE_OF_INSTALLED_APPS = "CHANGE_OF_INSTALLED_APPS";
 
         public static final String GOOGLE_MANAGED_ACCOUNT_FROM_SETUP = "GOOGLE_MANAGED_ACCOUNT_FROM_SETUP";
+        public static final String USERNAME_FROM_NOTIFICATION = "USERNAME_FROM_NOTIFICATION";
 
         private PreferenceFlag() {
             throw new AssertionError();

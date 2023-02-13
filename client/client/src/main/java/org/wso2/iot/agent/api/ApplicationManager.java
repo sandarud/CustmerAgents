@@ -24,6 +24,7 @@
 package org.wso2.iot.agent.api;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.DownloadManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -67,6 +68,7 @@ import org.wso2.iot.agent.beans.AppUninstallRequest;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.listeners.ApplicationStateReceiver;
+import org.wso2.iot.agent.events.listeners.ApplicationUpdatesReceiver;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.utils.AlarmUtils;
@@ -401,6 +403,7 @@ public class ApplicationManager {
         }
     }
 
+    @SuppressLint("WrongConstant")
     private static IntentSender createIntentSender(Context context, String action, int sessionId, String packageName) {
         Intent intent = new Intent(context, ApplicationStateReceiver.class);
         intent.setAction(action);
@@ -412,7 +415,7 @@ public class ApplicationManager {
                     context,
                     sessionId,
                     intent,
-                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                    PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         } else {
             pendingIntent = PendingIntent.getBroadcast(
                     context,

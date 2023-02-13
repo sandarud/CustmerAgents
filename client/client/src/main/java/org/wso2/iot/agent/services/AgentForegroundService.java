@@ -37,7 +37,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
-import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -64,6 +63,7 @@ import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.events.listeners.ApplicationStateReceiver;
+import org.wso2.iot.agent.events.listeners.ApplicationUpdatesReceiver;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
@@ -96,7 +96,7 @@ public class AgentForegroundService extends Service {
     private PowerManager.WakeLock wakeLock;
     private FirewallStatusReciever firewallStatusReciever;
     private SimChangeListener simChangeListener;
-    private ApplicationStateReceiver applicationStateReceiver;
+    private ApplicationUpdatesReceiver applicationStateReceiver;
 
     private final ServiceConnection mEnrollmentServiceBind = new ServiceConnection() {
         @Override
@@ -359,6 +359,17 @@ public class AgentForegroundService extends Service {
         IntentFilter intentFilterSim = new IntentFilter();
         intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
         registerReceiver(simChangeListener,intentFilterSim);
+
+        // Register the implicit broadcast
+        applicationStateReceiver = new ApplicationUpdatesReceiver();
+        IntentFilter appChangeIntentFilter = new IntentFilter();
+        appChangeIntentFilter.addDataScheme("package");
+        appChangeIntentFilter.addAction(Constants.PACKAGE_ADDED_ACTION);
+        appChangeIntentFilter.addAction(Constants.PACKAGE_REMOVED_ACTION);
+        appChangeIntentFilter.addAction(Constants.PACKAGE_REPLACED_ACTION);
+        appChangeIntentFilter.addAction(Constants.PACKAGE_DATA_CLEARED_ACTION);
+
+        registerReceiver(applicationStateReceiver, appChangeIntentFilter);
 
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();

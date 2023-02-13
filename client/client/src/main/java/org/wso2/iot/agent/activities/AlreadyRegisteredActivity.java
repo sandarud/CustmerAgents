@@ -244,8 +244,13 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             relativeLayoutRegistration.setOnClickListener(v -> showUnregisterDialog());
         }
 
+        String storedUser = "";
+        if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.USERNAME_FROM_NOTIFICATION)) {
+            storedUser = "of user: " + Preference.getString(this, Constants.PreferenceFlag.USERNAME_FROM_NOTIFICATION);
+        }
         TextView textViewAgentVersion = findViewById(R.id.textViewVersion);
-        String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
+        String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") "
+                +  storedUser;
         textViewAgentVersion.setText(versionText);
 
         List<String> permissionsNotGranted = new ArrayList<>();

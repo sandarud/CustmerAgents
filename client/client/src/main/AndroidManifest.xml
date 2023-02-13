@@ -272,10 +272,8 @@
         <receiver android:name=".events.listeners.ApplicationStateReceiver" android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
-                <action android:name="android.intent.action.PACKAGE_ADDED" />
-                <action android:name="android.intent.action.PACKAGE_REMOVED" />
-                <action android:name="android.intent.action.PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.PACKAGE_DATA_CLEARED" />
+                <action android:name="io.entgra.iot.agent.action.INSTALL_RESULT" />
+                <action android:name="io.entgra.iot.agent.action.UNINSTALL_RESULT" />
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
