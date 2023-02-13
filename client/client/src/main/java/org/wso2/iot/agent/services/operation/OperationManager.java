@@ -3093,10 +3093,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void displayUsername(org.wso2.iot.agent.beans.Operation operation) throws
             AndroidAgentException {
         try {
-            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
-            operation.setOperationResponse(notificationService.
-                    buildResponse(Notification.Status.RECEIVED));
-            getResultBuilder().build(operation);
             String notificationTitle = Constants.CHANGED_DEVICE_NAME;
             String notificationText = Constants.NEW_DEVICE_NAME + operation.getPayLoad();
 
@@ -3108,6 +3104,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         notificationText, Notification.Status.RECEIVED);
                 notificationService.showNotification(operation.getId(), notificationTitle,
                         notificationText);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setPayLoad(null);
+                getResultBuilder().build(operation);
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                 String errorMessage = "Username is empty. Please retry with valid inputs";
@@ -5031,4 +5030,25 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void changeProfileName(String name)
+    private void changeProfileName(String name) {
+        getDevicePolicyManager().setProfileName(getCdmDeviceAdmin(), name);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void setApplicationHidden(String packageName, boolean isHidden) {
+        getDevicePolicyManager().setApplicationHidden(getCdmDeviceAdmin(), packageName, isHidden);
+    }
+
+    private void enableGooglePlayApps(String packageName) {
+        triggerGooglePlayApp(0, packageName);
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
+    private void enableSystemApp(String packageName) {
+        try {
+            getDevicePolicyManager().enableSystemApp(getCdmDeviceAdmin(), packageName);
+        } catch (IllegalArgumentException e) {
+            Log.e(TAG, "App is not available on the device to enable. " + e.toString());
+        }
+    }
+}
