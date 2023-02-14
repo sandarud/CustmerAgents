@@ -147,13 +147,6 @@ import java.util.regex.Pattern;
 import javax.security.auth.x500.X500Principal;
 
 import static android.content.Context.ACCOUNT_SERVICE;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.ResponseBody;
-import okio.Buffer;
-import okio.BufferedSink;
-import okio.BufferedSource;
-import okio.Okio;
 
 import static android.security.KeyStore.getApplicationContext;
 
