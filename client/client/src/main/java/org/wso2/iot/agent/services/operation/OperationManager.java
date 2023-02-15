@@ -4381,7 +4381,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
         // if accounts removed correctly device account[] equal to allowed accounts
         List<Account> afterUpdatedAccounts = Arrays.asList(accountManager.getAccounts());
-        if (afterUpdatedAccounts.retainAll(accountRestriction.getAllowAccountList())) {
+        List<Account> allowAccountList = accountRestriction.getAllowAccountList();
+        if (null != allowAccountList && afterUpdatedAccounts.retainAll(allowAccountList)) {
             if (afterUpdatedAccounts.size() > 0) {
                 policy.setCompliance(false);
                 return policy;
