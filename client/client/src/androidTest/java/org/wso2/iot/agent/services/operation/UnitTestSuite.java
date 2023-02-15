@@ -25,6 +25,6 @@ import org.junit.runners.Suite;
  * Test suite to run all test classes at once.
  */
 @RunWith(Suite.class)
-@Suite.SuiteClasses({OperationManagerTest.class})
+@Suite.SuiteClasses({AlternateAppInstallTest.class})
 public class UnitTestSuite {
 }

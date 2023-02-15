@@ -190,6 +190,8 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
 
+//        Preference.removePreference(getApplicationContext(), Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE);
+//        Preference.removePreference(this, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
         if (Preference.hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 Preference.getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class)){

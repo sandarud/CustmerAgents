@@ -34,6 +34,8 @@
 
 package org.wso2.iot.agent.beans;
 
+import androidx.annotation.NonNull;
+
 import com.fasterxml.jackson.annotation.JsonRawValue;
 
 import org.json.JSONArray;
@@ -48,7 +50,7 @@ import java.util.List;
  * This class represents the operation information.
  */
 @SuppressWarnings("unused")
-public class Operation implements Serializable {
+public class Operation implements Serializable, Cloneable {
 
     private String code;
     private String type;
@@ -173,5 +175,11 @@ public class Operation implements Serializable {
 
     public void setReactiveActionIds(List<Integer> reactiveActionIds) {
         this.reactiveActionIds = reactiveActionIds;
+    }
+
+    @NonNull
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone();
     }
 }

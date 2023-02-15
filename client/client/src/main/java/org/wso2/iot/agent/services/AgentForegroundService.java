@@ -65,11 +65,13 @@ import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.activities.SplashActivity;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.listeners.ApplicationStateReceiver;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -430,6 +432,12 @@ public class AgentForegroundService extends Service {
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();
         }
+
+        // Ignore any previous downloads and restart the queue
+        Preference.removePreference(this, Constants
+                .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+        AlternateAppInstaller.updateQueueOnAgentRestart(getApplicationContext());
+        AlternateAppInstaller.restartQueue(getApplicationContext());
     }
 
     private void scheduleAppUsageAlarm() {
