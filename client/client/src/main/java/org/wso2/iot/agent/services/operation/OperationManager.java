@@ -58,6 +58,7 @@ import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -125,6 +126,7 @@ import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Address;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
@@ -159,6 +161,9 @@ import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.location.DeviceLocation;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
+import org.wso2.iot.agent.services.operation.util.DownloadTaskCallback;
+import org.wso2.iot.agent.services.operation.util.FileDownloader;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
@@ -245,6 +250,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int BUFFER_SIZE = 1024;
     private static final int READ_FAILED = -1;
     private static final int BUFFER_OFFSET = 0;
+
+    private static FileDownloader fileDownloader;
 
     private float xPrev;
     private float yPrev;
@@ -2442,6 +2449,81 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void blacklistApps(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
 
     }
+
+    public void appAlternateInstall(Operation operation, Context context) throws AndroidAgentException {
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            AlternateAppInstall appInstallPayload = AlternateAppInstaller.getAppInstallPayload(operation);
+            if (appInstallPayload.getOperationErrorText() != null) { // This is to handle payload errors
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(appInstallPayload.getOperationErrorText());
+                getResultBuilder().build(operation);
+                return;
+            } else if (AlternateAppInstaller
+                    .isPackageAlreadyInQueue(context, appInstallPayload.getPackageName())) {
+                AlternateAppInstall queuedPackage = AlternateAppInstaller
+                        .getByPackageName(context, appInstallPayload.getPackageName());
+                if (queuedPackage != null && queuedPackage.getId() != operation.getId()) {
+                    // User triggered an operation for an package already in queue. We can consider
+                    // this as an attempt to cancel exiting command and add a new one.
+                    if ((Constants.AppState.QUEUED.equals(queuedPackage.getOperationState()))
+                            || (fileDownloader != null && fileDownloader.getAppInstall().getId() == queuedPackage.getId())) {
+
+                        Operation cancelOperation = new Operation();
+                        cancelOperation.setId(queuedPackage.getId());
+                        cancelOperation.setCode(Constants.Operation.APP_ALTERNATE_INSTALL);
+                        cancelOperation.setOperationResponse("Cancelling the Queued or already running" +
+                                " install for package " + queuedPackage.getPackageName());
+                        cancelOperation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+                        AlternateAppInstaller.removeByID(context,
+                                String.valueOf(queuedPackage.getId()));
+                        if (fileDownloader != null && fileDownloader.getAppInstall().getId() == queuedPackage.getId()) {
+                            fileDownloader.cancel(true);
+                        }
+                        getResultBuilder().build(cancelOperation);
+                        return;
+                    }
+                } else if (queuedPackage != null && queuedPackage.getId() == operation.getId()) {
+                    // Ignoring any repeat operations
+                    return;
+                }
+            }
+
+            appInstallPayload.setProgress("Adding package: " + appInstallPayload.getPackageName());
+            AlternateAppInstaller.putAlternateAppInstall(appInstallPayload, context);
+
+            if (AlternateAppInstaller.getQueueSize(context) > 1) {
+                operation.setOperationResponse("Waiting for other app installation");
+            } else {
+                triggerAlternateDownloader(appInstallPayload);
+            }
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            getResultBuilder().build(operation);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Alternate installer does not support this enrolment.");
+            getResultBuilder().build(operation);
+        }
+    }
+
+    public void triggerAlternateDownloader(AlternateAppInstall appInstallPayload) {
+        appInstallPayload.setOperationState(Constants.AppState.DOWNLOAD_STARTED);
+        appInstallPayload.setProgress("Preparing to download package : " + appInstallPayload.getPackageName());
+        AlternateAppInstaller.updateProgress(context, appInstallPayload);
+        Preference.putInt(context, Constants.PreferenceFlag
+                .APP_ALTERNATE_INSTALL_OPERATION, appInstallPayload.getId());
+        if (appInstallPayload.getUrl().startsWith("/")) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                File file = new File(appInstallPayload.getUrl());
+                AlternateAppInstaller.triggerAlternateAppInstall(appInstallPayload.getId(), file, appInstallPayload
+                        .getPackageName(), context);
+            }
+        } else {
+            fileDownloader = new FileDownloader(context, appInstallPayload, downloadTaskCallback -> {
+            });
+            fileDownloader.execute();
+        }
+    }
+
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||

@@ -163,6 +163,9 @@ public class OperationProcessor {
                 case Constants.Operation.UPDATE_APPLICATION:
                     operationManager.installAppBundle(operation);
                     break;
+                case Constants.Operation.APP_ALTERNATE_INSTALL:
+                    operationManager.appAlternateInstall(operation, context);
+                    break;
                 case Constants.Operation.UNINSTALL_APPLICATION:
                 case Constants.Operation.UNMANAGED_APP_UNINSTALL:
                     operationManager.uninstallApplication(operation);

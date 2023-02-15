@@ -121,7 +121,6 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.NetworkInterface;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -136,7 +135,6 @@ import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -149,6 +147,7 @@ import java.util.regex.Pattern;
 import javax.security.auth.x500.X500Principal;
 
 import static android.content.Context.ACCOUNT_SERVICE;
+
 import static android.security.KeyStore.getApplicationContext;
 
 /**
@@ -1390,6 +1389,18 @@ public class CommonUtils {
                     .addUserRestriction(CommonUtils
                             .getComponentName(context), CommonUtils
                             .getPolicyKey(operationCode));
+        }
+    }
+
+    public static void removeAppInstallBlock(Context context) {
+        boolean disallowInstall = Preference
+                .isValueInStringSet(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
+        if (disallowInstall) {
+            Log.i(TAG, "Temporarily disabling all install restrictions.");
+            CommonUtils.getDevicePolicyManager(context).clearUserRestriction(CommonUtils
+                    .getComponentName(context), CommonUtils.getPolicyKey(Constants
+                    .Operation.DISALLOW_INSTALL_APPS));
         }
     }
 
