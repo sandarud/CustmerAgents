@@ -34,9 +34,11 @@ import android.os.Bundle;
 import android.util.Log;
 
 import org.wso2.iot.agent.activities.BackgroundActivity;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.ApplicationStateListenerService;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -60,8 +62,30 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             Log.w(TAG, "Invalid app state intent");
             return;
         }
+
         Log.w(TAG, "onReceive agent" + intent.getAction());
-        if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
+        if (Constants.ALTERNATE_APP_INSTALL_RESULT_ACTION.equals(intent.getAction())
+                && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
+            Bundle extras = intent.getExtras();
+            int operationId = Preference.getInt(context, Constants
+                    .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+            AlternateAppInstall appInstall = AlternateAppInstaller.getByID(context, String
+                    .valueOf(operationId));
+            if (appInstall != null) {
+                if (PackageInstaller.STATUS_SUCCESS == extras.getInt(PackageInstaller.EXTRA_STATUS)) {
+                    AlternateAppInstaller.updateProgress(context, appInstall.getId(), Constants
+                            .AppState.INSTALLATION_TRIGGERED, Constants.AppState.INSTALLED);
+                } else if (extras.getInt(PackageInstaller.EXTRA_STATUS) > PackageInstaller.STATUS_SUCCESS) {
+                    // All failures
+                    AlternateAppInstaller.updateProgress(context, appInstall.getId(),
+                            "Failure: " + extras.getInt(PackageInstaller.EXTRA_STATUS),
+                            Constants.AppState.INSTALL_FAILED);
+                }
+                CommonUtils.addRestrictionWithPreference(context, Constants.PreferenceFlag.USER_RESTRICTIONS_LIST,
+                        Constants.Operation.DISALLOW_INSTALL_APPS);
+            }
+            notifyServer(context);
+        } else if (Constants.APPLICATION_PACKAGE_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Log.i(TAG, "Silent app install result received");
             Bundle extras = intent.getExtras();

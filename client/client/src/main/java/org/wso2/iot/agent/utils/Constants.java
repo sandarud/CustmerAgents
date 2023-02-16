@@ -150,6 +150,8 @@ public class Constants {
     public static final String PASSWORD="password";
     public static final String SERVER_FILE="serverFile";
     public static final String LOCAL_FILE="localFile";
+    public static final String CHANGED_DEVICE_NAME = "Device name changed";
+    public static final String NEW_DEVICE_NAME = "Device name changed to ";
 
     // This is used to remove account
     public static final String DEVICE_ACCOUNT_NAME="name";
@@ -326,6 +328,7 @@ public class Constants {
     public static final String PRIORITIZED_NOTIFICATION_OP_ID = "PRIORITIZED_NOTIFICATION_OP_ID";
     public static final String IS_PRIORITIZED_NOTIFICATION_AVAILABLE = "IS_PRIORITIZED_NOTIFICATION_AVAILABLE";
     public static final String ALLOWED_APP_LIST = "ALLOWED_APP_LIST";
+    public static final String APP_LIST_SEPARATOR = "<br>";
 
     /**
      * Device certificates.
@@ -507,6 +510,7 @@ public class Constants {
         public static final String UNMANAGED_APP_UNINSTALL = "UNMANAGED_APP_UNINSTALL";
         public static final String CLEAR_APPLICATION_DATA = "CLEAR_APPLICATION_DATA";
         public static final String UPDATE_APPLICATION = "UPDATE_APPLICATION";
+        public static final String APP_ALTERNATE_INSTALL = "APP_ALTERNATE_INSTALL";
         public static final String BLACKLIST_APPLICATIONS = "BLACKLIST_APPLICATIONS";
         public static final String ENCRYPT_STORAGE = "ENCRYPT_STORAGE";
         public static final String DEVICE_RING = "DEVICE_RING";
@@ -576,6 +580,7 @@ public class Constants {
         public static final String SILENT_INSTALL_APPLICATION = "SILENT_INSTALL_APPLICATION";
         public static final String SILENT_UNINSTALL_APPLICATION = "SILENT_UNINSTALL_APPLICATION";
         public static final String APP_RESTRICTION = "APP-RESTRICTION";
+        public static final String ACCOUNT_RESTRICTION = "ACCOUNT_RESTRICTION";
         public static final String WORK_PROFILE = "WORK_PROFILE";
         public static final String GET_APPLICATION_LIST = "GET_APP_LIST";
         public static final String UNINSTALL_WEBCLIP = "UNINSTALL_WEBCLIP";
@@ -623,6 +628,7 @@ public class Constants {
         public static final String SERVER_SYNCED_STATUS_NO = "NO";
         public static final String SERVER_SYNCED_STATUS_YES = "YES";
         public static final String REACTIVE_APPLICATION_LIST = "REACTIVE_APPLICATION_LIST";
+        public static final String SEND_USERNAME = "SEND_USERNAME";
 
         // Remote session based operations
         public static final String REMOTE_CONNECT = "REMOTE_CONNECT";
@@ -913,6 +919,8 @@ public class Constants {
         public static final String SHARED_PREF_GCM = "gcmSenderId";
         public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
         public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
+        public static final String SHARED_PREF_CHANGED_DEVICE_NAME= "changedDeviceName";
+        public static final String SHARED_PREF_ENROLMENT_TIME= "enrolmentTime";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
@@ -1030,6 +1038,13 @@ public class Constants {
         public static final String GOOGLE_MANAGED_ACCOUNT_FROM_SETUP = "GOOGLE_MANAGED_ACCOUNT_FROM_SETUP";
         public static final String USERNAME_FROM_NOTIFICATION = "USERNAME_FROM_NOTIFICATION";
 
+        public static final String ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION = "ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION";
+        public static final String ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION = "ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION";
+        public static final String ACCOUNT_RESTRICTION_PAYLOAD = "ACCOUNT_RESTRICTION_PAYLOAD";
+
+        public static final String APP_ALTERNATE_INSTALL_QUEUE = "APP_ALTERNATE_INSTALL_QUEUE";
+        public static final String APP_ALTERNATE_INSTALL_OPERATION = "APP_ALTERNATE_INSTALL_OPERATION";
+
         private PreferenceFlag() {
             throw new AssertionError();
         }
@@ -1041,13 +1056,17 @@ public class Constants {
         }
 
         public static final String DOWNLOAD_STARTED = "DOWNLOAD_STARTED";
+        public static final String DOWNLOADING = "DOWNLOADING";
         public static final String DOWNLOAD_RETRY = "DOWNLOAD_RETRY";
         public static final String DOWNLOAD_COMPLETED = "DOWNLOAD_COMPLETED";
         public static final String DOWNLOAD_FAILED = "DOWNLOAD_FAILED";
         public static final String INSTALL_FAILED = "INSTALL_FAILED";
         public static final String INSTALLED = "INSTALLED";
+        public static final String INSTALLATION_TRIGGERED = "INSTALLATION_TRIGGERED";
         public static final String UNINSTALLED = "UNINSTALLED";
         public static final String UNINSTALL_FAILED = "UNINSTALL_FAILED";
+        public static final String QUEUED = "QUEUED";
+        public static final String CANCELLED = "CANCELLED";
     }
 
     public static final class PreferenceCOSUProfile {
@@ -1096,6 +1115,16 @@ public class Constants {
         public static final String APP_IDENTIFIER = "appIdentifier";
 
         private AppRestriction() {
+            throw new AssertionError();
+        }
+    }
+
+    public static final class AccountRestriction {
+        public static final String RESTRICTED_ACCOUNTS = "restricted-accounts";
+        public static final String ACCOUNT_DOMAIN= "domain";
+        public static final String ACCOUNT_LIMIT= "limit";
+
+        private AccountRestriction() {
             throw new AssertionError();
         }
     }
@@ -1249,6 +1278,7 @@ public class Constants {
     public static final String OPERATION_VALUE_ERROR = "ERROR";
     public static final String GOOGLE_ACCOUNT_CREATED = "GOOGLE_ACCOUNT_CREATED";
     public static final String GOOGLE_ACCOUNT_INPROGRESS = "GOOGLE_ACCOUNT_INPROGRESS";
+    public static final String OPERATION_VALUE_SENDING = "OPERATION_VALUE_SENDING";
 
     //Operation Results
     public static final String OPERATION_TYPE = "type";
@@ -1264,6 +1294,7 @@ public class Constants {
     public static final String OPERATION_VALUE_NULL = "null";
     public static final String OPERATION_INSTALL = "install";
     public static final String OPERATION_UNINSTALL = "uninstall";
+    public static final String FULL_COMPLETE_PERCENTAGE = "FULL_COMPLETE_PERCENTAGE";
 
 
 
@@ -1279,6 +1310,7 @@ public class Constants {
     public static final String APPLICATION_PACKAGE_LAUNCHER_INSTALL_ACTION = "com.android.launcher.action.INSTALL_SHORTCUT";
     public static final String APPLICATION_PACKAGE_LAUNCHER_UNINSTALL_ACTION = "com.android.launcher.action.UNINSTALL_SHORTCUT";
     public static final String VPN_PACKAGE_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.INSTALL_VPN";
+    public static final String ALTERNATE_APP_INSTALL_RESULT_ACTION = "io.entgra.iot.agent.action.ALTERNATE_APP_INSTALL_RESULT";
     public static final String WEB_CLIP = "WEB_CLIP";
     public static final String WEB_APP = "webapp";
     public static final String APP_IDENTIFIER = "appIdentifier";

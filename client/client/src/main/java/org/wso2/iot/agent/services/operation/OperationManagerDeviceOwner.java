@@ -24,6 +24,7 @@
 package org.wso2.iot.agent.services.operation;
 
 import android.Manifest;
+import android.accounts.Account;
 import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
@@ -49,6 +50,7 @@ import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.FullScreenNotification;
 import org.wso2.iot.agent.activities.ServerConfigsActivity;
+import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Notification;
@@ -494,6 +496,28 @@ public class OperationManagerDeviceOwner extends OperationManager {
                     Constants.AppRestriction.BLACK_LIST_APPS, appRestrictions.toString());
         }
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
+
+    @Override
+    public void restrictAccessToAccounts(Operation operation) throws AndroidAgentException {
+        AccountRestriction accountRestriction = CommonUtils.
+                getAccountRestrictedConditionList(context, operation, getResultBuilder(), getContextResources());
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            Preference.putString(context, Constants.PreferenceFlag.ACCOUNT_RESTRICTION_PAYLOAD,
+                    operation.getPayLoad().toString());
+            List<Account> a = accountRestriction.getDisallowAccountList();
+            if (accountRestriction.getDisallowAccountList() != null)
+                CommonUtils.removeAccounts(context, accountRestriction.getDisallowAccountList());
+            // assume removing all disallowed accounts is not requirement for registering on account update listener
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.PreferenceFlag.ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION);
+            context.startService(serviceIntent);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("This device ownership type not supported for remove accounts of policy.");
+        }
         getResultBuilder().build(operation);
     }
 

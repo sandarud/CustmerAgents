@@ -164,6 +164,9 @@ public class OperationProcessor {
                 case Constants.Operation.UPDATE_APPLICATION:
                     operationManager.installAppBundle(operation);
                     break;
+                case Constants.Operation.APP_ALTERNATE_INSTALL:
+                    operationManager.appAlternateInstall(operation, context);
+                    break;
                 case Constants.Operation.UNINSTALL_APPLICATION:
                 case Constants.Operation.UNMANAGED_APP_UNINSTALL:
                     operationManager.uninstallApplication(operation);
@@ -261,6 +264,9 @@ public class OperationProcessor {
                     break;
                 case Constants.Operation.APP_RESTRICTION:
                     operationManager.restrictAccessToApplications(operation);
+                    break;
+                case Constants.Operation.ACCOUNT_RESTRICTION:
+                    operationManager.restrictAccessToAccounts(operation);
                     break;
                 case Constants.Operation.COSU_PROFILE_POLICY:
                     operationManager.configureCOSUProfile(operation);
@@ -411,6 +417,9 @@ public class OperationProcessor {
                     break;
                 case Constants.Operation.DEVICE_THEME_AUDIO:
                     operationManager.setDeviceThemeAudio(operation);
+                    break;
+                case Constants.Operation.SEND_USERNAME:
+                    operationManager.displayUsername(operation);
                     break;
                 default:
                     if (Constants.SYSTEM_APP_ENABLED) {

@@ -28,10 +28,13 @@ import java.math.RoundingMode;
 
 public class UnitConversionUtil {
 
-    private static final int SCALE = 2;
+    private static final int SCALE_TWO = 2;
+    private static final int SCALE_ONE = 1;
 
     public static final int BYTES_IN_A_MB = 1048576;
     public static final int BYTES_IN_A_GB = 1073741824;
+    public static final int BYTES_IN_A_KB = 1000;
+    public static final int MS_IN_A_SEC = 1000;
 
     /**
      * Returns the string formatted value for  the bytes in GB.
@@ -41,10 +44,25 @@ public class UnitConversionUtil {
      */
     public static double formatSizeInGb(double byteValue) {
         double gbValue = (byteValue / BYTES_IN_A_GB);
-        BigDecimal roundedValue = new BigDecimal(gbValue).setScale(SCALE, RoundingMode.HALF_EVEN);
+        BigDecimal roundedValue = new BigDecimal(gbValue).setScale(SCALE_TWO, RoundingMode.HALF_EVEN);
         gbValue = roundedValue.doubleValue();
 
         return gbValue;
+    }
+
+    public static double toTwoDecimal(double val) {
+        BigDecimal roundedValue = new BigDecimal(val).setScale(SCALE_TWO, RoundingMode.HALF_EVEN);
+        return roundedValue.doubleValue();
+    }
+
+    public static double msToSeconds(long val) {
+        long secs = val / MS_IN_A_SEC;
+        return toTwoDecimal(secs);
+    }
+
+    public static double toOneDecimal(double val) {
+        BigDecimal roundedValue = new BigDecimal(val).setScale(SCALE_ONE, RoundingMode.HALF_EVEN);
+        return roundedValue.doubleValue();
     }
 
     /**
@@ -55,7 +73,7 @@ public class UnitConversionUtil {
      */
     public static double formatSizeInMb(double byteValue) {
         double gbValue = (byteValue / BYTES_IN_A_MB);
-        BigDecimal roundedValue = new BigDecimal(gbValue).setScale(SCALE, RoundingMode.HALF_EVEN);
+        BigDecimal roundedValue = new BigDecimal(gbValue).setScale(SCALE_TWO, RoundingMode.HALF_EVEN);
         gbValue = roundedValue.doubleValue();
 
         return gbValue;
@@ -67,6 +85,20 @@ public class UnitConversionUtil {
             bytes = formatSizeInGb(byteValue) + "GB";
         } else {
             bytes = formatSizeInMb(byteValue) + "MB";
+        }
+        return bytes;
+    }
+
+    public static String convertBytesToOther(double byteValue) {
+        String bytes = "";
+        if (BYTES_IN_A_GB <= byteValue) {
+            bytes = toTwoDecimal(byteValue / BYTES_IN_A_GB) + "GB";
+        } else if (BYTES_IN_A_MB <= byteValue) {
+            bytes = toTwoDecimal(byteValue / BYTES_IN_A_MB) + "MB";
+        } else if (BYTES_IN_A_KB <= byteValue) {
+            bytes = toTwoDecimal(byteValue / BYTES_IN_A_KB) + "KB";
+        } else {
+            bytes+= "B";
         }
         return bytes;
     }

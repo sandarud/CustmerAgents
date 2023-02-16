@@ -213,6 +213,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".activities.AgentInformationActivity"
+            android:permission="io.entgra.iot.agent.permission.ACCESS" />
 
         <receiver
             android:name=".services.AgentDeviceAdminReceiver"
@@ -272,6 +275,7 @@
         <receiver android:name=".events.listeners.ApplicationStateReceiver" android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
+                <action android:name="io.entgra.iot.agent.action.ALTERNATE_APP_INSTALL_RESULT" />
                 <action android:name="io.entgra.iot.agent.action.INSTALL_RESULT" />
                 <action android:name="io.entgra.iot.agent.action.UNINSTALL_RESULT" />
                 <data android:scheme="package" />

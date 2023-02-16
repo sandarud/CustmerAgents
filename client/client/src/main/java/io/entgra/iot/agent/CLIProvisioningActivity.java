@@ -178,6 +178,9 @@ public class CLIProvisioningActivity extends Activity {
                         if (!customDeviceName.isEmpty()) {
                             Preference.putString(getApplicationContext(),
                                     Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, customDeviceName);
+                            Preference.putString(getApplicationContext(),
+                                    Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+                                    customDeviceName);
                         }
                         if (Constants.WORK_PROFILE.equals(ownership)
                                 || Constants.GOOGLE_ENTERPRISE.equals(ownership)) {

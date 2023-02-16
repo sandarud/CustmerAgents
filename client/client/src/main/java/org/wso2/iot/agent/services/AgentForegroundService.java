@@ -23,6 +23,9 @@
 
 package org.wso2.iot.agent.services;
 
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.accounts.OnAccountsUpdateListener;
 import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.Notification;
@@ -55,6 +58,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.AgentLogSender;
+import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
@@ -62,16 +66,25 @@ import org.wso2.iot.agent.activities.FirewallStatusActivity;
 import org.wso2.iot.agent.activities.KioskActivity;
 import org.wso2.iot.agent.activities.RestrictionLock;
 import org.wso2.iot.agent.activities.SplashActivity;
-import org.wso2.iot.agent.events.listeners.ApplicationStateReceiver;
+import org.wso2.iot.agent.beans.AccountRestriction;
+import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.listeners.ApplicationUpdatesReceiver;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
 import org.wso2.iot.agent.utils.AppManagementRequestUtil;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import static android.os.UserManager.DISALLOW_SAFE_BOOT;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+
+import java.util.List;
 
 /**
  * With limitations introduced in Android O, it is mandatory to run a foreground service to
@@ -301,6 +314,64 @@ public class AgentForegroundService extends Service {
         }
     }
 
+    public void registerOnAccountsUpdateListenerMethod() {
+        AccountManager am = AccountManager.get(getApplicationContext());
+        am.addOnAccountsUpdatedListener(onAccountsUpdateListener, null, false);
+        Log.i(TAG, "Register the OnAccountsUpdateListener");
+    }
+
+    public void unregisterOnAccountsUpdateListenerMethod() {
+        AccountManager.get(this).removeOnAccountsUpdatedListener(null);
+        Log.i(TAG, "Unregister the OnAccountsUpdateListener");
+    }
+
+    private final OnAccountsUpdateListener onAccountsUpdateListener = new OnAccountsUpdateListener() {
+        @Override
+        public void onAccountsUpdated(Account[] accounts) {
+            String accResData = Preference
+                    .getString(getApplicationContext(), Constants.PreferenceFlag.ACCOUNT_RESTRICTION_PAYLOAD);
+            if (accResData != null){// check there is active account restriction policy
+                // create operation from APPLIED_POLICY
+                String payload = Preference.getString(getApplicationContext(), Constants.PreferenceFlag.APPLIED_POLICY);
+                ObjectMapper mapper = new ObjectMapper();
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+                if (payload != null) {
+                    //Operation operation = payload;
+                    List<Operation> operations = null;
+                    try {
+                        operations = mapper.readValue(payload, mapper.getTypeFactory().constructCollectionType(List.class, Operation.class));
+                    } catch (JsonProcessingException e) {
+                        Log.e(TAG, "Error occurred while parsing stream", e);
+                    }
+                    for (org.wso2.iot.agent.beans.Operation op : operations) {
+                        // get related operation only
+                        if (Constants.Operation.ACCOUNT_RESTRICTION.equals(op.getCode())){
+                            AccountRestriction accountRestriction = null;
+                            try {
+                                accountRestriction = CommonUtils.getAccountRestrictedConditionList(getApplicationContext(), op, null, null);
+                                Context context = getApplicationContext();
+                                if (CommonUtils.isDeviceOrProfileOwner(context)) {
+                                    List<Account> a = accountRestriction.getDisallowAccountList();
+                                    if (accountRestriction.getDisallowAccountList() != null)
+                                        CommonUtils.removeAccounts(context, accountRestriction.getDisallowAccountList());
+                                } else {
+                                    Log.e(TAG, "This device ownership type not supported for remove accounts of policy.");
+                                }
+                            } catch (AndroidAgentException e) {
+                                Log.e(TAG, "Exception when get ACCOUNT_RESTRICTION_CONDITIONS data", e);
+                            }
+                        }
+                    }
+                } else {
+                    Log.e(TAG, "Exception when get APPLIED_POLICY data");
+                }
+            } else {
+                Log.e(TAG, "No active ACCOUNT_RESTRICTION_CONDITIONS data in Preference");
+            }
+        }
+    };
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -374,6 +445,12 @@ public class AgentForegroundService extends Service {
         if (Preference.getBoolean(this,Constants.PreferenceFlag.FIREWALL_SERVICE_ENABLED)) {
             scheduleAppUsageAlarm();
         }
+
+        // Ignore any previous downloads and restart the queue
+        Preference.removePreference(this, Constants
+                .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+        AlternateAppInstaller.updateQueueOnAgentRestart(getApplicationContext());
+        AlternateAppInstaller.restartQueue(getApplicationContext());
     }
 
     private void scheduleAppUsageAlarm() {
@@ -484,6 +561,12 @@ public class AgentForegroundService extends Service {
                     if (syncMessages != null) {
                         requestImmediateSync();
                     }
+                    break;
+                case Constants.PreferenceFlag.ACCOUNT_UPDATE_LISTENER_REGISTER_ACTION:
+                    registerOnAccountsUpdateListenerMethod();
+                    break;
+                case Constants.PreferenceFlag.ACCOUNT_UPDATE_LISTENER_UNREGISTER_ACTION:
+                    unregisterOnAccountsUpdateListenerMethod();
                     break;
             }
         }

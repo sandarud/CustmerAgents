@@ -215,6 +215,14 @@ public interface VersionBasedOperations {
     void restrictAccessToApplications(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
 
     /**
+     * Restrict access to accounts
+     *
+     * @param operation  - Operation object
+     * @throws AndroidAgentException
+     */
+    void restrictAccessToAccounts(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException;
+
+    /**
      * Set policy bundle.
      *
      * @param operation - Operation object.

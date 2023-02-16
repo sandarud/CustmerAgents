@@ -554,6 +554,14 @@ public class OperationManagerCOSU extends OperationManager {
     }
 
     @Override
+    public void restrictAccessToAccounts(Operation operation) throws AndroidAgentException {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "restrictAccessToAccounts restriction not supported for work profile");
+    }
+
+    @Override
     public void setPolicyBundle(Operation operation) {
         getResultBuilder().build(operation);
     }

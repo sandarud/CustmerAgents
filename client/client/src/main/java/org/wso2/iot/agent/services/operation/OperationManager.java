@@ -58,6 +58,7 @@ import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -123,7 +124,9 @@ import org.wso2.iot.agent.api.InputStreamVolleyRequest;
 import org.wso2.iot.agent.api.RootChecker;
 import org.wso2.iot.agent.api.RuntimeInfo;
 import org.wso2.iot.agent.api.WiFiConfig;
+import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Address;
+import org.wso2.iot.agent.beans.AlternateAppInstall;
 import org.wso2.iot.agent.beans.ApnProfile;
 import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.Application;
@@ -158,6 +161,9 @@ import org.wso2.iot.agent.services.PolicyComplianceChecker;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.location.DeviceLocation;
+import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
+import org.wso2.iot.agent.services.operation.util.DownloadTaskCallback;
+import org.wso2.iot.agent.services.operation.util.FileDownloader;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
 import org.wso2.iot.agent.transport.exception.TransportHandlerException;
@@ -244,6 +250,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final int BUFFER_SIZE = 1024;
     private static final int READ_FAILED = -1;
     private static final int BUFFER_OFFSET = 0;
+
+    private static FileDownloader fileDownloader;
 
     private float xPrev;
     private float yPrev;
@@ -2441,6 +2449,81 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void blacklistApps(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
 
     }
+
+    public void appAlternateInstall(Operation operation, Context context) throws AndroidAgentException {
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            AlternateAppInstall appInstallPayload = AlternateAppInstaller.getAppInstallPayload(operation);
+            if (appInstallPayload.getOperationErrorText() != null) { // This is to handle payload errors
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(appInstallPayload.getOperationErrorText());
+                getResultBuilder().build(operation);
+                return;
+            } else if (AlternateAppInstaller
+                    .isPackageAlreadyInQueue(context, appInstallPayload.getPackageName())) {
+                AlternateAppInstall queuedPackage = AlternateAppInstaller
+                        .getByPackageName(context, appInstallPayload.getPackageName());
+                if (queuedPackage != null && queuedPackage.getId() != operation.getId()) {
+                    // User triggered an operation for an package already in queue. We can consider
+                    // this as an attempt to cancel exiting command and add a new one.
+                    if ((Constants.AppState.QUEUED.equals(queuedPackage.getOperationState()))
+                            || (fileDownloader != null && fileDownloader.getAppInstall().getId() == queuedPackage.getId())) {
+
+                        Operation cancelOperation = new Operation();
+                        cancelOperation.setId(queuedPackage.getId());
+                        cancelOperation.setCode(Constants.Operation.APP_ALTERNATE_INSTALL);
+                        cancelOperation.setOperationResponse("Cancelling the Queued or already running" +
+                                " install for package " + queuedPackage.getPackageName());
+                        cancelOperation.setStatus(Constants.Operation.OPERATION_VALUE_ERROR);
+                        AlternateAppInstaller.removeByID(context,
+                                String.valueOf(queuedPackage.getId()));
+                        if (fileDownloader != null && fileDownloader.getAppInstall().getId() == queuedPackage.getId()) {
+                            fileDownloader.cancel(true);
+                        }
+                        getResultBuilder().build(cancelOperation);
+                        return;
+                    }
+                } else if (queuedPackage != null && queuedPackage.getId() == operation.getId()) {
+                    // Ignoring any repeat operations
+                    return;
+                }
+            }
+
+            appInstallPayload.setProgress("Adding package: " + appInstallPayload.getPackageName());
+            AlternateAppInstaller.putAlternateAppInstall(appInstallPayload, context);
+
+            if (AlternateAppInstaller.getQueueSize(context) > 1) {
+                operation.setOperationResponse("Waiting for other app installation");
+            } else {
+                triggerAlternateDownloader(appInstallPayload);
+            }
+            operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
+            getResultBuilder().build(operation);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Alternate installer does not support this enrolment.");
+            getResultBuilder().build(operation);
+        }
+    }
+
+    public void triggerAlternateDownloader(AlternateAppInstall appInstallPayload) {
+        appInstallPayload.setOperationState(Constants.AppState.DOWNLOAD_STARTED);
+        appInstallPayload.setProgress("Preparing to download package : " + appInstallPayload.getPackageName());
+        AlternateAppInstaller.updateProgress(context, appInstallPayload);
+        Preference.putInt(context, Constants.PreferenceFlag
+                .APP_ALTERNATE_INSTALL_OPERATION, appInstallPayload.getId());
+        if (appInstallPayload.getUrl().startsWith("/")) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                File file = new File(appInstallPayload.getUrl());
+                AlternateAppInstaller.triggerAlternateAppInstall(appInstallPayload.getId(), file, appInstallPayload
+                        .getPackageName(), context);
+            }
+        } else {
+            fileDownloader = new FileDownloader(context, appInstallPayload, downloadTaskCallback -> {
+            });
+            fileDownloader.execute();
+        }
+    }
+
     public void installAppBundle(Operation operation) throws AndroidAgentException {
         try {
             if (operation.getCode().equals(Constants.Operation.INSTALL_APPLICATION) ||
@@ -2613,13 +2696,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (hasAccount) {
                     //check device in device owner or profile owner type
                     if (CommonUtils.isDeviceOrProfileOwner(context)) {
-                        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1) {
-                            bundle = accountManager.removeAccount(accountForRemove, null, null, null).getResult();
-                            accountManager.removeAccount(accountForRemove, null, null, null);
-                            isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
-                        } else {
-                            isRemoved = accountManager.removeAccount(accountForRemove, null, null).getResult();
-                        }
+                        List<Account> accountsForRemove = new ArrayList<>();
+                        accountsForRemove.add(accountForRemove);
+                        isRemoved = CommonUtils.removeAccounts(context, accountsForRemove);
                         //check device removed account or not
                         if (isRemoved) {
                             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -2638,7 +2717,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         resultBuilder.build(operation);
                     }
                 } else {
-                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                     operation.setOperationResponse("Account not found in device.");
                     resultBuilder.build(operation);
                 }
@@ -2647,21 +2726,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operation.setOperationResponse("Error in processing result payload.");
                 resultBuilder.build(operation);
                 throw new AndroidAgentException("Invalid JSON format.", e);
-            } catch (OperationCanceledException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in operation canceled exception.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("Operation Canceled Exception.", e);
-            } catch (AuthenticatorException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in authenticator.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("Invalid authenticator data.", e);
-            } catch (IOException e) {
-                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                operation.setOperationResponse("Error in IOException.");
-                resultBuilder.build(operation);
-                throw new AndroidAgentException("IOException.", e);
             }
         }
     }
@@ -3107,6 +3171,44 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
     }
+
+    public void displayUsername(org.wso2.iot.agent.beans.Operation operation) throws
+            AndroidAgentException {
+        try {
+            String notificationTitle = Constants.CHANGED_DEVICE_NAME;
+            String notificationText = Constants.NEW_DEVICE_NAME + operation.getPayLoad();
+
+            if (operation.getPayLoad() != null && !((String)operation.getPayLoad()).isEmpty()) {
+                Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+                        (String) operation.getPayLoad());
+                //adding notification to the db
+                notificationService.addNotification(operation.getId(), notificationTitle,
+                        notificationText, Notification.Status.RECEIVED);
+                notificationService.showNotification(operation.getId(), notificationTitle,
+                        notificationText);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setPayLoad(null);
+                getResultBuilder().build(operation);
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                String errorMessage = "Username is empty. Please retry with valid inputs";
+                JSONObject errorResult = new JSONObject();
+                errorResult.put(STATUS, errorMessage);
+                operation.setOperationResponse(errorMessage);
+                getResultBuilder().build(operation);
+                Log.e(TAG, errorMessage);
+            }
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Notification received");
+            }
+        } catch (JSONException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("Error in parsing NOTIFICATION payload.");
+            getResultBuilder().build(operation);
+            throw new AndroidAgentException("Invalid JSON format.", e);
+        }
+    }
+
     /**
      * Display Messages.
      *
@@ -4248,6 +4350,42 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     policy.setCompliance(false);
                     return policy;
                 }
+            }
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    /**
+     * @param operation - Operation object
+     * @return - Compliance feature object
+     * @throws AndroidAgentException - On invalid operation payload
+     */
+    public ComplianceFeature checkAccountRestrictionPolicy(Operation operation, ComplianceFeature policy)
+            throws AndroidAgentException {
+
+        AccountRestriction accountRestriction =
+                CommonUtils.getAccountRestrictedConditionList(context, operation, null, null);
+
+        if (CommonUtils.isDeviceOrProfileOwner(context)) {
+            Log.i(TAG, "checkAccountRestrictionPolicy --> getDisallowAccountList()");
+            List<Account> a = accountRestriction.getDisallowAccountList();
+            if (accountRestriction.getDisallowAccountList() != null)
+                CommonUtils.removeAccounts(context, accountRestriction.getDisallowAccountList());
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        } else {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            operation.setOperationResponse("This device ownership type not supported for remove accounts of policy.");
+            resultBuilder.build(operation);
+        }
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        // if accounts removed correctly device account[] equal to allowed accounts
+        List<Account> afterUpdatedAccounts = Arrays.asList(accountManager.getAccounts());
+        List<Account> allowAccountList = accountRestriction.getAllowAccountList();
+        if (null != allowAccountList && afterUpdatedAccounts.retainAll(allowAccountList)) {
+            if (afterUpdatedAccounts.size() > 0) {
+                policy.setCompliance(false);
+                return policy;
             }
         }
         policy.setCompliance(true);

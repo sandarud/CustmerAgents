@@ -181,6 +181,8 @@ public class PolicyComplianceChecker {
                 return policy;
             case Constants.Operation.APP_RESTRICTION:
                 return operationManager.checkAppRestrictionPolicy(operation, policy);
+            case Constants.Operation.ACCOUNT_RESTRICTION:
+                return operationManager.checkAccountRestrictionPolicy(operation, policy);
             case Constants.Operation.INSTALL_CERT:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     return operationManager.checkCertPolicy(operation, policy);
