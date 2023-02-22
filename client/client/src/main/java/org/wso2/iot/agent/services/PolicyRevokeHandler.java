@@ -896,6 +896,11 @@ public class PolicyRevokeHandler {
         }
         Preference.removePreference(context, Constants.PreferenceFlag
                 .APP_USAGE_TIME_POLICY_PAYLOAD);
+        Preference.removePreference(context, Constants.SCREEN_USAGE_TRACKED_PACKAGES);
+        Preference.removePreference(context, Constants.SCREEN_USAGE_TRACK_ENABLE);
+        Preference.removePreference(context, Constants.APP_USAGE_DATA);
+        Preference.removePreference(context, Constants.CURRENT_DATE);
+        Preference.removePreference(context, Constants.CURRENT_DATE);
     }
 
 //    private void revokeAppUsageTimeConfigurationPolicy(Operation operation) throws AndroidAgentException {
