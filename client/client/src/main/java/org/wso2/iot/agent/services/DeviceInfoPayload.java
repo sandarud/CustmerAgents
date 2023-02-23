@@ -71,8 +71,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import static android.security.KeyStore.getApplicationContext;
-
 /**
  * This class handles building of the device information payload to be sent to the server.
  */
@@ -880,7 +878,7 @@ public class DeviceInfoPayload {
         List<String> appList = Arrays.asList(requiredPackageNames.split(Constants.COMMA_SYMBOL));
 
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            UsageStatsManager usageStatsManager = (UsageStatsManager) getApplicationContext()
+            UsageStatsManager usageStatsManager = (UsageStatsManager) context
                     .getSystemService(Context.USAGE_STATS_SERVICE);
             List<UsageStats> stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStartTime, time);
             if (stats != null) {
