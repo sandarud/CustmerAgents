@@ -528,6 +528,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     }
                     enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
                 }
+                if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
+                    if (operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES) != null){
+                        Preference.putBoolean(context,Constants.SCREEN_USAGE_TRACK_ENABLE,true);
+                        Preference.putString(context,Constants.SCREEN_USAGE_TRACKED_PACKAGES,
+                                operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES));
+                    }
+                }
 
                 Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {

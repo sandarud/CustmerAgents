@@ -927,6 +927,7 @@ public class Constants {
         public static final String SHARED_PREF_REBOOT_STATUS = "rebootStatus";
         public static final String SHARED_PREF_REBOOT_RESULT = "rebootResult";
         public static final String OWNERSHIP_TYPE = "OWNERSHIP_TYPE";
+        public static final String APP_SCREEN_USAGE = "appScreenUsage";
 
         public static final String SHARED_PREF_SYSTEM_WALLPAPER_ID = "systemWallPaperId";
         public static final String SHARED_PREF_LOCK_SCREEN_WALLPAPER_ID = "lockScreenWallPaperId";
@@ -1368,6 +1369,7 @@ public class Constants {
 
     public static final String SCREEN_USAGE_ENABLE = "isScreenUsageEnabled";
     public static final String BLOCK_NET_USAGE_ENABLE = "isBlockNetUsageEnabled";
+    public static final String SCREEN_USAGE_TRACKED_PACKAGES = "allowedPackageNames";
     public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
     public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
     public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
@@ -1377,7 +1379,13 @@ public class Constants {
     public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
     public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
+    public static final String SCREEN_USAGE_TRACK_ENABLE = "isScreenUsageTrackingEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
+    public static final String CURRENT_DATE = "CURRENT_DATE";
+    public static final String APP_USAGE_DATA = "APP_USAGE_DATA";
+    public static final String APP_USAGE_APP_ID = "appId";
+    public static final String APP_USAGE_DATA_USAGE = "appUsage";
+    public static final String APP_USAGE_APP_NAME = "appName";
     public static final String NETWORK_USAGE_BILLING_DATE = "appsNetworkUsageDataBillingDate";
     public static final String ALLOW_NETWORK_USAGE_NOTIFICATION = "allowDataNotification";
     public static final String NETWORK_USAGE_ALLOWED_DATA = "allowedData";

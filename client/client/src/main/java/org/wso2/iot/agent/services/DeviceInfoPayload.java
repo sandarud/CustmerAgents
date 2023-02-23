@@ -25,6 +25,8 @@ package org.wso2.iot.agent.services;
 import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.SystemUpdateInfo;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -42,6 +44,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import org.apache.commons.lang3.RandomStringUtils;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.activities.LockActivity;
@@ -59,13 +64,12 @@ import org.wso2.iot.agent.utils.Preference;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import static android.security.KeyStore.getApplicationContext;
 
 /**
  * This class handles building of the device information payload to be sent to the server.
@@ -628,6 +632,20 @@ public class DeviceInfoPayload {
                 properties.add(property);
             }
         }
+        if (Preference.hasPreferenceKey(this.context, Constants.SCREEN_USAGE_TRACK_ENABLE)) {
+            getUsage(context);
+            int date;
+            Calendar calendar = Calendar.getInstance();
+            date = calendar.get(Calendar.DATE);
+            if (Preference.hasPreferenceKey(context, Constants.CURRENT_DATE)
+                    && Preference.getInt(context, Constants.CURRENT_DATE) != date) {
+                property = new Device.Property();
+                property.setName(Constants.PreferenceFlag.APP_SCREEN_USAGE);
+                property.setValue(Preference.getString(context, Constants.APP_USAGE_DATA));
+                properties.add(property);
+                Preference.removePreference(context, Constants.CURRENT_DATE);
+            }
+        }
 
         if (Preference.hasPreferenceKey(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED) &&
                 Preference.getBoolean(context, Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED)) {
@@ -830,4 +848,66 @@ public class DeviceInfoPayload {
         );
     }
 
+    private void getUsage(Context context) {
+
+        long time; //current time
+        long dayStartTime; //00.01 AM
+        long timeInForeground; //Application foreground time
+        time = System.currentTimeMillis();
+        long timestamp = System.currentTimeMillis();
+
+        Calendar date = Calendar.getInstance();
+        date.setTimeInMillis(time);
+        int today = date.get(Calendar.DATE);
+        if (!Preference.hasPreferenceKey(context, Constants.CURRENT_DATE)) {
+            Preference.putInt(context, Constants.CURRENT_DATE, today);
+        }
+
+        // creating start time of the day 00.01 am
+        Calendar cal = Calendar.getInstance();
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        dayStartTime = cal.getTimeInMillis();
+
+        JSONObject appDataSet = new JSONObject();
+        JSONArray appsDataArray = new JSONArray();
+
+        String requiredPackageNames = Preference.getString(context, Constants.SCREEN_USAGE_TRACKED_PACKAGES);
+        List<String> appList = Arrays.asList(requiredPackageNames.split(Constants.COMMA_SYMBOL));
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            UsageStatsManager usageStatsManager = (UsageStatsManager) context
+                    .getSystemService(Context.USAGE_STATS_SERVICE);
+            List<UsageStats> stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStartTime, time);
+            if (stats != null) {
+                try {
+                    for (UsageStats usageStats : stats) {
+                        String packageName = usageStats.getPackageName();
+                        for (int i = 0; i < appList.size(); i++) {
+                            if (packageName.equals(appList.get(i))) {
+                                timeInForeground = usageStats.getTotalTimeInForeground();
+                                JSONObject appData = new JSONObject();
+                                try {
+                                    appData.put(Constants.APP_USAGE_APP_ID, packageName);
+                                    appData.put(Constants.APP_USAGE_DATA_USAGE, timeInForeground);
+                                    appData.put(Constants.APP_USAGE_APP_NAME, CommonUtils.getAppNameFromPackage(packageName, context));
+                                    appsDataArray.put(appData);
+                                } catch (JSONException e) {
+                                    Log.e(TAG, "Error occurred while building app usage payload");
+                                }
+                            }
+                        }
+                    }
+                    appDataSet.put(String.valueOf(timestamp), appsDataArray);
+                } catch (JSONException e) {
+                    Log.e(TAG, "Error occurred while building app usage payload");
+                }
+            }
+        }
+        if (Preference.getInt(context, Constants.CURRENT_DATE) == today) {
+            Preference.putString(context, Constants.APP_USAGE_DATA, appDataSet.toString());
+        }
+    }
 }

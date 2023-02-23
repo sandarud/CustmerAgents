@@ -1948,4 +1948,19 @@ public class CommonUtils {
         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
         getApplicationContext().startActivity(lockIntent);
     }
+
+    public static String getAppNameFromPackage(String packageName, Context context) {
+        Intent mainIntent = new Intent(Intent.ACTION_MAIN, null);
+        mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+
+        List<ResolveInfo> appPkgList = context.getPackageManager()
+                .queryIntentActivities(mainIntent, 0);
+
+        for (ResolveInfo app : appPkgList) {
+            if (app.activityInfo.packageName.equals(packageName)) {
+                return app.activityInfo.loadLabel(context.getPackageManager()).toString();
+            }
+        }
+        return "Not Available";
+    }
 }
