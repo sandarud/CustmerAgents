@@ -106,6 +106,7 @@ import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.EventRevokeHandler;
 import org.wso2.iot.agent.services.LocationUpdateReceiver;
 import org.wso2.iot.agent.services.PolicyOperationsMapper;
@@ -146,9 +147,8 @@ import java.util.regex.Pattern;
 
 import javax.security.auth.x500.X500Principal;
 
-import static android.content.Context.ACCOUNT_SERVICE;
 
-import static android.security.KeyStore.getApplicationContext;
+import static android.content.Context.ACCOUNT_SERVICE;
 
 /**
  * This class represents all the common functions used throughout the application.
@@ -947,7 +947,12 @@ public class CommonUtils {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setAutoCancel(true);
         if (resultIntent != null) {
-            PendingIntent pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            PendingIntent pendingIntent;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                pendingIntent = PendingIntent.getActivity(context, id, resultIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_ONE_SHOT);
+            } else {
+                pendingIntent = PendingIntent.getActivity(context, id, resultIntent, 0);
+            }
             builder.setContentIntent(pendingIntent);
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -1907,15 +1912,15 @@ public class CommonUtils {
                     if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD) &&
                             Preference.getBoolean(context, Constants.PreferenceFlag.DISALLOW_CHANGE_DEFAULT_SIM_CARD)) {
 
-                        Preference.upsertStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                        Preference.upsertStringSet(context.getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
                                 Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
                         Preference.putBoolean(context, Constants.Device.IS_SIM_CHANGE_VIOLATED, true);
                         if (!Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED)) {
-                            enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM);
+                            enableDeviceLock(Constants.DISALLOW_RESTRICTED_SIM, context);
                             Preference.putString(context, Constants.PreferenceFlag.DEVICE_LOCK_TYPE, Constants.DISALLOW_RESTRICTED_SIM);
                         } else {
                             Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
-                            getApplicationContext().sendBroadcast(changeLockTask);
+                            context.getApplicationContext().sendBroadcast(changeLockTask);
                         }
                     }
                 } else if (Preference.getBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED) &&
@@ -1926,27 +1931,37 @@ public class CommonUtils {
                             Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM);
                     Intent changeLockTask = new Intent(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
                     Log.e(TAG,"DEVICE_LOCK_UPDATE2");
-                    getApplicationContext().sendBroadcast(changeLockTask);
+                    context.getApplicationContext().sendBroadcast(changeLockTask);
                 }
             }
         }
     }
-    private static void enableDeviceLock(String type){
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getApplicationContext()
+    private static void enableDeviceLock(String type, Context context){
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getApplicationContext()
                 .getSystemService(Context.DEVICE_POLICY_SERVICE);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             // Setting Agent App to Lock Task mode
-            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(getApplicationContext()),
+            devicePolicyManager.setLockTaskPackages(AgentDeviceAdminReceiver.getComponentName(context.getApplicationContext()),
                     new String[] { Constants.AGENT_PACKAGE });
         }
-        Preference.putBoolean(getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-        Intent lockIntent = new Intent(getApplicationContext(), LockActivity.class);
+        Preference.putBoolean(context.getApplicationContext(), Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+        Intent lockIntent = new Intent(context.getApplicationContext(), LockActivity.class);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP |
                 Intent.FLAG_ACTIVITY_CLEAR_TASK |
                 Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         lockIntent.putExtra(Constants.PreferenceFlag.DEVICE_LOCK_TYPE, type);
-        getApplicationContext().startActivity(lockIntent);
+        context.getApplicationContext().startActivity(lockIntent);
+    }
+
+    public static boolean isSynchronousAuthLaunch(Intent launchIntent) {
+        return launchIntent != null
+                && (launchIntent.getExtras() != null)
+                && (launchIntent.getExtras().get(Constants.EXTRA_IS_SETUP_WIZARD) != null);
+    }
+
+    public static Account getAddedAccount(Intent intent) {
+        return intent != null ? intent.<Account>getParcelableExtra(Constants.EXTRA_ACCOUNT) : null;
     }
 
     public static String getAppNameFromPackage(String packageName, Context context) {

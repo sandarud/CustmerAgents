@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -35,6 +36,7 @@ public class RestrictionLock extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_restriction_lock);
+        AgentLogSender.log(this, "on create");
 
         txtAirplaneMode = findViewById(R.id.txt_airplane_mode);
         txtLocation = findViewById(R.id.txt_location);

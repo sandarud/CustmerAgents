@@ -23,6 +23,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.activities.AppLockActivity;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -41,6 +42,7 @@ public class AppLockService extends IntentService {
 	@Override
 	protected void onHandleIntent(Intent lockIntent) {
 		Log.d(TAG, "Service started...!");
+		AgentLogSender.log(context, "on received");
 
 		ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
 

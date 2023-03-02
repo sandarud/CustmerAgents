@@ -32,6 +32,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -46,6 +47,7 @@ public class KioskRestrictionActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk_lock_down);
+        AgentLogSender.log(this, "on create");
         TextView textViewLaunch = findViewById(R.id.textViewLaunch);
         textViewLaunch.setText(Constants.DEVICE_LOCK_NOTICE);
         TextView textViewKiosk = findViewById(R.id.textViewKiosk);

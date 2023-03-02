@@ -98,6 +98,7 @@ public class OperationProcessor {
      */
     public void  doTask(Operation operation) throws AndroidAgentException {
         try {
+            Log.i(TAG, "Operation code " + operation.getCode());
             switch (operation.getCode()) {
                 case Constants.Operation.DEVICE_INFO:
                     operationManager.getDeviceInfo(operation);

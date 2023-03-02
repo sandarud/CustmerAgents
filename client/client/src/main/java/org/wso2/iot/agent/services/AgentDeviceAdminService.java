@@ -31,6 +31,7 @@ import android.util.Log;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -53,6 +54,7 @@ public class AgentDeviceAdminService extends DeviceAdminService {
     public void onCreate() {
         super.onCreate();
         Log.d(TAG, "Starting service");
+        AgentLogSender.log(this, "on create");
         timer = new Timer();
 
         timerTask = new TimerTask() {

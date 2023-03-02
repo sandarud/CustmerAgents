@@ -33,6 +33,7 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.utils.Constants;
@@ -60,6 +61,7 @@ public class ScreenShareActivity extends Activity {
             this.maxWidth = extras.getInt(Constants.MAX_WIDTH, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_WIDTH);
             this.maxHeight = extras.getInt(Constants.MAX_HEIGHT, Constants.DEFAULT_SCREEN_CAPTURE_IMAGE_HEIGHT);
         }
+        AgentLogSender.log(this, "on create");
         MediaProjectionManager mgr = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         if (mgr != null) {
             startActivityForResult(mgr.createScreenCaptureIntent(), REQUEST_SCREEN_CAST);

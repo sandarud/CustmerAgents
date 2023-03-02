@@ -36,6 +36,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppInfoRecycleViewAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -67,6 +68,7 @@ public class DisplayAppInfoActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_display_app_info);
+        AgentLogSender.log(this, "on create");
 
         recyclerView = findViewById(R.id.deviceInfoRecycleView);
         appLoadingProgress = findViewById(R.id.appLoadingProgress);

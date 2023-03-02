@@ -137,8 +137,15 @@ public class KioskAlarmReceiver extends BroadcastReceiver {
                 next day. Therefore need to set alarm in next day. */
                 calendar = getCalendar(freezeTime, releaseTime > freezeTime);
             }
-            pendingIntent = PendingIntent.
-                    getBroadcast(context, 55, receiverIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                pendingIntent = PendingIntent.
+                        getBroadcast(context, 55, receiverIntent,
+                                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            } else {
+                pendingIntent = PendingIntent.
+                        getBroadcast(context, 55, receiverIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+            }
             alarmManager.setExact(AlarmManager.RTC_WAKEUP, calendar.getTimeInMillis(), pendingIntent);
             Log.d(TAG, "Build alarm to restrict device to " + freezeTime + ":" + releaseTime);
         }

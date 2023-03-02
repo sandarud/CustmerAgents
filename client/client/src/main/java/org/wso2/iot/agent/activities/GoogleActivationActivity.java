@@ -43,6 +43,7 @@ import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.GestureDispatchService;
@@ -73,6 +74,7 @@ public class GoogleActivationActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_google_activate);
+        AgentLogSender.log(this, "on create");
         progressDialog = ProgressDialog.show(this,
                 getResources().getString(R.string.dialog_enrolling),
                 getResources().getString(R.string.dialog_message_please_wait),
@@ -249,24 +251,29 @@ public class GoogleActivationActivity extends Activity {
 
     private void completeEnrollment() {
         if (isNonAFWIdentifierBased) {
-            BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent1) {
-                    if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
-                        Intent kioskIntent = new Intent(context, KioskActivity.class);
-                        kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        context.startActivity(kioskIntent);
-                    } else {
-                        Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(intent);
-                        finish();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                continueCOPEEnrollment(accessToken);
+                finish();
+            } else {
+                BroadcastReceiver enrollmentCompleteListener = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent1) {
+                        if (Constants.OWNERSHIP_DEDICATED.equals(ownership)) {
+                            Intent kioskIntent = new Intent(context, KioskActivity.class);
+                            kioskIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            context.startActivity(kioskIntent);
+                        } else {
+                            Intent intent = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                            finish();
+                        }
                     }
-                }
-            };
-            IntentFilter filter = new IntentFilter(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
-            registerReceiver(enrollmentCompleteListener, filter);
-            continueCOPEEnrollment(accessToken);
+                };
+                IntentFilter filter = new IntentFilter(Constants.AGENT_ENROLLMENT_SUCCESS_ACTION);
+                registerReceiver(enrollmentCompleteListener, filter);
+                continueCOPEEnrollment(accessToken);
+            }
         } else {
             if (progressDialog != null && progressDialog.isShowing()) {
                 progressDialog.dismiss();

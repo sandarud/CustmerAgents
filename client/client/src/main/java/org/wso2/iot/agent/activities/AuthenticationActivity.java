@@ -70,6 +70,7 @@ import androidx.core.content.ContextCompat;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ResultCallBack;
@@ -136,6 +137,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
         setContentView(R.layout.activity_authentication);
         RelativeLayout relativeLayout = this.findViewById(R.id.relavtiveLayoutAuthentication);
+        AgentLogSender.log(this, "on create");
 
         if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
                 Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {

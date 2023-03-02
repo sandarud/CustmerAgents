@@ -65,6 +65,7 @@ import androidx.core.app.ActivityCompat;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.apache.commons.lang3.StringUtils;
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.IAgentServiceInterface;
@@ -189,9 +190,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         imageViewRefresh = findViewById(R.id.imageViewRefresh);
         devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
         Bundle extras = getIntent().getExtras();
-
-//        Preference.removePreference(getApplicationContext(), Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_QUEUE);
-//        Preference.removePreference(this, Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
+        AgentLogSender.log(this, "on create");
         if (Preference.hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 Preference.getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) &&
                 CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class)){
@@ -248,8 +247,13 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             relativeLayoutRegistration.setOnClickListener(v -> showUnregisterDialog());
         }
 
+        String storedUser = "";
+        if (Preference.hasPreferenceKey(this, Constants.PreferenceFlag.USERNAME_FROM_NOTIFICATION)) {
+            storedUser = "of user: " + Preference.getString(this, Constants.PreferenceFlag.USERNAME_FROM_NOTIFICATION);
+        }
         TextView textViewAgentVersion = findViewById(R.id.textViewVersion);
-        String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") ";
+        String versionText = BuildConfig.BUILD_TYPE + " v" + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ") "
+                +  storedUser;
         textViewAgentVersion.setText(versionText);
 
         List<String> permissionsNotGranted = new ArrayList<>();

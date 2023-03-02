@@ -422,7 +422,7 @@
 
     <!--    Accessibility Service    -->
     <string name="accessibility_service_label">Entgra IoT Remote Touch</string>
-    <string name="accessibility_service_description">Turn on this service to enable remote touch inputs</string>
+    <string name="accessibility_service_description">Entgra agent is using Accessibility Service to allow your admin to remotely login to assist and troubleshoot any issues you may face. There is no additional data collected during this process and you will be shown a notification to accept prior to a screenshare session. Please tap ok to accept and grant permission</string>
     <string name="enable_device_owner">To work as a COSU or COPE device first you need to enable android device owner.</string>
     <string name="enabling_device_owner">Enabling Device Owner</string>
 
@@ -452,6 +452,12 @@
 
     <!--ProvisioningSuccessActivity-->
     <string name="provisioning_success_msg">Device is being enrolled</string>
+
+    <!--ProvisioningModeActivity-->
+    <string name="provisioning_mode_work_profile">Work Profile Enrollment</string>
+    <string name="provisioning_mode_cope">Corporate Enrollment</string>
+    <string name="provisioning_mode_cope_not_supported">Corporate Enrollment is not supported on this device</string>
+    <string name="provisioning_mode_work_profile_not_supported">Work Profile Enrollment is not supported on this device</string>
 
 
 </resources>

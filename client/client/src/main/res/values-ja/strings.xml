@@ -436,4 +436,9 @@
     <string name="provisioning_success_msg">デバイスが登録されています</string>
     <string name="dialog_device_ringing_title">鳴っている</string>
     <string name="txt_offline_kiosk_exit">デバイスのロックを解除</string>
+
+    <string name="provisioning_mode_work_profile">仕事用プロファイルの登録</string>
+    <string name="provisioning_mode_cope">法人登録</string>
+    <string name="provisioning_mode_cope_not_supported">企業加入はこのデバイスではサポートされていません</string>
+    <string name="provisioning_mode_work_profile_not_supported">このデバイスでは仕事用プロファイルの登録はサポートされていません</string>
 </resources>

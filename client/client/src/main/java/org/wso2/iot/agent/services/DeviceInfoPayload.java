@@ -49,7 +49,6 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
-import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
@@ -62,13 +61,11 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -582,6 +579,8 @@ public class DeviceInfoPayload {
                 .PreferenceFlag.GOOGLE_AFW_EMM_ANDROID_ID);
         String afwDeviceId = Preference.getString(context, Constants
                 .PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
+        String googleManagedEmail = Preference.getString(context, Constants
+                .PreferenceFlag.GOOGLE_MANAGED_EMAIL);
 
         if (afwAndroidId != null && afwDeviceId != null) {
             property = new Device.Property();
@@ -592,6 +591,13 @@ public class DeviceInfoPayload {
             property = new Device.Property();
             property.setName(Constants.PreferenceFlag.GOOGLE_AFW_DEVICE_ID);
             property.setValue(afwDeviceId);
+            properties.add(property);
+        }
+
+        if (googleManagedEmail != null) {
+            property = new Device.Property();
+            property.setName(Constants.PreferenceFlag.GOOGLE_MANAGED_EMAIL);
+            property.setValue(googleManagedEmail);
             properties.add(property);
         }
 

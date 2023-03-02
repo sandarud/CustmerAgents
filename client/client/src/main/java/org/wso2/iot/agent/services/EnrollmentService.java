@@ -198,6 +198,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         Log.i(TAG, "Background enrollment service started");
         if (intent != null && intent.getAction() != null) {
             Log.i(TAG, "Start Action: " + intent.getAction());
+            AgentLogSender.log(this, "Start Action: " + intent.getAction());
             switch (intent.getAction()) {
                 case Constants.AGENT_ACTIVATE_ACTION:
                     String token = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_ACTIVATION_TOKEN);
@@ -392,6 +393,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     private void doAuthenticate(AuthenticationService authenticationService) {
         DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
+        AgentLogSender.log(EnrollmentService.this, "doAuthenticate");
         if (!deviceCompatibility.getCode()) {
             handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION,
                     getResources().getString(deviceCompatibility.getDescriptionResourceID()));
@@ -408,6 +410,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
+        AgentLogSender.log(this, "request code: " + requestCode);
         if (requestCode == Constants.IS_REGISTERED_REQUEST_CODE) {
             if (result != null) {
                 String responseStatus = result.get(Constants.STATUS);
@@ -493,6 +496,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
             String responseStatus;
             if (result != null) {
                 responseStatus = result.get(Constants.STATUS);
+                AgentLogSender.log(this, "responseStatus: " + responseStatus);
                 Preference.putString(this, Constants.PreferenceFlag.REG_ID,
                         CommonUtils.getDeviceId(this));
                 if (Constants.Status.SUCCESSFUL.equals(responseStatus)
@@ -500,6 +504,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     Log.i(TAG, "EMM auto enrollment, registration successful.");
                     String responseText = result.get(Constants.RESPONSE);
                     if (responseText != null && responseText.contains("Google response token")) {
+                        AgentLogSender.log(this, "responseText: " + responseText);
                         String token = responseText.split("Google response token")[1];
 
                         final ComponentName cdmAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
@@ -626,6 +631,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     private void finishRegistration() {
+        AgentLogSender.log(this, "finish registration");
         String registrationId = Preference.getString(this, Constants.PreferenceFlag.REG_ID);
         if (registrationId == null || !registrationId.isEmpty()) {
             registrationId = CommonUtils.getDeviceId(this);
@@ -638,6 +644,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     }
 
     public void finishEnrollment() {
+        AgentLogSender.log(this, "finish enrollment");
         Log.i(TAG, "EMM auto enrollment, finishing enrollment process.");
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REBOOT_REQUIRED)
                 && CommonUtils.hasPermission(this, Manifest.permission.REBOOT)) {
@@ -709,6 +716,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
     @Override
     public void onAuthenticated(boolean authenticated, int requestCode) {
         Log.i(TAG, "EMM auto enrollment, authentication result received.");
+        AgentLogSender.log(EnrollmentService.this, "onAuthenticated" + authenticated);
         if (requestCode == Constants.AUTHENTICATION_REQUEST_CODE) {
             if (authenticated) {
                 Log.i(TAG, "EMM auto enrollment, authentication successful.");
@@ -723,6 +731,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
 
     @Override
     public void onError(String error, int requestCode) {
+        AgentLogSender.log(EnrollmentService.this, "onError" + requestCode);
         String msg = "Error occurred while processing the request. \n" + error;
         Log.e(TAG, msg);
         handleError(Constants.AGENT_ENROLLMENT_FAILURE_ACTION, msg);

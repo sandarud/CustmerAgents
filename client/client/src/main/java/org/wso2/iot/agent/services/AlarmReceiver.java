@@ -40,6 +40,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.beans.Operation;
@@ -57,6 +58,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 		if (Constants.DEBUG_MODE_ENABLED) {
 			Log.d(TAG, "Recurring alarm; requesting alarm service.");
 		}
+		AgentLogSender.log(context, "on received");
 
 		if (intent.hasExtra(Constants.EXTRA_SCHEDULED_OPERATION)) {
 			String operationCode = intent.getStringExtra(Constants.EXTRA_SCHEDULED_OPERATION);

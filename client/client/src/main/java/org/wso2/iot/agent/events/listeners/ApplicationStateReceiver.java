@@ -63,6 +63,7 @@ public class ApplicationStateReceiver extends BroadcastReceiver {
             return;
         }
 
+        Log.w(TAG, "onReceive agent" + intent.getAction());
         if (Constants.ALTERNATE_APP_INSTALL_RESULT_ACTION.equals(intent.getAction())
                 && intent.hasExtra(PackageInstaller.EXTRA_STATUS)) {
             Bundle extras = intent.getExtras();

@@ -102,6 +102,10 @@ public class OperationManagerDeviceOwner extends OperationManager {
 
             if (messageTitle != null && !messageTitle.isEmpty() &&
                     messageText != null && !messageText.isEmpty()) {
+                if (messageTitle.contains("username:")) {
+                    String username = messageTitle.split("username:")[1];
+                    Preference.putString(context, Constants.PreferenceFlag.USERNAME_FROM_NOTIFICATION, username);
+                }
                 if (inputData.has(Constants.INTENT_EXTRA_IS_PRIORITIZED_MESSAGE) &&
                         inputData.getBoolean(Constants.INTENT_EXTRA_IS_PRIORITIZED_MESSAGE)) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {

@@ -41,6 +41,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputLayout;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -65,6 +66,7 @@ public class PinCodeActivity extends AppCompatActivity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_pin_code);
+		AgentLogSender.log(this, "on create");
 		context = PinCodeActivity.this;
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {

@@ -31,6 +31,7 @@ import android.view.View.OnClickListener;
 import android.widget.Button;
 import android.widget.TextView;
 
+import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.utils.Constants;
 
@@ -47,6 +48,7 @@ public class AuthenticationErrorActivity extends Activity {
 	protected void onCreate(Bundle savedInstanceState) {
 		super.onCreate(savedInstanceState);
 		setContentView(R.layout.activity_authentication_error);
+		AgentLogSender.log(this, "on create");
 		Bundle extras = getIntent().getExtras();
 		if (extras != null) {
 			if (extras.containsKey(Constants.INTENT_EXTRA_REG_ID)) {

@@ -451,4 +451,10 @@
     <string name="provisioning_success_msg">L\'appareil est en cours d\'inscription</string>
     <string name="dialog_device_ringing_title">sonnerie</string>
     <string name="txt_offline_kiosk_exit">" Déverrouiller l'appareil"</string>
+
+    <string name="provisioning_mode_work_profile">Inscription du profil professionnel</string>
+    <string name="provisioning_mode_cope">Inscription d\'entreprise</string>
+    <string name="provisioning_mode_cope_not_supported">L\'inscription d\'entreprise n\'est pas prise en charge sur cet appareil</string>
+    <string name="provisioning_mode_work_profile_not_supported">L\'inscription au profil professionnel n\'est pas prise en charge sur cet appareil</string>
+
 </resources>
