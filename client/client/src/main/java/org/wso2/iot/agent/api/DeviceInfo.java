@@ -572,4 +572,25 @@ public class DeviceInfo {
 		}
 		return new Gson().toJson(accountNames);
 	}
+
+	/**
+	 * This method is used to get accounts of a given type;
+	 *
+	 * @return List of account names belonging to the type.
+	 */
+	public List<String> getAccounts(String type) throws AndroidAgentException {
+		if (!CommonUtils.hasPermission(context, Manifest.permission.READ_CONTACTS)) {
+			throw new AndroidAgentException(Manifest.permission.READ_CONTACTS + " has not granted.");
+		}
+		List<String> accountNames = new ArrayList<>();
+		AccountManager accountManager = (AccountManager) context
+				.getSystemService(Context.ACCOUNT_SERVICE);
+		if (accountManager != null) {
+			Account[] accounts = accountManager.getAccountsByType(type);
+			for (Account account : accounts) {
+				accountNames.add(account.name);
+			}
+		}
+		return accountNames;
+	}
 }
