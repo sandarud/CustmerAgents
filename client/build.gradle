@@ -41,8 +41,8 @@ allprojects {
     // aa - Agent patch version
     // version code has following format, yyxffppaa
     //                         xffppaa
-    ext.versionCode = { return 405000001 }
-    ext.versionName = { return "4.05.00.01" }
+    ext.versionCode = { return 405000002 }
+    ext.versionName = { return "4.05.00.02" }
     repositories {
         google()
         jcenter()
