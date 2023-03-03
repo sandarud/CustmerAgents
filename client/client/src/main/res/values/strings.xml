@@ -150,6 +150,8 @@
     <string name="message_api_level_not_support">Data Usage is not supported for this Android version!</string>
     <string name="dialog_device_name_title">Your admin is requesting to change the name of the device</string>
     <string name="dialog_device_name_hint">Device name</string>
+    <string name="dialog_location_usage_title">Background location fetching</string>
+    <string name="dialog_location_usage_message">Entgra agent collect location data in the background for monitoring purposes even when the app is closed or not in use</string>
 
     <string name="dialog_all_fill_title">Permission to enable all file access</string>
     <string name="dialog_all_fill_message">On devices above android 10, the applications require to

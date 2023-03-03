@@ -721,6 +721,35 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
         }
 
+        // Only relevant to BYOD. Google mandates to add a description to explain location usage
+        if (!permissionsNotGranted.isEmpty()) {
+            if (permissionsNotGranted.contains(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                DialogInterface.OnClickListener locationAccessClickListener = (dialog, which) -> {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                        popPermissions();
+                    }
+                };
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.dialog_location_usage_title),
+                        getResources().getString(R.string.dialog_location_usage_message),
+                        getResources().getString(R.string.button_ok), locationAccessClickListener);
+            } else {
+                popPermissions();
+            }
+        } else {
+            popPermissions();
+        }
+    }
+
+    private void popPermissions() {
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+            if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
+
         if (permissionsNotGranted.isEmpty()) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 requestDataUsagePermission();
