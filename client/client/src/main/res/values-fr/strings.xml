@@ -149,6 +149,8 @@
     <string name="message_api_level_not_support">L\'utilisation des données n\'est pas prise en charge pour cette version Android!</string>
     <string name="dialog_device_name_title">Votre administrateur demande de modifier le nom de l\'appareil</string>
     <string name="dialog_device_name_hint">Device name</string>
+    <string name="dialog_location_usage_title">Récupération de l\'emplacement en arrière-plan</string>
+    <string name="dialog_location_usage_message">L\'agent Entgra collecte des données de localisation en arrière-plan à des fins de surveillance, même lorsque l\'application est fermée ou non utilisée</string>
 
     <string name="dialog_all_fill_title">Autorisation d\'activer tous les accès aux fichiers</string>
     <string name="dialog_all_fill_message">Sur les appareils au-dessus d\'Android 10, les applications nécessitent de

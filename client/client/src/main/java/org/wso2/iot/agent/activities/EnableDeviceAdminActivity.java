@@ -135,14 +135,20 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
             }
             if (isPrivileged) {
                 try {
-                    DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-                    dpm.setActiveAdmin(cdmDeviceAdmin, true);
-                    isDeviceAdminActive = true;
-                    Log.i(TAG, "Administration enabled silently");
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        dpm.setDeviceOwner(cdmDeviceAdmin);
-                        Log.i(TAG, "Device owner enabled silently");
-                    } else {
+                    /**
+                     * TODO: setActiveAdmin and setDeviceOwner are unavailable in SDK 33.
+                     * If needed to allow auto enroll, uncomment the following following block
+                     * and downgrade the sdk level.
+                      */
+
+//                    DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+//                    dpm.setActiveAdmin(cdmDeviceAdmin, true);
+//                    isDeviceAdminActive = true;
+//                    Log.i(TAG, "Administration enabled silently");
+//                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+//                        dpm.setDeviceOwner(cdmDeviceAdmin);
+//                        Log.i(TAG, "Device owner enabled silently");
+//                    } else {
                         String deviceOwnerConfig = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n" +
                                 "<device-owner package=\"" + Constants.AGENT_PACKAGE + "\" />";
                         try {
@@ -156,7 +162,7 @@ public class EnableDeviceAdminActivity extends AppCompatActivity {
                         } catch (Exception e) {
                             Log.e(TAG, "Error in adding device owner config", e);
                         }
-                    }
+//                    }
                 } catch (Exception e) {
                     Log.e(TAG, "Error in activating device owner silently", e);
                 }

@@ -89,6 +89,7 @@ import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.DynamicClientManager;
+import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
@@ -100,6 +101,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
+
+import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
 
 /**
  * Activity that captures username, password and device ownership details
@@ -585,7 +588,11 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
-            // Once we enabled the do not disturb for agent, we are proceeding with pulling
+            enableAccessibilityService();
+        }
+
+        if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
+            // Once we enabled the accessibility for agent, we are proceeding with pulling
             // configuration from the server.
             getConfigurationsFromServer();
         }
@@ -721,6 +728,35 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
         }
 
+        // Only relevant to BYOD. Google mandates to add a description to explain location usage
+        if (!permissionsNotGranted.isEmpty()) {
+            if (permissionsNotGranted.contains(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                DialogInterface.OnClickListener locationAccessClickListener = (dialog, which) -> {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+                        popPermissions();
+                    }
+                };
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.dialog_location_usage_title),
+                        getResources().getString(R.string.dialog_location_usage_message),
+                        getResources().getString(R.string.button_ok), locationAccessClickListener);
+            } else {
+                popPermissions();
+            }
+        } else {
+            popPermissions();
+        }
+    }
+
+    private void popPermissions() {
+        List<String> permissionsNotGranted = new ArrayList<>();
+        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
+            if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNotGranted.add(permission);
+            }
+        }
+
         if (permissionsNotGranted.isEmpty()) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 requestDataUsagePermission();
@@ -784,6 +820,38 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         } else {
             Log.i(TAG, "Already has file access or bellow Android 11");
             onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
+        }
+    }
+
+    private void enableAccessibilityService() {
+        if (!Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
+            onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
+            return;
+        }
+        if(!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)){
+            DialogInterface.OnClickListener enableAccessibilityServiceClickListener = (dialog, which) -> {
+                // This is to enable accessibility service for remote touch inputs
+                Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
+            };
+            DialogInterface.OnClickListener skipAccessibilityServiceClickListener = (dialog, which) -> {
+                onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
+            };
+            AlertDialog.Builder alertDialogWithTwoButtonAndTitle = CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(this,
+                    getResources().getString(R.string.accessibility_service_label),
+                    getResources().getString(R.string.accessibility_service_description),
+                    getResources().getString(R.string.button_agree),
+                    getResources().getString(R.string.button_cancel),
+                    enableAccessibilityServiceClickListener,
+                    skipAccessibilityServiceClickListener);
+            new Handler(Looper.getMainLooper()).post(alertDialogWithTwoButtonAndTitle::show);
+            Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
+            return;
+        } else{
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Accessibility service is already enabled");
+            }
+            onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
         }
     }
 

@@ -140,6 +140,8 @@
     <string name="message_api_level_not_support">データ使用量について、このAndroidのバージョンではサポートされていません。</string>
     <string name="dialog_device_name_title">管理者がデバイスの名前の変更を要求しています</string>
     <string name="dialog_device_name_hint">装置名</string>
+    <string name="dialog_location_usage_title">バックグラウンドでの位置情報の取得</string>
+    <string name="dialog_location_usage_message">Entgra エージェントは、アプリが閉じられている場合や使用されていない場合でも、監視目的でバックグラウンドで位置データを収集します</string>
 
     <string name="dialog_all_fill_title">すべてのファイル アクセスを有効にする権限</string>
     <string name="dialog_all_fill_message">Android 10 より上のデバイスでは、アプリケーションは

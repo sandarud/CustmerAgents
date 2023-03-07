@@ -149,6 +149,8 @@
     <string name="message_api_level_not_support">¡El uso de datos no es compatible con esta versión de Android!</string>
     <string name="dialog_device_name_title">Su administrador solicita cambiar el nombre del dispositivo</string>
     <string name="dialog_device_name_hint">Nombre del dispositivo</string>
+    <string name="dialog_location_usage_title">Obtención de ubicación de fondo</string>
+    <string name="dialog_location_usage_message">El agente de Entgra recopila datos de ubicación en segundo plano con fines de monitoreo, incluso cuando la aplicación está cerrada o no está en uso</string>
 
     <string name="dialog_all_fill_title">Permiso para habilitar todos los accesos a archivos</string>
     <string name="dialog_all_fill_message">En dispositivos por encima de Android 10, las aplicaciones requieren
