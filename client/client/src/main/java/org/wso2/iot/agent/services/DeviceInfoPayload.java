@@ -164,10 +164,6 @@ public class DeviceInfoPayload {
         c.setTimeInMillis(new Date().getTime());
         c.add(Calendar.DATE, -30);// get Past 30 Day
 
-        long mobileDataUsage = getDataUsageHistory(telephonyManager, c.getTime().getTime(),//Past 30 days
-                new Date().getTime());// Current Date);
-        long wifiDataUsage = getWiFiUsageHistory(c.getTime().getTime(), new Date().getTime());
-
         Location deviceLocation = CommonUtils.getLocation(context);
         if (device == null) {
             device = new Device();
@@ -181,24 +177,46 @@ public class DeviceInfoPayload {
 
         List<Device.Property> properties = new ArrayList<>();
         Device.Property property = new Device.Property();
-        //Mobile Data Usage
-        if (mobileDataUsage != -1) {
-            property.setName(Constants.Device.MOBILE_DATA_USAGE);
-            property.setValue(String.valueOf(mobileDataUsage));
+        if (!(CommonUtils.isProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)) {
+            long mobileDataUsage = getDataUsageHistory(telephonyManager, c.getTime().getTime(),//Past 30 days
+                    new Date().getTime());// Current Date);
+            long wifiDataUsage = getWiFiUsageHistory(c.getTime().getTime(), new Date().getTime());
+
+            //Mobile Data Usage
+            if (mobileDataUsage != -1) {
+                property.setName(Constants.Device.MOBILE_DATA_USAGE);
+                property.setValue(String.valueOf(mobileDataUsage));
+                properties.add(property);
+            }
+
+            //WIFI Data Usage
+            property = new Device.Property();
+            property.setName(Constants.Device.WIFI_DATA_USAGE);
+            property.setValue(String.valueOf(wifiDataUsage));
             properties.add(property);
+
+            //Mobile Data Usage
+            property = new Device.Property();
+            property.setName(Constants.Device.DATA_USAGE_SUMMERY);
+            property.setValue(buildDataUsagePayload(telephonyManager));
+            properties.add(property);
+
+            String imeiString = deviceInfo.getIMEI();
+            if (imeiString != null) {
+                property = new Device.Property();
+                property.setName(Constants.Device.IMEI);
+                property.setValue(imeiString);
+                properties.add(property);
+            }
+
+            String imsiString = deviceInfo.getIMSINumber();
+            if (imsiString != null) {
+                property = new Device.Property();
+                property.setName(Constants.Device.IMSI);
+                property.setValue(imsiString);
+                properties.add(property);
+            }
         }
-
-        //WIFI Data Usage
-        property = new Device.Property();
-        property.setName(Constants.Device.WIFI_DATA_USAGE);
-        property.setValue(String.valueOf(wifiDataUsage));
-        properties.add(property);
-
-        //Mobile Data Usage
-        property = new Device.Property();
-        property.setName(Constants.Device.DATA_USAGE_SUMMERY);
-        property.setValue(buildDataUsagePayload(telephonyManager));
-        properties.add(property);
 
         RootChecker rootChecker = new RootChecker(context);
         property = new Device.Property();
@@ -211,14 +229,6 @@ public class DeviceInfoPayload {
         property.setValue(deviceInfo.getDeviceSerialNumber());
         properties.add(property);
 
-        String imeiString = deviceInfo.getIMEI();
-        if (imeiString != null) {
-            property = new Device.Property();
-            property.setName(Constants.Device.IMEI);
-            property.setValue(imeiString);
-            properties.add(property);
-        }
-
         if (Preference.hasPreferenceKey(context, Constants.Device.SIM_CHANGE_HISTORY) &&
                 Preference.getStringSet(context, Constants.Device.SIM_CHANGE_HISTORY) != null) {
             property = new Device.Property();
@@ -228,13 +238,7 @@ public class DeviceInfoPayload {
             Preference.removePreference(context, Constants.Device.SIM_CHANGE_HISTORY);
         }
 
-        String imsiString = deviceInfo.getIMSINumber();
-        if (imsiString != null) {
-            property = new Device.Property();
-            property.setName(Constants.Device.IMSI);
-            property.setValue(imsiString);
-            properties.add(property);
-        }
+
 
         property = new Device.Property();
         property.setName(Constants.Device.MAC);

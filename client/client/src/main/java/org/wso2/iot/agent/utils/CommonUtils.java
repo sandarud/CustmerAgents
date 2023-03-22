@@ -1870,6 +1870,9 @@ public class CommonUtils {
         String imsiNumber = null;
         DeviceInfo deviceInfo = new DeviceInfo(context);
         TelephonyManager telephonyManager = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
+        if (CommonUtils.isProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return;
+        }
         if (telephonyManager != null &&
                 CommonUtils.hasPermission(context, Manifest.permission.READ_PHONE_STATE)) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || CommonUtils.isDeviceOrProfileOwner(context)) {

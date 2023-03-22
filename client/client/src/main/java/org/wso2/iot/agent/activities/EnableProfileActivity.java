@@ -359,7 +359,12 @@ public class EnableProfileActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         CommonDialogUtils.stopProgressDialog(progressDialog);
-        unregisterReceiver(syncUpdateReceiver);
+        if (syncUpdateReceiver != null) {
+            try {
+                unregisterReceiver(syncUpdateReceiver);
+            }  catch(IllegalArgumentException e) {
+            }
+        }
         if (mServiceBound) {
             unbindService(mServiceConnection);
         }

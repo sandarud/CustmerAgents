@@ -490,7 +490,12 @@ public class OperationManagerWorkProfile extends OperationManager {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             getResultBuilder().build(operation);
         } else {
-            super.handleOwnersRestriction(operation);
+            if (Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(key)) {
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                getResultBuilder().build(operation);
+            } else {
+                super.handleOwnersRestriction(operation);
+            }
         }
     }
 
