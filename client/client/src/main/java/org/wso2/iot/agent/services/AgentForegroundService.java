@@ -307,7 +307,7 @@ public class AgentForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             String authorizedSSID = Preference.getString(AgentForegroundService.this,
                     Constants.PreferenceFlag.AUTHORIZED_SSID);
-            if (authorizedSSID != null) {
+            if (authorizedSSID != null && connectivityManager != null) {
                 connectivityManager.unregisterNetworkCallback(networkCallback);
                 Log.i(TAG, "Unregister the network callback");
             }
@@ -425,11 +425,13 @@ public class AgentForegroundService extends Service {
         firewallStatusReciever = new FirewallStatusReciever();
         registerReceiver(firewallStatusReciever, intentFilter);
 
-        // Registering the broadcast reliever for device SIM change done by user
-        simChangeListener = new SimChangeListener(this);
-        IntentFilter intentFilterSim = new IntentFilter();
-        intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
-        registerReceiver(simChangeListener,intentFilterSim);
+        if (!(CommonUtils.isProfileOwner(this) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)) {
+            // Registering the broadcast reliever for device SIM change done by user
+            simChangeListener = new SimChangeListener(this);
+            IntentFilter intentFilterSim = new IntentFilter();
+            intentFilterSim.addAction(Constants.PUBLIC_SIM_CHANGE_ACTION);
+            registerReceiver(simChangeListener, intentFilterSim);
+        }
 
         // Register the implicit broadcast
         applicationStateReceiver = new ApplicationUpdatesReceiver();
@@ -626,6 +628,10 @@ public class AgentForegroundService extends Service {
     @Override
     public void onDestroy() {
         releaseWakeLock();
+        if (applicationStateReceiver != null) {
+            unregisterReceiver(applicationStateReceiver);
+            applicationStateReceiver = null;
+        }
         if (firewallStatusReciever != null) {
             unregisterReceiver(firewallStatusReciever);
             firewallStatusReciever = null;

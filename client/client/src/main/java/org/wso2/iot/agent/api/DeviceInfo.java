@@ -386,6 +386,9 @@ public class DeviceInfo {
 	@SuppressLint({"HardwareIds", "MissingPermission"})
 	public String getDeviceSerialNumber() {
 		String serialNumber = null;
+		if (CommonUtils.isProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+			return Build.UNKNOWN;
+		}
 
 		try {
 			Class<?> c = Class.forName("android.os.SystemProperties");
