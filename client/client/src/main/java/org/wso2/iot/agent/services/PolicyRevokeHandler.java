@@ -781,9 +781,11 @@ public class PolicyRevokeHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP
                 && (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE) ||
                 devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE))) {
-            devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
-            Preference.removeFromStringSet(context, Constants.PreferenceFlag
-                    .USER_RESTRICTIONS_LIST, operation.getCode());
+            if (!Constants.Operation.DISALLOW_AIRPLANE_MODE.equals(operation.getCode())) {
+                devicePolicyManager.clearUserRestriction(deviceAdmin, CommonUtils.getPolicyKey(operation.getCode()));
+                Preference.removeFromStringSet(context, Constants.PreferenceFlag
+                        .USER_RESTRICTIONS_LIST, operation.getCode());
+            }
         }
     }
 
