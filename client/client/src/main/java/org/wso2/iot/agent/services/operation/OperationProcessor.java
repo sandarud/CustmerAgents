@@ -108,6 +108,10 @@ public class OperationProcessor {
                     break;
                 case Constants.Operation.APPLICATION_LIST:
                     operationManager.getApplicationList(operation, true);
+                    break;
+                case Constants.Operation.SUSPEND_PACKAGES:
+                    operationManager.setPackagesSuspended(operation);
+                    break;
                 case Constants.Operation.REACTIVE_APPLICATION_LIST:
                     operationManager.getApplicationList(operation, false);
                     break;
