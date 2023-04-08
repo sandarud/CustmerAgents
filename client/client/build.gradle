@@ -802,6 +802,8 @@ dependencies {
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.0.rc1'
     implementation 'org.bouncycastle:bcprov-jdk16:1.46'
+    implementation 'com.jakewharton:process-phoenix:2.1.2'
+
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'com.splunk.mint:mint:5.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'

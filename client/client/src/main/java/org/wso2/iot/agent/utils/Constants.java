@@ -214,8 +214,10 @@ public class Constants {
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
     public static final String DYNAMIC_CONFIG_ENDPOINT = "api/device-mgt-config/v1.0/configurations";
-    public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
-            "/certificates/signcsr";
+//    public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
+//            "/certificates/scep/sign";
+    public static final String SCEP_ENDPOINT = "/api/device-mgt/android/v" + SERVER_API_VERSION +
+                "/devices/certificate";
     public static final String OAUTH_ENDPOINT = "/token";
     public static final String DEVICE_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String IS_REGISTERED_ENDPOINT = "/status";
@@ -334,7 +336,7 @@ public class Constants {
      * Device certificates.
      */
     public static final boolean ENABLE_DEVICE_CERTIFICATE_GENERATION = true;
-    public static final String DEVICE_CERTIFCATE_NAME = "device-cert.p12";
+    public static final String DEVICE_CERTIFCATE_NAME = "device-cert.bks";
     public static final String DEVICE_CERTIFCATE_ALIAS = "wso2carbon";
     public static final String DEVICE_CERTIFCATE_PASSWORD = "wso2carbon";
     public static final String DEVICE_KEY_TYPE = "RSA";

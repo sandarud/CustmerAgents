@@ -37,8 +37,10 @@ import org.wso2.iot.agent.proxy.authenticators.MutualSSLAuthenticator;
 import org.wso2.iot.agent.proxy.utils.Constants;
 import org.wso2.iot.agent.proxy.utils.Keystore;
 
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -48,6 +50,8 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.Enumeration;
 import java.util.Map;
 
 import javax.net.ssl.HostnameVerifier;
@@ -65,8 +69,28 @@ public class MutualSSLClient implements CommunicationClient {
 
     private static final String TAG = MutualSSLClient.class.getName();
     private static KeyStore localTrustStore;
+    private static KeyStore keyStore;
 
     static {
+        if (Constants.TRUSTSTORE_WITH_SCEP) {
+            IdentityProxy.getInstance().getContext();
+            try {
+                keyStore = KeyStore.getInstance("BKS");
+                keyStore.load(new BufferedInputStream(IdentityProxy.getInstance().getContext()
+                        .openFileInput(Constants.DEVICE_CERTIFICATE_NAME)), Constants.KEYSTORE_PASSWORD.toCharArray());
+            } catch (FileNotFoundException e) {
+                Log.e(TAG, "Error occurred while loading certificate for scep." + e);
+            } catch (NoSuchAlgorithmException e) {
+                Log.e(TAG, "Error occurred due to mismatch of defined algorithm for scep." + e);
+            } catch (CertificateException e) {
+                Log.e(TAG, "Error occurred while loading certificate for scep." + e);
+            } catch (KeyStoreException e) {
+                Log.e(TAG, "Key store error occurred while loading trust store for scep." + e);
+            } catch (IOException e) {
+                Log.e(TAG, "Error occurred while loading trust store for scep." + e);
+            }
+        }
+
         if (Constants.TRUSTSTORE_LOCATION != null) {
             try {
                 localTrustStore = KeyStore.getInstance("BKS");
@@ -95,13 +119,31 @@ public class MutualSSLClient implements CommunicationClient {
                 MutualSSLAuthenticator mutualSSLAuthenticator = (MutualSSLAuthenticator)
                         authenticatorFactory.getClient(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR, null,
                                                        Constants.ADD_HEADER_CALLBACK);
-                String tmfAlgorithm = TrustManagerFactory.getDefaultAlgorithm();
-                TrustManagerFactory tmf = TrustManagerFactory.getInstance(tmfAlgorithm);
-                tmf.init(localTrustStore);
+                TrustManagerFactory tmf = TrustManagerFactory.getInstance(
+                        TrustManagerFactory.getDefaultAlgorithm());
+                tmf.init((KeyStore) null);
 
-                KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-                kmf.init(mutualSSLAuthenticator.
-                        getCredentialCertificate(), Constants.KEYSTORE_PASSWORD.toCharArray());
+                KeyManagerFactory kmf;
+                if (Constants.TRUSTSTORE_WITH_SCEP) {
+                    kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+                    kmf.init(keyStore, Constants.KEYSTORE_PASSWORD.toCharArray());
+                } else {
+                    kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+                    kmf.init(mutualSSLAuthenticator.
+                            getCredentialCertificate(), Constants.KEYSTORE_PASSWORD.toCharArray());
+                }
+
+                if (Constants.DEBUG_ENABLED) {
+                    if (Constants.TRUSTSTORE_WITH_SCEP) {
+                        Enumeration<String> aliases = keyStore.aliases();
+                        while (aliases.hasMoreElements()) {
+                            String alias = aliases.nextElement();
+                            Log.d(TAG, "alias: " + alias);
+                            X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
+                            Log.d(TAG, cert.toString());
+                        }
+                    }
+                }
 
                 SSLContext context = SSLContext.getInstance("TLS");
                 context.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
