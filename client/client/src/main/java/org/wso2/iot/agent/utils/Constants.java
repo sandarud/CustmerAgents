@@ -329,6 +329,9 @@ public class Constants {
     public static final String IS_PRIORITIZED_NOTIFICATION_AVAILABLE = "IS_PRIORITIZED_NOTIFICATION_AVAILABLE";
     public static final String ALLOWED_APP_LIST = "ALLOWED_APP_LIST";
     public static final String APP_LIST_SEPARATOR = "<br>";
+    public static final String PACKAGES = "packages";
+    public static final String ENABLED_PACKAGES = "enabledPackages";
+    public static final String DISABLED_PACKAGES = "disabledPackages";
 
     /**
      * Device certificates.
@@ -658,6 +661,8 @@ public class Constants {
 
         public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
         public static final String LIVE_FEED="LIVE_FEED";
+
+        public static final String SUSPEND_PACKAGES = "SUSPEND_PACKAGES";
 
         private Operation() {
             throw new AssertionError();

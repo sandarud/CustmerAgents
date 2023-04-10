@@ -448,12 +448,48 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    void getApplicationList(org.wso2.iot.agent.beans.Operation operation,
+    public void setPackagesSuspended(Operation operation) {
+        try {
+            if (!CommonUtils.isDeviceOrProfileOwner(context)) {
+                operation.setOperationResponse("Not Device or profile owner");
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                resultBuilder.build(operation);
+            } else {
+                JSONObject appData = new JSONObject(operation.getPayLoad().toString());
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    if (appData.has(Constants.ENABLED_PACKAGES)) {
+                        JSONArray enabled = appData.getJSONArray(Constants.ENABLED_PACKAGES);
+                        String[] enabledPackageNameList = PayloadParseUtil.toStringArray(enabled);
+                        CommonUtils.getDevicePolicyManager(context)
+                                .setPackagesSuspended(CommonUtils.getComponentName(context), enabledPackageNameList, false);
+                    }
+
+                    if (appData.has(Constants.DISABLED_PACKAGES)) {
+                        JSONArray disabled = appData.getJSONArray(Constants.DISABLED_PACKAGES);
+                        String[] disabledPackageNameList = PayloadParseUtil.toStringArray(disabled);
+                        CommonUtils.getDevicePolicyManager(context)
+                                .setPackagesSuspended(CommonUtils.getComponentName(context), disabledPackageNameList, true);
+                    }
+                }
+                operation.setOperationResponse(operation.getPayLoad().toString());
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+            }
+        } catch (JSONException e) {
+            operation.setOperationResponse(e.toString());
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
+        }
+    }
+
+    void getApplicationList(Operation operation,
                             boolean buildOperation) throws AndroidAgentException {
         ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         JSONArray result = new JSONArray();
         RuntimeInfo runtimeInfo = new RuntimeInfo(context);
         Map<String, Application> applications = runtimeInfo.getAppMemory();
+        DevicePolicyManager devicePolicyManager = CommonUtils.getDevicePolicyManager(context);
+        ComponentName componentName = CommonUtils.getComponentName(context);
         for (DeviceAppInfo infoApp : apps) {
             JSONObject app = new JSONObject();
             try {
@@ -462,7 +498,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 app.put(APP_INFO_TAG_PACKAGE, infoApp.getPackagename());
                 app.put(APP_INFO_TAG_VERSION, infoApp.getVersionName());
                 app.put(APP_INFO_TAG_SYSTEM, infoApp.isSystemApp());
-                app.put(APP_INFO_TAG_RUNNING, infoApp.isRunning());
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        app.put(APP_INFO_TAG_RUNNING,  !devicePolicyManager
+                                .isPackageSuspended(componentName, infoApp.getPackagename()));
+                    } else {
+                        app.put(APP_INFO_TAG_RUNNING, infoApp.isRunning());
+                    }
+                } catch (PackageManager.NameNotFoundException e) {
+                }
                 if (application != null) {
                     app.put(Constants.Device.USS, application.getUss());
                 }
