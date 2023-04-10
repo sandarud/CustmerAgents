@@ -198,10 +198,14 @@ public class DeviceDataLocal extends AppCompatActivity {
     }
 
     private String getConnectionType(){
-        String type = null;
+        String type = "-";
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
             ConnectivityManager connectivityManager = getSystemService(ConnectivityManager.class);
-            if (connectivityManager != null){
+            NetworkInfo networkInfo = connectivityManager.getActiveNetworkInfo();
+            if (connectivityManager != null
+                    && networkInfo != null
+                    && connectivityManager.getActiveNetworkInfo().isAvailable()
+                    && connectivityManager.getActiveNetworkInfo().isConnected()) {
                 if(connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_WIFI){
                     type = getResources().getString(R.string.txt_wifi);
                 } else if (connectivityManager.getActiveNetworkInfo().getType() == ConnectivityManager.TYPE_MOBILE){
