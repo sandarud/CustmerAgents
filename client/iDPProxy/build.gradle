@@ -66,6 +66,9 @@ android {
             // APPLICATION_PACKAGE: If a modification of the agent's package name is done, this must
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
+            // to make the device use scep base authentication default
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
+
         }
         debugCope {
             signingConfig signingConfigs.config
@@ -96,6 +99,8 @@ android {
             // APPLICATION_PACKAGE: If a modification of the agent's package name is done, this must
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
+            // to make the device use scep base authentication default
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
             debuggable true
         }
         debugTV {
@@ -127,6 +132,8 @@ android {
             // APPLICATION_PACKAGE: If a modification of the agent's package name is done, this must
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
+            // to make the device use scep base authentication default
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
             debuggable true
         }
         debug {
@@ -157,6 +164,8 @@ android {
             // APPLICATION_PACKAGE: If a modification of the agent's package name is done, this must
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
+            // to make the device use scep base authentication default
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
         }
     }
     compileOptions {

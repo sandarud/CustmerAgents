@@ -189,41 +189,35 @@ public class WiFiConfig {
                             wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
                             wifiConfig.enterpriseConfig.setAnonymousIdentity(WIFI_ANONYMOUS_ID);
                             if (Constants.ENABLE_DEVICE_CERTIFICATE_GENERATION) {
-
-                                try {
-                                    CommonUtils.generateDeviceCertificate(context, inputStream -> {
-                                        try {
-                                            KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
-                                            keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                            Enumeration<String> aliases = keyStore.aliases();
-                                            while (aliases.hasMoreElements()) {
-                                                String alias = aliases.nextElement();
-                                                Log.d(TAG, "alias: " + alias);
-                                                X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
-                                                Log.d(TAG, cert.toString());
-                                                PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                                                Log.d(TAG, key.toString());
-                                                wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
-                                            }
-                                            wifiManager.setWifiEnabled(true);
-                                            int result1 = wifiManager.addNetwork(wifiConfig);
-                                            boolean isSaveSuccessful1 = wifiManager.saveConfiguration();
-                                            boolean isNetworkEnabled1 = wifiManager.enableNetwork(result1, true);
-                                            if (Constants.DEBUG_MODE_ENABLED) {
-                                                Log.d(TAG, "add Network returned." + result1);
-                                                Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful1);
-                                                Log.d(TAG, "enableNetwork returned." + isNetworkEnabled1);
-                                            }
-                                            listener.onCreateWifiConfig(isSaveSuccessful1);
-                                        } catch (IOException | CertificateException | UnrecoverableKeyException
-                                                | NoSuchAlgorithmException | KeyStoreException e) {
-                                            Log.d(TAG, e.getMessage());
+                                CommonUtils.generateDeviceCertificate(context, inputStream -> {
+                                    try {
+                                        KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
+                                        keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                        Enumeration<String> aliases = keyStore.aliases();
+                                        while (aliases.hasMoreElements()) {
+                                            String alias = aliases.nextElement();
+                                            Log.d(TAG, "alias: " + alias);
+                                            X509Certificate cert = (X509Certificate) keyStore.getCertificate(alias);
+                                            Log.d(TAG, cert.toString());
+                                            PrivateKey key = (PrivateKey) keyStore.getKey(alias, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                                            Log.d(TAG, key.toString());
+                                            wifiConfig.enterpriseConfig.setClientKeyEntry(key, cert);
                                         }
-                                    });
-
-                                } catch (AndroidAgentException e) {
-                                    e.printStackTrace();
-                                }
+                                        wifiManager.setWifiEnabled(true);
+                                        int result1 = wifiManager.addNetwork(wifiConfig);
+                                        boolean isSaveSuccessful1 = wifiManager.saveConfiguration();
+                                        boolean isNetworkEnabled1 = wifiManager.enableNetwork(result1, true);
+                                        if (Constants.DEBUG_MODE_ENABLED) {
+                                            Log.d(TAG, "add Network returned." + result1);
+                                            Log.d(TAG, "saveConfiguration returned." + isSaveSuccessful1);
+                                            Log.d(TAG, "enableNetwork returned." + isNetworkEnabled1);
+                                        }
+                                        listener.onCreateWifiConfig(isSaveSuccessful1);
+                                    } catch (IOException | CertificateException | UnrecoverableKeyException
+                                            | NoSuchAlgorithmException | KeyStoreException e) {
+                                        Log.d(TAG, e.getMessage());
+                                    }
+                                });
                             }
                             return;
                         case TTLS:

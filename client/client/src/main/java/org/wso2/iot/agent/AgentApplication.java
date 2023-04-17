@@ -101,6 +101,7 @@ public class AgentApplication extends MultiDexApplication {
         if (crashUserId != null) {
             FirebaseCrashlytics.getInstance().setUserId(crashUserId);
         }
+        CommonUtils.switchToMutualTLS(this);
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {
             if (CommonUtils.isServiceNotRunning(this, AgentForegroundService.class)) {
                 Intent intent = new Intent(this, AgentForegroundService.class);

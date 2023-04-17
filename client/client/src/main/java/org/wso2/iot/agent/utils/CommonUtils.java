@@ -69,6 +69,7 @@ import androidx.annotation.RequiresApi;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 
+import com.android.internal.org.bouncycastle.asn1.x509.ExtensionsGenerator;
 import com.fasterxml.jackson.core.JsonGenerationException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -78,9 +79,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
+import com.google.gson.Gson;
+import com.jakewharton.processphoenix.ProcessPhoenix;
 
 import org.apache.commons.lang3.StringUtils;
+import org.bouncycastle.asn1.ASN1Encodable;
+import org.bouncycastle.asn1.ASN1ObjectIdentifier;
+import org.bouncycastle.asn1.DERInteger;
+import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.jce.PKCS10CertificationRequest;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.jce.provider.asymmetric.ec.KeyPairGenerator;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -95,6 +103,7 @@ import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.ResultCallBack;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.CertificateDetails;
 import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.LatLngBound;
 import org.wso2.iot.agent.beans.Operation;
@@ -122,6 +131,7 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyStore;
@@ -129,10 +139,13 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.SecureRandom;
+import java.security.Security;
 import java.security.SignatureException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
+import java.security.cert.Extension;
 import java.security.cert.X509Certificate;
+import java.security.spec.RSAKeyGenParameterSpec;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -211,7 +224,7 @@ public class CommonUtils {
      * @param context  - Application context.
      * @param listener - DeviceCertCreationListener which provide device .
      */
-    public static void generateDeviceCertificate(final Context context, final DeviceCertCreationListener listener) throws AndroidAgentException {
+    public static void generateDeviceCertificate(final Context context, final DeviceCertCreationListener listener) {
 
         if (context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
             try {
@@ -221,38 +234,48 @@ public class CommonUtils {
             }
         } else {
             try {
-                final KeyPair deviceKeyPair = KeyPairGenerator.getInstance(Constants.DEVICE_KEY_TYPE).generateKeyPair();
-                X500Principal subject = new X500Principal(Constants.DEVICE_CSR_INFO);
-                PKCS10CertificationRequest csr = new PKCS10CertificationRequest
-                        (Constants.DEVICE_KEY_ALGO, subject, deviceKeyPair.getPublic(), null, deviceKeyPair.getPrivate()
-                        );
+                // Older Android versions(bellow SDK18) comes with a a bouncy castle by default and
+                // this will conflict with out library version. Hence, removing this in the runtime
+                Security.removeProvider("BC");
+                BouncyCastleProvider bc = new BouncyCastleProvider();
+                Security.insertProviderAt(bc, 1);
 
+                java.security.KeyPairGenerator keyGen = java.security.KeyPairGenerator.getInstance("RSA", "BC");
+                RSAKeyGenParameterSpec spec = new RSAKeyGenParameterSpec(4096, RSAKeyGenParameterSpec.F4);
+                keyGen.initialize(spec);
+                KeyPair deviceKeyPair = keyGen.generateKeyPair();
+                X500Principal subject = new X500Principal("CN=" + getDeviceId(context));
+                PKCS10CertificationRequest csr = new PKCS10CertificationRequest(Constants
+                        .DEVICE_KEY_ALGO, subject, deviceKeyPair.getPublic(), null, deviceKeyPair.getPrivate());
 
                 EndPointInfo endPointInfo = new EndPointInfo();
                 endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
-                endPointInfo.setEndPoint(getServerURL(context) + Constants.SCEP_ENDPOINT);
-                endPointInfo.setRequestParams(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
+
+                endPointInfo.setEndPoint(CommonUtils.getServerURL(context) + Constants.SCEP_ENDPOINT);
+                CertificateDetails certificateDetails = new CertificateDetails();
+                certificateDetails.setCsr(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
+                endPointInfo.setRequestParams(new Gson().toJson(certificateDetails));
 
                 new APIController().invokeAPI(endPointInfo, (result, requestCode) -> {
                     try {
-                        CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
-                        InputStream in = new ByteArrayInputStream(Base64.decode(result.get("response"), Base64.DEFAULT));
-                        X509Certificate cert = (X509Certificate) certFactory.generateCertificate(in);
-                        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                        KeyStore keyStore = KeyStore.getInstance("PKCS12");
-                        keyStore.load(null);
-                        keyStore.setKeyEntry(Constants.DEVICE_CERTIFCATE_ALIAS, deviceKeyPair.getPrivate(),
-                                Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray(),
-                                new java.security.cert.Certificate[]{cert});
-                        keyStore.store(byteArrayOutputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
-                        FileOutputStream outputStream = context.openFileOutput(Constants.DEVICE_CERTIFCATE_NAME, Context.MODE_PRIVATE);
-                        outputStream.write(byteArrayOutputStream.toByteArray());
-                        byteArrayOutputStream.close();
-                        outputStream.close();
-                        try {
+                        if (Constants.Code.SUCCESS.equals(result.get(Constants.STATUS))) {
+                            CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
+                            InputStream in = new ByteArrayInputStream(Base64.decode(result.get("response"), Base64.DEFAULT));
+                            X509Certificate cert = (X509Certificate) certFactory.generateCertificate(in);
+                            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                            KeyStore keyStore = KeyStore.getInstance("bks");
+                            keyStore.load(null);
+                            keyStore.setKeyEntry(Constants.DEVICE_CERTIFCATE_ALIAS, deviceKeyPair.getPrivate(),
+                                    Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray(),
+                                    new java.security.cert.Certificate[]{cert});
+                            keyStore.store(byteArrayOutputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
+                            FileOutputStream outputStream = context.openFileOutput(Constants.DEVICE_CERTIFCATE_NAME, Context.MODE_PRIVATE);
+                            outputStream.write(byteArrayOutputStream.toByteArray());
+                            byteArrayOutputStream.close();
+                            outputStream.close();
                             listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
-                        } catch (FileNotFoundException e) {
-                            Log.e(TAG, e.getMessage());
+                            return;
+
                         }
                     } catch (CertificateException | KeyStoreException | NoSuchAlgorithmException | IOException e) {
                         Log.e(TAG, e.getMessage(), e);
@@ -260,14 +283,18 @@ public class CommonUtils {
                 }, Constants.SCEP_REQUEST_CODE, context);
 
             } catch (NoSuchAlgorithmException e) {
-                throw new AndroidAgentException("No algorithm for key generation", e);
+                Log.e(TAG, "No algorithm for key generation", e);
+                listener.onDeviceCertCreated(null);
             } catch (SignatureException e) {
-                throw new AndroidAgentException("Invalid Signature", e);
+                Log.e(TAG, "Invalid Signature", e);
             } catch (NoSuchProviderException e) {
-                throw new AndroidAgentException("Invalid provider", e);
+                Log.e(TAG, "Invalid provider", e);
             } catch (InvalidKeyException e) {
-                throw new AndroidAgentException("Invalid key", e);
+                Log.e(TAG, "Invalid key", e);
+            } catch (InvalidAlgorithmParameterException e) {
+                Log.e(TAG, "Invalid Algorithm", e);
             }
+            listener.onDeviceCertCreated(null);
         }
     }
 
@@ -1980,5 +2007,30 @@ public class CommonUtils {
             }
         }
         return "Not Available";
+    }
+
+    public static void switchToMutualTLS(Context context) {
+        if (org.wso2.iot.agent.proxy.utils.Constants.HttpClient.HTTP_CLIENT_IN_USE
+                .equals(org.wso2.iot.agent.proxy.utils.Constants.HttpClient.OAUTH_HTTP_CLIENT)
+                && Preference.getBoolean(context.getApplicationContext(), Constants.PreferenceFlag.REGISTERED)) {
+            if (context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+                org.wso2.iot.agent.proxy.utils.Constants.HttpClient.HTTP_CLIENT_IN_USE =
+                        org.wso2.iot.agent.proxy.utils.Constants.HttpClient.MUTUAL_HTTP_CLIENT;
+                org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE =
+                        org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR;
+            }
+        }
+    }
+
+    public static void startSCEP(Context context) {
+        // Register for SCEP if the bks is not available
+        if (!context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()
+                && Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
+            CommonUtils.generateDeviceCertificate(context, inputStream -> {
+                if (inputStream != null) {
+                    ProcessPhoenix.triggerRebirth(context);
+                }
+            });
+        }
     }
 }

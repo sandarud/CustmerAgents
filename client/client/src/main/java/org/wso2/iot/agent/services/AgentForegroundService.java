@@ -453,6 +453,8 @@ public class AgentForegroundService extends Service {
                 .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
         AlternateAppInstaller.updateQueueOnAgentRestart(getApplicationContext());
         AlternateAppInstaller.restartQueue(getApplicationContext());
+
+        CommonUtils.startSCEP(this);
     }
 
     private void scheduleAppUsageAlarm() {

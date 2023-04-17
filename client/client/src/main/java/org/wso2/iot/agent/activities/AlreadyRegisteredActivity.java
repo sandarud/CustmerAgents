@@ -327,6 +327,7 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
                     .FIREWALL_INSTALLATION_COMPLETED, false);
         }
         checkFailedFCMInit();
+        CommonUtils.startSCEP(this);
     }
 
     private void checkFailedFCMInit() {
