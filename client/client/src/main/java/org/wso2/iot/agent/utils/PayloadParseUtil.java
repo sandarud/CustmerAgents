@@ -23,12 +23,14 @@
 package org.wso2.iot.agent.utils;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.reflect.TypeToken;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.wso2.iot.agent.beans.DataUsagePolicyApp;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,5 +45,17 @@ public class PayloadParseUtil {
         Gson gson = new Gson();
         Type userListType = new TypeToken<ArrayList<DataUsagePolicyApp>>(){}.getType();
         return gson.fromJson(payload, userListType);
+    }
+
+    public static String[] toStringArray(JSONArray jArray) throws JSONException {
+        String[] strArray = null;
+        if (jArray != null && jArray.length() > 0) {
+            strArray = new String[jArray.length()];
+            for (int i = 0; i < jArray.length(); i++) {
+                strArray[i] = jArray.getString(i);
+            }
+        }
+
+        return strArray;
     }
 }

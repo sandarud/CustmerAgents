@@ -83,7 +83,7 @@ android {
             buildConfigField "boolean", "DISCLAIMER_ENABLED", "true"
             // ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE: Setting this to true will make the
             // App list response to the service to include system apps as well.
-            buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "false"
+            buildConfigField "boolean", "ALLOW_SYSTEM_APPS_IN_APPS_LIST_RESPONSE", "true"
             //API version that supported by the server
             buildConfigField "float", "SERVER_API_VERSION", "1.0f"
             // Set DEFAULT_OWNERSHIP to null if no overriding is needed. Other possible values are,
