@@ -29,6 +29,7 @@ import com.android.volley.RequestQueue;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.clients.CommunicationClient;
 import org.wso2.iot.agent.proxy.clients.CommunicationClientFactory;
+import org.wso2.iot.agent.proxy.clients.OAuthSSLClient;
 
 import java.util.Date;
 import java.util.Map;
@@ -90,6 +91,21 @@ public class ServerUtilities {
 				httpRequestQueue = communicationClient.getHttpClient(protocol);
 			}
 			return httpRequestQueue;
+		}
+	}
+
+	public static RequestQueue getOtpHttpClient(String url) throws IDPTokenManagerException {
+		CommunicationClient communicationClient = new OAuthSSLClient();
+
+		String protocol;
+		if (url.contains(Constants.PROTOCOL_HTTPS)) {
+			protocol = Constants.PROTOCOL_HTTPS;
+			Log.i(TAG, "Getting https request queue.");
+			return communicationClient.getHttpClient(protocol);
+		} else {
+			protocol = Constants.PROTOCOL_HTTP;
+			Log.i(TAG, "Getting http request queue.");
+			return communicationClient.getHttpClient(protocol);
 		}
 	}
 

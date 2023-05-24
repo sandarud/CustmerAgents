@@ -42,7 +42,7 @@ public class Constants {
 		public static final String MUTUAL_SSL_AUTHENTICATOR = "MUTUAL_SSL_AUTHENTICATOR";
 		public static final String MUTUAL_AUTH_HEADER = "mutual-auth-header";
 		public static final String MUTUAL_AUTH_HEADER_VALUE = "mutual-auth-enabled";
-		public static String AUTHENTICATOR_IN_USE = OAUTH_AUTHENTICATOR;
+		public static String AUTHENTICATOR_IN_USE = MUTUAL_SSL_AUTHENTICATOR;
 	}
 
 	/**
@@ -54,7 +54,7 @@ public class Constants {
 		}
 		public static final String OAUTH_HTTP_CLIENT = "OAUTH_HTTP_CLIENT";
 		public static final String MUTUAL_HTTP_CLIENT = "MUTUAL_HTTP_CLIENT";
-		public static String HTTP_CLIENT_IN_USE = OAUTH_HTTP_CLIENT;
+		public static String HTTP_CLIENT_IN_USE = MUTUAL_HTTP_CLIENT;
 		public static final int DEFAULT_TIME_OUT = 60000;
 		public static final int DEFAULT_RETRY_COUNT = 3;
 		public static final int DEFAULT_TOKEN_TIME_OUT = 120000;
@@ -86,6 +86,10 @@ public class Constants {
 			" perm:android:location perm:app:store:view perm:app:subscription:install perm:app:subscription:uninstall" +
 			" perm:users:update";
 
+
+	public final static String PREF_KEY_QR_ENROLL_TOKEN_TYPE = "PREF_KEY_QR_ENROLL_TOKEN_TYPE";
+	public final static String PREF_VAL_QR_ENROLL_TOKEN_TYPE_OTP = "o";
+
 	public static final String EXPIRE_TIME = "expires_on";
 	public final static String SERVER_RESPONSE_BODY = "response";
 	public final static String SERVER_RESPONSE_STATUS = "status";
@@ -116,4 +120,15 @@ public class Constants {
 
 	public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
 	public static final int VALIDATE_USER_CODE = 317;
+
+
+	public static final String DEVICE_CERTIFCATE_NAME = "device-cert.bks";
+	public static final String DEVICE_CERTIFCATE_ALIAS = "wso2carbon";
+	public static final String DEVICE_CERTIFCATE_PASSWORD = "wso2carbon";
+	public static final String DEVICE_KEY_ALGO = "SHA256withRSA";
+	public static final String STATUS = "status";
+	public static final int SCEP_REQUEST_CODE = 300;
+	public static String SCEP_URL = null;
+	public static String CERTIFICATE_SUBJECT = null;
+	public static final String ONE_TIME_TOKEN_HEADER = "one-time-token";
 }

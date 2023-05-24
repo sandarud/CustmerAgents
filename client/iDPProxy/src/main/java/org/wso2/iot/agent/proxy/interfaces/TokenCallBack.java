@@ -17,6 +17,9 @@
  */
 package org.wso2.iot.agent.proxy.interfaces;
 
+import android.content.Context;
+
+import org.wso2.iot.agent.proxy.beans.EndPointInfo;
 import org.wso2.iot.agent.proxy.beans.Token;
 
 /**
@@ -26,4 +29,7 @@ import org.wso2.iot.agent.proxy.beans.Token;
  */
 public interface TokenCallBack {
 	void onReceiveTokenResult(Token token, String status, String message);
+
+	void invokeAPI(EndPointInfo apiEndPointInfo, APIResultCallBack apiResultCallBack,
+			  int requestCode, Context context);
 }

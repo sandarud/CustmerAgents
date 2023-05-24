@@ -229,4 +229,8 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     void setAuthenticationCallback(AuthenticationCallback authenticationCallback) {
         this.authenticationCallback = authenticationCallback;
     }
+
+    public Context getContext() {
+        return context;
+    }
 }

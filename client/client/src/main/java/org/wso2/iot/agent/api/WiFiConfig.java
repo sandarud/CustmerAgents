@@ -189,7 +189,7 @@ public class WiFiConfig {
                             wifiConfig.enterpriseConfig.setPhase2Method(WifiEnterpriseConfig.Phase2.NONE);
                             wifiConfig.enterpriseConfig.setAnonymousIdentity(WIFI_ANONYMOUS_ID);
                             if (Constants.ENABLE_DEVICE_CERTIFICATE_GENERATION) {
-                                CommonUtils.generateDeviceCertificate(context, inputStream -> {
+                                CommonUtils.generateDeviceCertificate(context, (inputStream, response) -> {
                                     try {
                                         KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PKCS12);
                                         keyStore.load(inputStream, Constants.DEVICE_CERTIFCATE_PASSWORD.toCharArray());
@@ -217,7 +217,7 @@ public class WiFiConfig {
                                             | NoSuchAlgorithmException | KeyStoreException e) {
                                         Log.d(TAG, e.getMessage());
                                     }
-                                });
+                                }, null);
                             }
                             return;
                         case TTLS:

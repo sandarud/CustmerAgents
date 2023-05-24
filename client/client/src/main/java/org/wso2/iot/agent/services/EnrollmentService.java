@@ -74,6 +74,7 @@ import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.IdentityProxy;
+import org.wso2.iot.agent.proxy.beans.CredentialTypeWrapper;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
@@ -125,6 +126,8 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         public void enrollWithCredentials(String gatewayHost, String enrollmentType, String tenantDomain,
                                           String username, String password, ILicenseCallback licenseCallback,
                                           IResultCallback resultCallback) throws RemoteException {
+            org.wso2.iot.agent.proxy.utils.Constants.CERTIFICATE_SUBJECT = "CN="
+                    + CommonUtils.getDeviceId(EnrollmentService.this);
             Preference.putString(EnrollmentService.this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE, enrollmentType);
             registerLicenseCallBack(licenseCallback);
             registerResultCallBack(resultCallback);
@@ -135,6 +138,8 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         public void enrollWithToken(String gatewayHost, String enrollmentType, String adminToken,
                                     ILicenseCallback licenseCallback, IResultCallback resultCallback)
                 throws RemoteException {
+            org.wso2.iot.agent.proxy.utils.Constants.CERTIFICATE_SUBJECT = "CN="
+                    + CommonUtils.getDeviceId(EnrollmentService.this);
             Preference.putString(EnrollmentService.this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE, enrollmentType);
             registerLicenseCallBack(licenseCallback);
             registerResultCallBack(resultCallback);
@@ -367,7 +372,7 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         Log.i(TAG, "EMM auto enrollment initiated using certificate.");
         saveGatewayHost(gatewayHost);
         AuthenticationService authenticationService =
-                AuthenticationServiceFactory.getAuthenticationService();
+                AuthenticationServiceFactory.getAuthenticationService(this);
         doAuthenticate(authenticationService);
     }
 
@@ -379,7 +384,26 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         tenant.setTenantDomain(tenantDomain);
         AuthenticationService authenticationService =
                 AuthenticationServiceFactory.getAuthenticationService(this, username, password, tenant);
-        doAuthenticate(authenticationService);
+        if (org.wso2.iot.agent.proxy.utils.Constants.TRUSTSTORE_WITH_SCEP &&
+                !EnrollmentService.this.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+
+            CredentialTypeWrapper credentialTypeWrapper = new CredentialTypeWrapper();
+            credentialTypeWrapper.setTokenType(CredentialTypeWrapper.TokenType.BASIC);
+            credentialTypeWrapper.setPassword(password);
+            credentialTypeWrapper.setUsername(username);
+            credentialTypeWrapper.setTenantDomain(tenantDomain);
+
+            CommonUtils.generateDeviceCertificate(EnrollmentService.this, (inputStream, result) -> {
+                if (inputStream != null) {
+                    doAuthenticate(authenticationService);
+                } else {
+                    handleEnrollmentFailure(result);
+                }
+            }, credentialTypeWrapper);
+
+        } else {
+            doAuthenticate(authenticationService);
+        }
     }
 
     public void startEnrollment(String gatewayHost, String accessToken) throws RemoteException {
@@ -387,7 +411,35 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
         saveGatewayHost(gatewayHost);
         AuthenticationService authenticationService =
                 AuthenticationServiceFactory.getAuthenticationService(this, accessToken);
-        doAuthenticate(authenticationService);
+        if (org.wso2.iot.agent.proxy.utils.Constants.TRUSTSTORE_WITH_SCEP &&
+                !EnrollmentService.this.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+            CredentialTypeWrapper credentialTypeWrapper = new CredentialTypeWrapper();
+            credentialTypeWrapper.setAdminAccessToken(accessToken);
+            credentialTypeWrapper.setTokenType(CredentialTypeWrapper.TokenType.OTP);
+            CommonUtils.generateDeviceCertificate(EnrollmentService.this, (inputStream, result) -> {
+                if (inputStream != null) {
+                    doAuthenticate(authenticationService);
+                } else {
+                    handleEnrollmentFailure(result);
+                }
+            }, credentialTypeWrapper);
+
+        } else {
+            doAuthenticate(authenticationService);
+        }
+    }
+
+    private void handleEnrollmentFailure(Map<String, String> result) {
+        String msg = "Enrollment failed";
+        if (result != null ) {
+            if (Constants.Status.UNAUTHORIZED.equals(result.get(Constants.STATUS))) {
+                msg += ": due to invalid or expired credentials. Code: " + result.get(Constants.STATUS);
+            } else {
+                msg += ": due to unexpected failure. Code: " + result.get(Constants.STATUS);
+            }
+        }
+        Log.e(TAG, msg);
+        handleError(Constants.AGENT_UNENROLLMENT_FAILURE_ACTION, msg);
     }
 
     private void doAuthenticate(AuthenticationService authenticationService) {

@@ -110,8 +110,11 @@ import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.UnregisterProfile;
 import org.wso2.iot.agent.events.listeners.DeviceCertCreationListener;
 import org.wso2.iot.agent.proxy.APIController;
+import org.wso2.iot.agent.proxy.OTPAPIController;
+import org.wso2.iot.agent.proxy.beans.CredentialTypeWrapper;
 import org.wso2.iot.agent.proxy.beans.EndPointInfo;
 import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
+import org.wso2.iot.agent.proxy.interfaces.TokenCallBack;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.DynamicClientManager;
@@ -224,14 +227,19 @@ public class CommonUtils {
      * @param context  - Application context.
      * @param listener - DeviceCertCreationListener which provide device .
      */
-    public static void generateDeviceCertificate(final Context context, final DeviceCertCreationListener listener) {
+    public static void generateDeviceCertificate(final Context context,
+                                                 final DeviceCertCreationListener listener,
+                                                 CredentialTypeWrapper credentialTypeWrapper) {
 
         if (context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
             try {
-                listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
+                listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)), null);
             } catch (FileNotFoundException e) {
                 Log.e(TAG, e.getMessage());
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1000);}});
             }
+            return;
         } else {
             try {
                 // Older Android versions(bellow SDK18) comes with a a bouncy castle by default and
@@ -251,12 +259,21 @@ public class CommonUtils {
                 EndPointInfo endPointInfo = new EndPointInfo();
                 endPointInfo.setHttpMethod(org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.POST);
 
-                endPointInfo.setEndPoint(CommonUtils.getServerURL(context) + Constants.SCEP_ENDPOINT);
+                endPointInfo.setEndPoint(CommonUtils.getServerURL(context) + CommonUtils.getSCEPEndpoint(context));
                 CertificateDetails certificateDetails = new CertificateDetails();
                 certificateDetails.setCsr(Base64.encodeToString(csr.getEncoded(), Base64.DEFAULT));
                 endPointInfo.setRequestParams(new Gson().toJson(certificateDetails));
 
-                new APIController().invokeAPI(endPointInfo, (result, requestCode) -> {
+                TokenCallBack tokenCallBack;
+                // Fresh enrollment based on SCEP
+                if (!Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
+                        && credentialTypeWrapper != null) {
+                    // Handling download with IDP proxy as token authentication is not needed
+                    tokenCallBack = new OTPAPIController(credentialTypeWrapper);
+                } else {
+                    tokenCallBack = new APIController();
+                }
+                tokenCallBack.invokeAPI(endPointInfo, (result, requestCode) -> {
                     try {
                         if (Constants.Code.SUCCESS.equals(result.get(Constants.STATUS))) {
                             CertificateFactory certFactory = CertificateFactory.getInstance("X.509");
@@ -273,28 +290,51 @@ public class CommonUtils {
                             outputStream.write(byteArrayOutputStream.toByteArray());
                             byteArrayOutputStream.close();
                             outputStream.close();
-                            listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)));
-                            return;
-
+                            listener.onDeviceCertCreated(new BufferedInputStream(context.openFileInput(Constants.DEVICE_CERTIFCATE_NAME)), result);
+                        } else {
+                            listener.onDeviceCertCreated(null, result);
                         }
-                    } catch (CertificateException | KeyStoreException | NoSuchAlgorithmException | IOException e) {
+                        return;
+                    } catch (CertificateException e) {
                         Log.e(TAG, e.getMessage(), e);
+                        listener.onDeviceCertCreated(null,
+                                new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1006);}});
+                    }  catch (KeyStoreException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                        listener.onDeviceCertCreated(null,
+                                new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1007);}});
+                    } catch (NoSuchAlgorithmException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                        listener.onDeviceCertCreated(null,
+                                new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1008);}});
+                    } catch (IOException e) {
+                        Log.e(TAG, e.getMessage(), e);
+                        listener.onDeviceCertCreated(null,
+                                new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1009);}});
                     }
                 }, Constants.SCEP_REQUEST_CODE, context);
 
             } catch (NoSuchAlgorithmException e) {
                 Log.e(TAG, "No algorithm for key generation", e);
-                listener.onDeviceCertCreated(null);
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1001);}});
             } catch (SignatureException e) {
                 Log.e(TAG, "Invalid Signature", e);
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1002);}});
             } catch (NoSuchProviderException e) {
                 Log.e(TAG, "Invalid provider", e);
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1003);}});
             } catch (InvalidKeyException e) {
                 Log.e(TAG, "Invalid key", e);
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1004);}});
             } catch (InvalidAlgorithmParameterException e) {
                 Log.e(TAG, "Invalid Algorithm", e);
+                listener.onDeviceCertCreated(null,
+                        new HashMap<String, String>(){{ put(Constants.STATUS, Constants.CertificateResponse.ERROR_1005);}});
             }
-            listener.onDeviceCertCreated(null);
         }
     }
 
@@ -311,6 +351,9 @@ public class CommonUtils {
         } finally {
             Preference.clearPreferences(context);
             context.deleteDatabase(Constants.EMM_DB);
+            if (context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+                context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).delete();
+            }
         }
     }
 
@@ -909,7 +952,9 @@ public class CommonUtils {
         Preference.putString(context.getApplicationContext(), Constants.PreferenceFlag.SERVER_PORT,
                 getPortFromUrl(host, protocol));
         serverUrl = null;
-        Log.i(TAG, "Server url is set to: " + getServerURL(context));
+        String storedURL = getServerURL(context);
+        org.wso2.iot.agent.proxy.utils.Constants.SCEP_URL = storedURL + CommonUtils.getSCEPEndpoint(context);
+        Log.i(TAG, "Server url is set to: " + storedURL);
     }
 
     private static String getHostFromUrl(String url) {
@@ -2025,12 +2070,20 @@ public class CommonUtils {
     public static void startSCEP(Context context) {
         // Register for SCEP if the bks is not available
         if (!context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()
-                && Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)) {
-            CommonUtils.generateDeviceCertificate(context, inputStream -> {
-                if (inputStream != null) {
-                    ProcessPhoenix.triggerRebirth(context);
-                }
-            });
+                && Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
+                && org.wso2.iot.agent.proxy.utils.Constants.TRUSTSTORE_WITH_SCEP) {
+            CommonUtils.generateDeviceCertificate(context, (certificate, result) -> {
+                Log.i(TAG, "SCEP registration completed successfully");
+            }, null);
+        }
+    }
+
+    public static String getSCEPEndpoint(Context context) {
+        if (Preference.getBoolean(context, Constants.PreferenceFlag.REGISTERED)
+                && !context.getFileStreamPath(Constants.DEVICE_CERTIFCATE_NAME).exists()) {
+            return Constants.SCEP_ENDPOINT;
+        } else {
+            return Constants.MSSL_SCEP_ENDPOINT;
         }
     }
 }
