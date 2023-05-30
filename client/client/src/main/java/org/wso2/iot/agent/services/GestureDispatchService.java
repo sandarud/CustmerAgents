@@ -71,6 +71,16 @@ public class GestureDispatchService extends AccessibilityService {
         instance = this;
     }
 
+    public static void dismissNotificationShade() {
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && instance != null) {
+                instance.performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Error white trying to close system dialogs : " + e.getMessage() );
+        }
+    }
+
     /**
      * Initiate swipe gesture using dispatchGesture
      * @param xStart x coordinate of starting point
