@@ -172,7 +172,8 @@ public class Constants {
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_SETTINGS,
             Manifest.permission.WRITE_SECURE_SETTINGS,
-            Manifest.permission.READ_PHONE_NUMBERS};
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.POST_NOTIFICATIONS};
 
     public static final String[] ANDROID_GENERAL_PERMISSIONS = new String[]{
             Manifest.permission.READ_PHONE_STATE,
@@ -181,7 +182,8 @@ public class Constants {
             Manifest.permission.READ_EXTERNAL_STORAGE,
             Manifest.permission.WRITE_EXTERNAL_STORAGE,
             Manifest.permission.READ_CONTACTS,
-            Manifest.permission.READ_PHONE_NUMBERS
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.POST_NOTIFICATIONS
     };
 
     public static final boolean DISPLAY_WIPE_DEVICE_BUTTON = BuildConfig.DISPLAY_WIPE_DEVICE_BUTTON;
@@ -366,7 +368,6 @@ public class Constants {
     public static final int EVENT_REQUEST_CODE = 312;
     public static final int APP_LIST_REQUEST_CODE = 313;
     public static final int DYNAMIC_CLIENT_UNREGISTER_REQUEST_CODE = 314;
-    public static final int SCEP_REQUEST_CODE = 300;
     public static final int DO_NOT_DISTURB_REQUEST_CODE = 315;
     public static final int READ_NETWORK_USAGE_REQUEST_CODE = 311;
     public static final int VALIDATE_ACCESS_TOKEN_CODE = 316;
@@ -389,6 +390,7 @@ public class Constants {
     public static final int ALL_FILE_ACCESS_REQUEST_CODE = 333;
     public static final int DEVICE_LOCATION_CHUNK_REQUEST_CODE = 334;
     public static final int GOOGLE_MANAGED_ACCOUNT_QR_REQUEST_CODE = 335;
+    public static final int SCEP_REQUEST_CODE = 336;
 
     public static final String TAG = "EntgraIoTAgent";
     public static final int DEFAULT_REPEAT_COUNT = 0;

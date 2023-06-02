@@ -14,12 +14,12 @@ import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
-import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.RingActivity;
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 
 public class HighPriorityNotificationService extends Service {
@@ -34,7 +34,21 @@ public class HighPriorityNotificationService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         Notification notification = buildNotification();
         startForeground(1, notification);
-        sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+
+        // This is done to close system dialogs such as fully open notification panels blocking the
+        // ring UI. The intent ACTION_CLOSE_SYSTEM_DIALOGS is deprecated in Android 12, removed in 13.
+        // https://developer.android.com/about/versions/12/behavior-changes-all#close-system-dialogs
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            sendBroadcast(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        } else {
+            // The solution suggected in for Android 12 is "If your app targets Android 12 and wants
+            // to close the notification bar, use the GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE
+            // accessibility action instead."
+            // https://developer.android.com/about/versions/12/behavior-changes-all#close-system-dialogs-exceptions
+            if (CommonUtils.checkAccessibilityServiceEnabled(this, GestureDispatchService.class)) {
+                GestureDispatchService.dismissNotificationShade();
+            }
+        }
         return START_NOT_STICKY;
     }
 
