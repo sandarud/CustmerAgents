@@ -499,7 +499,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 app.put(APP_INFO_TAG_VERSION, infoApp.getVersionName());
                 app.put(APP_INFO_TAG_SYSTEM, infoApp.isSystemApp());
                 try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && CommonUtils.isDeviceOrProfileOwner(context)) {
                         app.put(APP_INFO_TAG_RUNNING,  !devicePolicyManager
                                 .isPackageSuspended(componentName, infoApp.getPackagename()));
                     } else {
