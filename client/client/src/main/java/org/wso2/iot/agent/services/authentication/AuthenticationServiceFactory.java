@@ -20,6 +20,7 @@ package org.wso2.iot.agent.services.authentication;
 import android.content.Context;
 
 import org.wso2.iot.agent.beans.Tenant;
+import org.wso2.iot.agent.proxy.utils.Constants;
 
 /**
  * This is a factory class in order to create relevant authentication service
@@ -38,7 +39,12 @@ public class AuthenticationServiceFactory {
      */
     public static AuthenticationService getAuthenticationService(Context context,
                                                                  String accessToken) {
-        return new AccessTokenAuthenticationService(context, accessToken);
+        if (Constants.Authenticator.AUTHENTICATOR_IN_USE
+                .equals(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR)) {
+            return new CertificateAuthenticationService();
+        } else {
+            return new AccessTokenAuthenticationService(context, accessToken);
+        }
     }
 
     /**
@@ -52,7 +58,12 @@ public class AuthenticationServiceFactory {
      */
     public static AuthenticationService getAuthenticationService(Context context, String username,
                                                                  String password, Tenant t) {
-        return new UsernameAuthenticationService(context, username, password, t);
+        if (Constants.Authenticator.AUTHENTICATOR_IN_USE
+                .equals(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR)) {
+            return new CertificateAuthenticationService();
+        } else {
+            return new UsernameAuthenticationService(context, username, password, t);
+        }
     }
 
     /**
@@ -60,7 +71,7 @@ public class AuthenticationServiceFactory {
      *
      * @return
      */
-    public static AuthenticationService getAuthenticationService() {
+    public static AuthenticationService getAuthenticationService(Context context) {
         return new CertificateAuthenticationService();
     }
 

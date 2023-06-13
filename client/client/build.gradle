@@ -123,9 +123,6 @@ android {
             // APP_MANAGER_HOST: If the App store host is different from the DEFAULT_HOST
             // change this value.
             buildConfigField "String", "APP_MANAGER_HOST", "null"
-            // CLOUD_MANAGER: If the App is pointed to cloud use cloud management host to resolve
-            // tenants of user. Otherwise set this to null
-            buildConfigField "String", "CLOUD_MANAGER", "null"
             // SIGN_UP_URL: Set self registration link to sign up
             buildConfigField "String", "SIGN_UP_URL", "null"
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
@@ -297,9 +294,6 @@ android {
             // APP_MANAGER_HOST: If the App store host is different from the DEFAULT_HOST
             // change this value.
             buildConfigField "String", "APP_MANAGER_HOST", "null"
-            // CLOUD_MANAGER: If the App is pointed to cloud use cloud management host to resolve
-            // tenants of user. Otherwise set this to null
-            buildConfigField "String", "CLOUD_MANAGER", "null"
             // SIGN_UP_URL: Set self registration link to sign up
             buildConfigField "String", "SIGN_UP_URL", "null"
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
@@ -464,9 +458,6 @@ android {
             // APP_MANAGER_HOST: If the App store host is different from the DEFAULT_HOST
             // change this value.
             buildConfigField "String", "APP_MANAGER_HOST", "null"
-            // CLOUD_MANAGER: If the App is pointed to cloud use cloud management host to resolve
-            // tenants of user. Otherwise set this to null
-            buildConfigField "String", "CLOUD_MANAGER", "null"
             // SIGN_UP_URL: Set self registration link to sign up
             buildConfigField "String", "SIGN_UP_URL", "null"
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade
@@ -633,9 +624,6 @@ android {
             // APP_MANAGER_HOST: If the App store host is different from the DEFAULT_HOST
             // change this value.
             buildConfigField "String", "APP_MANAGER_HOST", "null"
-            // CLOUD_MANAGER: If the App is pointed to cloud use cloud management host to resolve
-            // tenants of user. Otherwise set this to null
-            buildConfigField "String", "CLOUD_MANAGER", "null"
             // SIGN_UP_URL: Set self registration link to sign up
             buildConfigField "String", "SIGN_UP_URL", "null"
             // FIRMWARE_UPGRADE_RETRY_COUNT: How many time the agent must retry if firmware upgrade

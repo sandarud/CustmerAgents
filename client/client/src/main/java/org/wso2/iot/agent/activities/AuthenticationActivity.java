@@ -22,31 +22,26 @@
  */
 package org.wso2.iot.agent.activities;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.AlertDialog;
-import android.app.AppOpsManager;
 import android.app.Dialog;
 import android.app.NotificationManager;
 import android.app.ProgressDialog;
 import android.app.admin.DevicePolicyManager;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.DialogInterface.OnCancelListener;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.ServiceConnection;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
+import android.os.IBinder;
+import android.os.RemoteException;
 import android.os.UserHandle;
-import android.provider.Settings;
 import android.text.Editable;
-import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.util.Linkify;
 import android.util.Log;
@@ -61,55 +56,32 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.AgentLogSender;
-import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.api.ResultCallBack;
-import org.wso2.iot.agent.api.TenantResolverCallback;
-import org.wso2.iot.agent.api.TenantResolverHandler;
-import org.wso2.iot.agent.beans.ApiRegistrationProfile;
 import org.wso2.iot.agent.beans.Tenant;
-import org.wso2.iot.agent.proxy.IdentityProxy;
-import org.wso2.iot.agent.proxy.authenticators.AuthenticatorFactory;
-import org.wso2.iot.agent.proxy.authenticators.ClientAuthenticator;
-import org.wso2.iot.agent.proxy.beans.CredentialInfo;
 import org.wso2.iot.agent.proxy.interfaces.APIAccessCallBack;
-import org.wso2.iot.agent.proxy.interfaces.APIResultCallBack;
-import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
-import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
-import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
-import org.wso2.iot.agent.services.DynamicClientManager;
-import org.wso2.iot.agent.services.GestureDispatchService;
-import org.wso2.iot.agent.services.OptimizedLocationService;
-import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.regex.Pattern;
 
-import static org.wso2.iot.agent.utils.CommonUtils.checkAccessibilityServiceEnabled;
+import io.entgra.iot.agent.api.IEnrollmentService;
+import io.entgra.iot.agent.api.ILicenseCallback;
+import io.entgra.iot.agent.api.IResultCallback;
 
 /**
  * Activity that captures username, password and device ownership details
  * and handles authentication.
  */
-public class AuthenticationActivity extends AppCompatActivity implements APIAccessCallBack,
-        APIResultCallBack, AuthenticationCallback, ResultCallBack {
+public class AuthenticationActivity extends AppCompatActivity implements APIAccessCallBack
+         {
 
     private static final String TAG = AuthenticationActivity.class.getSimpleName();
 
@@ -123,7 +95,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     private String adminAccessToken;
     private ProgressDialog progressDialog;
     private boolean isReLogin = false;
-    private boolean isCloudLogin = false;
     private int kioskExit;
 
     private static final int ACTIVATION_REQUEST = 47;
@@ -131,6 +102,85 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
     private Tenant currentTenant;
     private DevicePolicyManager devicePolicyManager;
+
+    private static String licenceText;
+    private boolean mServiceBound = false;
+    private IEnrollmentService enrollmentService;
+    private boolean isEnrolled = false;
+    private boolean isInitializing = false;
+    private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(final Context context, Intent intent) {
+            if (isInitializing) {
+                runOnUiThread(() -> {
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
+                    Toast.makeText(AuthenticationActivity.this, "Device synced", Toast.LENGTH_LONG).show();
+                    isEnrolled = true;
+//                    if (Constants.OWNERSHIP_COSU.equals(enrollmentType)) {
+//                        enableKioskActivity();
+//                        finish();
+//                    }
+                    if (CommonUtils.isDeviceOwner(AuthenticationActivity.this)) {
+                        Intent intent1 = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
+                        intent1.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent1);
+                        finish();
+                    } else {
+                        Intent intent1 = new Intent(getApplicationContext(), PinCodeActivity.class);
+                        intent1.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        startActivity(intent1);
+                        finish();
+                    }
+                });
+                isInitializing = false;
+            }
+        }
+    };
+
+    private final ServiceConnection mServiceConnection = new ServiceConnection() {
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            mServiceBound = false;
+            Log.i(TAG, "Service disconnected");
+        }
+
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            Log.i(TAG, "Service connected");
+            mServiceBound = true;
+            enrollmentService = IEnrollmentService.Stub.asInterface(service);
+
+            try {
+                enrollmentService.enrollmentStatus(new IResultCallback.Stub() {
+                    @Override
+                    public void onSuccess(String msg) {
+                        isEnrolled = !msg.contains("REMOVED");
+                    }
+
+                    @Override
+                    public void onFail(final String msg) {
+                        Log.e(TAG, msg);
+                        runOnUiThread(() -> {
+                            AlertDialog.Builder alertDialog = CommonDialogUtils
+                                    .getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
+                                            getResources().getString(R.string.error_registration_failed), msg,
+                                            getResources().getString(R.string.button_ok), null);
+                            alertDialog.show();
+                        });
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Exception when registering IResultCallback", e);
+                AlertDialog.Builder alertDialog = CommonDialogUtils
+                        .getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
+                                getResources().getString(R.string.error_registration_failed), e.getMessage(),
+                                getResources().getString(R.string.button_ok), null);
+                alertDialog.show();
+            }
+        }
+    };
 
     @SuppressLint("SetTextI18n")
     @Override
@@ -185,10 +235,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
             isReLogin = true;
             textViewSignIn.setText(R.string.msg_need_to_sign_in);
-        } else if (Constants.CLOUD_MANAGER != null) {
-            isCloudLogin = true;
-            etDomain.setVisibility(View.GONE);
-            textViewSignIn.setText(R.string.txt_sign_in_cloud);
         }
 
         if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED) && !isReLogin) {
@@ -198,7 +244,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             finish();
             return;
         }
-
+        startService();
         TextView textViewSignUp = findViewById(R.id.textViewSignUp);
         if (!isReLogin && Constants.SIGN_UP_URL != null) {
             Linkify.TransformFilter transformFilter = (match, url) -> Constants.SIGN_UP_URL;
@@ -286,17 +332,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
         });
 
-        //noinspection ConstantConditions
-        if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR)) {
-
-            AuthenticatorFactory authenticatorFactory = new AuthenticatorFactory();
-            ClientAuthenticator authenticator = authenticatorFactory.getClient(
-                    org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE,
-                    AuthenticationActivity.this, Constants.AUTHENTICATION_REQUEST_CODE);
-            authenticator.doAuthenticate();
-        }
-
         if (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             Intent intent = getIntent();
@@ -336,265 +371,163 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     protected void onDestroy() {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         super.onDestroy();
+        unregisterReceiver(syncUpdateReceiver);
+        if (mServiceBound) {
+            unbindService(mServiceConnection);
+        }
         CommonDialogUtils.stopProgressDialog(progressDialog);
         progressDialog = null;
     }
-
-    private final DialogInterface.OnClickListener doNotDisturbClickListener = (dialog, which) -> {
-        // This is to handle permission obtaining for Android N devices where operations such
-        // as mute that can cause a device to go into "do not disturb" will need additional
-        // permission.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            Intent intent = new Intent(
-                    Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
-            startActivityForResult(intent, Constants.DO_NOT_DISTURB_REQUEST_CODE);
-        }
-    };
-
-    private final DialogInterface.OnClickListener readNetworkUsageClickListener = (dialog, which) -> {
-        // This is to handle permission obtaining for Android Lollipop devices in order to grant network
-        // usage monitoring.
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-            Intent intent = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-            startActivityForResult(intent, Constants.READ_NETWORK_USAGE_REQUEST_CODE);
-        }
-    };
 
     private void proceedToAuthentication() {
         if (etDomain.getText() != null && !etDomain.getText().toString().trim().isEmpty()) {
             usernameVal += Constants.AT_SYMBOL + etDomain.getText().toString().trim();
         }
-        if (Constants.SYSTEM_APP_ENABLED &&
-                !CommonUtils.isSystemAppInstalled(this)) {
-            showNoSystemAppDialog();
+
+        String type = Constants.OWNERSHIP_BYOD;
+        if (CommonUtils.isDeviceOwner(this)) {
+            type = Constants.OWNERSHIP_COPE;
+        }
+        if (adminAccessToken != null) {
+            enrollAgent(CommonUtils.getServerURL(this), type, adminAccessToken);
         } else {
-            getClientCredentials();
+            enrollAgentCredentials(CommonUtils.getServerURL(this), type, etDomain.getText().toString(),
+                    etUsername.getText().toString(), passwordVal);
         }
     }
 
-    private void obtainTenantDomain(String username, String password) {
-        // Check network connection availability before calling the API.
-        currentTenant = null;
-        if (CommonUtils.isNetworkAvailable(this)) {
-            progressDialog = ProgressDialog.show(this,
-                    getResources().getString(R.string.dialog_authenticate),
-                    getResources().getString(R.string.dialog_message_please_wait), true);
-            IdentityProxy.getInstance().setContext(this.getApplicationContext());
-            TenantResolverHandler tenantResolverHandler = new TenantResolverHandler(new TenantResolverCallback() {
-                @Override
-                public void onTenantResolved(final List<Tenant> tenants) {
-                    if (tenants.isEmpty()) {
-                        showEnrollmentFailedErrorMessage(getResources().getString(R.string.dialog_tenants_not_available));
-                    } else if (tenants.size() == 1) {
-                        currentTenant = tenants.get(0);
-                        CommonDialogUtils.stopProgressDialog(progressDialog);
-                        etDomain.setText(currentTenant.getTenantDomain());
-                        proceedToAuthentication();
-                    } else {
-                        CommonDialogUtils.stopProgressDialog(progressDialog);
-                        List<String> tenantNames = new ArrayList<>();
-                        for (Tenant t : tenants) {
-                            tenantNames.add(t.getDisplayName());
+
+    private void enrollAgent(String host, String type, String token) {
+        if (!mServiceBound) {
+            Log.e(TAG, "Enrollment service not running");
+            return;
+        }
+        progressDialog = ProgressDialog
+                .show(AuthenticationActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
+        try {
+            enrollmentService.enrollWithToken(host, type, token, new ILicenseCallback.Stub() {
+                @Override public void onLicensePrompt(final String licenseText) {
+                    Log.i(TAG, "Prompting accept licence");
+                    runOnUiThread(() -> {
+                        try {
+                            if (progressDialog != null && progressDialog.isShowing()) {
+                                progressDialog.dismiss();
+                            }
+                        } catch (Exception e) {
+                            Log.i(TAG, "Dialog dismisses failed");
                         }
-                        CommonDialogUtils.getAlertDialogWithSingleChoices(AuthenticationActivity.this,
-                                getResources().getString(R.string.dialog_select_tenant),
-                                tenantNames.toArray(new String[0]),
-                                (dialog, which) -> {
-                                    currentTenant = tenants.get(which);
-                                    etDomain.setText(currentTenant.getTenantDomain());
-                                    proceedToAuthentication();
-                                    dialog.dismiss();
-                                }).show();
-                    }
+                        AuthenticationActivity.licenceText = licenseText;
+                        promptForDeviceName();
+                    });
+
+                }
+            }, new IResultCallback.Stub() {
+                @Override
+                public void onSuccess(String msg) {
+                    Log.i(TAG, "Enrollment success: " + msg);
+                    isInitializing = true;
                 }
 
                 @Override
-                public void onAuthenticationSuccess() {
-                    CommonDialogUtils.stopProgressDialog(progressDialog);
-                    progressDialog = ProgressDialog.show(AuthenticationActivity.this,
-                            getResources().getString(R.string.dialog_tenant_resolving),
-                            getResources().getString(R.string.dialog_message_please_wait), true);
-                }
-
-                @Override
-                public void onAuthenticationFail() {
-                    showAuthenticationError();
-                }
-
-                @Override
-                public void onFailure(AndroidAgentException exception) {
-                    showEnrollmentFailedErrorMessage(exception.getMessage());
+                public void onFail(String msg) {
+                    Log.i(TAG, "Enrollment failed: " + msg);
+                    showEnrollmentFailedErrorMessage(msg);
                 }
             });
-            tenantResolverHandler.resolveTenantDomain(username, password);
-        } else {
-            CommonDialogUtils.showNetworkUnavailableMessage(this);
+        } catch (Exception e) {
+            Log.i(TAG, "IResultCallback registering failed " + e);
         }
     }
 
-    /**
-     * Start device admin activation request.
-     */
-    private void startDeviceAdminPrompt() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
-                devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)) {
-            checkManifestPermissions();
-            CommonUtils.callSystemApp(this, null, null, null);
-            Log.i(TAG, "Administration enabled!");
-        } else if (Constants.SKIP_DEVICE_ADMIN) {
-            String message = "Device admin functionalities are disabled.";
-            Log.w(TAG, message);
-            checkManifestPermissions();
-        } else {
-            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
-                    getSystemService(Context.DEVICE_POLICY_SERVICE);
-            if (devicePolicyManager == null) {
-                Log.e(TAG, "Device policy manager does not available in this device.");
-                return;
-            }
-            ComponentName cdmDeviceAdmin =
-                    new ComponentName(AuthenticationActivity.this, AgentDeviceAdminReceiver.class);
-            if (!devicePolicyManager.isAdminActive(cdmDeviceAdmin)) {
-                Intent deviceAdminIntent = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, cdmDeviceAdmin);
-                deviceAdminIntent.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                        getResources().getString(R.string.device_admin_enable_alert));
-                startActivityForResult(deviceAdminIntent, ACTIVATION_REQUEST);
-            } else {
-                Log.i(TAG, "Device Admin already enabled");
-                checkManifestPermissions();
-                CommonUtils.callSystemApp(this, null, null, null);
-            }
+    private void enrollAgentCredentials(String host, String type, String tenantDomain,
+                                        String username, String password) {
+        if (!mServiceBound) {
+            Log.e(TAG, "Enrollment service not running");
+            return;
         }
-    }
+        progressDialog = ProgressDialog
+                .show(AuthenticationActivity.this, getResources().getString(R.string.dialog_authenticate),
+                        getResources().getString(R.string.dialog_message_please_wait), true);
+        try {
+            enrollmentService.enrollWithCredentials(host, type, tenantDomain, username,
+                    password, new ILicenseCallback.Stub() {
+                        @Override public void onLicensePrompt(final String licenseText) {
+                            Log.i(TAG, "Prompting accept licence");
+                            runOnUiThread(() -> {
+                                if (progressDialog != null && progressDialog.isShowing()) {
+                                    progressDialog.dismiss();
 
-    /**
-     * Start authentication process.
-     */
-    private void startAuthentication() {
+                                }
+                                AuthenticationActivity.licenceText = licenseText;
+                                promptForDeviceName();
+                            });
 
-        // Check network connection availability before calling the API.
-        if (CommonUtils.isNetworkAvailable(this)) {
-            String clientId = Preference.getString(this, Constants.CLIENT_ID);
-            String clientSecret = Preference.getString(this, Constants.CLIENT_SECRET);
-
-            if (clientId == null || clientSecret == null) {
-                String clientCredentials = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_CLIENT_CREDENTIALS);
-                if (clientCredentials != null) {
-                    try {
-                        JSONObject payload = new JSONObject(clientCredentials);
-                        clientId = payload.getString(Constants.CLIENT_ID);
-                        clientSecret = payload.getString(Constants.CLIENT_SECRET);
-
-                        if (clientId != null && !clientId.isEmpty() &&
-                                clientSecret != null && !clientSecret.isEmpty()) {
-                            initializeIDPLib(clientId, clientSecret);
                         }
-                    } catch (JSONException e) {
-                        String msg = "error occurred while parsing client credential payload";
-                        Log.e(TAG, msg, e);
-                        CommonDialogUtils.stopProgressDialog(progressDialog);
-                        showInternalServerErrorMessage();
-                    }
-                } else {
-                    String msg = "error occurred while retrieving client credentials";
-                    Log.e(TAG, msg);
-                    CommonDialogUtils.stopProgressDialog(progressDialog);
-                    showInternalServerErrorMessage();
+                    }, new IResultCallback.Stub() {
+                        @Override
+                        public void onSuccess(String msg) {
+                            Log.i(TAG, "Enrollment success: " + msg);
+                            isInitializing = true;
+                        }
+
+                        @Override
+                        public void onFail(String msg) {
+                            Log.i(TAG, "Enrollment failed: " + msg);
+                            showEnrollmentFailedErrorMessage(msg);
+                        }
+                    });
+        } catch (Exception e) {
+            Log.i(TAG, "IResultCallback registering failed " + e);
+        }
+    }
+
+    private void promptForDeviceName() {
+        boolean alterDeviceNameRequired = Preference.getBoolean(this, Constants.PreferenceFlag
+                .SHARED_PREF_DEVICE_NAME_REQUIRED);
+        String alterDeviceName = Preference.getString(this, Constants.PreferenceFlag
+                .SHARED_PREF_DEVICE_NAME);
+        if (alterDeviceNameRequired && alterDeviceName == null) {
+            EditText etDeviceName = new EditText(this);
+            AlertDialog dialog =
+                    CommonDialogUtils.getAlertDialogWithOneButtonAndEditView(this,
+                            getString(R.string.dialog_device_name_title),
+                            getString(R.string.button_ok), null, etDeviceName).create();
+            etDeviceName.setHint(getString(R.string.dialog_device_name_hint));
+            dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+
+                @Override
+                public void onShow(DialogInterface dialogInterface) {
+
+                    Button button = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                    button.setOnClickListener(new View.OnClickListener() {
+
+                        @Override
+                        public void onClick(View view) {
+                            String name = etDeviceName.getText().toString();
+                            if (StringUtils.isEmpty(name)) {
+                                etDeviceName.setError(getString(R.string.validation_device_name_empty));
+                            } else {
+                                if (name.trim().length() < 2) {
+                                    etDeviceName.setError(getString(R.string.validation_device_name_length));
+                                } else {
+                                    Preference.putString(getApplicationContext(),
+                                            Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME, name);
+                                    Preference.putString(getApplicationContext(),
+                                            Constants.PreferenceFlag.SHARED_PREF_CHANGED_DEVICE_NAME,
+                                            name);
+                                    dialog.dismiss();
+                                    showAgreement(AuthenticationActivity.licenceText, getString(R.string.txt_policy_agreement));
+                                    ;
+                                }
+                            }
+                        }
+                    });
                 }
-            } else {
-                initializeIDPLib(clientId, clientSecret);
-            }
-
+            });
+            dialog.show();
         } else {
-            CommonDialogUtils.stopProgressDialog(progressDialog);
-            CommonDialogUtils.showNetworkUnavailableMessage(this);
-        }
-
-    }
-
-    /**
-     * Initialize the Android IDP SDK by passing credentials,client ID and
-     * client secret.
-     *
-     * @param clientKey    client id value to access APIs..
-     * @param clientSecret client secret value to access APIs.
-     */
-    private void initializeIDPLib(String clientKey, String clientSecret) {
-        String serverURL = CommonUtils.getServerURL(this) + Constants.OAUTH_ENDPOINT;
-        Editable tenantDomain = etDomain.getText();
-
-        boolean tenantDomainExists = tenantDomain != null && !tenantDomain.toString().trim().isEmpty();
-        if (tenantDomainExists) {
-            username = etUsername.getText().toString().trim() + Constants.AT_SYMBOL + tenantDomain.toString().trim();
-        } else {
-            username = etUsername.getText().toString().trim();
-        }
-
-        Preference.putString(this, Constants.CLIENT_ID, clientKey);
-        Preference.putString(this, Constants.CLIENT_SECRET, clientSecret);
-
-        CredentialInfo info = new CredentialInfo();
-        info.setClientID(clientKey);
-        info.setClientSecret(clientSecret);
-        info.setUsername(username);
-
-        info.setPassword(passwordVal);
-        info.setTokenEndPoint(serverURL);
-
-        if (adminAccessToken != null) {
-            info.setAdminAccessToken(adminAccessToken);
-        }
-
-        //adding device-specific scope
-        String deviceScope = "device_" + CommonUtils.getDeviceId(this);
-        info.setScopes(deviceScope);
-
-        if (tenantDomainExists) {
-            info.setTenantDomain(tenantDomain.toString().trim());
-        }
-
-        IdentityProxy.getInstance().init(info, AuthenticationActivity.this, this.getApplicationContext());
-    }
-
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        Log.e(TAG, "Request code : " + requestCode);
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == ACTIVATION_REQUEST) {
-            if (resultCode == Activity.RESULT_OK) {
-                checkManifestPermissions();
-                CommonUtils.callSystemApp(this, null, null, null);
-                Log.i("onActivityResult", "Administration enabled!");
-            } else {
-                Log.i("onActivityResult", "Administration enable FAILED!");
-                startDeviceAdminPrompt();
-            }
-        }
-
-        if (requestCode == Constants.READ_NETWORK_USAGE_REQUEST_CODE) {
-            // Once we returned form read network usage settings, we need to request permissions for write settings.
-            requestWriteSettingsPermission();
-        }
-
-        if (requestCode == Constants.WRITE_SETTINGS_REQUEST_CODE) {
-            // Once we returned form write settings, we need to request permissions for do not disturb permission
-            requestDoNotDisturbPermission();
-        }
-
-        if (requestCode == Constants.DO_NOT_DISTURB_REQUEST_CODE) {
-            requestFullFillAccess();
-        }
-
-        if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
-            enableAccessibilityService();
-        }
-
-        if (requestCode == Constants.ACCESSIBILITY_REQUEST_CODE) {
-            // Once we enabled the accessibility for agent, we are proceeding with pulling
-            // configuration from the server.
-            getConfigurationsFromServer();
+            showAgreement(AuthenticationActivity.licenceText, getString(R.string.txt_policy_agreement));
         }
     }
 
@@ -622,14 +555,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                             Log.e(TAG, "Notification manager unavailable");
                         }
                         finish();
-                    } else {
-                        Preference.putString(AuthenticationActivity.this, Constants.USERNAME, username);
-                        // Check network connection availability before calling the API.
-                        if (CommonUtils.isNetworkAvailable(AuthenticationActivity.this)) {
-                            getLicense();
-                        } else {
-                            CommonDialogUtils.showNetworkUnavailableMessage(AuthenticationActivity.this);
-                        }
                     }
                     break;
                 case Constants.Status.AUTHENTICATION_FAILED:
@@ -648,509 +573,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             showAuthCommonErrorMessage();
         }
 
-    }
-
-    /**
-     * Initialize get device license agreement. Check if the user has already
-     * agreed to license agreement
-     */
-    private void getLicense() {
-        String deviceType = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE);
-
-        if (deviceType != null && Constants.OWNERSHIP_BYOD.equals(deviceType.trim())) {
-            if (Constants.SKIP_LICENSE) {
-                Preference.putBoolean(this, Constants.PreferenceFlag.IS_AGREED, true);
-            }
-            boolean isAgreed = Preference.getBoolean(this, Constants.PreferenceFlag.IS_AGREED);
-            if (!isAgreed) {
-                final OnCancelListener cancelListener = arg0 -> CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
-                        getResources().getString(R.string.error_enrollment_failed_detail),
-                        getResources().getString(R.string.error_enrollment_failed),
-                        getResources().getString(R.string.button_ok), null);
-
-                AuthenticationActivity.this.runOnUiThread(() -> {
-                    if (progressDialog != null) {
-                        CommonDialogUtils.stopProgressDialog(progressDialog);
-                    }
-                    progressDialog = CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
-                            getResources().getString(
-                                    R.string.dialog_license_agreement),
-                            getResources().getString(
-                                    R.string.dialog_please_wait),
-                            cancelListener);
-                });
-
-                // Check network connection availability before calling the API.
-                if (CommonUtils.isNetworkAvailable(this)) {
-                    getLicenseFromServer();
-                } else {
-                    CommonDialogUtils.stopProgressDialog(progressDialog);
-                    CommonDialogUtils.showNetworkUnavailableMessage(this);
-                }
-            } else {
-                startDeviceAdminPrompt();
-            }
-            return;
-        }
-
-        if (deviceType == null) {
-            final AlertDialog.Builder builder =
-                    CommonDialogUtils.getAlertDialogWithOneButton(this,
-                            getResources().getString(R.string.error_no_device_type),
-                            getResources().getString(R.string.button_ok),
-                            null
-                    );
-            new Handler(Looper.getMainLooper()).post(builder::show);
-            return;
-        }
-        checkManifestPermissions();
-    }
-
-    /**
-     * Retriever license agreement details from the server.
-     */
-    private void getLicenseFromServer() {
-        CommonUtils.callSecuredAPI(AuthenticationActivity.this,
-                CommonUtils.getServerURL(this) + Constants.LICENSE_ENDPOINT,
-                HTTP_METHODS.GET, null, AuthenticationActivity.this,
-                Constants.LICENSE_REQUEST_CODE);
-    }
-
-    /**
-     * Retriever configurations from the server.
-     */
-    private void checkManifestPermissions() {
-        List<String> permissionsNotGranted = new ArrayList<>();
-        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
-            if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
-                    != PackageManager.PERMISSION_GRANTED) {
-                permissionsNotGranted.add(permission);
-            }
-        }
-
-        // Only relevant to BYOD. Google mandates to add a description to explain location usage
-        if (!permissionsNotGranted.isEmpty()) {
-            if (permissionsNotGranted.contains(Manifest.permission.ACCESS_FINE_LOCATION)) {
-                DialogInterface.OnClickListener locationAccessClickListener = (dialog, which) -> {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
-                        popPermissions();
-                    }
-                };
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                        getResources().getString(R.string.dialog_location_usage_title),
-                        getResources().getString(R.string.dialog_location_usage_message),
-                        getResources().getString(R.string.button_ok), locationAccessClickListener);
-            } else {
-                popPermissions();
-            }
-        } else {
-            popPermissions();
-        }
-    }
-
-    private void popPermissions() {
-        List<String> permissionsNotGranted = new ArrayList<>();
-        for (String permission : Constants.ANDROID_GENERAL_PERMISSIONS) {
-            if (ActivityCompat.checkSelfPermission(AuthenticationActivity.this, permission)
-                    != PackageManager.PERMISSION_GRANTED) {
-                permissionsNotGranted.add(permission);
-            }
-        }
-
-        if (permissionsNotGranted.isEmpty()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                requestDataUsagePermission();
-            } else {
-                requestWriteSettingsPermission();
-            }
-        } else {
-            ActivityCompat.requestPermissions(AuthenticationActivity.this,
-                    permissionsNotGranted.toArray(new String[0]), PERMISSION_REQUEST);
-        }
-    }
-
-    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
-    private void requestDataUsagePermission() {
-        if (!Constants.ASK_TO_PERMIT_NETWORK_USAGE_ACCESS) {
-            requestWriteSettingsPermission();
-            return;
-        }
-        AppOpsManager appOps = (AppOpsManager) getSystemService(Context.APP_OPS_SERVICE);
-        if (appOps != null) {
-            int mode = appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS,
-                    android.os.Process.myUid(), Constants.AGENT_PACKAGE);
-            boolean granted = false;
-            if (mode == AppOpsManager.MODE_DEFAULT) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    granted = (this.checkCallingOrSelfPermission(
-                            Manifest.permission.PACKAGE_USAGE_STATS) == PackageManager.PERMISSION_GRANTED);
-                }
-            } else {
-                granted = (mode == AppOpsManager.MODE_ALLOWED);
-            }
-            if (!granted) {
-                // Seems device is compatible with usage reporting, but its not enabled for the agent.
-                // Requesting to enable it.
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                        getResources().getString(R.string.dialog_read_network_usage_title),
-                        getResources().getString(R.string.dialog_read_network_usage_message),
-                        getResources().getString(R.string.button_ok), readNetworkUsageClickListener);
-                return;
-            } else {
-                if (Constants.DEBUG_MODE_ENABLED) {
-                    Log.d(TAG, "Data usage monitoring permissions granted already");
-                }
-            }
-        } else {
-            Log.w(TAG, "AppOpsManager unavailable.");
-        }
-        requestWriteSettingsPermission();
-    }
-
-    private void requestFullFillAccess() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                    getResources().getString(R.string.dialog_all_fill_title),
-                    getResources().getString(R.string.dialog_all_fill_message),
-                    getResources().getString(R.string.button_ok),
-                    (dialog, which) -> {
-                        Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
-                        startActivityForResult(intent, Constants.ALL_FILE_ACCESS_REQUEST_CODE);
-                    });
-        } else {
-            Log.i(TAG, "Already has file access or bellow Android 11");
-            onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
-        }
-    }
-
-    private void enableAccessibilityService() {
-        if (!Constants.ASK_TO_ENABLE_ACCESSIBILITY_SERVICE) {
-            onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
-            return;
-        }
-        if(!checkAccessibilityServiceEnabled(this, GestureDispatchService.class)){
-            DialogInterface.OnClickListener enableAccessibilityServiceClickListener = (dialog, which) -> {
-                // This is to enable accessibility service for remote touch inputs
-                Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                startActivityForResult(intent, Constants.ACCESSIBILITY_REQUEST_CODE);
-            };
-            DialogInterface.OnClickListener skipAccessibilityServiceClickListener = (dialog, which) -> {
-                onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
-            };
-            AlertDialog.Builder alertDialogWithTwoButtonAndTitle = CommonDialogUtils.getAlertDialogWithTwoButtonAndTitle(this,
-                    getResources().getString(R.string.accessibility_service_label),
-                    getResources().getString(R.string.accessibility_service_description),
-                    getResources().getString(R.string.button_agree),
-                    getResources().getString(R.string.button_cancel),
-                    enableAccessibilityServiceClickListener,
-                    skipAccessibilityServiceClickListener);
-            new Handler(Looper.getMainLooper()).post(alertDialogWithTwoButtonAndTitle::show);
-            Preference.putBoolean(this, Constants.ACCESSIBILITY_SERVICE_CHECKED_AT_ENROLLMENT, true);
-            return;
-        } else{
-            if (Constants.DEBUG_MODE_ENABLED) {
-                Log.d(TAG, "Accessibility service is already enabled");
-            }
-            onActivityResult(Constants.ACCESSIBILITY_REQUEST_CODE, -1, null);
-        }
-    }
-
-    private void requestWriteSettingsPermission() {
-        if (Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.System.canWrite(this)) {
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                        getResources().getString(R.string.dialog_write_settings_title),
-                        getResources().getString(R.string.dialog_write_settings_message),
-                        getResources().getString(R.string.button_ok),
-                        (dialog, which) -> {
-                            Intent intent = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
-                            startActivityForResult(intent, Constants.WRITE_SETTINGS_REQUEST_CODE);
-                        });
-            }
-        } else {
-            requestDoNotDisturbPermission();
-        }
-    }
-
-    private void requestDoNotDisturbPermission() {
-        if (!Constants.ASK_TO_PERMIT_DO_NOT_DISTURB_ACCESS) {
-            onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
-            return;
-        }
-        NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M
-                && !devicePolicyManager.isProfileOwnerApp(Constants.AGENT_PACKAGE)
-                && notificationManager != null
-                && !notificationManager.isNotificationPolicyAccessGranted()) {
-            Intent intent = new Intent(
-                    android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
-            if (intent.resolveActivity(getPackageManager()) == null) {
-                Log.i(TAG, "Do not disturb permission does not support for this device.");
-                onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
-                return;
-            }
-            CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
-                    getResources().getString(R.string.dialog_do_not_distrub_title),
-                    getResources().getString(R.string.dialog_do_not_distrub_message),
-                    getResources().getString(R.string.button_ok), doNotDisturbClickListener);
-        } else {
-            onActivityResult(Constants.DO_NOT_DISTURB_REQUEST_CODE, -1, null);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String[] permissions,
-                                           @NonNull int[] grantResults) {
-        if (requestCode == PERMISSION_REQUEST) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                requestDataUsagePermission();
-            } else {
-                requestWriteSettingsPermission();
-            }
-        }
-    }
-
-    private final DialogInterface.OnClickListener senderIdFailedClickListener =
-            new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog,
-                                    int which) {
-                    btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
-                    btnSignIn.setTextColor(ContextCompat.getColor(AuthenticationActivity.this, R.color.white));
-                    btnSignIn.setEnabled(true);
-                }
-            };
-    private final DialogInterface.OnClickListener dialogClickListener = (dialog, which) -> {
-        switch (which) {
-            case DialogInterface.BUTTON_POSITIVE:
-                getClientCredentials();
-            case DialogInterface.BUTTON_NEGATIVE:
-            case DialogInterface.BUTTON_NEUTRAL:
-                dialog.dismiss();
-                break;
-            default:
-                break;
-        }
-    };
-
-    /**
-     * Retriever configurations from the server.
-     */
-    private void getConfigurationsFromServer() {
-        final OnCancelListener cancelListener = arg0 ->
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
-                        getResources().getString(R.string.error_enrollment_failed_detail),
-                        getResources().getString(R.string.error_enrollment_failed),
-                        getResources().getString(R.string.button_ok), null);
-        AuthenticationActivity.this.runOnUiThread(() -> progressDialog =
-                CommonDialogUtils.showProgressDialog(AuthenticationActivity.this,
-                        getResources().getString(
-                                R.string.dialog_sender_id),
-                        getResources().getString(
-                                R.string.dialog_please_wait),
-                        cancelListener));
-
-        CommonUtils.callSecuredAPI(this, CommonUtils.getServerURL(this) + Constants.CONFIGURATION_ENDPOINT,
-                HTTP_METHODS.GET, null, AuthenticationActivity.this,
-                Constants.CONFIGURATION_REQUEST_CODE);
-    }
-
-    @Override
-    public void onReceiveAPIResult(Map<String, String> result, int requestCode) {
-        if (requestCode == Constants.LICENSE_REQUEST_CODE) {
-            manipulateLicenseResponse(result);
-        } else if (requestCode == Constants.CONFIGURATION_REQUEST_CODE) {
-            manipulateConfigurationResponse(result);
-        }
-    }
-
-    /**
-     * Manipulates the Configuration response received from server.
-     *
-     * @param result the result of the configuration request
-     */
-    private void manipulateConfigurationResponse(Map<String, String> result) {
-        boolean proceedNext = true;
-        String responseStatus;
-        CommonDialogUtils.stopProgressDialog(progressDialog);
-
-        if (result != null) {
-            responseStatus = result.get(Constants.STATUS);
-            if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
-                String configurationResponse = result.get(Constants.RESPONSE);
-
-                if (configurationResponse != null) {
-                    try {
-                        JSONObject config = new JSONObject(configurationResponse);
-                        if (!config.isNull(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION)) {
-                            JSONArray configList = new JSONArray(config.getString(Constants.PreferenceFlag.SHARED_PREF_CONFIGURATION));
-                            for (int i = 0; i < configList.length(); i++) {
-                                JSONObject param = new JSONObject(configList.get(i).toString());
-                                String prefConfigKey = param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_KEY).trim();
-                                String value = null;
-                                if (param.has(Constants.PreferenceFlag.SHARED_PREF_CONFIG_VALUE)) {
-                                    value = param.getString(Constants.PreferenceFlag
-                                            .SHARED_PREF_CONFIG_VALUE).trim();
-                                }
-                                if (Constants.PreferenceFlag.NOTIFIER_TYPE.equals(prefConfigKey)) {
-                                    if (value.equals(String.valueOf(Constants.NOTIFIER_TYPE_FCM))) {
-                                        Preference.putString(this, Constants.PreferenceFlag
-                                                .NOTIFIER_TYPE,Constants.NOTIFIER_FCM);
-                                    } else {
-                                        Preference.putString(this, Constants.PreferenceFlag
-                                                .NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-                                    }
-                                } else if (Constants.PreferenceFlag.SHARED_PREF_FREQUENCY.equals(prefConfigKey)
-                                        && !param.getString(Constants.PreferenceFlag
-                                        .SHARED_PREF_CONFIG_VALUE).trim().isEmpty()) {
-                                    Preference.putInt(this, Constants.PreferenceFlag
-                                            .SHARED_PREF_FREQUENCY,Integer.parseInt(value));
-                                } else if (Constants.PreferenceFlag.SHARED_PREF_GCM.equals(prefConfigKey)) {
-                                    Preference.putString(this, Constants.PreferenceFlag
-                                            .SHARED_PREF_SENDER_ID,value);
-                                } else if (Constants.PreferenceFlag.SHARED_PREF_DEVICE_NAME_REQUIRED
-                                        .equals(prefConfigKey)) {
-                                    Preference.putBoolean(this, Constants.PreferenceFlag
-                                            .SHARED_PREF_DEVICE_NAME_REQUIRED, Boolean.valueOf(value));
-                                } else if (Constants.SERVER_VERSION.equals(prefConfigKey)) {
-                                    if (!TextUtils.isEmpty(value)) {
-                                        Preference.putInt(this, Constants.SERVER_VERSION,
-                                                CommonUtils.getServerVersionCode(value));
-                                    }
-                                } else if (Constants.LOCATION_PUBLISH_FREQUENCY.equals(prefConfigKey)){
-                                    Preference.putInt(this,Constants.LOCATION_PUBLISH_FREQUENCY,
-                                            Integer.parseInt(value));
-                                } else if (Constants.IS_CONTINUOUS_LOCATION_ENABLED.equals(prefConfigKey)){
-                                    Preference.putBoolean(this,Constants.IS_CONTINUOUS_LOCATION_ENABLED,
-                                            Boolean.valueOf(value));
-                                } else if (Constants.IS_FIREWALL_ENABLED_CONFIG.equals(prefConfigKey)){
-                                    Preference.putBoolean(this,Constants.PreferenceFlag
-                                            .FIREWALL_SERVICE_ENABLED, Boolean.valueOf(value));
-                                    Preference.putBoolean(this,Constants.PreferenceFlag
-                                                    .FIREWALL_INSTALLATION_REQUIRED, Boolean.valueOf(value));
-                                    CommonUtils.checkFirewallRequirement(this);
-                                }
-                            }
-                            String notifierType = Preference.getString(this, Constants.PreferenceFlag.NOTIFIER_TYPE);
-                            if (notifierType == null || notifierType.isEmpty()) {
-                                setDefaultNotifier();
-                            }
-                        }
-
-                    } catch (JSONException e) {
-                        Log.e(TAG, "Error parsing configuration response JSON", e);
-                        setDefaultNotifier();
-                    }
-                } else {
-                    Log.e(TAG, "Empty configuration response");
-                    setDefaultNotifier();
-                }
-            } else if (Constants.Status.UNAUTHORIZED.equals(responseStatus)) {
-                String response = result.get(Constants.RESPONSE);
-                Log.e(TAG, "Unauthorized :" + response);
-                showAuthenticationError();
-                proceedNext = false;
-            } else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
-                Log.e(TAG, "Empty configuration response.");
-                setDefaultNotifier();
-            } else {
-                Log.e(TAG, "Empty configuration response.");
-                setDefaultNotifier();
-            }
-
-        } else {
-            Log.e(TAG, "Empty configuration response.");
-            setDefaultNotifier();
-        }
-        if (proceedNext) {
-            if (CommonUtils.isServiceNotRunning(this, LocationService.class)) {
-                Intent serviceIntent = new Intent(this, LocationService.class);
-                startService(serviceIntent);
-            }
-            if (CommonUtils.isServiceNotRunning(this, OptimizedLocationService.class) && Preference
-                    .hasPreferenceKey(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED) && Preference
-                    .getBoolean(this, Constants.IS_CONTINUOUS_LOCATION_ENABLED)) {
-                Intent locationServiceIntent = new Intent(this, OptimizedLocationService.class);
-                startService(locationServiceIntent);
-            }
-            loadNextActivity();
-        }
-    }
-
-    private void setDefaultNotifier() {
-        Preference.putString(this, Constants.PreferenceFlag.NOTIFIER_TYPE, Constants.NOTIFIER_LOCAL);
-        Preference.putInt(this, Constants.PreferenceFlag.SHARED_PREF_FREQUENCY,
-                Constants.DEFAULT_INTERVAL);
-    }
-
-
-    /**
-     * Manipulates the License agreement response received from server.
-     *
-     * @param result the result of the license agreement request
-     */
-    private void manipulateLicenseResponse(Map<String, String> result) {
-        String responseStatus;
-        CommonDialogUtils.stopProgressDialog(progressDialog);
-
-        if (result != null) {
-            responseStatus = result.get(Constants.STATUS);
-            if (Constants.Status.SUCCESSFUL.equals(responseStatus)) {
-                String licenseAgreement = result.get(Constants.RESPONSE);
-
-                if (licenseAgreement != null) {
-                    Preference.putString(this, Constants.PreferenceFlag.SHARED_PREF_EULA, licenseAgreement);
-                    showAgreement(licenseAgreement, getString(R.string.txt_policy_agreement));
-                } else {
-                    CommonUtils.clearClientCredentials(this);
-                    showErrorMessage(
-                            getResources().getString(R.string.error_enrollment_failed_detail),
-                            getResources().getString(R.string.error_enrollment_failed));
-                }
-
-            } else if (Constants.Status.INTERNAL_SERVER_ERROR.equals(responseStatus)) {
-                CommonUtils.clearClientCredentials(this);
-                showInternalServerErrorMessage();
-            } else if (Constants.Status.UNAUTHORIZED.equals(responseStatus)) {
-                String response = result.get(Constants.RESPONSE);
-                Log.e(TAG, "Unauthorized :" + response);
-                showAuthenticationError();
-            } else {
-                CommonUtils.clearClientCredentials(this);
-                showEnrollmentFailedErrorMessage(responseStatus);
-            }
-
-        } else {
-            CommonUtils.clearClientCredentials(this);
-            showEnrollmentFailedErrorMessage(null);
-        }
-    }
-
-    private void showNoSystemAppDialog() {
-        AlertDialog.Builder alertDialog =
-                CommonDialogUtils.getAlertDialogWithNeutralButtonAndTitle(this,
-                        getResources().getString(R.string.dialog_title_system_app_required),
-                        getResources().getString(R.string.dialog_system_app_required),
-                        getResources().getString(R.string.button_ok),
-                        dialogClickListener);
-        alertDialog.show();
-    }
-
-    private void showErrorMessage(String message, String title) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setMessage(message);
-        builder.setTitle(title);
-        builder.setCancelable(true);
-        builder.setPositiveButton(getResources().getString(R.string.button_ok), (dialog, id) -> {
-                    cancelEntry();
-                    dialog.dismiss();
-                }
-        );
-        AlertDialog alert = builder.create();
-        alert.show();
     }
 
     /**
@@ -1178,49 +600,51 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 Preference.putBoolean(AuthenticationActivity.this, Constants.PreferenceFlag.IS_AGREED, true);
                 dialog.dismiss();
                 //load the next intent based on ownership type
-                startDeviceAdminPrompt();
+                try {
+                    enrollmentService.acceptLicense(true);
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Licence acceptance error" + e);
+                }
             });
 
             btnCancel.setOnClickListener(v -> {
                 dialog.dismiss();
                 CommonUtils.clearClientCredentials(AuthenticationActivity.this);
-                cancelEntry();
+                Intent intentSplash = new Intent(AuthenticationActivity.this, SplashActivity.class);
+                intentSplash.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(intentSplash);
+                finish();
+                try {
+                    enrollmentService.acceptLicense(false);
+                } catch (RemoteException e) {
+                    Log.e(TAG, "Licence acceptance error" + e);
+                }
             });
 
             dialog.setOnKeyListener((dialog1, keyCode, event) -> {
-                if (keyCode == KeyEvent.KEYCODE_SEARCH &&
-                        event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
+                if (keyCode == KeyEvent.KEYCODE_SEARCH
+                        && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT) {
                     return true;
-                } else return keyCode == KeyEvent.KEYCODE_BACK &&
-                        event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+                } else {
+                    return keyCode == KeyEvent.KEYCODE_BACK
+                            && event.getRepeatCount() == Constants.DEFAULT_REPEAT_COUNT;
+                }
             });
-
             dialog.show();
         });
     }
 
-    private void loadPinCodeActivity() {
-        Intent intent = new Intent(AuthenticationActivity.this, PinCodeActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        intent.putExtra(Constants.USERNAME, usernameVal);
-        startActivity(intent);
-        finish();
-    }
+    private void startService() {
+        //Starting the IEnrollmentService with action io.entgra.iot.agent.enrollment.START_SERVICE
+        //and bind with it.
+        Intent intent = new Intent(Constants.PUBLIC_ENROLLMENT_ACTION);
+        intent.setPackage(Constants.AGENT_PACKAGE);
+        startService(intent);
+        bindService(intent, mServiceConnection, BIND_AUTO_CREATE);
 
-    private void loadRegistrationActivity() {
-        Intent intent = new Intent(AuthenticationActivity.this, RegistrationActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        intent.putExtra(Constants.USERNAME, usernameVal);
-        startActivity(intent);
-        finish();
-    }
-
-    private void cancelEntry() {
-        Preference.clearPreferences(this);
-        Intent intentIP = new Intent(AuthenticationActivity.this, SplashActivity.class);
-        intentIP.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        startActivity(intentIP);
-        finish();
+        // Register for org.wso2.iot.agent.SERVER_SYNC broadcast.
+        IntentFilter syncFilter = new IntentFilter(Constants.SYNC_BROADCAST_ACTION);
+        registerReceiver(syncUpdateReceiver, syncFilter);
     }
 
     /**
@@ -1266,11 +690,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 passwordVal = etPassword.getText().toString().trim();
                 usernameVal = etUsername.getText().toString().trim();
 
-                if (isCloudLogin) {
-                    obtainTenantDomain(usernameVal, passwordVal);
-                } else {
-                    proceedToAuthentication();
-                }
+                proceedToAuthentication();
             } else {
                 if (etUsername.getText() != null && !etUsername.getText().toString().trim().isEmpty()) {
                     Toast.makeText(AuthenticationActivity.this,
@@ -1284,29 +704,6 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
             }
         }
     };
-
-    /**
-     * Shows enrollment failed error.
-     */
-    private void showEnrollmentFailedErrorMessage(String message) {
-        CommonDialogUtils.stopProgressDialog(progressDialog);
-        final String messageDescription;
-        String descriptionText = getResources().getString(
-                R.string.error_enrollment_failed_detail);
-        if (message != null) {
-            messageDescription = descriptionText + " " + message;
-        } else {
-            messageDescription = descriptionText;
-        }
-        this.runOnUiThread(() ->
-                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
-                        getResources().getString(
-                                R.string.error_enrollment_failed),
-                        messageDescription,
-                        getResources().getString(
-                                R.string.button_ok),
-                        senderIdFailedClickListener));
-    }
 
     /**
      * Shows internal server error message for authentication.
@@ -1354,92 +751,38 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
     }
 
-    /**
-     * This method is used to retrieve consumer-key and consumer-secret.
-     */
-    private void getClientCredentials() {
-        String authenticationTitle;
-        if (currentTenant != null) {
-            authenticationTitle = String.format(
-                    getResources().getString(R.string.dialog_registering),
-                    currentTenant.getDisplayName()
-            );
-        } else {
-            authenticationTitle = getResources().getString(R.string.dialog_authenticate);
-        }
-        progressDialog = ProgressDialog.show(this, authenticationTitle, getResources().
-                getString(R.string.dialog_message_please_wait), true);
-        String applicationName = Constants.API_APPLICATION_NAME_PREFIX +
-                CommonUtils.getDeviceId(this);
-        ApiRegistrationProfile apiRegistrationProfile = new ApiRegistrationProfile();
-        apiRegistrationProfile.setApplicationName(applicationName);
-        apiRegistrationProfile.setIsAllowedToAllDomains(false);
-        apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
-        apiRegistrationProfile.setTags(SUBSCRIBED_API);
-        DynamicClientManager dynamicClientManager = new DynamicClientManager(this, this);
-        try {
-            if (adminAccessToken != null) {
-                dynamicClientManager.getClientCredentials(adminAccessToken, apiRegistrationProfile);
-            } else {
-                dynamicClientManager.getClientCredentials(usernameVal, passwordVal, apiRegistrationProfile);
-            }
-            Preference.putString(this, Constants.CLIENT_NAME, applicationName);
-        } catch (AndroidAgentException e) {
-            String message = "Client credentials generation failed";
-            Log.e(TAG, message, e);
-            showEnrollmentFailedErrorMessage(message);
-        }
-    }
-
-    /**
-     * This method is used to bypass the intents based on the
-     * ownership type.
-     */
-    private void loadNextActivity() {
-        if (Constants.OWNERSHIP_BYOD.equalsIgnoreCase(Preference.getString(this,
-                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
-            loadPinCodeActivity();
-        } else {
-            loadRegistrationActivity();
-        }
-    }
-
-    @SuppressWarnings("ConstantConditions")
-    @Override
-    public void onAuthenticated(boolean status, int requestCode) {
-        if (requestCode == Constants.AUTHENTICATION_REQUEST_CODE) {
-            if (status &&
-                    org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
-                            equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
-                                    MUTUAL_SSL_AUTHENTICATOR)) {
-                getLicense();
-            }
-        }
-    }
-
-    @Override
-    public void onError(String error, int requestCode) {
-        String msg = "Error occurred while processing the request. \n" + error;
-        Log.e(TAG, msg);
-        showEnrollmentFailedErrorMessage(msg);
-    }
-
-
-    @Override
-    public void onSuccess(int requestCode, String msg) {
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, msg);
-        }
-        startAuthentication();
-    }
-
-    @Override
-    public void onFail(int requestCode, String msg) {
-        showEnrollmentFailedErrorMessage(msg);
-    }
-
     @Override
     public synchronized ComponentName startForegroundServiceAsUser(Intent intent, UserHandle userHandle) {
         return super.startForegroundServiceAsUser(intent, userHandle);
     }
+
+    private void showEnrollmentFailedErrorMessage(String message) {
+        CommonDialogUtils.stopProgressDialog(progressDialog);
+        final String messageDescription;
+        String descriptionText = getResources().getString(
+                R.string.error_enrollment_failed_detail);
+        if (message != null) {
+            messageDescription = descriptionText + " " + message;
+        } else {
+            messageDescription = descriptionText;
+        }
+        this.runOnUiThread(() ->
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
+                        getResources().getString(
+                                R.string.error_enrollment_failed),
+                                 messageDescription,
+                                 getResources().getString(
+                                         R.string.button_ok),
+                                 senderIdFailedClickListener));
+    }
+
+    private final DialogInterface.OnClickListener senderIdFailedClickListener =
+            new DialogInterface.OnClickListener() {
+        @Override
+        public void onClick(DialogInterface dialog,int which) {
+            btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
+            btnSignIn.setTextColor(ContextCompat.getColor(AuthenticationActivity.this, R.color.white));
+            btnSignIn.setEnabled(true);
+        }
+    };
 }

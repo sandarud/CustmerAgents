@@ -70,25 +70,31 @@ public class MutualSSLClient implements CommunicationClient {
     private static final String TAG = MutualSSLClient.class.getName();
     private static KeyStore localTrustStore;
     private static KeyStore keyStore;
+    private static boolean scepKeystoreLoaded = false;
+
+    private static void init() {
+        IdentityProxy.getInstance().getContext();
+        try {
+            keyStore = KeyStore.getInstance("BKS");
+            keyStore.load(new BufferedInputStream(IdentityProxy.getInstance().getContext()
+                    .openFileInput(Constants.DEVICE_CERTIFICATE_NAME)), Constants.KEYSTORE_PASSWORD.toCharArray());
+            scepKeystoreLoaded = true;
+        } catch (FileNotFoundException e) {
+            Log.e(TAG, "Error occurred while loading certificate for scep." + e);
+        } catch (NoSuchAlgorithmException e) {
+            Log.e(TAG, "Error occurred due to mismatch of defined algorithm for scep." + e);
+        } catch (CertificateException e) {
+            Log.e(TAG, "Error occurred while loading certificate for scep." + e);
+        } catch (KeyStoreException e) {
+            Log.e(TAG, "Key store error occurred while loading trust store for scep." + e);
+        } catch (IOException e) {
+            Log.e(TAG, "Error occurred while loading trust store for scep." + e);
+        }
+    }
 
     static {
-        if (Constants.TRUSTSTORE_WITH_SCEP) {
-            IdentityProxy.getInstance().getContext();
-            try {
-                keyStore = KeyStore.getInstance("BKS");
-                keyStore.load(new BufferedInputStream(IdentityProxy.getInstance().getContext()
-                        .openFileInput(Constants.DEVICE_CERTIFICATE_NAME)), Constants.KEYSTORE_PASSWORD.toCharArray());
-            } catch (FileNotFoundException e) {
-                Log.e(TAG, "Error occurred while loading certificate for scep." + e);
-            } catch (NoSuchAlgorithmException e) {
-                Log.e(TAG, "Error occurred due to mismatch of defined algorithm for scep." + e);
-            } catch (CertificateException e) {
-                Log.e(TAG, "Error occurred while loading certificate for scep." + e);
-            } catch (KeyStoreException e) {
-                Log.e(TAG, "Key store error occurred while loading trust store for scep." + e);
-            } catch (IOException e) {
-                Log.e(TAG, "Error occurred while loading trust store for scep." + e);
-            }
+        if (Constants.TRUSTSTORE_WITH_SCEP && !scepKeystoreLoaded) {
+            init();
         }
 
         if (Constants.TRUSTSTORE_LOCATION != null) {
@@ -115,6 +121,9 @@ public class MutualSSLClient implements CommunicationClient {
         RequestQueue client;
         try {
             if (Constants.PROTOCOL_HTTPS.equalsIgnoreCase(protocol)) {
+                if (!scepKeystoreLoaded) {
+                    init();
+                }
                 AuthenticatorFactory authenticatorFactory = new AuthenticatorFactory();
                 MutualSSLAuthenticator mutualSSLAuthenticator = (MutualSSLAuthenticator)
                         authenticatorFactory.getClient(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR, null,

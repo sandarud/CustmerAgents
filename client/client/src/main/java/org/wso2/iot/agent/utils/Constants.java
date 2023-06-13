@@ -64,7 +64,6 @@ public class Constants {
     // This is set to override the server host name retrieving screen. If overriding is not
     // needed, set this to null.
     public static final String APP_MANAGER_HOST = BuildConfig.APP_MANAGER_HOST;
-    public static final String CLOUD_MANAGER = BuildConfig.CLOUD_MANAGER;
     public static final String SIGN_UP_URL = BuildConfig.SIGN_UP_URL;
     public static final String SYSTEM_SERVICE_PACKAGE = BuildConfig.SYSTEM_SERVICE_PACKAGE;
     public static final String AGENT_PACKAGE = BuildConfig.APPLICATION_ID;
@@ -220,6 +219,8 @@ public class Constants {
 //            "/certificates/scep/sign";
     public static final String SCEP_ENDPOINT = "/api/device-mgt/android/v" + SERVER_API_VERSION +
                 "/devices/certificate";
+    public static final String MSSL_SCEP_ENDPOINT = "/api/device-mgt/android/mssl/v" + SERVER_API_VERSION +
+            "/devices/certificate";
     public static final String OAUTH_ENDPOINT = "/token";
     public static final String DEVICE_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String IS_REGISTERED_ENDPOINT = "/status";
@@ -1481,5 +1482,22 @@ public class Constants {
         public static final String DEVICE_FAN_SPEED = "DEVICE_FAN_SPEED";
         public static final String DEVICE_CPU_USAGE = "DEVICE_CPU_USAGE";
         public static final String DEVICE_AVERAGE_CPU_USAGE = "DEVICE_AVERAGE_CPU_USAGE";
+    }
+
+    public static final class CertificateResponse {
+        public static final String ERROR_1000= "CR_1000";
+        public static final String ERROR_1001= "CR_1001";
+        public static final String ERROR_1002= "CR_1002";
+        public static final String ERROR_1003= "CR_1003";
+        public static final String ERROR_1004= "CR_1004";
+        public static final String ERROR_1005= "CR_1005";
+        public static final String ERROR_1006= "CR_1006";
+        public static final String ERROR_1007= "CR_1007";
+        public static final String ERROR_1008= "CR_1008";
+        public static final String ERROR_1009= "CR_1009";
+
+        private CertificateResponse() {
+            throw new AssertionError();
+        }
     }
 }

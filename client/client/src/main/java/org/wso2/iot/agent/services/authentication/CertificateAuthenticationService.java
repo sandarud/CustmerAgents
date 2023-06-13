@@ -17,7 +17,6 @@
  */
 package org.wso2.iot.agent.services.authentication;
 
-import org.wso2.iot.agent.proxy.authenticators.ClientAuthenticator;
 import org.wso2.iot.agent.proxy.authenticators.MutualSSLAuthenticator;
 import org.wso2.iot.agent.proxy.interfaces.AuthenticationCallback;
 import org.wso2.iot.agent.utils.Constants;
@@ -29,7 +28,7 @@ public class CertificateAuthenticationService extends AuthenticationService {
 
     @Override
     public void doAuthenticate(AuthenticationCallback callback) {
-        ClientAuthenticator authenticator =
+        MutualSSLAuthenticator authenticator =
                 new MutualSSLAuthenticator(callback, Constants.AUTHENTICATION_REQUEST_CODE);
         authenticator.doAuthenticate();
     }
