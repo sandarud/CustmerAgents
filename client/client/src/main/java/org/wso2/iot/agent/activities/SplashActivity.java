@@ -63,6 +63,12 @@ public class SplashActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
         AgentLogSender.log(this, "on create");
+        AgentLogSender.log(this, "Authenticator : "
+                + org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE);
+        AgentLogSender.log(this, "Client : "
+                + org.wso2.iot.agent.proxy.utils.Constants.HttpClient.HTTP_CLIENT_IN_USE);
+        AgentLogSender.log(this, "Is SCEP : "
+                + String.valueOf(org.wso2.iot.agent.proxy.utils.Constants.TRUSTSTORE_WITH_SCEP));
 
         String footerText = String.format(
                 getResources().getString(R.string.footer_text),

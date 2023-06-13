@@ -35,6 +35,19 @@ android {
         }
     }
 
+/*
+    If you need to switch to OAuth based enrollment, add the following environment variables
+    and restart Android studio.
+
+    AUTHENTICATOR_IN_USE=OAUTH_AUTHENTICATOR
+    HTTP_CLIENT_IN_USE=OAUTH_HTTP_CLIENT
+    IS_SCEP_ENROLLMENT=false
+
+    export AUTHENTICATOR_IN_USE
+    export HTTP_CLIENT_IN_USE
+    export IS_SCEP_ENROLLMENT
+
+ */
     buildTypes {
         release {
             minifyEnabled false
@@ -44,10 +57,12 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "false"
             // AUTHENTICATOR_IN_USE: Type of authenticator to be used when authenticating with
             // server. Allowed values by default are OAUTH_AUTHENTICATOR or MUTUAL_SSL_AUTHENTICATOR
-            buildConfigField "String", "AUTHENTICATOR_IN_USE", "\"OAUTH_AUTHENTICATOR\""
+            def authenticatorInUse = System.getenv("AUTHENTICATOR_IN_USE") != null ? System.getenv("AUTHENTICATOR_IN_USE") : "MUTUAL_SSL_AUTHENTICATOR"
+            buildConfigField "String", "AUTHENTICATOR_IN_USE", '\"' + authenticatorInUse + '\"'
             // HTTP_CLIENT_IN_USE: Http client to be used for communication. Allowed values are,
             // MUTUAL_HTTP_CLIENT or OAUTH_HTTP_CLIENT
-            buildConfigField "String", "HTTP_CLIENT_IN_USE", "\"OAUTH_HTTP_CLIENT\""
+            def httpClientInUse = System.getenv("HTTP_CLIENT_IN_USE") != null ? System.getenv("HTTP_CLIENT_IN_USE") : "MUTUAL_HTTP_CLIENT"
+            buildConfigField "String", "HTTP_CLIENT_IN_USE", '\"' + httpClientInUse + '\"'
             // DEFAULT_TIME_OUT: Default connection time out when connecting to the backend
             buildConfigField "int", "DEFAULT_TIME_OUT", "60000"
             // TRUSTSTORE_PASSWORD: Password of the trust store to be used in SSL. BKS truststore
@@ -67,7 +82,8 @@ android {
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
             // to make the device use scep base authentication default
-            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
+            def isEnrollmentSCEP = System.getenv("IS_SCEP_ENROLLMENT") ?: "true"
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", isEnrollmentSCEP
 
         }
         debugCope {
@@ -77,10 +93,12 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // AUTHENTICATOR_IN_USE: Type of authenticator to be used when authenticating with
             // server. Allowed values by default are OAUTH_AUTHENTICATOR or MUTUAL_SSL_AUTHENTICATOR
-            buildConfigField "String", "AUTHENTICATOR_IN_USE", "\"OAUTH_AUTHENTICATOR\""
+            def authenticatorInUse = System.getenv("AUTHENTICATOR_IN_USE") != null ? System.getenv("AUTHENTICATOR_IN_USE") : "MUTUAL_SSL_AUTHENTICATOR"
+            buildConfigField "String", "AUTHENTICATOR_IN_USE", '\"' + authenticatorInUse + '\"'
             // HTTP_CLIENT_IN_USE: Http client to be used for communication. Allowed values are,
             // MUTUAL_HTTP_CLIENT or OAUTH_HTTP_CLIENT
-            buildConfigField "String", "HTTP_CLIENT_IN_USE", "\"OAUTH_HTTP_CLIENT\""
+            def httpClientInUse = System.getenv("HTTP_CLIENT_IN_USE") != null ? System.getenv("HTTP_CLIENT_IN_USE") : "MUTUAL_HTTP_CLIENT"
+            buildConfigField "String", "HTTP_CLIENT_IN_USE", '\"' + httpClientInUse + '\"'
             // DEFAULT_TIME_OUT: Default connection time out when connecting to the backend
             buildConfigField "int", "DEFAULT_TIME_OUT", "60000"
             // TRUSTSTORE_PASSWORD: Password of the trust store to be used in SSL. BKS truststore
@@ -100,7 +118,8 @@ android {
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
             // to make the device use scep base authentication default
-            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
+            def isEnrollmentSCEP = System.getenv("IS_SCEP_ENROLLMENT") ?: "true"
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", isEnrollmentSCEP
             debuggable true
         }
         debugTV {
@@ -110,10 +129,12 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // AUTHENTICATOR_IN_USE: Type of authenticator to be used when authenticating with
             // server. Allowed values by default are OAUTH_AUTHENTICATOR or MUTUAL_SSL_AUTHENTICATOR
-            buildConfigField "String", "AUTHENTICATOR_IN_USE", "\"OAUTH_AUTHENTICATOR\""
+            def authenticatorInUse = System.getenv("AUTHENTICATOR_IN_USE") != null ? System.getenv("AUTHENTICATOR_IN_USE") : "MUTUAL_SSL_AUTHENTICATOR"
+            buildConfigField "String", "AUTHENTICATOR_IN_USE", '\"' + authenticatorInUse + '\"'
             // HTTP_CLIENT_IN_USE: Http client to be used for communication. Allowed values are,
             // MUTUAL_HTTP_CLIENT or OAUTH_HTTP_CLIENT
-            buildConfigField "String", "HTTP_CLIENT_IN_USE", "\"OAUTH_HTTP_CLIENT\""
+            def httpClientInUse = System.getenv("HTTP_CLIENT_IN_USE") != null ? System.getenv("HTTP_CLIENT_IN_USE") : "MUTUAL_HTTP_CLIENT"
+            buildConfigField "String", "HTTP_CLIENT_IN_USE", '\"' + httpClientInUse + '\"'
             // DEFAULT_TIME_OUT: Default connection time out when connecting to the backend
             buildConfigField "int", "DEFAULT_TIME_OUT", "60000"
             // TRUSTSTORE_PASSWORD: Password of the trust store to be used in SSL. BKS truststore
@@ -133,7 +154,8 @@ android {
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
             // to make the device use scep base authentication default
-            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
+            def isEnrollmentSCEP = System.getenv("IS_SCEP_ENROLLMENT") ?: "true"
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", isEnrollmentSCEP
             debuggable true
         }
         debug {
@@ -142,10 +164,12 @@ android {
             buildConfigField "boolean", "DEBUG_MODE_ENABLED", "true"
             // AUTHENTICATOR_IN_USE: Type of authenticator to be used when authenticating with
             // server. Allowed values by default are OAUTH_AUTHENTICATOR or MUTUAL_SSL_AUTHENTICATOR
-            buildConfigField "String", "AUTHENTICATOR_IN_USE", "\"OAUTH_AUTHENTICATOR\""
+            def authenticatorInUse = System.getenv("AUTHENTICATOR_IN_USE") != null ? System.getenv("AUTHENTICATOR_IN_USE") : "MUTUAL_SSL_AUTHENTICATOR"
+            buildConfigField "String", "AUTHENTICATOR_IN_USE", '\"' + authenticatorInUse + '\"'
             // HTTP_CLIENT_IN_USE: Http client to be used for communication. Allowed values are,
             // MUTUAL_HTTP_CLIENT or OAUTH_HTTP_CLIENT
-            buildConfigField "String", "HTTP_CLIENT_IN_USE", "\"OAUTH_HTTP_CLIENT\""
+            def httpClientInUse = System.getenv("HTTP_CLIENT_IN_USE") != null ? System.getenv("HTTP_CLIENT_IN_USE") : "MUTUAL_HTTP_CLIENT"
+            buildConfigField "String", "HTTP_CLIENT_IN_USE", '\"' + httpClientInUse + '\"'
             // DEFAULT_TIME_OUT: Default connection time out when connecting to the backend
             buildConfigField "int", "DEFAULT_TIME_OUT", "60000"
             // TRUSTSTORE_PASSWORD: Password of the trust store to be used in SSL. BKS truststore
@@ -165,7 +189,8 @@ android {
             // be altered.
             buildConfigField "String", "APPLICATION_PACKAGE", "\"io.entgra.iot.agent\""
             // to make the device use scep base authentication default
-            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", "true"
+            def isEnrollmentSCEP = System.getenv("IS_SCEP_ENROLLMENT") ?: "true"
+            buildConfigField "boolean", "TRUSTSTORE_WITH_SCEP", isEnrollmentSCEP
         }
     }
     compileOptions {
