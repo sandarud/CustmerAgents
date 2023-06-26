@@ -321,7 +321,8 @@ public class AgentForegroundService extends Service {
     }
 
     public void unregisterOnAccountsUpdateListenerMethod() {
-        AccountManager.get(this).removeOnAccountsUpdatedListener(null);
+        AccountManager accountManager = AccountManager.get(this);
+        accountManager.removeOnAccountsUpdatedListener(onAccountsUpdateListener);
         Log.i(TAG, "Unregister the OnAccountsUpdateListener");
     }
 
