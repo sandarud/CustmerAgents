@@ -3190,7 +3190,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     public void displayNotification(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         try {
-            Toast.makeText(context,"Omanager",Toast.LENGTH_LONG).show();
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
