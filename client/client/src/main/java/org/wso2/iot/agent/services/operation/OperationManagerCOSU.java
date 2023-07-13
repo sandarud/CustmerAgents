@@ -822,7 +822,6 @@ public class OperationManagerCOSU extends OperationManager {
     @Override
     public void displayNotification(org.wso2.iot.agent.beans.Operation operation) throws AndroidAgentException {
         try {
-            Toast.makeText(context,"COSU",Toast.LENGTH_LONG).show();
             operation.setStatus(Constants.OPERATION_VALUE_PROGRESS);
             operation.setOperationResponse(notificationService.buildResponse(Notification.Status.RECEIVED));
             getResultBuilder().build(operation);
