@@ -933,14 +933,14 @@ public class OperationManagerDeviceOwner extends OperationManager {
     }
 
     @Override
-    public void addGoogleAccount(Operation operation)  {
+    public void addGoogleAccount(Operation operation) {
         if (Preference.getBoolean(getContext(),
                 Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
-            if (googleAccRem(context)) {
+            if (googleAccRemove(context)) {
                 try {
                     addGoogleAcc(operation);
                 } catch (AndroidAgentException e) {
-                    Log.e(TAG,"Account creation failed"+e);
+                    Log.e(TAG, "Account creation failed" + e);
                 }
             } else {
                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
@@ -951,12 +951,12 @@ public class OperationManagerDeviceOwner extends OperationManager {
             try {
                 addGoogleAcc(operation);
             } catch (AndroidAgentException e) {
-                Log.e(TAG,"Account creation failed"+e);
+                Log.e(TAG, "Account creation failed" + e);
             }
         }
     }
 
-    public static boolean googleAccRem(Context context) {
+    public static boolean googleAccRemove(Context context) {
         AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
         Account[] accounts = AccountManager.get(context).getAccounts();
         Boolean isRemoved;
@@ -967,17 +967,17 @@ public class OperationManagerDeviceOwner extends OperationManager {
                         try {
                             Bundle bundle = accountManager.removeAccount(account, null, null, null).getResult();
                             isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
-                            Log.e(TAG, "Account removed :"+isRemoved);
-                            Preference.putBoolean(context,Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED,false);
+                            Log.e(TAG, "Account removed :" + isRemoved);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, false);
                             return isRemoved;
                         } catch (OperationCanceledException e) {
-                            Log.e(TAG, "Account remove failed"+e);
+                            Log.e(TAG, "Account remove failed" + e);
                             return false;
                         } catch (IOException e) {
-                            Log.e(TAG, "Account remove failed"+e);
+                            Log.e(TAG, "Account remove failed" + e);
                             return false;
                         } catch (AuthenticatorException e) {
-                            Log.e(TAG, "Account remove failed"+e);
+                            Log.e(TAG, "Account remove failed" + e);
                             return false;
                         }
                     }

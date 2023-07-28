@@ -2086,18 +2086,4 @@ public class CommonUtils {
             return Constants.MSSL_SCEP_ENDPOINT;
         }
     }
-    public static void googleAccRem(Context context) {
-        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
-        Account[] accounts = AccountManager.get(context).getAccounts();
-        if (accounts != null) {
-            for (Account account : accounts) {
-                if (account.type.equals("com.google.work")) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-                        Log.e(TAG, "removeAccounttttttttttttttttttttt");
-                        accountManager.removeAccount(account, null, null, null);
-                    }
-                }
-            }
-        }
-    }
 }
