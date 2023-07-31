@@ -63,7 +63,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     public static final String TAG = OptimizedLocationService.class.getSimpleName();
     private static final int CHUCK_THRESHOLD = 200;
-    private static final int CHUCK_SIZE = 50;
+    private static final int CHUCK_SIZE = 200;
     private static boolean CHUNK_STARTED = false;
     private final LocationServiceBinder binder = new LocationServiceBinder();
     private boolean isLocationManagerUpdatingLocation;
@@ -207,7 +207,8 @@ public class OptimizedLocationService extends Service implements LocationListene
                 criteria.setVerticalAccuracy(Criteria.ACCURACY_HIGH);
 
                 long gpsFreqInMillis = Preference.getInt(this, Constants.LOCATION_PUBLISH_FREQUENCY);
-                locationManager.requestLocationUpdates(gpsFreqInMillis, GPS_FREQ_IN_DISTANCE, criteria, this, null);
+                long gpsFreqInSecs = gpsFreqInMillis*1000;
+                locationManager.requestLocationUpdates(gpsFreqInSecs, GPS_FREQ_IN_DISTANCE, criteria, this, null);
 
             } catch (IllegalArgumentException e) {
                 Log.e(TAG, e.getLocalizedMessage());
@@ -330,14 +331,14 @@ public class OptimizedLocationService extends Service implements LocationListene
         long age = getLocationAge(location);
         if (previousLocation != null){
             double distance = previousLocation.distanceTo(location);
-            if (distance >= 50){
+            if (distance >= 500){
                 Log.i(TAG, "Distance is greater that 50, speed " + location.getSpeed());
                 previousLocation = location;
                 return false;
             }
         }
         previousLocation = location;
-        if (location.getSpeed() == 0){
+        if (location.getSpeed() <= 0.1){
             // not moving
             return false;
         }
