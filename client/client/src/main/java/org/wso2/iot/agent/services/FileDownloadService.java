@@ -100,14 +100,19 @@ public class FileDownloadService extends IntentService {
     private void downloadFile(Operation operation) throws AndroidAgentException {
         String fileName = null;
         validateOperation(operation);
+        String userName = null;
+        String password = null;
         try {
             JSONObject inputData = new JSONObject(operation.getPayLoad().toString());
             final String fileURL = inputData.getString(Constants.FileTransfer.FILE_URL);
-            final String userName = inputData.getString(Constants.FileTransfer.USER_NAME);
-            final String password = inputData.getString(Constants.FileTransfer.PASSWORD);
             final String location = inputData.getString(Constants.FileTransfer.FILE_LOCATION);
+            if (inputData.has(Constants.FileTransfer.USER_NAME)) {
+                userName = inputData.getString(Constants.FileTransfer.USER_NAME);
+                password = inputData.getString(Constants.FileTransfer.PASSWORD);
+            }
             String savingLocation = getSavingLocation(operation, location);
             if (fileURL.startsWith(Constants.FileTransfer.HTTP)) {
+                Log.i(TAG,"File download Using HTTP Client");
                 downloadFileUsingHTTPClient(operation, fileURL, userName, password,
                         savingLocation);
             } else {
@@ -211,7 +216,9 @@ public class FileDownloadService extends IntentService {
     private void downloadFileUsingHTTPClient(Operation operation, String url,
                                              String userName, String password,
                                              String savingLocation) throws AndroidAgentException {
-        checkHTTPAuthentication(userName, password);
+        if (userName != null) {
+            checkHTTPAuthentication(userName, password);
+        }
         InputStream inputStream = null;
         DataInputStream dataInputStream = null;
         FileOutputStream fileOutputStream = null;
@@ -228,7 +235,7 @@ public class FileDownloadService extends IntentService {
                 fileOutputStream.write(buffer, 0, length);
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            operation.setOperationResponse("File uploaded to the device successfully ( " + fileName + " ).");
+            operation.setOperationResponse("File downloaded to the device successfully ( " + fileName + " ).");
         } catch (IOException e) {
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
         } finally {
@@ -310,7 +317,7 @@ public class FileDownloadService extends IntentService {
                 bufferedOutputStream.write(buffer, 0, readCount);
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            operation.setOperationResponse("File uploaded to the device successfully ( " + fileName + " ).");
+            operation.setOperationResponse("File downloaded to the device successfully ( " + fileName + " ).");
         } catch (IOException | JSchException | SftpException e) {
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
         } finally {
