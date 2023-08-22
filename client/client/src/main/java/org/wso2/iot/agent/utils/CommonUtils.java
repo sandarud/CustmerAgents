@@ -196,6 +196,7 @@ public class CommonUtils {
 
         EndPointInfo endPointInfo = new EndPointInfo();
         endPointInfo.setEndPoint(endpoint);
+        Log.d("PUBLISH_LOCATION", endpoint);
         endPointInfo.setHttpMethod(methodType);
         if (requestParams != null) {
             endPointInfo.setRequestParams(requestParams);

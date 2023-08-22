@@ -35,6 +35,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.SystemClock;
 import android.util.Log;
+import android.widget.Toast;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -54,6 +55,7 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -136,21 +138,39 @@ public class OptimizedLocationService extends Service implements LocationListene
             if (result != null && Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
                 Preference.removePreference(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA);
                 Log.i(TAG, "Continuous location publish successful");
+                Log.i("PUBLISH_LOCATION", "Continuous location publish successful");
             } else {
                 Log.e(TAG, "Continuous location publish error" + result);
+                Log.e("PUBLISH_LOCATION", "Continuous location publish error" + result);
             }
         } else if (requestCode == Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE) {
             if (result != null && Constants.Status.SUCCESSFUL.equals(result.get(Constants.STATUS))) {
                 try {
-                    removeChuck();
+                    JSONArray oldLocationsArray = new JSONArray(
+                            Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
+                    if (oldLocationsArray.length() > CHUCK_THRESHOLD) {
+                        Log.i(TAG, "more chunks to send");
+                        Log.i("PUBLISH_LOCATION", "more chunks to send");
+                        sendChunk();
+                    } else {
+                        CHUNK_STARTED = false;
+                    }
                 } catch (JSONException e) {
                     CHUNK_STARTED = false;
                     Log.i(TAG, "Chuck location publish remove error");
+                    Log.i("PUBLISH_LOCATION", "Chuck location publish remove error");
                 }
+
                 Log.i(TAG, "Chuck location publish successful");
+                Log.i("PUBLISH_LOCATION", "Chuck location publish successful");
+            } else if (result != null && Constants.Status.INTERNAL_SERVER_ERROR.equals(result.get(Constants.STATUS))) {
+                CHUNK_STARTED = false;
+                Log.e(TAG, "Chuck location publish error 500 " + result);
+                Log.e("PUBLISH_LOCATION", "Chuck location publish error 500 " + result);
             } else {
                 CHUNK_STARTED = false;
                 Log.e(TAG, "Chuck location publish error" + result);
+                Log.e("PUBLISH_LOCATION", "Chuck location publish error" + result);
             }
         }
     }
@@ -208,6 +228,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
                 long gpsFreqInMillis = Preference.getInt(this, Constants.LOCATION_PUBLISH_FREQUENCY);
                 long gpsFreqInSecs = gpsFreqInMillis*1000;
+//                locationManager.requestLocationUpdates(gpsFreqInSecs, GPS_FREQ_IN_DISTANCE, criteria, this, null);
                 locationManager.requestLocationUpdates(gpsFreqInSecs, GPS_FREQ_IN_DISTANCE, criteria, this, null);
 
             } catch (IllegalArgumentException e) {
@@ -232,7 +253,7 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     @Override
     public void onLocationChanged(final Location pCurrentLocation) {
-        Log.i(TAG, "Lat:" + pCurrentLocation.getLatitude() + " Long:" + pCurrentLocation.getLongitude());
+        Log.i("LOCATION_TRACKING_LOG/" + TAG, "Lat:" + pCurrentLocation.getLatitude() + " Long:" + pCurrentLocation.getLongitude());
         //Add new location to filter method
         filterCurrentLocation(pCurrentLocation);
 
@@ -328,17 +349,25 @@ public class OptimizedLocationService extends Service implements LocationListene
 
     private boolean filterCurrentLocation(Location location) {
 
+        Log.d("PUBLISH_LOCATION", "PUBLISH_LOCATION");
+
         long age = getLocationAge(location);
+        Log.i(TAG, "Location new");
         if (previousLocation != null){
+            Log.d("PUBLISH_LOCATION", "previousLocation");
             double distance = previousLocation.distanceTo(location);
-            if (distance >= 500){
+            if (distance >= 600){
+                Log.d("PUBLISH_LOCATION", "distance >= 500: " + distance );
                 Log.i(TAG, "Distance is greater that 50, speed " + location.getSpeed());
                 previousLocation = location;
                 return false;
             }
         }
+        Toast.makeText(OptimizedLocationService.this, "Speed: " + location.getSpeed(), Toast.LENGTH_LONG).show();
+
+        Log.d("PUBLISH_LOCATION", "Speed: " + location.getSpeed());
         previousLocation = location;
-        if (location.getSpeed() <= 0.1){
+        if (location.getSpeed() <= 0.5){
             // not moving
             return false;
         }
@@ -359,7 +388,6 @@ public class OptimizedLocationService extends Service implements LocationListene
         float speed;
         long locationTimeInMillis = location.getElapsedRealtimeNanos() / 1000000;
         long elapsedTimeInMillis = locationTimeInMillis - runStartTimeInMillis;
-
         if (currentSpeed == 0.0f) {
             //meters per second
             speed = 3.0f;
@@ -400,6 +428,7 @@ public class OptimizedLocationService extends Service implements LocationListene
         String url =
                 CommonUtils.getServerURL(this) + Constants.DEVICE_LOCATION_ENDPOINT + CommonUtils.getDeviceId(this);
         try {
+            Log.d("PUBLISH_LOCATION", "Trying..");
             currentLocation.put(Constants.LocationInfo.DEVICE_LOCATION_TIME_STAMP, System.currentTimeMillis());
             currentLocation.put(Constants.LocationInfo.LATITUDE, predictedLocation.getLatitude());
             currentLocation.put(Constants.LocationInfo.LONGITUDE, predictedLocation.getLongitude());
@@ -416,18 +445,28 @@ public class OptimizedLocationService extends Service implements LocationListene
             locationDataPayload.put(Constants.LocationInfo.LOCATIONS, oldLocationsArray);
             Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, oldLocationsArray.toString());
             Log.i(TAG, "Points size " + oldLocationsArray.length());
+            Log.d("PUBLISH_LOCATION", "Points: " + oldLocationsArray.length());
             if (oldLocationsArray.length() >= 30 && (oldLocationsArray.length() % 10 == 0) && !CHUNK_STARTED) {
-                if (oldLocationsArray.length() >= CHUCK_THRESHOLD) { // start batch mode
-                    CHUNK_STARTED = true;
-                    sendChunk();
-                    Log.i(TAG, "locations published batch mode. Points size:" + oldLocationsArray.length());
+                Log.d("PUBLISH_LOCATION", "if..");
+                if(CommonUtils.isNetworkAvailable(this)) {
+                    Log.d("PUBLISH_LOCATION", String.valueOf(CommonUtils.isNetworkAvailable(this)));
+                    Log.d("PUBLISH_LOCATION", locationDataPayload.toString());
+
+                    if (oldLocationsArray.length() >= CHUCK_THRESHOLD) { // start batch mode
+                        CHUNK_STARTED = true;
+                        Log.i("LOCATION_TRACKING_LOG/" + TAG, "Batch mode locations publishing");
+                        sendChunk();
+                        Log.i(TAG, "locations published batch mode. Points size:" + oldLocationsArray.length());
+                    } else {
+                        CHUNK_STARTED = false;
+                        Log.i("LOCATION_TRACKING_LOG/" + TAG, "Single location publishing");
+                        CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
+                                locationDataPayload.toString(), OptimizedLocationService.this,
+                                Constants.DEVICE_LOCATION_REQUEST_CODE);
+                        Log.i(TAG, "locations published");
+                    }
                 } else {
-                    CHUNK_STARTED = false;
-                    Log.i("LOCATION_TRACKING_LOG/" + TAG, "Single location publishing");
-                    CommonUtils.callSecuredAPI(this, url, org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS.PUT,
-                            locationDataPayload.toString(), OptimizedLocationService.this,
-                            Constants.DEVICE_LOCATION_REQUEST_CODE);
-                    Log.i(TAG, "locations published");
+                    Log.i(TAG, "Network connection not available");
                 }
             }
         } catch (JSONException e) {
@@ -450,7 +489,10 @@ public class OptimizedLocationService extends Service implements LocationListene
         locationDataPayload.put(Constants.OPERATION_ID, Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE); // This has no use
         JSONArray payloadArray = new JSONArray();
         for (int i = 0; i < CHUCK_SIZE; i++) {
-            payloadArray.put(oldLocationsArray.get(i));
+            payloadArray.put(oldLocationsArray.get(0));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                oldLocationsArray.remove(0);
+            }
         }
         locationDataPayload.put(Constants.LocationInfo.LOCATIONS, payloadArray);
         Log.i(TAG, "sending chuck out of " + oldLocationsArray.length());
@@ -458,28 +500,6 @@ public class OptimizedLocationService extends Service implements LocationListene
                 locationDataPayload.toString(), OptimizedLocationService.this,
                 Constants.DEVICE_LOCATION_CHUNK_REQUEST_CODE);
     }
-
-    private void removeChuck() throws JSONException {
-        JSONArray oldLocationsArray = new JSONArray(
-                Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
-        for (int i = 0; i < CHUCK_SIZE; i++) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                oldLocationsArray.remove(i);
-            }
-        }
-        Log.i(TAG, "chunk removed");
-        Preference.putString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA, oldLocationsArray.toString());
-
-        oldLocationsArray = new JSONArray(
-                Preference.getString(this, Constants.PreferenceFlag.DEVICE_LOCATION_DATA));
-        if (oldLocationsArray.length() > CHUCK_THRESHOLD) {
-            Log.i(TAG, "more chunks to send");
-            sendChunk();
-        } else {
-            CHUNK_STARTED = false;
-        }
-    }
-
 
     private void checkTransition(JSONArray previousLocationsList) {
         try {
