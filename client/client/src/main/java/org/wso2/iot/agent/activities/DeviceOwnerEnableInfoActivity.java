@@ -69,7 +69,6 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
                     if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
                         CommonUtils.checkFirewallRequirement(DeviceOwnerEnableInfoActivity.this);
                         CommonUtils.generateLockResetToken(DeviceOwnerEnableInfoActivity.this);
-                        enableActivity();
                         Intent intent = new Intent();
                         intent.putExtra(Constants.IS_DEVICE_OWNER_ENABLED, true);
                         setResult(RESULT_OK, intent);
@@ -135,6 +134,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         super.onDestroy();
         if (timer != null) {
             timer.cancel();
+            ownerCheckTimer.cancel();
         }
     }
 }
