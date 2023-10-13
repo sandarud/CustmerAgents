@@ -81,10 +81,10 @@ public class Constants {
 	public final static String CONTENT_TYPE_APPLICATION_JSON = "application/json";
 	public final static String SCOPE = "scope";
 	public final static String SCOPES = "default appm:read" +
-			" and:devices:enroll and:devices:disenroll" +
-			" and:conf:view and:conf:manage and:enterprise:modify" +
-			" and:ops:location am:store:app:view am:store:app:sub:install am:store:app:sub:uninstall" +
-			" um:users:update";
+			" perm:android:enroll perm:android:disenroll" +
+			" perm:android:view-configuration perm:android:manage-configuration perm:enterprise:modify" +
+			" perm:android:location perm:app:store:view perm:app:subscription:install perm:app:subscription:uninstall" +
+			" perm:users:update";
 
 
 	public final static String PREF_KEY_QR_ENROLL_TOKEN_TYPE = "PREF_KEY_QR_ENROLL_TOKEN_TYPE";
