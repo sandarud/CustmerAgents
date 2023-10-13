@@ -135,6 +135,7 @@ public class DeviceOwnerEnableInfoActivity extends AppCompatActivity {
         super.onDestroy();
         if (timer != null) {
             timer.cancel();
+            ownerCheckTimer.cancel();
         }
     }
 }
