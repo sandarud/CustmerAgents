@@ -112,6 +112,7 @@ public class Constants {
     public static final String APP_REMOVED_ACTION = "android.intent.action.PACKAGE_REMOVED";
     public static final String APP_REPLACED_ACTION = "android.intent.action.PACKAGE_REPLACED";
     public static final String APP_DATA_CLEARED_ACTION = "android.intent.action.PACKAGE_DATA_CLEARED";
+    public static final String CLOSE_ACTION = "CLOSE";
     public static final String APP_SCHEME = "package";
     public static final String COLON = ":";
     public static final String OWNERSHIP_BYOD = "BYOD";

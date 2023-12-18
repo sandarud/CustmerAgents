@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.IBinder;
 
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.RingActivity;
@@ -32,8 +33,7 @@ public class HighPriorityNotificationService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        Notification notification = buildNotification();
-        startForeground(1, notification);
+        buildNotification();
 
         // This is done to close system dialogs such as fully open notification panels blocking the
         // ring UI. The intent ACTION_CLOSE_SYSTEM_DIALOGS is deprecated in Android 12, removed in 13.
@@ -52,11 +52,12 @@ public class HighPriorityNotificationService extends Service {
         return START_NOT_STICKY;
     }
 
-    private Notification buildNotification() {
+    private void buildNotification() {
         Intent fullScreenIntent = new Intent(this, RingActivity.class);
         fullScreenIntent.putExtra(Constants.INTENT_EXTRA_TYPE, Constants.INTENT_EXTRA_RING);
         fullScreenIntent.putExtra(Constants.INTENT_EXTRA_MESSAGE_TEXT, this.getResources().getString(R.string.dialog_device_ringing));
         fullScreenIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        fullScreenIntent.setAction(Constants.CLOSE_ACTION);
         PendingIntent fullScreenPendingIntent;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             fullScreenPendingIntent = PendingIntent.getActivity(this, 0,
@@ -96,6 +97,7 @@ public class HighPriorityNotificationService extends Service {
                 notificationManager.createNotificationChannel(notificationChannel);
             }
         }
-        return notificationBuilder.build();
+        NotificationManagerCompat manager = NotificationManagerCompat.from(this);
+        manager.notify(1, notificationBuilder.build());
     }
 }
