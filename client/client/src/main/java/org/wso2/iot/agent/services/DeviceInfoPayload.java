@@ -49,6 +49,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.BuildConfig;
+import org.wso2.iot.agent.api.CustomDeviceInfo;
 import org.wso2.iot.agent.api.DeviceInfo;
 import org.wso2.iot.agent.api.DeviceState;
 import org.wso2.iot.agent.api.RootChecker;
@@ -76,6 +77,7 @@ public class DeviceInfoPayload {
     private static final String TAG = DeviceInfoPayload.class.getName();
 
     private DeviceInfo deviceInfo;
+    private CustomDeviceInfo customDeviceInfo;
     private Device device;
     private final Context context;
     private final ObjectMapper mapper;
@@ -87,6 +89,7 @@ public class DeviceInfoPayload {
     public DeviceInfoPayload(Context context) {
         this.context = context.getApplicationContext();
         deviceInfo = new DeviceInfo(context);
+        customDeviceInfo = new CustomDeviceInfo();
         mapper = new ObjectMapper();
         registrationId = Preference.getString(context, Constants.FCM_REG_ID);
         phoneState = new DeviceState(context);
@@ -780,6 +783,30 @@ public class DeviceInfoPayload {
                 property = new Device.Property();
                 property.setName(Constants.Device.TIME_LAST_REBOOT);
                 property.setValue(String.valueOf(time));
+                properties.add(property);
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+            try {
+                property = new Device.Property();
+                property.setName(Constants.Device.CUSTOM_FIRMWARE_KEY);
+                property.setValue(customDeviceInfo.getFirmwareVersion(context));
+                properties.add(property);
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+            try {
+                property = new Device.Property();
+                property.setName(Constants.Device.CUSTOM_FIRMWARE_SYSTEM_KEY);
+                property.setValue(customDeviceInfo.getFirmwareSystemVersion());
+                properties.add(property);
+            } catch (SecurityException e) {
+                Log.w(TAG, e.getMessage(), e);
+            }
+            try {
+                property = new Device.Property();
+                property.setName(Constants.Device.CUSTOM_FIRMWARE_APP_KEY);
+                property.setValue(customDeviceInfo.getFirmwareAppVersion());
                 properties.add(property);
             } catch (SecurityException e) {
                 Log.w(TAG, e.getMessage(), e);

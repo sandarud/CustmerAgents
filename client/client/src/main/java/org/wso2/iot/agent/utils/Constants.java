@@ -801,6 +801,9 @@ public class Constants {
         public static final String TIME_SINCE_LAST_REBOOT = "TIME_SINCE_LAST_REBOOT";
         public static final String TIME_LAST_REBOOT = "TIME_LAST_REBOOT";
 
+        public static final String CUSTOM_FIRMWARE_KEY = "FIRMWARE_VERSION";
+        public static final String CUSTOM_FIRMWARE_SYSTEM_KEY = "FIRMWARE_SYSTEM_VERSION";
+        public static final String CUSTOM_FIRMWARE_APP_KEY = "FIRMWARE_APP_VERSION";
 
         private Device() {
             throw new AssertionError();
