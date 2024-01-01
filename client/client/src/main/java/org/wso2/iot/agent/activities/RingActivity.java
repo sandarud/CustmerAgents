@@ -41,6 +41,7 @@ import android.widget.TextView;
 
 import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
 
 import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
@@ -109,6 +110,9 @@ public class RingActivity extends AppCompatActivity {
         }
         if (extras != null) {
             extras.containsKey(Constants.INTENT_EXTRA_OPERATION_ID);
+        }
+        if (getIntent().getAction() != null && getIntent().getAction().equals(Constants.CLOSE_ACTION)) {
+            NotificationManagerCompat.from(this).cancel(1);
         }
         txtMessageTitle.setText(messageTitle);
         txtMessage.setText(messageText);
