@@ -19,6 +19,7 @@ package org.wso2.iot.agent.services.operation.util;
 
 import android.content.Context;
 
+import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.ComplianceFeature;
 import org.wso2.iot.agent.beans.Operation;
@@ -50,6 +51,11 @@ public class MockOperationManager extends OperationManager {
 
     @Override
     public void installAppBundle(Operation operation) {
+
+    }
+
+    @Override
+    protected void installApplication(JSONObject appData, Operation operation) throws AndroidAgentException {
 
     }
 
@@ -199,6 +205,16 @@ public class MockOperationManager extends OperationManager {
     }
     @Override
     public void disallowDefaultSIMChange(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
+    public void updateDefaultSIM(Operation operation) throws AndroidAgentException {
+
+    }
+
+    @Override
+    public void addGoogleAccount(Operation operation) throws AndroidAgentException {
 
     }
 }
