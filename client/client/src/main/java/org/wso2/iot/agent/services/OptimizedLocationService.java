@@ -363,8 +363,6 @@ public class OptimizedLocationService extends Service implements LocationListene
                 return false;
             }
         }
-        Toast.makeText(OptimizedLocationService.this, "Speed: " + location.getSpeed(), Toast.LENGTH_LONG).show();
-
         Log.d("PUBLISH_LOCATION", "Speed: " + location.getSpeed());
         previousLocation = location;
         if (location.getSpeed() <= 0.5){
