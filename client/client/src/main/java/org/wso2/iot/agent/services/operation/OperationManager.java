@@ -49,6 +49,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -3517,17 +3518,36 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
 
             WindowManager wmgr = (WindowManager) context.getSystemService(WINDOW_SERVICE);
-            Display display;
-            if (wmgr != null) {
-                display = wmgr.getDefaultDisplay();
+            int Measuredwidth = 0;
+            int Measuredheight = 0;
+            final Display display1 = wmgr.getDefaultDisplay();
+            Point outPoint = new Point();
+            if (Build.VERSION.SDK_INT >= 19) {
+                // include navigation bar
+                display1.getRealSize(outPoint);
             } else {
-                Log.e(TAG, "Window manager unavailable");
-                return;
+                // exclude navigation bar
+                display1.getSize(outPoint);
             }
-            Point size = new Point();
-            display.getSize(size);
-            x = Float.parseFloat(inputData.get("x").toString()) * (size.x + (size.x * Constants.X_COORDINATE_OFFSET));
-            y = Float.parseFloat(inputData.get("y").toString()) * (size.y + (size.y * Constants.Y_COORDINATE_OFFSET));
+            if (outPoint.y > outPoint.x) {
+                Measuredheight = outPoint.y;
+                Measuredwidth = outPoint.x;
+            } else {
+                Measuredheight = outPoint.x;
+                Measuredwidth = outPoint.y;
+            }
+            int width;
+            int height;
+            if (context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                width = Measuredheight;
+                height = Measuredwidth;
+            } else {
+                width = Measuredwidth;
+                height = Measuredheight;
+            }
+
+            x = (width * Float.parseFloat(inputData.get("x").toString()));
+            y = (height * Float.parseFloat(inputData.get("y").toString()));
 
             if (inputData.has("duration")) {
                 duration = Integer.parseInt(inputData.get("duration").toString());
