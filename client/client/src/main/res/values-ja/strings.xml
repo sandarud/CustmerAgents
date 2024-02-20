@@ -160,13 +160,6 @@
     <string name="no">いいえ</string>
     <string name="not_rooted">ルート化されていないデバイス</string>
     <string name="rooted">ルート化されたデバイス</string>
-    <string name="device_status_good_condition">良い状態</string>
-    <string name="device_status_dead">死んで</string>
-    <string name="device_status_over_voltage">過電圧</string>
-    <string name="device_status_failure">失敗</string>
-    <string name="device_status_wireless">無線</string>
-    <string name="device_status_unknown">未知</string>
-    <string name="device_status_usb">USB</string>
     <string name="device_status_cold">冷たい</string>
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->

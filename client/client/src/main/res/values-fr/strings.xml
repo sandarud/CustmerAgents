@@ -169,13 +169,6 @@
     <string name="no">Non</string>
     <string name="not_rooted">Périphérique non enraciné</string>
     <string name="rooted">Appareil enraciné</string>
-    <string name="device_status_good_condition">Bonne condition</string>
-    <string name="device_status_dead">Mort</string>
-    <string name="device_status_over_voltage">Surtension</string>
-    <string name="device_status_failure">Échec</string>
-    <string name="device_status_wireless">Sans fil</string>
-    <string name="device_status_unknown">Inconnu</string>
-    <string name="device_status_usb">USB</string>
     <string name="device_status_cold">Du froid</string>
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
