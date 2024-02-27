@@ -84,7 +84,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * With limitations introduced in Android O, it is mandatory to run a foreground service to
@@ -454,7 +456,11 @@ public class AgentForegroundService extends Service {
                 .PreferenceFlag.APP_ALTERNATE_INSTALL_OPERATION);
         AlternateAppInstaller.updateQueueOnAgentRestart(getApplicationContext());
         AlternateAppInstaller.restartQueue(getApplicationContext());
-
+        if (Preference.getStringSet(this, Constants.PreferenceFlag.DEFAULT_APP_LIST_STORED) == null) {
+            List<String> allInstalledAppsAtEnrollment = CommonUtils.getInstalledAppPackages(this);
+            Set<String> allApps = new HashSet<>(allInstalledAppsAtEnrollment);
+            Preference.putStringSet(this, Constants.PreferenceFlag.DEFAULT_APP_LIST_STORED, allApps);
+        }
         CommonUtils.startSCEP(this);
     }
 
