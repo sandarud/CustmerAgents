@@ -107,9 +107,11 @@ public class ApplicationUpdatesReceiver extends BroadcastReceiver {
                     && Preference.getBoolean(context, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY) &&
                     Preference.getStringSet(context, Constants.ALLOWED_APP_LIST) != null) {
                 Set<String> allowedAppList = new HashSet<>(Preference.getStringSet(context, Constants.ALLOWED_APP_LIST));
+                Set<String> defaultApps = Preference.getStringSet(context, Constants.PreferenceFlag.DEFAULT_APP_LIST_STORED);
                 String packageName = intent.getData().getEncodedSchemeSpecificPart();
                 if (packageName != null && !packageName.equals(Constants.AGENT_PACKAGE)
-                        && allowedAppList != null && !allowedAppList.contains(packageName)) {
+                        && allowedAppList != null && !allowedAppList.contains(packageName)
+                        && defaultApps != null && !defaultApps.contains(packageName)) {
                     ApplicationManager applicationManager = new ApplicationManager(context);
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context
                             .getSystemService(Context.DEVICE_POLICY_SERVICE);
