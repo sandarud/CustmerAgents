@@ -31,14 +31,11 @@ import android.util.Log;
 
 import androidx.core.content.ContextCompat;
 
-import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Power;
 import org.wso2.iot.agent.utils.Response;
 import org.wso2.iot.agent.utils.UnitConversionUtil;
 
 import java.io.File;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 
 /**
  * This class represents all the functionalities related to the retrieval of
@@ -60,6 +57,7 @@ public class DeviceState {
     private static String UNKNOWN;
     private static String WIRELESS;
     private static String USB;
+    private static String DOCK;
     private static String COLD;
 
     private final Context context;
@@ -79,15 +77,16 @@ public class DeviceState {
         if (externalMemoryAvailable()) {
             this.externalStorageDirectoryList = ContextCompat.getExternalFilesDirs(context, null);
         }
-        GOOD_CONDITION = context.getString(R.string.device_status_good_condition);
-        DEAD = context.getString(R.string.device_status_dead);
-        OVER_VOLTAGE = context.getString(R.string.device_status_over_voltage);
-        OVER_HEAT = context.getString(R.string.device_status_over_voltage);
-        FAILURE = context.getString(R.string.device_status_failure);
-        UNKNOWN = context.getString(R.string.device_status_unknown);
-        WIRELESS = context.getString(R.string.device_status_wireless);
-        USB = context.getString(R.string.device_status_usb);
-        COLD = context.getString(R.string.device_status_cold);
+        GOOD_CONDITION = "Good Condition";
+        DEAD = "Dead";
+        OVER_VOLTAGE = "Over Voltage";
+        OVER_HEAT = "Over Voltage";
+        FAILURE = "Failure";
+        UNKNOWN = "Unknown";
+        WIRELESS = "Wireless";
+        DOCK = "Dock";
+        USB = "USB";
+        COLD = "Cold";
     }
 
     /**
@@ -230,21 +229,25 @@ public class DeviceState {
         int plugState = 0;
         int healthState = 0;
         int temperature = 0;
+        int voltage = 0;
+        int status = 0;
 
         if (batteryIntent != null) {
             level = batteryIntent.getIntExtra(BatteryManager.EXTRA_LEVEL, DEFAULT_LEVEL);
             scale = batteryIntent.getIntExtra(BatteryManager.EXTRA_SCALE, DEFAULT_LEVEL);
             plugState = batteryIntent.getIntExtra(BatteryManager.EXTRA_PLUGGED, DEFAULT_LEVEL);
             healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_HEALTH, DEFAULT_LEVEL);
-            healthState = batteryIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, DEFAULT_LEVEL);
+            status = batteryIntent.getIntExtra(BatteryManager.EXTRA_STATUS, DEFAULT_LEVEL);
+            voltage = batteryIntent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, DEFAULT_LEVEL);
             temperature = batteryIntent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, DEFAULT_LEVEL);
         }
 
         power.setLevel(level);
         power.setScale(scale);
-        power.setPlugged(getPlugType(plugState));
+        power.setPlugged(getPlugType(status, plugState));
         power.setHealth(getHealth(healthState));
-        power.setVoltage(0);
+        power.setVoltage(voltage);
+        power.setStatus(getStatus(status));
         power.setTemperature(temperature/10);
         power.setCurrentAverage(5);
         return power;
@@ -253,11 +256,15 @@ public class DeviceState {
     /**
      * Conversion from plugged type int to String can be done through this method.
      *
+     * @param status Battery charging status
      * @param plugged integer representing the plugged type.
      * @return String representing the plugged type.
      */
-    private String getPlugType(int plugged) {
+    private String getPlugType(int status, int plugged) {
         String plugType = UNKNOWN;
+        if (status == BatteryManager.BATTERY_STATUS_DISCHARGING) {
+            return "Not Plugged";
+        }
         switch (plugged) {
             case BatteryManager.BATTERY_PLUGGED_AC:
                 plugType = AC;
@@ -267,6 +274,9 @@ public class DeviceState {
                 break;
             case BatteryManager.BATTERY_PLUGGED_WIRELESS:
                 plugType = WIRELESS;
+                break;
+            case BatteryManager.BATTERY_PLUGGED_DOCK:
+                plugType = DOCK;
                 break;
         }
         return plugType;
@@ -301,5 +311,27 @@ public class DeviceState {
                 break;
         }
         return healthString;
+    }
+
+    private String getStatus(int health) {
+        String batteryStatus = "Not Found";
+        switch (health) {
+            case BatteryManager.BATTERY_STATUS_UNKNOWN:
+                batteryStatus = UNKNOWN;
+                break;
+            case BatteryManager.BATTERY_STATUS_CHARGING:
+                batteryStatus = "Charging";
+                break;
+            case BatteryManager.BATTERY_STATUS_DISCHARGING:
+                batteryStatus = "Discharging";
+                break;
+            case BatteryManager.BATTERY_STATUS_NOT_CHARGING:
+                batteryStatus = "Not Charging";
+                break;
+            case BatteryManager.BATTERY_STATUS_FULL:
+                batteryStatus = "Full";
+                break;
+        }
+        return batteryStatus;
     }
 }
