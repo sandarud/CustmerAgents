@@ -34,6 +34,7 @@ import android.accounts.AuthenticatorException;
 import android.accounts.OperationCanceledException;
 import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
+import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
@@ -116,6 +117,7 @@ import org.wso2.iot.agent.activities.LockActivity;
 import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.activities.RingActivity;
 import org.wso2.iot.agent.activities.ScreenShareActivity;
+import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.activities.VideoActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.DeviceState;
@@ -193,6 +195,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
@@ -2899,45 +2903,75 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             resultBuilder.build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
-        if (isHardLockEnabled && Constants.SYSTEM_APP_ENABLED) {
-            if (message == null || message.isEmpty()) {
-                message = resources.getString(R.string.txt_lock_activity);
-            }
-            Preference.putBoolean(context, Constants.IS_LOCKED, true);
-            Preference.putString(context, Constants.LOCK_MESSAGE, message);
+        if (message.equals(Constants.PreferenceFlag.AGENT_RESTART_FLAG)
+                && (Constants.OWNERSHIP_COSU
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
+                || Constants.OWNERSHIP_FULLY_MANAGED
+                .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)))) {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Agent restarted successfully");
             resultBuilder.build(operation);
-            enableHardLock(message, operation);
-        } else if (isHardLockEnabled ){
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
-                if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
-                    // Setting Agent App to Lock Task mode
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
-                    }
-                    Preference.upsertStringSet(context,Constants.PreferenceFlag.DEVICE_LOCK_SET,
-                            Constants.Operation.DEVICE_LOCK);
-                    Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
-                    Intent lockIntent = new Intent(context, LockActivity.class);
-                    lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startActivity(lockIntent);
+            long delayMillis = 10000;
+            Timer timer = new Timer();
+            timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    restartAgentApp();
                 }
-            }
+            }, delayMillis);
         } else {
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            resultBuilder.build(operation);
-            devicePolicyManager.lockNow();
-            CommonUtils.displayNotification(context,
-                    R.drawable.ic_lock_white_24dp,
-                    context.getString(R.string.alert_message),
-                    message,
-                    null,
-                    Constants.LOCATION_DISABLED,
-                    Constants.DEVICE_LOCK_NOTIFICATION_ID);
+            if (isHardLockEnabled && Constants.SYSTEM_APP_ENABLED) {
+                if (message == null || message.isEmpty()) {
+                    message = resources.getString(R.string.txt_lock_activity);
+                }
+                Preference.putBoolean(context, Constants.IS_LOCKED, true);
+                Preference.putString(context, Constants.LOCK_MESSAGE, message);
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+                enableHardLock(message, operation);
+            } else if (isHardLockEnabled) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) {
+                    if (devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                        // Setting Agent App to Lock Task mode
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                            devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[]{Constants.AGENT_PACKAGE});
+                        }
+                        Preference.upsertStringSet(context, Constants.PreferenceFlag.DEVICE_LOCK_SET,
+                                Constants.Operation.DEVICE_LOCK);
+                        Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
+                        Intent lockIntent = new Intent(context, LockActivity.class);
+                        lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        context.startActivity(lockIntent);
+                    }
+                }
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                resultBuilder.build(operation);
+                devicePolicyManager.lockNow();
+                CommonUtils.displayNotification(context,
+                        R.drawable.ic_lock_white_24dp,
+                        context.getString(R.string.alert_message),
+                        message,
+                        null,
+                        Constants.LOCATION_DISABLED,
+                        Constants.DEVICE_LOCK_NOTIFICATION_ID);
+            }
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "Device locked");
+            }
         }
-        if (Constants.DEBUG_MODE_ENABLED) {
-            Log.d(TAG, "Device locked");
-        }
+    }
+
+    private void restartAgentApp() {
+        Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+        context.stopService(serviceIntent);
+
+        Intent mStartActivity = new Intent(context, SplashActivity.class);
+        int mPendingIntentId = 123456;
+        PendingIntent mPendingIntent = PendingIntent.getActivity(context, mPendingIntentId,    mStartActivity, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager mgr = (AlarmManager)context.getSystemService(Context.ALARM_SERVICE);
+        mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 5000, mPendingIntent);
+        System.exit(0);
     }
 
     private void enableHardLock(String message, Operation operation) {

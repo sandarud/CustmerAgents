@@ -1059,6 +1059,7 @@ public class Constants {
 
         public static final String APP_ALTERNATE_INSTALL_QUEUE = "APP_ALTERNATE_INSTALL_QUEUE";
         public static final String APP_ALTERNATE_INSTALL_OPERATION = "APP_ALTERNATE_INSTALL_OPERATION";
+        public static final String AGENT_RESTART_FLAG = "KILL_AGENT";
 
         private PreferenceFlag() {
             throw new AssertionError();
