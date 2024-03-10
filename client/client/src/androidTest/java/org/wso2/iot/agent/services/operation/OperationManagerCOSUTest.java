@@ -26,8 +26,12 @@ package org.wso2.iot.agent.services.operation;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
 import android.os.Build;
+import android.os.Bundle;
 import androidx.test.internal.runner.junit4.AndroidJUnit4ClassRunner;
 import androidx.test.platform.app.InstrumentationRegistry;
+import com.google.gson.JsonObject;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -67,14 +71,36 @@ public class OperationManagerCOSUTest {
 
     @Test
     public void updateDefaultSIM() throws AndroidAgentException {
-        operationManagerCOSU.updateDefaultSIM(new Operation());
-        assertEquals("updateDefaultSIM restriction not supported for COSU\n", outContent.toString());
+        operationManagerCOSU.updateDefaultSIM(operation);
+        assertEquals("updateDefaultSIM restriction not supported for COSU", operation.getOperationResponse());
     }
 
     @Test
     public void enterpriseWipe() {
         operationManagerCOSU.enterpriseWipe(operation);
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
-
     }
+
+    @Test
+    public void appConfigurationsTest() throws JSONException {
+        JSONObject payload = new JSONObject();
+        payload.put(Constants.AppRestriction.APP_IDENTIFIER, "com.example.app");
+        JSONObject restrictions = new JSONObject();
+        restrictions.put("key1", "value1");
+        restrictions.put("key2", "value2");
+        payload.put(Constants.AppRestriction.RESTRICTION_PAYLOAD, restrictions.toString());
+        operation.setPayLoad(payload.toString());
+        devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        Bundle expectedBundle = new Bundle();
+        expectedBundle.putString("key1", "value1");
+        expectedBundle.putString("key2", "value2");
+        try {
+            operationManagerCOSU.setApplicationRestriction(operation);
+        } catch (AndroidAgentException e) {
+            e.printStackTrace();
+        }
+        assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+    }
+
+
 }

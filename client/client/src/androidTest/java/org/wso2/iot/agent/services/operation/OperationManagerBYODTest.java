@@ -40,7 +40,6 @@ import static junit.framework.TestCase.assertEquals;
 
 @RunWith(AndroidJUnit4ClassRunner.class)
 public class OperationManagerBYODTest {
-    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
     OperationManagerBYOD operationManagerBYOD;
     Context context;
     Operation operation;
@@ -50,32 +49,39 @@ public class OperationManagerBYODTest {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         operationManagerBYOD = new OperationManagerBYOD(context);
         operation = new Operation();
-        System.setOut(new PrintStream(outContent));
     }
 
     @Test
     public void updateDefaultSIM() throws AndroidAgentException {
-        operationManagerBYOD.updateDefaultSIM(new Operation());
-        assertEquals("updateDefaultSIM restriction not supported for BYOD\n", outContent.toString());
+        operationManagerBYOD.updateDefaultSIM(operation);
+        assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
+        assertEquals("updateDefaultSIM restriction not supported for BYOD", operation.getOperationResponse());
     }
 
     @Test
     public void clearPassword() {
-        operationManagerBYOD.clearPassword(new Operation());
+        operationManagerBYOD.clearPassword(operation);
         assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
         assertEquals("Operation not supported.", operation.getOperationResponse());
     }
 
     @Test
     public void changeLockCode() {
-        operationManagerBYOD.changeLockCode(new Operation());
+        operationManagerBYOD.changeLockCode(operation);
         assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
         assertEquals("Operation not supported.", operation.getOperationResponse());
     }
 
     @Test
     public void enterpriseWipe() {
-        operationManagerBYOD.enterpriseWipe(new Operation());
+        operationManagerBYOD.enterpriseWipe(operation);
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+    }
+
+    @Test
+    public void appConfigurationsTest() {
+        operationManagerBYOD.setApplicationRestriction(operation);
+        assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+        assertEquals("App restrictions not supported for BYOD",operation.getOperationResponse());
     }
 }
