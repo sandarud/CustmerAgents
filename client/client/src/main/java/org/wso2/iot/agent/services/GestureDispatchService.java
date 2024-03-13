@@ -26,14 +26,20 @@ package org.wso2.iot.agent.services;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.GestureDescription;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Path;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 
 import androidx.annotation.RequiresApi;
 
+import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
+
+import java.util.Set;
 
 @RequiresApi(api = Build.VERSION_CODES.N)
 public class GestureDispatchService extends AccessibilityService {
@@ -42,6 +48,11 @@ public class GestureDispatchService extends AccessibilityService {
 
     private static AccessibilityService instance;
     Context context;
+    private static boolean wifiBlockedPackagesAvailable;
+    private static Set<String> wifiBlockedPackages;
+    private SharedPreferences sharedPreferences;
+    private SharedPreferences.OnSharedPreferenceChangeListener listener;
+    private WifiManager wifiManager;
 
     @Override
     protected void onServiceConnected() {
@@ -53,6 +64,24 @@ public class GestureDispatchService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        Log.d(TAG, "Current package: " + event.getPackageName());
+        if (wifiBlockedPackagesAvailable
+                && event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && event.getPackageName() != null
+                && wifiBlockedPackages.contains(event.getPackageName())
+                && CommonUtils.isDeviceOrProfileOwner(this)) {
+            Log.d(TAG, "Wifi blocking event for package: " + event.getPackageName());
+            WifiManager wifiManager = getWifiManager();
+            wifiManager.setWifiEnabled(false);
+        }
+    }
+
+    private WifiManager getWifiManager() {
+        if (wifiManager == null) {
+            wifiManager = (WifiManager) getApplicationContext().
+                    getSystemService(Context.WIFI_SERVICE);
+        }
+        return wifiManager;
     }
 
     @Override
@@ -69,6 +98,20 @@ public class GestureDispatchService extends AccessibilityService {
             Log.d(TAG, "Entgra IOT remote touch accessibility service has created");
         }
         instance = this;
+        // The onAccessibilityEvent method will get frequently and calling shared preferences
+        // will have a performance impact. Therefore the policy availability is listened.
+        sharedPreferences = this.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
+        // Register the listener
+        listener = (sharedPreferences, key) -> {
+            if (key.equals(Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES)) {
+                wifiBlockedPackages = Preference
+                        .getStringSet(instance.getBaseContext(), Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                if (wifiBlockedPackages != null) {
+                    wifiBlockedPackagesAvailable = wifiBlockedPackages.size() > 0;
+                }
+            }
+        };
+        sharedPreferences.registerOnSharedPreferenceChangeListener(listener);
     }
 
     public static void dismissNotificationShade() {
@@ -79,6 +122,12 @@ public class GestureDispatchService extends AccessibilityService {
         } catch (Exception e) {
             Log.e(TAG, "Error white trying to close system dialogs : " + e.getMessage() );
         }
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        sharedPreferences.unregisterOnSharedPreferenceChangeListener(listener);
     }
 
     /**
