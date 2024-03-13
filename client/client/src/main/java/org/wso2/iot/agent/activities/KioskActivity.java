@@ -1237,8 +1237,10 @@ public class KioskActivity extends Activity {
     private void provisionNetworkData() {
         if (kioskProfile != null) {
             if (kioskProfile.getDeviceGlobalConfigurations() != null) {
-                if (kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo()){
+                if (kioskProfile.getDeviceGlobalConfigurations().getIsAvailableDeviceInfo()) {
                     btnKioskDeviceInfo.setVisibility(View.VISIBLE);
+                } else {
+                    btnKioskDeviceInfo.setVisibility(View.GONE);
                 }
             }
         }
