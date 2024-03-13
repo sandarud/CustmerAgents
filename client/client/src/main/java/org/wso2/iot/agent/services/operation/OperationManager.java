@@ -197,10 +197,6 @@ import java.util.Set;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
-import static android.content.Context.INPUT_METHOD_SERVICE;
-import static android.content.Context.WINDOW_SERVICE;
-import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
-
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
     public static final String WIFI = "wifi";
@@ -573,6 +569,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     }
                     enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
                 }
+                /*
+                Todo: Implement Screen usage tracking
+                */
+                /*
                 if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
                     if (operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES) != null){
                         Preference.putBoolean(context,Constants.SCREEN_USAGE_TRACK_ENABLE,true);
@@ -580,12 +580,46 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES));
                     }
                 }
-
+                */
+                if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
+                    JSONArray meteredConnectionBlockPayload = operationData.
+                            getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
+                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
+                }
                 Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {
                 Log.e(TAG, "Invalid App usage policy");
             }
         }
+    }
+
+    private List<String> enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        List<String> unableToRestrictPackages = new ArrayList<>();
+        List<String> appListInPolicy = new ArrayList<>();
+        for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
+            JSONObject jsonobject = null;
+            try {
+                jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            } catch (JSONException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        if (devicePolicyManager != null) {
+            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    unableToRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, appListInPolicy);
+                    Log.i(TAG, "Restriction applied for metered connection" + appListInPolicy);
+                }
+            } catch (SecurityException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        Log.i(TAG, "Unable to block apps" + unableToRestrictPackages);
+        // Return the list of package names that could not be restricted
+        return unableToRestrictPackages;
     }
 
     private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
