@@ -223,6 +223,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.RUNTIME_PERMISSION_POLICY:
                     revokeRunTimePermissionPolicyOperation();
                     break;
+                case Constants.Operation.INPUT_METHODS:
+                    revokeBlockInput();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
@@ -393,10 +396,20 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
                     revokeEnterpriseFactoryResetProtection();
                     break;
+                case Constants.Operation.INPUT_METHODS:
+                    revokeBlockInput();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
             }
+        }
+    }
+
+    private void revokeBlockInput() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            CommonUtils.getDevicePolicyManager(context)
+                    .setPermittedInputMethods(CommonUtils.getComponentName(context), null);
         }
     }
 

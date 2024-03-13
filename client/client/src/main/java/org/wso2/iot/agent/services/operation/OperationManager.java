@@ -30,12 +30,9 @@ import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 import android.Manifest;
 import android.accounts.Account;
 import android.accounts.AccountManager;
-import android.accounts.AuthenticatorException;
-import android.accounts.OperationCanceledException;
 import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.KeyguardManager;
-import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
@@ -59,7 +56,6 @@ import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.ProxyInfo;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -80,10 +76,8 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
-import android.widget.Toast;
 
 import androidx.annotation.RequiresApi;
-import androidx.core.app.NotificationCompat;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -163,7 +157,6 @@ import org.wso2.iot.agent.services.PolicyOperationsMapper;
 import org.wso2.iot.agent.services.ResultPayload;
 import org.wso2.iot.agent.services.location.DeviceLocation;
 import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
-import org.wso2.iot.agent.services.operation.util.DownloadTaskCallback;
 import org.wso2.iot.agent.services.operation.util.FileDownloader;
 import org.wso2.iot.agent.services.screenshare.ScreenSharingService;
 import org.wso2.iot.agent.services.shell.RemoteShellExecutor;
@@ -196,10 +189,6 @@ import java.util.Map;
 import java.util.Set;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
-
-import static android.content.Context.INPUT_METHOD_SERVICE;
-import static android.content.Context.WINDOW_SERVICE;
-import static com.android.volley.DefaultRetryPolicy.DEFAULT_BACKOFF_MULT;
 
 public abstract class OperationManager implements APIResultCallBack, VersionBasedOperations {
 
@@ -1428,6 +1417,92 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Preference.putInt(context, Constants.FileTransfer.FILE_UPLOAD_ID, operation.getId());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_STATUS, operation.getStatus());
         Preference.putString(context, Constants.FileTransfer.FILE_UPLOAD_RESPONSE, operation.getOperationResponse());
+    }
+
+    public ComplianceFeature checkInputMethods(final Operation operation, ComplianceFeature policy) {
+        if (CommonUtils.isDeviceOrProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            JSONObject inputMethodData;
+            try {
+                inputMethodData = new JSONObject(operation.getPayLoad().toString());
+                if (!inputMethodData.isNull(Constants.InputMethod.BLOCK_TYPE)) {
+                    String blockType = inputMethodData.getString(Constants.InputMethod.BLOCK_TYPE);
+                    List<String> permittedInputMethods = CommonUtils.getDevicePolicyManager(context)
+                            .getPermittedInputMethods(CommonUtils.getComponentName(context));
+                    switch (blockType) {
+                        case Constants.InputMethod.BLOCK_TYPE_ALLOW_SYSTEM:
+                            // Calling with an empty list disables all but the system's own input methods
+                            if (permittedInputMethods != null && !permittedInputMethods.isEmpty()) {
+                                policy.setCompliance(false);
+                                return policy;
+                            }
+                            break;
+                        case Constants.InputMethod.BLOCK_TYPE_ALLOW_ALL:
+                            if (permittedInputMethods != null) {
+                                policy.setCompliance(false);
+                                return policy;
+                            }
+                            break;
+                        case Constants.InputMethod.BLOCK_TYPE_ALLOW_CUSTOM:
+                            String allowedPackages = inputMethodData.getString(Constants.InputMethod.BLOCKED_PACKAGES);
+                            String[] allowedPackagesList = allowedPackages.split(",");
+                            if (permittedInputMethods != null && !permittedInputMethods.isEmpty()) {
+                                for (String packageName : allowedPackagesList) {
+                                    if (!permittedInputMethods.contains(packageName.trim())) {
+                                        policy.setCompliance(false);
+                                        return policy;
+                                    }
+                                }
+                            }
+                            break;
+
+                    }
+                    ;
+                }
+            } catch (JSONException e) {
+                String msg = "Error in parsing device theme input method payload.";
+                Log.e(TAG, msg, e);
+            }
+        }
+        policy.setCompliance(true);
+        return policy;
+    }
+
+    void configureInputMethods(final Operation operation) {
+        if (CommonUtils.isDeviceOrProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            JSONObject inputMethodData;
+            try {
+                inputMethodData = new JSONObject(operation.getPayLoad().toString());
+                if (!inputMethodData.isNull(Constants.InputMethod.BLOCK_TYPE)) {
+                    // First remove all restrictions. This is equal to handling,
+                    // Constants.InputMethod.BLOCK_TYPE_ALLOW_ALL so not handling again in switch
+                    CommonUtils.getDevicePolicyManager(context)
+                            .setPermittedInputMethods(CommonUtils.getComponentName(context), null);
+                    String blockType = inputMethodData.getString(Constants.InputMethod.BLOCK_TYPE);
+                    switch (blockType) {
+                        case Constants.InputMethod.BLOCK_TYPE_ALLOW_SYSTEM:
+                            // Calling with an empty list disables all but the system's own input methods
+                            CommonUtils.getDevicePolicyManager(context)
+                                    .setPermittedInputMethods(CommonUtils.getComponentName(context), new ArrayList<>());
+                            break;
+                        case Constants.InputMethod.BLOCK_TYPE_ALLOW_CUSTOM:
+                            String blockedPackages = inputMethodData.getString(Constants.InputMethod.BLOCKED_PACKAGES);
+                            String[] packageList = blockedPackages.replace(" ","").split(",");
+                            CommonUtils.getDevicePolicyManager(context)
+                                    .setPermittedInputMethods(CommonUtils.getComponentName(context), Arrays.asList(packageList));
+                            break;
+
+                    }
+                    ;
+                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    resultBuilder.build(operation);
+                }
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing input method payload.");
+                getResultBuilder().build(operation);
+            }
+
+        }
     }
 
     /**

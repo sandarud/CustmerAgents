@@ -201,6 +201,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkDeviceThemeWallpaperPolicy(operation, policy);
             case Constants.Operation.DEVICE_THEME_AUDIO:
                 return operationManager.checkDeviceThemeAudioPolicy(operation, policy);
+            case Constants.Operation.INPUT_METHODS:
+                return operationManager.checkInputMethods(operation, policy);
             default:
                 Log.e(TAG,"Invalid operation code received");
                 policy.setCompliance(true);

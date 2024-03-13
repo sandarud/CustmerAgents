@@ -148,6 +148,9 @@ public class OperationProcessor {
                 case Constants.Operation.APN:
                     operationManager.configureAPN(operation);
                     break;
+                case Constants.Operation.INPUT_METHODS:
+                    operationManager.configureInputMethods(operation);
+                    break;
                 case Constants.Operation.GLOBAL_PROXY:
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                         operationManager.setRecommendedGlobalProxy(operation);

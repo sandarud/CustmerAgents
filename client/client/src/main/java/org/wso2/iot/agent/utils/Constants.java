@@ -120,7 +120,7 @@ public class Constants {
     public static final String OWNERSHIP_COSU = "COSU";
     public static final String WORK_PROFILE = "WORK_PROFILE";
     public static final String GOOGLE_ENTERPRISE = "GOOGLE_ENTERPRISE";
-    public static final String OWNERSHIP_FULLY_MANAGED= "FULLY_MANAGED";
+    public static final String OWNERSHIP_FULLY_MANAGED = "FULLY_MANAGED";
     public static final String OWNERSHIP_DEDICATED = "DEDICATED_DEVICE";
     public static final String IS_DEVICE_OWNER_ENABLED = "IS_DEVICE_OWNER_ENABLED";
     public static final String PENDING_APP_INSTALLATIONS = "PENDING_APP_INSTALLATIONS";
@@ -143,19 +143,19 @@ public class Constants {
     //Is user consent required for file upload from device to server
     public static final boolean REQUIRE_CONSENT_FOR_FILE_UPLOAD = BuildConfig.REQUIRE_CONSENT_FOR_FILE_UPLOAD;
     public static final int MAX_TOKEN_FAILURE_ATTEMPTS = 10;
-    public static final String RENAME_FILE="rename";
-    public static final String FILE_PATH="filePath";
-    public static final String SERVER_URL="serverurl";
-    public static final String USER_NAME="username";
-    public static final String PASSWORD="password";
-    public static final String SERVER_FILE="serverFile";
-    public static final String LOCAL_FILE="localFile";
+    public static final String RENAME_FILE = "rename";
+    public static final String FILE_PATH = "filePath";
+    public static final String SERVER_URL = "serverurl";
+    public static final String USER_NAME = "username";
+    public static final String PASSWORD = "password";
+    public static final String SERVER_FILE = "serverFile";
+    public static final String LOCAL_FILE = "localFile";
     public static final String CHANGED_DEVICE_NAME = "Device name changed";
     public static final String NEW_DEVICE_NAME = "Device name changed to ";
 
     // This is used to remove account
-    public static final String DEVICE_ACCOUNT_NAME="name";
-    public static final String DEVICE_ACCOUNT_TYPE="type";
+    public static final String DEVICE_ACCOUNT_NAME = "name";
+    public static final String DEVICE_ACCOUNT_TYPE = "type";
 
     // This is used to skip the license
     public static final boolean SKIP_LICENSE = BuildConfig.SKIP_LICENSE;
@@ -216,10 +216,10 @@ public class Constants {
     public static final String REGISTER_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String CONFIGURATION_ENDPOINT = SERVER_APP_ENDPOINT + "configuration/";
     public static final String DYNAMIC_CONFIG_ENDPOINT = "api/device-mgt-config/v1.0/configurations";
-//    public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
+    //    public static final String SCEP_ENDPOINT = "/api/scep-mgt/v" + SERVER_API_VERSION +
 //            "/certificates/scep/sign";
     public static final String SCEP_ENDPOINT = "/api/device-mgt/android/v" + SERVER_API_VERSION +
-                "/devices/certificate";
+            "/devices/certificate";
     public static final String MSSL_SCEP_ENDPOINT = "/api/device-mgt/android/mssl/v" + SERVER_API_VERSION +
             "/devices/certificate";
     public static final String OAUTH_ENDPOINT = "/token";
@@ -229,7 +229,7 @@ public class Constants {
     public static final String DEVICES_ENDPOINT = SERVER_APP_ENDPOINT + "devices/";
     public static final String DEVICE_LOCATION_ENDPOINT = "/api/device-mgt/android/mssl/v1.0/admin/devices/location/";
     public static final String NOTIFICATION_ENDPOINT = "/pending-operations";
-    public static final String OPERATIONS_ENDPOINT  = "/operations";
+    public static final String OPERATIONS_ENDPOINT = "/operations";
     public static final String GOOGLE_PLAY_APP_URI = "market://details?id=";
     public final static String API_APPLICATION_CONTEXT =
             "/api-application-registration";
@@ -488,12 +488,12 @@ public class Constants {
      * Operation IDs
      */
     public static final class Operation {
-        public static final String UPLOAD_SERVICE="UPLOAD_SERVICE";
-        public static final String CONNECT_FTP_SERVER="CONNECT_SERVER";
-        public static final String DOWNLOAD_SERVICE="DOWNLOAD_SERVICE";
-        public static final String RENAME_FILE="RENAME_FILE";
-        public static final String DELETE_FILE="DELETE_FILE_FROM_DEVICE";
-        public static final String FILE_SYSTEM_SERVICE="GET_FILE_SYSTEM";
+        public static final String UPLOAD_SERVICE = "UPLOAD_SERVICE";
+        public static final String CONNECT_FTP_SERVER = "CONNECT_SERVER";
+        public static final String DOWNLOAD_SERVICE = "DOWNLOAD_SERVICE";
+        public static final String RENAME_FILE = "RENAME_FILE";
+        public static final String DELETE_FILE = "DELETE_FILE_FROM_DEVICE";
+        public static final String FILE_SYSTEM_SERVICE = "GET_FILE_SYSTEM";
         public static final String FILE_DOWNLOAD = "FILE_UPLOAD_TO_THE_DEVICE";
         public static final String FILE_UPLOAD = "FILE_DOWNLOAD_FROM_THE_DEVICE";
         public static final String DEVICE_LOCK = "DEVICE_LOCK";
@@ -539,6 +539,7 @@ public class Constants {
         public static final String REBOOT = "REBOOT";
         public static final String VPN = "VPN";
         public static final String APN = "APN";
+        public static final String INPUT_METHODS = "INPUT_METHODS";
         public static final String EXECUTE_SHELL_COMMAND = "SHELL_COMMAND";
         public static final String DISALLOW_ADJUST_VOLUME = "DISALLOW_ADJUST_VOLUME";
         public static final String DISALLOW_CONFIG_BLUETOOTH = "DISALLOW_CONFIG_BLUETOOTH";
@@ -614,7 +615,7 @@ public class Constants {
         public static final String ENROLLMENT_APP_INSTALL = "ENROLLMENT_APP_INSTALL";
         public static final String PLAY_VIDEO = "PLAY_VIDEO";
         public static final String REMOTE_APP_CONFIG = "REMOTE_APP_CONFIG";
-        public static final String OPERATION_VALUE_COMPLETED= "COMPLETED";
+        public static final String OPERATION_VALUE_COMPLETED = "COMPLETED";
         public static final String OPERATION_VALUE_ERROR = "ERROR";
         public static final String DISALLOW_SET_WALLPAPER = "DISALLOW_SET_WALLPAPER";
         public static final String DISALLOW_SET_USER_ICON = "DISALLOW_SET_USER_ICON";
@@ -665,7 +666,7 @@ public class Constants {
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
 
         public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
-        public static final String LIVE_FEED="LIVE_FEED";
+        public static final String LIVE_FEED = "LIVE_FEED";
 
         public static final String SUSPEND_PACKAGES = "SUSPEND_PACKAGES";
 
@@ -889,6 +890,18 @@ public class Constants {
         }
     }
 
+    public static final class InputMethod {
+        public static final String BLOCK_TYPE = "type";
+        public static final String BLOCK_TYPE_ALLOW_ALL = "allowAll";
+        public static final String BLOCK_TYPE_ALLOW_SYSTEM = "allowSystem";
+        public static final String BLOCK_TYPE_ALLOW_CUSTOM = "allowCustom";
+        public static final String BLOCKED_PACKAGES = "packages";
+
+        private InputMethod() {
+            throw new AssertionError();
+        }
+    }
+
     public static final class WorkProfile {
         public static final String MESSAGE_FOR_UNINSTALLING_AGENT =
                 "When the work-profile is created, you can uninstall Agent in Personal Profile.";
@@ -931,10 +944,10 @@ public class Constants {
         public static final String SHARED_PREF_CONFIGURATION = "configuration";
         public static final String SHARED_PREF_FREQUENCY = "notifierFrequency";
         public static final String SHARED_PREF_GCM = "gcmSenderId";
-        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED= "isCustomDeviceNameRequired";
-        public static final String SHARED_PREF_DEVICE_NAME= "customDeviceName";
-        public static final String SHARED_PREF_CHANGED_DEVICE_NAME= "changedDeviceName";
-        public static final String SHARED_PREF_ENROLMENT_TIME= "enrolmentTime";
+        public static final String SHARED_PREF_DEVICE_NAME_REQUIRED = "isCustomDeviceNameRequired";
+        public static final String SHARED_PREF_DEVICE_NAME = "customDeviceName";
+        public static final String SHARED_PREF_CHANGED_DEVICE_NAME = "changedDeviceName";
+        public static final String SHARED_PREF_ENROLMENT_TIME = "enrolmentTime";
         public static final String SHARED_PREF_CONFIG_KEY = "name";
         public static final String SHARED_PREF_CONFIG_VALUE = "value";
         public static final String SHARED_PREF_EULA = "eula";
@@ -1002,9 +1015,9 @@ public class Constants {
 
         public static final String AUTHORIZED_SSID = "AUTHORIZED_SSID";
         public static final String FORCE_CONNECT_ENABLED = "forceConnectEnabled";
-        public static final String SSID ="ssid";
-        public static final String WIFI_PASSWORD ="password";
-        public static final String WIFI_TYPE ="type";
+        public static final String SSID = "ssid";
+        public static final String WIFI_PASSWORD = "password";
+        public static final String WIFI_TYPE = "type";
 
         public static final String APN_ID_NUMBER = "APN_ID_NUMBER";
 
@@ -1034,15 +1047,16 @@ public class Constants {
         public static final String CHAT_SESSION_INITIATED = "CHAT_SESSION_INITIATED";
         public static final String CHAT_OPERATION_ID = "CHAT_OPERATION_ID";
 
-        public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";;
+        public static final String NETWORK_USAGE_BILLING_DATE = "NETWORK_USAGE_BILLING_DATE";
+        ;
         public static final String FIREWALL_INSTALLATION_STARTED = "FIREWALL_INSTALLATION_STARTED";
         public static final String FIREWALL_INSTALLATION_REQUIRED = "FIREWALL_INSTALLATION_REQUIRED";
         public static final String FIREWALL_INSTALLATION_COMPLETED = "FIREWALL_INSTALLATION_COMPLETED";
         public static final String FIREWALL_SERVICE_ENABLED = "FIREWALL_SERVICE_ENABLED";
 
-        public static final String IS_PROVISIONING_COMPLETE= "IS_PROVISIONING_COMPLETE";
-        public static final String DEVICE_ENROLLMENT_TYPE= "DEVICE_ENROLLMENT_TYPE";
-        public static final String IS_GOOGLE_ACCOUNT_CREATED= "IS_GOOGLE_ACCOUNT_CREATED";
+        public static final String IS_PROVISIONING_COMPLETE = "IS_PROVISIONING_COMPLETE";
+        public static final String DEVICE_ENROLLMENT_TYPE = "DEVICE_ENROLLMENT_TYPE";
+        public static final String IS_GOOGLE_ACCOUNT_CREATED = "IS_GOOGLE_ACCOUNT_CREATED";
         public static final String CRASHLYTICS_USER_ID = "CRASHLYTICS_USER_ID";
         public static final String IS_AGENT_UPGRADING = "IS_AGENT_UPGRADING";
         public static final String DOWNLOAD_REFERENCE = "DOWNLOAD_REFERENCE";
@@ -1138,8 +1152,8 @@ public class Constants {
 
     public static final class AccountRestriction {
         public static final String RESTRICTED_ACCOUNTS = "restricted-accounts";
-        public static final String ACCOUNT_DOMAIN= "domain";
-        public static final String ACCOUNT_LIMIT= "limit";
+        public static final String ACCOUNT_DOMAIN = "domain";
+        public static final String ACCOUNT_LIMIT = "limit";
 
         private AccountRestriction() {
             throw new AssertionError();
@@ -1230,7 +1244,7 @@ public class Constants {
     // Passcode Policy Keys
     public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS = "maxFailedAttempts";
     public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FOR_DEVICE_LOCK = "maxFailedAttemptsDeviceLock";
-    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE= "maxFailedAttemptsDeviceWipe";
+    public static final String POLICY_PASSWORD_MAX_FAILED_ATTEMPTS_FACTORY_DATA_WIPE = "maxFailedAttemptsDeviceWipe";
     public static final String POLICY_PASSWORD_MIN_LENGTH = "minLength";
     public static final String POLICY_PASSWORD_PIN_HISTORY = "pinHistory";
     public static final String POLICY_PASSWORD_MIN_COMPLEX_CHARS = "minComplexChars";
@@ -1312,8 +1326,6 @@ public class Constants {
     public static final String OPERATION_INSTALL = "install";
     public static final String OPERATION_UNINSTALL = "uninstall";
     public static final String FULL_COMPLETE_PERCENTAGE = "FULL_COMPLETE_PERCENTAGE";
-
-
 
 
     //APPLICATION MANAGER
@@ -1436,6 +1448,7 @@ public class Constants {
         public GeoFence() {
             throw new AssertionError();
         }
+
         public static final String GEOFENCE_NOTIFICATION_TAG = "geofence_install_request";
         public static final String LONGITUDE = "longitude";
         public static final String LATITUDE = "latitude";
@@ -1468,6 +1481,7 @@ public class Constants {
         public Event() {
             throw new AssertionError();
         }
+
         public static final String SOURCE = "eventSource";
         public static final String GEOFENCE_EVENT = "GEOFENCE";
         public static final String EVENT_DEFINITION = "eventDefinition";
@@ -1480,7 +1494,7 @@ public class Constants {
         public static final String ACTION_TYPE_POLICY = "POLICY";
     }
 
-    public static final class HardwareProperties{
+    public static final class HardwareProperties {
         public static final String DEVICE_TEMPERATURE_BATTERY = "DEVICE_TEMPERATURE_BATTERY";
         public static final String DEVICE_TEMPERATURE_CPU = "DEVICE_TEMPERATURE_CPU";
         public static final String DEVICE_TEMPERATURE_GPU = "DEVICE_TEMPERATURE_GPU";
@@ -1491,16 +1505,16 @@ public class Constants {
     }
 
     public static final class CertificateResponse {
-        public static final String ERROR_1000= "CR_1000";
-        public static final String ERROR_1001= "CR_1001";
-        public static final String ERROR_1002= "CR_1002";
-        public static final String ERROR_1003= "CR_1003";
-        public static final String ERROR_1004= "CR_1004";
-        public static final String ERROR_1005= "CR_1005";
-        public static final String ERROR_1006= "CR_1006";
-        public static final String ERROR_1007= "CR_1007";
-        public static final String ERROR_1008= "CR_1008";
-        public static final String ERROR_1009= "CR_1009";
+        public static final String ERROR_1000 = "CR_1000";
+        public static final String ERROR_1001 = "CR_1001";
+        public static final String ERROR_1002 = "CR_1002";
+        public static final String ERROR_1003 = "CR_1003";
+        public static final String ERROR_1004 = "CR_1004";
+        public static final String ERROR_1005 = "CR_1005";
+        public static final String ERROR_1006 = "CR_1006";
+        public static final String ERROR_1007 = "CR_1007";
+        public static final String ERROR_1008 = "CR_1008";
+        public static final String ERROR_1009 = "CR_1009";
 
         private CertificateResponse() {
             throw new AssertionError();
