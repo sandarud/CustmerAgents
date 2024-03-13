@@ -284,7 +284,7 @@ public class DeviceDataLocal extends AppCompatActivity {
                     return "5G";
             }
         }
-        return getResources().getString(R.string.device_status_unknown);
+        return "Unknown";
     }
     private String calculateRate(int strength){
         if (strength == 115) {

@@ -170,13 +170,6 @@
     <string name="no">No</string>
     <string name="not_rooted">Device Not Rooted</string>
     <string name="rooted">Device Rooted</string>
-    <string name="device_status_good_condition">Good Condition</string>
-    <string name="device_status_dead">Dead</string>
-    <string name="device_status_over_voltage">Over Voltage</string>
-    <string name="device_status_failure">Failure</string>
-    <string name="device_status_wireless">Wireless</string>
-    <string name="device_status_unknown">Unknown</string>
-    <string name="device_status_usb">USB</string>
     <string name="device_status_cold">Cold</string>
     <string name="no_signal">No signal</string>
     <string name="exelent">Excellent</string>

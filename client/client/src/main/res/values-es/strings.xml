@@ -170,13 +170,6 @@
     <string name="no">No</string>
     <string name="not_rooted">Dispositivo no rooteado</string>
     <string name="rooted">Dispositivo enraizado</string>
-    <string name="device_status_good_condition">Buen estado</string>
-    <string name="device_status_dead">Muerto</string>
-    <string name="device_status_over_voltage">Sobre voltaje</string>
-    <string name="device_status_failure">Falla</string>
-    <string name="device_status_wireless">Inalámbrico</string>
-    <string name="device_status_unknown">Desconocido</string>
-    <string name="device_status_usb">USB</string>
     <string name="device_status_cold">Frío</string>
 
     <!-- SECURE BROWSER ACTIVITY ACTIVITY -->
