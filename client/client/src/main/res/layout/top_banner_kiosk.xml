@@ -144,7 +144,7 @@
                             android:layout_height="35dp"
                             android:layout_marginEnd="10dp"
                             android:background="@drawable/device_info"
-                            android:visibility="visible"/>
+                            android:visibility="gone"/>
 
                         <Button
                                 android:id="@+id/btnKioskMultiUserSignIn"
