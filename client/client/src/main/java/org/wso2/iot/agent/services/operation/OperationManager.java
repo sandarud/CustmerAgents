@@ -586,9 +586,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    private List<String> enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        List<String> unableToRestrictPackages = new ArrayList<>();
+    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
         List<String> appListInPolicy = new ArrayList<>();
         for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
             JSONObject jsonobject = null;
@@ -599,12 +597,17 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 Log.e(TAG, String.valueOf(e));
             }
         }
+        enforceMeteredDataDisabledPackages(appListInPolicy);
+    }
+
+    private List<String> enforceMeteredDataDisabledPackages(List<String> restrictionAppList){
+        List<String> unableToRestrictPackages = new ArrayList<>();
         if (devicePolicyManager != null) {
             ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    unableToRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, appListInPolicy);
-                    Log.i(TAG, "Restriction applied for metered connection" + appListInPolicy);
+                    unableToRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, restrictionAppList);
+                    Log.i(TAG, "Restriction applied for metered connection" + restrictionAppList);
                 }
             } catch (SecurityException e) {
                 Log.e(TAG, String.valueOf(e));
@@ -661,11 +664,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private void enforceDataUsagePerAppPerNetwork(String policy) {
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(policy);
-        // Fetch all installed apps
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
-        List<DataUsageRule> usageRules = new ArrayList<>();
-        List<String> appsInPolicy = new ArrayList<>(); // Adding for the ease of search later
+        List<String> appsInPolicy = new ArrayList<>();
+        List<String> mobileAndWifiViolatedAppList = new ArrayList<>();
+        List<String> wifiViolatedAppList = new ArrayList<>();
+        List<String> mobileViolatedAppList = new ArrayList<>();
 
         for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
             DataUsageHistory storedAppUsage = dataUsageDBService.
@@ -684,8 +687,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 long wifiUsageOfApp = 0;
                 long mobileUsageOfApp = 0;
                 long wifiAndMobileUsageOfApp = 0;
-                DataUsageRule usageRule = new DataUsageRule();
-                usageRule.setPackageName(dataUsagePolicyApp.getPackageName());
+                // Calculate data usage
                 switch (dataUsagePolicyApp.getPeriodTimeType()) {
                     case 86400: // Per day
                         switch (dataUsagePolicyApp.getNetworkType()) {
@@ -747,48 +749,42 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         break;
                 }
 
+                // Check policy violated apps
                 switch (dataUsagePolicyApp.getNetworkType()) {
                     case WIFI:
                         if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
-                            usageRule.setWifiOff(true);
+                            wifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                     case MOBILE:
                         if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
-                            usageRule.setMobileOff(true);
+                            mobileViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                     case WIFI_AND_MOBILE:
                         if (wifiAndMobileUsageOfApp != 0
                                 && wifiAndMobileUsageOfApp > allowedDataInBytes) {
-                            usageRule.setWifiOff(true);
-                            usageRule.setMobileOff(true);
+                            mobileAndWifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                 }
 
-                appendUsageRule(usageRule, usageRules);
+                // Actions for network policy limit violations
+                if (!wifiViolatedAppList.isEmpty()) {
+                    /*
+                        Todo: Add method to block apps from using Wi-Fi
+                    */
+                    //enforceMeteredDataDisabledPackages(mobileViolatedAppList);
+                } else if(!mobileViolatedAppList.isEmpty()) {
+                    enforceMeteredDataDisabledPackages(mobileViolatedAppList);
+                } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
+                    enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
+                    /*
+                        Todo: Add method to block apps from using Wi-Fi
+                    */
+                }
             }
         }
-
-        // Adding the default rule for the reset of the apps
-        for (DeviceAppInfo app : apps) {
-            if (app.getPackagename().equals(Constants.AGENT_PACKAGE)
-                    || app.getPackagename().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
-                continue;
-            }
-            if(!appsInPolicy.contains(app.getPackagename())) {
-                DataUsageRule usageRule = new DataUsageRule();
-                usageRule.setPackageName(app.getPackagename());
-                usageRule.setWifiOff(false);
-                usageRule.setMobileOff(false);
-                usageRules.add(usageRule);
-            }
-        }
-
-
-        Gson gson = new Gson();
-        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
     // There can be 2 entries per app example, mobile and wifi seperately defined
