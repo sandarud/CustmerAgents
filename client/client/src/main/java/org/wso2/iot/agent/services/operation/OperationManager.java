@@ -523,6 +523,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
+        boolean enableNotificationsMeteredConnection = false;
         if (payload != null) {
             try {
                 operationData = new JSONObject(payload);
@@ -577,7 +578,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
                     JSONArray meteredConnectionBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
-                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
+                    if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_NOTIFICATION)) {
+                        enableNotificationsMeteredConnection = true;
+                    }
+                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection);
                 }
                 Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {
@@ -586,7 +590,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
+    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
         for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
             JSONObject jsonobject = null;
@@ -598,6 +602,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
         enforceMeteredDataDisabledPackages(appListInPolicy);
+        if(enableNotificationsMeteredConnection) {
+            enableDataUsageNotifications(appListInPolicy);
+        }
     }
 
     private List<String> enforceMeteredDataDisabledPackages(List<String> restrictionAppList) {
@@ -616,6 +623,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Log.i(TAG, "Unable to block apps" + unableToRestrictPackages);
         // Return the list of package names that could not be restricted
         return unableToRestrictPackages;
+    }
+
+    private void enableDataUsageNotifications(List<String> restrictionAppList) {
+        if (!restrictionAppList.isEmpty()) {
+            String appNames = String.valueOf(restrictionAppList).
+                    replaceAll(Constants.LIST_SYMBOL, "$1");
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_warning_white_24dp,
+                    context.getResources().
+                            getString(R.string.policy_violation_title_app_usage),
+                    context.getResources().
+                            getString(R.string.policy_violation_app_usage_tail_data) +
+                            appNames,
+                    null,
+                    null,
+                    Constants.APP_DATA_USAGE_VIOLATION_ID);
+        }
     }
 
     private String addWifiBlockListPackages(List<String> restrictionAppList) {
