@@ -600,7 +600,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         enforceMeteredDataDisabledPackages(appListInPolicy);
     }
 
-    private List<String> enforceMeteredDataDisabledPackages(List<String> restrictionAppList){
+    private List<String> enforceMeteredDataDisabledPackages(List<String> restrictionAppList) {
         List<String> unableToRestrictPackages = new ArrayList<>();
         if (devicePolicyManager != null) {
             ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
@@ -616,6 +616,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Log.i(TAG, "Unable to block apps" + unableToRestrictPackages);
         // Return the list of package names that could not be restricted
         return unableToRestrictPackages;
+    }
+
+    private String addWifiBlockListPackages(List<String> restrictionAppList) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        for (int i = 0; i < restrictionAppList.size(); i++) {
+            sb.append("\"").append(restrictionAppList.get(i)).append("\"");
+            if (i < restrictionAppList.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("}");
+        Log.i(TAG, "WiFi block apps" + sb.toString());
+        return sb.toString();
     }
 
     private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
@@ -771,17 +785,19 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
                 // Actions for network policy limit violations
                 if (!wifiViolatedAppList.isEmpty()) {
-                    /*
-                        Todo: Add method to block apps from using Wi-Fi
-                    */
-                    //enforceMeteredDataDisabledPackages(mobileViolatedAppList);
+                    Log.i(TAG, "Block apps from WiFi triggered");
+                    String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
                 } else if(!mobileViolatedAppList.isEmpty()) {
+                    Log.i(TAG, "Block apps from metered network triggered");
                     enforceMeteredDataDisabledPackages(mobileViolatedAppList);
                 } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
+                    Log.i(TAG, "Block apps from WiFi and metered network triggered");
                     enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
-                    /*
-                        Todo: Add method to block apps from using Wi-Fi
-                    */
+                    String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackages);
                 }
             }
         }
