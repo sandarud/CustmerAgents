@@ -259,7 +259,7 @@ public class KioskProfile implements Serializable {
         }
 
         public void setAvailableDeviceInfo(boolean isAvailableDeviceInfo) {
-            isAvailableDeviceInfo = isAvailableDeviceInfo;
+            this.isAvailableDeviceInfo = isAvailableDeviceInfo;
         }
 
         public void setIsMultiUserDevice(boolean isMultiUserDevice) {
