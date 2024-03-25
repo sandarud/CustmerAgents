@@ -1415,6 +1415,7 @@ public class Constants {
     public static final String SCREEN_USAGE_TRACKED_PACKAGES = "allowedPackageNames";
     public static final String BLOCK_NET_USAGE_RESTRICTION_TYPE = "restrictionType";
     public static final String BLOCK_NETWORK_USAGE_TABLE_DATA = "appsToBlockNetUsage";
+    public static final String BLOCK_METERED_CONNECTION_TABLE_DATA = "appsToBlockMeteredConnection";
     public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
     public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
     public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
@@ -1423,6 +1424,7 @@ public class Constants {
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
     public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
     public static final String SCREEN_USAGE_TRACK_ENABLE = "isScreenUsageTrackingEnabled";
+    public static final String BLOCK_METERED_CONNECTION = "isBlockMeteredConnectionEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
     public static final String CURRENT_DATE = "CURRENT_DATE";
     public static final String APP_USAGE_DATA = "APP_USAGE_DATA";
