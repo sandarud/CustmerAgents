@@ -1426,6 +1426,7 @@ public class Constants {
     public static final String SCREEN_USAGE_TRACK_ENABLE = "isScreenUsageTrackingEnabled";
     public static final String BLOCK_METERED_CONNECTION = "isBlockMeteredConnectionEnabled";
     public static final String BLOCK_METERED_CONNECTION_NOTIFICATION = "isMeteredConnectionNotificationsEnabled";
+    public static final String BLOCK_METERED_CONNECTION_HIDE_APPS = "isMeteredConnectionHideAppsEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
     public static final String CURRENT_DATE = "CURRENT_DATE";
     public static final String APP_USAGE_DATA = "APP_USAGE_DATA";
