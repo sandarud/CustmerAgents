@@ -52,7 +52,7 @@ public class DeviceInfoPayloadTest {
     }
 
     @Test
-    public void stage01_getDeviceInfoPayloadNotNull() throws AndroidAgentException {
+    public void getDeviceInfoPayloadNotNull() throws AndroidAgentException {
         DeviceInfoPayload deviceInfoPayload = new DeviceInfoPayload(context);
         deviceInfoPayload.build("BYOD", "admin");
         String replyPayload = deviceInfoPayload.getDeviceInfoPayload();
@@ -60,37 +60,37 @@ public class DeviceInfoPayloadTest {
     }
 
     @Test
-    public void stage02_getDeviceIdentifier() {
+    public void getDeviceIdentifier() {
         String deviceId = CommonUtils.getDeviceId(context);
         device.setDeviceIdentifier(deviceId);
         assertThat(device.getDeviceIdentifier()).isEqualTo(deviceId);
     }
 
     @Test
-    public void stage03_getDeviceModel() {
+    public void getDeviceModel() {
         assertThat(deviceInfo.getDeviceModel()).isNotNull();
     }
 
     @Test
-    public void stage04_getDeviceManufacturer() {
+    public void getDeviceManufacturer() {
         assertThat(deviceInfo.getDeviceManufacturer()).isNotNull();
     }
 
     @SuppressLint("CheckResult")
     @Test
-    public void stage05_getNetworkOperatorName() {
+    public void getNetworkOperatorName() {
         String operatorName = deviceInfo.getNetworkOperatorName();
         assertThat(operatorName).isNotNull();
         assertThat(operatorName.matches("^[a-zA-Z0-9\\\\s-]*$"));
     }
 
     @Test
-    public void stage06_getOSBuildDate() {
+    public void getOSBuildDate() {
         assertThat(deviceInfo.getOSBuildDate()).isNotNull();
     }
 
     @Test
-    public void stage07_getOSVersion() {
+    public void getOSVersion() {
         String expectedVersion = android.os.Build.VERSION.RELEASE + " (" + getExpectedCodename() + ")";
         String actualVersion = deviceInfo.getOsVersion();
         assertThat(actualVersion).isEqualTo(expectedVersion);
@@ -119,37 +119,37 @@ public class DeviceInfoPayloadTest {
     }
 
     @Test
-    public void stage08_getDeviceName() {
+    public void getDeviceName() {
         assertThat(deviceInfo.getDeviceName()).isNotNull();
     }
 
     @Test
-    public void stage09_testIsWiFiTetheringEnabled() throws AndroidAgentException {
+    public void testIsWiFiTetheringEnabled() throws AndroidAgentException {
         assertThat(deviceInfo.isWiFiTetheringEnabled()).isEqualTo(true);
     }
 
     @Test
-    public void stage10_testIsWiFiTetheringNotEnabled() throws AndroidAgentException {
+    public void testIsWiFiTetheringNotEnabled() throws AndroidAgentException {
         assertThat(deviceInfo.isWiFiTetheringEnabled()).isEqualTo(false);
     }
 
     @Test
-    public void stage11_testIsUSBTetheringEnabled() throws AndroidAgentException {
+    public void testIsUSBTetheringEnabled() throws AndroidAgentException {
         assertThat(deviceInfo.isUSBTetheringEnabled()).isEqualTo(true);
     }
 
     @Test
-    public void stage12_testIsUSBTetheringNotEnabled() throws AndroidAgentException {
+    public void testIsUSBTetheringNotEnabled() throws AndroidAgentException {
         assertThat(deviceInfo.isUSBTetheringEnabled()).isEqualTo(false);
     }
 
     @Test
-    public void stage13_testIsEncryptionEnabled() {
+    public void testIsEncryptionEnabled() {
         assertThat(deviceInfo.isEncryptionEnabled()).isEqualTo(true);
     }
 
     @Test
-    public void stage14_getPhoneNumber_WhenTelephonyManagerIsNotNull()
+    public void getPhoneNumberWhenTelephonyManagerIsNotNull()
             throws AndroidAgentException {
         TelephonyManager telephonyManager = new TelephonyManager(context);
         String result = telephonyManager.getLine1Number();

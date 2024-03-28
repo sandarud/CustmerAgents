@@ -54,7 +54,7 @@ public class MuteDeviceTest {
     }
 
     @Test
-    public void stage01_testMuteDevice_AudioManagerNotNull() {
+    public void testMuteDeviceAudioManagerNotNull() {
         AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         int originalVolume = audioManager.getStreamVolume(AudioManager.STREAM_RING);
         muteDevice(operation);
@@ -66,13 +66,13 @@ public class MuteDeviceTest {
     }
 
     @Test
-    public void stage02_testMuteDevice_DebugModeEnabled() {
+    public void testMuteDeviceDebugModeEnabled() {
         muteDevice(operation);
         assertTrue("Device muted", Constants.DEBUG_MODE_ENABLED);
     }
 
     @Test
-    public void stage03_testMuteDevice_AudioManagerNull() {
+    public void testMuteDeviceAudioManagerNull() {
         muteDevice(operation);
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
         AudioManager audioManager = null;

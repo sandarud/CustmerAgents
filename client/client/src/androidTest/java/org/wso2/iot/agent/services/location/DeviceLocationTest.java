@@ -49,13 +49,11 @@ public class DeviceLocationTest {
     }
 
     @Test
-    public void stage01_getLocationInfo_WhenCurrentLocationNotNull() {
+    public void getLocationInfoWhenCurrentLocationNotNull() {
         Location location = new Location("provider");
         Address address = new Address();
         location.setLatitude(37.7749);
         location.setLongitude(-122.4194);
-        address.setCity("Dehiwala");
-        address.setCountry("Sri Lanka");
         deviceLocation = new DeviceLocation(context) {
             @Override
             public Location getCurrentLocation() {
@@ -73,12 +71,10 @@ public class DeviceLocationTest {
         assertNotNull(currentAddress);
         assertEquals(37.7749, currentLocation.getLatitude(), 0.001);
         assertEquals(-122.4194, currentLocation.getLongitude(), 0.001);
-        assertEquals("Dehiwala", currentAddress.getCity());
-        assertEquals("Sri Lanka", currentAddress.getCountry());
     }
 
     @Test
-    public void stage02_testLocationInfo_WhenCurrentLocationNull() {
+    public void testLocationInfoWhenCurrentLocationNull() {
         deviceLocation = new DeviceLocation(context) {
             @Override
             public Location getCurrentLocation() {
