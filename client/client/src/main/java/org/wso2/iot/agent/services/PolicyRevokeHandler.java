@@ -77,6 +77,7 @@ import java.io.File;
 import java.io.IOException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -380,7 +381,7 @@ public class PolicyRevokeHandler {
                     revokeDisplayMessage();
                     break;
                 case Constants.Operation.APP_USAGE:
-                    revokeAppUsageTimeConfigurationPolicy();
+                    revokeAppUsageConfigurationPolicy(operation);
                     break;
                 case Constants.Operation.SECURE_BROWSER:
                     revokeSecureBrowser(context);
@@ -896,27 +897,74 @@ public class PolicyRevokeHandler {
         }
     }
 
-    public void revokeAppUsageTimeConfigurationPolicy() {
-        String usagePayload = Preference.getString(context, Constants.PreferenceFlag
-                .APP_USAGE_TIME_POLICY_PAYLOAD);
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager
-                .getInstalledApps().values());
-        List<String> appsPackages = new ArrayList<>();
-        for (DeviceAppInfo app : apps) {
-            appsPackages.add(app.getPackagename());
+    private void revokeAppUsageConfigurationPolicy(Operation operation) {
+        JSONObject operationData;
+        String operationPayload = operation.getPayLoad().toString();
+        boolean enableHideAppsMeteredConnection = false;
+        try {
+            operationData = new JSONObject(operationPayload);
+            if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
+                JSONArray meteredConnectionBlockPayload = operationData.
+                        getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
+                revokeMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableHideAppsMeteredConnection);
+            }
+            Preference.removePreference(context, Constants.PreferenceFlag
+                    .APP_USAGE_TIME_POLICY_PAYLOAD);
+        } catch (JSONException e) {
+            Log.e(TAG, "Invalid App usage policy");
         }
-        if (usagePayload != null) {
-            Gson gson = new Gson();
-            CommonUtils.messageFirewallService(context, Constants.REMOVE_APP_USAGE_POLICY, gson.toJson(appsPackages));
-        }
-        Preference.removePreference(context, Constants.PreferenceFlag
-                .APP_USAGE_TIME_POLICY_PAYLOAD);
-        Preference.removePreference(context, Constants.SCREEN_USAGE_TRACKED_PACKAGES);
-        Preference.removePreference(context, Constants.SCREEN_USAGE_TRACK_ENABLE);
-        Preference.removePreference(context, Constants.APP_USAGE_DATA);
-        Preference.removePreference(context, Constants.CURRENT_DATE);
-        Preference.removePreference(context, Constants.CURRENT_DATE);
     }
+
+    private List<String> revokeMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableHideAppsMeteredConnection) {
+        List<String> appListInPolicy = new ArrayList<>();
+        List<String>  revokeRestrictedPackages= new ArrayList<>();
+        List<String> unableToRevokeRestrictPackages = new ArrayList<>();
+        for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
+            JSONObject jsonobject = null;
+            try {
+                jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            } catch (JSONException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        if (devicePolicyManager != null) {
+            revokeRestrictedPackages.add(Constants.METERED_DATA_APP_PKG);
+            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    unableToRevokeRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, revokeRestrictedPackages);
+                    Log.i(TAG, "Restriction applied for metered connection" + revokeRestrictedPackages);
+                }
+            } catch (SecurityException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        revokeHideViolatedApps(appListInPolicy, false);
+        Log.i(TAG, "Unable to block apps" + unableToRevokeRestrictPackages);
+        // Return the list of package names that could not be restricted
+        return unableToRevokeRestrictPackages;
+    }
+
+    private List<String> revokeHideViolatedApps(List<String> packageList, boolean suspended) {
+        List<String> unableToRevokeSuspendPackages = new ArrayList<>();
+        if (devicePolicyManager != null) {
+            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    String[] unableToSuspendArray = devicePolicyManager.setPackagesSuspended(cdmDeviceAdmin, packageList.toArray(new String[0]), suspended);
+                    unableToRevokeSuspendPackages = Arrays.asList(unableToSuspendArray);
+                    Log.i(TAG, "Packages suspension applied: " + packageList);
+                }
+            } catch (SecurityException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        Log.i(TAG, "Unable to suspend packages: " + unableToRevokeSuspendPackages);
+        // Return the list of package names that could not be suspended
+        return unableToRevokeSuspendPackages;
+    }
+
 
 //    private void revokeAppUsageTimeConfigurationPolicy(Operation operation) throws AndroidAgentException {
 //
