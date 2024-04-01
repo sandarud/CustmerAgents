@@ -64,6 +64,7 @@ import org.wso2.iot.agent.activities.OpenVPNPermissionActivity;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.api.WiFiConfig;
 import org.wso2.iot.agent.beans.AppRestriction;
+import org.wso2.iot.agent.beans.DataUsagePolicyApp;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.services.operation.OperationManager;
@@ -71,6 +72,7 @@ import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.PayloadParseUtil;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
@@ -901,8 +903,14 @@ public class PolicyRevokeHandler {
         JSONObject operationData;
         String operationPayload = operation.getPayLoad().toString();
         boolean enableHideAppsMeteredConnection = false;
+        boolean enableHideAppsNetworkUsage = false;
         try {
             operationData = new JSONObject(operationPayload);
+            if (operationData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
+                JSONArray applicationsUsageTimePayload = operationData
+                        .getJSONArray(Constants.NETWORK_USAGE_TABLE_DATA);
+                revokeDataUsagePerAppPerNetwork(context, applicationsUsageTimePayload, enableHideAppsNetworkUsage);
+            }
             if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
                 JSONArray meteredConnectionBlockPayload = operationData.
                         getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
@@ -915,9 +923,41 @@ public class PolicyRevokeHandler {
         }
     }
 
+    private void revokeDataUsagePerAppPerNetwork(Context context, JSONArray applicationsUsageTimePayload, boolean enableHideAppsNetworkUsage) {
+        List<String> appListInPolicy = new ArrayList<>();
+        ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
+                .getAppUsagePolicyAppList(applicationsUsageTimePayload.toString());
+        for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
+            JSONObject jsonobject = null;
+            try {
+                jsonobject = applicationsUsageTimePayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            } catch (JSONException e) {
+                Log.e(TAG, String.valueOf(e));
+            }
+        }
+        for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
+            switch (dataUsagePolicyApp.getNetworkType()) {
+                case Constants.WIFI_SIMPLE:
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    revokeHideViolatedApps(appListInPolicy, false);
+                    break;
+                case Constants.MOBILE_SIMPLE:
+                    revokeMeteredConnectionBlacklist(context, applicationsUsageTimePayload, enableHideAppsNetworkUsage);
+                    revokeHideViolatedApps(appListInPolicy, false);
+                    break;
+                case Constants.WIFI_AND_MOBILE_SIMPLE:
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    revokeMeteredConnectionBlacklist(context, applicationsUsageTimePayload, enableHideAppsNetworkUsage);
+                    revokeHideViolatedApps(appListInPolicy, false);
+                    break;
+            }
+        }
+    }
+
     private List<String> revokeMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableHideAppsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
-        List<String>  revokeRestrictedPackages= new ArrayList<>();
+        List<String> revokeRestrictedPackages= new ArrayList<>();
         List<String> unableToRevokeRestrictPackages = new ArrayList<>();
         for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
             JSONObject jsonobject = null;

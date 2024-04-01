@@ -1432,6 +1432,9 @@ public class Constants {
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
     public static final String CURRENT_DATE = "CURRENT_DATE";
     public static final String APP_USAGE_DATA = "APP_USAGE_DATA";
+    public static final String WIFI_SIMPLE = "wifi";
+    public static final String WIFI_AND_MOBILE_SIMPLE = "wifiAndMobile";
+    public static final String MOBILE_SIMPLE = "mobile";
     public static final String APP_USAGE_APP_ID = "appId";
     public static final String APP_USAGE_DATA_USAGE = "appUsage";
     public static final String APP_USAGE_APP_NAME = "appName";
