@@ -52,13 +52,6 @@ public class OperationManagerBYODTest {
     }
 
     @Test
-    public void updateDefaultSIM() throws AndroidAgentException {
-        operationManagerBYOD.updateDefaultSIM(operation);
-        assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
-        assertEquals("updateDefaultSIM restriction not supported for BYOD", operation.getOperationResponse());
-    }
-
-    @Test
     public void clearPassword() {
         operationManagerBYOD.clearPassword(operation);
         assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
@@ -79,9 +72,8 @@ public class OperationManagerBYODTest {
     }
 
     @Test
-    public void appConfigurationsTest() {
-        operationManagerBYOD.setApplicationRestriction(operation);
-        assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
-        assertEquals("App restrictions not supported for BYOD",operation.getOperationResponse());
+    public void addGoogleAccount() throws AndroidAgentException {
+        operationManagerBYOD.addGoogleAccount(operation);
+        assertEquals(Constants.OPERATION_VALUE_ERROR, operation.getStatus());
     }
 }

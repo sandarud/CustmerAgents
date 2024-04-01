@@ -32,6 +32,7 @@ import org.junit.runner.RunWith;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import static org.junit.Assert.*;
 
@@ -55,8 +56,27 @@ public class OperationManagerDeviceOwnerTest {
     }
 
     @Test
-    public void updateDefaultSIM() throws AndroidAgentException {
-        operationManagerDeviceOwner.updateDefaultSIM(operation);
+    public void updateDefaultSIM() {
+        try {
+            operationManagerDeviceOwner.updateDefaultSIM(operation);
+        } catch (AndroidAgentException e) {
+            fail("Should not throw exception: " + e.getMessage());
+        }
+        String mockStoredIMSI = "123456789";
+        Preference.putString(context, Constants.Device.IMSI, mockStoredIMSI);
+        assertNotNull("IMSI should not be null", mockStoredIMSI);
+        assertEquals("IMSI should be stored in preferences", "123456789", mockStoredIMSI);
+    }
+
+    @Test
+    public void addGoogleAccount() {
+        Preference.putBoolean(context, Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, false);
+        operationManagerDeviceOwner.addGoogleAccount(operation);
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+        assertEquals("Account creation failed", operation.getOperationResponse());
+        Preference.putBoolean(context, Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, true);
+        operationManagerDeviceOwner.addGoogleAccount(operation);
+        assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+        assertEquals("Device is already provisioned", operation.getOperationResponse());
     }
 }

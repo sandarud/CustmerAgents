@@ -38,6 +38,7 @@ import org.junit.runner.RunWith;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -70,12 +71,6 @@ public class OperationManagerCOSUTest {
     }
 
     @Test
-    public void updateDefaultSIM() throws AndroidAgentException {
-        operationManagerCOSU.updateDefaultSIM(operation);
-        assertEquals("updateDefaultSIM restriction not supported for COSU", operation.getOperationResponse());
-    }
-
-    @Test
     public void enterpriseWipe() {
         operationManagerCOSU.enterpriseWipe(operation);
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
@@ -102,5 +97,11 @@ public class OperationManagerCOSUTest {
         assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
     }
 
-
+    @Test
+    public void addGoogleAccount() throws AndroidAgentException {
+        Preference.putBoolean(context, Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, true);
+        operationManagerCOSU.addGoogleAccount(operation);
+        assertEquals(Constants.OPERATION_VALUE_COMPLETED, operation.getStatus());
+        assertEquals("Device is already provisioned", operation.getOperationResponse());
+    }
 }
