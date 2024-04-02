@@ -17,7 +17,10 @@
  */
 package org.wso2.iot.agent.services.screenshare;
 
+import static android.content.Context.WINDOW_SERVICE;
+
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
@@ -27,6 +30,7 @@ import android.os.Build;
 import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
+import android.view.WindowManager;
 
 import androidx.annotation.RequiresApi;
 
@@ -48,16 +52,42 @@ public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
     private final int height;
     private final ImageReader imageReader;
     private final ScreenSharingService svc;
+    private WindowManager windowManager;
     private Bitmap latestBitmap = null;
 
     @SuppressLint("WrongConstant")
     ScreenImageReader(ScreenSharingService svc, int maxWidth, int maxHeight) {
         this.svc = svc;
-        Display display = svc.getWindowManager().getDefaultDisplay();
-        Point size = new Point();
-        display.getSize(size);
-        int width = size.x;
-        int height = size.y;
+        windowManager = (WindowManager) svc.getSystemService(WINDOW_SERVICE);
+        WindowManager windowManager = getWindowManager();
+        int Measuredwidth = 0;
+        int Measuredheight = 0;
+        final Display display = windowManager.getDefaultDisplay();
+        Point outPoint = new Point();
+        if (Build.VERSION.SDK_INT >= 19) {
+            // include navigation bar
+            display.getRealSize(outPoint);
+        } else {
+            // exclude navigation bar
+            display.getSize(outPoint);
+        }
+        if (outPoint.y > outPoint.x) {
+            Measuredheight = outPoint.y;
+            Measuredwidth = outPoint.x;
+        } else {
+            Measuredheight = outPoint.x;
+            Measuredwidth = outPoint.y;
+        }
+        int width;
+        int height;
+        if (svc.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            width = Measuredheight;
+            height = Measuredwidth;
+        } else {
+            width = Measuredwidth;
+            height = Measuredheight;
+        }
+
         while (width * height > (2 << 19)) {
             width = width >> 1;
             height = height >> 1;
@@ -82,6 +112,9 @@ public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
         imageReader = ImageReader.newInstance(width, height,
                 PixelFormat.RGBA_8888, 2);
         imageReader.setOnImageAvailableListener(this, svc.getHandler());
+    }
+    private WindowManager getWindowManager() {
+        return windowManager;
     }
 
     @Override
