@@ -41,6 +41,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.RemoteException;
 import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -82,6 +83,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.adapters.AppDrawerAdapter;
 import org.wso2.iot.agent.api.ApplicationManager;
@@ -96,6 +98,7 @@ import org.wso2.iot.agent.events.EventRegistry;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
+import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.GestureDispatchService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -158,6 +161,8 @@ public class KioskActivity extends Activity {
     private String token;
     private boolean mServiceBound = false;
     private String defaultHost;
+    private volatile IAgentServiceInterface agentForegroundService;
+
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -171,6 +176,8 @@ public class KioskActivity extends Activity {
             Log.i(TAG, "Service connected");
             mServiceBound = true;
             IEnrollmentService enrollmentService = IEnrollmentService.Stub.asInterface(service);
+            agentForegroundService = IAgentServiceInterface.Stub.asInterface(service);
+
 
             try {
                 enrollmentService.enrollWithToken(defaultHost, Constants.OWNERSHIP_COSU, token, null, new IResultCallback() {
@@ -1090,6 +1097,17 @@ public class KioskActivity extends Activity {
             } else if (Constants.PreferenceCOSUProfile.NOTIFICATION.equals(intent.getAction())) {
                 String msg = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_MSG);
                 String title = intent.getStringExtra(Constants.PreferenceCOSUProfile.ACTIVITY_TITLE);
+                if (title.equals("KILL_AGENT")) {
+                    Log.e(TAG, "KILL_AGENT");
+                    try {
+                        agentForegroundService.stopAgentService();
+                    } catch (RemoteException e) {
+                        Log.e(TAG, "Remote exception thrown for agentForegroundService.stopAgentService", e);
+                    }
+                    Intent stopServiceIntent = new Intent(context, AgentForegroundService.class);
+                    context.stopService(stopServiceIntent);
+                    finish();
+                }
                 int id = intent.getIntExtra(Constants.PreferenceCOSUProfile.NOTIFICATION_ID, -1);
                 showDialog(id, title, msg, "OK");
             } else if (Constants.PreferenceCOSUProfile.PUBLIC_APP_INSTALL_ON_KIOSK.equals(intent.getAction())) {

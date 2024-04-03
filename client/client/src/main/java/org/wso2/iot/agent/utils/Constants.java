@@ -1073,6 +1073,7 @@ public class Constants {
 
         public static final String APP_ALTERNATE_INSTALL_QUEUE = "APP_ALTERNATE_INSTALL_QUEUE";
         public static final String APP_ALTERNATE_INSTALL_OPERATION = "APP_ALTERNATE_INSTALL_OPERATION";
+        public static final String AGENT_RESTART_FLAG = "KILL_AGENT";
 
         public static final String DEFAULT_APP_LIST_STORED = "DEFAULT_APP_LIST_STORED";
         public static final String WIFI_BLOCKED_PACKAGES = "WIFI_BLOCKED_PACKAGES";
