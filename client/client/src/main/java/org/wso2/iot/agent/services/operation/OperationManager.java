@@ -34,6 +34,7 @@ import android.annotation.TargetApi;
 import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.KeyguardManager;
+import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
