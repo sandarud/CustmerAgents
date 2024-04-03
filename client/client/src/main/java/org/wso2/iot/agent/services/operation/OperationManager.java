@@ -614,7 +614,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
                 appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
             } catch (JSONException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while adding apps to a list" + msg);
             }
         }
         enforceMeteredDataDisabledPackages(appListInPolicy);
@@ -636,7 +637,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     Log.i(TAG, "Restriction applied for metered connection" + restrictionAppList);
                 }
             } catch (SecurityException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while enforcing metered data disabled package" + msg);
             }
         }
         Log.i(TAG, "Unable to block apps" + unableToRestrictPackages);
@@ -655,7 +657,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     Log.i(TAG, "Packages suspension applied: " + packageList);
                 }
             } catch (SecurityException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while suspending apps" + msg);
             }
         }
         Log.i(TAG, "Unable to suspend packages: " + unableToSuspendPackages);

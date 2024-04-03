@@ -933,7 +933,8 @@ public class PolicyRevokeHandler {
                 jsonobject = applicationsUsageTimePayload.getJSONObject(i);
                 appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
             } catch (JSONException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while revoking apps from policy" + msg);
             }
         }
         for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
@@ -965,7 +966,8 @@ public class PolicyRevokeHandler {
                 jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
                 appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
             } catch (JSONException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while adding apps to a list" + msg);
             }
         }
         if (devicePolicyManager != null) {
@@ -977,7 +979,8 @@ public class PolicyRevokeHandler {
                     Log.i(TAG, "Restriction applied for metered connection" + revokeRestrictedPackages);
                 }
             } catch (SecurityException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while revoking apps from metered connection" + msg);
             }
         }
         revokeHideViolatedApps(appListInPolicy, false);
@@ -997,7 +1000,8 @@ public class PolicyRevokeHandler {
                     Log.i(TAG, "Packages suspension applied: " + packageList);
                 }
             } catch (SecurityException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while revoking suspended apps" + msg);
             }
         }
         Log.i(TAG, "Unable to suspend packages: " + unableToRevokeSuspendPackages);
