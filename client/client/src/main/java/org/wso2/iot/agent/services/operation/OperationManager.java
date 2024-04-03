@@ -528,12 +528,20 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
+        boolean enableNotificationsMeteredConnection = false;
+        boolean enableHideAppsMeteredConnection = false;
+        boolean enableNotificationsNetworkUsage = false;
+        boolean enableHideAppsNetworkUsage = false;
         if (payload != null) {
             try {
                 operationData = new JSONObject(payload);
 
                 // This is for blocking data usage of all apps or a set of apps completely without
                 // considering the type of network, or usage limits.
+                 /*
+                Todo: Improve Block net usage
+                */
+                /*
                 if (operationData.getBoolean(Constants.BLOCK_NET_USAGE_ENABLE)) {
                     JSONArray applicationsUsageBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_NETWORK_USAGE_TABLE_DATA);
@@ -541,7 +549,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             operationData.getString(Constants.BLOCK_NET_USAGE_RESTRICTION_TYPE);
                     enforceDataUsageBlackListWhitelist(applicationsUsageBlockPayload, restrictionType);
                 }
-
+                */
                 // This is to selectively block data usage of apps based on the network and a given
                 // predefined data usage limit.
                 if (operationData.getBoolean(Constants.NETWORK_USAGE_ENABLE)) {
@@ -565,7 +573,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                     .NETWORK_USAGE_BILLING_DATE, policyBillingDate);
                         }
                     }
-                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString());
+                    if (operationData.getBoolean(Constants.NETWORK_USAGE_NOTIFICATION)) {
+                        enableNotificationsNetworkUsage = true;
+                    }
+                    if (operationData.getBoolean(Constants.NETWORK_USAGE_HIDE_APPS)) {
+                        enableHideAppsNetworkUsage = true;
+                    }
+                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage, enableHideAppsNetworkUsage);
                 }
                 /*
                 Todo: Implement Screen usage tracking
@@ -582,7 +596,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
                     JSONArray meteredConnectionBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
-                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
+                    if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_NOTIFICATION)) {
+                        enableNotificationsMeteredConnection = true;
+                    }
+                    if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_HIDE_APPS)) {
+                        enableHideAppsMeteredConnection = true;
+                    }
+                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection, enableHideAppsMeteredConnection);
                 }
                 Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {
@@ -591,9 +611,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    private List<String> enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
-        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getSystemService(Context.DEVICE_POLICY_SERVICE);
-        List<String> unableToRestrictPackages = new ArrayList<>();
+    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection, boolean enableHideAppsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
         for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
             JSONObject jsonobject = null;
@@ -601,23 +619,87 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
                 appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
             } catch (JSONException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while adding apps to a list" + msg);
             }
         }
+        enforceMeteredDataDisabledPackages(appListInPolicy);
+        if(enableNotificationsMeteredConnection) {
+            enableDataUsageNotifications(appListInPolicy);
+        }
+        if(enableHideAppsMeteredConnection){
+            hideViolatedApps(appListInPolicy, true);
+        }
+    }
+
+    private List<String> enforceMeteredDataDisabledPackages(List<String> restrictionAppList) {
+        List<String> unableToRestrictPackages = new ArrayList<>();
         if (devicePolicyManager != null) {
             ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    unableToRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, appListInPolicy);
-                    Log.i(TAG, "Restriction applied for metered connection" + appListInPolicy);
+                    unableToRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, restrictionAppList);
+                    Log.i(TAG, "Restriction applied for metered connection" + restrictionAppList);
                 }
             } catch (SecurityException e) {
-                Log.e(TAG, String.valueOf(e));
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while enforcing metered data disabled package" + msg);
             }
         }
         Log.i(TAG, "Unable to block apps" + unableToRestrictPackages);
         // Return the list of package names that could not be restricted
         return unableToRestrictPackages;
+    }
+
+    private List<String> hideViolatedApps(List<String> packageList, boolean suspended) {
+        List<String> unableToSuspendPackages = new ArrayList<>();
+        if (devicePolicyManager != null) {
+            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    String[] unableToSuspendArray = devicePolicyManager.setPackagesSuspended(cdmDeviceAdmin, packageList.toArray(new String[0]), suspended);
+                    unableToSuspendPackages = Arrays.asList(unableToSuspendArray);
+                    Log.i(TAG, "Packages suspension applied: " + packageList);
+                }
+            } catch (SecurityException e) {
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while suspending apps" + msg);
+            }
+        }
+        Log.i(TAG, "Unable to suspend packages: " + unableToSuspendPackages);
+        // Return the list of package names that could not be suspended
+        return unableToSuspendPackages;
+    }
+
+    private void enableDataUsageNotifications(List<String> restrictionAppList) {
+        if (!restrictionAppList.isEmpty()) {
+            String appNames = String.valueOf(restrictionAppList).
+                    replaceAll(Constants.LIST_SYMBOL, "$1");
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_warning_white_24dp,
+                    context.getResources().
+                            getString(R.string.policy_violation_title_app_usage),
+                    context.getResources().
+                            getString(R.string.policy_violation_app_usage_tail_data) +
+                            appNames,
+                    null,
+                    null,
+                    Constants.APP_DATA_USAGE_VIOLATION_ID);
+        }
+    }
+
+    private String addWifiBlockListPackages(List<String> restrictionAppList) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{");
+        for (int i = 0; i < restrictionAppList.size(); i++) {
+            sb.append("\"").append(restrictionAppList.get(i)).append("\"");
+            if (i < restrictionAppList.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("}");
+        Log.i(TAG, "WiFi block apps" + sb.toString());
+        return sb.toString();
     }
 
     private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
@@ -663,14 +745,14 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
-    private void enforceDataUsagePerAppPerNetwork(String policy) {
+    private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage, boolean enableHideAppsNetworkUsage) {
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(policy);
-        // Fetch all installed apps
-        ArrayList<DeviceAppInfo> apps = new ArrayList<>(applicationManager.getInstalledApps().values());
         DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
-        List<DataUsageRule> usageRules = new ArrayList<>();
-        List<String> appsInPolicy = new ArrayList<>(); // Adding for the ease of search later
+        List<String> appsInPolicy = new ArrayList<>();
+        List<String> mobileAndWifiViolatedAppList = new ArrayList<>();
+        List<String> wifiViolatedAppList = new ArrayList<>();
+        List<String> mobileViolatedAppList = new ArrayList<>();
 
         for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
             DataUsageHistory storedAppUsage = dataUsageDBService.
@@ -689,8 +771,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 long wifiUsageOfApp = 0;
                 long mobileUsageOfApp = 0;
                 long wifiAndMobileUsageOfApp = 0;
-                DataUsageRule usageRule = new DataUsageRule();
-                usageRule.setPackageName(dataUsagePolicyApp.getPackageName());
+                // Calculate data usage
                 switch (dataUsagePolicyApp.getPeriodTimeType()) {
                     case 86400: // Per day
                         switch (dataUsagePolicyApp.getNetworkType()) {
@@ -752,48 +833,62 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         break;
                 }
 
+                // Check policy violated apps
                 switch (dataUsagePolicyApp.getNetworkType()) {
                     case WIFI:
                         if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
-                            usageRule.setWifiOff(true);
+                            wifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                     case MOBILE:
                         if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
-                            usageRule.setMobileOff(true);
+                            mobileViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                     case WIFI_AND_MOBILE:
                         if (wifiAndMobileUsageOfApp != 0
                                 && wifiAndMobileUsageOfApp > allowedDataInBytes) {
-                            usageRule.setWifiOff(true);
-                            usageRule.setMobileOff(true);
+                            mobileAndWifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
                         }
                         break;
                 }
 
-                appendUsageRule(usageRule, usageRules);
+                // Actions for network policy limit violations
+                if (!wifiViolatedAppList.isEmpty()) {
+                    Log.i(TAG, "Block apps from WiFi triggered");
+                    String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
+                    if(enableNotificationsNetworkUsage) {
+                        enableDataUsageNotifications(wifiViolatedAppList);
+                    }
+                    if(enableHideAppsNetworkUsage){
+                        hideViolatedApps(wifiViolatedAppList, true);
+                    }
+                } else if(!mobileViolatedAppList.isEmpty()) {
+                    Log.i(TAG, "Block apps from metered network triggered");
+                    enforceMeteredDataDisabledPackages(mobileViolatedAppList);
+                    if(enableNotificationsNetworkUsage) {
+                        enableDataUsageNotifications(mobileViolatedAppList);
+                    }
+                    if(enableHideAppsNetworkUsage){
+                        hideViolatedApps(mobileViolatedAppList, true);
+                    }
+                } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
+                    Log.i(TAG, "Block apps from WiFi and metered network triggered");
+                    enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
+                    String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
+                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackages);
+                    if(enableNotificationsNetworkUsage) {
+                        enableDataUsageNotifications(mobileAndWifiViolatedAppList);
+                    }
+                    if(enableHideAppsNetworkUsage){
+                        hideViolatedApps(mobileAndWifiViolatedAppList, true);
+                    }
+                }
             }
         }
-
-        // Adding the default rule for the reset of the apps
-        for (DeviceAppInfo app : apps) {
-            if (app.getPackagename().equals(Constants.AGENT_PACKAGE)
-                    || app.getPackagename().equals(Constants.FIREWALL.FIREWALL_PACKAGE)) {
-                continue;
-            }
-            if(!appsInPolicy.contains(app.getPackagename())) {
-                DataUsageRule usageRule = new DataUsageRule();
-                usageRule.setPackageName(app.getPackagename());
-                usageRule.setWifiOff(false);
-                usageRule.setMobileOff(false);
-                usageRules.add(usageRule);
-            }
-        }
-
-
-        Gson gson = new Gson();
-        CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
     // There can be 2 entries per app example, mobile and wifi seperately defined

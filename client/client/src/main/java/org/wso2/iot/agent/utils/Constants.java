@@ -1426,9 +1426,16 @@ public class Constants {
     public static final String NETWORK_USAGE_ENABLE = "isNetworkUsageEnabled";
     public static final String SCREEN_USAGE_TRACK_ENABLE = "isScreenUsageTrackingEnabled";
     public static final String BLOCK_METERED_CONNECTION = "isBlockMeteredConnectionEnabled";
+    public static final String BLOCK_METERED_CONNECTION_NOTIFICATION = "isMeteredConnectionNotificationsEnabled";
+    public static final String BLOCK_METERED_CONNECTION_HIDE_APPS = "isMeteredConnectionHideAppsEnabled";
+    public static final String NETWORK_USAGE_NOTIFICATION = "isNetworkUsageNotificationsEnabled";
+    public static final String NETWORK_USAGE_HIDE_APPS = "isNetworkUsageHideAppsEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
     public static final String CURRENT_DATE = "CURRENT_DATE";
     public static final String APP_USAGE_DATA = "APP_USAGE_DATA";
+    public static final String WIFI_SIMPLE = "wifi";
+    public static final String WIFI_AND_MOBILE_SIMPLE = "wifiAndMobile";
+    public static final String MOBILE_SIMPLE = "mobile";
     public static final String APP_USAGE_APP_ID = "appId";
     public static final String APP_USAGE_DATA_USAGE = "appUsage";
     public static final String APP_USAGE_APP_NAME = "appName";
@@ -1442,6 +1449,7 @@ public class Constants {
     public static final String APP_USAGE_PERIOD_TIME_TYPE = "periodTimeType";
     public static final String ALLOW_TO_BLOCK_ENABLE = "allowBlock";
     public static final int APP_USAGE_MONTH_TYPE_VALUE = 60 * 60 * 24 * 30;
+    public static final String METERED_DATA_APP_PKG = "com.android.cts.devicepolicy.metereddatatestapp";
     public static final String APPLY_APP_USAGE_POLICY = "eu.faircode.netguard.APPLY_APP_USAGE_POLICY";
     public static final String REMOVE_APP_USAGE_POLICY = "eu.faircode.netguard.REMOVE_APP_USAGE_POLICY";
 
