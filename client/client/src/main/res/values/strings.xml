@@ -75,6 +75,7 @@
     <string name="policy_violation_password_tail_wp">Your work profile screen lock password doesn\'t meet current policy requirement. Please reset your passcode \n</string>
     <string name="policy_violation_app_usage_tail_screen">Your screen quotas are finished for following apps \n</string>
     <string name="policy_violation_app_usage_tail_data">Your data quotas are finished for following apps \n</string>
+    <string name="policy_violation_metered_connection_data">Data connection is restricted for following apps \n</string>
     <string name="policy_violation_title">Device Passcode Settings</string>
     <string name="policy_violation_title_wp">Work Profile Passcode Settings</string>
     <string name="policy_violation_title_app_usage">App Usage Configuration</string>

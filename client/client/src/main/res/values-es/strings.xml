@@ -75,6 +75,7 @@
     <string name="policy_violation_password_tail_wp">La contraseña de bloqueo de pantalla de tu perfil de trabajo no cumple con los requisitos de la política actual. Restablezca su contraseña \n</string>
     <string name="policy_violation_app_usage_tail_screen">Tus cuotas de pantalla están terminadas para las siguientes aplicaciones \n</string>
     <string name="policy_violation_app_usage_tail_data">Tus cuotas de datos terminaron para las siguientes aplicaciones \n</string>
+    <string name="policy_violation_metered_connection_data">La conexión de datos está restringida para las siguientes aplicaciones \n</string>
     <string name="policy_violation_title">Configuración del código de acceso del dispositivo</string>
     <string name="policy_violation_title_wp">Configuración del código de acceso del perfil de trabajo</string>
     <string name="policy_violation_title_app_usage">Configuración de uso de la aplicación</string>

@@ -75,6 +75,7 @@
     <string name="policy_violation_password_tail_wp">Le mot de passe de verrouillage de l\'écran de votre profil professionnel ne répond pas aux exigences de la politique actuelle. Veuillez réinitialiser votre mot de passe \n</string>
     <string name="policy_violation_app_usage_tail_screen">Vos quotas d\'écran sont terminés pour les applications suivantes \n</string>
     <string name="policy_violation_app_usage_tail_data">Vos quotas de données sont terminés pour les applications suivantes \n</string>
+    <string name="policy_violation_metered_connection_data">La connexion de données est restreinte pour les applications suivantes \n</string>
     <string name="policy_violation_title">Paramètres du code d\'accès de l\'appareil</string>
     <string name="policy_violation_title_wp">Paramètres du code secret du profil professionnel</string>
     <string name="policy_violation_title_app_usage">Configuration de l\'utilisation de l\'application</string>
