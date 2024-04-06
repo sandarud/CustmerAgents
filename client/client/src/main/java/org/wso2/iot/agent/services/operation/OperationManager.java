@@ -613,11 +613,21 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection, boolean enableHideAppsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
+        ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> installedAppsPackageNames = new ArrayList<>();
+        for(DeviceAppInfo app : installedApps) {
+            installedAppsPackageNames.add(app.getPackagename());
+        }
         for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
             JSONObject jsonobject = null;
             try {
+                String policyAppName;
                 jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
-                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+                policyAppName = jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME);
+                if(installedAppsPackageNames.contains(policyAppName)){
+                    appListInPolicy.add(policyAppName);
+                }
             } catch (JSONException e) {
                 String msg = String.valueOf(e);
                 Log.e(TAG, "Error occured while adding apps to a list" + msg);
@@ -625,7 +635,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
         enforceMeteredDataDisabledPackages(appListInPolicy);
         if(enableNotificationsMeteredConnection) {
-            enableDataUsageNotifications(appListInPolicy);
+            enableMeteredRestrictionNotifications(appListInPolicy);
         }
         if(enableHideAppsMeteredConnection){
             hideViolatedApps(appListInPolicy, true);
@@ -681,6 +691,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             getString(R.string.policy_violation_title_app_usage),
                     context.getResources().
                             getString(R.string.policy_violation_app_usage_tail_data) +
+                            appNames,
+                    null,
+                    null,
+                    Constants.APP_DATA_USAGE_VIOLATION_ID);
+        }
+    }
+
+    private void enableMeteredRestrictionNotifications(List<String> restrictionAppList) {
+        if (!restrictionAppList.isEmpty()) {
+            String appNames = String.valueOf(restrictionAppList).
+                    replaceAll(Constants.LIST_SYMBOL, "$1");
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_warning_white_24dp,
+                    context.getResources().
+                            getString(R.string.policy_violation_title_app_usage),
+                    context.getResources().
+                            getString(R.string.policy_violation_metered_connection_data) +
                             appNames,
                     null,
                     null,
@@ -748,6 +775,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage, boolean enableHideAppsNetworkUsage) {
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(policy);
+        ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> installedAppsPackageNames = new ArrayList<>();
+        for(DeviceAppInfo app : installedApps) {
+            installedAppsPackageNames.add(app.getPackagename());
+        }
         DataUsageDBService dataUsageDBService = DataUsageDBService.getInstance(this.context);
         List<String> appsInPolicy = new ArrayList<>();
         List<String> mobileAndWifiViolatedAppList = new ArrayList<>();
@@ -755,136 +788,138 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         List<String> mobileViolatedAppList = new ArrayList<>();
 
         for (DataUsagePolicyApp dataUsagePolicyApp : appUsagePolicyAppList) {
-            DataUsageHistory storedAppUsage = dataUsageDBService.
-                    getAppUsage(dataUsagePolicyApp.getPackageName());
+            if(installedAppsPackageNames.contains(dataUsagePolicyApp.getPackageName())){
+                DataUsageHistory storedAppUsage = dataUsageDBService.
+                        getAppUsage(dataUsagePolicyApp.getPackageName());
 
-            // Calculate how many bytes allowed per app
-            long allowedDataInBytes;
-            if (dataUsagePolicyApp.getAllowedDataType().equals(MB)) { // MB
-                allowedDataInBytes = UnitConversionUtil.bytesToMB(dataUsagePolicyApp.getAllowedData());
-            } else { // GB
-                allowedDataInBytes = UnitConversionUtil.bytesToGB(dataUsagePolicyApp.getAllowedData());
-            }
-
-            if (storedAppUsage != null) {
-                appsInPolicy.add(dataUsagePolicyApp.getPackageName());
-                long wifiUsageOfApp = 0;
-                long mobileUsageOfApp = 0;
-                long wifiAndMobileUsageOfApp = 0;
-                // Calculate data usage
-                switch (dataUsagePolicyApp.getPeriodTimeType()) {
-                    case 86400: // Per day
-                        switch (dataUsagePolicyApp.getNetworkType()) {
-                            case WIFI:
-                                wifiUsageOfApp = storedAppUsage.getWifiDailyTotal();
-                                break;
-                            case MOBILE:
-                                mobileUsageOfApp = storedAppUsage.getMobileDailyTotal();
-                                break;
-                            case WIFI_AND_MOBILE:
-                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileDailyTotal()
-                                        + storedAppUsage.getWifiDailyTotal();
-                                break;
-                        }
-                        break;
-                    case 604800: // Per week
-                        switch (dataUsagePolicyApp.getNetworkType()) {
-                            case WIFI:
-                                wifiUsageOfApp = storedAppUsage.getWifiWeeklyTotal();
-                                break;
-                            case MOBILE:
-                                mobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal();
-                                break;
-                            case WIFI_AND_MOBILE:
-                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal()
-                                        + storedAppUsage.getWifiWeeklyTotal();
-                                break;
-                        }
-                        break;
-                    case 2592000: // Per month
-                        switch (dataUsagePolicyApp.getNetworkType()) {
-                            case WIFI:
-                                wifiUsageOfApp = storedAppUsage.getWifiMonthlyTotal();
-                                break;
-                            case MOBILE:
-                                mobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal();
-                                break;
-                            case WIFI_AND_MOBILE:
-                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal()
-                                        + storedAppUsage.getWifiMonthlyTotal();
-                                break;
-                        }
-                        break;
-                    case 300: // Per custom billing date
-                        switch (dataUsagePolicyApp.getNetworkType()) {
-                            case WIFI:
-                                wifiUsageOfApp = storedAppUsage.getWifiCustomRangeTotal();
-                                break;
-                            case MOBILE:
-                                mobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal();
-                                break;
-                            case WIFI_AND_MOBILE:
-                                wifiAndMobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal()
-                                        + storedAppUsage.getWifiCustomRangeTotal();
-                                break;
-                        }
-                        break;
-                    default:
-                        break;
+                // Calculate how many bytes allowed per app
+                long allowedDataInBytes;
+                if (dataUsagePolicyApp.getAllowedDataType().equals(MB)) { // MB
+                    allowedDataInBytes = UnitConversionUtil.bytesToMB(dataUsagePolicyApp.getAllowedData());
+                } else { // GB
+                    allowedDataInBytes = UnitConversionUtil.bytesToGB(dataUsagePolicyApp.getAllowedData());
                 }
 
-                // Check policy violated apps
-                switch (dataUsagePolicyApp.getNetworkType()) {
-                    case WIFI:
-                        if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
-                            wifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
-                        }
-                        break;
-                    case MOBILE:
-                        if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
-                            mobileViolatedAppList.add(dataUsagePolicyApp.getPackageName());
-                        }
-                        break;
-                    case WIFI_AND_MOBILE:
-                        if (wifiAndMobileUsageOfApp != 0
-                                && wifiAndMobileUsageOfApp > allowedDataInBytes) {
-                            mobileAndWifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
-                        }
-                        break;
-                }
+                if (storedAppUsage != null) {
+                    appsInPolicy.add(dataUsagePolicyApp.getPackageName());
+                    long wifiUsageOfApp = 0;
+                    long mobileUsageOfApp = 0;
+                    long wifiAndMobileUsageOfApp = 0;
+                    // Calculate data usage
+                    switch (dataUsagePolicyApp.getPeriodTimeType()) {
+                        case 86400: // Per day
+                            switch (dataUsagePolicyApp.getNetworkType()) {
+                                case WIFI:
+                                    wifiUsageOfApp = storedAppUsage.getWifiDailyTotal();
+                                    break;
+                                case MOBILE:
+                                    mobileUsageOfApp = storedAppUsage.getMobileDailyTotal();
+                                    break;
+                                case WIFI_AND_MOBILE:
+                                    wifiAndMobileUsageOfApp = storedAppUsage.getMobileDailyTotal()
+                                            + storedAppUsage.getWifiDailyTotal();
+                                    break;
+                            }
+                            break;
+                        case 604800: // Per week
+                            switch (dataUsagePolicyApp.getNetworkType()) {
+                                case WIFI:
+                                    wifiUsageOfApp = storedAppUsage.getWifiWeeklyTotal();
+                                    break;
+                                case MOBILE:
+                                    mobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal();
+                                    break;
+                                case WIFI_AND_MOBILE:
+                                    wifiAndMobileUsageOfApp = storedAppUsage.getMobileWeeklyTotal()
+                                            + storedAppUsage.getWifiWeeklyTotal();
+                                    break;
+                            }
+                            break;
+                        case 2592000: // Per month
+                            switch (dataUsagePolicyApp.getNetworkType()) {
+                                case WIFI:
+                                    wifiUsageOfApp = storedAppUsage.getWifiMonthlyTotal();
+                                    break;
+                                case MOBILE:
+                                    mobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal();
+                                    break;
+                                case WIFI_AND_MOBILE:
+                                    wifiAndMobileUsageOfApp = storedAppUsage.getMobileMonthlyTotal()
+                                            + storedAppUsage.getWifiMonthlyTotal();
+                                    break;
+                            }
+                            break;
+                        case 300: // Per custom billing date
+                            switch (dataUsagePolicyApp.getNetworkType()) {
+                                case WIFI:
+                                    wifiUsageOfApp = storedAppUsage.getWifiCustomRangeTotal();
+                                    break;
+                                case MOBILE:
+                                    mobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal();
+                                    break;
+                                case WIFI_AND_MOBILE:
+                                    wifiAndMobileUsageOfApp = storedAppUsage.getMobileCustomRangeTotal()
+                                            + storedAppUsage.getWifiCustomRangeTotal();
+                                    break;
+                            }
+                            break;
+                        default:
+                            break;
+                    }
 
-                // Actions for network policy limit violations
-                if (!wifiViolatedAppList.isEmpty()) {
-                    Log.i(TAG, "Block apps from WiFi triggered");
-                    String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
-                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
-                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
-                    if(enableNotificationsNetworkUsage) {
-                        enableDataUsageNotifications(wifiViolatedAppList);
+                    // Check policy violated apps
+                    switch (dataUsagePolicyApp.getNetworkType()) {
+                        case WIFI:
+                            if (wifiUsageOfApp != 0 && wifiUsageOfApp > allowedDataInBytes) {
+                                wifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
+                            }
+                            break;
+                        case MOBILE:
+                            if (mobileUsageOfApp != 0 && mobileUsageOfApp > allowedDataInBytes) {
+                                mobileViolatedAppList.add(dataUsagePolicyApp.getPackageName());
+                            }
+                            break;
+                        case WIFI_AND_MOBILE:
+                            if (wifiAndMobileUsageOfApp != 0
+                                    && wifiAndMobileUsageOfApp > allowedDataInBytes) {
+                                mobileAndWifiViolatedAppList.add(dataUsagePolicyApp.getPackageName());
+                            }
+                            break;
                     }
-                    if(enableHideAppsNetworkUsage){
-                        hideViolatedApps(wifiViolatedAppList, true);
-                    }
-                } else if(!mobileViolatedAppList.isEmpty()) {
-                    Log.i(TAG, "Block apps from metered network triggered");
-                    enforceMeteredDataDisabledPackages(mobileViolatedAppList);
-                    if(enableNotificationsNetworkUsage) {
-                        enableDataUsageNotifications(mobileViolatedAppList);
-                    }
-                    if(enableHideAppsNetworkUsage){
-                        hideViolatedApps(mobileViolatedAppList, true);
-                    }
-                } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
-                    Log.i(TAG, "Block apps from WiFi and metered network triggered");
-                    enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
-                    String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
-                    Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
-                    Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackages);
-                    if(enableNotificationsNetworkUsage) {
-                        enableDataUsageNotifications(mobileAndWifiViolatedAppList);
-                    }
-                    if(enableHideAppsNetworkUsage){
-                        hideViolatedApps(mobileAndWifiViolatedAppList, true);
+
+                    // Actions for network policy limit violations
+                    if (!wifiViolatedAppList.isEmpty()) {
+                        Log.i(TAG, "Block apps from WiFi triggered");
+                        String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
+                        Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                        Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
+                        if(enableNotificationsNetworkUsage) {
+                            enableDataUsageNotifications(wifiViolatedAppList);
+                        }
+                        if(enableHideAppsNetworkUsage){
+                            hideViolatedApps(wifiViolatedAppList, true);
+                        }
+                    } else if(!mobileViolatedAppList.isEmpty()) {
+                        Log.i(TAG, "Block apps from metered network triggered");
+                        enforceMeteredDataDisabledPackages(mobileViolatedAppList);
+                        if(enableNotificationsNetworkUsage) {
+                            enableDataUsageNotifications(mobileViolatedAppList);
+                        }
+                        if(enableHideAppsNetworkUsage){
+                            hideViolatedApps(mobileViolatedAppList, true);
+                        }
+                    } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
+                        Log.i(TAG, "Block apps from WiFi and metered network triggered");
+                        enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
+                        String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
+                        Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
+                        Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackages);
+                        if(enableNotificationsNetworkUsage) {
+                            enableDataUsageNotifications(mobileAndWifiViolatedAppList);
+                        }
+                        if(enableHideAppsNetworkUsage){
+                            hideViolatedApps(mobileAndWifiViolatedAppList, true);
+                        }
                     }
                 }
             }
