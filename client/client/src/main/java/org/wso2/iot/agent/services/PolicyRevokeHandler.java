@@ -927,11 +927,19 @@ public class PolicyRevokeHandler {
         List<String> appListInPolicy = new ArrayList<>();
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(applicationsUsageTimePayload.toString());
+        ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> installedAppsPackageNames = new ArrayList<>();
+        for(DeviceAppInfo app : installedApps) {
+            installedAppsPackageNames.add(app.getPackagename());
+        }
         for (int i = 0; i < applicationsUsageTimePayload.length(); i++) {
             JSONObject jsonobject = null;
             try {
+                String policyAppName;
                 jsonobject = applicationsUsageTimePayload.getJSONObject(i);
-                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+                policyAppName = jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME);
+                appListInPolicy.add(policyAppName);
             } catch (JSONException e) {
                 String msg = String.valueOf(e);
                 Log.e(TAG, "Error occured while revoking apps from policy" + msg);
