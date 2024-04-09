@@ -56,6 +56,8 @@ import android.graphics.Point;
 import android.location.Location;
 import android.media.AudioManager;
 import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
+import android.net.NetworkInfo;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -526,6 +528,25 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public static boolean isNetworkMetered(Context context) {
+        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivityManager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                NetworkCapabilities networkCapabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
+                if (networkCapabilities != null) {
+                    return !networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
+                }
+            } else {
+                NetworkInfo activeNetworkInfo = connectivityManager.getActiveNetworkInfo();
+                if (activeNetworkInfo != null && activeNetworkInfo.getType() == ConnectivityManager.TYPE_WIFI) {
+                    return false;
+                }
+                return true;
+            }
+        }
+        return true;
+    }
+
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
         boolean enableNotificationsMeteredConnection = false;
@@ -537,7 +558,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 operationData = new JSONObject(payload);
 
                 // This is for blocking data usage of all apps or a set of apps completely without
-                // considering the type of network, or usage limits.
+                // considering the type of network, or usage limits.+
                  /*
                 Todo: Improve Block net usage
                 */
@@ -602,13 +623,51 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_HIDE_APPS)) {
                         enableHideAppsMeteredConnection = true;
                     }
-                    enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection, enableHideAppsMeteredConnection);
+                    if(isNetworkMetered(context)){
+                        enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection, enableHideAppsMeteredConnection);
+                    } else {
+                        revokeMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
+                    }
                 }
                 Preference.putString(context, Constants.PreferenceFlag.APP_USAGE_TIME_POLICY_PAYLOAD, payload);
             } catch (JSONException e) {
                 Log.e(TAG, "Invalid App usage policy");
             }
         }
+    }
+
+    private void revokeMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload) {
+        List<String> appListInPolicy = new ArrayList<>();
+        List<String> revokeRestrictedPackages= new ArrayList<>();
+        List<String> unableToRevokeRestrictPackages = new ArrayList<>();
+        List<String> unableToRevokeSuspendPackages = new ArrayList<>();
+        for (int i = 0; i < meteredConnectionBlockPayload.length(); i++) {
+            JSONObject jsonobject = null;
+            try {
+                jsonobject = meteredConnectionBlockPayload.getJSONObject(i);
+                appListInPolicy.add(jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME));
+            } catch (JSONException e) {
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while adding apps to a list" + msg);
+            }
+        }
+        if (devicePolicyManager != null) {
+            revokeRestrictedPackages.add(Constants.METERED_DATA_APP_PKG);
+            ComponentName cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(context);
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    unableToRevokeRestrictPackages = devicePolicyManager.setMeteredDataDisabledPackages(cdmDeviceAdmin, revokeRestrictedPackages);
+                    Log.i(TAG, "Restriction applied for metered connection" + revokeRestrictedPackages);
+                    String[] unableToSuspendArray = devicePolicyManager.setPackagesSuspended(cdmDeviceAdmin, appListInPolicy.toArray(new String[0]), false);
+                    unableToRevokeSuspendPackages = Arrays.asList(unableToSuspendArray);
+                    Log.i(TAG, "Packages cannot be revoked from suspended" + unableToRevokeSuspendPackages);
+                }
+            } catch (SecurityException e) {
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while revoking apps from metered connection" + msg);
+            }
+        }
+        Log.i(TAG, "Unable to revoke apps" + unableToRevokeRestrictPackages);
     }
 
     private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection, boolean enableHideAppsMeteredConnection) {
