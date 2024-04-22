@@ -192,6 +192,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -808,20 +809,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    private String addWifiBlockListPackages(List<String> restrictionAppList) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("{");
-        for (int i = 0; i < restrictionAppList.size(); i++) {
-            sb.append("\"").append(restrictionAppList.get(i)).append("\"");
-            if (i < restrictionAppList.size() - 1) {
-                sb.append(", ");
-            }
-        }
-        sb.append("}");
-        Log.i(TAG, "WiFi block apps" + sb.toString());
-        return sb.toString();
-    }
-
     private void enforceDataUsageBlackListWhitelist(JSONArray applicationsUsageBlockPayload,
                                                     String restrictionType) throws JSONException {
         List<DataUsageRule> usageRules = new ArrayList<>();
@@ -989,9 +976,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             wifiManager.setWifiEnabled(false);
                             Log.i(TAG, "WiFi disabled for current foreground application");
                         }
-                        String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
+                        Set<String> wifiViolatedAppSet = new HashSet<>(wifiViolatedAppList);
                         Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
-                        Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
+                        Preference.putStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiViolatedAppSet);
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(wifiViolatedAppList);
                         }
@@ -1016,9 +1003,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             Log.i(TAG, "WiFi disabled for current foreground application");
                         }
                         enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
-                        String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
+                        Set<String> mobileAndWifiblockedPackagesSet = new HashSet<>(mobileAndWifiViolatedAppList);
                         Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
-                        Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackages);
+                        Preference.putStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackagesSet);
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(mobileAndWifiViolatedAppList);
                         }
