@@ -39,6 +39,7 @@ import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
 import android.app.usage.UsageEvents;
+import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
 import android.app.WallpaperManager;
 import android.bluetooth.BluetoothAdapter;
@@ -60,6 +61,7 @@ import android.net.NetworkCapabilities;
 import android.net.NetworkInfo;
 import android.net.ProxyInfo;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -188,6 +190,7 @@ import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -243,6 +246,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private RemoteServiceConnection serviceConnection;
 
     private AudioManager audioManager;
+    private WifiManager wifiManager;
     private static InputStreamVolleyRequest volleyDownloadRequest;
     private static final int BUFFER_SIZE = 1024;
     private static final int READ_FAILED = -1;
@@ -545,6 +549,36 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
         return true;
+    }
+
+    public static String getForegroundAppPackage(Context context) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            UsageStatsManager usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+            if (usageStatsManager != null) {
+                long currentTime = System.currentTimeMillis();
+                long startTime = currentTime - 1000 * 60 * 10;
+                List<UsageStats> appList = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, startTime, currentTime);
+                if (appList != null && !appList.isEmpty()) {
+                    UsageStats recentUsageStats = null;
+                    for (UsageStats usageStats : appList) {
+                        if (recentUsageStats == null || usageStats.getLastTimeUsed() > recentUsageStats.getLastTimeUsed()) {
+                            recentUsageStats = usageStats;
+                        }
+                    }
+                    if (recentUsageStats != null) {
+                        return recentUsageStats.getPackageName();
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private WifiManager getWifiManager(Context context) {
+        if (wifiManager == null) {
+            wifiManager = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
+        }
+        return wifiManager;
     }
 
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
@@ -949,6 +983,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     // Actions for network policy limit violations
                     if (!wifiViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from WiFi triggered");
+                        String currentAppPackageName = getForegroundAppPackage(context);
+                        if(wifiViolatedAppList.contains(currentAppPackageName)){
+                            WifiManager wifiManager = getWifiManager(context);
+                            wifiManager.setWifiEnabled(false);
+                            Log.i(TAG, "WiFi disabled for current foreground application");
+                        }
                         String wifiblockedPackges = addWifiBlockListPackages(wifiViolatedAppList);
                         Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
                         Preference.upsertStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, wifiblockedPackges);
@@ -969,6 +1009,12 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         }
                     } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from WiFi and metered network triggered");
+                        String currentAppPackageName = getForegroundAppPackage(context);
+                        if(wifiViolatedAppList.contains(currentAppPackageName)){
+                            WifiManager wifiManager = getWifiManager(context);
+                            wifiManager.setWifiEnabled(false);
+                            Log.i(TAG, "WiFi disabled for current foreground application");
+                        }
                         enforceMeteredDataDisabledPackages(mobileAndWifiViolatedAppList);
                         String mobileAndWifiblockedPackages = addWifiBlockListPackages(mobileAndWifiViolatedAppList);
                         Preference.removePreference(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES);
