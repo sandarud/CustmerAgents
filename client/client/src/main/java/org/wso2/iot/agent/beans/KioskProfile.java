@@ -159,6 +159,7 @@ public class KioskProfile implements Serializable {
         private float idleTimeout;
         private BrowserProperties browserProperties;
         private boolean isAvailableDeviceInfo;
+        private boolean isEnableNotificationPanel;
         private boolean isMultiUserDevice;
         private boolean isLoginRequired;
         private String kioskLogoImage;
@@ -194,6 +195,10 @@ public class KioskProfile implements Serializable {
 
         public boolean getIsAvailableDeviceInfo() {
             return isAvailableDeviceInfo;
+        }
+
+        public boolean getIsEnableNotificationPanel() {
+            return isEnableNotificationPanel;
         }
 
         public boolean getIsMultiUserDevice() {
@@ -260,6 +265,10 @@ public class KioskProfile implements Serializable {
 
         public void setAvailableDeviceInfo(boolean isAvailableDeviceInfo) {
             this.isAvailableDeviceInfo = isAvailableDeviceInfo;
+        }
+
+        public void setEnableNotificationPanel(boolean isEnableNotificationPanel) {
+            this.isEnableNotificationPanel = isEnableNotificationPanel;
         }
 
         public void setIsMultiUserDevice(boolean isMultiUserDevice) {

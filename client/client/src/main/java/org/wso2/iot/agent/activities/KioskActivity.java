@@ -112,6 +112,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -471,6 +472,10 @@ public class KioskActivity extends Activity {
                     provisionKioskMultiUser();
                     provisionNetworkData();
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    enableNotificationPanel();
+                    Log.i(TAG, "Policy applied enable notification panel");
+                }
                 if (kioskProfile.isDeviceGlobalConfigEnabled()) {
                     if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
                         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -497,6 +502,7 @@ public class KioskActivity extends Activity {
 
     private void revokePolicy() {
         isIdleGraphicsEnabled = false;
+        //isNotificationPanelEnabled = false;
         keepDisplayAwake();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             loadDefaultTheme();
@@ -1152,6 +1158,48 @@ public class KioskActivity extends Activity {
             devicePolicyManager.setLockTaskPackages(adminComponent, packages.toArray(new String[0]));
             for (String packageName : packages) {
                 Log.i(TAG, "setLockTaskPackages success for " + devicePolicyManager.isLockTaskPermitted(packageName));
+            }
+        }
+    }
+
+    /**
+     * Set lock task features for kiosk
+     *
+     * @param flags - to set features in kiosk mode
+     */
+    @RequiresApi(api = Build.VERSION_CODES.P)
+    private void setLockTaskFeatures(List<Integer> flags) {
+        if (flags != null && !flags.isEmpty()) {
+            Log.i(TAG, "setLockTaskFeatures");
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+            ComponentName adminComponent = new ComponentName(this, AgentDeviceAdminReceiver.class);
+            int flagsValue = 0;
+            for (Integer flag : flags) {
+                flagsValue |= flag;
+                Log.i(TAG, "setLockTaskFeatures" + flagsValue);
+            }
+            devicePolicyManager.setLockTaskFeatures(adminComponent, flagsValue);
+            Log.i(TAG, "setLockTaskFeatures combination" + flagsValue);
+            Log.i(TAG, "setLockTaskFeatures combination new" + (DevicePolicyManager.LOCK_TASK_FEATURE_HOME | DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS));
+            for (Integer flag : flags) {
+                Log.i(TAG, "setLockTaskFeatures success for " + flag);
+            }
+        }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.P)
+    public void enableNotificationPanel() {
+        if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            if (kioskProfile!= null && kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
+                List<Integer> flags = new ArrayList<>();
+                flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
+                flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS);
+                // Ensure that LOCK_TASK_FEATURE_HOME is included
+                if (!flags.contains(DevicePolicyManager.LOCK_TASK_FEATURE_HOME)) {
+                    flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
+                    throw new IllegalArgumentException("LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
+                }
+                setLockTaskFeatures(flags);
             }
         }
     }
