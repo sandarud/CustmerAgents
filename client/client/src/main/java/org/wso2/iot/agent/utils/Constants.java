@@ -1419,7 +1419,7 @@ public class Constants {
     public static final String BLOCK_METERED_CONNECTION_TABLE_DATA = "appsToBlockMeteredConnection";
     public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
     public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
-    public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
+    public static final String SCREEN_USAGE_TABLE_DATA = "appsScreenUsageData";
     public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
     public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
