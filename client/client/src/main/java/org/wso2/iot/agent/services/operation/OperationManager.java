@@ -209,6 +209,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public static final String WIFI_AND_MOBILE = "wifiAndMobile";
     public static final String MOBILE = "mobile";
     public static final String MB = "1024";
+    public static final String Minutes = "60000";
+    public static final String Hours = "Hours";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
     private final ComponentName cdmDeviceAdmin;
@@ -589,6 +591,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         boolean enableNotificationsMeteredConnection = false;
         boolean enableHideAppsMeteredConnection = false;
         boolean enableNotificationsNetworkUsage = false;
+        boolean enableNotificationsScreenUsage = false;
         boolean enableHideAppsNetworkUsage = false;
         if (payload != null) {
             try {
@@ -646,12 +649,10 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     Log.i(TAG, "Screen Usage Policy triggered");
                     JSONArray screenUsageTimePayload = operationData
                             .getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
-                    enforceAppScreenUsage(screenUsageTimePayload.toString());
-//                    if (operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES) != null){
-//                        Preference.putBoolean(context,Constants.SCREEN_USAGE_TRACK_ENABLE,true);
-//                        Preference.putString(context,Constants.SCREEN_USAGE_TRACKED_PACKAGES,
-//                                operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES));
-//                    }
+                    if (operationData.getBoolean(Constants.SCREEN_USAGE_NOTIFICATION)) {
+                        enableNotificationsScreenUsage = true;
+                    }
+                    enforceAppScreenUsage(screenUsageTimePayload.toString(), enableNotificationsScreenUsage);
                 }
                 if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
                     JSONArray meteredConnectionBlockPayload = operationData.
@@ -793,6 +794,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     null,
                     null,
                     Constants.APP_DATA_USAGE_VIOLATION_ID);
+        }
+    }
+
+    private void enableScreenUsageNotifications(List<String> restrictionAppList) {
+        if (!restrictionAppList.isEmpty()) {
+            String appNames = String.valueOf(restrictionAppList).
+                    replaceAll(Constants.LIST_SYMBOL, "$1");
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_warning_white_24dp,
+                    context.getResources().
+                            getString(R.string.policy_violation_title_app_usage),
+                    context.getResources().
+                            getString(R.string.policy_violation_app_usage_tail_data) +
+                            appNames,
+                    null,
+                    null,
+                    Constants.APP_SCREEN_USAGE_VIOLATION_ID);
         }
     }
 
@@ -1022,7 +1040,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    public void enforceAppScreenUsage(String policy) {
+    public void enforceAppScreenUsage(String policy, boolean enableNotificationsScreenUsage) {
         ArrayList<ScreenUsagePolicyApp> screenUsagePolicyAppList = PayloadParseUtil
                 .getScreenUsagePolicyAppList(policy);
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
@@ -1031,7 +1049,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         for(DeviceAppInfo app : installedApps) {
             installedAppsPackageNames.add(app.getPackagename());
         }
-        List<String> appsInPolicy = new ArrayList<>();
         List<String> screenUsageViolatedAppList = new ArrayList<>();
 
         // Calculate screen usage time
@@ -1039,6 +1056,16 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             UsageStatsManager usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
             for (ScreenUsagePolicyApp screenUsagePolicyApp : screenUsagePolicyAppList) {
                 if(installedAppsPackageNames.contains(screenUsagePolicyApp.getPackageName())){
+                    // Calculate milliseconds allowed per app
+                    long allowedTimeInMilliSeconds;
+                    if (screenUsagePolicyApp.getAllowedTimeType().equals(Minutes)) { // Minutes
+                        allowedTimeInMilliSeconds = TimeUnit.MINUTES.toMillis(screenUsagePolicyApp.getAllowedTime());
+                    } else if (screenUsagePolicyApp.getAllowedTimeType().equals(Hours)) { // Hours
+                        allowedTimeInMilliSeconds = TimeUnit.HOURS.toMillis(screenUsagePolicyApp.getAllowedTime());
+                    } else {
+                        allowedTimeInMilliSeconds = screenUsagePolicyApp.getAllowedTime();
+                    }
+                    Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Allowed Screen Time: " + allowedTimeInMilliSeconds + " milliseconds");
                     long startTime = 0;
                     long endTime = System.currentTimeMillis();
 
@@ -1066,13 +1093,24 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                             totalScreenTime += usageStats.getTotalTimeInForeground();
                         }
                     }
-                    Log.i("ScreenUsage", "Package: " + screenUsagePolicyApp.getPackageName() + ", Total Screen Time: " + totalScreenTime + " milliseconds");
+                    Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Total Screen Time: " + totalScreenTime + " milliseconds");
+
+                    // Policy violated apps
+                    if (totalScreenTime != 0 && totalScreenTime > allowedTimeInMilliSeconds) {
+                        screenUsageViolatedAppList.add(screenUsagePolicyApp.getPackageName());
+                    }
                 }
             }
         }
 
-        // Policy violated apps
         // Actions for screen usage policy violation
+        if(!screenUsageViolatedAppList.isEmpty()){
+            Log.i(TAG, "Suspend apps from foreground is triggered");
+            hideViolatedApps(screenUsageViolatedAppList, true);
+            if(enableNotificationsScreenUsage) {
+                enableScreenUsageNotifications(screenUsageViolatedAppList);
+            }
+        }
     }
 
     // There can be 2 entries per app example, mobile and wifi seperately defined
