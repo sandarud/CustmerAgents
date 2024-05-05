@@ -642,9 +642,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     }
                     enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage, enableHideAppsNetworkUsage);
                 }
-                /*
-                Todo: Implement Screen usage tracking
-                */
                 if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
                     Log.i(TAG, "Screen Usage Policy triggered");
                     JSONArray screenUsageTimePayload = operationData
@@ -804,9 +801,9 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             CommonUtils.displayNotification(context,
                     R.drawable.ic_warning_white_24dp,
                     context.getResources().
-                            getString(R.string.policy_violation_title_app_usage),
+                            getString(R.string.policy_violation_title_screen_usage),
                     context.getResources().
-                            getString(R.string.policy_violation_app_usage_tail_data) +
+                            getString(R.string.policy_violation_screen_usage_tail_data) +
                             appNames,
                     null,
                     null,

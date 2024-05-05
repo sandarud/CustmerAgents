@@ -79,6 +79,8 @@
     <string name="policy_violation_title">Configuración del código de acceso del dispositivo</string>
     <string name="policy_violation_title_wp">Configuración del código de acceso del perfil de trabajo</string>
     <string name="policy_violation_title_app_usage">Configuración de uso de la aplicación</string>
+    <string name="policy_violation_title_screen_usage">Configuración de uso de pantalla</string>
+    <string name="policy_violation_screen_usage_tail_data">Tu tiempo de pantalla ha terminado para las siguientes aplicaciones \n</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">La eliminación de la contraseña no es compatible con la inscripción BYOD para Android Nougat en adelante</string>

@@ -79,6 +79,8 @@
     <string name="policy_violation_title">Paramètres du code d\'accès de l\'appareil</string>
     <string name="policy_violation_title_wp">Paramètres du code secret du profil professionnel</string>
     <string name="policy_violation_title_app_usage">Configuration de l\'utilisation de l\'application</string>
+    <string name="policy_violation_title_screen_usage">"Configuration de l'utilisation de l'écran "</string>
+    <string name="policy_violation_screen_usage_tail_data">Votre temps d\'écran est terminé pour les applications suivantes \n</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">L\'effacement du mot de passe n\'est pas pris en charge dans l\'inscription BYOD pour Android Nougat vers le haut</string>
