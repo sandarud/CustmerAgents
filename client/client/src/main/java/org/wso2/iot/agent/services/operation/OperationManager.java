@@ -589,10 +589,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
         boolean enableNotificationsMeteredConnection = false;
-        boolean enableHideAppsMeteredConnection = false;
         boolean enableNotificationsNetworkUsage = false;
         boolean enableNotificationsScreenUsage = false;
-        boolean enableHideAppsNetworkUsage = false;
         if (payload != null) {
             try {
                 operationData = new JSONObject(payload);
@@ -637,10 +635,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     if (operationData.getBoolean(Constants.NETWORK_USAGE_NOTIFICATION)) {
                         enableNotificationsNetworkUsage = true;
                     }
-                    if (operationData.getBoolean(Constants.NETWORK_USAGE_HIDE_APPS)) {
-                        enableHideAppsNetworkUsage = true;
-                    }
-                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage, enableHideAppsNetworkUsage);
+                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage);
                 }
                 if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
                     Log.i(TAG, "Screen Usage Policy triggered");
@@ -657,11 +652,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_NOTIFICATION)) {
                         enableNotificationsMeteredConnection = true;
                     }
-                    if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_HIDE_APPS)) {
-                        enableHideAppsMeteredConnection = true;
-                    }
                     if(isNetworkMetered(context)){
-                        enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection, enableHideAppsMeteredConnection);
+                        enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection);
                     } else {
                         revokeMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
                     }
@@ -707,7 +699,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Log.i(TAG, "Unable to revoke apps" + unableToRevokeRestrictPackages);
     }
 
-    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection, boolean enableHideAppsMeteredConnection) {
+    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
                 .getInstalledApps().values());
@@ -732,9 +724,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         enforceMeteredDataDisabledPackages(appListInPolicy);
         if(enableNotificationsMeteredConnection) {
             enableMeteredRestrictionNotifications(appListInPolicy);
-        }
-        if(enableHideAppsMeteredConnection){
-            hideViolatedApps(appListInPolicy, true);
         }
     }
 
@@ -871,7 +860,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
-    private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage, boolean enableHideAppsNetworkUsage) {
+    private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage) {
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(policy);
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
@@ -1001,17 +990,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(wifiViolatedAppList);
                         }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(wifiViolatedAppList, true);
-                        }
                     } else if(!mobileViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from metered network triggered");
                         enforceMeteredDataDisabledPackages(mobileViolatedAppList);
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(mobileViolatedAppList);
-                        }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(mobileViolatedAppList, true);
                         }
                     } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from WiFi and metered network triggered");
@@ -1027,9 +1010,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         Preference.putStringSet(context, Constants.PreferenceFlag.WIFI_BLOCKED_PACKAGES, mobileAndWifiblockedPackagesSet);
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(mobileAndWifiViolatedAppList);
-                        }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(mobileAndWifiViolatedAppList, true);
                         }
                     }
                 }
