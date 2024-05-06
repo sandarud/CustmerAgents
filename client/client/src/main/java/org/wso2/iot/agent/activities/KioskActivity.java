@@ -1199,7 +1199,13 @@ public class KioskActivity extends Activity {
                     flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
                     throw new IllegalArgumentException("LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
                 }
+                Set<String> lockTaskPackages = new HashSet<>();
+                lockTaskPackages.add("com.google.android.apps.messaging");
+                lockTaskPackages.add("com.google.android.apps.maps");
+                lockTaskPackages.add("io.entgra.iot.agent");
+                setLockTaskPackages(lockTaskPackages);
                 setLockTaskFeatures(flags);
+                startLockTask();
             }
         }
     }
