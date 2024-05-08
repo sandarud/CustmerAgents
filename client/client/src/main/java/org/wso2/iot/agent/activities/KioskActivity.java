@@ -1194,6 +1194,9 @@ public class KioskActivity extends Activity {
         }
     }
 
+    /**
+     *Notification panel enable for kiosk mode
+     */
     @RequiresApi(api = Build.VERSION_CODES.P)
     public void enableNotificationPanel() {
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
@@ -1201,10 +1204,15 @@ public class KioskActivity extends Activity {
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS);
                 // Ensure that LOCK_TASK_FEATURE_HOME is included
-                if (!flags.contains(DevicePolicyManager.LOCK_TASK_FEATURE_HOME)) {
-                    flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
-                    throw new IllegalArgumentException("LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
+                try {
+                    if (!flags.contains(DevicePolicyManager.LOCK_TASK_FEATURE_HOME)) {
+                        flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
+                        Log.e(TAG, "LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
+                    }
+                } catch (IllegalArgumentException e) {
+                    Log.e(TAG, "Error: " + e.getMessage());
                 }
+
                 String appList = kioskProfile.getDeviceGlobalConfigurations().getNotificationAllowedPackageNames();
                 if (appList != null) {
                     kioskAllowedAppList.addAll(Arrays.asList(appList.split(Constants.COMMA_SYMBOL)));
