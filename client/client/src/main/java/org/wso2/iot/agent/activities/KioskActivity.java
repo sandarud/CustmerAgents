@@ -113,6 +113,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -147,6 +148,8 @@ public class KioskActivity extends Activity {
     private int brightness = 0;
     private float idleTime = 30;
     private boolean isIdleGraphicsEnabled = false;
+    private final Set<String> kioskAllowedAppList = new HashSet<>();
+    private final List<Integer> flags = new ArrayList<>();
     private Button btnKioskMultiUserSignIn;
     private ImageButton btnKioskDeviceInfo;
     private KioskProfile kioskProfile;
@@ -472,9 +475,15 @@ public class KioskActivity extends Activity {
                     provisionKioskMultiUser();
                     provisionNetworkData();
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
                     enableNotificationPanel();
-                    Log.i(TAG, "Policy applied enable notification panel");
+                } else {
+                    kioskAllowedAppList.clear();
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
+                        setLockTaskPackages(kioskAllowedAppList);
+                        setLockTaskFeatures(flags);
+                    }
                 }
                 if (kioskProfile.isDeviceGlobalConfigEnabled()) {
                     if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
@@ -502,7 +511,6 @@ public class KioskActivity extends Activity {
 
     private void revokePolicy() {
         isIdleGraphicsEnabled = false;
-        //isNotificationPanelEnabled = false;
         keepDisplayAwake();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             loadDefaultTheme();
@@ -510,6 +518,8 @@ public class KioskActivity extends Activity {
         btnKioskDeviceInfo.setVisibility(View.GONE);
         btnKioskMultiUserSignIn.setVisibility(View.GONE);
         primaryUserApps.clear();
+        kioskAllowedAppList.clear();
+        flags.clear();
         if (!TextUtils.isEmpty(singleModeApplication)) {
             if (CommonUtils.isValidJson(singleModeApplication)) {
                 Intent intent = new Intent(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
@@ -1170,17 +1180,14 @@ public class KioskActivity extends Activity {
     @RequiresApi(api = Build.VERSION_CODES.P)
     private void setLockTaskFeatures(List<Integer> flags) {
         if (flags != null && !flags.isEmpty()) {
-            Log.i(TAG, "setLockTaskFeatures");
             DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
             ComponentName adminComponent = new ComponentName(this, AgentDeviceAdminReceiver.class);
             int flagsValue = 0;
             for (Integer flag : flags) {
                 flagsValue |= flag;
-                Log.i(TAG, "setLockTaskFeatures" + flagsValue);
             }
             devicePolicyManager.setLockTaskFeatures(adminComponent, flagsValue);
-            Log.i(TAG, "setLockTaskFeatures combination" + flagsValue);
-            Log.i(TAG, "setLockTaskFeatures combination new" + (DevicePolicyManager.LOCK_TASK_FEATURE_HOME | DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS));
+            Log.i(TAG, "setLockTaskFeatures combination " + (DevicePolicyManager.LOCK_TASK_FEATURE_HOME | DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS));
             for (Integer flag : flags) {
                 Log.i(TAG, "setLockTaskFeatures success for " + flag);
             }
@@ -1190,8 +1197,7 @@ public class KioskActivity extends Activity {
     @RequiresApi(api = Build.VERSION_CODES.P)
     public void enableNotificationPanel() {
         if (kioskProfile.getDeviceGlobalConfigurations() != null) {
-            if (kioskProfile!= null && kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
-                List<Integer> flags = new ArrayList<>();
+            if (kioskProfile != null && kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS);
                 // Ensure that LOCK_TASK_FEATURE_HOME is included
@@ -1199,11 +1205,12 @@ public class KioskActivity extends Activity {
                     flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
                     throw new IllegalArgumentException("LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
                 }
-                Set<String> lockTaskPackages = new HashSet<>();
-                lockTaskPackages.add("com.google.android.apps.messaging");
-                lockTaskPackages.add("com.google.android.apps.maps");
-                lockTaskPackages.add("io.entgra.iot.agent");
-                setLockTaskPackages(lockTaskPackages);
+                String appList = kioskProfile.getDeviceGlobalConfigurations().getNotificationAllowedPackageNames();
+                if (appList != null) {
+                    kioskAllowedAppList.addAll(Arrays.asList(appList.split(Constants.COMMA_SYMBOL)));
+                    kioskAllowedAppList.add("io.entgra.iot.agent");
+                    setLockTaskPackages(kioskAllowedAppList);
+                }
                 setLockTaskFeatures(flags);
                 startLockTask();
             }
