@@ -170,7 +170,6 @@ public class KioskProfile implements Serializable {
         private boolean isSingleModeAppBuiltForKiosk;
         private String displayOrientation;
         private boolean keepDisplayAwake;
-        private String notificationAllowedPackageNames;
 
         // Getter Methods
 
@@ -200,9 +199,6 @@ public class KioskProfile implements Serializable {
 
         public boolean getIsEnableNotificationPanel() {
             return isEnableNotificationPanel;
-        }
-        public String getNotificationAllowedPackageNames() {
-            return notificationAllowedPackageNames;
         }
 
         public boolean getIsMultiUserDevice() {
@@ -273,10 +269,6 @@ public class KioskProfile implements Serializable {
 
         public void setEnableNotificationPanel(boolean isEnableNotificationPanel) {
             this.isEnableNotificationPanel = isEnableNotificationPanel;
-        }
-
-        public void setNotificationAllowedPackageNames(String notificationAllowedPackageNames) {
-            this.notificationAllowedPackageNames = notificationAllowedPackageNames;
         }
 
         public void setIsMultiUserDevice(boolean isMultiUserDevice) {

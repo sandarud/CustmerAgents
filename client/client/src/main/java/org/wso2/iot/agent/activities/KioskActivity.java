@@ -475,11 +475,11 @@ public class KioskActivity extends Activity {
                     provisionKioskMultiUser();
                     provisionNetworkData();
                 }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
-                    enableNotificationPanel();
-                } else {
-                    kioskAllowedAppList.clear();
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
+                        enableNotificationPanel();
+                    } else {
+                        kioskAllowedAppList.clear();
                         flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
                         setLockTaskPackages(kioskAllowedAppList);
                         setLockTaskFeatures(flags);
@@ -1204,16 +1204,11 @@ public class KioskActivity extends Activity {
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
                 flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NOTIFICATIONS);
                 // Ensure that LOCK_TASK_FEATURE_HOME is included
-                try {
-                    if (!flags.contains(DevicePolicyManager.LOCK_TASK_FEATURE_HOME)) {
-                        flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
-                        Log.e(TAG, "LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
-                    }
-                } catch (IllegalArgumentException e) {
-                    Log.e(TAG, "Error: " + e.getMessage());
+                if (!flags.contains(DevicePolicyManager.LOCK_TASK_FEATURE_HOME)) {
+                    flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_HOME);
+                    Log.e(TAG, "LOCK_TASK_FEATURE_NOTIFICATIONS requires LOCK_TASK_FEATURE_HOME");
                 }
-
-                String appList = kioskProfile.getDeviceGlobalConfigurations().getNotificationAllowedPackageNames();
+                String appList = kioskProfile.getKioskPackageNames();
                 if (appList != null) {
                     kioskAllowedAppList.addAll(Arrays.asList(appList.split(Constants.COMMA_SYMBOL)));
                     kioskAllowedAppList.add("io.entgra.iot.agent");
