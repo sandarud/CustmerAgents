@@ -23,6 +23,10 @@
 
 package org.wso2.iot.agent.services.operation;
 
+import android.accounts.Account;
+import android.accounts.AccountManager;
+import android.accounts.AuthenticatorException;
+import android.accounts.OperationCanceledException;
 import android.annotation.TargetApi;
 import android.app.admin.DevicePolicyManager;
 import android.content.Context;
@@ -64,12 +68,14 @@ import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static android.content.Context.ACCOUNT_SERVICE;
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 
 @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -980,12 +986,27 @@ public class OperationManagerCOSU extends OperationManager {
     public void addGoogleAccount(Operation operation) throws AndroidAgentException {
         if (Preference.getBoolean(getContext(),
                 Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED)) {
-            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-            operation.setOperationResponse("Device is already provisioned");
-            getResultBuilder().build(operation);
-            return;
+            if (googleAccRemove(context)) {
+                try {
+                    addGoogleAcc(operation);
+                } catch (AndroidAgentException e) {
+                    Log.e(TAG, "Account creation failed" + e);
+                }
+            } else {
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setOperationResponse("Device is already provisioned");
+                getResultBuilder().build(operation);
+            }
+        } else {
+            try {
+                addGoogleAcc(operation);
+            } catch (AndroidAgentException e) {
+                Log.e(TAG, "Account creation failed" + e);
+            }
         }
+    }
 
+    public void addGoogleAcc(Operation operation) throws AndroidAgentException {
         OperationDBService service = OperationDBService
                 .getInstance(getContext().getApplicationContext());
         List<ServerOperation> operationById = service.getOperationById(operation.getId());
@@ -1038,4 +1059,34 @@ public class OperationManagerCOSU extends OperationManager {
         getResultBuilder().build(operation);
     }
 
+    public static boolean googleAccRemove(Context context) {
+        AccountManager accountManager = (AccountManager) context.getSystemService(ACCOUNT_SERVICE);
+        Account[] accounts = AccountManager.get(context).getAccounts();
+        Boolean isRemoved;
+        if (accounts != null) {
+            for (Account account : accounts) {
+                if (account.type.equals("com.google.work")) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+                        try {
+                            Bundle bundle = accountManager.removeAccount(account, null, null, null).getResult();
+                            isRemoved = bundle.getBoolean(AccountManager.KEY_BOOLEAN_RESULT);
+                            Log.e(TAG, "Account removed :" + isRemoved);
+                            Preference.putBoolean(context, Constants.PreferenceFlag.IS_GOOGLE_ACCOUNT_CREATED, false);
+                            return isRemoved;
+                        } catch (OperationCanceledException e) {
+                            Log.e(TAG, "Account remove failed" + e);
+                            return false;
+                        } catch (IOException e) {
+                            Log.e(TAG, "Account remove failed" + e);
+                            return false;
+                        } catch (AuthenticatorException e) {
+                            Log.e(TAG, "Account remove failed" + e);
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
 }
