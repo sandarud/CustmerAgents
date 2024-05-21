@@ -664,6 +664,7 @@ public class Constants {
         public static final String CORRECTIVE_ACTION_EMAIL = "EMAIL_ACTION";
         public static final String EVENT_CONFIG = "EVENT_CONFIG";
         public static final String EVENT_REVOKE = "EVENT_REVOKE";
+        public static final String EVENT_UPDATE = "EVENT_UPDATE";
 
         public static final String SPEED_LIMIT_CHECK = "SPEED_LIMIT_CHECK";
         public static final String LIVE_FEED = "LIVE_FEED";

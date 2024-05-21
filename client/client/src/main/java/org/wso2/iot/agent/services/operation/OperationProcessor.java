@@ -413,6 +413,9 @@ public class OperationProcessor {
                 case Constants.Operation.EVENT_REVOKE:
                     operationManager.revokeEvents(operation);
                     break;
+                case Constants.Operation.EVENT_UPDATE:
+                    operationManager.updateEvents(operation);
+                    break;
                 case Constants.Operation.CREATE_GOOGLE_ACCOUNT:
                     operationManager.addGoogleAccount(operation);
                     break;
