@@ -5432,6 +5432,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
+    public void updateEvents(Operation operation) {
+        try {
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "update event started.");
+            }
+            CommonUtils.revokeEvents(operation, context);
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            resultBuilder.build(operation);
+            if (Constants.DEBUG_MODE_ENABLED) {
+                Log.d(TAG, "update event completed.");
+            }
+        } catch (AndroidAgentException e) {
+            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+            resultBuilder.build(operation);
+        }
+    }
+
     public void catchSpeedLimit(Operation operation) {
         try {
             if (CommonUtils.isServiceNotRunning(context, OptimizedLocationService.class)) {
