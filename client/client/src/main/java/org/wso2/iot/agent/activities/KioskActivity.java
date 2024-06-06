@@ -478,11 +478,6 @@ public class KioskActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     if (kioskProfile.getDeviceGlobalConfigurations().getIsEnableNotificationPanel()) {
                         enableNotificationPanel();
-                    } else {
-                        kioskAllowedAppList.clear();
-                        flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
-                        setLockTaskPackages(kioskAllowedAppList);
-                        setLockTaskFeatures(flags);
                     }
                 }
                 if (kioskProfile.isDeviceGlobalConfigEnabled()) {
@@ -518,8 +513,12 @@ public class KioskActivity extends Activity {
         btnKioskDeviceInfo.setVisibility(View.GONE);
         btnKioskMultiUserSignIn.setVisibility(View.GONE);
         primaryUserApps.clear();
-        kioskAllowedAppList.clear();
-        flags.clear();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            flags.clear();
+            flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
+            setLockTaskFeatures(flags);
+            Log.d(TAG, "revoke policy done" );
+        }
         if (!TextUtils.isEmpty(singleModeApplication)) {
             if (CommonUtils.isValidJson(singleModeApplication)) {
                 Intent intent = new Intent(Constants.PreferenceCOSUProfile.REVOKE_KIOSK_POLICY);
@@ -1216,6 +1215,11 @@ public class KioskActivity extends Activity {
                 }
                 setLockTaskFeatures(flags);
                 startLockTask();
+            } else {
+                flags.clear();
+                flags.add(DevicePolicyManager.LOCK_TASK_FEATURE_NONE);
+                setLockTaskPackages(kioskAllowedAppList);
+                setLockTaskFeatures(flags);
             }
         }
     }
