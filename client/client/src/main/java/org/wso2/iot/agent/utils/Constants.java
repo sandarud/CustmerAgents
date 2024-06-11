@@ -1420,7 +1420,7 @@ public class Constants {
     public static final String BLOCK_METERED_CONNECTION_TABLE_DATA = "appsToBlockMeteredConnection";
     public static final String ALLOW_NET_USAGE_RESTRICTION_ALLOW = "allow";
     public static final String NET_USAGE_RESTRICTED_APPS = "NET_USAGE_RESTRICTED_APPS";
-    public static final String SCREEN_USAGE_TABLE_DATA = "appTimeData";
+    public static final String SCREEN_USAGE_TABLE_DATA = "appsScreenUsageData";
     public static final String ALLOW_SCREEN_USAGE_NOTIFICATION = "allowScreenNotification";
     public static final String SCREEN_USAGE_ALLOWED_TIME = "allowedTime";
     public static final String SCREEN_USAGE_ALLOWED_TIME_TYPE = "allowedTimeType";
@@ -1428,9 +1428,8 @@ public class Constants {
     public static final String SCREEN_USAGE_TRACK_ENABLE = "isScreenUsageTrackingEnabled";
     public static final String BLOCK_METERED_CONNECTION = "isBlockMeteredConnectionEnabled";
     public static final String BLOCK_METERED_CONNECTION_NOTIFICATION = "isMeteredConnectionNotificationsEnabled";
-    public static final String BLOCK_METERED_CONNECTION_HIDE_APPS = "isMeteredConnectionHideAppsEnabled";
     public static final String NETWORK_USAGE_NOTIFICATION = "isNetworkUsageNotificationsEnabled";
-    public static final String NETWORK_USAGE_HIDE_APPS = "isNetworkUsageHideAppsEnabled";
+    public static final String SCREEN_USAGE_NOTIFICATION = "isScreenUsageNotificationsEnabled";
     public static final String NETWORK_USAGE_TABLE_DATA = "appsNetworkUsageData";
     public static final String CURRENT_DATE = "CURRENT_DATE";
     public static final String APP_USAGE_DATA = "APP_USAGE_DATA";

@@ -76,6 +76,8 @@
     <string name="policy_violation_title">デバイスのパスコード設定</string>
     <string name="policy_violation_title_wp">仕事用プロファイルのパスコード設定</string>
     <string name="policy_violation_title_app_usage">アプリの使用構成</string>
+    <string name="policy_violation_title_screen_usage">画面使用設定</string>
+    <string name="policy_violation_screen_usage_tail_data">次のアプリの利用時間が終了しました \n</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Android Nougat (7.0 バージョン)のBYOD登録では、パスコードのクリアはサポートされていません</string>

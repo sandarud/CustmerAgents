@@ -140,6 +140,7 @@ import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
+import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
@@ -198,6 +199,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.TimeUnit;
 
 import io.entgra.entgrabrowser.BrowserAidlInterface;
 
@@ -207,6 +209,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public static final String WIFI_AND_MOBILE = "wifiAndMobile";
     public static final String MOBILE = "mobile";
     public static final String MB = "1024";
+    public static final String Minutes = "60000";
+    public static final String Hours = "Hours";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
     private final ComponentName cdmDeviceAdmin;
@@ -585,9 +589,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public void setAppDataUsage(String payload, boolean changeToPolicy) {
         JSONObject operationData;
         boolean enableNotificationsMeteredConnection = false;
-        boolean enableHideAppsMeteredConnection = false;
         boolean enableNotificationsNetworkUsage = false;
-        boolean enableHideAppsNetworkUsage = false;
+        boolean enableNotificationsScreenUsage = false;
         if (payload != null) {
             try {
                 operationData = new JSONObject(payload);
@@ -632,34 +635,25 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     if (operationData.getBoolean(Constants.NETWORK_USAGE_NOTIFICATION)) {
                         enableNotificationsNetworkUsage = true;
                     }
-                    if (operationData.getBoolean(Constants.NETWORK_USAGE_HIDE_APPS)) {
-                        enableHideAppsNetworkUsage = true;
-                    }
-                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage, enableHideAppsNetworkUsage);
+                    enforceDataUsagePerAppPerNetwork(applicationsUsageTimePayload.toString(), enableNotificationsNetworkUsage);
                 }
-                /*
-                Todo: Implement Screen usage tracking
-                */
-                /*
                 if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
-                    if (operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES) != null){
-                        Preference.putBoolean(context,Constants.SCREEN_USAGE_TRACK_ENABLE,true);
-                        Preference.putString(context,Constants.SCREEN_USAGE_TRACKED_PACKAGES,
-                                operationData.getString(Constants.SCREEN_USAGE_TRACKED_PACKAGES));
+                    Log.i(TAG, "Screen Usage Policy triggered");
+                    JSONArray screenUsageTimePayload = operationData
+                            .getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
+                    if (operationData.getBoolean(Constants.SCREEN_USAGE_NOTIFICATION)) {
+                        enableNotificationsScreenUsage = true;
                     }
+                    enforceAppScreenUsage(screenUsageTimePayload.toString(), enableNotificationsScreenUsage);
                 }
-                */
                 if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION)) {
                     JSONArray meteredConnectionBlockPayload = operationData.
                             getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
                     if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_NOTIFICATION)) {
                         enableNotificationsMeteredConnection = true;
                     }
-                    if (operationData.getBoolean(Constants.BLOCK_METERED_CONNECTION_HIDE_APPS)) {
-                        enableHideAppsMeteredConnection = true;
-                    }
                     if(isNetworkMetered(context)){
-                        enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection, enableHideAppsMeteredConnection);
+                        enforceMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableNotificationsMeteredConnection);
                     } else {
                         revokeMeteredConnectionBlacklist(context, meteredConnectionBlockPayload);
                     }
@@ -705,7 +699,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         Log.i(TAG, "Unable to revoke apps" + unableToRevokeRestrictPackages);
     }
 
-    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection, boolean enableHideAppsMeteredConnection) {
+    private void enforceMeteredConnectionBlacklist(Context context, JSONArray meteredConnectionBlockPayload, boolean enableNotificationsMeteredConnection) {
         List<String> appListInPolicy = new ArrayList<>();
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
                 .getInstalledApps().values());
@@ -730,9 +724,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         enforceMeteredDataDisabledPackages(appListInPolicy);
         if(enableNotificationsMeteredConnection) {
             enableMeteredRestrictionNotifications(appListInPolicy);
-        }
-        if(enableHideAppsMeteredConnection){
-            hideViolatedApps(appListInPolicy, true);
         }
     }
 
@@ -789,6 +780,23 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                     null,
                     null,
                     Constants.APP_DATA_USAGE_VIOLATION_ID);
+        }
+    }
+
+    private void enableScreenUsageNotifications(List<String> restrictionAppList) {
+        if (!restrictionAppList.isEmpty()) {
+            String appNames = String.valueOf(restrictionAppList).
+                    replaceAll(Constants.LIST_SYMBOL, "$1");
+            CommonUtils.displayNotification(context,
+                    R.drawable.ic_warning_white_24dp,
+                    context.getResources().
+                            getString(R.string.policy_violation_title_screen_usage),
+                    context.getResources().
+                            getString(R.string.policy_violation_screen_usage_tail_data) +
+                            appNames,
+                    null,
+                    null,
+                    Constants.APP_SCREEN_USAGE_VIOLATION_ID);
         }
     }
 
@@ -852,7 +860,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         CommonUtils.messageFirewallService(context, Constants.APPLY_APP_USAGE_POLICY, gson.toJson(usageRules));
     }
 
-    private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage, boolean enableHideAppsNetworkUsage) {
+    private void enforceDataUsagePerAppPerNetwork(String policy, boolean enableNotificationsNetworkUsage) {
         ArrayList<DataUsagePolicyApp> appUsagePolicyAppList = PayloadParseUtil
                 .getAppUsagePolicyAppList(policy);
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
@@ -982,17 +990,11 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(wifiViolatedAppList);
                         }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(wifiViolatedAppList, true);
-                        }
                     } else if(!mobileViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from metered network triggered");
                         enforceMeteredDataDisabledPackages(mobileViolatedAppList);
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(mobileViolatedAppList);
-                        }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(mobileViolatedAppList, true);
                         }
                     } else if(!mobileAndWifiViolatedAppList.isEmpty()) {
                         Log.i(TAG, "Block apps from WiFi and metered network triggered");
@@ -1009,11 +1011,81 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         if(enableNotificationsNetworkUsage) {
                             enableDataUsageNotifications(mobileAndWifiViolatedAppList);
                         }
-                        if(enableHideAppsNetworkUsage){
-                            hideViolatedApps(mobileAndWifiViolatedAppList, true);
-                        }
                     }
                 }
+            }
+        }
+    }
+
+    public void enforceAppScreenUsage(String policy, boolean enableNotificationsScreenUsage) {
+        ArrayList<ScreenUsagePolicyApp> screenUsagePolicyAppList = PayloadParseUtil
+                .getScreenUsagePolicyAppList(policy);
+        ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> installedAppsPackageNames = new ArrayList<>();
+        for(DeviceAppInfo app : installedApps) {
+            installedAppsPackageNames.add(app.getPackagename());
+        }
+        List<String> screenUsageViolatedAppList = new ArrayList<>();
+
+        // Calculate screen usage time
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            UsageStatsManager usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+            for (ScreenUsagePolicyApp screenUsagePolicyApp : screenUsagePolicyAppList) {
+                if(installedAppsPackageNames.contains(screenUsagePolicyApp.getPackageName())){
+                    // Calculate milliseconds allowed per app
+                    long allowedTimeInMilliSeconds;
+                    if (screenUsagePolicyApp.getAllowedTimeType().equals(Minutes)) { // Minutes
+                        allowedTimeInMilliSeconds = TimeUnit.MINUTES.toMillis(screenUsagePolicyApp.getAllowedTime());
+                    } else if (screenUsagePolicyApp.getAllowedTimeType().equals(Hours)) { // Hours
+                        allowedTimeInMilliSeconds = TimeUnit.HOURS.toMillis(screenUsagePolicyApp.getAllowedTime());
+                    } else {
+                        allowedTimeInMilliSeconds = screenUsagePolicyApp.getAllowedTime();
+                    }
+                    Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Allowed Screen Time: " + allowedTimeInMilliSeconds + " milliseconds");
+                    long startTime = 0;
+                    long endTime = System.currentTimeMillis();
+
+                    switch (screenUsagePolicyApp.getPeriodTimeType()) {
+                        case 86400: // Per day
+                            startTime = endTime - TimeUnit.DAYS.toMillis(1);
+                            break;
+                        case 604800: // Per week
+                            startTime = endTime - TimeUnit.DAYS.toMillis(7);
+                            break;
+                        case 2592000: // Per month
+                            startTime = endTime - TimeUnit.DAYS.toMillis(30);
+                            break;
+                        default:
+                            break;
+                    }
+                    List<UsageStats> usageStatsList = null;
+                    usageStatsList = usageStatsManager.queryUsageStats(
+                            UsageStatsManager.INTERVAL_DAILY, startTime, endTime);
+                    long totalScreenTime = 0;
+
+                    // Calculate total screen time for the app
+                    for (UsageStats usageStats : usageStatsList) {
+                        if (usageStats.getPackageName().equals(screenUsagePolicyApp.getPackageName())) {
+                            totalScreenTime += usageStats.getTotalTimeInForeground();
+                        }
+                    }
+                    Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Total Screen Time: " + totalScreenTime + " milliseconds");
+
+                    // Policy violated apps
+                    if (totalScreenTime != 0 && totalScreenTime > allowedTimeInMilliSeconds) {
+                        screenUsageViolatedAppList.add(screenUsagePolicyApp.getPackageName());
+                    }
+                }
+            }
+        }
+
+        // Actions for screen usage policy violation
+        if(!screenUsageViolatedAppList.isEmpty()){
+            Log.i(TAG, "Suspend apps from foreground is triggered");
+            hideViolatedApps(screenUsageViolatedAppList, true);
+            if(enableNotificationsScreenUsage) {
+                enableScreenUsageNotifications(screenUsageViolatedAppList);
             }
         }
     }

@@ -67,6 +67,7 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.DataUsagePolicyApp;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
@@ -916,11 +917,43 @@ public class PolicyRevokeHandler {
                         getJSONArray(Constants.BLOCK_METERED_CONNECTION_TABLE_DATA);
                 revokeMeteredConnectionBlacklist(context, meteredConnectionBlockPayload, enableHideAppsMeteredConnection);
             }
+            if (operationData.getBoolean(Constants.SCREEN_USAGE_TRACK_ENABLE)) {
+                JSONArray screenUsageBlockPayload = operationData.
+                        getJSONArray(Constants.SCREEN_USAGE_TABLE_DATA);
+                revokeScreenUsagePerAppPerNetwork(context, screenUsageBlockPayload);
+            }
             Preference.removePreference(context, Constants.PreferenceFlag
                     .APP_USAGE_TIME_POLICY_PAYLOAD);
         } catch (JSONException e) {
             Log.e(TAG, "Invalid App usage policy");
         }
+    }
+
+    private void revokeScreenUsagePerAppPerNetwork(Context context, JSONArray screenUsageBlockPayload) {
+        List<String> appListInPolicy = new ArrayList<>();
+        ArrayList<ScreenUsagePolicyApp> screenUsagePolicyAppList = PayloadParseUtil
+                .getScreenUsagePolicyAppList(screenUsageBlockPayload.toString());
+        ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
+                .getInstalledApps().values());
+        List<String> installedAppsPackageNames = new ArrayList<>();
+        for(DeviceAppInfo app : installedApps) {
+            installedAppsPackageNames.add(app.getPackagename());
+        }
+        for (int i = 0; i < screenUsageBlockPayload.length(); i++) {
+            JSONObject jsonobject = null;
+            try {
+                String policyAppName;
+                jsonobject = screenUsageBlockPayload.getJSONObject(i);
+                policyAppName = jsonobject.getString(Constants.APP_USAGE_PACKAGE_NAME);
+                if(installedAppsPackageNames.contains(policyAppName)){
+                    appListInPolicy.add(policyAppName);
+                }
+            } catch (JSONException e) {
+                String msg = String.valueOf(e);
+                Log.e(TAG, "Error occured while adding apps from policy" + msg);
+            }
+        }
+        revokeHideViolatedApps(appListInPolicy, false);
     }
 
     private void revokeDataUsagePerAppPerNetwork(Context context, JSONArray applicationsUsageTimePayload, boolean enableHideAppsNetworkUsage) {

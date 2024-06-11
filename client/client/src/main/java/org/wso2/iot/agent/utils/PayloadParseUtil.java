@@ -29,6 +29,7 @@ import com.google.gson.reflect.TypeToken;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.wso2.iot.agent.beans.DataUsagePolicyApp;
+import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Type;
@@ -44,6 +45,12 @@ public class PayloadParseUtil {
     public static ArrayList<DataUsagePolicyApp> getAppUsagePolicyAppList(String payload) {
         Gson gson = new Gson();
         Type userListType = new TypeToken<ArrayList<DataUsagePolicyApp>>(){}.getType();
+        return gson.fromJson(payload, userListType);
+    }
+
+    public static ArrayList<ScreenUsagePolicyApp> getScreenUsagePolicyAppList(String payload) {
+        Gson gson = new Gson();
+        Type userListType = new TypeToken<ArrayList<ScreenUsagePolicyApp>>(){}.getType();
         return gson.fromJson(payload, userListType);
     }
 

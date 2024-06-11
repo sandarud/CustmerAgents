@@ -79,6 +79,8 @@
     <string name="policy_violation_title">Device Passcode Settings</string>
     <string name="policy_violation_title_wp">Work Profile Passcode Settings</string>
     <string name="policy_violation_title_app_usage">App Usage Configuration</string>
+    <string name="policy_violation_title_screen_usage">Screen Usage Configuration</string>
+    <string name="policy_violation_screen_usage_tail_data">Your screen time is finished for following apps \n</string>
 
     <!-- ERROR MESSAGES -->
     <string name="error_clear_passcode_nougat">Passcode clearing is not supported in the BYOD enrollment for Android Nougat upwards</string>
