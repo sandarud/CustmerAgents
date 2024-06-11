@@ -48,6 +48,15 @@ public class ApiRegistrationProfile {
     private boolean isMappingAnExistingOAuthApp;
     private String username;
     private String password;
+    private String[] supportedGrantTypes;
+
+    public String[] getSupportedGrantTypes() {
+        return supportedGrantTypes;
+    }
+
+    public void setSupportedGrantTypes(String[] supportedGrantTypes) {
+        this.supportedGrantTypes = supportedGrantTypes;
+    }
 
     public String getUsername() {
         return username;
