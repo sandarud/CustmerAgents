@@ -42,7 +42,7 @@ android {
     buildToolsVersion "30.0.3"
     defaultConfig {
         applicationId "io.entgra.iot.agent"
-        minSdkVersion 17
+        minSdkVersion 21
         targetSdkVersion 33
         multiDexEnabled true
 
@@ -785,7 +785,7 @@ dependencies {
     implementation 'commons-io:commons-io:2.6'
     implementation 'com.google.android.gms:play-services-base:17.6.0'
     implementation 'com.google.android.gms:play-services-location:18.0.0'
-    implementation 'com.google.firebase:firebase-messaging:22.0.0'
+    implementation 'com.google.firebase:firebase-messaging:24.0.0'
     implementation 'com.fasterxml.jackson.core:jackson-core:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.11.0.rc1'
     implementation 'com.fasterxml.jackson.core:jackson-annotations:2.11.0.rc1'
