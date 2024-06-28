@@ -145,6 +145,9 @@ public class OperationProcessor {
                 case Constants.Operation.WIFI:
                     operationManager.configureWifi(operation);
                     break;
+                case Constants.Operation.WIFI_RESTRICTIONS:
+                    operationManager.configureWifiRestrictions(operation);
+                    break;
                 case Constants.Operation.APN:
                     operationManager.configureAPN(operation);
                     break;

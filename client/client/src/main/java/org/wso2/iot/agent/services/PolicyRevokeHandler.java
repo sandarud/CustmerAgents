@@ -34,16 +34,16 @@
 
 package org.wso2.iot.agent.services;
 
-import android.app.AlarmManager;
-import android.app.PendingIntent;
 import android.app.WallpaperManager;
 import android.app.admin.DevicePolicyManager;
+import android.app.admin.WifiSsidPolicy;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.net.wifi.WifiSsid;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
@@ -54,7 +54,6 @@ import android.util.Log;
 import androidx.annotation.RequiresApi;
 
 import com.google.gson.Gson;
-
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -67,6 +66,7 @@ import org.wso2.iot.agent.beans.AppRestriction;
 import org.wso2.iot.agent.beans.DataUsagePolicyApp;
 import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
@@ -79,8 +79,10 @@ import org.wso2.iot.agent.utils.Preference;
 import java.io.File;
 import java.io.IOException;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -125,6 +127,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.BACKUP_SERVICE:
                     revokeBackupPolicy(operation);
+                    break;
+                case Constants.Operation.WIFI_RESTRICTIONS:
+                    revokeWifiRestrictions();
                     break;
                 case Constants.Operation.INSTALL_APPLICATION:
                     revokeInstallAppPolicy(operation);
@@ -243,6 +248,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.BACKUP_SERVICE:
                     revokeBackupPolicy(operation);
+                    break;
+                case Constants.Operation.WIFI_RESTRICTIONS:
+                    revokeWifiRestrictions();
                     break;
                 case Constants.Operation.INSTALL_APPLICATION:
                     revokeInstallAppPolicy(operation);
@@ -779,7 +787,14 @@ public class PolicyRevokeHandler {
         }
     }
 
-
+    /**
+     * Revokes Wifi SSID Allow list Block list policy on the device
+     */
+    private void revokeWifiRestrictions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            devicePolicyManager.setWifiSsidPolicy(null);
+        }
+    }
 
     /**
      * Revokes global proxy policy on the device

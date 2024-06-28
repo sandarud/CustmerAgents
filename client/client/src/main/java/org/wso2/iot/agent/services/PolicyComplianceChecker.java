@@ -97,6 +97,8 @@ public class PolicyComplianceChecker {
                 return operationManager.checkPasswordPolicy(policy);
             case Constants.Operation.WIFI:
                 return operationManager.checkWifiPolicy(operation, policy);
+            case Constants.Operation.WIFI_RESTRICTIONS:
+                return operationManager.checkWifiRestrictionsPolicy(operation, policy);
             case Constants.Operation.APN:
                 return operationManager.checkAPNPolicy(policy);
             case Constants.Operation.WORK_PROFILE:

@@ -38,6 +38,7 @@ import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
+import android.app.admin.WifiSsidPolicy;
 import android.app.usage.UsageEvents;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
@@ -62,6 +63,7 @@ import android.net.NetworkInfo;
 import android.net.ProxyInfo;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
+import android.net.wifi.WifiSsid;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -186,6 +188,7 @@ import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.ArrayList;
@@ -2224,6 +2227,45 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     }
 
     /**
+     * Configure device WIFI restrictions.
+     *
+     * @param operation - Operation object.
+     */
+    void configureWifiRestrictions(final Operation operation) {
+        Gson operationPayload = new Gson();
+        WifiProfile wifiProfile = operationPayload.fromJson(operation.getPayLoad().toString(), WifiProfile.class);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && CommonUtils.isDeviceOrProfileOwner(context)) {
+            String wifiSSIDList = wifiProfile.getSsidList();
+            Log.d("WiFiProfile", "Retrieved WiFi SSID List: " + wifiSSIDList);
+            if (null != wifiSSIDList) {
+                String[] ssidList = wifiSSIDList.split(Constants.COMMA_SYMBOL);
+                if (Constants.WIFI_WHITE_LIST_POLICY.equals(wifiProfile.getSSIDPolicyType())) {
+                    Set<WifiSsid> allowlistSsids = new HashSet<>();
+                    for (String ssid : ssidList) {
+                        allowlistSsids.add(WifiSsid.fromBytes(ssid.getBytes(StandardCharsets.UTF_8)));
+                        Log.d(TAG, "Allow SSIDs: " + allowlistSsids);
+                    }
+                    WifiSsidPolicy allowlistPolicy = null;
+                    allowlistPolicy = new WifiSsidPolicy(WifiSsidPolicy.WIFI_SSID_POLICY_TYPE_ALLOWLIST, allowlistSsids);
+                    devicePolicyManager.setWifiSsidPolicy(allowlistPolicy);
+
+                } else if (Constants.WIFI_BLACK_LIST_POLICY.equals(wifiProfile.getSSIDPolicyType())) {
+                    Set<WifiSsid> denylistSsids = new HashSet<>();
+                    for (String ssid : ssidList) {
+                        denylistSsids.add(WifiSsid.fromBytes(ssid.getBytes(StandardCharsets.UTF_8)));
+                    }
+                    WifiSsidPolicy denylistPolicy = null;
+                    denylistPolicy = new WifiSsidPolicy(WifiSsidPolicy.WIFI_SSID_POLICY_TYPE_DENYLIST, denylistSsids);
+                    devicePolicyManager.setWifiSsidPolicy(denylistPolicy);
+                }
+            }
+        } else {
+            Log.d(TAG, "Need the Device Owner permissions");
+        }
+    }
+
+    /**
      * Configure device WIFI profile.
      *
      * @param operation - Operation object.
@@ -4070,6 +4112,33 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             policy.setCompliance(true); // Policy is not possible to enforce
         }
 
+        return policy;
+    }
+
+    /**
+     * Checks Wifi SSID policy on the device (SSID Allowlist/Blocklist).
+     *
+     * @param operation - Operation object.
+     * @return policy - ComplianceFeature object.
+     */
+    public ComplianceFeature checkWifiRestrictionsPolicy(Operation operation, ComplianceFeature policy) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            WifiSsidPolicy currentPolicy = devicePolicyManager.getWifiSsidPolicy();
+            if (currentPolicy != null) {
+                Integer policyType = currentPolicy.getPolicyType();
+                Set<WifiSsid> ssids = currentPolicy.getSsids();
+                if (policyType != null && !ssids.isEmpty()) {
+                    policy.setCompliance(true);
+                } else {
+                    policy.setCompliance(false);
+                }
+            } else {
+                policy.setCompliance(false);
+            }
+        } else {
+            policy.setCompliance(true);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported for lower SDK versions.");
+        }
         return policy;
     }
 

@@ -137,6 +137,8 @@ public class WifiProfile {
     private String anonymousIdentity;
     private String caCert;
     private String caCertName;
+    private String SSIDPolicyType;
+    private String ssidList;
 
 
     public String getSsid() {
@@ -217,6 +219,22 @@ public class WifiProfile {
 
     public void setCaCertName(String caCertName) {
         this.caCertName = caCertName;
+    }
+
+    public String getSSIDPolicyType() {
+        return SSIDPolicyType;
+    }
+
+    public void setSSIDPolicyType(String SSIDPolicyType) {
+        this.SSIDPolicyType = SSIDPolicyType;
+    }
+
+    public String getSsidList() {
+        return ssidList;
+    }
+
+    public void setSsidList(String ssidList) {
+        this.ssidList = ssidList;
     }
 
 }

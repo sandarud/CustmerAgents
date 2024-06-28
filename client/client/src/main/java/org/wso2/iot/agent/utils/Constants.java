@@ -281,6 +281,8 @@ public class Constants {
     public static final String CORRECTIVE_EMAIL = "CORRECTIVE_EMAIL";
     public static final String CORRECTIVE_EMAIL_ENABLED = "EMAIL_ENABLED";
     public static final String APPLIED_GEOFENCE_POLICY_ID = "GEO_POL_ID";
+    public static final String WIFI_WHITE_LIST_POLICY = "white-list";
+    public static final String WIFI_BLACK_LIST_POLICY = "black-list";
     private static final String SYSTEM_USER_AGENT = System.getProperty("http.agent");
     public static final String USER_AGENT = SYSTEM_USER_AGENT == null ?
             "Mozilla/5.0 ( compatible ), Android" : SYSTEM_USER_AGENT;
@@ -500,6 +502,7 @@ public class Constants {
         public static final String DEVICE_UNLOCK = "DEVICE_UNLOCK";
         public static final String DEVICE_LOCATION = "DEVICE_LOCATION";
         public static final String WIFI = "WIFI";
+        public static final String WIFI_RESTRICTIONS = "WIFI_RESTRICTIONS";
         public static final String GLOBAL_PROXY = "GLOBAL_PROXY";
         public static final String CAMERA = "CAMERA";
         public static final String BACKUP_SERVICE = "BACKUP_SERVICE";
