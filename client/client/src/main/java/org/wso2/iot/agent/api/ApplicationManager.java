@@ -877,6 +877,8 @@ public class ApplicationManager {
      * @param appName - Name of the application to be downloaded.
      */
     private void downloadViaDownloadManager(String url, @SuppressWarnings("SameParameterValue") String appName) {
+        File downloadDirectory = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        deleteHiddenFiles(downloadDirectory);
         final DownloadManager downloadManager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
         Uri downloadUri = Uri.parse(url);
         DownloadManager.Request request = new DownloadManager.Request(downloadUri);
@@ -973,6 +975,20 @@ public class ApplicationManager {
                         Constants.AppState.DOWNLOAD_COMPLETED);
             }
         }).start();
+    }
+
+    public static void deleteHiddenFiles(File directory) {
+        if (directory.isDirectory()) {
+            File[] files = directory.listFiles();
+            if (files != null) {
+                for (File file : files) {
+                    if (file.isHidden()) {
+                        Log.i(TAG,"Hidden files deleted in download directory");
+                        file.delete();
+                    }
+                }
+            }
+        }
     }
 
     /**
