@@ -419,7 +419,7 @@ public class PolicyRevokeHandler {
     }
 
     private void revokeBlockInput() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+        if (CommonUtils.isDeviceOrProfileOwner(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             CommonUtils.getDevicePolicyManager(context)
                     .setPermittedInputMethods(CommonUtils.getComponentName(context), null);
         }

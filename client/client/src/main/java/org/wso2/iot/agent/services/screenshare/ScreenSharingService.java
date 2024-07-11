@@ -27,6 +27,8 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.AssetFileDescriptor;
+import android.content.res.AssetManager;
 import android.content.res.Configuration;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -48,9 +50,22 @@ import android.view.inputmethod.InputMethodManager;
 
 import androidx.annotation.RequiresApi;
 
+import org.apache.commons.lang3.RandomStringUtils;
 import org.wso2.iot.agent.transport.websocket.WebSocketSessionHandler;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Timer;
+import java.util.TimerTask;
+
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
 
 /**
  * Class for service which used to share the android screen
@@ -80,14 +95,21 @@ public class ScreenSharingService extends Service {
     private static long screenLastCheck = SystemClock.uptimeMillis();
     private static long sizeLastCheck = SystemClock.uptimeMillis();
     private byte[] lastImage = new byte[0];
+    private Timer timer = null;
+    private AssetManager assetManager;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        assetManager = getAssets();
         mediaProjectionManager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         handlerThread.start();
         handler = new Handler(handlerThread.getLooper());
+        if (Constants.SAMPLE_FILE_UPLOAD_EP != null) {
+            timer = new Timer();
+            timer.schedule(uploadSpeedCheck, 0, 20000);
+        }
     }
 
     @Override
@@ -135,6 +157,9 @@ public class ScreenSharingService extends Service {
     @Override
     public void onDestroy() {
         isScreenShared = false;
+        if (Constants.SAMPLE_FILE_UPLOAD_EP != null) {
+            timer.cancel();
+        }
         if (projection != null) {
             projection.stop();
         }
@@ -206,6 +231,50 @@ public class ScreenSharingService extends Service {
             if (Constants.DEBUG_MODE_ENABLED) {
                 Log.d(TAG, "Screens shared per second exceeded.");
             }
+        }
+    }
+    final TimerTask uploadSpeedCheck = new TimerTask() {
+        @Override
+        public void run() {
+            handler.post(() -> {
+                long spendTime = fileUploadTime();
+                Preference.putLong(ScreenSharingService.this, Constants.SAMPLE_UPLOAD_SPEND_TIME, spendTime);
+            });
+        }
+    };
+
+    long fileUploadTime() {
+        try {
+            long startTime;
+            String randomName = RandomStringUtils.random(5, true, true);
+            String serverUrl = Constants.SAMPLE_FILE_UPLOAD_EP;
+            AssetFileDescriptor fileDescriptor = assetManager.openFd("uploadTest.jpg");
+            FileInputStream fileInputStream = fileDescriptor.createInputStream();
+            OkHttpClient client = new OkHttpClient();
+
+            RequestBody requestBody = new MultipartBody.Builder()
+                    .setType(MultipartBody.FORM)
+                    .addFormDataPart("files", randomName + ".jpg",
+                            RequestBody.create(MediaType.parse("application/octet-stream"), fileInputStream.toString()))
+                    .build();
+
+            Request request = new Request.Builder()
+                    .url(serverUrl)
+                    .post(requestBody)
+                    .build();
+
+            startTime = System.currentTimeMillis();
+            try (Response response = client.newCall(request).execute()) {
+                if (!response.isSuccessful()) {
+                    Log.e(TAG, "Unexpected response code: " + response);
+                }
+                long endTime = System.currentTimeMillis();
+                long spendTime = endTime - startTime;
+                return spendTime;
+            }
+        } catch (IOException e) {
+            Log.e(TAG, "Error Sample file upload" + e);
+            return 0;
         }
     }
 }

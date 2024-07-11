@@ -35,6 +35,7 @@ import android.view.WindowManager;
 import androidx.annotation.RequiresApi;
 
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -139,23 +140,51 @@ public class ScreenImageReader implements ImageReader.OnImageAvailableListener {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
             Bitmap cropped = Bitmap.createBitmap(latestBitmap, 0, 0, width, height);
-            int quality = Constants.MAX_QUALITY, diff = 0;
-            cropped.compress(Bitmap.CompressFormat.JPEG, Constants.MAX_QUALITY, baos);
+
+            int maxQuality = 60;
+
+            if (Constants.SAMPLE_FILE_UPLOAD_EP != null) {
+
+                long spendTime = 0;
+                if (Preference.hasPreferenceKey(svc, Constants.SAMPLE_UPLOAD_SPEND_TIME)) {
+                    spendTime = Preference.getLong(svc, Constants.SAMPLE_UPLOAD_SPEND_TIME);
+                }
+                Log.i(TAG, "spendTime :" + spendTime);
+                if (spendTime == 0) {
+                    maxQuality = 50;//keeping generic value if error occurs
+                } else if (spendTime < 550) {
+                    maxQuality = 60;
+                } else if (spendTime < 650) {
+                    maxQuality = 50;
+                } else if (spendTime < 750) {
+                    maxQuality = 40;
+                } else if (spendTime < 850) {
+                    maxQuality = 35;
+                } else {
+                    maxQuality = 30;// below 30 image text unreadable
+                }
+            }
+            Log.i(TAG, "Remote share quality :" + maxQuality);
+
+            int quality = maxQuality, diff = 0;
+
+            cropped.compress(Bitmap.CompressFormat.JPEG, maxQuality, baos);
+            cropped.compress(Bitmap.CompressFormat.JPEG, maxQuality, baos);
 
             byte[] newImage = baos.toByteArray();
             if (Constants.MAX_IMAGE_SIZE_BYTES < newImage.length) {
                 int old = newImage.length;
                 diff = (int) Math.round((double) (newImage.length) / Constants.MAX_IMAGE_SIZE_BYTES);
                 if (diff >= 2) {
-                    if (diff > Constants.MAX_QUALITY) {
-                        diff = Constants.MAX_QUALITY;
+                    if (diff > maxQuality) {
+                        diff = maxQuality;
                     }
                     baos.reset();
-                    quality = Constants.MAX_QUALITY / diff;
-                    cropped.compress(Bitmap.CompressFormat.JPEG, Constants.MAX_QUALITY / diff, baos);
+                    quality = maxQuality / diff;
+                    cropped.compress(Bitmap.CompressFormat.JPEG, maxQuality / diff, baos);
                     newImage = baos.toByteArray();
                 }
-                Log.e(TAG, "dif" + diff + " Length:" + old + ": new: " + newImage.length + ": Quality: " + quality);
+                Log.i(TAG, "dif" + diff + " Length:" + old + ": new: " + newImage.length + ": Quality: " + quality);
             }
 
             svc.updateImage(newImage, diff);

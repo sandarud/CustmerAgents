@@ -1233,6 +1233,8 @@ public class Constants {
     public static final int SCREEN_SHARING_RATE_MILLISECONDS = 1000;
     public static final int MAX_IMAGE_SIZE_BYTES = 20000;
     public static final int MAX_QUALITY = 60;
+    public static final String SAMPLE_UPLOAD_SPEND_TIME = "SAMPLE_UPLOAD_SPEND_TIME";
+    public static final String SAMPLE_FILE_UPLOAD_EP = BuildConfig.SAMPLE_FILE_UPLOAD_EP;
 
     // Input Inject related constants
     public static final int INPUT_THRESHOLD = 20;

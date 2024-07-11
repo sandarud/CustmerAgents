@@ -241,6 +241,8 @@ android {
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             // For debugging purposes, use this to publish logs.
             buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
+            // Upload location for checking the upload speed .
+            buildConfigField "String", "SAMPLE_FILE_UPLOAD_EP", "\"https://gw.portal.entgra.net/Gh3rP9Yj6ZqA/upload\""
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"true"]
         }
@@ -412,6 +414,8 @@ android {
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             // For debugging purposes, use this to publish logs.
             buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
+            // Upload location for checking the upload speed .
+            buildConfigField "String", "SAMPLE_FILE_UPLOAD_EP", "null"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
@@ -576,6 +580,8 @@ android {
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "false"
             // For debugging purposes, use this to publish logs.
             buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
+            // Upload location for checking the upload speed .
+            buildConfigField "String", "SAMPLE_FILE_UPLOAD_EP", "null"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "android.uid.system", crashlyticsCollectionEnabled:"false"]
             debuggable true
@@ -742,6 +748,8 @@ android {
             buildConfigField "boolean", "SHOW_APP_USAGE_BUTTON", "true"
             // For debugging purposes, use this to publish logs.
             buildConfigField "boolean", "IS_ENROLLMENT_LOG_ENABLED", "false"
+            // Upload location for checking the upload speed .
+            buildConfigField "String", "SAMPLE_FILE_UPLOAD_EP", "null"
             //Shared user ID of the agent process
             manifestPlaceholders = [sharedUserId: "io.entgra.iot.agent", crashlyticsCollectionEnabled:"false"]
         }
