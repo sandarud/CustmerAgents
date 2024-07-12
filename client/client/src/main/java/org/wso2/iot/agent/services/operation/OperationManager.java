@@ -212,7 +212,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     public static final String WIFI_AND_MOBILE = "wifiAndMobile";
     public static final String MOBILE = "mobile";
     public static final String MB = "1024";
-    public static final String Minutes = "60000";
+    public static final String Minutes = "Minutes";
     public static final String Hours = "Hours";
     private final Context context;
     private final DevicePolicyManager devicePolicyManager;
