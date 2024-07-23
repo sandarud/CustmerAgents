@@ -199,6 +199,10 @@
     <string name="toast_secure_file_decrypt_first">Please decrypt the file to open</string>
     <string name="notification_auto_encrypt_warn_title">Auto-Encrypt Warning</string>
     <string name="notification_auto_encrypt_warn_message">File %1$s will be auto encrypted in %2$s minutes</string>
+    <string name="file_name_label">Name</string>
+    <string name="file_size_label">Size</string>
+    <string name="last_mod_label">Last Modified</string>
+    <string name="file_detail_dialog_title">File Details</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>

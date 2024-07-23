@@ -188,6 +188,10 @@
     <string name="toast_secure_file_decrypt_first">Descifre el archivo para abrirlo</string>
     <string name="notification_auto_encrypt_warn_title">Advertencia de cifrado automático</string>
     <string name="notification_auto_encrypt_warn_message">El archivo %1$s se cifrará automáticamente en %2$s minutos</string>
+    <string name="file_name_label">Nombre</string>
+    <string name="file_size_label">Tamaño</string>
+    <string name="last_mod_label">Última modificación</string>
+    <string name="file_detail_dialog_title">Detalles del archivo</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Estas listo!!</string>

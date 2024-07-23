@@ -68,10 +68,7 @@ public final class FileBrowserUtils {
             File[] filesInFolder = folder.listFiles();
             if (filesInFolder != null && filesInFolder.length != 0) {
                 for (File file : filesInFolder) { //For each of the entries do:
-                    lastModDate = new Date(file.lastModified());
-                    lastModifiedDate = lastModDate.toString();
-                    dates = lastModifiedDate.split(" ");
-                    lastMod = dates[1] + " " + dates[2] + " " + dates[5];
+                    lastMod = getLastModified(file.lastModified());
                     if (file.isDirectory()) { //check that it's not a dir
                         ArrayList<FileListItem> filesInSubFolder = new ArrayList<>();
                         filesInSubFolder = FileBrowserUtils.getFileAndFolders(file.getPath());
@@ -83,16 +80,20 @@ public final class FileBrowserUtils {
                 }
             }
         } else {
-            lastModDate = new Date(folder.lastModified());
-            lastModifiedDate = lastModDate.toString();
-            dates = lastModifiedDate.split(" ");
-            lastMod = dates[0] + " " + dates[1] + " " + dates[2] + " " + dates[5];
+            lastMod = getLastModified(folder.lastModified());
             fileListItems.add(new FileListItem(folder.getName(), "File", getFileSize(folder), lastMod, folder.getAbsolutePath()));
         }
         return fileListItems;
     }
 
-    private static String getFileSize(File file) {
+    public static String getLastModified(long lastModifiedTime) {
+        Date lastModDate = new Date(lastModifiedTime);
+        String lastModifiedDate = lastModDate.toString();
+        String[] dates = lastModifiedDate.split(" ");
+        return dates[0] + " " + dates[1] + " " + dates[2] + " " + dates[5];
+    }
+
+    public static String getFileSize(File file) {
         DecimalFormat format = new DecimalFormat("#.##");
         long MiB = 1024 * 1024;
         final long KiB = 1024;

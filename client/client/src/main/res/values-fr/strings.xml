@@ -187,6 +187,10 @@
     <string name="toast_secure_file_decrypt_first">Veuillez décrypter le fichier à ouvrir</string>
     <string name="notification_auto_encrypt_warn_title">Avertissement de chiffrement automatique</string>
     <string name="notification_auto_encrypt_warn_message">Le fichier %1$s sera automatiquement chiffré dans %2$s minutes</string>
+    <string name="file_name_label">Nom</string>
+    <string name="file_size_label">Taille</string>
+    <string name="last_mod_label">Dernière modification</string>
+    <string name="file_detail_dialog_title">Détails du fichier</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Vous êtes prêt!!</string>

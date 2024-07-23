@@ -68,6 +68,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 public class FileBrowserActivity extends AppCompatActivity {
@@ -75,6 +77,7 @@ public class FileBrowserActivity extends AppCompatActivity {
     private MyAdapter adapter;
     private FileBrowserRules browserRules;
     private ProgressDialogFragment progressDialogFragment;
+    private static final String TAG = FileBrowserActivity.class.getSimpleName();
 
     private BroadcastReceiver messageReceiver = new BroadcastReceiver() {
         @Override
@@ -254,7 +257,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                     }
                 } catch (NoSuchFieldException | NoSuchMethodException | IllegalAccessException |
                          InvocationTargetException e) {
-                    Log.e("PopupMenuHelper", "Error forcing menu icons", e);
+                    Log.e(TAG, "Error forcing menu icons", e);
                 }
             } else {
                 popup.setForceShowIcon(true);
@@ -279,14 +282,14 @@ public class FileBrowserActivity extends AppCompatActivity {
                 Intent intent;
                 switch (item.getItemId()) {
                     case R.id.encrypt_menu_option:
-                        Log.i("Encrypting file ", filePath);
+                        Log.i(TAG, "Encrypting file " + filePath);
                         intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
                         intent.setAction("ENCRYPT_NOW");
                         intent.putExtra("filePath", filePath);
                         startService(intent);
                         break;
                     case R.id.decrypt_menu_option:
-                        Log.i("Decrypting file ", filePath);
+                        Log.i(TAG, "Decrypting file " + filePath);
                         intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
                         intent.setAction("DECRYPT_NOW");
                         intent.putExtra("filePath", filePath);
@@ -298,10 +301,40 @@ public class FileBrowserActivity extends AppCompatActivity {
                     case R.id.delete_menu_option:
                         deleteFile(fileBasePath, fileName);
                         break;
+                    case R.id.info_menu_option:
+                        viewFileInfo(fileBasePath, fileName);
+                        break;
                 }
                 return true;
             });
             popup.show();
+        }
+
+        private void viewFileInfo(String basePath, String fileName) {
+            File file = new File(basePath, fileName);
+
+            // Check if the file exists
+            if (file.exists()) {
+                String fileSize = FileBrowserUtils.getFileSize(file);
+                // Get the last modified date
+                long lastModifiedTimestamp = file.lastModified();
+                // Format the timestamp to a readable date format
+                String lastModifiedDate = FileBrowserUtils.getLastModified(lastModifiedTimestamp);
+                Map<String, String> placeholders = new HashMap<>();
+                placeholders.put("[FileName]", fileName);
+                placeholders.put("[FileSize]", fileSize);
+                placeholders.put("[LastMod]", lastModifiedDate);
+                placeholders.put("[FileNameLabel]", getString(R.string.file_name_label));
+                placeholders.put("[FileSizeLabel]", getString(R.string.file_size_label));
+                placeholders.put("[LastModLabel]", getString(R.string.last_mod_label));
+                placeholders.put("[FileDetails]", getString(R.string.file_detail_dialog_title));
+                final AlertDialog.Builder builder =
+                        CommonDialogUtils.getAlertWebViewWithOneButton(context, R.raw.file_dialog,
+                                placeholders, context.getResources().getString(R.string.button_ok),
+                                null
+                        );
+                builder.show();
+            }
         }
 
         private void deleteFile(String basePath, String fileName) {

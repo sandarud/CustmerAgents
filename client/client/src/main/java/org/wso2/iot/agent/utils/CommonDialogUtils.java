@@ -32,18 +32,32 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Html;
+import android.util.Log;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
 import org.wso2.iot.agent.R;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.util.Map;
 
 /**
  * The CommonDialogUtils class contains the all dialog templates.
  */
 public abstract class CommonDialogUtils {
 	private static NotificationManager notifyManager;
+	private static final String TAG = CommonDialogUtils.class.getSimpleName();
 
 	/**
 	 * Return an Alert Dialog with one button.
@@ -60,6 +74,74 @@ public abstract class CommonDialogUtils {
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(context);
 		builder.setMessage(message).setPositiveButton(positiveBtnLabel, positiveClickListener);
+
+		return builder;
+	}
+
+	/**
+	 * Return an Alert Dialog with one button where the content is html.
+	 * @param context              - The Activity which needs this alert dialog.
+	 * @param resourceId           - The html file name in raw folder.
+	 * @param placeholders         - The placeholders and values to replace in the html
+	 * @param positiveBtnLabel     - The label of the positive button.
+	 * @param positiveClickListener- The onClickListener of the positive button.
+	 * @return - The generated Alert Dialog.
+	 */
+	public static AlertDialog.Builder getAlertWebViewWithOneButton(Context context,
+																   int resourceId,
+																   Map<String, String> placeholders,
+																   String positiveBtnLabel,
+																   DialogInterface.OnClickListener positiveClickListener) {
+		StringBuilder htmlContent = new StringBuilder();
+
+		try {
+			InputStream inputStream = context.getResources().openRawResource(resourceId);
+			BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+
+			String line;
+			while ((line = reader.readLine()) != null) {
+				htmlContent.append(line);
+			}
+
+			reader.close();
+		} catch (IOException e) {
+			Log.e(TAG, "Error opening the html file. " + e.getMessage());
+		}
+
+		String message = htmlContent.toString();
+		for (Map.Entry<String, String> entry : placeholders.entrySet()) {
+			String placeholder = entry.getKey();
+			String replacement = entry.getValue();
+			message = message.replace(placeholder, replacement);
+		}
+
+		// Inflate the custom layout containing WebView
+		LayoutInflater inflater = LayoutInflater.from(context);
+		FrameLayout layout = (FrameLayout) inflater.inflate(R.layout.dialog_webview, null);
+
+		// Initialize the WebView
+		WebView webView = layout.findViewById(R.id.webview);
+
+		// Configure the WebView settings
+		WebSettings webSettings = webView.getSettings();
+		webSettings.setJavaScriptEnabled(true); // Enable JavaScript if needed
+		webSettings.setBuiltInZoomControls(true); // Enable zoom if needed
+		webSettings.setDisplayZoomControls(false); // Hide zoom controls
+
+		// Set a WebViewClient to handle page navigation
+		webView.setWebViewClient(new WebViewClient());
+
+		// Load the HTML content into the WebView
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+			webView.loadDataWithBaseURL(null, message, "text/html", "utf-8", null);
+		} else {
+			webView.loadData(message, "text/html", "utf-8");
+		}
+
+		// Build the AlertDialog
+		AlertDialog.Builder builder = new AlertDialog.Builder(context);
+		builder.setView(layout)  // Set the WebView layout as the content
+				.setPositiveButton(positiveBtnLabel, positiveClickListener);
 
 		return builder;
 	}
