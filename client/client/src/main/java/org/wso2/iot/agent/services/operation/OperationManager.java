@@ -1141,19 +1141,6 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         }
     }
 
-    private long getPreviousClosest10MinuteFrame(long timeInMillis) {
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(timeInMillis);
-
-        int unroundedMinutes = calendar.get(Calendar.MINUTE);
-        int mod = unroundedMinutes % 10;
-        calendar.set(Calendar.MINUTE, unroundedMinutes - mod);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-
-        return calendar.getTimeInMillis();
-    }
-
     // There can be 2 entries per app example, mobile and wifi seperately defined
     // Therefore, we need to check if such condition is met and if so merge
     private void appendUsageRule(DataUsageRule usageRule, List<DataUsageRule> usageRules) {
