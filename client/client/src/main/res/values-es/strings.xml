@@ -180,6 +180,14 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">Buscar</string>
+    <string name="lable_encrypting">Cifrado</string>
+    <string name="lable_decrypting">Descifrando</string>
+    <string name="error_invalid_file">Nombre de archivo no válido</string>
+    <string name="dialog_secure_file_rename_title">Proporcione un nombre de archivo</string>
+    <string name="dialog_secure_file_rename_hint">nombre de archivo sin extensiones</string>
+    <string name="toast_secure_file_decrypt_first">Descifre el archivo para abrirlo</string>
+    <string name="notification_auto_encrypt_warn_title">Advertencia de cifrado automático</string>
+    <string name="notification_auto_encrypt_warn_message">El archivo %1$s se cifrará automáticamente en %2$s minutos</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Estas listo!!</string>

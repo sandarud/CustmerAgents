@@ -170,6 +170,14 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">検索</string>
+    <string name="lable_encrypting">暗号化中</string>
+    <string name="lable_decrypting">復号化中</string>
+    <string name="error_invalid_file">ファイル名が無効です</string>
+    <string name="dialog_secure_file_rename_title">ファイル名を入力してください</string>
+    <string name="dialog_secure_file_rename_hint">拡張子のないファイル名</string>
+    <string name="toast_secure_file_decrypt_first">開くにはファイルを復号化してください</string>
+    <string name="notification_auto_encrypt_warn_title">自動暗号化の警告</string>
+    <string name="notification_auto_encrypt_warn_message">ファイル %1$s は %2$s 分以内に自動的に暗号化されます</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">準備万端です</string>

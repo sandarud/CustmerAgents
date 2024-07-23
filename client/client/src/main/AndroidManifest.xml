@@ -168,6 +168,15 @@
         <activity android:name=".activities.RegistrationActivity"/>
         <activity android:name=".activities.DeviceOwnerEnableInfoActivity"/>
         <activity android:name=".activities.RestrictionLock"></activity>
+
+        <activity android:name=".activities.ExtendTimeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".activities.ProvisioningSuccessActivity"
             android:label="@string/app_name"
@@ -287,6 +296,7 @@
         </receiver>
         <service android:name=".services.FileUploadService" />
         <service android:name=".services.FileDownloadService" />
+        <service android:name=".file.secure.folder.FileMonitorService" />
         <service
             android:name=".services.ApplicationManagementService"
             android:enabled="true"

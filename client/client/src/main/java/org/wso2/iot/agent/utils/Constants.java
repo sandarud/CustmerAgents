@@ -1081,6 +1081,9 @@ public class Constants {
 
         public static final String DEFAULT_APP_LIST_STORED = "DEFAULT_APP_LIST_STORED";
         public static final String WIFI_BLOCKED_PACKAGES = "WIFI_BLOCKED_PACKAGES";
+        public static final String SECURE_FOLDER_KEY = "SECURE_FOLDER_KEY";
+        public static final String SECURE_FOLDER_DECRYPTED_FILES = "SECURE_FOLDER_DECRYPTED_FILES";
+        public static final String SECURE_FOLDER_DISPLAYED_NOTIFICATIONS = "SECURE_FOLDER_DISPLAYED_NOTIFICATIONS";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1535,4 +1538,24 @@ public class Constants {
             throw new AssertionError();
         }
     }
+
+    public static final class SecureFolder {
+        public static String FOLDER_NAME = "entgra_secure_space";
+        public static String ENCRYPTION_PROTOCOL = "AES";
+        public static final int EXPIRED_NOTIFICATION_ID = 30000;
+
+        public static final String ACTION_MESSAGE = "SecureFolder.ACTION_MESSAGE";
+        public static final String EXTRA_MESSAGE_FILE = "SecureFolder.EXTRA_MESSAGE.FILE";
+        public static final String EXTRA_IS_DECRYPT = "SecureFolder.EXTRA_IS_DECRYPT";
+        public static final String EXTRA_PROGRESS = "SecureFolder.EXTRA_PROGRESS";
+        public static final String ENCRYPTED_FILE_EXTENSION = "entgraenc";
+        public static final String DECRYPTED_FILE_EXTENSION = "entgradec";
+
+
+        private SecureFolder() {
+            throw new AssertionError();
+        }
+    }
+
+
 }

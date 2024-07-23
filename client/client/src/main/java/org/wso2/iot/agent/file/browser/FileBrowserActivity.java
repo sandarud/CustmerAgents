@@ -22,14 +22,20 @@
  */
 package org.wso2.iot.agent.file.browser;
 
+import android.annotation.SuppressLint;
+import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,28 +44,73 @@ import android.widget.EditText;
 import android.widget.Filter;
 import android.widget.Filterable;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.RelativeLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.FileProvider;
+import androidx.fragment.app.FragmentManager;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import org.java_websocket.client.WebSocketClient;
-import org.java_websocket.handshake.ServerHandshake;
-import org.json.JSONArray;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
+import org.wso2.iot.agent.file.secure.folder.ProgressDialogFragment;
+import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
-import java.net.URI;
-import java.net.URISyntaxException;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Set;
 
 public class FileBrowserActivity extends AppCompatActivity {
 
     private MyAdapter adapter;
     private FileBrowserRules browserRules;
+    private ProgressDialogFragment progressDialogFragment;
+
+    private BroadcastReceiver messageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Constants.SecureFolder.ACTION_MESSAGE.equals(intent.getAction())) {
+                int progress = intent.getIntExtra(Constants.SecureFolder.EXTRA_PROGRESS, 0);
+
+                if (progressDialogFragment == null) {
+                    progressDialogFragment = ProgressDialogFragment.newInstance();
+                    progressDialogFragment.setCancelable(false);
+                    FragmentManager supportFragmentManager = getSupportFragmentManager();
+                    progressDialogFragment.show(supportFragmentManager, "progress_dialog");
+                }
+                boolean isDecrypting = intent.getBooleanExtra(Constants.SecureFolder.EXTRA_IS_DECRYPT, false);
+                String action = getResources().getString(R.string.lable_encrypting);
+                if (isDecrypting) {
+                    action = getResources().getString(R.string.lable_decrypting);
+                }
+                progressDialogFragment.updateProgress(progress, action + " " + progress + "%");
+
+                if (progress == 100) {
+                    progressDialogFragment.dismiss();
+                    progressDialogFragment = null;
+                    adapter.notifyDataSetChanged();
+                }
+            }
+        }
+    };
+
+    @Override
+    public void onBackPressed() {
+        // Do nothing to disable back button while progress is ongoing
+        if (progressDialogFragment == null) {
+            super.onBackPressed();
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,13 +122,28 @@ public class FileBrowserActivity extends AppCompatActivity {
         initialize();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Register receiver
+        LocalBroadcastManager.getInstance(this).registerReceiver(
+                messageReceiver, new IntentFilter(Constants.SecureFolder.ACTION_MESSAGE));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Unregister receiver
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(messageReceiver);
+    }
+
     private void displayFile(File outputFile) {
         String packageName = null;
         if (browserRules != null && browserRules.getFileExtensionOpeningPackages() != null
                 && !browserRules.getFileExtensionOpeningPackages().isEmpty()) {
-            String extention = outputFile.getName()
+            String extension = outputFile.getName()
                     .substring(outputFile.getName().lastIndexOf(".") + 1);
-            packageName = browserRules.getFileExtensionOpeningPackages().get(extention);
+            packageName = browserRules.getFileExtensionOpeningPackages().get(extension);
         }
         Intent intent = new Intent();
 //        packageName = "com.google.android.apps.docs";
@@ -101,7 +167,6 @@ public class FileBrowserActivity extends AppCompatActivity {
             startActivity(intent);
         }
     }
-
 
 
     private void initialize() {
@@ -162,9 +227,146 @@ public class FileBrowserActivity extends AppCompatActivity {
         }
 
         private class ViewHolder {
-            RelativeLayout llContainer;
+            ConstraintLayout llContainer;
+            LinearLayout actionContainer;
             TextView tvName, tvDetails;
             ImageView ivExtension;
+            ImageView paddle;
+        }
+
+        private void showMenu(View v, boolean isDecryptedFile, String fileBasePath, String fileName) {
+            Context context = v.getContext();
+            PopupMenu popup = new PopupMenu(context, v);
+            String filePath = fileBasePath + fileName;
+
+            // Inflate the menu
+            popup.getMenuInflater().inflate(R.menu.file_browser_row_actions, popup.getMenu());
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                try {
+                    Field popupField = popup.getClass().getDeclaredField("mPopup");
+                    popupField.setAccessible(true);
+                    Object menuPopupHelper = popupField.get(popup);
+
+                    if (menuPopupHelper != null) {
+                        Method setForceIcons = menuPopupHelper.getClass().getDeclaredMethod("setForceShowIcon", boolean.class);
+                        setForceIcons.invoke(menuPopupHelper, true);
+                    }
+                } catch (NoSuchFieldException | NoSuchMethodException | IllegalAccessException |
+                         InvocationTargetException e) {
+                    Log.e("PopupMenuHelper", "Error forcing menu icons", e);
+                }
+            } else {
+                popup.setForceShowIcon(true);
+            }
+
+            // Set gravity to end (right side)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                popup.setGravity(Gravity.END);
+            }
+
+            // Remove the opposite menu item
+            int menuItemIdToRemove = isDecryptedFile ? R.id.decrypt_menu_option : R.id.encrypt_menu_option;
+            popup.getMenu().removeItem(menuItemIdToRemove);
+
+            if (isDecryptedFile) {
+                popup.getMenu().removeItem(R.id.rename_menu_option);
+                popup.getMenu().removeItem(R.id.delete_menu_option);
+            }
+
+            popup.setOnMenuItemClickListener(item -> {
+                // Handle menu item click here
+                Intent intent;
+                switch (item.getItemId()) {
+                    case R.id.encrypt_menu_option:
+                        Log.i("Encrypting file ", filePath);
+                        intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
+                        intent.setAction("ENCRYPT_NOW");
+                        intent.putExtra("filePath", filePath);
+                        startService(intent);
+                        break;
+                    case R.id.decrypt_menu_option:
+                        Log.i("Decrypting file ", filePath);
+                        intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
+                        intent.setAction("DECRYPT_NOW");
+                        intent.putExtra("filePath", filePath);
+                        startService(intent);
+                        break;
+                    case R.id.rename_menu_option:
+                        renameFile(fileBasePath, fileName);
+                        break;
+                    case R.id.delete_menu_option:
+                        deleteFile(fileBasePath, fileName);
+                        break;
+                }
+                return true;
+            });
+            popup.show();
+        }
+
+        private void deleteFile(String basePath, String fileName) {
+            String oldFilePath = basePath + fileName;
+            File toDelete = new File(oldFilePath);
+            if (toDelete.exists()) {
+                toDelete.delete();
+                initialize();
+                adapter.notifyDataSetChanged();
+            }
+        }
+
+        private void renameFile(String basePath, String fileName) {
+            String fileNamePattern = "^(?!\\.)[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*(?<!\\.)$";
+            EditText etFilename = new EditText(FileBrowserActivity.this);
+            String oldFilePath = basePath + fileName;
+            etFilename.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {
+                    if (!s.toString().matches(fileNamePattern)) {
+                        etFilename.setError(getResources().getString(R.string.error_invalid_file));
+                    } else {
+                        etFilename.setError(null); // Clear the error
+                    }
+                }
+            });
+
+            DialogInterface.OnClickListener cancelClickListener = (dialog, which) -> {
+                dialog.dismiss();
+            };
+
+            DialogInterface.OnClickListener okClickListener = (dialog, which) -> {
+                if (etFilename.getText() != null && !etFilename.getText().toString().isEmpty()) {
+                    String extension = FileBrowserUtils.getExtension(fileName);
+                    String newFilePath;
+                    if (extension != null && !extension.isBlank()) {
+                        newFilePath = basePath + etFilename.getText() + "." + FileBrowserUtils.getExtension(fileName);
+                    } else {
+                        newFilePath = basePath + etFilename.getText();
+                    }
+                    if (FileBrowserUtils.renameFile(oldFilePath, newFilePath)) {
+                        initialize();
+                        adapter.notifyDataSetChanged();
+                    }
+                    dialog.dismiss();
+                } else {
+                    etFilename.setError(getResources().getString(R.string.error_invalid_file));
+                }
+            };
+
+            AlertDialog dialog =
+                    CommonDialogUtils.getAlertDialogWithTwoButtonAndEditView(FileBrowserActivity.this,
+                            getString(R.string.dialog_secure_file_rename_title),
+                            getString(R.string.button_ok), getString(R.string.button_cancel),
+                            okClickListener, cancelClickListener, etFilename).create();
+            etFilename.setHint(getString(R.string.dialog_secure_file_rename_hint));
+            dialog.show();
         }
 
         @Override
@@ -172,18 +374,20 @@ public class FileBrowserActivity extends AppCompatActivity {
 
             ViewHolder holder;
             String fileName = displayedValues.get(position).getFileName();
-            String drawalbleName = "fileextention_" + fileName.substring(fileName.lastIndexOf(".") + 1);
+            String drawableName = FileBrowserUtils.getDrawableNameForExtension(fileName);
+            String filePathEnc = FileBrowserUtils.getBaseSecureFolderPath(context)
+                    + File.separator + fileName;
 
-
-            int resID = getResources().getIdentifier(drawalbleName, "drawable", getPackageName());
+            int resID = getResources().getIdentifier(drawableName, "drawable", getPackageName());
             if (convertView == null) {
-
                 holder = new ViewHolder();
                 convertView = inflater.inflate(R.layout.file_browser_row, null);
                 holder.llContainer = convertView.findViewById(R.id.llContainer);
+                holder.actionContainer = convertView.findViewById(R.id.actionContainer);
                 holder.tvName = convertView.findViewById(R.id.tvName);
                 holder.ivExtension = convertView.findViewById(R.id.ivExtention);
                 holder.tvDetails = convertView.findViewById(R.id.tvDetails);
+                holder.paddle = convertView.findViewById(R.id.paddle);
                 convertView.setTag(holder);
             } else {
                 holder = (ViewHolder) convertView.getTag();
@@ -192,6 +396,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                 holder.ivExtension.setBackgroundResource(resID);
             }
             holder.tvName.setText(displayedValues.get(position).getFileName());
+            @SuppressLint({"StringFormatMatches", "StringFormatInvalid", "LocalSuppress"})
             String descriptionText = String.format(
                     getResources().getString(R.string.txt_file_info),
                     displayedValues.get(position).getSize(),
@@ -199,10 +404,40 @@ public class FileBrowserActivity extends AppCompatActivity {
             );
             holder.tvDetails.setText(descriptionText);
 
+            Set<String> files = Preference.getStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES);
+            if (files != null && files.contains(filePathEnc)) {
+                holder.paddle.setBackground(getDrawable(R.drawable.unlock));
+            } else {
+                holder.paddle.setBackground(getDrawable(R.drawable.icons_lock));
+            }
+
+            holder.actionContainer.setOnClickListener(v -> {
+                String filePath = FileBrowserUtils.getBaseSecureFolderPath(context)
+                        + File.separator + displayedValues.get(position).getFileName();
+                File targetFile = new File(filePath);
+                boolean isDecryptedFile = false;
+                if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)
+                        && Preference.getStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)
+                        .contains(targetFile.getAbsolutePath())) {
+                    isDecryptedFile = true;
+                }
+                showMenu(v, isDecryptedFile, FileBrowserUtils.getBaseSecureFolderPath(context)
+                        + File.separator, fileName);
+
+
+            });
+
             holder.llContainer.setOnClickListener(v -> {
-                File targetFile = new File(FileBrowserUtils.getBaseSecureFolderPath(context)
-                        + File.separator + displayedValues.get(position).getFileName());
-                displayFile(targetFile);
+                String filePath = FileBrowserUtils.getBaseSecureFolderPath(context)
+                        + File.separator + displayedValues.get(position).getFileName();
+                if (Preference.hasPreferenceKey(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)
+                        && Preference.getStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)
+                        .contains(filePath)) {
+                    displayFile(new File(filePath));
+                } else {
+                    Toast.makeText(FileBrowserActivity.this,
+                            getString(R.string.toast_secure_file_decrypt_first), Toast.LENGTH_LONG).show();
+                }
             });
 
             return convertView;
@@ -256,6 +491,13 @@ public class FileBrowserActivity extends AppCompatActivity {
                 }
             };
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Unregister the receiver
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(messageReceiver);
     }
 }
 

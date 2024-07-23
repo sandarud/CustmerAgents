@@ -179,6 +179,14 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">Rechercher</string>
+    <string name="lable_encrypting">Chiffrement</string>
+    <string name="lable_decrypting">Déchiffrement</string>
+    <string name="error_invalid_file">Nom de fichier invalide</string>
+    <string name="dialog_secure_file_rename_title">Fournissez un nom de fichier</string>
+    <string name="dialog_secure_file_rename_hint">nom du fichier sans extensions</string>
+    <string name="toast_secure_file_decrypt_first">Veuillez décrypter le fichier à ouvrir</string>
+    <string name="notification_auto_encrypt_warn_title">Avertissement de chiffrement automatique</string>
+    <string name="notification_auto_encrypt_warn_message">Le fichier %1$s sera automatiquement chiffré dans %2$s minutes</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Vous êtes prêt!!</string>
