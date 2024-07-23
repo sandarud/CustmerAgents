@@ -49,6 +49,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -189,6 +190,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.util.ArrayList;
@@ -198,6 +200,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.Timer;
@@ -241,6 +244,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private static final String APP_INFO_DAILY_APP_MOBILE_DATA_USAGE = "dailyMobileDataUsage";
     private static final String STATUS = "status";
     private static final String TIMESTAMP = "timestamp";
+    private List<String> previouslyScreenUsageViolatedApps = new ArrayList<>();
 
     private static final int DEFAULT_PASSWORD_LENGTH = 0;
     private static final int DEFAULT_VOLUME = 0;
@@ -1026,16 +1030,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         ArrayList<DeviceAppInfo> installedApps = new ArrayList<>(applicationManager
                 .getInstalledApps().values());
         List<String> installedAppsPackageNames = new ArrayList<>();
-        for(DeviceAppInfo app : installedApps) {
+        for (DeviceAppInfo app : installedApps) {
             installedAppsPackageNames.add(app.getPackagename());
         }
         List<String> screenUsageViolatedAppList = new ArrayList<>();
+        List<String> appsToRevoke = new ArrayList<>();
 
         // Calculate screen usage time
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             UsageStatsManager usageStatsManager = (UsageStatsManager) context.getSystemService(Context.USAGE_STATS_SERVICE);
+            Calendar calendar = Calendar.getInstance();
+            long endTime = System.currentTimeMillis();
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+
             for (ScreenUsagePolicyApp screenUsagePolicyApp : screenUsagePolicyAppList) {
-                if(installedAppsPackageNames.contains(screenUsagePolicyApp.getPackageName())){
+                if (installedAppsPackageNames.contains(screenUsagePolicyApp.getPackageName())) {
+                    appsToRevoke.add(screenUsagePolicyApp.getPackageName());
                     // Calculate milliseconds allowed per app
                     long allowedTimeInMilliSeconds;
                     if (screenUsagePolicyApp.getAllowedTimeType().equals(Minutes)) { // Minutes
@@ -1046,48 +1056,86 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                         allowedTimeInMilliSeconds = screenUsagePolicyApp.getAllowedTime();
                     }
                     Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Allowed Screen Time: " + allowedTimeInMilliSeconds + " milliseconds");
-                    long startTime = 0;
-                    long endTime = System.currentTimeMillis();
 
+                    long startTime = 0;
                     switch (screenUsagePolicyApp.getPeriodTimeType()) {
                         case 86400: // Per day
-                            startTime = endTime - TimeUnit.DAYS.toMillis(1);
+                            calendar.set(Calendar.HOUR_OF_DAY, 0);
+                            calendar.set(Calendar.MINUTE, 0);
+                            calendar.set(Calendar.SECOND, 0);
+                            calendar.set(Calendar.MILLISECOND, 0);
+                            startTime = calendar.getTimeInMillis();
                             break;
                         case 604800: // Per week
-                            startTime = endTime - TimeUnit.DAYS.toMillis(7);
+                            calendar.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+                            calendar.set(Calendar.HOUR_OF_DAY, 0);
+                            calendar.set(Calendar.MINUTE, 0);
+                            calendar.set(Calendar.SECOND, 0);
+                            calendar.set(Calendar.MILLISECOND, 0);
+                            startTime = calendar.getTimeInMillis();
                             break;
                         case 2592000: // Per month
-                            startTime = endTime - TimeUnit.DAYS.toMillis(30);
+                            calendar.set(Calendar.DAY_OF_MONTH, 1);
+                            calendar.set(Calendar.HOUR_OF_DAY, 0);
+                            calendar.set(Calendar.MINUTE, 0);
+                            calendar.set(Calendar.SECOND, 0);
+                            calendar.set(Calendar.MILLISECOND, 0);
+                            startTime = calendar.getTimeInMillis();
                             break;
                         default:
                             break;
                     }
-                    List<UsageStats> usageStatsList = null;
-                    usageStatsList = usageStatsManager.queryUsageStats(
-                            UsageStatsManager.INTERVAL_DAILY, startTime, endTime);
+
+                    UsageEvents usageEvents = usageStatsManager.queryEvents(startTime, endTime);
                     long totalScreenTime = 0;
+                    Log.i(TAG, "Querying usage events from " + sdf.format(startTime) + " to " + sdf.format(endTime));
 
                     // Calculate total screen time for the app
-                    for (UsageStats usageStats : usageStatsList) {
-                        if (usageStats.getPackageName().equals(screenUsagePolicyApp.getPackageName())) {
-                            totalScreenTime += usageStats.getTotalTimeInForeground();
+                    UsageEvents.Event event = new UsageEvents.Event();
+                    long startForegroundTime = -1;
+                    boolean isAppInForeground = false;
+
+                    while (usageEvents.hasNextEvent()) {
+                        usageEvents.getNextEvent(event);
+                        if (event.getPackageName().equals(screenUsagePolicyApp.getPackageName())) {
+                            if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                                startForegroundTime = event.getTimeStamp();
+                                isAppInForeground = true;
+                                Log.i(TAG, "App moved to foreground: " + screenUsagePolicyApp.getPackageName() + " at " + sdf.format(startForegroundTime));
+                            } else if (event.getEventType() == UsageEvents.Event.MOVE_TO_BACKGROUND && startForegroundTime != -1) {
+                                long endForegroundTime = event.getTimeStamp();
+                                totalScreenTime += (endForegroundTime - startForegroundTime);
+                                Log.i(TAG, "App moved to background: " + screenUsagePolicyApp.getPackageName() + " at " + sdf.format(endForegroundTime) + ". Session duration: " + (endForegroundTime - startForegroundTime) + " ms");
+                                startForegroundTime = -1;
+                                isAppInForeground = false;
+                            }
                         }
+                    }
+
+                    // If the app is still in the foreground, add the time from the last startForegroundTime to now
+                    if (isAppInForeground && startForegroundTime != -1) {
+                        totalScreenTime += (endTime - startForegroundTime);
+                        Log.i(TAG, "App still in foreground: " + screenUsagePolicyApp.getPackageName() + ". Adding current session duration: " + (endTime - startForegroundTime) + " ms");
                     }
                     Log.i(TAG, "Package: " + screenUsagePolicyApp.getPackageName() + ", Total Screen Time: " + totalScreenTime + " milliseconds");
 
-                    // Policy violated apps
-                    if (totalScreenTime != 0 && totalScreenTime > allowedTimeInMilliSeconds) {
+                    // Check if the app violates the policy
+                    if (totalScreenTime > allowedTimeInMilliSeconds) {
                         screenUsageViolatedAppList.add(screenUsagePolicyApp.getPackageName());
+                        Log.i(TAG, "Policy violation detected for app: " + screenUsagePolicyApp.getPackageName());
                     }
                 }
             }
         }
-
+        if (!appsToRevoke.isEmpty()) {
+            Log.i(TAG, "Revoke actions for apps in the policy");
+            hideViolatedApps(appsToRevoke, false);
+        }
         // Actions for screen usage policy violation
-        if(!screenUsageViolatedAppList.isEmpty()){
+        if (!screenUsageViolatedAppList.isEmpty()) {
             Log.i(TAG, "Suspend apps from foreground is triggered");
             hideViolatedApps(screenUsageViolatedAppList, true);
-            if(enableNotificationsScreenUsage) {
+            if (enableNotificationsScreenUsage) {
                 enableScreenUsageNotifications(screenUsageViolatedAppList);
             }
         }
