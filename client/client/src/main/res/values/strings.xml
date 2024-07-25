@@ -203,6 +203,8 @@
     <string name="file_size_label">Size</string>
     <string name="last_mod_label">Last Modified</string>
     <string name="file_detail_dialog_title">File Details</string>
+    <string name="lable_moving_file">Copying</string>
+    <string name="toast_select_file_to_move">Please select the file you wish to move to the secure folder</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>

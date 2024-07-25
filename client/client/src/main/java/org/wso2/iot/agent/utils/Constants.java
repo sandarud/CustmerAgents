@@ -1546,10 +1546,13 @@ public class Constants {
 
         public static final String ACTION_MESSAGE = "SecureFolder.ACTION_MESSAGE";
         public static final String EXTRA_MESSAGE_FILE = "SecureFolder.EXTRA_MESSAGE.FILE";
-        public static final String EXTRA_IS_DECRYPT = "SecureFolder.EXTRA_IS_DECRYPT";
+        public static final String EXTRA_OPERATION = "SecureFolder.EXTRA_OPERATION";
         public static final String EXTRA_PROGRESS = "SecureFolder.EXTRA_PROGRESS";
         public static final String ENCRYPTED_FILE_EXTENSION = "entgraenc";
         public static final String DECRYPTED_FILE_EXTENSION = "entgradec";
+        public static final String EXTRA_OPERATION_ENCRYPT = "SecureFolder.EXTRA_OPERATION_ENCRYPT";
+        public static final String EXTRA_OPERATION_DECRYPT = "SecureFolder.EXTRA_OPERATION_DECRYPT";
+        public static final String EXTRA_OPERATION_MOVING = "SecureFolder.EXTRA_OPERATION_MOVING";
 
 
         private SecureFolder() {

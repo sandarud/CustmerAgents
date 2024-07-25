@@ -145,7 +145,7 @@ public class SecureFolderManager {
                         int progress = (int) ((bytesProcessed * 100) / totalBytes);
                         // Log progress if needed
                         //Log.d(TAG, "progress " + progress);
-                        sendProgressUpdate(context, inputFile.getAbsolutePath(), progress, false);
+                        FileBrowserUtils.sendProgressUpdate(context, inputFile.getAbsolutePath(), progress, Constants.SecureFolder.EXTRA_OPERATION_ENCRYPT);
                     }
                 }
             } catch (InvalidAlgorithmParameterException e) {
@@ -165,24 +165,8 @@ public class SecureFolderManager {
                 logFilesRecursive(StorageHelper.getAppPrivateFolder(context, folder));
                 Preference.removeFromStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES, inputFile.getAbsolutePath());
             }
-            sendProgressUpdate(context, inputFile.getAbsolutePath(), 100, false);
+            FileBrowserUtils.sendProgressUpdate(context, inputFile.getAbsolutePath(), 100, Constants.SecureFolder.EXTRA_OPERATION_ENCRYPT);
         });
-    }
-
-    /**
-     * Sends a progress update broadcast for encryption/decryption.
-     *
-     * @param context   The context to send the broadcast.
-     * @param filePath  The path of the file being processed.
-     * @param progress  The progress percentage of the operation.
-     * @param isDecrypt Flag indicating if the operation is decryption.
-     */
-    private void sendProgressUpdate(Context context, String filePath, int progress, boolean isDecrypt) {
-        Intent broadcastIntent = new Intent(Constants.SecureFolder.ACTION_MESSAGE);
-        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_MESSAGE_FILE, filePath);
-        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_PROGRESS, progress);
-        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_IS_DECRYPT, isDecrypt);
-        LocalBroadcastManager.getInstance(context).sendBroadcast(broadcastIntent);
     }
 
     /**
@@ -224,7 +208,7 @@ public class SecureFolderManager {
                         fos.write(buffer, 0, bytesRead);
                         bytesProcessed += bytesRead;
                         int progress = (int) ((bytesProcessed * 100) / totalBytes);
-                        sendProgressUpdate(context, inputFile.getAbsolutePath(), progress, true);
+                        FileBrowserUtils.sendProgressUpdate(context, inputFile.getAbsolutePath(), progress, Constants.SecureFolder.EXTRA_OPERATION_DECRYPT);
                     }
                 }
             } catch (InvalidAlgorithmParameterException e) {
@@ -244,7 +228,7 @@ public class SecureFolderManager {
                 logFilesRecursive(StorageHelper.getAppPrivateFolder(context, folder));
                 Preference.upsertStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES, inputFile.getAbsolutePath());
             }
-            sendProgressUpdate(context, inputFile.getAbsolutePath(), 100, true);
+            FileBrowserUtils.sendProgressUpdate(context, inputFile.getAbsolutePath(), 100, Constants.SecureFolder.EXTRA_OPERATION_DECRYPT);
         });
     }
 

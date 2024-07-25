@@ -133,6 +133,10 @@ public class FileMonitorService extends Service {
                 // Encrypt a specific file immediately
                 String filePath = intent.getStringExtra("filePath");
                 encryptNow(filePath);
+            } else if ("NEW_FILE".equals(action)) {
+                // Encrypt a specific file immediately
+                String filePath = intent.getStringExtra("filePath");
+                updateNewFileCopying(filePath);
             }
         }
         return START_STICKY; // Ensure the service is restarted if it gets terminated
@@ -153,6 +157,16 @@ public class FileMonitorService extends Service {
             secureFolderManager.encryptFile(this, new File(filePath));
         } catch (IOException e) {
             Log.e(TAG, "Error performing encryption: " + e.getMessage());
+        }
+    }
+
+    /**
+     * When a new file is added to the folder, it is in decrypted state. This is updated to the  service
+     */
+    public void updateNewFileCopying(String filePath) {
+        // Add the file to decrypted files tracking map if not already present
+        if (!decryptedFilesTimestamps.containsKey(filePath)) {
+            decryptedFilesTimestamps.put(filePath, System.currentTimeMillis());
         }
     }
 

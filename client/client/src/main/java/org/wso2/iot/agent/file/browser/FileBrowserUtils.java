@@ -17,12 +17,29 @@
  */
 package org.wso2.iot.agent.file.browser;
 
+import android.annotation.SuppressLint;
+import android.content.ContentResolver;
 import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.OpenableColumns;
+import android.util.Log;
 
+import androidx.documentfile.provider.DocumentFile;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.file.secure.folder.StorageHelper;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -30,6 +47,7 @@ import java.util.HashMap;
 
 public final class FileBrowserUtils {
     private static final HashMap<String, String> extensionToDrawableMap = new HashMap<>();
+    private static final String TAG = FileBrowserUtils.class.getSimpleName();
 
     static {
         extensionToDrawableMap.put("pdf", "pdf");
@@ -214,4 +232,138 @@ public final class FileBrowserUtils {
         // Attempt to rename the file
         return oldFile.renameTo(newFile);
     }
+
+    public static boolean moveFile(Uri uri, Context context) {
+        ContentResolver contentResolver = context.getContentResolver();
+
+        // Define the directory and file name for the destination
+        File targetDir = new File(getBaseSecureFolderPath(context));
+        if (!targetDir.exists()) {
+            if (!targetDir.mkdirs()) {
+                Log.e(TAG, "Failed to create target directory");
+                return false;
+            }
+        }
+
+        // Retrieve file name from Uri
+        String fileName = getFileName(uri, context);
+        File targetFile = new File(targetDir, fileName);
+
+        try (InputStream inputStream = contentResolver.openInputStream(uri);
+             OutputStream outputStream = new FileOutputStream(targetFile)) {
+
+            if (inputStream == null) {
+                Log.e(TAG, "Failed to open InputStream for the Uri");
+                return false;
+            }
+
+            // Get the size of the file
+            long totalSize = getFileSize(uri, context);
+            if (totalSize == 0) {
+                Log.e(TAG, "Unable to determine file size");
+                return false;
+            }
+
+            // Copy the file and update progress
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            long totalBytesRead = 0;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                outputStream.write(buffer, 0, bytesRead);
+                totalBytesRead += bytesRead;
+
+                // Calculate and update the progress
+                final int progress = (int) ((totalBytesRead * 100) / totalSize);
+                FileBrowserUtils.sendProgressUpdate(context, null, progress, Constants.SecureFolder.EXTRA_OPERATION_MOVING);
+            }
+
+            // Delete the original file
+            boolean deleted = deleteOriginalFile(uri, context);
+            if (!deleted) {
+                Log.e(TAG, "Failed to delete original file");
+                return false;
+            }
+
+            updateFileMonitoringService(context, targetFile.getAbsolutePath());
+            Preference.upsertStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES, targetFile.getAbsolutePath());
+            FileBrowserUtils.sendProgressUpdate(context, null, 100, Constants.SecureFolder.EXTRA_OPERATION_MOVING);
+
+            // Successfully moved the file
+            return true;
+        } catch (IOException e) {
+            Log.e(TAG, "Failed to move file: " + e.getMessage());
+            return false;
+        }
+    }
+
+    @SuppressLint("Range")
+    private static String getFileName(Uri uri, Context context) {
+        String result = null;
+        if (uri.getScheme().equals("content")) {
+            try (Cursor cursor = context.getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    result = cursor.getString(cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME));
+                }
+            }
+        }
+        if (result == null) {
+            result = uri.getPath();
+            int cut = result.lastIndexOf('/');
+            if (cut != -1) {
+                result = result.substring(cut + 1);
+            }
+        }
+        return result;
+    }
+
+    @SuppressLint("Range")
+    private static long getFileSize(Uri uri, Context context) {
+        long size = 0;
+        if (uri.getScheme().equals("content")) {
+            try (Cursor cursor = context.getContentResolver().query(uri, null, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    size = cursor.getLong(cursor.getColumnIndex(OpenableColumns.SIZE));
+                }
+            }
+        }
+        return size;
+    }
+
+    private static boolean deleteOriginalFile(Uri uri, Context context) {
+        try {
+            // Create a DocumentFile from the Uri
+            DocumentFile documentFile = DocumentFile.fromSingleUri(context, uri);
+            if (documentFile != null && documentFile.exists() && documentFile.isFile()) {
+                return documentFile.delete();
+            }
+            return false;
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to delete original file: " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Sends a progress update broadcast for encryption/decryption.
+     *
+     * @param context  The context to send the broadcast.
+     * @param filePath The path of the file being processed.
+     * @param progress The progress percentage of the operation.
+     * @param action   Flag indicating the operation being done
+     */
+    public static void sendProgressUpdate(Context context, String filePath, int progress, String action) {
+        Intent broadcastIntent = new Intent(Constants.SecureFolder.ACTION_MESSAGE);
+        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_MESSAGE_FILE, filePath);
+        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_PROGRESS, progress);
+        broadcastIntent.putExtra(Constants.SecureFolder.EXTRA_OPERATION, action);
+        LocalBroadcastManager.getInstance(context).sendBroadcast(broadcastIntent);
+    }
+
+    public static void updateFileMonitoringService(Context context, String filePath) {
+        Intent intent = new Intent(context, FileMonitorService.class);
+        intent.setAction("NEW_FILE");
+        intent.putExtra("filePath", filePath);
+        context.startService(intent);
+    }
+
 }

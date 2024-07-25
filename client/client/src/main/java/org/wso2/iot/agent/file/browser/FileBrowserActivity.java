@@ -29,9 +29,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -39,6 +41,7 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
 import android.widget.Filter;
@@ -56,6 +59,9 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.FragmentManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
+import com.leinardi.android.speeddial.SpeedDialActionItem;
+import com.leinardi.android.speeddial.SpeedDialView;
+
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.file.secure.folder.ProgressDialogFragment;
@@ -64,6 +70,7 @@ import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -71,6 +78,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class FileBrowserActivity extends AppCompatActivity {
 
@@ -78,6 +87,7 @@ public class FileBrowserActivity extends AppCompatActivity {
     private FileBrowserRules browserRules;
     private ProgressDialogFragment progressDialogFragment;
     private static final String TAG = FileBrowserActivity.class.getSimpleName();
+    private static final int PICK_FILE_REQUEST_CODE = 1000;
 
     private BroadcastReceiver messageReceiver = new BroadcastReceiver() {
         @Override
@@ -91,16 +101,25 @@ public class FileBrowserActivity extends AppCompatActivity {
                     FragmentManager supportFragmentManager = getSupportFragmentManager();
                     progressDialogFragment.show(supportFragmentManager, "progress_dialog");
                 }
-                boolean isDecrypting = intent.getBooleanExtra(Constants.SecureFolder.EXTRA_IS_DECRYPT, false);
-                String action = getResources().getString(R.string.lable_encrypting);
-                if (isDecrypting) {
-                    action = getResources().getString(R.string.lable_decrypting);
+                String action = "Action";
+                String operation = intent.getStringExtra(Constants.SecureFolder.EXTRA_OPERATION);
+                switch (operation){
+                    case Constants.SecureFolder.EXTRA_OPERATION_ENCRYPT:
+                        action = getResources().getString(R.string.lable_encrypting);
+                        break;
+                    case Constants.SecureFolder.EXTRA_OPERATION_DECRYPT:
+                        action = getResources().getString(R.string.lable_decrypting);
+                        break;
+                    case Constants.SecureFolder.EXTRA_OPERATION_MOVING:
+                        action = getResources().getString(R.string.lable_moving_file);
+                        break;
                 }
                 progressDialogFragment.updateProgress(progress, action + " " + progress + "%");
 
                 if (progress == 100) {
                     progressDialogFragment.dismiss();
                     progressDialogFragment = null;
+                    initialize();
                     adapter.notifyDataSetChanged();
                 }
             }
@@ -119,6 +138,8 @@ public class FileBrowserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_file_browser);
+//        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+//                WindowManager.LayoutParams.FLAG_SECURE); // TODO: move this to a policy
         Intent passedData = getIntent();
         browserRules = (FileBrowserRules) passedData
                 .getSerializableExtra(Constants.FILE_BROWSER.FILE_BROWSER_DATA);
@@ -197,6 +218,20 @@ public class FileBrowserActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
             }
+        });
+
+        SpeedDialView speedDialView = findViewById(R.id.speedDial);
+        speedDialView.inflate(R.menu.file_browser_fab);
+        speedDialView.setOnActionSelectedListener(actionItem -> {
+            switch (actionItem.getId()) {
+                case R.id.move:
+                    Toast.makeText(FileBrowserActivity.this,
+                            getString(R.string.toast_select_file_to_move), Toast.LENGTH_LONG).show();
+                    openFilePicker();
+                    speedDialView.close(); // To close the Speed Dial with animation
+                    return true; // false will close it without animation
+            }
+            return false;
         });
     }
 
@@ -329,7 +364,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                 placeholders.put("[LastModLabel]", getString(R.string.last_mod_label));
                 placeholders.put("[FileDetails]", getString(R.string.file_detail_dialog_title));
                 final AlertDialog.Builder builder =
-                        CommonDialogUtils.getAlertWebViewWithOneButton(context, R.raw.file_dialog,
+                        CommonDialogUtils.  getAlertWebViewWithOneButton(context, R.raw.file_dialog,
                                 placeholders, context.getResources().getString(R.string.button_ok),
                                 null
                         );
@@ -523,6 +558,30 @@ public class FileBrowserActivity extends AppCompatActivity {
                     return results;
                 }
             };
+        }
+    }
+
+    private void openFilePicker() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        startActivityForResult(intent, PICK_FILE_REQUEST_CODE);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_FILE_REQUEST_CODE && resultCode == RESULT_OK && data != null) {
+            Uri fileUri = data.getData();
+            Log.d(TAG, "Selected fileUri: " + fileUri.toString());
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                // Move the file to a predefined directory
+                boolean moved = FileBrowserUtils.moveFile(fileUri, this);
+                Log.d(TAG, "File successfully moved: " + moved);
+            });
         }
     }
 
