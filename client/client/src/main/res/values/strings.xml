@@ -471,5 +471,18 @@
     <string name="provisioning_mode_cope_not_supported">Corporate Enrollment is not supported on this device</string>
     <string name="provisioning_mode_work_profile_not_supported">Work Profile Enrollment is not supported on this device</string>
 
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">PIN is correct!</string>
+    <string name="incorrect_pin">Incorrect PIN!</string>
+    <string name="authentication_error">Authentication error: </string>
+    <string name="authentication_succeeded">Authentication succeeded!</string>
+    <string name="authentication_failed_toast">Authentication failed</string>
+    <string name="biometric_authentication">Biometric Authentication</string>
+    <string name="log_in_using_your_biometric_credential">Log in using your biometric credential</string>
+    <string name="validate_pin">Validate PIN</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="or">Or</string>
+    <string name="use_biometric">Use Biometric</string>
+
 
 </resources>

@@ -76,6 +76,10 @@ public class SecureFolderManager {
     public SecureFolderManager(Context c, String folder) throws KeyStoreManagerException {
         context = c;
         this.folder = folder;
+        File appPrivateFolder = StorageHelper.getAppPrivateFolder(context, folder);
+        if (appPrivateFolder == null) {
+            StorageHelper.createAppPrivateFolder(context, folder);
+        }
         key = KeyStoreHelper.getKey(context);
     }
 

@@ -469,4 +469,17 @@
     <string name="provisioning_mode_cope">Inscripción corporativa</string>
     <string name="provisioning_mode_cope_not_supported">La inscripción corporativa no es compatible con este dispositivo</string>
     <string name="provisioning_mode_work_profile_not_supported">La inscripción de perfil de trabajo no es compatible con este dispositivo</string>
+
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">¡El PIN es correcto!</string>
+    <string name="incorrect_pin">¡PIN incorrecto!</string>
+    <string name="authentication_error">"Error de autenticación: "</string>
+    <string name="authentication_succeeded">¡La autenticación se realizó correctamente!</string>
+    <string name="authentication_failed_toast">Error de autenticación</string>
+    <string name="biometric_authentication">Autenticación biométrica</string>
+    <string name="log_in_using_your_biometric_credential">Inicia sesión con tu credencial biométrica</string>
+    <string name="validate_pin">Validar PIN</string>
+    <string name="enter_pin">Ingresar PIN</string>
+    <string name="or">O</string>
+    <string name="use_biometric">Usar datos biométricos</string>
 </resources>

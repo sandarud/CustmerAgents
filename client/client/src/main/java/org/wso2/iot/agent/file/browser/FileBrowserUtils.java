@@ -116,7 +116,8 @@ public final class FileBrowserUtils {
         long MiB = 1024 * 1024;
         final long KiB = 1024;
         if (!file.isFile()) {
-            throw new IllegalArgumentException("Expected a file");
+            Log.e(TAG, "Not a file : " + file.getAbsolutePath());
+            return "0B";
         }
         final double length = file.length();
 

@@ -1293,6 +1293,9 @@ public class Constants {
     public static final String INTENT_EXTRA_OPERATION_PAYLOAD = "payload";
     public static final String INTENT_EXTRA_REFRESH_REG_FLAG = "freshRegFlag";
     public static final String INTENT_EXTRA_USERNAME = "username";
+    public static final String INTENT_EXTRA_ACTION = "action";
+    public static final String INTENT_EXTRA_ACTION_NEW_PIN = "INTENT_EXTRA_ACTION_NEW_PIN";
+    public static final String INTENT_EXTRA_ACTION_CHANGE_PIN = "INTENT_EXTRA_ACTION_CHANGE_PIN";
     public static final String INTENT_EXTRA_SSID = "ssid";
     public static final String INTENT_EXTRA_SERVER_ADDRESS = "serverAddress";
     public static final String INTENT_EXTRA_SERVER_PORT = "serverPort";

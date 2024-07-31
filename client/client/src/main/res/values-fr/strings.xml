@@ -467,4 +467,17 @@
     <string name="provisioning_mode_cope_not_supported">L\'inscription d\'entreprise n\'est pas prise en charge sur cet appareil</string>
     <string name="provisioning_mode_work_profile_not_supported">L\'inscription au profil professionnel n\'est pas prise en charge sur cet appareil</string>
 
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">Le code PIN est correct!</string>
+    <string name="incorrect_pin">Code PIN incorrect!</string>
+    <string name="authentication_error">Erreur d\'authentification: </string>
+    <string name="authentication_succeeded">Authentification réussie!</string>
+    <string name="authentication_failed_toast">Échec de l\'authentification</string>
+    <string name="biometric_authentication">Authentification biométrique</string>
+    <string name="log_in_using_your_biometric_credential">Connectez-vous à l\'aide de vos informations d\'identification biométriques</string>
+    <string name="validate_pin">Valider le code PIN</string>
+    <string name="enter_pin">Entrer le code PIN</string>
+    <string name="or">Ou</string>
+    <string name="use_biometric">Utiliser la biométrie</string>
+
 </resources>

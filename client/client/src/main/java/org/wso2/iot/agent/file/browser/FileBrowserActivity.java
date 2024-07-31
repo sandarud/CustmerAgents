@@ -63,6 +63,8 @@ import com.leinardi.android.speeddial.SpeedDialActionItem;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.activities.PinCodeActivity;
 import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.file.secure.folder.ProgressDialogFragment;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
@@ -138,12 +140,30 @@ public class FileBrowserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_file_browser);
+        String pin = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_PIN);
+        if (pin == null || pin.isBlank()) {
+            loadPinCodeActivity(false);
+        }
+
 //        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
 //                WindowManager.LayoutParams.FLAG_SECURE); // TODO: move this to a policy
         Intent passedData = getIntent();
         browserRules = (FileBrowserRules) passedData
                 .getSerializableExtra(Constants.FILE_BROWSER.FILE_BROWSER_DATA);
         initialize();
+    }
+
+    private void loadPinCodeActivity(boolean changePIN) {
+        Intent intent =
+                new Intent(FileBrowserActivity.this, PinCodeActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, FileBrowserActivity.class.getSimpleName());
+        if (changePIN) {
+            intent.putExtra(Constants.INTENT_EXTRA_ACTION, Constants.INTENT_EXTRA_ACTION_CHANGE_PIN);
+        } else {
+            intent.putExtra(Constants.INTENT_EXTRA_ACTION, Constants.INTENT_EXTRA_ACTION_NEW_PIN);
+        }
+        startActivity(intent);
+        finish();
     }
 
     @Override
@@ -230,6 +250,9 @@ public class FileBrowserActivity extends AppCompatActivity {
                     openFilePicker();
                     speedDialView.close(); // To close the Speed Dial with animation
                     return true; // false will close it without animation
+                case R.id.changePin:
+                    loadPinCodeActivity(true);
+                    return true;
             }
             return false;
         });
