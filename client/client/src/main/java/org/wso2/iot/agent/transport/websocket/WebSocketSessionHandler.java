@@ -393,6 +393,15 @@ public class WebSocketSessionHandler {
                         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
+                    case Constants.Operation.GLOBAL_ACTION_BACK:
+                        operationManager.globalBack();
+                        break;
+                    case Constants.Operation.GLOBAL_ACTION_HOME:
+                        operationManager.globalHome();
+                        break;
+                    case Constants.Operation.GLOBAL_ACTION_RECENT:
+                        operationManager.globalRecent();
+                        break;
                     default:
                         operation.setOperationResponse("operation code is not supported");
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);

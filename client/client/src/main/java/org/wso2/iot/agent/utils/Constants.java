@@ -650,6 +650,9 @@ public class Constants {
         public static final String REMOTE_SCREEN = "REMOTE_SCREEN";
         public static final String REMOTE_INPUT = "REMOTE_INPUT";
         public static final String CHAT = "CHAT";
+        public static final String GLOBAL_ACTION_BACK = "GLOBAL_ACTION_BACK";
+        public static final String GLOBAL_ACTION_HOME = "GLOBAL_ACTION_HOME";
+        public static final String GLOBAL_ACTION_RECENT = "GLOBAL_ACTION_RECENT";
 
         // SSL cert installation
         public static final String INSTALL_CERT = "INSTALL_CERT";
