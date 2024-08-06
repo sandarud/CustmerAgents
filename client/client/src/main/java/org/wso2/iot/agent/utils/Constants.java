@@ -673,6 +673,7 @@ public class Constants {
         public static final String LIVE_FEED = "LIVE_FEED";
 
         public static final String SUSPEND_PACKAGES = "SUSPEND_PACKAGES";
+        public static final String SECURE_FOLDER = "SECURE_FOLDER";
 
         private Operation() {
             throw new AssertionError();
@@ -1556,6 +1557,9 @@ public class Constants {
         public static final String EXTRA_OPERATION_ENCRYPT = "SecureFolder.EXTRA_OPERATION_ENCRYPT";
         public static final String EXTRA_OPERATION_DECRYPT = "SecureFolder.EXTRA_OPERATION_DECRYPT";
         public static final String EXTRA_OPERATION_MOVING = "SecureFolder.EXTRA_OPERATION_MOVING";
+        public static final String COMMAND_WIPE_FOLDER = "COMMAND_WIPE_FOLDER";
+        public static final String COMMAND_RESET_PIN = "COMMAND_RESET_PIN";
+        public static final String ACTION_FILE_COMMAND = "SecureFolder.ACTION_FILE_COMMAND";
 
 
         private SecureFolder() {

@@ -124,6 +124,9 @@ public class FileBrowserActivity extends AppCompatActivity {
                     initialize();
                     adapter.notifyDataSetChanged();
                 }
+            }  else if (Constants.SecureFolder.ACTION_FILE_COMMAND.equals(intent.getAction())) {
+                initialize();
+                adapter.notifyDataSetChanged();
             }
         }
     };
@@ -170,8 +173,10 @@ public class FileBrowserActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         // Register receiver
-        LocalBroadcastManager.getInstance(this).registerReceiver(
-                messageReceiver, new IntentFilter(Constants.SecureFolder.ACTION_MESSAGE));
+        IntentFilter intentFilter = new IntentFilter();
+        intentFilter.addAction(Constants.SecureFolder.ACTION_MESSAGE);
+        intentFilter.addAction(Constants.SecureFolder.ACTION_FILE_COMMAND);
+        LocalBroadcastManager.getInstance(this).registerReceiver(messageReceiver, intentFilter);
     }
 
     @Override

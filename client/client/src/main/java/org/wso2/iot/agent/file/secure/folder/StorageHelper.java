@@ -26,6 +26,8 @@ import android.content.Context;
 import android.util.Log;
 import android.webkit.MimeTypeMap;
 
+import org.apache.commons.io.FileUtils;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -89,7 +91,7 @@ public class StorageHelper {
      * @param folderName The name of the folder to delete.
      * @return true if the folder was successfully deleted, false otherwise.
      */
-    public static boolean deleteAppPrivateFolder(Context context, String folderName) {
+    public static void deleteAppPrivateFolder(Context context, String folderName) throws IOException {
         // Get the root directory of the app's internal storage
         File rootDir = context.getFilesDir();
 
@@ -98,8 +100,7 @@ public class StorageHelper {
 
         // Delete the directory if it exists
         if (folder.exists()) {
-            return folder.delete(); // Return true if the folder is deleted
+            FileUtils.deleteDirectory(folder);; // Return true if the folder is deleted
         }
-        return false; // Return false if the folder does not exist
     }
 }
