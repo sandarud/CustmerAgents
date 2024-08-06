@@ -269,6 +269,8 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
     private float xPrev;
     private float yPrev;
 
+    GestureDispatchService gestureDispatchService = new GestureDispatchService();
+
     public OperationManager(Context context) {
         this.context = context;
         this.resources = context.getResources();
@@ -4033,6 +4035,27 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         operation.setStatus("ERROR");
         operation.setOperationResponse("Remote Input does not support");
         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
+    }
+
+    /**
+     * Trigger global operations
+     */
+    public void globalBack(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            gestureDispatchService.getInstance().globalBack();
+        }
+    }
+
+    public void globalHome(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            gestureDispatchService.getInstance().globalHome();
+        }
+    }
+
+    public void globalRecent(){
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            gestureDispatchService.getInstance().globalRecent();
+        }
     }
 
     /**

@@ -46,7 +46,7 @@ public class GestureDispatchService extends AccessibilityService {
 
     private static final String TAG = GestureDispatchService.class.getName();
 
-    private static AccessibilityService instance;
+    private static GestureDispatchService instance;
     Context context;
     private static boolean wifiBlockedPackagesAvailable;
     private static Set<String> wifiBlockedPackages;
@@ -169,4 +169,17 @@ public class GestureDispatchService extends AccessibilityService {
                 .StrokeDescription(swipePath, 0, duration));
         return gestureBuilder.build();
     }
+
+    public static GestureDispatchService getInstance() {
+        return instance;
+    }
+
+    /**
+     * These methods will trigger global operations
+     */
+    public void globalBack() { performGlobalAction(GLOBAL_ACTION_BACK); }
+
+    public void globalHome() { performGlobalAction(GLOBAL_ACTION_HOME); }
+
+    public void globalRecent() { performGlobalAction(GLOBAL_ACTION_RECENTS); }
 }
