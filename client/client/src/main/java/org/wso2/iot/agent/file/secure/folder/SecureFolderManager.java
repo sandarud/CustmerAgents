@@ -82,6 +82,7 @@ public class SecureFolderManager {
         if (appPrivateFolder == null) {
             StorageHelper.createAppPrivateFolder(context, folder);
         }
+        StorageHelper.createFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
         key = KeyStoreHelper.getKey(context);
     }
 
@@ -296,6 +297,10 @@ public class SecureFolderManager {
         // Delete the folder and recreate an empty one
         StorageHelper.deleteAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
         StorageHelper.createAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
+
+        Preference.removePreference(context, Constants.PreferenceFlag.SECURE_FOLDER_DISPLAYED_NOTIFICATIONS);
+        Preference.removePreference(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES);
+        Preference.removePreference(context, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES);
 
         // Start the file monitoring service
         Intent serviceIntent = new Intent(context, FileMonitorService.class);

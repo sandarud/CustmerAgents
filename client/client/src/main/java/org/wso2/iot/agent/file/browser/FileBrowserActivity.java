@@ -90,14 +90,16 @@ public class FileBrowserActivity extends AppCompatActivity {
     private ProgressDialogFragment progressDialogFragment;
     private static final String TAG = FileBrowserActivity.class.getSimpleName();
     private static final int PICK_FILE_REQUEST_CODE = 1000;
+    private static boolean wasActivityPaused = false;
 
     private BroadcastReceiver messageReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Constants.SecureFolder.ACTION_MESSAGE.equals(intent.getAction())) {
                 int progress = intent.getIntExtra(Constants.SecureFolder.EXTRA_PROGRESS, 0);
-
+                Log.e(TAG, "Progress " + progress);
                 if (progressDialogFragment == null) {
+                    Log.e(TAG, "Progress visible" + progress);
                     progressDialogFragment = ProgressDialogFragment.newInstance();
                     progressDialogFragment.setCancelable(false);
                     FragmentManager supportFragmentManager = getSupportFragmentManager();
@@ -177,11 +179,17 @@ public class FileBrowserActivity extends AppCompatActivity {
         intentFilter.addAction(Constants.SecureFolder.ACTION_MESSAGE);
         intentFilter.addAction(Constants.SecureFolder.ACTION_FILE_COMMAND);
         LocalBroadcastManager.getInstance(this).registerReceiver(messageReceiver, intentFilter);
+        if (wasActivityPaused) {
+            wasActivityPaused = false;
+            initialize();
+            adapter.notifyDataSetChanged();
+        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        wasActivityPaused = true;
         // Unregister receiver
         LocalBroadcastManager.getInstance(this).unregisterReceiver(messageReceiver);
     }

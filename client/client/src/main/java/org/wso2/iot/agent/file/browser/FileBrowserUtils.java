@@ -235,6 +235,7 @@ public final class FileBrowserUtils {
     }
 
     public static boolean moveFile(Uri uri, Context context) {
+        Log.i(TAG, "Moving file started");
         ContentResolver contentResolver = context.getContentResolver();
 
         // Define the directory and file name for the destination
@@ -288,7 +289,7 @@ public final class FileBrowserUtils {
             updateFileMonitoringService(context, targetFile.getAbsolutePath());
             Preference.upsertStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES, targetFile.getAbsolutePath());
             FileBrowserUtils.sendProgressUpdate(context, null, 100, Constants.SecureFolder.EXTRA_OPERATION_MOVING);
-
+            Log.i(TAG, "Moving file completed");
             // Successfully moved the file
             return true;
         } catch (IOException e) {
@@ -317,32 +318,135 @@ public final class FileBrowserUtils {
         return result;
     }
 
-    @SuppressLint("Range")
-    private static long getFileSize(Uri uri, Context context) {
+    public static long getFileSize(Uri uri, Context context) {
         long size = 0;
-        if (uri.getScheme().equals("content")) {
-            try (Cursor cursor = context.getContentResolver().query(uri, null, null, null, null)) {
-                if (cursor != null && cursor.moveToFirst()) {
-                    size = cursor.getLong(cursor.getColumnIndex(OpenableColumns.SIZE));
-                }
-            }
+
+        if (uri == null) {
+            return size;
         }
+
+        String scheme = uri.getScheme();
+
+        if (scheme == null) {
+            return size;
+        }
+
+        switch (scheme) {
+            case "content":
+                // Handle content:// URIs
+                size = getContentUriFileSize(uri, context);
+                break;
+
+            case "file":
+                // Handle file:// URIs
+                size = getFileUriFileSize(uri);
+                break;
+
+            default:
+                // Other schemes can be handled here
+                break;
+        }
+
         return size;
     }
 
-    private static boolean deleteOriginalFile(Uri uri, Context context) {
+    private static long getContentUriFileSize(Uri uri, Context context) {
+        long size = 0;
+
+        // Query the content resolver to get the file size
+        try (Cursor cursor = context.getContentResolver().query(uri, null, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (sizeIndex != -1) {
+                    size = cursor.getLong(sizeIndex);
+                }
+            }
+        }
+
+        return size;
+    }
+
+    private static long getFileUriFileSize(Uri uri) {
+        long size = 0;
+
+        // Get the file path from the URI and retrieve the file size
+        File file = new File(uri.getPath());
+        if (file.exists()) {
+            size = file.length();
+        }
+
+        return size;
+    }
+
+    /**
+     * Delete the original file represented by the Uri.
+     *
+     * @param uri     The Uri of the file to delete.
+     * @param context The context for accessing the content resolver.
+     * @return true if the file was successfully deleted, false otherwise.
+     */
+    public static boolean deleteOriginalFile(Uri uri, Context context) {
+        if (uri == null) {
+            return false;
+        }
+
+        String scheme = uri.getScheme();
+        if (scheme == null) {
+            return false;
+        }
+
+        switch (scheme) {
+            case "content":
+                return deleteContentUriFile(uri, context);
+            case "file":
+                return deleteFileUriFile(uri);
+            default:
+                Log.w(TAG, "Unsupported URI scheme: " + scheme);
+                return false;
+        }
+    }
+
+    /**
+     * Delete a file represented by a content URI.
+     *
+     * @param uri     The Uri with the content:// scheme.
+     * @param context The context for accessing the content resolver.
+     * @return true if the file was successfully deleted, false otherwise.
+     */
+    private static boolean deleteContentUriFile(Uri uri, Context context) {
         try {
-            // Create a DocumentFile from the Uri
             DocumentFile documentFile = DocumentFile.fromSingleUri(context, uri);
             if (documentFile != null && documentFile.exists() && documentFile.isFile()) {
                 return documentFile.delete();
             }
+            Log.w(TAG, "File does not exist or is not a regular file: " + uri.toString());
             return false;
         } catch (Exception e) {
             Log.e(TAG, "Failed to delete original file: " + e.getMessage());
             return false;
         }
     }
+
+    /**
+     * Delete a file represented by a file URI.
+     *
+     * @param uri The Uri with the file:// scheme.
+     * @return true if the file was successfully deleted, false otherwise.
+     */
+    private static boolean deleteFileUriFile(Uri uri) {
+        try {
+            File file = new File(uri.getPath());
+            if (file.exists() && file.isFile()) {
+                return file.delete();
+            }
+            Log.w(TAG, "File does not exist or is not a regular file: " + uri.toString());
+            return false;
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to delete file URI: " + e.getMessage());
+            return false;
+        }
+    }
+
 
     /**
      * Sends a progress update broadcast for encryption/decryption.

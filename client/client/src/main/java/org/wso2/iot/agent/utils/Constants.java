@@ -1085,6 +1085,7 @@ public class Constants {
         public static final String SECURE_FOLDER_KEY = "SECURE_FOLDER_KEY";
         public static final String SECURE_FOLDER_DECRYPTED_FILES = "SECURE_FOLDER_DECRYPTED_FILES";
         public static final String SECURE_FOLDER_DISPLAYED_NOTIFICATIONS = "SECURE_FOLDER_DISPLAYED_NOTIFICATIONS";
+        public static final String SECURE_FOLDER_DOWNLOADING_FILES = "SECURE_FOLDER_DOWNLOADING_FILES";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1545,6 +1546,7 @@ public class Constants {
 
     public static final class SecureFolder {
         public static String FOLDER_NAME = "entgra_secure_space";
+        public static String SYNC_FOLDER_NAME = "entgra_folder";
         public static String ENCRYPTION_PROTOCOL = "AES";
         public static final int EXPIRED_NOTIFICATION_ID = 30000;
 

@@ -796,7 +796,7 @@ dependencies {
     implementation 'com.splunk.mint:mint:5.1.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.0.4'
     implementation 'com.jcraft:jsch:0.1.55'
-    implementation 'commons-net:commons-net:3.3'
+    implementation 'commons-net:commons-net:3.8.0'
     implementation 'org.java-websocket:Java-WebSocket:1.4.1'
     implementation 'androidx.multidex:multidex:2.0.1'
     implementation 'org.apache.commons:commons-lang3:3.10'

@@ -27,6 +27,9 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import android.os.Environment;
+import android.os.FileObserver;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -36,6 +39,7 @@ import androidx.annotation.Nullable;
 
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.activities.ExtendTimeActivity;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -45,6 +49,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * The FileMonitorService class is responsible for monitoring decrypted files
@@ -62,6 +68,7 @@ public class FileMonitorService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Long> decryptedFilesTimestamps = new HashMap<>(); // Tracks timestamps of decrypted files
     private SecureFolderManager secureFolderManager;
+    private FileObserver fileObserver;
 
     /**
      * Called when the service is created. Initializes the SecureFolderManager,
@@ -87,9 +94,36 @@ public class FileMonitorService extends Service {
                     addDecryptedFiles(files);
                 }
             }
+
+            registerObserver();
         } catch (KeyStoreManagerException e) {
             Log.e(TAG, "Could not create a secure folder: " + e.getMessage());
         }
+    }
+
+    private void registerObserver() {
+        File directoryToWatch = StorageHelper.getFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
+        fileObserver = new FileObserver(directoryToWatch.getPath(), FileObserver.DELETE_SELF | FileObserver.MOVE_SELF | FileObserver.CREATE) {
+            @Override
+            public void onEvent(int event, String path) {
+                Set<String> downloadingFile = Preference.getStringSet(FileMonitorService.this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES);
+                if (event == FileObserver.CREATE && !downloadingFile.contains(path)) {
+                    Uri fileUri = Uri.fromFile(new File(directoryToWatch, path));
+                    ExecutorService executor = Executors.newSingleThreadExecutor();
+                    executor.execute(() -> {
+                        FileBrowserUtils.moveFile(fileUri, FileMonitorService.this);
+                    });
+                    //runOnUiThread(() -> Toast.makeText(MainActivity.this, "New file created: " + path, Toast.LENGTH_SHORT).show());
+                } else if (event == FileObserver.DELETE_SELF || event == FileObserver.MOVE_SELF) {
+                    StorageHelper.createFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
+                    fileObserver.stopWatching();
+                    registerObserver();
+                }
+            }
+        };
+
+        // Start watching the directory
+        fileObserver.startWatching();
     }
 
     /**
@@ -341,4 +375,15 @@ public class FileMonitorService extends Service {
             }
         }
     }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        // Stop watching the directory when the service is destroyed
+        if (fileObserver != null) {
+            fileObserver.stopWatching();
+        }
+    }
+
 }

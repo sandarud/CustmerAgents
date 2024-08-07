@@ -23,17 +23,12 @@
 package org.wso2.iot.agent.file.secure.folder;
 
 import android.content.Context;
-import android.util.Log;
-import android.webkit.MimeTypeMap;
+import android.os.Environment;
 
 import org.apache.commons.io.FileUtils;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 
 /**
  * A utility class that provides methods for managing app-specific private storage directories.
@@ -102,5 +97,36 @@ public class StorageHelper {
         if (folder.exists()) {
             FileUtils.deleteDirectory(folder);; // Return true if the folder is deleted
         }
+    }
+
+    public static void createFolderInExternalStorage(String folderName) {
+        // Get the public directory of the external storage
+        File externalStoragePublicDir = Environment.getExternalStorageDirectory();
+
+        // Create a new folder at the same level as the Downloads folder
+        File newFolder = new File(externalStoragePublicDir, folderName);
+
+        // Check if the directory does not exist, then create it
+        if (!newFolder.exists()) {
+            boolean isCreated = newFolder.mkdir(); // Use mkdirs() if you need to create parent directories as well
+            if (isCreated) {
+                // Folder was successfully created
+                System.out.println("Folder created: " + newFolder.getAbsolutePath());
+            } else {
+                // Folder creation failed
+                System.out.println("Failed to create folder: " + newFolder.getAbsolutePath());
+            }
+        } else {
+            // Folder already exists
+            System.out.println("Folder already exists: " + newFolder.getAbsolutePath());
+        }
+    }
+
+    public static File getFolderInExternalStorage(String folderName) {
+        // Get the public directory of the external storage
+        File externalStoragePublicDir = Environment.getExternalStorageDirectory();
+
+        // Create a new folder at the same level as the Downloads folder
+        return new File(externalStoragePublicDir, folderName);
     }
 }
