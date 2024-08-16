@@ -32,8 +32,10 @@ package org.wso2.iot.agent.utils;
  import org.threeten.bp.temporal.WeekFields;
 
  import java.time.LocalDate;
+ import java.time.LocalTime;
  import java.util.Calendar;
  import java.util.Date;
+ import java.util.concurrent.TimeUnit;
 
  public class DateUtils {
 
@@ -49,6 +51,64 @@ package org.wso2.iot.agent.utils;
              return true;
          }
          return false;
+     }
+
+     public static long getDaysSince(long since) {
+         long currentTimeInMillis = System.currentTimeMillis();
+         // Calculate the difference in milliseconds
+         long diffInMillis = currentTimeInMillis - since;
+         long daysDifference = TimeUnit.MILLISECONDS.toDays(diffInMillis);
+
+         return daysDifference;
+     }
+
+     public static boolean isTimeWithinRange(int startTimeInt, int endTimeInt) {
+         Calendar startTime = convertToCalendar(startTimeInt);
+         Calendar endTime = convertToCalendar(endTimeInt);
+         Calendar currentTime = Calendar.getInstance();
+         boolean isWithinRange;
+
+         if (startTime.before(endTime)) {
+             // Normal case: start time is before end time
+             isWithinRange = !currentTime.before(startTime) && !currentTime.after(endTime);
+         } else {
+             // Edge case: the time range crosses midnight
+             isWithinRange = !currentTime.before(startTime) || !currentTime.after(endTime);
+         }
+         return isWithinRange;
+     }
+
+     private static Calendar convertToCalendar(int timeInt) {
+         int hours = timeInt / 100;
+         int minutes = timeInt % 100;
+         Calendar calendar = Calendar.getInstance();
+         calendar.set(Calendar.HOUR_OF_DAY, hours);
+         calendar.set(Calendar.MINUTE, minutes);
+         calendar.set(Calendar.SECOND, 0);  // Optional: reset seconds to 0
+         calendar.set(Calendar.MILLISECOND, 0);  // Optional: reset milliseconds to 0
+         return calendar;
+     }
+
+     // Method to format the time as HH:MM
+     public static String formatTime(int timeInt) {
+         String timeStr = String.format("%04d", timeInt); // Pad with leading zeros if needed
+         return timeStr.substring(0, timeStr.length() - 2) + ":" + timeStr.substring(timeStr.length() - 2);
+     }
+
+     public static boolean isTodayAmongDays(int [] daysOfWeek) {
+         // Get the current day of the week
+         Calendar calendar = Calendar.getInstance();
+         int currentDayOfWeek = calendar.get(Calendar.DAY_OF_WEEK);
+
+         // Check if current day is in the array
+         boolean isCurrentDayInArray = false;
+         for (int day : daysOfWeek) {
+             if (day == currentDayOfWeek) {
+                 isCurrentDayInArray = true;
+                 break;
+             }
+         }
+         return isCurrentDayInArray;
      }
 
      public static boolean isTimestampsWithinSameDay(long start, long end) {
@@ -144,6 +204,6 @@ package org.wso2.iot.agent.utils;
 
      @RequiresApi(api = Build.VERSION_CODES.O)
      public static LocalDate clone(LocalDate date) {
-        return date.plusDays(1).minusDays(1);
+         return date.plusDays(1).minusDays(1);
      }
 }

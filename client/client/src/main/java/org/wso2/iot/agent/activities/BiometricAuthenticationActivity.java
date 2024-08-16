@@ -26,6 +26,7 @@ package org.wso2.iot.agent.activities;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -43,12 +44,18 @@ import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 
+import com.google.gson.Gson;
+
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.file.browser.FileBrowserActivity;
 import org.wso2.iot.agent.file.browser.FileBrowserRules;
+import org.wso2.iot.agent.file.secure.folder.KeyStoreManagerException;
+import org.wso2.iot.agent.file.secure.folder.SecureFolderManager;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.Executor;
@@ -59,6 +66,9 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
     private Button buttonValidatePin;
     private Button buttonBiometric;
     private String savedPin;
+    private int incorrectCount;
+    FileBrowserRules rules;
+    private static final String TAG = BiometricAuthenticationActivity.class.getSimpleName();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,10 +81,15 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
 
         savedPin = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_PIN);
 
+        String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+        if (payload != null) {
+            rules = new Gson().fromJson(payload, FileBrowserRules.class);
+        }
+
         // Check biometric support
         BiometricManager biometricManager = BiometricManager.from(this);
         if (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                == BiometricManager.BIOMETRIC_SUCCESS) {
+                == BiometricManager.BIOMETRIC_SUCCESS && (rules == null || rules.isBiometricAllowed())) {
             buttonBiometric.setVisibility(View.VISIBLE); // Show button only if biometric is supported
         } else {
             buttonBiometric.setVisibility(View.GONE); // Hide button if biometric is not supported
@@ -128,7 +143,25 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
             openFileBrowser();
             // Proceed with authenticated actions
         } else {
-            Toast.makeText(this, getString(R.string.incorrect_pin), Toast.LENGTH_SHORT).show();
+            incorrectCount++;
+            String msg = getString(R.string.incorrect_pin);
+            if (rules != null) {
+                if (rules.getMaximumAttemptsBeforeWipe() > incorrectCount) {
+                    int remainingAttempts = rules.getMaximumAttemptsBeforeWipe() - incorrectCount;
+                    msg = getString(R.string.incorrect_pin_with_attemps, remainingAttempts);
+                } else if (rules.getMaximumAttemptsBeforeWipe() <= incorrectCount) {
+                    SecureFolderManager secureFolderManager = null;
+                    try {
+                        secureFolderManager = new SecureFolderManager(this, Constants.SecureFolder.FOLDER_NAME);
+                        secureFolderManager.deleteAllFiles();
+                        Toast.makeText(this, getString(R.string.folder_wiped), Toast.LENGTH_SHORT).show();
+                        finish();
+                    } catch (KeyStoreManagerException | IOException e) {
+                        Log.e(TAG, "Could not delete files: " + e.getMessage());
+                    }
+                }
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
         }
     }
 

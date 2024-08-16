@@ -437,6 +437,9 @@ public class OperationProcessor {
                 case Constants.Operation.SECURE_FOLDER:
                     operationManager.secureFolder(operation);
                     break;
+                case Constants.Operation.SECURE_FOLDER_CONFIG:
+                    operationManager.secureFolderConfig(operation);
+                    break;
                 default:
                     if (Constants.SYSTEM_APP_ENABLED) {
                         operationManager.passOperationToSystemApp(operation);

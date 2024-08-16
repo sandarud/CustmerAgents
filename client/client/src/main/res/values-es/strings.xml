@@ -192,6 +192,13 @@
     <string name="file_size_label">Tamaño</string>
     <string name="last_mod_label">Última modificación</string>
     <string name="file_detail_dialog_title">Detalles del archivo</string>
+    <string name="lable_moving_file">Copiando</string>
+    <string name="toast_select_file_to_move">Seleccione el archivo que desea mover a la carpeta segura</string>
+    <string name="toast_secure_file_disalllow_delete">El administrador no permite eliminar archivos</string>
+    <string name="toast_secure_file_disalllow_rename">El administrador no permite cambiar el nombre de los archivos</string>
+    <string name="toast_secure_file_pin_expired">El PIN ha expirado, agregue uno nuevo</string>
+    <string name="toast_secure_file_pin_length">La longitud del código PIN no es suficiente, agregue uno nuevo</string>
+    <string name="toast_secure_file_policy_change">Se detectó un cambio de política</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Estas listo!!</string>
@@ -355,6 +362,8 @@
     <string name="chat_description">Chatear con el administrador de Entgra</string>
     <string name="app_info_button_title">Informacion de la applicacion</string>
     <string name="app_info_button_description">Ver detalles de uso de la aplicación</string>
+    <string name="secure_folder_button_title">Carpeta segura</string>
+    <string name="secure_folder_button_description">Acceda a contenido cifrado</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">menos que</string>
@@ -482,4 +491,8 @@
     <string name="enter_pin">Ingresar PIN</string>
     <string name="or">O</string>
     <string name="use_biometric">Usar datos biométricos</string>
+    <string name="incorrect_pin_with_attemps">PIN incorrecto! Intentos restantes antes de borrar: %1$d</string>
+    <string name="folder_wiped">¡Carpeta borrada!</string>
+    <string name="folder_allowed_hours">Solo se permite usar la carpeta entre las horas: %1$s - %2$s</string>
+    <string name="folder_allowed_days">No se permite usar la carpeta hoy</string>
 </resources>

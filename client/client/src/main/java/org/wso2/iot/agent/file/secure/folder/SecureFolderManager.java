@@ -44,7 +44,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
-import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
@@ -287,12 +286,11 @@ public class SecureFolderManager {
         }
     }
 
-    public void deleteAllFiles(Context context) throws IOException {
+    public void deleteAllFiles() throws IOException {
         // Stop the file monitoring service
         if (!CommonUtils.isServiceNotRunning(context, FileMonitorService.class)) {
             Intent serviceIntent = new Intent(context, FileMonitorService.class);
             context.stopService(serviceIntent);
-
         }
         // Delete the folder and recreate an empty one
         StorageHelper.deleteAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);

@@ -205,6 +205,11 @@
     <string name="file_detail_dialog_title">File Details</string>
     <string name="lable_moving_file">Copying</string>
     <string name="toast_select_file_to_move">Please select the file you wish to move to the secure folder</string>
+    <string name="toast_secure_file_disalllow_delete">File delete is disallowed by the admin</string>
+    <string name="toast_secure_file_disalllow_rename">File rename is disallowed by the admin</string>
+    <string name="toast_secure_file_pin_expired">PIN is expired, please add a new</string>
+    <string name="toast_secure_file_pin_length">PIN code length is not enough, please add a new</string>
+    <string name="toast_secure_file_policy_change">Policy change detected</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
@@ -363,6 +368,8 @@
     <string name="chat_description">Chat With Entgra Admin</string>
     <string name="app_info_button_title">App Info</string>
     <string name="app_info_button_description">View app usage details</string>
+    <string name="secure_folder_button_title">Secure Folder</string>
+    <string name="secure_folder_button_description">Access encrypted content</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>
@@ -483,6 +490,10 @@
     <string name="enter_pin">Enter PIN</string>
     <string name="or">Or</string>
     <string name="use_biometric">Use Biometric</string>
+    <string name="incorrect_pin_with_attemps">Incorrect PIN! Remaining attempts before wiping: %1$d</string>
+    <string name="folder_wiped">Folder wiped!!</string>
+    <string name="folder_allowed_hours">Only Allowed to use the folder between the hours: %1$s - %2$s</string>
+    <string name="folder_allowed_days">Not allowed to use the folder today</string>
 
 
 </resources>

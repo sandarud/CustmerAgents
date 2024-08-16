@@ -367,5 +367,6 @@ public interface VersionBasedOperations {
      * @param operation - Operation object.
      */
     void secureFolder(Operation operation) throws AndroidAgentException;
+    void secureFolderConfig(Operation operation) throws AndroidAgentException;
 
 }

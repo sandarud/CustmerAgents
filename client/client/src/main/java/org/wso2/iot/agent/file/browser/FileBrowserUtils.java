@@ -466,8 +466,8 @@ public final class FileBrowserUtils {
 
     public static void updateFileMonitoringService(Context context, String filePath) {
         Intent intent = new Intent(context, FileMonitorService.class);
-        intent.setAction("NEW_FILE");
-        intent.putExtra("filePath", filePath);
+        intent.setAction(Constants.SecureFolder.NEW_FILE);
+        intent.putExtra(Constants.SecureFolder.FILE_PATH, filePath);
         context.startService(intent);
     }
 

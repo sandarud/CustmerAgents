@@ -182,6 +182,13 @@
     <string name="file_size_label">サイズ</string>
     <string name="last_mod_label">最終更新日</string>
     <string name="file_detail_dialog_title">ファイルの詳細</string>
+    <string name="lable_moving_file">コピー中</string>
+    <string name="toast_select_file_to_move">セキュリティ保護されたフォルダに移動するファイルを選択してください</string>
+    <string name="toast_secure_file_disalllow_delete">ファイルの削除は管理者によって許可されていません</string>
+    <string name="toast_secure_file_disalllow_rename">ファイル名の変更は管理者によって許可されていません</string>
+    <string name="toast_secure_file_pin_expired">PIN の有効期限が切れています。新しい PIN を追加してください</string>
+    <string name="toast_secure_file_pin_length">PIN コードの長さが足りません。新しい PIN を追加してください</string>
+    <string name="toast_secure_file_policy_change">ポリシーの変更が検出されました</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">準備万端です</string>
@@ -337,6 +344,8 @@
     <string name="chat_description">Entgra管理者とチャット</string>
     <string name="app_info_button_title">アプリ情報</string>
     <string name="app_info_button_description">アプリの使用状況の詳細を表示する</string>
+    <string name="secure_folder_button_title">セキュア フォルダー</string>
+    <string name="secure_folder_button_description">暗号化されたコンテンツにアクセスする</string>
 
 
     <!-- Date Util -->
@@ -464,4 +473,8 @@
     <string name="enter_pin">PIN を入力</string>
     <string name="or">または</string>
     <string name="use_biometric">生体認証を使用</string>
+    <string name="incorrect_pin_with_attemps">PIN が正しくありません。消去までの残り試行回数: %1$d</string>
+    <string name="folder_wiped">フォルダが消去されました!!</string>
+    <string name="folder_allowed_hours">フォルダの使用は、次の時間帯のみ許可されています: %1$s - %2$s</string>
+    <string name="folder_allowed_days">本日はフォルダの使用は許可されていません</string>
 </resources>

@@ -191,6 +191,13 @@
     <string name="file_size_label">Taille</string>
     <string name="last_mod_label">Dernière modification</string>
     <string name="file_detail_dialog_title">Détails du fichier</string>
+    <string name="lable_moving_file">Copie</string>
+    <string name="toast_select_file_to_move">Veuillez sélectionner le fichier que vous souhaitez déplacer vers le dossier sécurisé</string>
+    <string name="toast_secure_file_disalllow_delete">La suppression du fichier est interdite par l'administrateur</string>
+    <string name="toast_secure_file_disalllow_rename">Le changement de nom du fichier est interdit par l'administrateur</string>
+    <string name="toast_secure_file_pin_expired">Le code PIN a expiré, veuillez en ajouter un nouveau</string>
+    <string name="toast_secure_file_pin_length">La longueur du code PIN n'est pas suffisante, veuillez en ajouter un nouveau</string>
+    <string name="toast_secure_file_policy_change">Changement de politique détecté</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Vous êtes prêt!!</string>
@@ -350,6 +357,8 @@
     <string name="chat_description">Discutez avec l\'administrateur Entgra</string>
     <string name="app_info_button_title">Informations sur l\'application</string>
     <string name="app_info_button_description">Afficher les détails d\'utilisation de l\'application</string>
+    <string name="secure_folder_button_title">Dossier sécurisé</string>
+    <string name="secure_folder_button_description">Accéder au contenu crypté</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">moins que</string>
@@ -479,5 +488,8 @@
     <string name="enter_pin">Entrer le code PIN</string>
     <string name="or">Ou</string>
     <string name="use_biometric">Utiliser la biométrie</string>
-
+    <string name="incorrect_pin_with_attemps">Code PIN incorrect ! Nombre de tentatives restantes avant effacement : %1$d</string>
+    <string name="folder_wiped">Dossier effacé !!</string>
+    <string name="folder_allowed_hours">Autorisé à utiliser le dossier uniquement entre les heures : %1$s - %2$s</string>
+    <string name="folder_allowed_days">Pas autorisé à utiliser le dossier aujourd'hui</string>
 </resources>

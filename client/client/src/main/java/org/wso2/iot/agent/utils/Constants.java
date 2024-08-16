@@ -674,6 +674,7 @@ public class Constants {
 
         public static final String SUSPEND_PACKAGES = "SUSPEND_PACKAGES";
         public static final String SECURE_FOLDER = "SECURE_FOLDER";
+        public static final String SECURE_FOLDER_CONFIG = "SECURE_FOLDER_CONFIG";
 
         private Operation() {
             throw new AssertionError();
@@ -1086,6 +1087,8 @@ public class Constants {
         public static final String SECURE_FOLDER_DECRYPTED_FILES = "SECURE_FOLDER_DECRYPTED_FILES";
         public static final String SECURE_FOLDER_DISPLAYED_NOTIFICATIONS = "SECURE_FOLDER_DISPLAYED_NOTIFICATIONS";
         public static final String SECURE_FOLDER_DOWNLOADING_FILES = "SECURE_FOLDER_DOWNLOADING_FILES";
+        public static final String SECURE_FOLDER_POLICY = "SECURE_FOLDER_POLICY";
+        public static final String SECURE_FOLDER_PIN_DATE = "SECURE_FOLDER_PIN_DATE";
 
         private PreferenceFlag() {
             throw new AssertionError();
@@ -1315,6 +1318,7 @@ public class Constants {
     public static final String INTENT_EXTRA_PLAY_APPS = "enablePlaystoreApps";
     public static final String INTENT_EXTRA_HIDE_SYSTEM_APPS = "hideSystemApps";
     public static final String INTENT_EXTRA_UN_HIDE_APPS = "unhideSystemApps";
+    public static final String FROM_ACTIVITY_NAME_NOTIFICATION = "FROM_ACTIVITY_NAME_NOTIFICATION";
 
     //Operation Values
     public static final String OPERATION_VALUE_PENDING = "PENDING";
@@ -1562,6 +1566,11 @@ public class Constants {
         public static final String COMMAND_WIPE_FOLDER = "COMMAND_WIPE_FOLDER";
         public static final String COMMAND_RESET_PIN = "COMMAND_RESET_PIN";
         public static final String ACTION_FILE_COMMAND = "SecureFolder.ACTION_FILE_COMMAND";
+        public static final String CHANGE_FOLDER_POLICY = "SecureFolder.CHANGE_FOLDER_POLICY";
+        public static final String ENCRYPT_NOW = "ENCRYPT_NOW";
+        public static final String DECRYPT_NOW = "DECRYPT_NOW";
+        public static final String NEW_FILE = "NEW_FILE";
+        public static final String FILE_PATH = "filePath";
 
 
         private SecureFolder() {

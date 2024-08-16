@@ -29,11 +29,9 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.OpenableColumns;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -59,20 +57,20 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.FragmentManager;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import com.leinardi.android.speeddial.SpeedDialActionItem;
+import com.google.gson.Gson;
 import com.leinardi.android.speeddial.SpeedDialView;
 
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.AlreadyRegisteredActivity;
+import org.wso2.iot.agent.activities.BiometricAuthenticationActivity;
 import org.wso2.iot.agent.activities.PinCodeActivity;
 import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.file.secure.folder.ProgressDialogFragment;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.io.File;
-import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -107,7 +105,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                 }
                 String action = "Action";
                 String operation = intent.getStringExtra(Constants.SecureFolder.EXTRA_OPERATION);
-                switch (operation){
+                switch (operation) {
                     case Constants.SecureFolder.EXTRA_OPERATION_ENCRYPT:
                         action = getResources().getString(R.string.lable_encrypting);
                         break;
@@ -126,9 +124,13 @@ public class FileBrowserActivity extends AppCompatActivity {
                     initialize();
                     adapter.notifyDataSetChanged();
                 }
-            }  else if (Constants.SecureFolder.ACTION_FILE_COMMAND.equals(intent.getAction())) {
+            } else if (Constants.SecureFolder.ACTION_FILE_COMMAND.equals(intent.getAction())) {
                 initialize();
                 adapter.notifyDataSetChanged();
+            } else if (Constants.SecureFolder.CHANGE_FOLDER_POLICY.equals(intent.getAction())) {
+                Toast.makeText(FileBrowserActivity.this,
+                        getString(R.string.toast_secure_file_policy_change), Toast.LENGTH_LONG).show();
+                finish();
             }
         }
     };
@@ -145,16 +147,16 @@ public class FileBrowserActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_file_browser);
-        String pin = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_PIN);
-        if (pin == null || pin.isBlank()) {
-            loadPinCodeActivity(false);
+        Intent passedData = getIntent();
+        String fromActivity = passedData.getStringExtra(Constants.FROM_ACTIVITY_NAME);
+        // This is to handle unauthenticated openings from notifications
+        if (fromActivity != null && fromActivity.equals(Constants.FROM_ACTIVITY_NAME_NOTIFICATION)) {
+            Intent intent = new Intent(this, BiometricAuthenticationActivity.class);
+            startActivity(intent);
+            finish();
         }
 
-//        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
-//                WindowManager.LayoutParams.FLAG_SECURE); // TODO: move this to a policy
-        Intent passedData = getIntent();
-        browserRules = (FileBrowserRules) passedData
-                .getSerializableExtra(Constants.FILE_BROWSER.FILE_BROWSER_DATA);
+        initializePolicy();
         initialize();
     }
 
@@ -178,6 +180,7 @@ public class FileBrowserActivity extends AppCompatActivity {
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(Constants.SecureFolder.ACTION_MESSAGE);
         intentFilter.addAction(Constants.SecureFolder.ACTION_FILE_COMMAND);
+        intentFilter.addAction(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
         LocalBroadcastManager.getInstance(this).registerReceiver(messageReceiver, intentFilter);
         if (wasActivityPaused) {
             wasActivityPaused = false;
@@ -271,6 +274,39 @@ public class FileBrowserActivity extends AppCompatActivity {
         });
     }
 
+    private void initializePolicy() {
+        String pin = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_PIN);
+        if (pin == null || pin.isBlank()) {
+            loadPinCodeActivity(false);
+        } else {
+            // Validate the policy
+            String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+            if (payload != null) {
+                browserRules = new Gson().fromJson(payload, FileBrowserRules.class);
+                if (browserRules.isDisallowFolderScreenshots()) {
+                    getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE,
+                            WindowManager.LayoutParams.FLAG_SECURE);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
+
+                int maximumPINCodeAge = browserRules.getMaximumPINCodeAge();
+                long addedDate = Preference.getLong(this, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE);
+                if (maximumPINCodeAge == 0 || DateUtils.getDaysSince(addedDate) > maximumPINCodeAge) { // could go missing in a migration
+                    loadPinCodeActivity(true);
+                    Toast.makeText(FileBrowserActivity.this,
+                            getString(R.string.toast_secure_file_pin_expired), Toast.LENGTH_LONG).show();
+                } else if (pin.length() < browserRules.getMinimumPINLength()) {
+                    loadPinCodeActivity(true);
+                    Toast.makeText(FileBrowserActivity.this,
+                            getString(R.string.toast_secure_file_pin_length), Toast.LENGTH_LONG).show();
+                }
+            } else {
+                getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+        }
+    }
+
     class MyAdapter extends BaseAdapter implements Filterable {
 
         private ArrayList<FileListItem> originalValues; // Original Values
@@ -355,15 +391,15 @@ public class FileBrowserActivity extends AppCompatActivity {
                     case R.id.encrypt_menu_option:
                         Log.i(TAG, "Encrypting file " + filePath);
                         intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
-                        intent.setAction("ENCRYPT_NOW");
-                        intent.putExtra("filePath", filePath);
+                        intent.setAction(Constants.SecureFolder.ENCRYPT_NOW);
+                        intent.putExtra(Constants.SecureFolder.FILE_PATH, filePath);
                         startService(intent);
                         break;
                     case R.id.decrypt_menu_option:
                         Log.i(TAG, "Decrypting file " + filePath);
                         intent = new Intent(FileBrowserActivity.this, FileMonitorService.class);
-                        intent.setAction("DECRYPT_NOW");
-                        intent.putExtra("filePath", filePath);
+                        intent.setAction(Constants.SecureFolder.DECRYPT_NOW);
+                        intent.putExtra(Constants.SecureFolder.FILE_PATH, filePath);
                         startService(intent);
                         break;
                     case R.id.rename_menu_option:
@@ -400,7 +436,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                 placeholders.put("[LastModLabel]", getString(R.string.last_mod_label));
                 placeholders.put("[FileDetails]", getString(R.string.file_detail_dialog_title));
                 final AlertDialog.Builder builder =
-                        CommonDialogUtils.  getAlertWebViewWithOneButton(context, R.raw.file_dialog,
+                        CommonDialogUtils.getAlertWebViewWithOneButton(context, R.raw.file_dialog,
                                 placeholders, context.getResources().getString(R.string.button_ok),
                                 null
                         );
@@ -409,6 +445,11 @@ public class FileBrowserActivity extends AppCompatActivity {
         }
 
         private void deleteFile(String basePath, String fileName) {
+            if (browserRules != null && browserRules.isDisallowFileDelete()) {
+                Toast.makeText(FileBrowserActivity.this,
+                        getString(R.string.toast_secure_file_disalllow_delete), Toast.LENGTH_LONG).show();
+                return;
+            }
             String oldFilePath = basePath + fileName;
             File toDelete = new File(oldFilePath);
             if (toDelete.exists()) {
@@ -419,6 +460,11 @@ public class FileBrowserActivity extends AppCompatActivity {
         }
 
         private void renameFile(String basePath, String fileName) {
+            if (browserRules != null && browserRules.isDisallowFileRename()) {
+                Toast.makeText(FileBrowserActivity.this,
+                        getString(R.string.toast_secure_file_disalllow_rename), Toast.LENGTH_LONG).show();
+                return;
+            }
             String fileNamePattern = "^(?!\\.)[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*(?<!\\.)$";
             EditText etFilename = new EditText(FileBrowserActivity.this);
             String oldFilePath = basePath + fileName;

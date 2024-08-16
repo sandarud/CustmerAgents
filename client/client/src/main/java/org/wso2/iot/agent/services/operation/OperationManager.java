@@ -86,6 +86,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -145,6 +146,8 @@ import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.file.secure.folder.KeyStoreManagerException;
 import org.wso2.iot.agent.file.secure.folder.SecureFolderManager;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
@@ -5742,7 +5745,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                 String command = payload.getString("command");
                 if (Constants.SecureFolder.COMMAND_WIPE_FOLDER.equals(command)) {
                     SecureFolderManager secureFolderManager = new SecureFolderManager(context, Constants.SecureFolder.FOLDER_NAME);
-                    secureFolderManager.deleteAllFiles(context);
+                    secureFolderManager.deleteAllFiles();
                 } else if (Constants.SecureFolder.COMMAND_RESET_PIN.equals(command)) {
                     Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_PIN);
                 } else {
@@ -5768,4 +5771,22 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             }
         }
     }
+
+    public void secureFolderConfig(Operation operation) throws AndroidAgentException {
+        Log.d(TAG, "secureFolderConfig");
+        if (operation.getPayLoad() != null) {
+            Preference.putString(context, Constants.PreferenceFlag.SECURE_FOLDER_POLICY, operation.getPayLoad().toString());
+            Intent intent = new Intent(context, FileMonitorService.class);
+            intent.setAction(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
+            context.startService(intent);
+
+            Intent broadcastIntent = new Intent(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
+            LocalBroadcastManager.getInstance(context).sendBroadcast(broadcastIntent);
+
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Executed command: " + Constants.Operation.SECURE_FOLDER_CONFIG);
+            getResultBuilder().build(operation);
+        }
+    }
+
 }

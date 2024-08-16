@@ -28,7 +28,6 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Environment;
 import android.os.FileObserver;
 import android.os.Handler;
 import android.os.IBinder;
@@ -37,8 +36,11 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.google.gson.Gson;
+
 import org.wso2.iot.agent.R;
-import org.wso2.iot.agent.activities.ExtendTimeActivity;
+import org.wso2.iot.agent.file.browser.FileBrowserActivity;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
@@ -60,15 +62,16 @@ import java.util.concurrent.Executors;
 public class FileMonitorService extends Service {
 
     private static final String TAG = FileMonitorService.class.getSimpleName();
-
-    private static final long AUTO_ENCRYPT_INTERVAL_IN_MINUTES = 1; // Auto-encryption interval in minutes
-    private static final long AUTO_ENCRYPT_INTERVAL = 30000; // Auto-encryption interval in milliseconds (1 hour)
-    private static final long WARNING_TIME = 15000; // Warning time in milliseconds (5 minutes before auto-encrypt)
-    private static final long FILE_MONITOR_FREQUENCY = 2000; // Frequency to monitor files in milliseconds
+    private static boolean IS_AUTO_ENCRYPTION_NEEDED = false;
+    private static long AUTO_ENCRYPT_INTERVAL_IN_MINUTES = 1; // Auto-encryption interval in minutes
+    private static long AUTO_ENCRYPT_INTERVAL = AUTO_ENCRYPT_INTERVAL_IN_MINUTES * 60 * 1000; // Auto-encryption interval in milliseconds (1 min)
+    private static long WARNING_TIME = (long) (AUTO_ENCRYPT_INTERVAL * 0.1); // Warning time in milliseconds
+    private static final long FILE_MONITOR_FREQUENCY = 30000; // Frequency to monitor files in milliseconds
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<String, Long> decryptedFilesTimestamps = new HashMap<>(); // Tracks timestamps of decrypted files
     private SecureFolderManager secureFolderManager;
     private FileObserver fileObserver;
+    FileBrowserRules rules;
 
     /**
      * Called when the service is created. Initializes the SecureFolderManager,
@@ -94,6 +97,10 @@ public class FileMonitorService extends Service {
                     addDecryptedFiles(files);
                 }
             }
+            String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+            if (payload != null) {
+                rules = new Gson().fromJson(payload, FileBrowserRules.class);
+            }
 
             registerObserver();
         } catch (KeyStoreManagerException e) {
@@ -107,7 +114,7 @@ public class FileMonitorService extends Service {
             @Override
             public void onEvent(int event, String path) {
                 Set<String> downloadingFile = Preference.getStringSet(FileMonitorService.this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES);
-                if (event == FileObserver.CREATE && !downloadingFile.contains(path)) {
+                if (event == FileObserver.CREATE && downloadingFile != null && !downloadingFile.contains(path)) {
                     Uri fileUri = Uri.fromFile(new File(directoryToWatch, path));
                     ExecutorService executor = Executors.newSingleThreadExecutor();
                     executor.execute(() -> {
@@ -155,22 +162,31 @@ public class FileMonitorService extends Service {
         if (intent != null) {
             String action = intent.getAction();
             // Check for specific actions and perform the corresponding operation
-            if ("EXTEND_TIME".equals(action)) {
-                // Extend the time for a specific decrypted file
-                String filePath = intent.getStringExtra("filePath");
-                extendTime(filePath);
-            } else if ("DECRYPT_NOW".equals(action)) {
+            if (Constants.SecureFolder.DECRYPT_NOW.equals(action)) {
                 // Decrypt a specific file immediately
-                String filePath = intent.getStringExtra("filePath");
+                String filePath = intent.getStringExtra(Constants.SecureFolder.FILE_PATH);
                 decryptNow(filePath);
-            } else if ("ENCRYPT_NOW".equals(action)) {
+            } else if (Constants.SecureFolder.ENCRYPT_NOW.equals(action)) {
                 // Encrypt a specific file immediately
-                String filePath = intent.getStringExtra("filePath");
+                String filePath = intent.getStringExtra(Constants.SecureFolder.FILE_PATH);
                 encryptNow(filePath);
-            } else if ("NEW_FILE".equals(action)) {
+            } else if (Constants.SecureFolder.NEW_FILE.equals(action)) {
                 // Encrypt a specific file immediately
-                String filePath = intent.getStringExtra("filePath");
+                String filePath = intent.getStringExtra(Constants.SecureFolder.FILE_PATH);
                 updateNewFileCopying(filePath);
+            } else if (Constants.SecureFolder.CHANGE_FOLDER_POLICY.equals(action)) {
+                String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+                if (payload != null) {
+                    rules = new Gson().fromJson(payload, FileBrowserRules.class);
+                    // Encrypt a specific file immediately
+                    IS_AUTO_ENCRYPTION_NEEDED = rules.isAutoEncryptionNeeded();
+                    AUTO_ENCRYPT_INTERVAL_IN_MINUTES = rules.getAutoEncryptTime();
+                    AUTO_ENCRYPT_INTERVAL = AUTO_ENCRYPT_INTERVAL_IN_MINUTES * 60 * 1000;
+                    WARNING_TIME = (long) (AUTO_ENCRYPT_INTERVAL * 0.1);
+                } else {
+                    IS_AUTO_ENCRYPTION_NEEDED = true;
+                    AUTO_ENCRYPT_INTERVAL_IN_MINUTES = 1;
+                }
             }
         }
         return START_STICKY; // Ensure the service is restarted if it gets terminated
@@ -271,33 +287,35 @@ public class FileMonitorService extends Service {
             @Override
             public void run() {
                 Log.d(TAG, "Monitor files Running");
-                long currentTime = System.currentTimeMillis();
-                // Iterate through the tracking map of decrypted files
-                for (Map.Entry<String, Long> entry : new HashMap<>(decryptedFilesTimestamps).entrySet()) {
-                    String filePath = entry.getKey();
-                    Long lastModified = entry.getValue();
-                    // Check if the file has exceeded the auto-encrypt interval
-                    if (lastModified != null && (currentTime - lastModified) >= AUTO_ENCRYPT_INTERVAL) {
-                        Log.d(TAG, "Monitor files exceeded auto encrypt limit: " + filePath);
-                        // Check if the file is fully decrypted and proceed with auto-encryption
-                        if (Preference.hasPreferenceKey(FileMonitorService.this,
-                                Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)) {
-                            Set<String> fullyDecryptedFiles = Preference.getStringSet(FileMonitorService.this,
-                                    Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES);
-                            if (fullyDecryptedFiles.contains(filePath)) {
-                                Log.d(TAG, "Monitor files exceeded auto encrypting now: " + filePath);
-                                autoEncryptFile(filePath);
-                            } else {
-                                Log.d(TAG, "Monitor files exceeded but file is still being decrypted: " + filePath);
-                                // Extend time if the file is still being decrypted
-                                extendTime(filePath);
+                if (IS_AUTO_ENCRYPTION_NEEDED) {
+                    long currentTime = System.currentTimeMillis();
+                    // Iterate through the tracking map of decrypted files
+                    for (Map.Entry<String, Long> entry : new HashMap<>(decryptedFilesTimestamps).entrySet()) {
+                        String filePath = entry.getKey();
+                        Long lastModified = entry.getValue();
+                        // Check if the file has exceeded the auto-encrypt interval
+                        if (lastModified != null && (currentTime - lastModified) >= AUTO_ENCRYPT_INTERVAL) {
+                            Log.d(TAG, "Monitor files exceeded auto encrypt limit: " + filePath);
+                            // Check if the file is fully decrypted and proceed with auto-encryption
+                            if (Preference.hasPreferenceKey(FileMonitorService.this,
+                                    Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES)) {
+                                Set<String> fullyDecryptedFiles = Preference.getStringSet(FileMonitorService.this,
+                                        Constants.PreferenceFlag.SECURE_FOLDER_DECRYPTED_FILES);
+                                if (fullyDecryptedFiles.contains(filePath)) {
+                                    Log.d(TAG, "Monitor files exceeded auto encrypting now: " + filePath);
+                                    autoEncryptFile(filePath);
+                                } else {
+                                    Log.d(TAG, "Monitor files exceeded but file is still being decrypted: " + filePath);
+                                    // Extend time if the file is still being decrypted
+                                    extendTime(filePath);
+                                }
                             }
-                        }
-                    } else if (lastModified != null && (currentTime - lastModified) >= (AUTO_ENCRYPT_INTERVAL - WARNING_TIME)) {
-                        Log.d(TAG, "Monitor files exceeded warning limit: " + filePath);
-                        // Notify the user if the file is close to being auto-encrypted
-                        if (!isNotificationAlreadyVisible(filePath)) {
-                            notifyUser(filePath);
+                        } else if (lastModified != null && (currentTime - lastModified) >= (AUTO_ENCRYPT_INTERVAL - WARNING_TIME)) {
+                            Log.d(TAG, "Monitor files exceeded warning limit: " + filePath);
+                            // Notify the user if the file is close to being auto-encrypted
+                            if (!isNotificationAlreadyVisible(filePath)) {
+                                notifyUser(filePath);
+                            }
                         }
                     }
                 }
@@ -326,8 +344,9 @@ public class FileMonitorService extends Service {
      */
     private void notifyUser(String filePath) {
         // Prepare an Intent to launch an activity when the notification is tapped
-        Intent intent = new Intent(this, ExtendTimeActivity.class);
-        intent.putExtra("filePath", filePath);
+        Intent intent = new Intent(this, FileBrowserActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, Constants.FROM_ACTIVITY_NAME_NOTIFICATION);
+        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
         // Construct the notification message
         @SuppressLint("StringFormatMatches")

@@ -56,79 +56,25 @@ public class FolderManagerTest {
     SecureFolderManager secureFolderManager;
 
     @Before
-    public void setUp() throws KeyStoreManagerException {
+    public void setUp() throws KeyStoreManagerException, IOException {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         secureFolderManager = new SecureFolderManager(context, Constants.SecureFolder.FOLDER_NAME);
         StorageHelper.deleteAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME); // delete the cache folder first
     }
 
-//    @Test
-//    public void test1_createFolder() {
-////        // Verify that the folder does not exist initially
-////        File folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-////        assertEquals("Folder should not exist", null, folder);
-//
-//        // Create the folder
-//        File appPrivateFolder = StorageHelper.createAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-//        assertNotEquals("Folder should exist", null, appPrivateFolder);
-//
-//        // Verify that the folder was created
-//        File folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-//        assertNotEquals("Folder should exist", null, folder);
-//    }
-//
-//    @Test
-//    public void test2_deleteFolder() {
-//        // Create the folder to ensure it exists
-//        File appPrivateFolder = StorageHelper.createAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-////        assertNotEquals("Folder should exist", null, appPrivateFolder);
-//
-//        // Verify that the folder exists
-//        File folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-//        assertNotEquals("Folder should exist", null, folder);
-//
-//        // Delete the folder
-//        boolean folderDeleted = StorageHelper.deleteAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-//        assertEquals("Folder should be deleted", true, folderDeleted);
-//
-//        // Verify that the folder does not exist anymore
-//        folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-//        assertEquals("Folder should not exist after deletion", null, folder);
-//    }
-
     @Test
-    public void test3_copyFile() throws IOException {
-        StorageHelper.createAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
+    public void test1_createFolder() {
+//        // Verify that the folder does not exist initially
+//        File folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
+//        assertEquals("Folder should not exist", null, folder);
 
+        // Create the folder
+        File appPrivateFolder = StorageHelper.createAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
+        assertNotEquals("Folder should exist", null, appPrivateFolder);
 
-        String fileName = "test.txt";
-        File cacheDir = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
-        File destFile = new File(cacheDir, fileName);
-
-        copyFileFromTestResourcesToCache(fileName, destFile, context);
-
-        File enc = new File(cacheDir, "test.txt.enc");
-        enc.delete();
-
-        assertTrue("File should exist in cache directory", destFile.exists());
-//        StorageHelper.shareFile(destFile, context);
-    }
-
-    public static void copyFileFromTestResourcesToCache(String fileName, File destFile, Context context) throws IOException {
-        AssetManager assetManager = context.getAssets();
-        Log.e("asds",destFile.getAbsolutePath().toString());
-        try (InputStream inputStream = FolderManagerTest.class.getClassLoader().getResourceAsStream(fileName);
-             FileOutputStream outputStream = new FileOutputStream(destFile)) {
-            if (inputStream == null) {
-                throw new IOException("File not found in test resources: " + fileName);
-            }
-
-            byte[] buffer = new byte[1024];
-            int length;
-            while ((length = inputStream.read(buffer)) > 0) {
-                outputStream.write(buffer, 0, length);
-            }
-        }
+        // Verify that the folder was created
+        File folder = StorageHelper.getAppPrivateFolder(context, Constants.SecureFolder.FOLDER_NAME);
+        assertNotEquals("Folder should exist", null, folder);
     }
 
 

@@ -167,6 +167,8 @@ public class PolicyOperationsMapper {
 				return catchDeviceSpeed(operation);
 			case Constants.Operation.DEVICE_THEME_WALLPAPER:
 				return buildDeviceThemeWallpaperOperation(operation);
+			case Constants.Operation.SECURE_FOLDER_CONFIG:
+				return buildSecureFolderConfigOperation(operation);
 			case Constants.Operation.DEVICE_THEME_AUDIO:
 				return buildDeviceThemeAudioOperation(operation);
 			default:
@@ -366,6 +368,11 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildDeviceThemeWallpaperOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+
+	private Operation buildSecureFolderConfigOperation(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}
