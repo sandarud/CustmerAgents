@@ -149,6 +149,7 @@ public abstract class CommonDialogUtils {
 
 		final AlertDialog.Builder builder = new AlertDialog.Builder(context);
 		builder.setTitle(title);
+		builder.setCancelable(false);
 		builder.setMessage(message).setPositiveButton(positiveBtnLabel, positiveClickListener);
 		new Handler(Looper.getMainLooper()).post(builder::show);
 		return builder;
