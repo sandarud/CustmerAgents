@@ -50,6 +50,7 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
 
     private static final String TAG = AuthenticationService.class.getSimpleName();
     private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
+    private static final String[] GRANT_TYPES = new String[]{"password", "refresh_token"};
     private AuthenticationCallback authenticationCallback;
     private Context context;
     private String clientId;
@@ -87,6 +88,7 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
         apiRegistrationProfile.setIsAllowedToAllDomains(false);
         apiRegistrationProfile.setIsMappingAnExistingOAuthApp(false);
         apiRegistrationProfile.setTags(SUBSCRIBED_API);
+        apiRegistrationProfile.setSupportedGrantTypes(GRANT_TYPES);
         DynamicClientManager dynamicClientManager = new DynamicClientManager(context, this);
         try {
             if (adminAccessToken != null) {
