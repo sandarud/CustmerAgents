@@ -286,6 +286,7 @@ public class AgentForegroundService extends Service {
                         && !CommonUtils.isMobileDataEnabled(getApplicationContext())
                         && !CommonUtils.isMobileSettingEnabled(getApplicationContext())
                         && !CommonUtils.isAirplaneModeOn(getApplicationContext())
+                        && !CommonUtils.isNetworkAvailable(getApplicationContext())
                         && Preference.getBoolean(getApplicationContext(),
                         Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA) && CommonUtils
                         .isSimAvailable(getApplicationContext())) {
