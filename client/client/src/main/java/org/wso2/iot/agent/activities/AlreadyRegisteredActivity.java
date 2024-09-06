@@ -342,7 +342,16 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         boolean isAllowedToAccess = true;
         if (rules != null) {
             boolean timeWithinRange = DateUtils.isTimeWithinRange(rules.getFolderAllowedTimeStart(), rules.getFolderAllowedTimeEnd());
-            boolean dayWithinRange = DateUtils.isTodayAmongDays(rules.getFolderAllowedDaysOfWeek());
+            boolean dayWithinRange = true;
+            if (rules.getFolderAllowedDaysOfWeek() != null && !rules.getFolderAllowedDaysOfWeek().isEmpty()) {
+                String[] split = rules.getFolderAllowedDaysOfWeek().split(Constants.COMMA_SYMBOL);
+                int[] days = new int[split.length];
+                for (int i = 0; i < split.length; i++) {
+                    days[i] = Integer.parseInt(split[i].trim());
+                }
+                dayWithinRange = DateUtils.isTodayAmongDays(days);
+            }
+
             if (!timeWithinRange) {
                 String start = DateUtils.formatTime(rules.getFolderAllowedTimeStart());
                 String end = DateUtils.formatTime(rules.getFolderAllowedTimeEnd());

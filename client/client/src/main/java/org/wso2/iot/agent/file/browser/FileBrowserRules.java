@@ -46,11 +46,11 @@ public class FileBrowserRules implements Serializable {
     // Number of minutes till the files which are decrypted becomes automatically encrypted
     private long autoEncryptTime;
     // Allowed time to start accessing the folder (example office start time)
-    private int folderAllowedTimeStart;
+    private String folderAllowedTimeStart;
     // End of allowed time to start accessing the folder (example office start time)
-    private int folderAllowedTimeEnd;
+    private String folderAllowedTimeEnd;
     // Allowed time to start accessing the folder (example office start time)
-    private int[] folderAllowedDaysOfWeek;
+    private String folderAllowedDaysOfWeek;
     // Maximum attempts before the folder is wiped
 
     public boolean isDisallowFolderScreenshots() {
@@ -117,27 +117,27 @@ public class FileBrowserRules implements Serializable {
         this.autoEncryptTime = autoEncryptTime;
     }
 
-    public int getFolderAllowedTimeStart() {
+    public String getFolderAllowedTimeStart() {
         return folderAllowedTimeStart;
     }
 
-    public void setFolderAllowedTimeStart(int folderAllowedTimeStart) {
+    public void setFolderAllowedTimeStart(String folderAllowedTimeStart) {
         this.folderAllowedTimeStart = folderAllowedTimeStart;
     }
 
-    public int getFolderAllowedTimeEnd() {
+    public String getFolderAllowedTimeEnd() {
         return folderAllowedTimeEnd;
     }
 
-    public void setFolderAllowedTimeEnd(int folderAllowedTimeEnd) {
+    public void setFolderAllowedTimeEnd(String folderAllowedTimeEnd) {
         this.folderAllowedTimeEnd = folderAllowedTimeEnd;
     }
 
-    public int[] getFolderAllowedDaysOfWeek() {
+    public String getFolderAllowedDaysOfWeek() {
         return folderAllowedDaysOfWeek;
     }
 
-    public void setFolderAllowedDaysOfWeek(int[] folderAllowedDaysOfWeek) {
+    public void setFolderAllowedDaysOfWeek(String folderAllowedDaysOfWeek) {
         this.folderAllowedDaysOfWeek = folderAllowedDaysOfWeek;
     }
 

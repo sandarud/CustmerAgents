@@ -63,7 +63,8 @@ public class FileMonitorService extends Service {
 
     private static final String TAG = FileMonitorService.class.getSimpleName();
     private static boolean IS_AUTO_ENCRYPTION_NEEDED = false;
-    private static long AUTO_ENCRYPT_INTERVAL_IN_MINUTES = 1; // Auto-encryption interval in minutes
+    private static final long DEFAULT_AUTO_ENCRYPT_INTERVAL = 1440; // One day
+    private static long AUTO_ENCRYPT_INTERVAL_IN_MINUTES = DEFAULT_AUTO_ENCRYPT_INTERVAL; // Auto-encryption interval in minutes
     private static long AUTO_ENCRYPT_INTERVAL = AUTO_ENCRYPT_INTERVAL_IN_MINUTES * 60 * 1000; // Auto-encryption interval in milliseconds (1 min)
     private static long WARNING_TIME = (long) (AUTO_ENCRYPT_INTERVAL * 0.1); // Warning time in milliseconds
     private static final long FILE_MONITOR_FREQUENCY = 30000; // Frequency to monitor files in milliseconds
@@ -185,7 +186,7 @@ public class FileMonitorService extends Service {
                     WARNING_TIME = (long) (AUTO_ENCRYPT_INTERVAL * 0.1);
                 } else {
                     IS_AUTO_ENCRYPTION_NEEDED = true;
-                    AUTO_ENCRYPT_INTERVAL_IN_MINUTES = 1;
+                    AUTO_ENCRYPT_INTERVAL_IN_MINUTES = DEFAULT_AUTO_ENCRYPT_INTERVAL;
                 }
             }
         }

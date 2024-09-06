@@ -22,6 +22,7 @@
  */
 package org.wso2.iot.agent.utils;
 
+ import android.content.Intent;
  import android.os.Build;
 
  import androidx.annotation.RequiresApi;
@@ -62,9 +63,9 @@ package org.wso2.iot.agent.utils;
          return daysDifference;
      }
 
-     public static boolean isTimeWithinRange(int startTimeInt, int endTimeInt) {
-         Calendar startTime = convertToCalendar(startTimeInt);
-         Calendar endTime = convertToCalendar(endTimeInt);
+     public static boolean isTimeWithinRange(String startTimeInt, String endTimeInt) {
+         Calendar startTime = convertToCalendar(Integer.valueOf((startTimeInt)));
+         Calendar endTime = convertToCalendar(Integer.valueOf(endTimeInt));
          Calendar currentTime = Calendar.getInstance();
          boolean isWithinRange;
 
@@ -78,7 +79,11 @@ package org.wso2.iot.agent.utils;
          return isWithinRange;
      }
 
-     private static Calendar convertToCalendar(int timeInt) {
+     private static Calendar convertToCalendar(int minutesFromMidnight) {
+         int hour = minutesFromMidnight / 60;
+         int minute = minutesFromMidnight % 60;
+         int timeInt =  hour * 100 + minute;
+
          int hours = timeInt / 100;
          int minutes = timeInt % 100;
          Calendar calendar = Calendar.getInstance();
@@ -90,8 +95,12 @@ package org.wso2.iot.agent.utils;
      }
 
      // Method to format the time as HH:MM
-     public static String formatTime(int timeInt) {
-         String timeStr = String.format("%04d", timeInt); // Pad with leading zeros if needed
+     public static String formatTime(String minutesFromMidnight) {
+         int hour = Integer.valueOf(minutesFromMidnight) / 60;
+         int minute = Integer.valueOf(minutesFromMidnight) % 60;
+         int timeInt =  hour * 100 + minute;
+
+         String timeStr = String.format("%04d", Integer.valueOf(timeInt)); // Pad with leading zeros if needed
          return timeStr.substring(0, timeStr.length() - 2) + ":" + timeStr.substring(timeStr.length() - 2);
      }
 

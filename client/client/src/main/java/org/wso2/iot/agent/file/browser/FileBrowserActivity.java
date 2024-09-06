@@ -292,7 +292,7 @@ public class FileBrowserActivity extends AppCompatActivity {
 
                 int maximumPINCodeAge = browserRules.getMaximumPINCodeAge();
                 long addedDate = Preference.getLong(this, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE);
-                if (maximumPINCodeAge == 0 || DateUtils.getDaysSince(addedDate) > maximumPINCodeAge) { // could go missing in a migration
+                if (DateUtils.getDaysSince(addedDate) > maximumPINCodeAge) { // could go missing in a migration
                     loadPinCodeActivity(true);
                     Toast.makeText(FileBrowserActivity.this,
                             getString(R.string.toast_secure_file_pin_expired), Toast.LENGTH_LONG).show();

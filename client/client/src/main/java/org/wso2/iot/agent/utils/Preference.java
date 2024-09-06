@@ -153,7 +153,7 @@ public class Preference {
 		SharedPreferences mainPref =
 				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
 		Editor editor = mainPref.edit();
-		editor.putStringSet(key, value);
+		editor.putStringSet(key, new HashSet<>(value)); // Ensure a copy is stored
 		editor.apply();
 	}
 
@@ -169,8 +169,9 @@ public class Preference {
 			Set<String> set = new HashSet<>(Collections.singletonList(value));
 			putStringSet(context, preferenceKey, set);
 		} else {
-			if (savedSet.add(value)) {
-				putStringSet(context, preferenceKey, savedSet);
+			Set<String> newSet = new HashSet<>(savedSet); // Make a copy of the set
+			if (newSet.add(value)) {
+				putStringSet(context, preferenceKey, newSet);
 			}
 		}
 	}
@@ -184,8 +185,9 @@ public class Preference {
 	public static void removeFromStringSet(Context context, String preferenceKey, String value) {
 		Set<String> savedSet = getStringSet(context, preferenceKey);
 		if (savedSet != null) {
-			if (savedSet.remove(value)) {
-				putStringSet(context, preferenceKey, savedSet);
+			Set<String> newSet = new HashSet<>(savedSet); // Make a copy of the set
+			if (newSet.remove(value)) {
+				putStringSet(context, preferenceKey, newSet);
 			}
 		}
 	}
@@ -211,7 +213,8 @@ public class Preference {
 	public static Set<String> getStringSet(Context context, String key) {
 		SharedPreferences mainPref =
 				context.getSharedPreferences(Constants.AGENT_PACKAGE, Context.MODE_PRIVATE);
-		return mainPref.getStringSet(key, null);
+		Set<String> savedSet = mainPref.getStringSet(key, null);
+		return savedSet == null ? null : new HashSet<>(savedSet); // Return a copy of the set
 	}
 
 	/**
