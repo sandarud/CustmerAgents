@@ -191,6 +191,25 @@
     <string name="all_set">You are all set!!</string>
     <string name="finish">Finish</string>
     <string name="press_finish">Press finish to complete enrollment</string>
+    <string name="lable_encrypting">Encrypting</string>
+    <string name="lable_decrypting">Decrypting</string>
+    <string name="error_invalid_file">Invalid file name</string>
+    <string name="dialog_secure_file_rename_title">Provide a file name</string>
+    <string name="dialog_secure_file_rename_hint">file name without extensions</string>
+    <string name="toast_secure_file_decrypt_first">Please decrypt the file to open</string>
+    <string name="notification_auto_encrypt_warn_title">Auto-Encrypt Warning</string>
+    <string name="notification_auto_encrypt_warn_message">File %1$s will be auto encrypted in %2$s minutes</string>
+    <string name="file_name_label">Name</string>
+    <string name="file_size_label">Size</string>
+    <string name="last_mod_label">Last Modified</string>
+    <string name="file_detail_dialog_title">File Details</string>
+    <string name="lable_moving_file">Copying</string>
+    <string name="toast_select_file_to_move">Please select the file you wish to move to the secure folder</string>
+    <string name="toast_secure_file_disalllow_delete">File delete is disallowed by the admin</string>
+    <string name="toast_secure_file_disalllow_rename">File rename is disallowed by the admin</string>
+    <string name="toast_secure_file_pin_expired">PIN is expired, please add a new</string>
+    <string name="toast_secure_file_pin_length">PIN code length is not enough, please add a new</string>
+    <string name="toast_secure_file_policy_change">Policy change detected</string>
 
     <!-- UI TITLES -->
     <string name="button_ok">OK</string>
@@ -349,6 +368,8 @@
     <string name="chat_description">Chat With Entgra Admin</string>
     <string name="app_info_button_title">App Info</string>
     <string name="app_info_button_description">View app usage details</string>
+    <string name="secure_folder_button_title">Secure Folder</string>
+    <string name="secure_folder_button_description">Access encrypted content</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">less than</string>
@@ -456,6 +477,23 @@
     <string name="provisioning_mode_cope">Corporate Enrollment</string>
     <string name="provisioning_mode_cope_not_supported">Corporate Enrollment is not supported on this device</string>
     <string name="provisioning_mode_work_profile_not_supported">Work Profile Enrollment is not supported on this device</string>
+
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">PIN is correct!</string>
+    <string name="incorrect_pin">Incorrect PIN!</string>
+    <string name="authentication_error">Authentication error: </string>
+    <string name="authentication_succeeded">Authentication succeeded!</string>
+    <string name="authentication_failed_toast">Authentication failed</string>
+    <string name="biometric_authentication">Biometric Authentication</string>
+    <string name="log_in_using_your_biometric_credential">Log in using your biometric credential</string>
+    <string name="validate_pin">Validate PIN</string>
+    <string name="enter_pin">Enter PIN</string>
+    <string name="or">Or</string>
+    <string name="use_biometric">Use Biometric</string>
+    <string name="incorrect_pin_with_attemps">Incorrect PIN! Remaining attempts before wiping: %1$d</string>
+    <string name="folder_wiped">Folder wiped!!</string>
+    <string name="folder_allowed_hours">Only Allowed to use the folder between the hours: %1$s - %2$s</string>
+    <string name="folder_allowed_days">Not allowed to use the folder today</string>
 
 
 </resources>

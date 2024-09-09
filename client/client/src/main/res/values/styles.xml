@@ -89,6 +89,12 @@
         <item name="android:backgroundDimEnabled">false</item>
     </style>
 
-
+    <!-- Added due to the bug in https://github.com/leinardi/FloatingActionButtonSpeedDial/issues/168  -->
+    <style name="SpeedDialTheme" parent="">
+        <!-- Override the icon tint color -->
+        <item name="colorOnSecondary">#ffffff</item>
+        <!-- Override the label background color -->
+        <item name="android:background">@color/transparent</item>
+    </style>
 
 </resources>

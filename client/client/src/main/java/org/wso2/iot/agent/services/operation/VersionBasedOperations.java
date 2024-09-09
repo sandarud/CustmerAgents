@@ -361,4 +361,12 @@ public interface VersionBasedOperations {
      */
     void addGoogleAccount(Operation operation) throws AndroidAgentException;
 
+    /**
+     * operations to run on secure folder of the device.
+     *
+     * @param operation - Operation object.
+     */
+    void secureFolder(Operation operation) throws AndroidAgentException;
+    void secureFolderConfig(Operation operation) throws AndroidAgentException;
+
 }

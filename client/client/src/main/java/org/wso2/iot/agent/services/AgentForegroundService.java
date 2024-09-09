@@ -69,6 +69,7 @@ import org.wso2.iot.agent.activities.SplashActivity;
 import org.wso2.iot.agent.beans.AccountRestriction;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.events.listeners.ApplicationUpdatesReceiver;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.services.location.LocationService;
 import org.wso2.iot.agent.services.location.impl.OpenStreetMapService;
 import org.wso2.iot.agent.services.operation.util.AlternateAppInstaller;
@@ -599,6 +600,11 @@ public class AgentForegroundService extends Service {
 
         if (CommonUtils.isServiceNotRunning(this, GestureDispatchService.class)) {
             Intent serviceIntent = new Intent(this, GestureDispatchService.class);
+            startService(serviceIntent);
+        }
+
+        if (CommonUtils.isServiceNotRunning(this, FileMonitorService.class)) {
+            Intent serviceIntent = new Intent(this, FileMonitorService.class);
             startService(serviceIntent);
         }
 

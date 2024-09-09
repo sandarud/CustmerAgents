@@ -24,6 +24,7 @@ package org.wso2.iot.agent.services;
 
 import android.app.IntentService;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Environment;
 import android.util.Log;
 
@@ -44,6 +45,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
 import org.wso2.iot.agent.beans.Operation;
+import org.wso2.iot.agent.file.browser.FileBrowserUtils;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
+import org.wso2.iot.agent.file.secure.folder.StorageHelper;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.HTTPAuthenticator;
 import org.wso2.iot.agent.utils.Preference;
@@ -61,6 +65,8 @@ import java.net.ConnectException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static org.wso2.iot.agent.utils.FileTransferUtils.cleanupStreams;
 
@@ -223,7 +229,9 @@ public class FileDownloadService extends IntentService {
         DataInputStream dataInputStream = null;
         FileOutputStream fileOutputStream = null;
         String fileName = "Unknown";
+        boolean downloadSuccess = false;
         try {
+            Preference.upsertStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
             fileName = url.substring(url.lastIndexOf('/') + 1);
             URL link = new URL(url);
             inputStream = link.openStream();
@@ -236,10 +244,15 @@ public class FileDownloadService extends IntentService {
             }
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             operation.setOperationResponse("File downloaded to the device successfully ( " + fileName + " ).");
+            downloadSuccess = true;
         } catch (IOException e) {
+            notifyFileDownloadComplete(fileName, false);
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
         } finally {
             cleanupStreams(inputStream, null, null, fileOutputStream, null, null, dataInputStream, null);
+            if (downloadSuccess) {
+                notifyFileDownloadComplete(fileName, true);
+            }
         }
     }
 
@@ -296,6 +309,7 @@ public class FileDownloadService extends IntentService {
         BufferedInputStream bufferedInputStream = null;
         BufferedOutputStream bufferedOutputStream = null;
         try {
+            Preference.upsertStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
             JSch jsch = new JSch();
             session = jsch.getSession(ftpUserName, host, serverPort);
             session.setConfig("StrictHostKeyChecking", "no");
@@ -328,6 +342,7 @@ public class FileDownloadService extends IntentService {
                 session.disconnect();
             }
             cleanupStreams(null, null, null, null, bufferedInputStream, bufferedOutputStream, null, null);
+            Preference.removeFromStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
         }
     }
 
@@ -353,9 +368,11 @@ public class FileDownloadService extends IntentService {
         FileOutputStream fileOutputStream = null;
         OutputStream outputStream = null;
         String response;
+        boolean downloadSuccess = false;
         try {
             ftpClient.connect(host, serverPort);
             if (ftpClient.login(ftpUserName, ftpPassword)) {
+                Preference.upsertStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
                 ftpClient.enterLocalPassiveMode();
                 ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
                 fileOutputStream = new FileOutputStream(savingLocation + File.separator + fileName);
@@ -364,9 +381,11 @@ public class FileDownloadService extends IntentService {
                 if (ftpClient.retrieveFile(fileName, outputStream)) {
                     response = "File uploaded to the device successfully ( " + fileName + " ).";
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    downloadSuccess = true;
                 } else {
                     response = "File uploaded to the device not completed ( " + fileName + " ).";
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    notifyFileDownloadComplete(fileName, false);
                 }
                 operation.setOperationResponse(response);
             } else {
@@ -377,6 +396,7 @@ public class FileDownloadService extends IntentService {
             downloadFileUsingFTPSClient(operation, host, ftpUserName, ftpPassword,
                     savingLocation, fileName, serverPort, fileDirectory);
         } catch (IOException e) {
+            notifyFileDownloadComplete(fileName, false);
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
         } finally {
             try {
@@ -387,6 +407,21 @@ public class FileDownloadService extends IntentService {
             } catch (IOException ignored) {
             }
             cleanupStreams(null, outputStream, null, fileOutputStream, null, null, null, null);
+            if (downloadSuccess) {
+                notifyFileDownloadComplete(fileName, true);
+            }
+        }
+    }
+
+    private void notifyFileDownloadComplete(String fileName, boolean success) {
+        Preference.removeFromStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
+        if (success) {
+            File directoryToWatch = StorageHelper.getFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
+            Uri fileUri = Uri.fromFile(new File(directoryToWatch, fileName));
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                FileBrowserUtils.moveFile(fileUri, FileDownloadService.this);
+            });
         }
     }
 
@@ -411,9 +446,11 @@ public class FileDownloadService extends IntentService {
         FileOutputStream fileOutputStream = null;
         OutputStream outputStream = null;
         String response;
+        boolean downloadSuccess = false;
         try {
             ftpsClient.connect(host, serverPort);
             if (ftpsClient.login(ftpUserName, ftpPassword)) {
+                Preference.upsertStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
                 ftpsClient.enterLocalPassiveMode();
                 ftpsClient.setFileType(FTP.BINARY_FILE_TYPE);
                 ftpsClient.execPROT("P");
@@ -423,16 +460,20 @@ public class FileDownloadService extends IntentService {
                 if (ftpsClient.retrieveFile(fileName, outputStream)) {
                     response = "File uploaded to the device successfully ( " + fileName + " ).";
                     operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                    downloadSuccess = true;
                 } else {
                     response = "File uploaded to the device not completed ( " + fileName + " ).";
                     operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    notifyFileDownloadComplete(fileName, false);
                 }
             } else {
                 response = ftpUserName + " - FTP login failed.";
                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                notifyFileDownloadComplete(fileName, false);
             }
             operation.setOperationResponse(response);
         } catch (IOException e) {
+            notifyFileDownloadComplete(fileName, false);
             handleOperationError(operation, fileTransferExceptionCause(e, fileName), e);
         } finally {
             try {
@@ -443,6 +484,9 @@ public class FileDownloadService extends IntentService {
             } catch (IOException ignored) {
             }
             cleanupStreams(null, outputStream, null, fileOutputStream, null, null, null, null);
+            if (downloadSuccess) {
+                notifyFileDownloadComplete(fileName, true);
+            }
         }
     }
 

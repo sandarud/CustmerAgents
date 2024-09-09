@@ -170,6 +170,25 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">検索</string>
+    <string name="lable_encrypting">暗号化中</string>
+    <string name="lable_decrypting">復号化中</string>
+    <string name="error_invalid_file">ファイル名が無効です</string>
+    <string name="dialog_secure_file_rename_title">ファイル名を入力してください</string>
+    <string name="dialog_secure_file_rename_hint">拡張子のないファイル名</string>
+    <string name="toast_secure_file_decrypt_first">開くにはファイルを復号化してください</string>
+    <string name="notification_auto_encrypt_warn_title">自動暗号化の警告</string>
+    <string name="notification_auto_encrypt_warn_message">ファイル %1$s は %2$s 分以内に自動的に暗号化されます</string>
+    <string name="file_name_label">名前</string>
+    <string name="file_size_label">サイズ</string>
+    <string name="last_mod_label">最終更新日</string>
+    <string name="file_detail_dialog_title">ファイルの詳細</string>
+    <string name="lable_moving_file">コピー中</string>
+    <string name="toast_select_file_to_move">セキュリティ保護されたフォルダに移動するファイルを選択してください</string>
+    <string name="toast_secure_file_disalllow_delete">ファイルの削除は管理者によって許可されていません</string>
+    <string name="toast_secure_file_disalllow_rename">ファイル名の変更は管理者によって許可されていません</string>
+    <string name="toast_secure_file_pin_expired">PIN の有効期限が切れています。新しい PIN を追加してください</string>
+    <string name="toast_secure_file_pin_length">PIN コードの長さが足りません。新しい PIN を追加してください</string>
+    <string name="toast_secure_file_policy_change">ポリシーの変更が検出されました</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">準備万端です</string>
@@ -325,6 +344,8 @@
     <string name="chat_description">Entgra管理者とチャット</string>
     <string name="app_info_button_title">アプリ情報</string>
     <string name="app_info_button_description">アプリの使用状況の詳細を表示する</string>
+    <string name="secure_folder_button_title">セキュア フォルダー</string>
+    <string name="secure_folder_button_description">暗号化されたコンテンツにアクセスする</string>
 
 
     <!-- Date Util -->
@@ -439,4 +460,21 @@
     <string name="provisioning_mode_cope">法人登録</string>
     <string name="provisioning_mode_cope_not_supported">企業加入はこのデバイスではサポートされていません</string>
     <string name="provisioning_mode_work_profile_not_supported">このデバイスでは仕事用プロファイルの登録はサポートされていません</string>
+
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">PIN は正しいです!</string>
+    <string name="incorrect_pin">PIN が正しくありません!</string>
+    <string name="authentication_error">認証エラー: </string>
+    <string name="authentication_succeeded">認証に成功しました!</string>
+    <string name="authentication_failed_toast">認証に失敗しました</string>
+    <string name="biometric_authentication">生体認証</string>
+    <string name="log_in_using_your_biometric_credential">生体認証情報を使用してログイン</string>
+    <string name="validate_pin">PIN を検証</string>
+    <string name="enter_pin">PIN を入力</string>
+    <string name="or">または</string>
+    <string name="use_biometric">生体認証を使用</string>
+    <string name="incorrect_pin_with_attemps">PIN が正しくありません。消去までの残り試行回数: %1$d</string>
+    <string name="folder_wiped">フォルダが消去されました!!</string>
+    <string name="folder_allowed_hours">フォルダの使用は、次の時間帯のみ許可されています: %1$s - %2$s</string>
+    <string name="folder_allowed_days">本日はフォルダの使用は許可されていません</string>
 </resources>

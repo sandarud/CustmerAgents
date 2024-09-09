@@ -179,6 +179,25 @@
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="search">Rechercher</string>
+    <string name="lable_encrypting">Chiffrement</string>
+    <string name="lable_decrypting">Déchiffrement</string>
+    <string name="error_invalid_file">Nom de fichier invalide</string>
+    <string name="dialog_secure_file_rename_title">Fournissez un nom de fichier</string>
+    <string name="dialog_secure_file_rename_hint">nom du fichier sans extensions</string>
+    <string name="toast_secure_file_decrypt_first">Veuillez décrypter le fichier à ouvrir</string>
+    <string name="notification_auto_encrypt_warn_title">Avertissement de chiffrement automatique</string>
+    <string name="notification_auto_encrypt_warn_message">Le fichier %1$s sera automatiquement chiffré dans %2$s minutes</string>
+    <string name="file_name_label">Nom</string>
+    <string name="file_size_label">Taille</string>
+    <string name="last_mod_label">Dernière modification</string>
+    <string name="file_detail_dialog_title">Détails du fichier</string>
+    <string name="lable_moving_file">Copie</string>
+    <string name="toast_select_file_to_move">Veuillez sélectionner le fichier que vous souhaitez déplacer vers le dossier sécurisé</string>
+    <string name="toast_secure_file_disalllow_delete">La suppression du fichier est interdite par l\'administrateur</string>
+    <string name="toast_secure_file_disalllow_rename">Le changement de nom du fichier est interdit par l\'administrateur</string>
+    <string name="toast_secure_file_pin_expired">Le code PIN a expiré, veuillez en ajouter un nouveau</string>
+    <string name="toast_secure_file_pin_length">La longueur du code PIN n\'est pas suffisante, veuillez en ajouter un nouveau</string>
+    <string name="toast_secure_file_policy_change">Changement de politique détecté</string>
 
     <!-- FILE BROWSER ACTIVITY ACTIVITY -->
     <string name="all_set">Vous êtes prêt!!</string>
@@ -338,6 +357,8 @@
     <string name="chat_description">Discutez avec l\'administrateur Entgra</string>
     <string name="app_info_button_title">Informations sur l\'application</string>
     <string name="app_info_button_description">Afficher les détails d\'utilisation de l\'application</string>
+    <string name="secure_folder_button_title">Dossier sécurisé</string>
+    <string name="secure_folder_button_description">Accéder au contenu crypté</string>
 
     <!-- Date Util -->
     <string name="date_util_term_less">moins que</string>
@@ -455,4 +476,20 @@
     <string name="provisioning_mode_cope_not_supported">L\'inscription d\'entreprise n\'est pas prise en charge sur cet appareil</string>
     <string name="provisioning_mode_work_profile_not_supported">L\'inscription au profil professionnel n\'est pas prise en charge sur cet appareil</string>
 
+    <!--BiometricAuthenticationActivity-->
+    <string name="pin_is_correct">Le code PIN est correct!</string>
+    <string name="incorrect_pin">Code PIN incorrect!</string>
+    <string name="authentication_error">Erreur d\'authentification: </string>
+    <string name="authentication_succeeded">Authentification réussie!</string>
+    <string name="authentication_failed_toast">Échec de l\'authentification</string>
+    <string name="biometric_authentication">Authentification biométrique</string>
+    <string name="log_in_using_your_biometric_credential">Connectez-vous à l\'aide de vos informations d\'identification biométriques</string>
+    <string name="validate_pin">Valider le code PIN</string>
+    <string name="enter_pin">Entrer le code PIN</string>
+    <string name="or">Ou</string>
+    <string name="use_biometric">Utiliser la biométrie</string>
+    <string name="incorrect_pin_with_attemps">Code PIN incorrect. Nombre de tentatives restantes avant effacement: %1$d</string>
+    <string name="folder_wiped">sDossier effacé</string>
+    <string name="folder_allowed_hours">Autorisé à utiliser le dossier uniquement entre les heures: %1$s - %2$s</string>
+    <string name="folder_allowed_days">Pas autorisé à utiliser le dossier aujourd\'hui</string>
 </resources>

@@ -40,11 +40,16 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.gson.Gson;
 
 import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
+import org.wso2.iot.agent.file.browser.FileBrowserActivity;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.Preference;
+
+import java.util.Calendar;
 
 /**
  * Activity which handles PIN code setting/editing.
@@ -58,9 +63,11 @@ public class PinCodeActivity extends AppCompatActivity {
 	private String username;
 	private String registrationId;
 	private static final int TAG_BTN_SET_PIN = 0;
-	private static final int PIN_MIN_LENGTH = 4;
+	private static int PIN_MIN_LENGTH = 4;
 	private String fromActivity;
 	private Context context;
+	private String action;
+	FileBrowserRules rules;
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
@@ -82,7 +89,16 @@ public class PinCodeActivity extends AppCompatActivity {
 
 			if (extras.containsKey(Constants.FROM_ACTIVITY_NAME)) {
 				fromActivity = extras.getString(Constants.FROM_ACTIVITY_NAME);
+				if (extras.containsKey(Constants.INTENT_EXTRA_ACTION)) {
+					action = extras.getString(Constants.INTENT_EXTRA_ACTION);
+				}
 			}
+		}
+
+		String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+		if (payload != null) {
+			rules = new Gson().fromJson(payload, FileBrowserRules.class);
+			PIN_MIN_LENGTH = rules.getMinimumPINLength();
 		}
 
 		TextView txtPin = findViewById(R.id.lblPin);
@@ -104,7 +120,9 @@ public class PinCodeActivity extends AppCompatActivity {
 			}
 		}
 
-		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {
+		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)
+				|| (FileBrowserActivity.class.getSimpleName().equals(fromActivity)
+				&& Constants.INTENT_EXTRA_ACTION_CHANGE_PIN.equals(action))) {
 			inputLayoutOldPinCode.setVisibility(View.VISIBLE);
 			txtPin.setVisibility(View.GONE);
 			evOldPin.requestFocus();
@@ -174,21 +192,29 @@ public class PinCodeActivity extends AppCompatActivity {
 	private void savePin() {
 
 		if (AlreadyRegisteredActivity.class.getSimpleName().equals(fromActivity)) {
-			String pin = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_PIN);
-			if (!evOldPin.getText().toString().trim().equals(pin.trim())) {
-				evOldPin.requestFocus();
-				evOldPin.setText("");
-				inputLayoutOldPinCode.setError(getResources().getString(R.string.toast_message_pin_change_failed));
-				inputLayoutOldPinCode.setErrorEnabled(true);
-				return;
-			}
-			Toast.makeText(getApplicationContext(),
-			               getResources().getString(R.string.toast_message_pin_change_success),
-			               Toast.LENGTH_SHORT).show();
 			Intent intent = new Intent(PinCodeActivity.this, AlreadyRegisteredActivity.class);
 			intent.putExtra(Constants.FROM_ACTIVITY_NAME, PinCodeActivity.class.getSimpleName());
 			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
-			startActivity(intent);
+			if (!changePIN(intent)) {
+				return;
+			}
+		} else if (FileBrowserActivity.class.getSimpleName().equals(fromActivity)) {
+			if (action != null) {
+				if (Constants.INTENT_EXTRA_ACTION_NEW_PIN.equals(action)) {
+					Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_PIN,
+							evPin.getText().toString().trim());
+					Preference.putLong(context, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE,
+							Calendar.getInstance().getTimeInMillis());
+					Intent intent = new Intent(PinCodeActivity.this, FileBrowserActivity.class);
+					intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+					startActivity(intent);
+				} else if (Constants.INTENT_EXTRA_ACTION_CHANGE_PIN.equals(action)) {
+					Intent intent = new Intent(PinCodeActivity.this, FileBrowserActivity.class);
+					if (!changePIN(intent)) {
+						return;
+					}
+				}
+			}
 		} else {
 			Intent intent = new Intent(PinCodeActivity.this, RegistrationActivity.class);
 			intent.putExtra(Constants.INTENT_EXTRA_REG_ID, registrationId);
@@ -199,9 +225,30 @@ public class PinCodeActivity extends AppCompatActivity {
 			}
 			startActivity(intent);
 		}
+		Preference.putLong(context, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE,
+				Calendar.getInstance().getTimeInMillis());
 		Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_PIN,
 				evPin.getText().toString().trim());
 		finish();
+	}
+
+	private boolean changePIN(Intent intent) {
+		String pin = Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_PIN);
+		if (!evOldPin.getText().toString().trim().equals(pin.trim())) {
+			evOldPin.requestFocus();
+			evOldPin.setText("");
+			inputLayoutOldPinCode.setError(getResources().getString(R.string.toast_message_pin_change_failed));
+			inputLayoutOldPinCode.setErrorEnabled(true);
+			return false;
+		} else {
+			Preference.putLong(context, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE,
+					Calendar.getInstance().getTimeInMillis());
+			Toast.makeText(getApplicationContext(),
+					getResources().getString(R.string.toast_message_pin_change_success),
+					Toast.LENGTH_SHORT).show();
+			startActivity(intent);
+		}
+		return true;
 	}
 
 	private void enableSubmitIfReady() {

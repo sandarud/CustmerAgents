@@ -87,6 +87,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
@@ -146,6 +147,10 @@ import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.events.beans.EventPayload;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
+import org.wso2.iot.agent.file.secure.folder.KeyStoreManagerException;
+import org.wso2.iot.agent.file.secure.folder.SecureFolderManager;
 import org.wso2.iot.agent.proxy.IDPTokenManagerException;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
@@ -5803,4 +5808,56 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             Log.e(TAG, "App is not available on the device to enable. " + e.toString());
         }
     }
+
+    public void secureFolder(Operation operation) throws AndroidAgentException {
+        if (operation.getPayLoad() != null) {
+            try {
+                JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+                String command = payload.getString("command");
+                if (Constants.SecureFolder.COMMAND_WIPE_FOLDER.equals(command)) {
+                    SecureFolderManager secureFolderManager = new SecureFolderManager(context, Constants.SecureFolder.FOLDER_NAME);
+                    secureFolderManager.deleteAllFiles();
+                } else if (Constants.SecureFolder.COMMAND_RESET_PIN.equals(command)) {
+                    Preference.removePreference(context, Constants.PreferenceFlag.SHARED_PREF_PIN);
+                } else {
+                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                    operation.setOperationResponse("Invalid command on secure folder.");
+                    getResultBuilder().build(operation);
+                }
+                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                operation.setOperationResponse("Executed command: " + command);
+                getResultBuilder().build(operation);
+            } catch (JSONException e) {
+                String msg = "Error with the payload: " + e.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException(msg);
+            } catch (KeyStoreManagerException | IOException e) {
+                String msg = "Error wiping encrypted files: " + e.getMessage();
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse(msg);
+                getResultBuilder().build(operation);
+                throw new AndroidAgentException(msg);
+            }
+        }
+    }
+
+    public void secureFolderConfig(Operation operation) throws AndroidAgentException {
+        Log.d(TAG, "secureFolderConfig");
+        if (operation.getPayLoad() != null) {
+            Preference.putString(context, Constants.PreferenceFlag.SECURE_FOLDER_POLICY, operation.getPayLoad().toString());
+            Intent intent = new Intent(context, FileMonitorService.class);
+            intent.setAction(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
+            context.startService(intent);
+
+            Intent broadcastIntent = new Intent(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
+            LocalBroadcastManager.getInstance(context).sendBroadcast(broadcastIntent);
+
+            operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+            operation.setOperationResponse("Executed command: " + Constants.Operation.SECURE_FOLDER_CONFIG);
+            getResultBuilder().build(operation);
+        }
+    }
+
 }

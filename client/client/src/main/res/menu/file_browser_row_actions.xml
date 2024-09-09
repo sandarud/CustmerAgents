@@ -1,0 +1,17 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/encrypt_menu_option"
+        android:icon="@drawable/baseline_enhanced_encryption_24"
+        android:title="Encrypt" />
+    <item android:id="@+id/decrypt_menu_option"
+        android:icon="@drawable/baseline_no_encryption_gmailerrorred_24"
+        android:title="Decrypt" />
+    <item android:id="@+id/rename_menu_option"
+        android:icon="@drawable/file_rename_outline_24"
+        android:title="Rename" />
+    <item android:id="@+id/delete_menu_option"
+        android:icon="@drawable/baseline_delete_forever_24"
+        android:title="Delete" />
+    <item android:id="@+id/info_menu_option"
+        android:icon="@drawable/baseline_info_24"
+        android:title="Info" />
+</menu>

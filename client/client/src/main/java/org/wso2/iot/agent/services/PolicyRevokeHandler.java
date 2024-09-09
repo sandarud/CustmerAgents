@@ -68,6 +68,7 @@ import org.wso2.iot.agent.beans.DeviceAppInfo;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.WifiProfile;
 import org.wso2.iot.agent.beans.ScreenUsagePolicyApp;
+import org.wso2.iot.agent.file.secure.folder.FileMonitorService;
 import org.wso2.iot.agent.services.operation.OperationManager;
 import org.wso2.iot.agent.services.operation.OperationManagerFactory;
 import org.wso2.iot.agent.services.operation.OperationProcessor;
@@ -234,6 +235,9 @@ public class PolicyRevokeHandler {
                     break;
                 case Constants.Operation.INPUT_METHODS:
                     revokeBlockInput();
+                    break;
+                case Constants.Operation.SECURE_FOLDER_CONFIG:
+                    revokeSecureFolderConfig();
                     break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
@@ -411,11 +415,22 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.INPUT_METHODS:
                     revokeBlockInput();
                     break;
+                case Constants.Operation.SECURE_FOLDER_CONFIG:
+                    revokeSecureFolderConfig();
+                    break;
                 default:
                     Log.e(TAG, "Operation code: " + operation.getCode() + " is not supported");
                     //throw new AndroidAgentException("Invalid operation code received");
             }
         }
+    }
+
+    private void revokeSecureFolderConfig() {
+        Log.d(TAG, "revokeSecureFolderConfig");
+        Preference.removePreference(context, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+        Intent intent = new Intent(context, FileMonitorService.class);
+        intent.setAction(Constants.SecureFolder.CHANGE_FOLDER_POLICY);
+        context.startService(intent);
     }
 
     private void revokeBlockInput() {

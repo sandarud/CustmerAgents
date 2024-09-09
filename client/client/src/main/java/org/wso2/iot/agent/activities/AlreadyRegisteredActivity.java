@@ -63,6 +63,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
 import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.gson.Gson;
 
 import org.apache.commons.lang3.StringUtils;
 import org.wso2.iot.agent.AgentLogSender;
@@ -72,6 +73,7 @@ import org.wso2.iot.agent.IAgentServiceInterface;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.api.ApplicationManager;
 import org.wso2.iot.agent.events.EventRegistry;
+import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.services.EnrollmentService;
 import org.wso2.iot.agent.services.GestureDispatchService;
@@ -79,6 +81,7 @@ import org.wso2.iot.agent.services.OptimizedLocationService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
 import org.wso2.iot.agent.utils.Constants;
+import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
 
 import java.util.ArrayList;
@@ -312,6 +315,9 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
             relativeLayoutApp.setVisibility(View.GONE);
         }
 
+        RelativeLayout secureFolder = findViewById(R.id.secureFolder);
+        secureFolder.setOnClickListener(v -> loadSecureFolder());
+
         // If VPN is not active start it up, Or this could be the VPN initialisation during enrollment
         // FIREWALL_INSTALLATION_STARTED is used so see if the package was installed from agent.
         ApplicationManager applicationManager = new ApplicationManager(this.getApplicationContext());
@@ -328,6 +334,39 @@ public class AlreadyRegisteredActivity extends AppCompatActivity {
         }
         checkFailedFCMInit();
         CommonUtils.startSCEP(this);
+    }
+
+    private void loadSecureFolder() {
+        String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
+        FileBrowserRules rules = new Gson().fromJson(payload, FileBrowserRules.class);
+        boolean isAllowedToAccess = true;
+        if (rules != null) {
+            boolean timeWithinRange = DateUtils.isTimeWithinRange(rules.getFolderAllowedTimeStart(), rules.getFolderAllowedTimeEnd());
+            boolean dayWithinRange = true;
+            if (rules.getFolderAllowedDaysOfWeek() != null && !rules.getFolderAllowedDaysOfWeek().isEmpty()) {
+                String[] split = rules.getFolderAllowedDaysOfWeek().split(Constants.COMMA_SYMBOL);
+                int[] days = new int[split.length];
+                for (int i = 0; i < split.length; i++) {
+                    days[i] = Integer.parseInt(split[i].trim());
+                }
+                dayWithinRange = DateUtils.isTodayAmongDays(days);
+            }
+
+            if (!timeWithinRange) {
+                String start = DateUtils.formatTime(rules.getFolderAllowedTimeStart());
+                String end = DateUtils.formatTime(rules.getFolderAllowedTimeEnd());
+                Toast.makeText(this, getString(R.string.folder_allowed_hours, start, end), Toast.LENGTH_SHORT).show();
+                isAllowedToAccess = false;
+            } else if (!dayWithinRange) {
+                Toast.makeText(this, getString(R.string.folder_allowed_days), Toast.LENGTH_SHORT).show();
+                isAllowedToAccess = false;
+            }
+        }
+
+        if (isAllowedToAccess) {
+            Intent intent = new Intent(this, BiometricAuthenticationActivity.class);
+            startActivity(intent);
+        }
     }
 
     private void checkFailedFCMInit() {

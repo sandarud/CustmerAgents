@@ -193,6 +193,7 @@ public class PolicyComplianceChecker {
                 return operationManager.monitorCorrectivePolicy(policy);
             case Constants.Operation.SECURE_BROWSER:
             case Constants.Operation.GEOFENCE:
+            case Constants.Operation.SECURE_FOLDER_CONFIG:
                 policy.setCompliance(true);
                 return policy;
             case Constants.Operation.ENTERPRISE_FACTORY_RESET_PROTECTION:
