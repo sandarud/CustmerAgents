@@ -198,14 +198,20 @@ public class PinCodeActivity extends AppCompatActivity {
 			if (!changePIN(intent)) {
 				return;
 			}
-		} else if (FileBrowserActivity.class.getSimpleName().equals(fromActivity)) {
+		} else if (FileBrowserActivity.class.getSimpleName().equals(fromActivity)
+				|| BiometricAuthenticationActivity.class.getSimpleName().equals(fromActivity)) {
 			if (action != null) {
 				if (Constants.INTENT_EXTRA_ACTION_NEW_PIN.equals(action)) {
 					Preference.putString(context, Constants.PreferenceFlag.SHARED_PREF_PIN,
 							evPin.getText().toString().trim());
 					Preference.putLong(context, Constants.PreferenceFlag.SECURE_FOLDER_PIN_DATE,
 							Calendar.getInstance().getTimeInMillis());
-					Intent intent = new Intent(PinCodeActivity.this, FileBrowserActivity.class);
+					Intent intent = null;
+					if (FileBrowserActivity.class.getSimpleName().equals(fromActivity)) {
+						intent = new Intent(PinCodeActivity.this, FileBrowserActivity.class);
+					} else if (BiometricAuthenticationActivity.class.getSimpleName().equals(fromActivity)) {
+						intent = new Intent(PinCodeActivity.this, BiometricAuthenticationActivity.class);
+					}
 					intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 					startActivity(intent);
 				} else if (Constants.INTENT_EXTRA_ACTION_CHANGE_PIN.equals(action)) {

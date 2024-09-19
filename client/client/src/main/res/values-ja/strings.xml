@@ -177,7 +177,7 @@
     <string name="dialog_secure_file_rename_hint">拡張子のないファイル名</string>
     <string name="toast_secure_file_decrypt_first">開くにはファイルを復号化してください</string>
     <string name="notification_auto_encrypt_warn_title">自動暗号化の警告</string>
-    <string name="notification_auto_encrypt_warn_message">ファイル %1$s は %2$s 分以内に自動的に暗号化されます</string>
+    <string name="notification_auto_encrypt_warn_message">ファイル %1$s は %2$s で自動的に暗号化されます</string>
     <string name="file_name_label">名前</string>
     <string name="file_size_label">サイズ</string>
     <string name="last_mod_label">最終更新日</string>

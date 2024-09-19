@@ -465,7 +465,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                         getString(R.string.toast_secure_file_disalllow_rename), Toast.LENGTH_LONG).show();
                 return;
             }
-            String fileNamePattern = "^(?!\\.)[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*(?<!\\.)$";
+            String fileNamePattern = "^(?!\\.)[A-Za-z0-9 _-]+(?:\\.[A-Za-z0-9 _-]+)*(?<!\\.)$";
             EditText etFilename = new EditText(FileBrowserActivity.this);
             String oldFilePath = basePath + fileName;
             etFilename.addTextChangedListener(new TextWatcher() {
@@ -515,6 +515,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                             getString(R.string.dialog_secure_file_rename_title),
                             getString(R.string.button_ok), getString(R.string.button_cancel),
                             okClickListener, cancelClickListener, etFilename).create();
+            etFilename.setText(FileBrowserUtils.getFileNameWithoutExtension(fileName));
             etFilename.setHint(getString(R.string.dialog_secure_file_rename_hint));
             dialog.show();
         }

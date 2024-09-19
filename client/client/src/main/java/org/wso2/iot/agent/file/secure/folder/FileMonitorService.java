@@ -349,12 +349,13 @@ public class FileMonitorService extends Service {
         intent.putExtra(Constants.FROM_ACTIVITY_NAME, Constants.FROM_ACTIVITY_NAME_NOTIFICATION);
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
+        String timeToAutoEncrypt = FileBrowserUtils.formatMinutes(AUTO_ENCRYPT_INTERVAL_IN_MINUTES);
         // Construct the notification message
         @SuppressLint("StringFormatMatches")
         String descriptionText = String.format(
                 getResources().getString(R.string.notification_auto_encrypt_warn_message),
                 new File(filePath).getName(),
-                AUTO_ENCRYPT_INTERVAL_IN_MINUTES
+                timeToAutoEncrypt
         );
         // Display the notification with the specified icon, title, message, and intent
         CommonUtils.displayNotification(this, R.drawable.ic_warning_white_24dp,

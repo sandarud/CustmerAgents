@@ -298,6 +298,37 @@ public final class FileBrowserUtils {
         }
     }
 
+    public static String getFileNameWithoutExtension(String fileName) {
+        int lastIndexOfDot = fileName.lastIndexOf(".");
+        if (lastIndexOfDot == -1) {
+            return fileName; // No extension
+        }
+        return fileName.substring(0, lastIndexOfDot);
+    }
+
+    public static String formatMinutes(long minutes) {
+        final int MINUTES_IN_AN_HOUR = 60;
+        final int MINUTES_IN_A_DAY = 24 * MINUTES_IN_AN_HOUR;
+
+        long days = minutes / MINUTES_IN_A_DAY;
+        minutes %= MINUTES_IN_A_DAY;
+
+        long hours = minutes / MINUTES_IN_AN_HOUR;
+        minutes %= MINUTES_IN_AN_HOUR;
+
+        StringBuilder result = new StringBuilder();
+        if (days > 0) {
+            result.append(days).append("d, ");
+        }
+        if (hours > 0) {
+            result.append(hours).append("h, ");
+        }
+        result.append(minutes).append("m");
+
+        return result.toString();
+    }
+
+
     @SuppressLint("Range")
     private static String getFileName(Uri uri, Context context) {
         String result = null;

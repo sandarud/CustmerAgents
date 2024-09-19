@@ -81,6 +81,10 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
 
         savedPin = Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_PIN);
 
+        if (savedPin == null || savedPin.isEmpty()) {
+            loadPinCodeActivity();
+        }
+
         String payload = Preference.getString(this, Constants.PreferenceFlag.SECURE_FOLDER_POLICY);
         if (payload != null) {
             rules = new Gson().fromJson(payload, FileBrowserRules.class);
@@ -135,6 +139,15 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
         buttonBiometric.setOnClickListener(v -> {
             authenticateWithBiometrics();
         });
+    }
+
+    private void loadPinCodeActivity() {
+        Intent intent =
+                new Intent(this, PinCodeActivity.class);
+        intent.putExtra(Constants.FROM_ACTIVITY_NAME, BiometricAuthenticationActivity.class.getSimpleName());
+        intent.putExtra(Constants.INTENT_EXTRA_ACTION, Constants.INTENT_EXTRA_ACTION_NEW_PIN);
+        startActivity(intent);
+        finish();
     }
 
     private void validatePin(String enteredPin) {
