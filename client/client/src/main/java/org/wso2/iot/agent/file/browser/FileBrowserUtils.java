@@ -298,6 +298,14 @@ public final class FileBrowserUtils {
         }
     }
 
+    public static String getFileNameWithoutExtension(String fileName) {
+        int lastIndexOfDot = fileName.lastIndexOf(".");
+        if (lastIndexOfDot == -1) {
+            return fileName; // No extension
+        }
+        return fileName.substring(0, lastIndexOfDot);
+    }
+
     @SuppressLint("Range")
     private static String getFileName(Uri uri, Context context) {
         String result = null;

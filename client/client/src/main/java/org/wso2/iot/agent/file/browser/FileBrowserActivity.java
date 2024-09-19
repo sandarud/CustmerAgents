@@ -515,6 +515,7 @@ public class FileBrowserActivity extends AppCompatActivity {
                             getString(R.string.dialog_secure_file_rename_title),
                             getString(R.string.button_ok), getString(R.string.button_cancel),
                             okClickListener, cancelClickListener, etFilename).create();
+            etFilename.setText(FileBrowserUtils.getFileNameWithoutExtension(fileName));
             etFilename.setHint(getString(R.string.dialog_secure_file_rename_hint));
             dialog.show();
         }
