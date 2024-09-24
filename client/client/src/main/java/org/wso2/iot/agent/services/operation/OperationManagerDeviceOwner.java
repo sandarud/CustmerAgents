@@ -886,6 +886,7 @@ public class OperationManagerDeviceOwner extends OperationManager {
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
         if (enabled) {
+            Log.e(TAG,"enabled");
             Preference.putBoolean(getContext(), Constants.PreferenceFlag.DISALLOW_TURN_OFF_MOBILE_DATA, true);
             Intent serviceIntent = new Intent(getContext(), AgentForegroundService.class);
             serviceIntent.setAction(Constants.Operation.MOBILE_NETWORK_REGISTER_ACTION);
