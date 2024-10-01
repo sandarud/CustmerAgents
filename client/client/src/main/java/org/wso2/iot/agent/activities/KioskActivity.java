@@ -43,6 +43,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.provider.Settings;
+import android.providers.settings.GlobalSettingsProto;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
@@ -143,6 +144,7 @@ public class KioskActivity extends Activity {
     private TextView textViewBattery;
     private ProgressBar progressBarDeviceInitializing;
     private int kioskExit, offlineKioskExit;
+    private int kioskExitProdVal1;
     private GridView gridView;
     private AppDrawerAdapter appDrawerAdapter;
     private int brightness = 0;
@@ -241,9 +243,11 @@ public class KioskActivity extends Activity {
         textViewTime = findViewById(R.id.textTime);
         textViewDate = findViewById(R.id.textViewDate);
         textViewBattery = findViewById(R.id.textViewBattery);
+        textViewKiosk = findViewById(R.id.textViewKiosk);
         textViewInitializingMsg = findViewById(R.id.textViewInitializingMsg);
         imageViewBatteryPlugged = findViewById(R.id.imageViewBatteryPlugged);
         imageViewBrightness = findViewById(R.id.brightness);
+        ImageView imageViewLogo = findViewById(R.id.imageViewLogo);
         /*
          * Event on which user clicks sign in to login as kiosk multi user.
          */
@@ -311,6 +315,17 @@ public class KioskActivity extends Activity {
                             offlineUnlock();
                             offlineKioskExit = 0;
                         }
+                    }
+                }
+            });
+        }
+        if (Constants.COSU_SECRET_EXIT_PROD_MODE) {
+            textViewDate.setOnClickListener(v -> {
+                if (Preference.getBoolean(KioskActivity.this, Constants.PreferenceFlag.REGISTERED)) {
+                    kioskExitProdVal1++;
+                    if (kioskExitProdVal1 == 12) {
+                        kioskExitProdVal1 = 0;
+                        stopLockTask();
                     }
                 }
             });
