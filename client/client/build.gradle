@@ -204,6 +204,8 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "false"
+            // Under COSU mode, this will enable an area in the screen to exit from screen pinned even in production mode
+            buildConfigField "boolean", "COSU_SECRET_EXIT_PROD_MODE", "true"
             // Under COSU mode, this will enable an area in the screen to off line exit using pin code from screen pinned
             buildConfigField "boolean", "COSU_OFFLINE_EXIT", "true"
             //Minimum Server API version that supported by the agent app
@@ -377,6 +379,8 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "false"
+            // Under COSU mode, this will enable an area in the screen to exit from screen pinned even in production mode
+            buildConfigField "boolean", "COSU_SECRET_EXIT_PROD_MODE", "true"
             // Under COSU mode, this will enable an area in the screen to off line exit using pin code from screen pinned
             buildConfigField "boolean", "COSU_OFFLINE_EXIT", "true"
             //Minimum Server API version that supported by the agent app
@@ -543,6 +547,8 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "true"
+            // Under COSU mode, this will enable an area in the screen to exit from screen pinned even in production mode
+            buildConfigField "boolean", "COSU_SECRET_EXIT_PROD_MODE", "true"
             // Under COSU mode, this will enable an area in the screen to off line exit using pin code from screen pinned
             buildConfigField "boolean", "COSU_OFFLINE_EXIT", "true"
             //Minimum Server API version that supported by the agent app
@@ -711,6 +717,8 @@ android {
             // Under COSU mode, this will enable an area in the screen to exit from screen pinned
             // mode. This MUST be set to false in production, if COSU is used.
             buildConfigField "boolean", "COSU_SECRET_EXIT", "true"
+            // Under COSU mode, this will enable an area in the screen to exit from screen pinned even in production mode
+            buildConfigField "boolean", "COSU_SECRET_EXIT_PROD_MODE", "true"
             // Under COSU mode, this will enable an area in the screen to off line exit using pin code from screen pinned
             buildConfigField "boolean", "COSU_OFFLINE_EXIT", "true"
             //Minimum Server API version that supported by the agent app
