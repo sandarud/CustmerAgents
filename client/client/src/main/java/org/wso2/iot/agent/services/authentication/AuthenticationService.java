@@ -52,13 +52,13 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
     private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
     private static final String[] GRANT_TYPES = new String[]{"password", "refresh_token"};
     private AuthenticationCallback authenticationCallback;
-    private Context context;
+    public Context context;
     private String clientId;
     private String clientSecret;
     private String adminAccessToken;
-    private String username;
-    private String password;
-    private Tenant currentTenant;
+    public String username;
+    public String password;
+    public Tenant currentTenant;
 
     AuthenticationService() {
     }

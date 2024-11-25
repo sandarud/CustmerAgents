@@ -211,7 +211,10 @@ public class CommonUtils {
         //noinspection ConstantConditions
         if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
                 equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
-                        MUTUAL_SSL_AUTHENTICATOR)) {
+                        MUTUAL_SSL_AUTHENTICATOR)
+                || org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+                equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
+                        BASIC_AUTH_AUTHENTICATOR)) {
             apiController = new APIController();
             apiController.securedNetworkCall(apiResultCallBack, requestCode, endPointInfo, context);
         } else {

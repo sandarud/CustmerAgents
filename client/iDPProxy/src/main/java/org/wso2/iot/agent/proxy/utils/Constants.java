@@ -40,6 +40,7 @@ public class Constants {
 		}
 		public static final String OAUTH_AUTHENTICATOR = "OAUTH_AUTHENTICATOR";
 		public static final String MUTUAL_SSL_AUTHENTICATOR = "MUTUAL_SSL_AUTHENTICATOR";
+		public static final String BASIC_AUTH_AUTHENTICATOR = "BASIC_AUTH_AUTHENTICATOR";
 		public static final String MUTUAL_AUTH_HEADER = "mutual-auth-header";
 		public static final String MUTUAL_AUTH_HEADER_VALUE = "mutual-auth-enabled";
 		public static String AUTHENTICATOR_IN_USE = BuildConfig.AUTHENTICATOR_IN_USE;
@@ -129,4 +130,5 @@ public class Constants {
 	public static String SCEP_URL = null;
 	public static String CERTIFICATE_SUBJECT = null;
 	public static final String ONE_TIME_TOKEN_HEADER = "one-time-token";
+	public static final String PREF_KEY_BASIC_AUTH_CRED = "PREF_KEY_BASIC_AUTH_CRED";
 }

@@ -59,10 +59,15 @@ public class AuthenticationServiceFactory {
     public static AuthenticationService getAuthenticationService(Context context, String username,
                                                                  String password, Tenant t) {
         if (Constants.Authenticator.AUTHENTICATOR_IN_USE
-                .equals(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR)) {
-            return new CertificateAuthenticationService();
+                .equals(Constants.Authenticator.BASIC_AUTH_AUTHENTICATOR)) {
+            return new BasicAuthenticationService(context, username, password, t);
         } else {
-            return new UsernameAuthenticationService(context, username, password, t);
+            if (Constants.Authenticator.AUTHENTICATOR_IN_USE
+                    .equals(Constants.Authenticator.MUTUAL_SSL_AUTHENTICATOR)) {
+                return new CertificateAuthenticationService();
+            } else {
+                return new UsernameAuthenticationService(context, username, password, t);
+            }
         }
     }
 
