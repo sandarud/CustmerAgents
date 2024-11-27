@@ -38,6 +38,7 @@ import org.wso2.iot.agent.proxy.utils.Constants;
 import org.wso2.iot.agent.proxy.utils.Constants.HTTP_METHODS;
 import org.wso2.iot.agent.proxy.utils.ServerUtilities;
 
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -231,6 +232,14 @@ public class APIController implements TokenCallBack {
 				if(!isSecured) {
 					String accessToken = getToken().getAccessToken();
 					headers.put("Authorization", "Bearer " + accessToken);
+				}
+				if (org.wso2.iot.agent.proxy.utils.Constants.Authenticator.AUTHENTICATOR_IN_USE.
+						equals(org.wso2.iot.agent.proxy.utils.Constants.Authenticator.
+								BASIC_AUTH_AUTHENTICATOR)) {
+					SharedPreferences mainPref = IdentityProxy.getInstance().getContext().
+							getSharedPreferences(Constants.APPLICATION_PACKAGE, Context.MODE_PRIVATE);
+					String basicAuthValue =  mainPref.getString(Constants.PREF_KEY_BASIC_AUTH_CRED, null);
+					headers.put("Authorization", basicAuthValue);
 				}
 				ServerUtilities.addHeaders(headers);
 				return headers;
