@@ -355,6 +355,7 @@ public class KioskActivity extends Activity {
                     if (kioskExitProdVal1 == 12) {
                         kioskExitProdVal1 = 0;
                         stopLockTask();
+                        System.exit(0);
                     }
                 }
             });
