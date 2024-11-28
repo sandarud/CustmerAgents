@@ -816,7 +816,9 @@ public class PolicyRevokeHandler {
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     private void revokeGlobalProxyPolicy() {
-        devicePolicyManager.setRecommendedGlobalProxy(deviceAdmin, null);
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            devicePolicyManager.setRecommendedGlobalProxy(deviceAdmin, null);
+        }
     }
 
     /**
