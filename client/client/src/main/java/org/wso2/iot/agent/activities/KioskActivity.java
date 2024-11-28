@@ -43,12 +43,14 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
 import android.provider.Settings;
-import android.providers.settings.GlobalSettingsProto;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Patterns;
+import android.util.TypedValue;
 import android.view.Display;
+import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.Surface;
 import android.view.View;
 import android.view.Window;
@@ -60,6 +62,7 @@ import android.widget.GridView;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
@@ -154,6 +157,12 @@ public class KioskActivity extends Activity {
     private final List<Integer> flags = new ArrayList<>();
     private Button btnKioskMultiUserSignIn;
     private ImageButton btnKioskDeviceInfo;
+    private ImageButton btnKioskSettings;
+    private ImageButton closeButton;
+    private ImageButton wifiButton;
+    private ImageButton rebootButton;
+    private ImageButton powerButton;
+    private ImageButton dataButton;
     private KioskProfile kioskProfile;
     private List<UserAppConfigurations> kioskUserAppConfigurationList;
     private Handler idleTimerHandler;
@@ -167,6 +176,7 @@ public class KioskActivity extends Activity {
     private String token;
     private boolean mServiceBound = false;
     private String defaultHost;
+    private View popupView;
     private volatile IAgentServiceInterface agentForegroundService;
 
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
@@ -224,12 +234,28 @@ public class KioskActivity extends Activity {
         }
     };
 
+    @RequiresApi(api = Build.VERSION_CODES.N)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_kiosk);
         AgentLogSender.log(this, "on create");
         Intent intent = getIntent();
+
+        LayoutInflater inflater = (LayoutInflater) getSystemService(LAYOUT_INFLATER_SERVICE);
+        popupView = inflater.inflate(R.layout.kiosk_setting_popup, null);
+        closeButton = popupView.findViewById(R.id.closeButton);
+        wifiButton = popupView.findViewById(R.id.btnWifi);
+        rebootButton = popupView.findViewById(R.id.btnReboot);
+        powerButton = popupView.findViewById(R.id.btnPowerOff);
+        dataButton = popupView.findViewById(R.id.btnMobileData);
+        btnKioskSettings = findViewById(R.id.btnKioskSettings);
+
+        powerButton.setVisibility(View.GONE);
+        rebootButton.setVisibility(View.GONE);
+        wifiButton.setVisibility(View.GONE);
+        dataButton.setVisibility(View.GONE);
+        btnKioskSettings.setVisibility(View.GONE);
 
         if (intent.hasExtra(Constants.IS_ENROLLMENT_TYPE_QR) && intent
                 .getBooleanExtra(Constants.IS_ENROLLMENT_TYPE_QR, false)) {
@@ -256,6 +282,9 @@ public class KioskActivity extends Activity {
             Intent intentDeviceInfo = new Intent(KioskActivity.this, DisplayDeviceInfoActivity.class);
             intentDeviceInfo.putExtra(Constants.COSUProfilePolicy.KIOSK_DEVICE_INFO, DisplayDeviceInfoActivity.class.getSimpleName());
             startActivity(intentDeviceInfo);
+        });
+        btnKioskSettings.setOnClickListener(v -> {
+            launchSettingsPopUp();
         });
         btnKioskMultiUserSignIn = findViewById(R.id.btnKioskMultiUserSignIn);
         btnKioskMultiUserSignIn.setOnClickListener(v -> {
@@ -495,6 +524,11 @@ public class KioskActivity extends Activity {
                         enableNotificationPanel();
                     }
                 }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    if (kioskProfile.getDeviceGlobalConfigurations().getIsSettingsEnabled()) {
+                        enableSettingsMenu();
+                    }
+                }
                 if (kioskProfile.isDeviceGlobalConfigEnabled()) {
                     if (!kioskProfile.getDeviceGlobalConfigurations().getKeepDisplayAwake()) {
                         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -541,6 +575,12 @@ public class KioskActivity extends Activity {
             }
         }
         singleModeApplication = null;
+
+        powerButton.setVisibility(View.GONE);
+        rebootButton.setVisibility(View.GONE);
+        wifiButton.setVisibility(View.GONE);
+        dataButton.setVisibility(View.GONE);
+        btnKioskSettings.setVisibility(View.GONE);
     }
 
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
@@ -1239,6 +1279,25 @@ public class KioskActivity extends Activity {
         }
     }
 
+    public void enableSettingsMenu() {
+        btnKioskSettings.setVisibility(View.VISIBLE);
+        if (kioskProfile.getDeviceGlobalConfigurations() != null) {
+            if (kioskProfile.getDeviceGlobalConfigurations().getIsPowerOffEnabled()) {
+//                Disabled due to only capable with system app privileges
+//                powerButton.setVisibility(View.VISIBLE);
+            }
+            if (kioskProfile.getDeviceGlobalConfigurations().getIsRebootEnabled()) {
+                rebootButton.setVisibility(View.VISIBLE);
+            }
+            if (kioskProfile.getDeviceGlobalConfigurations().getIsWiFiEnabled()) {
+                wifiButton.setVisibility(View.VISIBLE);
+            }
+            if (kioskProfile.getDeviceGlobalConfigurations().getIsMobileDataEnabled()) {
+                dataButton.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
     /**
      * Provision single mode app for Kiosk user based on Kiosk Profile policy.
      */
@@ -1345,6 +1404,45 @@ public class KioskActivity extends Activity {
                 }
             }
         }
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.N)
+    private void launchSettingsPopUp() {
+
+        int width = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 300, getResources().getDisplayMetrics());
+        int height = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 300, getResources().getDisplayMetrics());
+
+        PopupWindow popupWindow = new PopupWindow(popupView, width, height, true);
+        View parentLayout = findViewById(R.id.activityKiosk);
+        popupWindow.showAtLocation(parentLayout, Gravity.CENTER, 0, 0);
+
+        closeButton.setOnClickListener(close -> popupWindow.dismiss());
+        wifiButton.setOnClickListener(v2 -> {
+            Log.i(TAG, "Launching WiFi settings");
+            Intent intentWiFi = new Intent(Settings.ACTION_WIFI_SETTINGS);
+            startActivity(intentWiFi);
+        });
+        rebootButton.setOnClickListener(v2 -> {
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                    getSystemService(DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager != null) {
+                devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(KioskActivity.this));
+            }
+        });
+        powerButton.setOnClickListener(v2 -> {
+            DevicePolicyManager devicePolicyManager = (DevicePolicyManager)
+                    getSystemService(DEVICE_POLICY_SERVICE);
+            if (devicePolicyManager != null) {
+                devicePolicyManager.reboot(AgentDeviceAdminReceiver.getComponentName(KioskActivity.this));
+            }
+        });
+        dataButton.setOnClickListener(v2 -> {
+            Log.i(TAG, "Launching WiFi settings");
+            Intent intentData = new Intent();
+            intentData.setAction(Settings.ACTION_DATA_ROAMING_SETTINGS);
+            intentData.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intentData);
+        });
     }
 
     /**
