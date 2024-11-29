@@ -691,13 +691,15 @@ public class OperationManagerDeviceOwner extends OperationManager {
 	@RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     @Override
 	public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
-		try {
-			JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
-			ProxyInfo proxyInfo = this.buildProxyInfo(proxyInfoPayload,
-					proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
-			this.getDevicePolicyManager().setRecommendedGlobalProxy(this.getCdmDeviceAdmin(),
-					proxyInfo);
-		} catch (JSONException e) {
+        try {
+            JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
+            if (!proxyInfoPayload.getString(Constants.PROXY_HOST).isEmpty() && !proxyInfoPayload.getString(Constants.PROXY_PORT).isEmpty()) {
+                ProxyInfo proxyInfo = this.buildProxyInfo(proxyInfoPayload,
+                        proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
+                this.getDevicePolicyManager().setRecommendedGlobalProxy(this.getCdmDeviceAdmin(),
+                        proxyInfo);
+            }
+        } catch (JSONException e) {
 			operation.setStatus(Constants.OPERATION_VALUE_ERROR);
 			operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
 			this.getResultBuilder().build(operation);
