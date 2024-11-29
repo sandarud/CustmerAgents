@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     android:launchMode="singleTask"
     android:background="@color/white"
+    android:id="@+id/activityKiosk"
     tools:context="org.wso2.iot.agent.activities.KioskActivity">
 
     <ImageView

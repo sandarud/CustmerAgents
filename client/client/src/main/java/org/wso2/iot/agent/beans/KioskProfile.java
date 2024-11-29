@@ -170,6 +170,11 @@ public class KioskProfile implements Serializable {
         private boolean isSingleModeAppBuiltForKiosk;
         private String displayOrientation;
         private boolean keepDisplayAwake;
+        private boolean isSettingsEnabled;
+        private boolean isPowerOffEnabled;
+        private boolean isRebootEnabled;
+        private boolean isWiFiEnabled;
+        private boolean isMobileDataEnabled;
 
         // Getter Methods
 
@@ -237,8 +242,28 @@ public class KioskProfile implements Serializable {
             return displayOrientation;
         }
 
-        public boolean getKeepDisplayAwake(){
+        public boolean getKeepDisplayAwake() {
             return keepDisplayAwake;
+        }
+
+        public boolean getIsSettingsEnabled() {
+            return isSettingsEnabled;
+        }
+
+        public boolean getIsPowerOffEnabled() {
+            return isPowerOffEnabled;
+        }
+
+        public boolean getIsRebootEnabled() {
+            return isRebootEnabled;
+        }
+
+        public boolean getIsWiFiEnabled() {
+            return isWiFiEnabled;
+        }
+
+        public boolean getIsMobileDataEnabled() {
+            return isMobileDataEnabled;
         }
 
         // Setter Methods
@@ -307,8 +332,28 @@ public class KioskProfile implements Serializable {
             this.displayOrientation = displayOrientation;
         }
 
-        public void setKeepDisplayAwake(boolean keepDisplayAwake){
+        public void setKeepDisplayAwake(boolean keepDisplayAwake) {
             this.keepDisplayAwake = keepDisplayAwake;
+        }
+
+        public void setIsSettingsEnabled(boolean isSettingsEnabled) {
+            this.isSettingsEnabled = isSettingsEnabled;
+        }
+
+        public void setIsPowerOffEnabled(boolean isSettingsEnabled) {
+            this.isPowerOffEnabled = isPowerOffEnabled;
+        }
+
+        public void setIsRebootEnabled(boolean isSettingsEnabled) {
+            this.isRebootEnabled = isRebootEnabled;
+        }
+
+        public void setIsWiFiEnabled(boolean isSettingsEnabled) {
+            this.isWiFiEnabled = isWiFiEnabled;
+        }
+
+        public void setIsMobileDataEnabled(boolean isSettingsEnabled) {
+            this.isMobileDataEnabled = isMobileDataEnabled;
         }
     }
 
