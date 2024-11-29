@@ -2463,21 +2463,28 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
      */
     @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)
     public void setRecommendedGlobalProxy(Operation operation) throws AndroidAgentException {
-        try {
-            JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
-            ProxyInfo proxyInfo = buildProxyInfo(proxyInfoPayload,
-                    proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
-            devicePolicyManager.setRecommendedGlobalProxy(cdmDeviceAdmin, proxyInfo);
-        } catch (JSONException e) {
+        if (devicePolicyManager.isDeviceOwnerApp(Constants.AGENT_PACKAGE)) {
+            try {
+                JSONObject proxyInfoPayload = new JSONObject(operation.getPayLoad().toString());
+                ProxyInfo proxyInfo = buildProxyInfo(proxyInfoPayload,
+                        proxyInfoPayload.getString(Constants.PROXY_CONFIG_TYPE));
+                devicePolicyManager.setRecommendedGlobalProxy(cdmDeviceAdmin, proxyInfo);
+            } catch (JSONException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
+                resultBuilder.build(operation);
+                Log.e(TAG, "Invalid JSON format.", e);
+            } catch (SecurityException e) {
+                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                operation.setOperationResponse("Admin should be device owner to set global proxy.");
+                resultBuilder.build(operation);
+                Log.e(TAG, "Admin is not the device owner.", e);
+            }
+        } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Error in parsing GLOBAL_PROXY payload.");
+            operation.setOperationResponse("Operation not supported.");
             resultBuilder.build(operation);
-            throw new AndroidAgentException("Invalid JSON format.", e);
-        } catch (SecurityException e) {
-            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-            operation.setOperationResponse("Admin should be device owner to set global proxy.");
-            resultBuilder.build(operation);
-            throw new AndroidAgentException("Admin is not the device owner.", e);
+            Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
         }
     }
 
