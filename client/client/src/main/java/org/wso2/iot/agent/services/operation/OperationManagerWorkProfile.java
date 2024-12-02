@@ -863,4 +863,10 @@ public class OperationManagerWorkProfile extends OperationManager {
         getResultBuilder().build(operation);
         Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
     }
+    public void setUsbDataSignalingEnabled(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
 }

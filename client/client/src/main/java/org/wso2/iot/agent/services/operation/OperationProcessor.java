@@ -349,6 +349,9 @@ public class OperationProcessor {
                 case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
                     operationManager.disallowMobileDataOff(operation);
                     break;
+                case Constants.Operation.SET_USB_DATA_SIGNALING_ENABLED:
+                    operationManager.setUsbDataSignalingEnabled(operation);
+                    break;
                 case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
                     operationManager.disallowDefaultSIMChange(operation);
                     break;
