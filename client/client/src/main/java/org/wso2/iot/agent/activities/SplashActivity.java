@@ -80,6 +80,7 @@ public class SplashActivity extends Activity {
                  DeviceState state = new DeviceState(this);
         Response deviceCompatibility = state.evaluateCompatibility();
         if (!deviceCompatibility.getCode() && deviceCompatibility != Response.ANDROID_FOR_WORK_INCOMPATIBLE) {
+            Log.e(TAG,"WWWWWWWWWWWWWWWWWWWWWWWWWWW");
             AlertDialog alertDialog = new AlertDialog.Builder(this).create(); //Use context
             alertDialog.setTitle(getResources().getString(R.string.device_not_compatible_error_title));
             alertDialog.setMessage(getResources().getString(deviceCompatibility.getDescriptionResourceID()));

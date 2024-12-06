@@ -950,6 +950,7 @@ public class Constants {
         public static final String LAST_SERVER_CALL = "lastServerCall";
         public static final String DISALLOW_UNKNOWN_SOURCES = "DISALLOW_UNKNOWN_SOURCES";
         public static final String USER_RESTRICTIONS_LIST = "USER_RESTRICTIONS_LIST";
+        public static final String IS_MANUAL_KIOSK = "IS_MANUAL_KIOSK";
 
         public static final String SHARED_PREF_ACTIVATION_TOKEN = "activationToken";
         public static final String SHARED_PREF_CONFIGURATION = "configuration";

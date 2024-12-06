@@ -227,6 +227,7 @@
     <string name="txt_start_enable_work_profile">作業プロファイルの設定</string>
     <string name="txt_byod_enrollment">BYOD 登録</string>
     <string name="txt_cope_enrollment">COPE登録</string>
+    <string name="txt_cosu_enrollment">キオスクへの登録</string>
     <string name="txt_enroll_with_qr">QRコードで登録</string>
     <string name="txt_namual_enrollment">手動登録</string>
     <string name="txt_skip_to_enrolling">スキップして登録に進む。</string>

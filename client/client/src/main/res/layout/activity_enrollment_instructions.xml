@@ -183,6 +183,15 @@
                 android:background="@drawable/btn_non_prominent"
                 android:text="@string/txt_cope_enrollment"
                 android:textColor="@color/non_prominent_button_text" />
+            <Button
+                android:id="@+id/cosu_enrollment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/btn_non_prominent"
+                android:text="@string/txt_cosu_enrollment"
+                android:textColor="@color/non_prominent_button_text" />
 
         </LinearLayout>
     </LinearLayout>

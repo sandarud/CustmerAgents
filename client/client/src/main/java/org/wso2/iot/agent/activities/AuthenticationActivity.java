@@ -80,8 +80,7 @@ import io.entgra.iot.agent.api.IResultCallback;
  * Activity that captures username, password and device ownership details
  * and handles authentication.
  */
-public class AuthenticationActivity extends AppCompatActivity implements APIAccessCallBack
-         {
+public class AuthenticationActivity extends AppCompatActivity implements APIAccessCallBack {
 
     private static final String TAG = AuthenticationActivity.class.getSimpleName();
 
@@ -94,6 +93,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     private String passwordVal;
     private String adminAccessToken;
     private ProgressDialog progressDialog;
+    private LinearLayout loginLayout;
     private boolean isReLogin = false;
     private int kioskExit;
 
@@ -109,7 +109,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     private boolean isEnrolled = false;
     private boolean isInitializing = false;
     private final BroadcastReceiver syncUpdateReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(final Context context, Intent intent) {
+        @Override
+        public void onReceive(final Context context, Intent intent) {
             if (isInitializing) {
                 runOnUiThread(() -> {
                     if (progressDialog != null && progressDialog.isShowing()) {
@@ -117,11 +118,20 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     }
                     Toast.makeText(AuthenticationActivity.this, "Device synced", Toast.LENGTH_LONG).show();
                     isEnrolled = true;
-//                    if (Constants.OWNERSHIP_COSU.equals(enrollmentType)) {
-//                        enableKioskActivity();
-//                        finish();
-//                    }
-                    if (CommonUtils.isDeviceOwner(AuthenticationActivity.this)) {
+
+                    if (Constants.OWNERSHIP_COSU
+                            .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                        Intent intent1 = new Intent(getApplicationContext(), KioskActivity.class);
+                        startActivity(intent1);
+                        finish();
+                    } else if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
+                        Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                                Constants.OWNERSHIP_COSU);
+                        Intent intent1 = new Intent(getApplicationContext(), KioskActivity.class);
+                        startActivity(intent1);
+                        finish();
+                    } else if (CommonUtils.isDeviceOwner(AuthenticationActivity.this) &&
+                            !Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
                         Intent intent1 = new Intent(getApplicationContext(), AlreadyRegisteredActivity.class);
                         intent1.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(intent1);
@@ -193,7 +203,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         AgentLogSender.log(this, "on create");
 
         if (Constants.OWNERSHIP_COSU.equals(Preference.getString(this,
-                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) && !Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
             relativeLayout.setVisibility(RelativeLayout.GONE);
         }
         etDomain = findViewById(R.id.etDomain);
@@ -209,7 +219,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         btnSignIn.setBackgroundResource(R.drawable.btn_disabled);
         btnSignIn.setTextColor(ContextCompat.getColor(this, R.color.black));
         TextView textViewSignIn = findViewById(R.id.textViewSignIn);
-        LinearLayout loginLayout = findViewById(R.id.loginLayout);
+        loginLayout = findViewById(R.id.loginLayout);
 
         if (Preference.hasPreferenceKey(this, Constants.TOKEN_EXPIRED)) {
             etDomain.setEnabled(false);
@@ -259,7 +269,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && Constants.OWNERSHIP_COSU
-                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) &&
+                !Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
             startLockTask();
         }
 
@@ -407,7 +418,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                         getResources().getString(R.string.dialog_message_please_wait), true);
         try {
             enrollmentService.enrollWithToken(host, type, token, new ILicenseCallback.Stub() {
-                @Override public void onLicensePrompt(final String licenseText) {
+                @Override
+                public void onLicensePrompt(final String licenseText) {
                     Log.i(TAG, "Prompting accept licence");
                     runOnUiThread(() -> {
                         try {
@@ -452,7 +464,8 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
         try {
             enrollmentService.enrollWithCredentials(host, type, tenantDomain, username,
                     password, new ILicenseCallback.Stub() {
-                        @Override public void onLicensePrompt(final String licenseText) {
+                        @Override
+                        public void onLicensePrompt(final String licenseText) {
                             Log.i(TAG, "Prompting accept licence");
                             runOnUiThread(() -> {
                                 if (progressDialog != null && progressDialog.isShowing()) {
@@ -689,6 +702,9 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
 
                 passwordVal = etPassword.getText().toString().trim();
                 usernameVal = etUsername.getText().toString().trim();
+                if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
+                    loginLayout.setVisibility(View.GONE);
+                }
 
                 proceedToAuthentication();
             } else {
@@ -770,19 +786,19 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                 CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(AuthenticationActivity.this,
                         getResources().getString(
                                 R.string.error_enrollment_failed),
-                                 messageDescription,
-                                 getResources().getString(
-                                         R.string.button_ok),
-                                 senderIdFailedClickListener));
+                        messageDescription,
+                        getResources().getString(
+                                R.string.button_ok),
+                        senderIdFailedClickListener));
     }
 
     private final DialogInterface.OnClickListener senderIdFailedClickListener =
             new DialogInterface.OnClickListener() {
-        @Override
-        public void onClick(DialogInterface dialog,int which) {
-            btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
-            btnSignIn.setTextColor(ContextCompat.getColor(AuthenticationActivity.this, R.color.white));
-            btnSignIn.setEnabled(true);
-        }
-    };
+                @Override
+                public void onClick(DialogInterface dialog, int which) {
+                    btnSignIn.setBackgroundResource(R.drawable.btn_prominent);
+                    btnSignIn.setTextColor(ContextCompat.getColor(AuthenticationActivity.this, R.color.white));
+                    btnSignIn.setEnabled(true);
+                }
+            };
 }

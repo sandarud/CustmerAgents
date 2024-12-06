@@ -60,12 +60,14 @@ public class ServerConfigsActivity extends AppCompatActivity {
 		}
 
 		if (Constants.OWNERSHIP_COSU
-				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+				.equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) &&
+				!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
 			Intent intent = new Intent(ServerConfigsActivity.this, KioskActivity.class);
 			intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 			startActivity(intent);
 			finish();
-		} else if (Constants.DEFAULT_HOSTNAME != null) {
+		}
+		else if (Constants.DEFAULT_HOSTNAME != null) {
 			startAuthenticationActivity();
 			finish();
 		}
