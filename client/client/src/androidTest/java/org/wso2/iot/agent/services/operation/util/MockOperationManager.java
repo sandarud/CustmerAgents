@@ -217,5 +217,12 @@ public class MockOperationManager extends OperationManager {
     public void addGoogleAccount(Operation operation) throws AndroidAgentException {
 
     }
+    /**
+     * Revokes USB data signaling enabling policy on the device
+     */
+    @Override
+    public void setUsbDataSignalingEnabled(Operation operation) {
+
+    }
 }
 

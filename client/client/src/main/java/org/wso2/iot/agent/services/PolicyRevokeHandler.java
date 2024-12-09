@@ -353,6 +353,9 @@ public class PolicyRevokeHandler {
                 case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
                     revokeChangeDefaultSIM();
                     break;
+                case Constants.Operation.SET_USB_DATA_SIGNALING_ENABLED:
+                    revokeUsbDataSignalingEnabled();
+                    break;
                 case Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY:
                     Preference.removePreference(context, Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY);
                     break;
@@ -1257,6 +1260,17 @@ public class PolicyRevokeHandler {
         } else {
             Log.e(TAG, "Enterprise Factory Reset Protection policy only support " +
                     "Android 5 and onwards");
+        }
+    }
+    /**
+     * Revokes USB data signaling enabling policy on the device
+     */
+    private void revokeUsbDataSignalingEnabled() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (devicePolicyManager.canUsbDataSignalingBeDisabled()) {
+                devicePolicyManager.setUsbDataSignalingEnabled(true);
+                Log.i(TAG,"USB Signaling revoked");
+            }
         }
     }
 }

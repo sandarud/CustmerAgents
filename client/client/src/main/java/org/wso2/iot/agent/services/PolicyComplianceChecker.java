@@ -168,6 +168,7 @@ public class PolicyComplianceChecker {
             case Constants.Operation.DISALLOW_DISABLE_MOBILE_DATA:
             case Constants.Operation.DISALLOW_CHANGE_DEFAULT_SIM:
             case Constants.Operation.ALLOW_WHITE_LISTED_APPS_ONLY:
+            case Constants.Operation.SET_USB_DATA_SIGNALING_ENABLED:
             case Constants.Operation.GLOBAL_PROXY:
 
 

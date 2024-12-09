@@ -42,7 +42,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
-import org.wso2.iot.agent.beans.GeofenceData;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.beans.SSLCertificate;
 import org.wso2.iot.agent.utils.Constants;
@@ -169,6 +168,8 @@ public class PolicyOperationsMapper {
 				return buildDeviceThemeWallpaperOperation(operation);
 			case Constants.Operation.SECURE_FOLDER_CONFIG:
 				return buildSecureFolderConfigOperation(operation);
+			case Constants.Operation.SET_USB_DATA_SIGNALING_ENABLED:
+				return buildSetUsbDataSignalingEnabled(operation);
 			case Constants.Operation.DEVICE_THEME_AUDIO:
 				return buildDeviceThemeAudioOperation(operation);
 			default:
@@ -378,6 +379,10 @@ public class PolicyOperationsMapper {
 	}
 
 	private Operation buildDeviceThemeAudioOperation(Operation operation) {
+		operation.setId(INVALID_FLAG);
+		return operation;
+	}
+	private Operation buildSetUsbDataSignalingEnabled(Operation operation) {
 		operation.setId(INVALID_FLAG);
 		return operation;
 	}

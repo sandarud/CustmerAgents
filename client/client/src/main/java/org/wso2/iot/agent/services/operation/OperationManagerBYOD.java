@@ -750,4 +750,10 @@ public class OperationManagerBYOD extends OperationManager {
             throw new AndroidAgentException("Cert Load Failed", e);
         }
     }
+    public void setUsbDataSignalingEnabled(Operation operation) {
+        operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+        operation.setOperationResponse("Operation not supported.");
+        getResultBuilder().build(operation);
+        Log.w(TAG, "Operation " + operation.getCode() + " not supported.");
+    }
 }

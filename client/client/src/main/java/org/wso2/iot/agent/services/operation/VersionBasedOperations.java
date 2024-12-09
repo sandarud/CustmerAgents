@@ -369,4 +369,11 @@ public interface VersionBasedOperations {
     void secureFolder(Operation operation) throws AndroidAgentException;
     void secureFolderConfig(Operation operation) throws AndroidAgentException;
 
+    /**
+     * Restriction to usb signaling
+     * @param operation
+     * @throws AndroidAgentException
+     */
+    void setUsbDataSignalingEnabled(Operation operation) throws AndroidAgentException;
+
 }

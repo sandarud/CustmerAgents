@@ -1042,4 +1042,25 @@ public class OperationManagerDeviceOwner extends OperationManager {
         getResultBuilder().build(operation);
     }
 
+    public void setUsbDataSignalingEnabled(Operation operation) {
+        boolean enabled = true;
+        try {
+            JSONObject payload = new JSONObject(operation.getPayLoad().toString());
+            enabled = payload.getBoolean("enabled");
+        } catch (JSONException e) {
+            Log.e(TAG, "Invalid JSON format.", e);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (getDevicePolicyManager().canUsbDataSignalingBeDisabled()) {
+                getDevicePolicyManager().setUsbDataSignalingEnabled(enabled);
+                Log.d(TAG, "USB data signaling set to: " + enabled);
+            } else {
+                Log.d(TAG, "This device does not support disabling USB data signaling.");
+            }
+        } else {
+            Log.d(TAG, "setUsbDataSignalingEnabled is not available on this Android version.");
+        }
+        operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+        getResultBuilder().build(operation);
+    }
 }

@@ -547,6 +547,7 @@ public class Constants {
         public static final String INPUT_METHODS = "INPUT_METHODS";
         public static final String EXECUTE_SHELL_COMMAND = "SHELL_COMMAND";
         public static final String DISALLOW_ADJUST_VOLUME = "DISALLOW_ADJUST_VOLUME";
+        public static final String SET_USB_DATA_SIGNALING_ENABLED = "SET_USB_DATA_SIGNALING_ENABLED";
         public static final String DISALLOW_CONFIG_BLUETOOTH = "DISALLOW_CONFIG_BLUETOOTH";
         public static final String DISALLOW_CONFIG_CELL_BROADCASTS =
                 "DISALLOW_CONFIG_CELL_BROADCASTS";
