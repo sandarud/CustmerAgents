@@ -237,6 +237,7 @@
     <string name="txt_start_enable_work_profile">Configurer le profil de travail</string>
     <string name="txt_byod_enrollment">Inscription BYOD</string>
     <string name="txt_cope_enrollment">Inscription au COPE</string>
+    <string name="txt_cosu_enrollment">Inscription au KIOSQUE</string>
     <string name="txt_enroll_with_qr">INSCRIVEZ-VOUS AVEC UN QR CODE</string>
     <string name="txt_namual_enrollment">INSCRIPTION MANUELLE</string>
     <string name="txt_skip_to_enrolling">Passer et aller à l\'inscription</string>

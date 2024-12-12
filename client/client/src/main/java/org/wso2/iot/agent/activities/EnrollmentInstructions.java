@@ -49,6 +49,8 @@ public class EnrollmentInstructions extends AppCompatActivity {
         Button qrButton = findViewById(R.id.qr_enrollment);
         Button byodButton = findViewById(R.id.byod_enrollment);
         Button copeButton = findViewById(R.id.cope_enrollment);
+        Button cosuButton = findViewById(R.id.cosu_enrollment);
+
         AgentLogSender.log(this, "on create");
 
         qrButton.setOnClickListener(v -> {
@@ -67,12 +69,21 @@ public class EnrollmentInstructions extends AppCompatActivity {
                     Constants.OWNERSHIP_COPE);
             startActivity();
         });
+        cosuButton.setOnClickListener(v -> {
+            Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
+                    Constants.OWNERSHIP_COSU);
+            Preference.putBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK,
+                    true);
+            startActivity();
+        });
     }
 
     private void startActivity() {
         Class<?> instantiatedActivityClass;
         if (Constants.OWNERSHIP_COPE
-                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
+                .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE)) ||
+                Constants.OWNERSHIP_COSU
+                        .equals(Preference.getString(this, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))) {
             instantiatedActivityClass = ServerConfigsActivity.class;
         } else {
             if (Preference.getBoolean(this, Constants.PreferenceFlag.REGISTERED)) {

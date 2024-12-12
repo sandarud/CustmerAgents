@@ -244,6 +244,7 @@
     <string name="txt_start_enable_work_profile">Setup Work-Profile</string>
     <string name="txt_byod_enrollment">BYOD Enrollment</string>
     <string name="txt_cope_enrollment">COPE Enrollment</string>
+    <string name="txt_cosu_enrollment">KIOSK Enrollment</string>
     <string name="txt_enroll_with_qr">ENROLL WITH QR CODE</string>
     <string name="txt_namual_enrollment">MANUAL ENROLLMENT</string>
     <string name="txt_skip_to_enrolling">Skip and go to Enrollment</string>
