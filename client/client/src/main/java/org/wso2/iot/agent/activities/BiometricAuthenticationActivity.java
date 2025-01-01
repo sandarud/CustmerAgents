@@ -25,7 +25,10 @@ package org.wso2.iot.agent.activities;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -39,6 +42,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
@@ -51,6 +55,8 @@ import org.wso2.iot.agent.file.browser.FileBrowserActivity;
 import org.wso2.iot.agent.file.browser.FileBrowserRules;
 import org.wso2.iot.agent.file.secure.folder.KeyStoreManagerException;
 import org.wso2.iot.agent.file.secure.folder.SecureFolderManager;
+import org.wso2.iot.agent.file.secure.folder.StorageHelper;
+import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.Constants;
 import org.wso2.iot.agent.utils.DateUtils;
 import org.wso2.iot.agent.utils.Preference;
@@ -152,9 +158,20 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
 
     private void validatePin(String enteredPin) {
         if (enteredPin.equals(savedPin)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
+                CommonDialogUtils.getAlertDialogWithOneButtonAndTitle(this,
+                        getResources().getString(R.string.dialog_all_fill_title),
+                        getResources().getString(R.string.dialog_all_fill_message),
+                        getResources().getString(R.string.button_ok),
+                        (dialog, which) -> {
+                            Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                            startActivityForResult(intent, Constants.ALL_FILE_ACCESS_REQUEST_CODE);
+                        });
+            } else {
+                Log.i(TAG, "Already has file access or bellow Android 11");
+                onActivityResult(Constants.ALL_FILE_ACCESS_REQUEST_CODE, -1, null);
+            }
             Toast.makeText(this, getString(R.string.pin_is_correct), Toast.LENGTH_SHORT).show();
-            openFileBrowser();
-            // Proceed with authenticated actions
         } else {
             incorrectCount++;
             String msg = getString(R.string.incorrect_pin);
@@ -175,6 +192,16 @@ public class BiometricAuthenticationActivity extends AppCompatActivity {
                 }
             }
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == Constants.ALL_FILE_ACCESS_REQUEST_CODE) {
+            StorageHelper.createFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
+            openFileBrowser();
+            // Proceed with authenticated actions
         }
     }
 
