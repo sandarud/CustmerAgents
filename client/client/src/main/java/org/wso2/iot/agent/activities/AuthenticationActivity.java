@@ -64,6 +64,7 @@ import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.beans.Tenant;
 import org.wso2.iot.agent.proxy.interfaces.APIAccessCallBack;
+import org.wso2.iot.agent.services.AgentDeviceAdminReceiver;
 import org.wso2.iot.agent.services.AgentForegroundService;
 import org.wso2.iot.agent.utils.CommonDialogUtils;
 import org.wso2.iot.agent.utils.CommonUtils;
@@ -102,6 +103,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
     private Tenant currentTenant;
     private DevicePolicyManager devicePolicyManager;
+    private ComponentName cdmDeviceAdmin;
 
     private static String licenceText;
     private boolean mServiceBound = false;
@@ -127,6 +129,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
                     } else if (Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.IS_MANUAL_KIOSK)) {
                         Preference.putString(getApplicationContext(), Constants.PreferenceFlag.SHARED_PREF_REG_TYPE,
                                 Constants.OWNERSHIP_COSU);
+                        devicePolicyManager.setLockTaskPackages(cdmDeviceAdmin, new String[] { Constants.AGENT_PACKAGE });
                         Intent intent1 = new Intent(getApplicationContext(), KioskActivity.class);
                         startActivity(intent1);
                         finish();
@@ -197,6 +200,7 @@ public class AuthenticationActivity extends AppCompatActivity implements APIAcce
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         devicePolicyManager = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
+        cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
 
         setContentView(R.layout.activity_authentication);
         RelativeLayout relativeLayout = this.findViewById(R.id.relavtiveLayoutAuthentication);
