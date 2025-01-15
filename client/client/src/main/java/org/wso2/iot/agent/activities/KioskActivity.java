@@ -1438,10 +1438,9 @@ public class KioskActivity extends Activity {
             }
         });
         dataButton.setOnClickListener(v2 -> {
-            Log.i(TAG, "Launching WiFi settings");
+            Log.i(TAG, "Launching Data settings");
             Intent intentData = new Intent();
             intentData.setAction(Settings.ACTION_DATA_ROAMING_SETTINGS);
-            intentData.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intentData);
         });
     }
