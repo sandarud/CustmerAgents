@@ -25,6 +25,7 @@ package org.wso2.iot.agent.transport.websocket;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.os.FileObserver;
@@ -56,6 +57,8 @@ import org.wso2.iot.agent.beans.Notification;
 import org.wso2.iot.agent.beans.Operation;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
 import org.wso2.iot.agent.file.browser.FileListItem;
+import org.wso2.iot.agent.file.secure.folder.StorageHelper;
+import org.wso2.iot.agent.services.FileDownloadService;
 import org.wso2.iot.agent.services.NotificationService;
 import org.wso2.iot.agent.file.browser.RecursiveFileObserver;
 import org.wso2.iot.agent.file.browser.FileBrowserUtils;
@@ -91,6 +94,8 @@ import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Class for handling web socket sessions
@@ -357,12 +362,16 @@ public class WebSocketSessionHandler {
                             if (ftpClient.retrieveFile(fileName, outputStream)) {
                                 operation.setOperationResponse("File Transfer Completed");
                                 operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                                Log.i(TAG,"File Transfer Completed");
+                                notifyFileDownloadComplete(fileName,true);
                             } else {
                                 operation.setOperationResponse("File Transfer Not Completed");
                                 operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                notifyFileDownloadComplete(fileName,false);
                             }
                         }catch(Exception e){
                             Log.e("File Transfer Error",e.getMessage());
+                            notifyFileDownloadComplete(fileName,false);
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
@@ -504,6 +513,17 @@ public class WebSocketSessionHandler {
      */
     int getOperationId() {
         return operationId;
+    }
+    private void notifyFileDownloadComplete(String fileName, boolean success) {
+        Preference.removeFromStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
+        if (success) {
+            File directoryToWatch = StorageHelper.getFolderInExternalStorage(Constants.SecureFolder.SYNC_FOLDER_NAME);
+            Uri fileUri = Uri.fromFile(new File(directoryToWatch, fileName));
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.execute(() -> {
+                FileBrowserUtils.moveFile(fileUri, context);
+            });
+        }
     }
 
 }
