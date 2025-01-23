@@ -3075,7 +3075,13 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     public void triggerAlternateDownloader(AlternateAppInstall appInstallPayload) {
         appInstallPayload.setOperationState(Constants.AppState.DOWNLOAD_STARTED);
-        appInstallPayload.setProgress("Preparing to download package : " + appInstallPayload.getPackageName());
+        String progressMessage = String.format(
+                "{\"packageName\":\"%s\", " +
+                        "\"downloadUrl\":\"%s\"}",
+                appInstallPayload.getPackageName(),
+                appInstallPayload.getUrl()
+        );
+        appInstallPayload.setProgress(progressMessage);
         AlternateAppInstaller.updateProgress(context, appInstallPayload);
         Preference.putInt(context, Constants.PreferenceFlag
                 .APP_ALTERNATE_INSTALL_OPERATION, appInstallPayload.getId());
