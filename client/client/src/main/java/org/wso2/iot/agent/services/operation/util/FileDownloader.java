@@ -184,6 +184,7 @@ public class FileDownloader extends AsyncTask<String, String, String> {
         sink.close();
         source.close();
         downloadCallback.callback(String.valueOf("100"));
+        Log.i(TAG, "Download completed. Apk saved at: " + destFile.getAbsolutePath());
         return true;
     }
 }

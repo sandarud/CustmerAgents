@@ -24,6 +24,8 @@ package org.wso2.iot.agent.services.operation.util;
 
 import android.content.Context;
 import android.content.pm.PackageInstaller;
+import android.content.pm.PackageManager;
+import android.content.pm.PackageInfo;
 import android.os.Build;
 import android.util.Log;
 
@@ -249,6 +251,31 @@ public class AlternateAppInstaller {
         InputStream in;
         OutputStream out;
         try {
+            PackageManager pm = context.getPackageManager();
+            PackageInfo packageInfo = pm.getPackageArchiveInfo(application.getAbsolutePath(), 0);
+            if (packageInfo != null) {
+                packageInfo.applicationInfo.sourceDir = application.getAbsolutePath();
+                packageInfo.applicationInfo.publicSourceDir = application.getAbsolutePath();
+                String downloadedPackageName = packageInfo.packageName;
+                String versionName = packageInfo.versionName;
+                String appName = (String) pm.getApplicationLabel(packageInfo.applicationInfo);
+                if (!downloadedPackageName.equals(packageName)) {
+                    Log.e(TAG, "Package name mismatch! Expected: " + packageName + ", Found: " + downloadedPackageName);
+                    AlternateAppInstaller.updateProgress(context, id,
+                            Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_PACKAGE_MISMATCH,
+                            Constants.AppState.INSTALL_FAILED);
+                    return;
+                }
+                AlternateAppInstaller.updateProgress(context, id,
+                        "App Name: " + appName + ", App Version: " + versionName,
+                        Constants.AppState.DOWNLOAD_COMPLETED);
+            } else {
+                Log.e(TAG, "Unable to retrieve APK details for file: " + application.getAbsolutePath());
+                AlternateAppInstaller.updateProgress(context, id,
+                        Constants.PreferenceFlag.APP_ALTERNATE_INSTALL_INVALID_APK,
+                        Constants.AppState.INSTALL_FAILED);
+                return;
+            }
             CommonUtils.removeAppInstallBlock(context);
             in = new FileInputStream(application);
             PackageInstaller packageInstaller = context.getPackageManager().getPackageInstaller();
