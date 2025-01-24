@@ -3075,12 +3075,15 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
 
     public void triggerAlternateDownloader(AlternateAppInstall appInstallPayload) {
         appInstallPayload.setOperationState(Constants.AppState.DOWNLOAD_STARTED);
-        String progressMessage = String.format(
-                "{\"packageName\":\"%s\", " +
-                        "\"downloadUrl\":\"%s\"}",
-                appInstallPayload.getPackageName(),
-                appInstallPayload.getUrl()
-        );
+        JSONObject progressMessageJson = new JSONObject();
+        try {
+            progressMessageJson.put("packageName", appInstallPayload.getPackageName());
+            progressMessageJson.put("downloadUrl", appInstallPayload.getUrl());
+        } catch (JSONException e) {
+            String msg = "Error in parsing alternate app install payload.";
+            Log.e(TAG, msg, e);
+        }
+        String progressMessage = progressMessageJson.toString();
         appInstallPayload.setProgress(progressMessage);
         AlternateAppInstaller.updateProgress(context, appInstallPayload);
         Preference.putInt(context, Constants.PreferenceFlag

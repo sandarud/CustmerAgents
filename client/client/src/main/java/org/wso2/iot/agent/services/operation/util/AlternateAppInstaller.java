@@ -254,11 +254,13 @@ public class AlternateAppInstaller {
             PackageManager pm = context.getPackageManager();
             PackageInfo packageInfo = pm.getPackageArchiveInfo(application.getAbsolutePath(), 0);
             if (packageInfo != null) {
+                // packageInfo represents a dynamically loaded application or APK (not pre-installed or managed by the system),
+                // the sourceDir and publicSourceDir need to point to the actual location of the APK file.
                 packageInfo.applicationInfo.sourceDir = application.getAbsolutePath();
                 packageInfo.applicationInfo.publicSourceDir = application.getAbsolutePath();
+                String appName = (String) pm.getApplicationLabel(packageInfo.applicationInfo);
                 String downloadedPackageName = packageInfo.packageName;
                 String versionName = packageInfo.versionName;
-                String appName = (String) pm.getApplicationLabel(packageInfo.applicationInfo);
                 if (!downloadedPackageName.equals(packageName)) {
                     Log.e(TAG, "Package name mismatch! Expected: " + packageName + ", Found: " + downloadedPackageName);
                     AlternateAppInstaller.updateProgress(context, id,
