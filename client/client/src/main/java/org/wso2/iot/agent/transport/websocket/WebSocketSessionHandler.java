@@ -346,31 +346,47 @@ public class WebSocketSessionHandler {
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
                         break;
                     case Constants.Operation.DOWNLOAD_SERVICE:
+                        Log.i(TAG, "Remote file download started");
                         JSONObject downloadPayload = new JSONObject((String) operation.getPayLoad());
-                        String localFilePath=(String) downloadPayload.get(Constants.LOCAL_FILE);
-                        String remoteFilePath=(String) downloadPayload.get(Constants.SERVER_FILE);
-                        String[] remoteFileDirectory=remoteFilePath.split("/");
-                        StringBuilder directory=new StringBuilder("");
-                        for(int i=0;i<remoteFileDirectory.length-1;i++){
-                            directory.append(remoteFileDirectory[i]+"/");
+                        String localFilePath = (String) downloadPayload.get(Constants.LOCAL_FILE);
+                        String remoteFilePath = (String) downloadPayload.get(Constants.SERVER_FILE);
+
+                        // Extract directory and filename from the remote path
+                        String[] remoteFileDirectory = remoteFilePath.split("/");
+                        StringBuilder directory = new StringBuilder("");
+                        for (int i = 0; i < remoteFileDirectory.length - 1; i++) {
+                            directory.append(remoteFileDirectory[i]).append("/");
                         }
-                        String fileName=remoteFileDirectory[remoteFileDirectory.length-1];
-                        FileOutputStream fileOutputStream = new FileOutputStream(localFilePath + File.separator + fileName);
-                        OutputStream outputStream=new BufferedOutputStream(fileOutputStream);
-                        ftpClient.changeWorkingDirectory(String.valueOf(directory));
-                        try{
-                            if (ftpClient.retrieveFile(fileName, outputStream)) {
-                                operation.setOperationResponse("File Transfer Completed");
-                                operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
-                                Log.i(TAG,"File Transfer Completed");
-                                notifyFileDownloadComplete(fileName,true);
-                            } else {
-                                operation.setOperationResponse("File Transfer Not Completed");
-                                operation.setStatus(Constants.OPERATION_VALUE_ERROR);
-                                notifyFileDownloadComplete(fileName,false);
+                        String fileName = remoteFileDirectory[remoteFileDirectory.length - 1];
+
+                        try {
+                            // Set binary file type for transferring video or other binary files
+                            ftpClient.setFileType(FTP.BINARY_FILE_TYPE);
+
+                            ftpClient.changeWorkingDirectory(directory.toString());
+                            File localFile = new File(localFilePath, fileName);
+                            try (OutputStream outputStream = new BufferedOutputStream(new FileOutputStream(localFile))) {
+
+                                if (ftpClient.retrieveFile(fileName, outputStream)) {
+                                    Log.e(TAG, "File Transfer Completed.");
+                                    operation.setOperationResponse("File Transfer Completed.");
+                                    operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
+                                    notifyFileDownloadComplete(fileName,true);
+                                } else {
+                                    int replyCode = ftpClient.getReplyCode();
+                                    String replyMessage = ftpClient.getReplyString();
+                                    Log.e(TAG, "File Transfer Not Completed. Reply Code: " + replyCode + ", Message: " + replyMessage);
+
+                                    operation.setOperationResponse("File Transfer Not Completed. Reply Code: " + replyCode + ", Message: " + replyMessage);
+                                    operation.setStatus(Constants.OPERATION_VALUE_ERROR);
+                                    notifyFileDownloadComplete(fileName,false);
+                                }
                             }
-                        }catch(Exception e){
-                            Log.e("File Transfer Error",e.getMessage());
+
+                        } catch (Exception e) {
+                            Log.e(TAG, "Error downloading file: " + e.getMessage(), e);
+                            operation.setOperationResponse("Error downloading file: " + e.getMessage());
+                            operation.setStatus(Constants.OPERATION_VALUE_ERROR);
                             notifyFileDownloadComplete(fileName,false);
                         }
                         WebSocketSessionHandler.getInstance(context).sendMessage(operation);
@@ -419,7 +435,7 @@ public class WebSocketSessionHandler {
             } else {
                 throw new TransportHandlerException("WebSocket message is missing operation code");
             }
-        } catch (JSONException | IOException | AndroidAgentException e) {
+        } catch (JSONException  | AndroidAgentException e) {
             Log.e(TAG, e.getMessage());
             operation.setOperationResponse("Message payload cannot be parsed");
             WebSocketSessionHandler.getInstance(context).sendMessage(operation);
