@@ -530,6 +530,7 @@ public class WebSocketSessionHandler {
     int getOperationId() {
         return operationId;
     }
+
     private void notifyFileDownloadComplete(String fileName, boolean success) {
         Preference.removeFromStringSet(context, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
         if (success) {
