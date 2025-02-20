@@ -36,6 +36,7 @@ import android.app.AlarmManager;
 import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.app.admin.DevicePolicyManager;
+import android.app.admin.FactoryResetProtectionPolicy;
 import android.app.admin.FreezePeriod;
 import android.app.admin.SystemUpdatePolicy;
 import android.app.admin.WifiSsidPolicy;
@@ -3425,7 +3426,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             resultBuilder.build(operation);
             throw new AndroidAgentException("Invalid JSON format.", e);
         }
-        if (message.equals(Constants.PreferenceFlag.AGENT_RESTART_FLAG)
+        if (message != null && message.equals(Constants.PreferenceFlag.AGENT_RESTART_FLAG)
                 && (Constants.OWNERSHIP_COSU
                 .equals(Preference.getString(context, Constants.PreferenceFlag.SHARED_PREF_REG_TYPE))
                 || Constants.OWNERSHIP_FULLY_MANAGED
