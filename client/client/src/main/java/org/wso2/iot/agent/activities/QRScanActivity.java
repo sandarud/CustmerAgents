@@ -88,6 +88,8 @@ public class QRScanActivity extends AppCompatActivity {
     private boolean isEnrolled = false;
     private boolean isGoogleWorkProfile = false;
     private static String licenceText;
+    private DevicePolicyManager devicePolicyManager;
+    private ComponentName cdmDeviceAdmin;
     private final ServiceConnection mServiceConnection = new ServiceConnection() {
 
         @Override
@@ -176,6 +178,8 @@ public class QRScanActivity extends AppCompatActivity {
         setContentView(R.layout.activity_qr_scan);
         Log.i(TAG, "QR scan activity");
         AgentLogSender.log(this, "on create");
+        devicePolicyManager = (DevicePolicyManager) this.getSystemService(Context.DEVICE_POLICY_SERVICE);
+        cdmDeviceAdmin = AgentDeviceAdminReceiver.getComponentName(this);
         if (!Preference.getBoolean(getApplicationContext(), Constants.PreferenceFlag.REGISTERED)
                 && Constants.DEFAULT_OWNERSHIP != null) {
             startService();
@@ -408,8 +412,11 @@ public class QRScanActivity extends AppCompatActivity {
                                         startActivity(intentCope);
                                     } else {
                                         Log.i(TAG, "Using legacy COPE mode");
-                                        Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
-                                        startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
+                                        if (!devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())) {
+                                            Intent intentCope = new Intent(this, DeviceOwnerEnableInfoActivity.class);
+                                            startActivityForResult(intentCope, Constants.ADMIN_ENABLE_INFO_REQUEST_CODE);
+                                        } else {
+                                            enrollAgent(serverIp, enrollmentType, token);}
                                     }
                                 } else {
                                     if (isEnrolled) {
