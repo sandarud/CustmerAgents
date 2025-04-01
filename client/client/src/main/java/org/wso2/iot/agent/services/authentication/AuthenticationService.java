@@ -50,7 +50,7 @@ public abstract class AuthenticationService implements ResultCallBack, APIAccess
 
     private static final String TAG = AuthenticationService.class.getSimpleName();
     private static final String[] SUBSCRIBED_API = new String[]{"android", "device_management"};
-    private static final String[] GRANT_TYPES = new String[]{"password", "refresh_token"};
+    private static final String[] GRANT_TYPES = new String[]{"password", "refresh_token", "access_token"};
     private AuthenticationCallback authenticationCallback;
     public Context context;
     private String clientId;
