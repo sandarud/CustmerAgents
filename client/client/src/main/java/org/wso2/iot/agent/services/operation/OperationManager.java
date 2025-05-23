@@ -88,6 +88,8 @@ import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
 
 import androidx.annotation.RequiresApi;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.android.volley.DefaultRetryPolicy;
@@ -2426,27 +2428,38 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
             JsonParser parser = new JsonParser();
             JsonObject policyPayload = (JsonObject) parser.parse(operation.getPayLoad().toString());
 
-            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-            Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
-
-            String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
-
-            if (pairedDevices.size() > 0) {
-                // There are paired devices. Get the name and address of each paired device.
-                for (BluetoothDevice bluetoothDevice : pairedDevices) {
-                    Log.d("BLUETOOTH_DEVICES", bluetoothDevice.getAddress());
-                    String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
-                    if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
-                            !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
-                                    .contains(deviceHardwareAddress)) {
-                        bluetoothDevice.removeBond();
-                    } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
-                            policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
-                                    .contains(deviceHardwareAddress)) {
-                        bluetoothDevice.removeBond();
-                    }
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT)
+                    == PackageManager.PERMISSION_DENIED) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    devicePolicyManager.setPermissionGrantState(cdmDeviceAdmin,
+                            context.getPackageName(),
+                            Manifest.permission.BLUETOOTH_CONNECT,
+                            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED);
+                    Log.i(TAG, "Bluetooth connect permission granted");
                 }
             }
+                BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+                Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+
+                String bluetoothPeripherals = policyPayload.get(Constants.BLUETOOTH_PERIPHERALS).toString();
+
+                if (pairedDevices.size() > 0) {
+                    // There are paired devices. Get the name and address of each paired device.
+                    for (BluetoothDevice bluetoothDevice : pairedDevices) {
+                        Log.d("BLUETOOTH_DEVICES", bluetoothDevice.getAddress());
+                        String deviceHardwareAddress = bluetoothDevice.getAddress(); // MAC address
+                        if (bluetoothPeripherals.contains(Constants.WHITELIST) &&
+                                !policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                        .contains(deviceHardwareAddress)) {
+                            bluetoothDevice.removeBond();
+                        } else if (bluetoothPeripherals.contains(Constants.BLACKLIST) &&
+                                policyPayload.get(Constants.BLUETOOTH_DEVICES).toString()
+                                        .contains(deviceHardwareAddress)) {
+                            bluetoothDevice.removeBond();
+                        }
+                    }
+                }
+
             Intent serviceIntent = new Intent(context, AgentForegroundService.class);
             serviceIntent.setAction(Constants.PreferenceFlag.BLUETOOTH_RECEIVER_REGISTER_ACTION);
             context.startService(serviceIntent);
