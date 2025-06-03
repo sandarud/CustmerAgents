@@ -2115,4 +2115,24 @@ public class CommonUtils {
 
         return text.toString();
     }
+    public static String generateLockToken(Context context) {
+        byte[] token;
+        DevicePolicyManager devicePolicyManager = (DevicePolicyManager) context.getApplicationContext()
+                .getSystemService(Context.DEVICE_POLICY_SERVICE);
+        ComponentName admin = AgentDeviceAdminReceiver.getComponentName(context);
+        try {
+            token = SecureRandom.getInstance("SHA1PRNG").generateSeed(32);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                boolean isTokenRegistered = devicePolicyManager.setResetPasswordToken(admin, token);
+            }
+            String tokenString = Base64.encodeToString(token, Base64.DEFAULT);
+            Preference.putString(context, Constants.LOCK_TOKEN, tokenString);
+            return tokenString;
+
+        } catch (NoSuchAlgorithmException e) {
+            String msg = "Error while generating secured token";
+            Log.e(TAG, msg, e);
+            return null;
+        }
+    }
 }

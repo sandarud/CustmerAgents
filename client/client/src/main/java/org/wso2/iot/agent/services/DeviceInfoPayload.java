@@ -626,16 +626,21 @@ public class DeviceInfoPayload {
         property.setValue(BuildConfig.VERSION_NAME);
         properties.add(property);
 
+        String lockToken;
         if (Preference.hasPreferenceKey(this.context, Constants.LOCK_TOKEN)) {
-            String lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
-            if (lockToken != null) {
-                property = new Device.Property();
-                property.setName(Constants.Device.LOCK_TOKEN);
-                property.setValue(lockToken);
-                properties.add(property);
-                //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
-            }
+            lockToken = Preference.getString(this.context, Constants.LOCK_TOKEN);
+        } else {
+            lockToken = CommonUtils.generateLockToken(context);
+            Log.e(TAG, "no lock token regenerated");
         }
+        if (lockToken != null) {
+            property = new Device.Property();
+            property.setName(Constants.Device.LOCK_TOKEN);
+            property.setValue(lockToken);
+            properties.add(property);
+            //Preference.removePreference(this.context, Constants.LOCK_TOKEN);
+        }
+
         if (Preference.hasPreferenceKey(this.context, Constants.PreferenceFlag.OWNERSHIP_TYPE)) {
             String ownershipType = Preference.getString(this.context, Constants.PreferenceFlag.OWNERSHIP_TYPE);
             if (ownershipType != null) {
