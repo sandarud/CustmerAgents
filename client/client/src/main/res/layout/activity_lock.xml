@@ -15,9 +15,9 @@
         android:id="@+id/admin_message"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="16dp"
         android:layout_marginTop="24dp"
-        android:layout_marginEnd="8dp"
+        android:layout_marginEnd="16dp"
         android:gravity="center"
         android:text="@string/txt_lock_activity"
         android:textSize="20dp"
@@ -45,7 +45,7 @@
 
     <ImageView
         android:id="@+id/imageView"
-        android:layout_width="600dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="119dp"
         android:layout_marginBottom="11dp"

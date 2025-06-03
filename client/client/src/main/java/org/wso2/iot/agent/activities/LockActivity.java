@@ -18,17 +18,20 @@
 package org.wso2.iot.agent.activities;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -47,6 +50,7 @@ public class LockActivity extends Activity {
     private static final String TAG = LockActivity.class.getSimpleName();
     private ResponseReceiver receiver;
     private TextView lockMessage, adminMessage;
+    private int offlineKioskExit;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,13 +61,24 @@ public class LockActivity extends Activity {
         setContentView(R.layout.activity_lock);
         AgentLogSender.log(this, "on create");
 
+        lockMessage = findViewById(R.id.txt_lock_message);
+        adminMessage = findViewById(R.id.admin_message);
+
         IntentFilter filter = new IntentFilter();
         filter.addAction(Constants.PreferenceCOSUProfile.LOCK_TASK_MODE_CHANGE);
         filter.addAction(Constants.PreferenceCOSUProfile.DEVICE_LOCK_UPDATE);
         receiver = new ResponseReceiver();
         registerReceiver(receiver, filter);
 
-        Bundle extras = getIntent().getExtras();
+        Intent intent = getIntent();
+        if (intent != null && intent.hasExtra(Constants.ADMIN_MESSAGE)) {
+            if (intent.getStringExtra(Constants.ADMIN_MESSAGE) == null) {
+                adminMessage.setText(getResources().getString(R.string.txt_lock_activity));
+            } else {
+                adminMessage.setText(intent.getStringExtra(Constants.ADMIN_MESSAGE));
+            }
+        }
+
         View decorView = getWindow().getDecorView();
         decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
@@ -72,12 +87,6 @@ public class LockActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         enablePinnedActivity();
-
-        lockMessage = findViewById(R.id.txt_lock_message);
-        adminMessage = findViewById(R.id.admin_message);
-        if (extras != null && extras.getString(Constants.ADMIN_MESSAGE) != null) {
-            adminMessage.setText(extras.getString(Constants.ADMIN_MESSAGE));
-        }
 
         if (Preference.hasPreferenceKey(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET)) {
             if (Preference.isValueInStringSet(getApplicationContext(), Constants.PreferenceFlag.DEVICE_LOCK_SET,
@@ -88,6 +97,17 @@ public class LockActivity extends Activity {
                 lockMessage.setVisibility(View.GONE);
             }
         }
+        adminMessage.setOnClickListener(v -> {
+            if (Preference.getBoolean(LockActivity.this, Constants.PreferenceFlag.REGISTERED)) {
+                offlineKioskExit++;
+                if (offlineKioskExit == 7) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        offlineUnlock();
+                        offlineKioskExit = 0;
+                    }
+                }
+            }
+        });
     }
 
     private void enablePinnedActivity() {
@@ -155,6 +175,32 @@ public class LockActivity extends Activity {
         if (receiver != null) {
             unregisterReceiver(receiver);
             receiver = null;
+        }
+    }
+    private void offlineUnlock() {
+        if (Preference.hasPreferenceKey(this, Constants.OFFLINE_UNREGISTER_KEY)){
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setTitle(getResources().getString(R.string.txt_offline_unregistration));
+
+            final EditText inputKey = new EditText(this);
+            inputKey.setInputType(InputType.TYPE_CLASS_TEXT);
+            builder.setView(inputKey);
+            builder.setPositiveButton(getResources().getString(R.string.txt_offline_kiosk_exit), (dialog, which) -> {
+                String key = inputKey.getText().toString();
+
+                if (key.equals(Preference.getString(getApplicationContext(), Constants.OFFLINE_UNREGISTER_KEY))) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        stopLockTask();
+                        finish();
+                    }
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.LOCK_TASK_REMOVED, true);
+                    Preference.putBoolean(getApplicationContext(), Constants.PreferenceCOSUProfile.OFFLINE_KIOSK_EXIT_USED, true);
+                } else {
+                    Toast.makeText(getApplicationContext(), "Invalid unregister KEY", Toast.LENGTH_LONG).show();
+                }
+            });
+            builder.setNegativeButton(getResources().getString(R.string.button_cancel), (dialog, which) -> dialog.cancel());
+            builder.show();
         }
     }
 }
