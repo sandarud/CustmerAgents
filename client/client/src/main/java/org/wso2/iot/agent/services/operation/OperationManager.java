@@ -3476,6 +3476,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
                                 Constants.Operation.DEVICE_LOCK);
                         Preference.putBoolean(context, Constants.POLICY_PASSWORD_IS_DEVICE_LOCKED, true);
                         Intent lockIntent = new Intent(context, LockActivity.class);
+                        lockIntent.putExtra(Constants.ADMIN_MESSAGE,message);
                         lockIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         context.startActivity(lockIntent);
                     }
@@ -3515,6 +3516,7 @@ public abstract class OperationManager implements APIResultCallBack, VersionBase
         if (getApplicationManager().isPackageInstalled(Constants.SYSTEM_SERVICE_PACKAGE)) {
             operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
             CommonUtils.callSystemApp(getContext(), Constants.Operation.DEVICE_LOCK, payload, message);
+
         } else {
             operation.setStatus(Constants.OPERATION_VALUE_ERROR);
             operation.setOperationResponse("System service is not available.");
