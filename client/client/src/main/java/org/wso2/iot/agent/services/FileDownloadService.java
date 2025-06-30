@@ -231,6 +231,13 @@ public class FileDownloadService extends IntentService {
         String fileName = "Unknown";
         boolean downloadSuccess = false;
         try {
+            if (url.contains("?")) {
+                String path = url.substring(0, url.indexOf('?'));
+                fileName = path.substring(path.lastIndexOf('/') + 1);
+            } else {
+                fileName = url.substring(url.lastIndexOf('/') + 1);
+            }
+            Log.i(TAG,"Downloading file name :"+fileName);
             Preference.upsertStringSet(this, Constants.PreferenceFlag.SECURE_FOLDER_DOWNLOADING_FILES, fileName);
             fileName = url.substring(url.lastIndexOf('/') + 1);
             URL link = new URL(url);
