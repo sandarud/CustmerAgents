@@ -35,6 +35,7 @@ import android.content.Intent;
 import com.android.volley.RequestQueue;
 
 import android.content.IntentFilter;
+import android.net.Uri;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
@@ -65,6 +66,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.wso2.iot.agent.AndroidAgentException;
+import org.wso2.iot.agent.BuildConfig;
 import org.wso2.iot.agent.R;
 import org.wso2.iot.agent.AgentLogSender;
 import org.wso2.iot.agent.activities.EnableDeviceAdminActivity;
@@ -502,14 +504,6 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     Log.i(TAG, "Unregistration request success. Disabling the device admin");
                     stopPolling();
                     Preference.putBoolean(this, Constants.PreferenceFlag.REGISTERED, false);
-                    try {
-                        if (CommonUtils.isDeviceAdminActive(EnrollmentService.this)) {
-                            CommonUtils.disableAdmin(EnrollmentService.this);
-                        }
-                        CommonUtils.clearAppData(EnrollmentService.this);
-                    } catch (AndroidAgentException e) {
-                        Log.e(TAG, "Error in data cleanup", e);
-                    }
                     if (mResultCallback != null) {
                         try {
                             mResultCallback.onSuccess(getResources().getString(R.string.unenrollment_success));
@@ -524,6 +518,25 @@ public class EnrollmentService extends Service implements APIResultCallBack, Aut
                     DevicePolicyManager devicePolicyManager = (DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
                     ComponentName cdmDeviceAdmin = new ComponentName(this, AgentDeviceAdminReceiver.class);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
+                            devicePolicyManager.isDeviceOwnerApp(cdmDeviceAdmin.getPackageName())
+                            && BuildConfig.IS_ENTEPRISE_WIPE_REMOVE_OWNER) {
+                        Intent serviceIntent = new Intent(this, AgentForegroundService.class);
+                        serviceIntent.setAction(Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION);
+                        this.startService(serviceIntent);
+                        try {
+                            if (CommonUtils.isDeviceAdminActive(EnrollmentService.this)) {
+                                CommonUtils.disableAdmin(EnrollmentService.this);
+                            }
+                            CommonUtils.clearAppData(EnrollmentService.this);
+                        } catch (AndroidAgentException e) {
+                            Log.e(TAG, "Error in data cleanup", e);
+                        }
+                        CommonUtils.getDevicePolicyManager(this).clearDeviceOwnerApp(this.getPackageName());
+                        Intent intent = new Intent(Intent.ACTION_DELETE);
+                        intent.setData(Uri.parse("package:" + getPackageName()));
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP &&
                             devicePolicyManager.isProfileOwnerApp(cdmDeviceAdmin.getPackageName())) {
                         devicePolicyManager.wipeData(0);
                         Log.i(TAG, "Profile wiped");

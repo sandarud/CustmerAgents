@@ -148,7 +148,7 @@ public class AgentForegroundService extends Service {
             EnrollmentService enrollmentService = localBinder.getService();
             unenrollmentServiceBound = true;
             enrollmentService.startUnenrollment();
-            stopAgentService();
+            //stopAgentService();
         }
     };
 

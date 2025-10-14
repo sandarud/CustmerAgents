@@ -300,12 +300,14 @@ public class OperationManagerDeviceOwner extends OperationManager {
         operation.setStatus(Constants.OPERATION_VALUE_COMPLETED);
         getResultBuilder().build(operation);
 
-        CommonUtils.disableAdmin(getContext());
+        if (CommonUtils.isDeviceOwner(context)) {
+            Intent serviceIntent = new Intent(context, AgentForegroundService.class);
+            serviceIntent.setAction(Constants.AGENT_FOREGROUND_START_UNENROLLMENT_ACTION);
+            context.startService(serviceIntent);
+        } else {
+            CommonUtils.disableAdmin(getContext());
+        }
 
-        Intent intent = new Intent(getContext(), ServerConfigsActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(intent);
         if (Constants.DEBUG_MODE_ENABLED) {
             Log.d(TAG, "Started enterprise wipe");
         }

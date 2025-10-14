@@ -94,6 +94,8 @@ android {
             buildConfigField "String", "DEFAULT_USERNAME", "null"
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            // This means the enterprise wipe command will also remove device owner
+            buildConfigField "boolean", "IS_ENTEPRISE_WIPE_REMOVE_OWNER", "false"
 
             // This will allow to use one of below property as Device ID.
             // Allowed properties are: ANDROID_ID, SERIAL, IMEI, IMSI, WIFI_MAC, BLUETOOTH_MAC
@@ -269,6 +271,8 @@ android {
             buildConfigField "String", "DEFAULT_USERNAME", "null"
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            // This means the enterprise wipe command will also remove device owner
+            buildConfigField "boolean", "IS_ENTEPRISE_WIPE_REMOVE_OWNER", "false"
 
             // This will allow to use one of below property as Device ID.
             // Allowed properties are: ANDROID_ID, SERIAL, IMEI, IMSI, WIFI_MAC, BLUETOOTH_MAC
@@ -435,6 +439,8 @@ android {
             buildConfigField "String", "DEFAULT_USERNAME", "null"
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            // This means the enterprise wipe command will also remove device owner
+            buildConfigField "boolean", "IS_ENTEPRISE_WIPE_REMOVE_OWNER", "false"
 
             // This will allow to use one of below property as Device ID.
             // Allowed properties are: ANDROID_ID, SERIAL, IMEI, IMSI, WIFI_MAC, BLUETOOTH_MAC
@@ -605,6 +611,8 @@ android {
             buildConfigField "String", "DEFAULT_USERNAME", "null"
             buildConfigField "String", "DEFAULT_TENANT", "null"
             buildConfigField "String", "DEFAULT_PASSWORD", "null"
+            // This means the enterprise wipe command will also remove device owner
+            buildConfigField "boolean", "IS_ENTEPRISE_WIPE_REMOVE_OWNER", "false"
 
             // This will allow to use one of below property as Device ID.
             // Allowed properties are: ANDROID_ID, SERIAL, IMEI, IMSI, WIFI_MAC, BLUETOOTH_MAC
