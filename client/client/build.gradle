@@ -41,7 +41,7 @@ android {
     compileSdkVersion 33
     buildToolsVersion "30.0.3"
     defaultConfig {
-        applicationId "io.entgra.iot.agent"
+//        applicationId "io.entgra.iot.agent"
         minSdkVersion 21
         targetSdkVersion 33
         multiDexEnabled true
@@ -55,7 +55,9 @@ android {
         checkReleaseBuilds false
         abortOnError false
     }
+    flavorDimensions "client"
 
+// ************ Select the signing configuration for each flavor before building from build variants.
     signingConfigs {
         config {
             keyAlias 'platform'
@@ -69,7 +71,81 @@ android {
             storeFile file('../../entgra.keystore')
             storePassword keystoreProperties['storePassword']
         }
+        releaseProject1 {
+            keyAlias keystoreProperties['altProject1keyAlias']
+            keyPassword keystoreProperties['altProject1keyPassword']
+            storeFile file('../../project1.jks')
+            storePassword keystoreProperties['altProject1storePassword']
+        }
+        releaseProject2 {
+            keyAlias keystoreProperties['altProject2keyAlias']
+            keyPassword keystoreProperties['altProject2keyPassword']
+            storeFile file('../../project2.jks')
+            storePassword keystoreProperties['altProject2storePassword']
+        }
+        releaseProject3 {
+            keyAlias keystoreProperties['altProject3keyAlias']
+            keyPassword keystoreProperties['altProject3keyPassword']
+            storeFile file('../../project3.jks')
+            storePassword keystoreProperties['altProject3storePassword']
+        }
+        releaseProject4 {
+            keyAlias keystoreProperties['altProject4keyAlias']
+            keyPassword keystoreProperties['altProject4keyPassword']
+            storeFile file('../../project4.jks')
+            storePassword keystoreProperties['altProject4storePassword']
+        }
+        releaseProject5 {
+            keyAlias keystoreProperties['altProject5eyAlias']
+            keyPassword keystoreProperties['altProject5keyPassword']
+            storeFile file('../../project5.jks')
+            storePassword keystoreProperties['altProject5storePassword']
+        }
+        releaseProject6 {
+            keyAlias keystoreProperties['altProject6keyAlias']
+            keyPassword keystoreProperties['altProject6keyPassword']
+            storeFile file('../../project6.jks')
+            storePassword keystoreProperties['altProject6storePassword']
+        }
     }
+
+    productFlavors {
+
+        projectMaster {
+            dimension "client"
+            applicationId "io.entgra.iot.agent"
+        }
+        project1 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env1"
+            signingConfig signingConfigs.releaseProject1
+        }
+        project2 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env2"
+            signingConfig signingConfigs.releaseProject2
+        }
+        project3 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env3"
+            signingConfig signingConfigs.releaseProject3
+        }
+        project4 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env4"
+            signingConfig signingConfigs.releaseProject4
+        }
+        project5 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env5"
+            signingConfig signingConfigs.releaseProject5
+        }
+        project6 {
+            dimension "client"
+            applicationId "io.entgra.iot.cust.env6"
+            signingConfig signingConfigs.releaseProject6
+        }
+}
 
     buildTypes {
         release {
@@ -841,5 +917,5 @@ dependencies {
     implementation 'androidx.biometric:biometric:1.2.0-alpha05'
 }
 
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.firebase.crashlytics'
+//apply plugin: 'com.google.gms.google-services'
+//apply plugin: 'com.google.firebase.crashlytics'
